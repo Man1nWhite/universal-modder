@@ -10,7 +10,7 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `24_OfficeSuite.png` (the 5% slim outfit in the user's third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70), the wrist twisting on ForeArmRoll (D75), plus the first-person arms panel)
   - `25_OfficeSuite_over_Bunny.png` (native `mod_overrides` replacement of Hop to It / `bunny`, 6-tile BC3 atlas + FPS arms)
   - `31`/`35`/`36` `*_fps.png` (first-person `fps_*.model` / `ccmt_acc_fps_bunny_male.model` sheets —
-    Miranda_L4D2_LAS, OfficeSuite, and OfficeSuite_over_Bunny — player, three-quarter, side and top-down views, auto-framed)
+    the L4D2 outfit build, OfficeSuite, and OfficeSuite_over_Bunny — player, three-quarter, side and top-down views, auto-framed)
   - `37_OfficeSuite_wrist.png` (the D75 wrist junction)
   - `40_Geralt_beard.png` (the beard quadrant's own close-up, where the D90 tracked DDS is legible)
   - `41_Arivus_over_Hoxton_v2.png` (the solo v2 Arivus head over Old Hoxton: portrait, three-quarter, back three-quarter and crown views)
@@ -397,9 +397,20 @@ def load_las_variant_parts(zip_path: Path, tag: str, prefix: str):
     return tpp_parts, fps_parts, icon_im
 
 
+def miranda_outfit_zip() -> Path:
+    """The L4D2 outfit build, the model the over-Hila head and this sheet are made from.
+
+    The LAS pack that used to ship it was retired on 2026-11-28 (D104), so the outfit lives in
+    `build/pd2-las/Miranda_LAS.zip` and `build_models.py` writes it on demand.
+    """
+    import build_models
+
+    return build_models.ensure_outfit()
+
+
 def load_miranda_las_parts() -> tuple[list, list, Image.Image]:
-    """Load TPP and FPS parts + icon from dist/Miranda_L4D2/Miranda_L4D2_LAS.zip."""
-    return load_las_variant_parts(dist_path(ROOT, "Miranda_LAS.zip"), "Miranda_LAS", "miranda")
+    """Load TPP and FPS parts + icon from the L4D2 outfit build (`build/pd2-las/`)."""
+    return load_las_variant_parts(miranda_outfit_zip(), "Miranda_LAS", "miranda")
 
 
 def _parse_matcfg_diffuse(xml_bytes: bytes) -> dict[str, str]:
@@ -1404,7 +1415,7 @@ def render_hila_posture_sheet(out_path: Path) -> None:
     import build_joy_head_mods as bj
 
     hila_zip = dist_path(ROOT, "Miranda_L4D2_over_Hila.zip")
-    mir_zip = dist_path(ROOT, "Miranda_L4D2_LAS.zip")
+    mir_zip = miranda_outfit_zip()
     os_zip = office_body_zip()
 
     with zipfile.ZipFile(hila_zip) as zf:
@@ -1738,8 +1749,8 @@ def main(argv: list[str] | None = None) -> None:
     thumbs: list[tuple[str, Image.Image]] = []
 
     tpp_mir, fps_mir, icon_mir = load_miranda_las_parts()
-    th_mir = render_las_sheet(
-        "dist/Miranda_L4D2/Miranda_L4D2_LAS.zip — Full-Body LAS Outfit (L4D2 Port)",
+    render_las_sheet(
+        "L4D2 outfit build — full body (build/pd2-las/Miranda_LAS.zip); LAS pack retired, D104",
         "Legendary Armour Skins (LAS) full-body outfit + first-person arms | Source: l4d2_miranda_lawson_1.zip",
         tpp_mir,
         fps_mir,
@@ -1747,7 +1758,7 @@ def main(argv: list[str] | None = None) -> None:
         target_for("01_Miranda_LAS.png"),
     )
     render_fps_sheet(
-        "dist/Miranda_L4D2/Miranda_L4D2_LAS.zip — First-Person Arms (fps_miranda.model)",
+        "L4D2 outfit build — first-person arms (fps_miranda.model)",
         "Player, three-quarter, side and top-down views, auto-framed | the L4D2 outfit's arms unit, hands only",
         fps_mir,
         target_for("31_Miranda_LAS_fps.png"),
@@ -1869,7 +1880,6 @@ def main(argv: list[str] | None = None) -> None:
     # Complete dist/ overview grid: every tracked pack's model sheet
     tw, th_h = 330, 440
     all_dist_cells = [
-        ("Miranda_L4D2_LAS.zip", th_mir),
         ("OfficeSuite_over_Bunny.zip", th_bunny),
         *thumbs,  # Geralt, Hila L4D2
         ("Arivus_over_Hoxton_v2.zip", th_arivus),
@@ -1880,9 +1890,10 @@ def main(argv: list[str] | None = None) -> None:
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "Miranda L4D2 LAS | OfficeSuite over Bunny | Geralt, Arivus v2, Hila | the audio-only pack"
+        "OfficeSuite over Bunny | Geralt, Arivus v2, Hila | the audio-only pack"
         " (Miranda_Lawson_VO_over_Hila_Stream) has no model sheet"
-        " (the Geralt/Arivus VO packs were retired and deleted 2026-11-28, D89)",
+        " (the Geralt/Arivus VO packs were retired and deleted 2026-11-28, D89); the L4D2 outfit"
+        " is a build intermediate, not a pack (D104)",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):
         row_i, col_i = divmod(idx, cols)

@@ -39,13 +39,10 @@ status:     ## one JSON object: environment, all tracked packs, the next command
 env:        ## once per fresh clone or restarted sandbox: missing tracked files, pinned .venv, 2B template models; then status
 	@cd "$(ROOT)" && bash $(HERE)/recover_env.sh
 
-build:      ## Miranda_L4D2_LAS -> dist/Miranda_L4D2/
-	$(call BUILD,$(HERE)/build_models.py)
-
 bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop to It (bunny), body + FPS arms -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_bunny_body_mod.py)
 
-heads:      ## Miranda_L4D2_over_Hila, Geralt_over_Rust -> dist/Miranda/, dist/Geralt/; reads dist/Miranda_L4D2/Miranda_L4D2_LAS.zip
+heads:      ## Miranda_L4D2_over_Hila, Geralt_over_Rust -> dist/Miranda/, dist/Geralt/; builds the L4D2 outfit it reads (build/pd2-las/)
 	$(call BUILD,tools/build_joy_head_mods.py)
 
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
@@ -78,13 +75,10 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | notes)
 voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/
 	@cd "$(ROOT)" && $(PY) tools/build_vo_master.py
 
-# These consumers share base build files or read the base ZIP. Order them when
-# both goals are requested, but don't rebuild an existing base for `make heads`.
-ifneq ($(filter all build,$(MAKECMDGOALS)),)
-heads: build
-endif
+# The outfit the head packs read is a build intermediate now (D104): build_joy_head_mods.py
+# writes build/pd2-las/Miranda_LAS.zip itself when it is missing, so nothing here depends on it.
 
-all: build bunny heads heads_v2 voices_stream voices_geralt  ## every tracked pack
+all: bunny heads heads_v2 voices_stream voices_geralt  ## every tracked pack
 
 inventory:  ## what the source archive contains -> tools/pd2-las/source_inventory.json, the tracked record (and stdout)
 	cd "$(ROOT)" && $(PY) $(HERE)/build_las.py --stage inventory --out $(HERE)

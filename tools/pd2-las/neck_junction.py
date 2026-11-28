@@ -53,7 +53,8 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "pd2-port"))
 
-DEFAULT_BODY = dist_path(REPO, "Miranda_L4D2_LAS.zip")
+#: The L4D2 outfit build, written on demand (the LAS pack that used to ship it is retired, D104).
+DEFAULT_BODY = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
 HEADS = (dist_path(REPO, "Miranda_L4D2_over_Hila.zip"),)
 
 THROAT = dict(x=(-6.0, 6.0), z=(149.0, 161.0), step=0.25)

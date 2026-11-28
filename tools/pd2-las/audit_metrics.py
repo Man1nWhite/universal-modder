@@ -8,9 +8,9 @@ exists to make every row of that table checkable in one command:
 
 (``--template`` defaults to the tracked 2B templates, ``references/templates/2b/``.)
 
-It reads the shipped packs from ``dist/`` (they are the reviewed artifacts) and,
-if given, the 2B LAS template model that the project treats as ground truth.
-Nothing is written; the script only reports.
+It reads the L4D2 outfit build from ``build/pd2-las/`` (the artifact the screenshot
+audits reviewed, before that pack was retired, D104) and the 2B LAS template model
+that the project treats as ground truth. Nothing is written; the script only reports.
 
 Definitions (all on the ``g_body`` drawable, bind pose, model units = cm):
 
@@ -156,7 +156,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--template", type=Path, default=extract_2b.TEMPLATES,
                     help="2B LAS template folder (default: the tracked references/templates/2b/)")
-    ap.add_argument("--dist", type=Path, default=REPO / "dist")
+    ap.add_argument("--outfit", type=Path,
+                    default=REPO / "build" / "pd2-las" / "Miranda_LAS.zip",
+                    help="the L4D2 outfit build (default: build/pd2-las/Miranda_LAS.zip, "
+                         "written by tools/pd2-las/build_models.py or `make -sC tools/pd2-las heads`)")
     ap.add_argument("--z-hist", action="store_true",
                     help="bucket the divergent coincident pairs by height")
     ap.add_argument("--alpha", action="store_true",
@@ -165,8 +168,7 @@ def main(argv=None) -> int:
 
     targets = [("2B reference (PD2)",
                 args.template / "2b.model", "base_df.texture"),
-               ("Miranda L4D2 (shipped)", args.dist / "Miranda_L4D2" / "Miranda_L4D2_LAS.zip",
-                "_body_df.texture")]
+               ("Miranda L4D2 (build)", args.outfit, "_body_df.texture")]
 
     head = (f"{'pack':22s} {'verts':>6s} {'tris':>6s} {'area cm2':>9s} "
             f"{'t/1000cm2':>9s} {'texels/cm':>9s} {'bad verts':>16s} "
@@ -202,8 +204,7 @@ def main(argv=None) -> int:
         print("\ndiffuse alpha, whole texture "
               "(mean / levels / p10 / p50 / p90 / max):")
         for label, zpath, suffix in (
-                ("Miranda body (shipped)", args.dist / "Miranda_L4D2" / "Miranda_L4D2_LAS.zip",
-                 "_body_df.texture"),):
+                ("Miranda body (build)", args.outfit, "_body_df.texture"),):
             if not Path(zpath).is_file():
                 continue
             blob = _texture(Path(zpath), suffix)

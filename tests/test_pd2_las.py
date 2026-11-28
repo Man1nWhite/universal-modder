@@ -24,6 +24,20 @@ REPO = Path(__file__).resolve().parents[1]
 OFFICE_BODY = REPO / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
                                 reason="the OfficeSuite body is a build intermediate (D103)")
+#: The L4D2 outfit is a build intermediate since 2026-11-28 (D104): the LAS pack it shipped is
+#: retired and `make -sC tools/pd2-las heads` writes the outfit here for the head packs.
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+
+
+def outfit_zip() -> Path:
+    """The outfit build, or a skip that names the command which writes it."""
+    if not OUTFIT.is_file():
+        pytest.skip(reason_of_outfit())
+    return OUTFIT
+
+
+def reason_of_outfit() -> str:
+    return "the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it"
 SOURCE_ZIP = REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
@@ -828,7 +842,7 @@ class TestLasScaffold:
         import build_las
 
         record = json.loads(build_las.RECORD.read_text())
-        dist_zip = dist_path(REPO, "Miranda_LAS.zip")
+        dist_zip = outfit_zip()
         assert dist_zip.is_file(), f"missing tracked deliverable: {dist_zip}"
         with zipfile.ZipFile(dist_zip) as z:
             embedded = json.loads(z.read("Miranda_LAS/BUILD_INFO.json"))["source_inventory"]
@@ -933,7 +947,8 @@ class TestLasScaffold:
         item = identity.item_id
         unit = f"{pack_name}/assets/{identity.unit_base}"
         models = {}
-        with zipfile.ZipFile(dist_path(REPO, f"{pack_name}.zip")) as tracked:
+        zip_path = outfit_zip() if pack_name == "Miranda_LAS" else dist_path(REPO, f"{pack_name}.zip")
+        with zipfile.ZipFile(zip_path) as tracked:
             for stem in (item, f"fps_{item}"):
                 models[stem] = tmp_path / f"{stem}.model"
                 models[stem].write_bytes(tracked.read(f"{unit}/{stem}.model"))
@@ -1006,15 +1021,11 @@ class TestLasScaffold:
             # 2b.rar is the contract reference; the pipeline must not rewrite it.
             assert zipfile.is_zipfile(ref) is False
 
-    def test_tracked_miranda_las_pack(self):
-        """The built Miranda_L4D2_LAS.zip deliverable is tracked in dist/ and self-consistent."""
-        dist_zip = dist_path(REPO, "Miranda_L4D2_LAS.zip")
-        dist_sha = dist_path(REPO, "Miranda_L4D2_LAS.zip.sha256")
-        for p in (dist_zip, dist_sha):
-            assert p.is_file(), f"missing tracked deliverable: {p}"
-        raw = dist_zip.read_bytes()
-        digest = hashlib.sha256(raw).hexdigest()
-        assert dist_sha.read_text().split()[0] == digest
+    def test_outfit_build_is_installable_and_self_consistent(self):
+        """The L4D2 outfit build is a finished pack — just not a shipped one any more (D104)."""
+        dist_zip = outfit_zip()
+        assert not (dist_zip.parent / (dist_zip.name + ".sha256")).exists(), (
+            "a build intermediate carries no sidecar; only shipped packs do")
         with zipfile.ZipFile(dist_zip) as z:
             info = json.loads(z.read("Miranda_LAS/BUILD_INFO.json"))
             assert info["models_present"] is True
@@ -1413,7 +1424,7 @@ class TestLasScaffold:
         """Diffuse alpha carries attenuated specular (< 80) and normal maps use PD2 layout."""
         import numpy as np
 
-        dist_zip = dist_path(REPO, "Miranda_L4D2_LAS.zip")
+        dist_zip = outfit_zip()
         with zipfile.ZipFile(dist_zip) as z:
             for stem in ("miranda_body_df", "miranda_face_df", "miranda_head_df", "miranda_eyes"):
                 raw = z.read(f"Miranda_LAS/assets/units/miranda/skins/miranda/{stem}.texture")
@@ -1441,7 +1452,7 @@ class TestLasScaffold:
         import numpy as np
         from PIL import Image
 
-        with zipfile.ZipFile(dist_path(REPO, "Miranda_LAS.zip")) as z:
+        with zipfile.ZipFile(outfit_zip()) as z:
             face = np.asarray(
                 Image.open(
                     io.BytesIO(
@@ -1589,9 +1600,9 @@ class TestLasScaffold:
         from PIL import Image
 
         for zip_name, tex_suffix, uv_scale in (
-            ("Miranda_LAS.zip", "/miranda_face_df.texture", 1.0),
+            (outfit_zip(), "/miranda_face_df.texture", 1.0),
         ):
-            zp = dist_path(REPO, zip_name)
+            zp = Path(zip_name)
             with zipfile.ZipFile(zp) as z:
                 entry = next(n for n in z.namelist() if n.endswith(tex_suffix))
                 arr = np.asarray(Image.open(io.BytesIO(z.read(entry))).convert("RGBA"))
@@ -1623,13 +1634,12 @@ def test_our_packs_have_an_orthonormal_tangent_basis():
     import diesel_model as dm
 
     specs = [
-        ("Miranda_LAS.zip", "Miranda_LAS",
-         "assets/units/miranda/skins/miranda/miranda.model"),
-        ("Miranda_LAS.zip", "Miranda_LAS",
-         "assets/units/miranda/skins/miranda/fps_miranda.model"),
+        ("Miranda_LAS", "assets/units/miranda/skins/miranda/miranda.model"),
+        ("Miranda_LAS", "assets/units/miranda/skins/miranda/fps_miranda.model"),
     ]
-    for zip_name, prefix, model_rel in specs:
-        zp = dist_path(REPO, zip_name)
+    outfit = outfit_zip()
+    for prefix, model_rel in specs:
+        zp = outfit
         with zipfile.ZipFile(zp) as z:
             mf = dm.ModelFile.read(z.read(f"{prefix}/{model_rel}"))
         for si, sec in enumerate(mf.by_type(dm.GEOMETRY)):
@@ -1637,7 +1647,7 @@ def test_our_packs_have_an_orthonormal_tangent_basis():
             n = np.asarray(geo["normals"], dtype=np.float64)
             u = np.asarray(geo["uvdir_u"], dtype=np.float64)
             v = np.asarray(geo["uvdir_v"], dtype=np.float64)
-            tag = f"{zip_name}:{model_rel}[{si}]"
+            tag = f"{outfit.name}:{model_rel}[{si}]"
             assert np.abs(np.linalg.norm(u, axis=1) - 1.0).max() < 1e-4, \
                 f"{tag}: U not unit"
             assert np.abs(np.linalg.norm(v, axis=1) - 1.0).max() < 1e-4, \

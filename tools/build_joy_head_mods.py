@@ -3,7 +3,9 @@
 and share the Old Hoxton suit-head packager used by `tools/build_arivus_v2_mod.py`.
 
 The head geometry, atlases and portrait icons these packs share are assembled
-from the tracked `Miranda_L4D2_LAS.zip` model; the over Joy/Clover/Bonnie/Sydney
+from the L4D2 outfit build, `build/pd2-las/Miranda_LAS.zip`, which
+`tools/pd2-las/build_models.py` writes on demand — the LAS pack that used to ship
+that model was retired on 2026-11-28 (D104); the over Joy/Clover/Bonnie/Sydney
 variants the same code used to emit are retired, and so is the ME2 Romance head it
 wrote for Hila, once the Romance line went (D83).
 
@@ -2048,14 +2050,14 @@ def prepare_crisp_eyelash_textures(me2_dir: Path) -> tuple[np.ndarray, bytes, by
 
 
 def find_miranda_las_zip() -> Path:
-    for candidate in (
-        dist_path(ROOT, "Miranda_LAS.zip"),
-        ROOT / "build" / "pd2-las" / "Miranda_LAS.zip",
-        ROOT / "Miranda_LAS.zip",
-    ):
-        if candidate.exists():
-            return candidate
-    raise FileNotFoundError("Missing dist/Miranda_L4D2/Miranda_L4D2_LAS.zip (run tools/pd2-las/build_models.py first)")
+    """The outfit build Miranda's face is taken from, written on demand.
+
+    The LAS pack that used to ship this zip was retired on 2026-11-28 (D104): the outfit is a
+    build intermediate now, and `tools/pd2-las/build_models.py` writes it when it is missing.
+    """
+    import build_models
+
+    return build_models.ensure_outfit()
 
 
 def write_deterministic_zip(files: dict[str, bytes], out_zip_paths: list[Path]) -> None:
