@@ -731,7 +731,9 @@ def render_bunny_posed_audit_sheet(
     W_cell, H_cell = 480, 360
     canvas = Image.new("RGB", (W_cell * 3, H_cell * 2 + 58), (18, 22, 30))
     cells = [
-        (rasterize_parts(comp_hila, W_cell, H_cell, 18.0, 150.0, 7.2, z_min_clip=120.0), "1. Hila Head + Bunny Override Collar (18°)"),
+        # D105 raised the head 1.25 cm on the neck: this cell frames the head, so its centre
+        # follows (150 -> 159) and the crown keeps a margin instead of running off the top.
+        (rasterize_parts(comp_hila, W_cell, H_cell, 18.0, 159.0, 7.2, z_min_clip=120.0), "1. Hila Head + Bunny Override Collar (18°)"),
         (rasterize_parts([(vp, np_, tp, uvp, df_atlas, False, True)], W_cell, H_cell, 20.0, 82.0, 1.95), "2. Posed LBS Deformation + Wrist Roll 40°"),
         (rasterize_parts([(vs, ns, ts, uvs, shadow_tex, False, True)], W_cell, H_cell, 20.0, 82.0, 1.95), "3. s_body Shadow Caster (SKINNED_1WEIGHT)"),
         (rasterize_parts([(v0, pert_n, topo_b, uv0, clay_tex, False, True)], W_cell, H_cell, -24.0, 128.0, 4.3, z_min_clip=92.0), "4. Clay + acc_bunny_nm Tangent Normal Relief"),
@@ -1157,7 +1159,11 @@ GLASSES_EYEWEAR = "msk_glasses_tinted_love"
 GLASSES_SCALE = 0.82
 GLASSES_GAP = 0.45
 GLASSES_RIM_Z = 4.3
-GLASSES_EYES = ((-2.55, 17.30, 173.65), (2.55, 17.30, 173.80))
+#: D105 raised the head 1.25 cm on the neck to meet vanilla Hila's eyewear, so the measured
+#: eye points move up with it (a test pins this to `build_joy_head_mods.L4D2_HEAD_RAISE_CM`).
+GLASSES_EYES_LIFT = 1.25
+GLASSES_EYES = ((-2.55, 17.30, round(173.65 + GLASSES_EYES_LIFT, 2)),
+                (2.55, 17.30, round(173.80 + GLASSES_EYES_LIFT, 2)))
 #: `(x, y, z)` origin of the model file, from the rim/gap figures above.
 GLASSES_OFFSET = (0.0,
                   round(GLASSES_EYES[0][1] + GLASSES_GAP - GLASSES_RIM_Z * GLASSES_SCALE, 2),
@@ -1622,7 +1628,8 @@ def render_hila_posture_sheet(out_path: Path) -> None:
     )
     drs.text(
         (gap + 4, 36),
-        "+10.5° rational pitch | Eyeball (12.00, 174.72) -> (15.70, 173.80) cm (cornea 17.29 cm) | Orthonormal TBN | 0/114 rim edges exposed",
+        "+10.5° rational pitch, then +1.25 cm on the neck (D105) | Eyeball (12.00, 174.72) -> "
+        "lashes on Hila's 173.53-175.45 (cornea 16.89 cm) | Orthonormal TBN | 0/114 rim edges exposed",
         fill=(165, 178, 200),
         font=FONT_REG_12,
     )

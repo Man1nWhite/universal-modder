@@ -25,7 +25,7 @@ def test_clearance_warp_preserves_collar_and_moves_upper_head_together():
 
 def test_warp_normals_match_the_inverse_transpose_of_local_surface():
     # Independently differentiate the position warp, at the neck and crown ramps.
-    for point in ([2., 11., 161.], [3., 17., 174.], [2., 16., 181.5]):
+    for point in ([2., 11., 161.], [3., 17., 174.], [2., 16., 181.5], [10.5, 12., 173.]):
         p = np.array([point], dtype=np.float64)
         normal = np.array([[0.3, 0.4, 0.866025403784]])
         _, transformed = heads.fit_l4d2_accessory_clearance(p, normal)
@@ -56,16 +56,34 @@ def test_face_front_tuck_clamps_to_hila_envelope_but_never_moves_the_face_shell(
     assert abs(result[1, 1] - (8.91 - 0.35 - 0.03 * (8.91 - 15.70))) < 1e-3
 
 
-def test_side_floors_put_the_hair_outside_the_eyewear_arm_corridor():
-    # The arm rides outside Hila's ear (outer edge |x| <= 10.55) and crosses the
-    # temple sweep at |x| ~7-8.6; the floors clamp the hair sheets outside it.
-    p = np.array([[7.9, 13.5, 175.5], [9.0, 2.5, 168.0], [6.4, 16.8, 177.0]],
-                 dtype=np.float64)
+def test_side_squeeze_holds_the_curtain_against_hilas_own_silhouette():
+    # D105: Hila's own silhouette is what the eyewear arms were authored around -
+    # 9.11 cm over the ear and 6.7-7.6 cm in front of it - so the head may not be
+    # wider than that anywhere the arm rides. Miranda's curtain stood at 11.75.
+    p = np.array([[11.75, 12.0, 173.0], [10.6, 4.0, 171.0], [9.05, 3.0, 172.0],
+                  [6.4, 16.8, 177.0]], dtype=np.float64)
     n = np.tile([0.0, 1.0, 0.0], (len(p), 1))
     result, _ = heads.fit_l4d2_accessory_clearance(p, n)
-    assert abs(result[0, 0]) >= 9.4, f"temple sweep at {result[0, 0]:.2f}"
-    assert 10.55 < abs(result[1, 0]) < 10.65, f"jaw curtain at {abs(result[1, 0]):.2f}"
-    assert abs(result[2, 0] - 0.96 * 6.4) < 1e-3, "fringe edge below the gate was moved"
+    assert 6.3 < abs(result[0, 0]) < 7.9, f"temple curtain at {abs(result[0, 0]):.2f}"
+    assert 8.2 < abs(result[1, 0]) < 9.6, f"ear curtain at {abs(result[1, 0]):.2f}"
+    assert 6.5 < abs(result[2, 0]) < 9.0, "a surface past her profile moves in, but only to it"
+    assert abs(result[3, 0] - 0.96 * 6.4) < 1e-3, "fringe edge below the gate was moved"
+
+
+def test_raise_lifts_the_eye_line_onto_hilas_and_leaves_the_crown_alone():
+    # D105: Hila's lashes span z 173.53-175.45 and Miranda's sat 1.23 cm lower, so
+    # the head group rises 1.25 cm on the neck; the lift fades out by the crown so
+    # the D86 hat clearance stays where it was validated.
+    p = np.array([[0.0, 16.0, 150.0], [3.5, 17.2, 173.8], [2.0, 17.0, 184.0],
+                  [1.0, 16.0, 188.0]], dtype=np.float64)
+    n = np.tile([0.0, 0.0, 1.0], (len(p), 1))
+    result, normals = heads.raise_l4d2_head_on_neck(p, n)
+    np.testing.assert_allclose(result[0, 2], 151.25, atol=1e-4)
+    np.testing.assert_allclose(result[1, 2], 175.05, atol=1e-4)
+    np.testing.assert_allclose(result[2, 2], 184.0, atol=1e-4)
+    np.testing.assert_allclose(result[3, 2], 188.0, atol=1e-4)
+    np.testing.assert_allclose(result[:, :2], p[:, :2])
+    np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1.0, atol=1e-6)
 
 
 def test_eye_bundle_rides_the_base_setback_only():

@@ -1317,8 +1317,10 @@ class TestLasScaffold:
         v, f = nj._head_mesh(zp)
         assert len(v) == 4508, f"{len(v)} verts, expected 4508"
         assert len(f) == 7305, f"{len(f)} tris, expected 7305"
-        assert float(np.min(v[:, 2])) == pytest.approx(142.98, abs=0.1), (
-            f"lowest head vertex z {np.min(v[:, 2]):.2f}, expected 142.98 "
+        # D105 lifted the whole head group 1.25 cm on the neck, so the skirt's lower rim rides
+        # at 144.23 cm; the collar rim (z 156-165.66) still covers it with 20 cm to spare.
+        assert float(np.min(v[:, 2])) == pytest.approx(144.23, abs=0.1), (
+            f"lowest head vertex z {np.min(v[:, 2]):.2f}, expected 144.23 "
             f"- a skirt above the collar is a skirt that is not there"
         )
 
@@ -1333,6 +1335,7 @@ class TestLasScaffold:
         import math
         import numpy as np
 
+        import build_joy_head_mods as heads
         import diesel_model as dm
 
         zp = dist_path(REPO, "Miranda_L4D2_over_Hila.zip")
@@ -1382,10 +1385,13 @@ class TestLasScaffold:
             return sub[int(np.argmax(sub[:, 1])), 1:3]
 
         eye_mask = (np.abs(v_head[:, 0]) >= 2.3) & (np.abs(v_head[:, 0]) <= 3.9) & (uv_head[:, 0] >= 0.5) & (uv_head[:, 1] < 0.5)
+        # D105 raised the head 1.25 cm on the neck (the eye line moved onto Hila's lens
+        # centres), so the windows that target chin, nose and brow moved up with it.
+        raise_z = heads.L4D2_HEAD_RAISE_CM
         cornea_max_y = float(v_head[eye_mask, 1].max())
-        chin_y, chin_z = front_yz(163.5, 165.5)
-        nose_y, nose_z = front_yz(169.0, 172.0)
-        brow_y, brow_z = front_yz(175.0, 178.5)
+        chin_y, chin_z = front_yz(163.5 + raise_z, 165.5 + raise_z)
+        nose_y, nose_z = front_yz(169.0 + raise_z, 172.0 + raise_z)
+        brow_y, brow_z = front_yz(175.0 + raise_z, 178.5 + raise_z)
         face_angle_deg = math.degrees(math.atan2(brow_y - chin_y, brow_z - chin_z))
 
         # A small setback from the D86 posture gives the eyewear trial more room.
@@ -1404,14 +1410,14 @@ class TestLasScaffold:
             f"Hila's envelope, so the D86 8-11.5° trial pitch flattens to ~7.5°"
         )
         assert 16.6 <= float(v_lash[:, 1].mean()) <= 17.8, "3D eyelashes did not follow tilted head"
-        assert 172.8 <= float(v_lash[:, 2].mean()) <= 174.4, "3D eyelashes z drifted off eye socket"
+        assert 174.05 <= float(v_lash[:, 2].mean()) <= 175.65, "3D eyelashes z drifted off eye socket"
 
         throat = v_head[
             (np.abs(v_head[:, 0]) < 0.5)
             & (v_head[:, 1] > 8.0)
             & (v_head[:, 1] < 11.5)
-            & (v_head[:, 2] >= 156.0)
-            & (v_head[:, 2] <= 163.5)
+            & (v_head[:, 2] >= 156.0 + raise_z)
+            & (v_head[:, 2] <= 163.5 + raise_z)
         ]
         _, uniq_idx = np.unique(np.round(throat[:, 1:3], 3), axis=0, return_index=True)
         throat_sorted = throat[uniq_idx][np.argsort(throat[uniq_idx, 2])]

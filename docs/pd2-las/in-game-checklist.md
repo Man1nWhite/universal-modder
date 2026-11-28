@@ -368,22 +368,26 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    down (`co_box` culling), and twist cleanly when aiming, reloading and interacting.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
-## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28, D100)
+## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28, D100 + D105)
 
 Pack to install: `dist/Miranda/Miranda_L4D2_over_Hila.zip` → extract the `Miranda L4D2 over Hila`
 folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe House unit).
 
-1. **Eyewear on the face.** With the pictured glasses (the chunky wraparound sport sunglasses of the
-   2026-11-28 report), check the brow, forehead and cheek under the frames from the front and in a
-   close-up: the frames should sit on the face, not cut into it. The brow is now clamped to vanilla
-   Hila's forehead envelope + 5 mm, so it sits where her face sat behind `a_head` accessories.
-2. **Temple arms vs the hair.** From the side and 3/4, the arms should pass under the hair curtain at
-   the temple, not ride over it, and the metal tip should not glint through the jaw curtain. The
-   temple sweep is floored outside the arm's ride and the jaw curtain past the tip (D100).
-3. **Hair shape.** The bob should still read as the 2026-11-27 silhouette: the temple sweep is up to
-   ~1 cm fuller at the arm's crossing and the bangs' edge slightly tucked at the temples (the fit
-   clamps them to Hila's hairline); report if either reads wrong.
-4. **Other hats/masks.** The fit is measured against Hila's own head, not accessory meshes (the repo
+1. **The lenses on the eyes.** With the aviator glasses of the 2026-11-28 reports, the lens centres
+   should sit on the pupils, the top rim should clear the brow, and the bottom edge should sit on the
+   cheekbone instead of hanging past it. The head rose 1.25 cm on the neck for this (D105): the eyes
+   are now on Hila's own 3D-lash height, which is where the eyewear was authored.
+2. **The temple arms.** From the side and 3/4 the arms should run outside the hair, over the temple,
+   with the hair behind them — that is how they sit on vanilla Hila. They should not sink into the
+   hair a centimetre past the hinge (the D100 report) and the metal tip should not glint *through*
+   the jaw curtain. The head is squeezed into Hila's own silhouette for this (D105).
+3. **The neck.** It should read a little longer than before: the chin sits 1.25 cm higher over the
+   same collar, and the suit itself is unchanged (`g_body` is byte-identical to vanilla Hila's). What
+   fails is a visible seam or gap at the collar, or skin stretched thin under the jaw.
+4. **Hair shape.** The bob should still read as the Miranda silhouette — it is up to ~2 cm narrower
+   over the ear and in front of it now, so the temple curtain hugs closer than the 2026-11-27 build
+   did. Report if that reads as clipped or smeared rather than tucked.
+5. **Other hats/masks.** The fit is measured against Hila's own head, not accessory meshes (the repo
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
 

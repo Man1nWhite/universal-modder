@@ -1,3 +1,36 @@
+## 2026-11-28 — the head over Hila rises on the neck and meets vanilla Hila's silhouette (D105)
+
+**The ask.** *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*
+The third in-game report on the same pack, with two screenshots
+(`build/uploads-2026-11-28b/image-2.png`, `image-3.png`).
+
+**What the screenshots showed, measured.** The eyewear is vanilla `a_head`, so it sits where Hila's
+pupils and her head silhouette are, and the head had to move to it: Miranda's lashes spanned
+z 172.27-174.24 against Hila's 173.53-175.45 (1.23 cm low, lenses centred under the pupils, top rims in
+the brow, chin close to the collar), and her hair curtain reached |x| 11.75 at z 171 against Hila's own
+9.11 (arms buried a centimetre past the hinge, frames reading as floating). D100 had floored the hair
+*outward* to 9.45/10.6 to keep the arms under the sheets, which is what produced the buried look.
+
+**What changed.** `raise_l4d2_head_on_neck` lifts the whole head group 1.25 cm, fading out between
+z 177 and 184 so the D86 crown/hat clearance stays put; the extra 1.25 cm of neck sheet comes out of the
+collar, and the suit does not move (`g_body` is byte-identical to vanilla). The two side-corridor floors
+are replaced by one **side squeeze**: any surface past Hila's measured head+hair profile + 5 mm is
+compressed back to it, keeping a seventh of the excess so the hair keeps its layering; the ceiling is
+floored at 8.6 cm only behind the jaw, where her head really ends. The front-envelope tuck is unchanged
+except that its upper fade moved up with the brow ridge (181.5 -> 183) — otherwise the lifted ridge
+stayed 1.4 cm in front of her forehead and the frame's top bar cut it again.
+
+**Proved.** Front profile inside the tuck corridor tracks Hila's within ±0.3 cm from z 170 to 182;
+lashes 173.52-175.49 against her 173.53-175.45; cornea max y 16.89, crown 188.18, chin->brow 7.45°,
+throat monotone 157.25-164.75; every arm-band silhouette cell within 6 mm of hers (temple 9.44 vs 9.11,
+in front of the ear 7.28-7.58 vs 6.68-7.13). Two builds give `d73a8af9…` both times;
+`Geralt_over_Rust` still `48f4a5bc…`.
+
+**Tests.** `tests/test_miranda_accessory_fit.py` gains the squeeze and raise pins and runs its
+numeric-Jacobian normal check through the squeeze band; the posture pins in `tests/test_pd2_las.py` move
+their chin/nose/brow/throat windows up by `L4D2_HEAD_RAISE_CM` and pin the skirt's lower rim at 144.23;
+the mask-pivot pin in `tests/test_render_rules.py` reads the lifted nose tip.
+
 ## 2026-11-28 — the L4D2 LAS pack is retired; the head over Hila builds its own outfit (D104)
 
 **The ask.** *"Delete LAS version of l4d2 but keep head replacement over Hila."* The other LAS outfit
