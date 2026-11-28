@@ -60,7 +60,6 @@ def _status():
 #: holds it to each pack's BUILD_INFO.json and to the list `status.py` reports on.
 ITEMS = {
     "Miranda_LAS": "miranda",
-    "OfficeSuite": "officesuite",
 }
 PACKS = tuple(ITEMS)
 RESTORE = "a tracked pack is missing; restore it with `make -sC tools/pd2-las env`"

@@ -38,8 +38,8 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "status": (["{py}", "tools/pd2-las/status.py"], "one JSON object: environment, every tracked pack, what to run next"),
     "env": (["bash", "tools/pd2-las/recover_env.sh"], "once per fresh clone: pinned .venv, 2B composition, then status"),
     "build": (["{py}", "tools/pd2-las/build_models.py"], "Miranda_L4D2_LAS -> dist/Miranda_L4D2/"),
-    "honokodae": (["{py}", "tools/pd2-las/build_honoko2_dae.py"], "OfficeSuite -> dist/Miranda/"),
-    "bunny": (["{py}", "tools/pd2-las/build_bunny_body_mod.py"], "OfficeSuite_over_Bunny -> dist/Miranda/"),
+    "bunny": (["{py}", "tools/pd2-las/build_bunny_body_mod.py"],
+              "OfficeSuite_over_Bunny -> dist/Miranda/ (builds the OfficeSuite body itself)"),
     "heads": (["{py}", "tools/build_joy_head_mods.py"], "the over Hila heads, Geralt_over_Rust, Arivus_over_Hoxton -> dist/"),
     "voices_stream": (["{py}", "tools/build_hila_stream_mod.py"], "Miranda_Lawson_VO_over_Hila_Stream -> dist/Miranda/"),
     "voices_geralt": (["{py}", "tools/build_geralt_vo_mod.py"], "Geralt_VO_over_Rust -> dist/Geralt/"),
@@ -59,10 +59,10 @@ TASKS: dict[str, tuple[list[str], str]] = {
 }
 
 #: targets that write a pack and are therefore logged to build/pd2-las/<target>.log
-BUILDERS = {"build", "honokodae", "bunny", "heads", "voices_stream", "voices_geralt",
+BUILDERS = {"build", "bunny", "heads", "voices_stream", "voices_geralt",
             "glb"}
 #: `all` is the Makefile's list of every tracked pack; task order matters (heads reads the base ZIP)
-ALL = ["build", "honokodae", "bunny", "heads", "heads_v2", "voices_stream",
+ALL = ["build", "bunny", "heads", "heads_v2", "voices_stream",
        "voices_geralt", "glb"]
 
 

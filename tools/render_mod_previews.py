@@ -1154,6 +1154,17 @@ GLASSES_OFFSET = (0.0,
                   round((GLASSES_EYES[0][2] + GLASSES_EYES[1][2]) / 2, 2))
 
 
+def office_body_zip() -> Path:
+    """The OfficeSuite body build, the input the bunny pack is made from.
+
+    The LAS pack that used to ship it was retired on 2026-11-28 (D102), so the body lives in
+    `build/honoko2/dist/OfficeSuite.zip` and `build_honoko2_dae.py` writes it on demand.
+    """
+    import build_bunny_body_mod
+
+    return build_bunny_body_mod.ensure_body(ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip")
+
+
 def _glasses_parts(member: str, offset, rot_deg: float = 90.0, scale: float = GLASSES_SCALE,
                    colours=((198, 202, 214), (44, 62, 88))):
     """The archive's eyewear as `rasterize_parts` parts, seated at `offset`.
@@ -1391,7 +1402,7 @@ def render_hila_posture_sheet(out_path: Path) -> None:
 
     hila_zip = dist_path(ROOT, "Miranda_L4D2_over_Hila.zip")
     mir_zip = dist_path(ROOT, "Miranda_L4D2_LAS.zip")
-    os_zip = dist_path(ROOT, "OfficeSuite.zip")
+    os_zip = office_body_zip()
 
     with zipfile.ZipFile(hila_zip) as zf:
         m_raw = zf.read("Miranda L4D2 over Hila/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model")
@@ -1703,10 +1714,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_officesuite:
         tpp_os, fps_os, icon_os = load_multi_mat_las_parts(
-            dist_path(ROOT, "OfficeSuite.zip"), "OfficeSuite", "officesuite", has_fps=True
+            office_body_zip(), "OfficeSuite", "officesuite", has_fps=True
         )
         th_os = render_las_sheet(
-            "dist/Miranda/OfficeSuite.zip — Body-Only LAS Outfit, slim, black suit (DOAXVV Honoka Secret Report DAE)",
+            "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D102",
             "The 5% slim, cleared geometry in the user's revised third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70); wrist twisted on ForeArmRoll and its cut ring centred on the glove (D75) | fps_officesuite.model | "
             "Source: Honoka_DOAXVV_Secret_Reportout.dae + Tex_07(L_7)3.dds + Tex_23(L_23)2.dds",
             tpp_os,
@@ -1716,7 +1727,7 @@ def main(argv: list[str] | None = None) -> None:
             has_head=False,
         )
         render_fps_sheet(
-            "dist/Miranda/OfficeSuite.zip — First-Person Arms (fps_officesuite.model)",
+            "OfficeSuite body — first-person arms (fps_officesuite.model)",
             "Player, three-quarter, side and top-down views, auto-framed | sleeves, cuffs and jewelry cuff, ending at the palm line, the bracelet on the forearm's roll",
             fps_os,
             target_for("35_OfficeSuite_fps.png"),
@@ -1742,10 +1753,10 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     tpp_os, fps_os, icon_os = load_multi_mat_las_parts(
-        dist_path(ROOT, "OfficeSuite.zip"), "OfficeSuite", "officesuite", has_fps=True
+        office_body_zip(), "OfficeSuite", "officesuite", has_fps=True
     )
     th_os = render_las_sheet(
-        "dist/Miranda/OfficeSuite.zip — Body-Only LAS Outfit, slim, black suit (DOAXVV Honoka Secret Report DAE)",
+        "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D102",
         "The 5% slim, cleared geometry in the user's revised third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70); wrist twisted on ForeArmRoll (D75) | First-person arms unit | "
         "Source: Honoka_DOAXVV_Secret_Reportout.dae + Tex_07(L_7)3.dds + Tex_23(L_23)2.dds",
         tpp_os,
@@ -1755,7 +1766,7 @@ def main(argv: list[str] | None = None) -> None:
         has_head=False,
     )
     render_fps_sheet(
-        "dist/Miranda/OfficeSuite.zip — First-Person Arms (fps_officesuite.model)",
+        "OfficeSuite body — first-person arms (fps_officesuite.model)",
         "Player, three-quarter, side and top-down views, auto-framed | sleeves, cuffs and jewelry cuff, ending at the palm line, the bracelet on the forearm's roll",
         fps_os,
         target_for("35_OfficeSuite_fps.png"),
@@ -1781,7 +1792,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     render_bunny_posed_audit_sheet(
         dist_path(ROOT, "OfficeSuite_over_Bunny.zip"),
-        dist_path(ROOT, "OfficeSuite.zip"),
+        office_body_zip(),
         dist_path(ROOT, "Miranda_L4D2_over_Hila.zip"),
         tpp_bunny,
         fps_bunny,

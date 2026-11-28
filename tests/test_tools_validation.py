@@ -131,7 +131,8 @@ def test_status_target_mapping():
     # Every target in TARGETS should be valid make target or heads
     assert target("Miranda_Lawson_VO_over_Hila_Stream") == "voices_stream"
     assert target("random_over_Joy") == "heads"
-    assert target("OfficeSuite") == "honokodae"
+    assert target("OfficeSuite_over_Bunny") == "bunny"
+    assert target("OfficeSuite") is None  # retired 2026-11-28 (D102): no pack, no target
     assert target("NonExistent_xyz") is None or target("NonExistent_xyz") == "heads" or target("NonExistent_xyz") is None
 
 

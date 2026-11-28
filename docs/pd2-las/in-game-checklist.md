@@ -108,7 +108,10 @@ levels are there for motion, and only the game shows motion.
 
 ## OfficeSuite — the jewelry diffuse (2026-11-18)
 
-Pack to install: `dist/Miranda/OfficeSuite.zip` → drop `OfficeSuite` into `PAYDAY 2\assets\mod_overrides\`.
+**Retired, D102:** the LAS pack is gone. The outfit installs only as
+`dist/Miranda/OfficeSuite_over_Bunny.zip` (extract `OfficeSuite over Bunny/` into
+`PAYDAY 2\assets\mod_overrides\`, plus the bundled `mods/` companion); the checks below
+still describe the body it carries.
 Only the jewelry diffuse changed (`references/honoka/Tex_23(L_23)2.dds`, D50); the geometry, the
 suit and the registration are the same as the build the 2026-11-15 captures show, so a difference
 seen here and nowhere else belongs to `L_23`. The pack also ships a first-person arms unit now
@@ -129,7 +132,7 @@ first-person unit entirely.
 
 ## OfficeSuite — the palms are cut, and no glove is spawned over them (2026-11-25, D60/D70)
 
-Install `dist/Miranda/OfficeSuite.zip` as above. The body has no hands in it: everything from where
+Install `dist/Miranda/OfficeSuite_over_Bunny.zip` as above. The body has no hands in it: everything from where
 the palm begins outwards is gone, and D70 has reverted the D62/D63/D65 extensions, so the cut is back
 **on that line** (`palm_cut` in `BUILD_INFO.json`: `extend_cm` and `clipped_to_cm` both `0.0`,
 `kept_to_cm` -0.76 / -0.79 after the slim) with the rim capped. The plane is D60's: through the PD2

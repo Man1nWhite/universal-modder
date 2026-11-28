@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env build honokodae bunny heads heads_v2 voices_stream voices_geralt voices_tables
+.PHONY: help status env build bunny heads heads_v2 voices_stream voices_geralt voices_tables
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -41,9 +41,6 @@ env:        ## once per fresh clone or restarted sandbox: missing tracked files,
 
 build:      ## Miranda_L4D2_LAS -> dist/Miranda_L4D2/
 	$(call BUILD,$(HERE)/build_models.py)
-
-honokodae:  ## OfficeSuite (DOAXVV 'Secret Report' from .dae; ships the FPS arms unit) -> dist/Miranda/
-	$(call BUILD,$(HERE)/build_honoko2_dae.py)
 
 bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop to It (bunny), body + FPS arms -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_bunny_body_mod.py)
@@ -90,15 +87,11 @@ ifneq ($(filter all build,$(MAKECMDGOALS)),)
 heads: build
 endif
 
-ifneq ($(filter all honokodae,$(MAKECMDGOALS)),)
-bunny: honokodae
-endif
-
 ifneq ($(filter all heads,$(MAKECMDGOALS)),)
 glb: heads
 endif
 
-all: build honokodae bunny heads heads_v2 voices_stream voices_geralt glb  ## every tracked pack
+all: build bunny heads heads_v2 voices_stream voices_geralt glb  ## every tracked pack
 
 inventory:  ## what the source archive contains -> tools/pd2-las/source_inventory.json, the tracked record (and stdout)
 	cd "$(ROOT)" && $(PY) $(HERE)/build_las.py --stage inventory --out $(HERE)

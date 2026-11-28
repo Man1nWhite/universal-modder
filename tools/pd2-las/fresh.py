@@ -47,7 +47,7 @@ import trace_run  # noqa: E402
 BUILDERS = {
     "miranda": ["tools/pd2-las/build_models.py"],
     "heads": ["tools/build_joy_head_mods.py"],
-    "honokodae": ["tools/pd2-las/build_honoko2_dae.py"],
+    # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D102)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
     # One pack per purpose-authored bark set, same id-keyed route as voices_stream.
     "voices_stream": ["tools/build_hila_stream_mod.py"],

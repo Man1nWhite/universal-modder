@@ -19,7 +19,7 @@ is the COLLADA importer, still read by `tools/build_joy_head_mods.py`, which tak
 mesh's UVs to place the L4D2 head's eyelashes.
 
 ```sh
-.venv/bin/python tools/pd2-port/check_all.py --pack dist/Miranda/OfficeSuite.zip   # checksum + geometry
+.venv/bin/python tools/pd2-port/check_all.py --pack dist/Miranda/OfficeSuite_over_Bunny.zip   # checksum + geometry
 make -sC tools/pd2-las green                                                       # everything, one line per stage
 .venv/bin/python tools/pd2-port/check_mesh_geometry.py [pack.zip]                  # the geometry alone
 .venv/bin/python tools/pd2-port/check_links.py                                     # every relative link

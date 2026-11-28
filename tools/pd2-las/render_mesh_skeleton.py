@@ -6,7 +6,7 @@ are drawn as lines between world joints (arm chain highlighted), and the PD2
 arm pivots are marked. Usage:
 
   .venv/bin/python tools/pd2-las/render_mesh_skeleton.py \
-      --zip dist/Miranda/OfficeSuite.zip --pack OfficeSuite \
+      --zip build/honoko2/dist/OfficeSuite.zip --pack OfficeSuite \
       --item christie --templates "build/pd2-las/2b/2B - LAS/assets/units/2b/skins/2b" \
       --out build/pd2-las/previews
 """

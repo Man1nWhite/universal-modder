@@ -33,7 +33,9 @@ from dist_paths import dist_path  # noqa: E402
 
 TEMPLATES = extract_2b.TEMPLATES
 needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.MISSING)
-BODY = dist_path(ROOT, "OfficeSuite.zip")
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D102): the LAS pack it
+#: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
+BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 
 
 def _template():
@@ -109,7 +111,7 @@ def _info_text(pack):
 def _info(pack=BODY):
     path = Path(pack)
     if not path.is_file():
-        pytest.skip("dist/ is absent from this sandbox snapshot")
+        pytest.skip("the OfficeSuite body is a build intermediate (D102): `make -sC tools/pd2-las bunny` writes it")
     return _info_text(pack)
 
 

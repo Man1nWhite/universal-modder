@@ -19,6 +19,11 @@ from dist_paths import dist_path  # noqa: E402
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D102): the LAS pack it
+#: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
+OFFICE_BODY = REPO / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
+needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
+                                reason="the OfficeSuite body is a build intermediate (D102)")
 SOURCE_ZIP = REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
@@ -1145,6 +1150,7 @@ class TestLasScaffold:
                     f"(mean |diff| {off_supplied:.2f} to the supplied diffuse, {off_synth:.2f} to the synthesised eye)")
                 assert set(np.unique(head_df[1024:2048, 1024:2048, 3]).tolist()) <= {4, 8, 10}
 
+    @needs_body
     def test_officesuite_carries_the_alt_suits_and_cuts_the_palms(self):
         """OfficeSuite replaces the suit and jewelry diffuses and cuts the hands at the palms.
 
@@ -1165,7 +1171,7 @@ class TestLasScaffold:
         import dmodel
 
         stem = "officesuite"
-        with zipfile.ZipFile(dist_path(REPO, "OfficeSuite.zip")) as z:
+        with zipfile.ZipFile(OFFICE_BODY) as z:
             info = json.loads(z.read("OfficeSuite/BUILD_INFO.json"))
             model = dmodel.DieselModel.from_bytes(
                 z.read(f"OfficeSuite/assets/units/{stem}/skins/{stem}/{stem}.model"))
@@ -1199,6 +1205,7 @@ class TestLasScaffold:
             assert tex[f"{stem}_{slot}_df"]["source"] == f"references/honoka/{dds}", slot
         assert tex[f"{stem}_suit_nm"]["source"] == "references/honoka/L_8.dds"
 
+    @needs_body
     def test_officesuite_opens_the_layer_gaps_and_trims_the_shadow_caster(self):
         """The shells the in-game flakes came from stand >= 1 mm apart; the shadow caster drops two (D44).
 
@@ -1217,7 +1224,7 @@ class TestLasScaffold:
         slots = ["body", "suit", "panties", "bra", "shoes", "jewelry"]
         rng = np.random.default_rng(7)
         stem = "officesuite"
-        with zipfile.ZipFile(dist_path(REPO, "OfficeSuite.zip")) as z:
+        with zipfile.ZipFile(OFFICE_BODY) as z:
             raw = z.read(f"OfficeSuite/assets/units/{stem}/skins/{stem}/{stem}.model")
         mf = dcm.ModelFile.read(raw)
         mds = [dcm.decode_model_data(s.payload) for s in mf.by_type(dcm.MODEL_DATA)]
@@ -1245,6 +1252,7 @@ class TestLasScaffold:
             d = np.linalg.norm(A[ia][:, None, :] - B[ib][None, :, :], axis=2).min(1)
             assert d.min() >= floor, f"{a}-{b} still {d.min():.2f} cm apart (< {floor})"
 
+    @needs_body
     def test_officesuite_slims_about_the_bones_and_stays_on_the_floor(self):
         """The 5% slim is anchored per bone, so the joints, the height and the soles stay put (D42).
 
@@ -1259,7 +1267,7 @@ class TestLasScaffold:
         import dmodel
 
         stem = "officesuite"
-        with zipfile.ZipFile(dist_path(REPO, "OfficeSuite.zip")) as z:
+        with zipfile.ZipFile(OFFICE_BODY) as z:
             info = json.loads(z.read("OfficeSuite/BUILD_INFO.json"))
             model = dmodel.DieselModel.from_bytes(
                 z.read(f"OfficeSuite/assets/units/{stem}/skins/{stem}/{stem}.model"))
