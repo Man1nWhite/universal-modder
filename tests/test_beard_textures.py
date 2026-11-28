@@ -32,12 +32,9 @@ import extract_beard_textures as beard  # noqa: E402
 
 TEXTURES = REPO / "references" / "textures"
 GERALT_PACK = REPO / "dist" / "Geralt" / "Geralt_over_Rust.zip"
-#: the builder's colour factor and its atlas cutout alpha, `build_geralt_rust_mod`
+#: the builder's colour factor and its atlas alpha, `build_geralt_rust_mod`
 BEARD_GAIN = 0.90
-#: the pack's `mtr_head` is `ALPHA_MASKED`, so the diffuse alpha is opacity: a 0/255
-#: mask cut at `alpha_ref` 0.05, as in vanilla (Joy's lash strip). It was 0/24, which
-#: sat 1.9x above the cut and speckled the strands under filtering (D103).
-ATLAS_ALPHA = 255
+ATLAS_ALPHA = 24
 
 pytestmark = pytest.mark.skipif(
     not beard.DEFAULT_ARCHIVE.is_file(),

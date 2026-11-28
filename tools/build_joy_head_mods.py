@@ -272,26 +272,11 @@ def encode_rgba_dds(arr: np.ndarray) -> bytes:
     return dds.pack_dds(dds.mip_payloads_from_image(arr), size)
 
 
-def encode_cutout_head_df_dds(
-    arr: np.ndarray,
-    base_payload: bytes | None = None,
-    *,
-    mask_alpha: int = 24,
-    mask_coverage: float = 6.0,
-    solid_alpha: int = 18,
-) -> bytes:
+def encode_cutout_head_df_dds(arr: np.ndarray, base_payload: bytes | None = None) -> bytes:
     """Encode a head atlas with coverage-preserving cutout mips.
 
     A supplied BC3 base level can be preserved verbatim while lower levels are
     built from its decoded pixels, avoiding a lossy second compression.
-
-    The top half (face, teeth, eyes) is opaque and its alpha is forced up to
-    `solid_alpha` in every mip. The bottom half is the cutout (hair, beard,
-    lashes): a texel stays under a hair when at least `mask_coverage` of 255 of
-    its area was covered, and is written as `mask_alpha`. The painters that put
-    a gloss value in the alpha (`24`, `18`) pass the defaults; the Geralt pack,
-    whose `mtr_head` is `ALPHA_MASKED` and reads the alpha as opacity, passes
-    `255, 128.0` so that a texel is drawn when half of it was hair.
     """
     cur = np.ascontiguousarray(arr, dtype=np.uint8)
     size = int(cur.shape[0])
@@ -306,7 +291,7 @@ def encode_cutout_head_df_dds(
         nxt = dds.downsample2x2(cur)
         nh, nw = nxt.shape[0], nxt.shape[1]
         if nh >= 2 and h >= 4:
-            nxt[: nh // 2, :, 3] = np.maximum(nxt[: nh // 2, :, 3], solid_alpha)
+            nxt[: nh // 2, :, 3] = np.maximum(nxt[: nh // 2, :, 3], 18)
             cur_bot = cur[h // 2 :, :, :].reshape(nh // 2, 2, nw, 2, 4).astype(np.float32)
             w_a = (cur_bot[..., 3:4] > 0).astype(np.float32)
             w_sum = w_a.sum(axis=(1, 3))
@@ -317,9 +302,9 @@ def encode_cutout_head_df_dds(
             )
             nxt[nh // 2 :, :, :3] = np.clip(np.round(rgb_bot), 0, 255).astype(np.uint8)
             a_mean = cur_bot[..., 3].mean(axis=(1, 3))
-            nxt[nh // 2 :, :, 3] = np.where(a_mean >= mask_coverage, mask_alpha, 0).astype(np.uint8)
+            nxt[nh // 2 :, :, 3] = np.where(a_mean >= 6.0, 24, 0).astype(np.uint8)
         else:
-            nxt[:, :, 3] = np.maximum(nxt[:, :, 3], solid_alpha)
+            nxt[:, :, 3] = np.maximum(nxt[:, :, 3], 18)
         cur = nxt
         w, h = nw, nh
     return dds.pack_dds(payloads, size)
@@ -1758,28 +1743,14 @@ def disable_objects_in_xml(xml_bytes: bytes, obj_names: list[str]) -> bytes:
 
 
 def patch_wild_material_config(xml_bytes: bytes, alpha_ref: str = "0.05") -> bytes:
-    """Rust's `mtr_head`: Geralt's atlas as an `ALPHA_MASKED` skin that still carries a wall contour.
-
-    The head drawable holds the face, the hair/beard cards and the lashes in one atom, so its
-    single material has to do what vanilla splits over two files: cut the cards out (the template
-    of Bonnie's `mtr_hair`) and remain a *player head*, which in every vanilla heister is
-    `CONTOUR` + `RL_PLAYERS` with `contour_color` / `contour_opacity` (`mtr_head` of Rust, Bonnie,
-    Joy, Old Hoxton). The pack used to write the masked template alone, which made the head the one
-    player material in the game that no contour pass can see: the wall outline ran up the body and
-    stopped at the collar (D103). `CONTOUR` together with `ALPHA_MASKED` is attested by shipped
-    content: `units/payday2/characters/npc_criminal_female_1`'s `mtr_hair_2` is
-    `generic:ALPHA_MASKED:CONTOUR:DIFFUSE_TEXTURE:DOUBLE_SIDED:EXTERNAL_ALPHA_REF:NORMALMAP:
-    OPACITY_TEXTURE:RL_PLAYERS:SIMPLE_TINT:SKINNED_3WEIGHTS` with both contour variables at 0.
-    """
+    """Upgrade mtr_head in Rust's .material_config files to ALPHA_MASKED mip 0 on npc_criminal_wild_1_head_df/_nm."""
     text = xml_bytes.decode("utf-8", errors="ignore")
     new_head = (
         '<material name="mtr_head" unique="true" '
-        'render_template="generic:ALPHA_MASKED:CONTOUR:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:RL_PLAYERS:SKINNED_3WEIGHTS" version="2">\n'
+        'render_template="generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS" version="2">\n'
         '        <diffuse_texture file="units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1_head_df"/>\n'
         '        <bump_normal_texture file="units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1_head_nm"/>\n'
         f'        <variable value="{alpha_ref}" type="scalar" name="alpha_ref"/>\n'
-        '        <variable value="0 0 0" type="vector3" name="contour_color"/>\n'
-        '        <variable value="0" type="scalar" name="contour_opacity"/>\n'
         "    </material>"
     )
     text = re.sub(
@@ -2418,14 +2389,11 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
         return arr
 
     # Unified 2048x2048 atlas in npc_criminal_wild_1_head_df / _nm (single vanilla mtr_head with ALPHA_MASKED, alpha_ref=0.05):
-    # Top half y in [0, 1024] (opaque skin, alpha=18..28, every texel above the 0.05 cut):
+    # Top half y in [0, 1024] (100% opaque with low natural specular alpha=18..28 > 13):
     # - [0:1024, 0:1024]     (u in [0.00, 0.50], v_img in [0.00, 0.50]): Geralt_head_BM (1024x1024, alpha=18)
     # - [0:512, 1024:2048]   (u in [0.50, 1.00], v_img in [0.00, 0.25]): Teeths_BM (1024x512 native, alpha=18)
     # - [512:1024, 1024:1536] (u in [0.50, 0.75], v_img in [0.25, 0.50]): Eyes_BM (512x512 native, alpha=28)
-    # Bottom half y in [1024, 2048] (a 0/255 cutout mask, as in vanilla: Joy's lash strip and Bonnie's
-    # `mtr_hair` carry binary alpha cut by `alpha_ref`. It was 0/24, which is 1.9x the 0.05 cut: any
-    # filtering that averaged more than 47 % background punched holes in the strand interiors, and the
-    # beard read as a speckled bright mass in game (D103)):
+    # Bottom half y in [1024, 2048] (cutout alpha=0 vs opaque alpha=22 > 13 for ALPHA_MASKED alpha_ref=0.05):
     # - [1024:2048, 0:1024]    (u in [0.00, 0.50], v_img in [0.50, 1.00]): hair_d (1024x1024)
     # - [1024:1536, 1024:2048] (u in [0.50, 1.00], v_img in [0.50, 0.75]): beard_d (1024x512 native)
     # - [1536:2048, 1024:1536] (u in [0.50, 0.75], v_img in [0.75, 1.00]): eyelashes (512x512 native)
@@ -2449,7 +2417,7 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     padded = np.pad(hair_mask, 1, mode="edge")
     neigh_sum = sum(padded[dy : dy + 1024, dx : dx + 1024] for dy in range(3) for dx in range(3))
     hair_keep = (hair_mask == 1) & (neigh_sum >= 2)
-    hair_arr[:, :, 3] = np.where(hair_keep, 255, 0).astype(np.uint8)
+    hair_arr[:, :, 3] = np.where(hair_keep, 24, 0).astype(np.uint8)
 
     # The beard's two maps are tracked build inputs of their own, written from the VTF pair by
     # `tools/extract_beard_textures.py` (the same conversions this builder used to inline); the
@@ -2466,10 +2434,10 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     fringe = beard_dil & (~beard_core)
     beard_rgb_scaled[fringe] = b_rgb_sum[fringe] / np.maximum(b_cnt[fringe, None], 1)
     beard_arr[:, :, :3] = np.clip(beard_rgb_scaled, 0, 255).astype(np.uint8)
-    beard_arr[:, :, 3] = np.where(beard_dil, 255, 0).astype(np.uint8)
+    beard_arr[:, :, 3] = np.where(beard_dil, 24, 0).astype(np.uint8)
 
     lash_arr = load_vtf_rgba("eyelashes", (512, 512))
-    lash_arr[:, :, 3] = np.where(lash_arr[:, :, 3] >= 25, 255, 0).astype(np.uint8)
+    lash_arr[:, :, 3] = np.where(lash_arr[:, :, 3] >= 25, 24, 0).astype(np.uint8)
 
     head_df_atlas[0:1024, 0:1024] = head_bm_arr
     head_df_atlas[0:512, 1024:2048] = teeth_bm_arr
@@ -2597,9 +2565,7 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
         face_blocks = np.frombuffer(face_bc3, dtype=np.uint8).reshape(256, 256, 16)
         lvl0[:256, :256, 0:8] = [18, 18, 0, 0, 0, 0, 0, 0]
         lvl0[:256, :256, 8:16] = face_blocks[:, :, 8:16]
-        return encode_cutout_head_df_dds(
-            arr, base_payload=lvl0.tobytes(), mask_alpha=255, mask_coverage=64.0
-        )
+        return encode_cutout_head_df_dds(arr, base_payload=lvl0.tobytes())
 
     head_df_dds = encode_geralt_head_df_dds(head_df_atlas, head_bm_bc3)
     head_nm_dds = encode_rgba_dds(head_nm_atlas)

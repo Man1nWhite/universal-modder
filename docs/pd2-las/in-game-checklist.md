@@ -379,30 +379,3 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
 
-
-## `Geralt_over_Rust` — the head outline and the beard cutout (2026-11-28, D103)
-
-Pack to install: `dist/Geralt/Geralt_over_Rust.zip` → extract the `Geralt over Rust` folder into
-`PAYDAY 2\assets\mod_overrides\` (native replacement, no loader). Put Rust in a heist, in the lobby and
-in the Safe House. Three things were reported in game on 2026-11-28 and this is the build that answers
-them: the head had no wall outline, and the beard read as a bright speckled mass.
-
-1. **The wall outline reaches the head.** Stand behind a wall so that the game's teammate outline
-   draws: the silhouette should run up the body onto the head and the hair, not stop at the collar.
-   `mtr_head` now carries `CONTOUR` and `RL_PLAYERS` with `contour_color` / `contour_opacity`, which is
-   what every vanilla heister head has; the pack shipped a hair-card template instead (D103). The
-   `contour_opacity=0` in the config is not the test — the game's outline effect sets it, exactly as it
-   does for the vanilla head.
-2. **The beard is a cutout, not a speckle.** In the lobby, turn the head in the light and look at the
-   chin, the moustache and the hairline at the temple: the beard should read as strands with clean
-   edges, with no dark pin-holes inside them and no bright popcorn where the strands thin out. The
-   cutout alpha went from 0/24 to 0/255 (1.9× → 20× the 0.05 cut), which is what vanilla masked hair
-   carries (D103); a speckle that survives this is a lighting problem, not the mask.
-3. **The hair from behind and from above.** Look down on the crown and at the back of the head: the
-   hair's blocks and mip steps should thin out with distance instead of turning into a solid bright
-   shell. Each card is still a duplicated triangle with unflipped normals in this build, so a card seen
-   from behind is lit as if the light were in front of it — if the rim glows, say so and the next
-   change is `DOUBLE_SIDED` with single-sided cards.
-4. **Nothing else moved.** The face, the eyes, the teeth and the glasses (`a_head`) are untouched by
-   this build: the same model bytes, the same atlas layout, `alpha_ref` still 0.05. Sunglasses and caps
-   still do not fit Geralt's head — that fit is not part of this pack.
