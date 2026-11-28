@@ -1,13 +1,14 @@
 # Source and Reference Archives
 
 Character archives, reference PAYDAY 2 mods, voice packs and community sheets the build pipelines
-read. Six folders, grouped by what reads them; every tracked file is in one of them. The packaged
-downloads are grouped under `dist/`, and previews with their source provenance are in the
-[render index](../docs/renders/README.md).
+read. Source archives and extracted inputs are grouped by what reads them; this index records their
+provenance and build outputs. Packaged downloads are grouped under `dist/`, and previews with their
+source provenance are in the [render index](../docs/renders/README.md).
 
 | Folder | Files | Size | What it is |
 |---|---|---|---|
 | `characters/` | 4 | 30.5 MB | the character sources the LAS and head packs are cut from |
+| `geralt-v2/` | 2 | 20.0 MB | the audited No Beard NIF archive and its strict provenance manifest |
 | `honoka/` | 31 | 17.4 MB | the DOAXVV export, this repo's own glTF of it, and the DDS dump |
 | `voice/` | 7 | 65.1 MB | the packs the three VO routes copy containers, tables and clips from |
 | `sheets/` | 7 | 2.3 MB | the community voice-line sheets, held as the full exports |
@@ -25,6 +26,13 @@ move costs — is `docs/audits/2026-11-26-references-inventory.md`.
 | `PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip` | Mass Effect 2 COLLADA `.dae` (`Miranda Lawson (Romance) - Adjusted Version.dae`) + `.png` textures | `tools/build_joy_head_mods.py` (the face mesh whose UVs place the L4D2 head's eyelashes) | nothing since 2026-11-26: it fed `Miranda_Romance_LAS` and `Miranda_Romance_over_Hila`, both retired (D83) |
 | `Geralt.7z` | Witcher 3 Geralt of Rivia L4D2 port archive (a subscribed Garry's Mod addon: `.mdl`/`.vvd`/`.vtx`/`.vtf`, LZMA `.gma` layout). Its `beard_d.vtf` / `beard_n.vtf` are the source of the tracked beard textures in `textures/` | `tools/build_joy_head_mods.py`; `tools/extract_beard_textures.py` (reads the two VTF) | `dist/Geralt/Geralt_over_Rust.zip` |
 | `1581859199_135363.rar` | GTA San Andreas RenderWare 3.6 ped (LibertyCity "Random4" CJ replacement: `Random4.dff` model + `Random4.txd` textures, 19,727 tris, 7-material body) | `tools/build_joy_head_mods.py` (via `tools/pd2-las/rw_dff.py`) | `dist/Arivus/Arivus_over_Hoxton.zip` (head materials 5 "head" + 6 "hair" only) |
+
+## `geralt-v2/` — 20.0 MB
+
+| File | What it is | Consumed By | Outputs in `dist/` |
+|---|---|---|---|
+| `No_Beard_Version/No Beard Version-88913-1.zip` | The Skyrim Special Edition No Beard source: a NIF head with face, eye, lash and separate long/short ponytail shapes, DDS maps and a nested BSA. The builder converts only the audited ZIP NIF/maps; the nested BSA is inventoried but not shipped | [`tools/pd2-las/build_geralt_v2_mod.py`](../tools/pd2-las/build_geralt_v2_mod.py), `geralt_import.py` | `Geralt_over_Rust_v2.a.zip` (Long Pony Tail), `Geralt_over_Rust_v2.b.zip` (Short Pony Tail) |
+| `No_Beard_Version/SOURCE.txt` | Strict provenance manifest: source URL, archive/BSA SHA-256, every extracted path, and dispositions for converted, unused and missing assets | `tools/check_pack_sources.py`, `tools/pd2-las/geralt_import.py` | none; provenance only |
 
 ## `templates/` — 57.1 MB
 

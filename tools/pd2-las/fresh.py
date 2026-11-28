@@ -47,6 +47,7 @@ import trace_run  # noqa: E402
 BUILDERS = {
     "miranda": ["tools/pd2-las/build_models.py"],
     "heads": ["tools/build_joy_head_mods.py"],
+    "geralt_v2": ["tools/pd2-las/build_geralt_v2_mod.py"],
     "honokodae": ["tools/pd2-las/build_honoko2_dae.py"],
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
     # One pack per purpose-authored bark set, same id-keyed route as voices_stream.
@@ -139,7 +140,8 @@ def copy_tree(tree: Path, outputs: list[str]) -> None:
 
 
 def require_env(plan: dict[str, list[str]]) -> None:
-    if not PY.is_file() or (plan.keys() - {"heads"} and not extract_2b.ready()):
+    needs_2b = plan.keys() - {"heads", "geralt_v2"}
+    if not PY.is_file() or (needs_2b and not extract_2b.ready()):
         raise SystemExit("no .venv or no current 2B templates: run `make -sC tools/pd2-las env` first")
 
 

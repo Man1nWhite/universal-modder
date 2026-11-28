@@ -1,0 +1,81 @@
+PACK-SOURCE|1
+MOD|No Beard Version
+URL|https://www.nexusmods.com/skyrimspecialedition/mods/88913
+ARCHIVE|No Beard Version-88913-1.zip
+ARCHIVE_SHA256|eb5ec0fc15a13081a304bfd076585dbdf244076f71ee042502bae03519a2ad1d
+BSA_MEMBER|TW3_GeraltHead.bsa
+BSA_SHA256|64d68e8e5bb00b1371c7cd8ea165813455bfaaf769615e52b85f57c52aeced1c
+BSA_SIZE|6138335
+EXTRACTED_ENTRIES|31
+DROPPED_ENTRIES|31
+FILE_COUNT|25
+DIR_COUNT|6
+MISSING|textures/actors/geralt/beard_s.dds|Referenced by the NIF ponytail shader texture set, absent from both the ZIP and nested BSA
+MANIFEST
+PATH|TYPE|SIZE|SHA256|DISPOSITION
+BSA!meshes/tw3_armor/geralt/geralt_head.nif|FILE|716291|91b2fd8cfb603e37fb6069467c5b9325726caa986ce1c52b2eaad6eca4058888|UNUSED
+BSA!textures/tw3_armor/geralt/eyelashes.dds|FILE|349680|425e6bf2fd33ced7ea428b73a5b7383e821d9d4361707afaea9caa79d11c46f9|UNUSED
+BSA!textures/tw3_armor/geralt/eyes_cubemap.dds|FILE|4304|5e5cc6c81f5adead553050b3ef010d557810f145196bb6102f76ebe110aca5be|UNUSED
+BSA!textures/tw3_armor/geralt/eyes_d.dds|FILE|174904|044e2169998b934a3d502a344c5179207b0aabddd254e02bb4fdcc020c6b9ec8|UNUSED
+BSA!textures/tw3_armor/geralt/eyes_n.dds|FILE|43832|9c95ef39ab1bca658f7107fb435fe4ca7f9eb32bfcd7c3f40be19bf29c62c6cf|UNUSED
+BSA!textures/tw3_armor/geralt/geralt_head_d.dds|FILE|2796344|35e1f9b14a0399fea2ed4c7f6ea4ac7ee61376b0eaf82361cea5876810d474e2|UNUSED
+BSA!textures/tw3_armor/geralt/geralt_head_n.dds|FILE|2796344|83c2f288e13c09acd4499ee558cf9d7e2a8f2039b1d27a7cc2f6b2be7b2fcdd5|UNUSED
+BSA!textures/tw3_armor/geralt/hair_d.dds|FILE|2796368|68c0c87961988539fed0bcace4a2fac1cee69b57892be8341790feaad92d8670|UNUSED
+BSA!textures/tw3_armor/geralt/hair_n.dds|FILE|699216|994fe405170ea0156a2302ad66e963b892ae82cbc7e1d7dfbc546d4eaaf3f978|UNUSED
+ZIP!TW3_GeraltHead.bsl|FILE|740|881eea0bd8ec51eb6ecf2c4def9a202aa1f106925b2d6799ff16609092340dd6|UNUSED
+ZIP!TW3_GeraltHead.esp|FILE|951|0576ee50722d30f829cffc2f4577325c266778107f7166a9d50f1b135e62bef0|UNUSED
+ZIP!meshes|DIR|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|DIRECTORY
+ZIP!meshes/tw3_armor|DIR|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|DIRECTORY
+ZIP!meshes/tw3_armor/geralt|DIR|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|DIRECTORY
+ZIP!meshes/tw3_armor/geralt/geralt_head.nif|FILE|1475161|fd9234998a58bb689155fe0104b945017c9f3a5b1f666a219880ea1afc7f8e9b|CONVERTED
+ZIP!textures|DIR|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|DIRECTORY
+ZIP!textures/actors|DIR|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|DIRECTORY
+ZIP!textures/actors/geralt|DIR|0|e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|DIRECTORY
+ZIP!textures/actors/geralt/beard_d.dds|FILE|699216|b7cc03547f19ad09a8a3d80ab86f1c361522ae22b9b0eae471ddbf26856ce900|UNUSED
+ZIP!textures/actors/geralt/beard_n.dds|FILE|699216|09dbfeb3bf521dc807516d503a1a8b44904854fe8ac2ce72b37962642c5e5bd9|CONVERTED
+ZIP!textures/actors/geralt/eyecubemap.dds|FILE|4304|5e5cc6c81f5adead553050b3ef010d557810f145196bb6102f76ebe110aca5be|UNUSED
+ZIP!textures/actors/geralt/eyelashes.dds|FILE|349680|425e6bf2fd33ced7ea428b73a5b7383e821d9d4361707afaea9caa79d11c46f9|CONVERTED
+ZIP!textures/actors/geralt/eyes_bm.dds|FILE|174904|044e2169998b934a3d502a344c5179207b0aabddd254e02bb4fdcc020c6b9ec8|CONVERTED
+ZIP!textures/actors/geralt/eyes_nm.dds|FILE|43832|9c95ef39ab1bca658f7107fb435fe4ca7f9eb32bfcd7c3f40be19bf29c62c6cf|CONVERTED
+ZIP!textures/actors/geralt/geralt.dds|FILE|11184952|efbb2f9bec703e2e3ebde00acdc8529367c60c0ce882fd587b3c02ab09cde5ee|UNUSED
+ZIP!textures/actors/geralt/geralt_head_bm-2.dds|FILE|2796344|35e1f9b14a0399fea2ed4c7f6ea4ac7ee61376b0eaf82361cea5876810d474e2|CONVERTED
+ZIP!textures/actors/geralt/geralt_head_mm.dds|FILE|2796344|333c122f7fe44f860defda59c1f84d3897199bed889aa329f030448a3645bb71|CONVERTED
+ZIP!textures/actors/geralt/geralt_head_nm.dds|FILE|2796344|83c2f288e13c09acd4499ee558cf9d7e2a8f2039b1d27a7cc2f6b2be7b2fcdd5|CONVERTED
+ZIP!textures/actors/geralt/geralt_n.dds|FILE|11184952|a261e9c7d2b57ec2605313f38902cc842d3a279acb2abadaafd7786656a78623|UNUSED
+ZIP!textures/actors/geralt/geralt_s.dds|FILE|11184952|989fa7fa6797594804371a673bc28f78b8beae474b308aa5febb30829db480e8|UNUSED
+ZIP!textures/actors/geralt/hair_d.dds|FILE|2796368|68c0c87961988539fed0bcace4a2fac1cee69b57892be8341790feaad92d8670|CONVERTED
+END MANIFEST
+DROPPED
+PATH|TYPE|REASON
+BSA!meshes/tw3_armor/geralt/geralt_head.nif|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/eyelashes.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/eyes_cubemap.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/eyes_d.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/eyes_n.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/geralt_head_d.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/geralt_head_n.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/hair_d.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+BSA!textures/tw3_armor/geralt/hair_n.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!TW3_GeraltHead.bsl|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!TW3_GeraltHead.esp|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!meshes|DIR|directory entry; no directory is copied into the mod
+ZIP!meshes/tw3_armor|DIR|directory entry; no directory is copied into the mod
+ZIP!meshes/tw3_armor/geralt|DIR|directory entry; no directory is copied into the mod
+ZIP!meshes/tw3_armor/geralt/geralt_head.nif|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures|DIR|directory entry; no directory is copied into the mod
+ZIP!textures/actors|DIR|directory entry; no directory is copied into the mod
+ZIP!textures/actors/geralt|DIR|directory entry; no directory is copied into the mod
+ZIP!textures/actors/geralt/beard_d.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!textures/actors/geralt/beard_n.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/eyecubemap.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!textures/actors/geralt/eyelashes.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/eyes_bm.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/eyes_nm.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/geralt.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!textures/actors/geralt/geralt_head_bm-2.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/geralt_head_mm.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/geralt_head_nm.dds|FILE|source is converted by the builder; the original file is not shipped
+ZIP!textures/actors/geralt/geralt_n.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!textures/actors/geralt/geralt_s.dds|FILE|not used by the Geralt v2 builder; deliberately not shipped
+ZIP!textures/actors/geralt/hair_d.dds|FILE|source is converted by the builder; the original file is not shipped
+END DROPPED

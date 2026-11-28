@@ -10,8 +10,9 @@ of them.
 ## What this fork adds
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: full-body and body-only Legendary Armour
-Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt), a native
-OfficeSuite + Miranda Romance body-and-head replacement for Hila, and the fork's audio — Miranda
+Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt, plus separate
+Geralt-over-Rust v2.a long-hair and v2.b short-hair packs), a native OfficeSuite + Miranda Romance body-and-head
+replacement for Hila, and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
 (`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
