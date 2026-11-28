@@ -1157,7 +1157,7 @@ GLASSES_OFFSET = (0.0,
 def office_body_zip() -> Path:
     """The OfficeSuite body build, the input the bunny pack is made from.
 
-    The LAS pack that used to ship it was retired on 2026-11-28 (D102), so the body lives in
+    The LAS pack that used to ship it was retired on 2026-11-28 (D101), so the body lives in
     `build/honoko2/dist/OfficeSuite.zip` and `build_honoko2_dae.py` writes it on demand.
     """
     import build_bunny_body_mod
@@ -1716,8 +1716,8 @@ def main(argv: list[str] | None = None) -> None:
         tpp_os, fps_os, icon_os = load_multi_mat_las_parts(
             office_body_zip(), "OfficeSuite", "officesuite", has_fps=True
         )
-        th_os = render_las_sheet(
-            "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D102",
+        render_las_sheet(
+            "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D101",
             "The 5% slim, cleared geometry in the user's revised third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70); wrist twisted on ForeArmRoll and its cut ring centred on the glove (D75) | fps_officesuite.model | "
             "Source: Honoka_DOAXVV_Secret_Reportout.dae + Tex_07(L_7)3.dds + Tex_23(L_23)2.dds",
             tpp_os,
@@ -1755,8 +1755,8 @@ def main(argv: list[str] | None = None) -> None:
     tpp_os, fps_os, icon_os = load_multi_mat_las_parts(
         office_body_zip(), "OfficeSuite", "officesuite", has_fps=True
     )
-    th_os = render_las_sheet(
-        "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D102",
+    render_las_sheet(
+        "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D101",
         "The 5% slim, cleared geometry in the user's revised third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70); wrist twisted on ForeArmRoll (D75) | First-person arms unit | "
         "Source: Honoka_DOAXVV_Secret_Reportout.dae + Tex_07(L_7)3.dds + Tex_23(L_23)2.dds",
         tpp_os,
@@ -1887,22 +1887,22 @@ def main(argv: list[str] | None = None) -> None:
     tw, th_h = 330, 440
     all_dist_cells = [
         ("Miranda_L4D2_LAS.zip", th_mir),
-        ("OfficeSuite.zip", th_os),
         ("OfficeSuite_over_Bunny.zip", th_bunny),
         *thumbs,  # Geralt, Hila L4D2
         ("Arivus_over_Hoxton.zip", th_arivus),
     ]
-    rows = (len(all_dist_cells) + 5) // 6
-    grid = Image.new("RGB", (tw * 6, th_h * rows + 58), (16, 19, 26))
+    cols = min(6, len(all_dist_cells))
+    rows = (len(all_dist_cells) + cols - 1) // cols
+    grid = Image.new("RGB", (tw * cols, th_h * rows + 58), (16, 19, 26))
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "Miranda L4D2 LAS | OfficeSuite (LAS & Hop to It override) | Geralt, Arivus, Hila | the audio-only pack"
+        "Miranda L4D2 LAS | OfficeSuite over Bunny | Geralt, Arivus, Hila | the audio-only pack"
         " (Miranda_Lawson_VO_over_Hila_Stream) has no model sheet"
         " (the Geralt/Arivus VO packs were retired and deleted 2026-11-28, D89)",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):
-        row_i, col_i = divmod(idx, 6)
+        row_i, col_i = divmod(idx, cols)
         cell = im.resize((tw, th_h), Image.Resampling.LANCZOS)
         d = ImageDraw.Draw(cell)
         d.rectangle([6, 6, tw - 6, 30], fill=(14, 17, 24))

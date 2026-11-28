@@ -29,8 +29,9 @@ rebuilt by `make -sC tools/pd2-las glb`.
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Miranda L4D2](dist/Miranda_L4D2/), [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/).
-  The Miranda folder holds the whole-family packs: the `OfficeSuite` body, the L4D2 head over
-  Hila and the voice swap.
+  The Miranda folder holds the whole-family packs: the OfficeSuite body over the vanilla bunny
+  outfit, the L4D2 head over Hila and the voice swap. Its LAS pack, `OfficeSuite.zip`, was retired
+  on 2026-11-28 (D101); the body it carried ships inside `OfficeSuite_over_Bunny.zip`.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
   renders stay in [`docs/renders/`](docs/renders/README.md) as the record.

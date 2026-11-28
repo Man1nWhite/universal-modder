@@ -32,11 +32,11 @@ TEMPLATES = extract_2b.TEMPLATES
 needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.MISSING)
 
 #: pack, the unit inside it, and the drawable that carries the outfit body
-#: The OfficeSuite body is a build intermediate since 2026-11-28 (D102): the LAS pack it
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D101): the LAS pack it
 #: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
 OFFICE_BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
-                                reason="the OfficeSuite body is a build intermediate (D102)")
+                                reason="the OfficeSuite body is a build intermediate (D101)")
 PACKS = (
     ("OfficeSuite", "officesuite"),
 )

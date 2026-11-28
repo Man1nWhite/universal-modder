@@ -12,8 +12,10 @@ and whether the zip is what git holds; `dist/<character>/<name>.zip.sha256` is t
 
 Rebuildable packs use fixed timestamps and a declared numeric code path.
 
-The DOAXVV "Secret Report" outfit is built from the Collada `.dae` by `build_honoko2_dae.py` into
-**one** pack, `OfficeSuite`. CI rebuilds it and verifies its bytes. Two earlier builds of the same source
+The DOAXVV "Secret Report" outfit is built from the Collada `.dae` by `build_honoko2_dae.py` into the
+body that `build_bunny_body_mod.py` packs as `OfficeSuite_over_Bunny`; the LAS pack it used to ship,
+`OfficeSuite`, was retired on 2026-11-28 (D101), and the body now lands in `build/honoko2/dist/`
+untracked, built on demand. CI rebuilds the bunny pack and verifies its bytes. Two earlier builds of the same source
 were removed at the user's direction and stay reachable through git history: the TMC-only build, dropped
 once the `.dae` pack proved the better one (D40), and `Honoko2`, `Honoko3` and `Honoko4` — the base,
 5%-slim and alternate-suit siblings — dropped so that only `OfficeSuite` is worked on from then on (D57).
@@ -98,7 +100,7 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | `Miranda_Romance_over_Hila` (**retired 2026-11-26, D83**) | no record | — (the ME2 Romance head over Hila) |
 | `Honoko2` (removed, D57) | 2026-11-15, outfit-menu preview, user report | yes per the user — the captures are of this pack; installed hashes not measured |
 | `Honoko3`, `Honoko4` (removed, D57) | no record | — (built after the captures; the close-ups that drove D44 were of `Honoko3`) |
-| `OfficeSuite` | 2026-11-15, user-supplied menu/lobby captures; 2026-11-25, user-supplied wrist screenshots of the D60 and D62 builds; 2026-11-26, the same user-supplied wrist captures in first person, with white dress gloves, that drove D75 (a **partial** — the wrist, not the whole outfit) | **no** — captures precede the `Tex_23(L_23)2.dds` jewelry diffuse rebuild, the first-person arms (D53) and every hand build (D55's own hands, D59's palm cut, D60's cut on the plane with no default glove, D62/D63/D65's extensions, D70's reversion to the plane and D75's wrist pass); installed hash not measured |
+| `OfficeSuite` (**retired 2026-11-28, D101; its body ships inside `OfficeSuite_over_Bunny`**) | 2026-11-15, user-supplied menu/lobby captures; 2026-11-25, user-supplied wrist screenshots of the D60 and D62 builds; 2026-11-26, the same user-supplied wrist captures in first person, with white dress gloves, that drove D75 (a **partial** — the wrist, not the whole outfit) | **no** — captures precede the `Tex_23(L_23)2.dds` jewelry diffuse rebuild, the first-person arms (D53) and every hand build (D55's own hands, D59's palm cut, D60's cut on the plane with no default glove, D62/D63/D65's extensions, D70's reversion to the plane and D75's wrist pass); installed hash not measured |
 | `OfficeSuite_over_Bunny` (native override plus SuperBLT forearm companion, D85) | 2026-11-28, user supplied screenshots of the D85 companion build and reported it **good** | **yes** per the user — the forearm companion and the native override are what the screenshots show; installed hashes not measured; see [the checklist](in-game-checklist.md#officesuite-over-bunny--native-hop-to-it-outfit-override-2026-11-27-d85) |
 | `Miranda_Lawson_VO_over_Hila` (audio/BeardLib, **dropped 2026-11-25, D61**) | 2026-11-24, user installed in `mods/` and reported vanilla Hila still playing | **no** — the keying was re-verified against BeardLib's SoundManager and the game Lua (`rb21` in both the player and team-AI paths) and still nothing played, so the pack is out of `dist/` and its builder with it; the reasoning stays in the `install` tab of `voice_lines_vox/vo_master.xlsx` |
 | `Geralt_VO_over_Rust` (audio, BeardLib `<Sounds>` on `prefix="rb16"` + Lua `SoundManager` lifecycle fix, D97) | no record | — (built 2026-11-28 from all 36 `GERALT VOICE (PAYDAY 2).zip` takes; verified in LuaJIT against BeardLib 5.2.0; see [the checklist](in-game-checklist.md)) |

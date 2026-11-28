@@ -27,7 +27,7 @@ export `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae`:
 * **One third-person BODY_ONLY LAS pack (`LegendaryArmours.officesuite`)** — the
   alternate suit and jewelry diffuses plus waist/hip/cuff fit adjustments, and a
   deterministic body tree, and a `.zip` of it in ``build/honoko2/dist`` (the LAS pack it
-  used to ship in ``dist/Miranda`` was retired on 2026-11-28, D102; ``build_bunny_body_mod.py``
+  used to ship in ``dist/Miranda`` was retired on 2026-11-28, D101; ``build_bunny_body_mod.py``
   builds this body on demand). `Honoko2`..`Honoko4`, the
   earlier base/slim/alternate-suit builds of this same source, are no longer tracked
   (D57); their bytes are in git history. `OfficeSuite` cuts the hands where the palms
@@ -76,7 +76,7 @@ import extract_2b  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 DEFAULT_TEMPLATES = extract_2b.TEMPLATES
-#: The LAS pack this builder used to ship was retired on 2026-11-28 (D102); the body is
+#: The LAS pack this builder used to ship was retired on 2026-11-28 (D101); the body is
 #: now an untracked intermediate that `build_bunny_body_mod.py` builds for itself.
 DEFAULT_OUT = REPO / "build" / "honoko2" / "dist"
 DEFAULT_WORK = REPO / "build" / "honoko2"

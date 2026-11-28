@@ -116,8 +116,11 @@ def _registrations() -> dict:
     import las_pack
 
     out = {"Miranda_LAS": las_pack.registration()}
+    # `build_honoko2_dae.PACKS` is the OfficeSuite body's spec; its LAS pack is retired (D101),
+    # so only specs whose zip still ships are compared with the writer.
     for spec in build_honoko2_dae.PACKS:
-        out[spec.pack_dir] = build_honoko2_dae.registration(spec)
+        if dist_path(REPO, f"{spec.pack_dir}.zip").is_file():
+            out[spec.pack_dir] = build_honoko2_dae.registration(spec)
     return out
 
 
@@ -158,7 +161,7 @@ def test_that_writer_gives_each_tracked_pack_its_files():
         if told.glove_adapter:
             label = told.display_name
             assert writer.render_glove_adapter_lua(told.item_id, label) == text(f"/hooks/{told.item_id}_glove_adapter.lua"), name
-    for name in ("Miranda_LAS", "OfficeSuite", "Miranda_L4D2_over_Hila"):
+    for name in ("Miranda_LAS", "Miranda_L4D2_over_Hila"):
         assert writer.zip_bytes(_pack(name).items()) == (dist_path(REPO, f"{name}.zip")).read_bytes(), name
 
 

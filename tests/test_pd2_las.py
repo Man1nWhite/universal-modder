@@ -19,11 +19,11 @@ from dist_paths import dist_path  # noqa: E402
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-#: The OfficeSuite body is a build intermediate since 2026-11-28 (D102): the LAS pack it
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D101): the LAS pack it
 #: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
 OFFICE_BODY = REPO / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
-                                reason="the OfficeSuite body is a build intermediate (D102)")
+                                reason="the OfficeSuite body is a build intermediate (D101)")
 SOURCE_ZIP = REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 

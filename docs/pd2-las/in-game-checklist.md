@@ -108,7 +108,7 @@ levels are there for motion, and only the game shows motion.
 
 ## OfficeSuite — the jewelry diffuse (2026-11-18)
 
-**Retired, D102:** the LAS pack is gone. The outfit installs only as
+**Retired, D101:** the LAS pack is gone. The outfit installs only as
 `dist/Miranda/OfficeSuite_over_Bunny.zip` (extract `OfficeSuite over Bunny/` into
 `PAYDAY 2\assets\mod_overrides\`, plus the bundled `mods/` companion); the checks below
 still describe the body it carries.

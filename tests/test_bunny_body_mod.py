@@ -38,7 +38,8 @@ from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
 PACK = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
-SOURCE = dist_path(ROOT, "OfficeSuite.zip")
+#: the OfficeSuite body, a build intermediate since the LAS pack was retired (D101)
+SOURCE = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 PREFIX = f"{MOD_PREFIX}/"
 
 HAND_AND_FINGER_HASHES = {

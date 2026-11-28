@@ -7,7 +7,7 @@
 Reads the OfficeSuite body — the 5% slim DOAXVV Honoka "Secret Report" outfit with the
 D70 palm cut and the D75 ``ForeArmRoll`` wrist twist — which it builds itself through
 ``build_honoko2_dae.py`` into ``build/honoko2/dist/OfficeSuite.zip`` when that intermediate
-is not on disk (the LAS pack it used to ship was retired on 2026-11-28, D102), and
+is not on disk (the LAS pack it used to ship was retired on 2026-11-28, D101), and
 ``references/templates/ccmt_acc_bunny.7z`` (the vanilla ``player_styles.bunny``
 units), and emits ``dist/Miranda/OfficeSuite_over_Bunny.zip`` for installation in
 ``PAYDAY 2\\assets\\mod_overrides\\`` without BeardLib or Legendary Armour Skins. A bundled SuperBLT companion disables
@@ -53,7 +53,7 @@ from las_outfit_pack import zip_bytes  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 #: `build/honoko2/dist/OfficeSuite.zip`, written by `build_honoko2_dae.py`. It used to be a
-#: shipped pack; that LAS pack was retired on 2026-11-28 (D102) and this builder now builds
+#: shipped pack; that LAS pack was retired on 2026-11-28 (D101) and this builder now builds
 #: the body for itself when the intermediate is not on disk.
 DEFAULT_SOURCE = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 DEFAULT_BUNNY_ARCHIVE = ROOT / "references/templates/ccmt_acc_bunny.7z"

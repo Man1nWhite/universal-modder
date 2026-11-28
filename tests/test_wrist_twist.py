@@ -29,11 +29,10 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import build_models as bm  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import extract_2b  # noqa: E402
-from dist_paths import dist_path  # noqa: E402
 
 TEMPLATES = extract_2b.TEMPLATES
 needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.MISSING)
-#: The OfficeSuite body is a build intermediate since 2026-11-28 (D102): the LAS pack it
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D101): the LAS pack it
 #: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
 BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 
@@ -111,7 +110,7 @@ def _info_text(pack):
 def _info(pack=BODY):
     path = Path(pack)
     if not path.is_file():
-        pytest.skip("the OfficeSuite body is a build intermediate (D102): `make -sC tools/pd2-las bunny` writes it")
+        pytest.skip("the OfficeSuite body is a build intermediate (D101): `make -sC tools/pd2-las bunny` writes it")
     return _info_text(pack)
 
 

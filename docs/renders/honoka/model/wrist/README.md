@@ -17,7 +17,8 @@ OFFICESUITE_SKIN_MODEL=build/honoko2/officesuite/officesuite.model \
 ```
 
 `tools/pd2-las/wrist_compare.py out.png --before MODEL --glove sydney --pose ext30_twist` adds a
-"before" panel (any `g_body` model; `git show <rev>:dist/Honoka/OfficeSuite.zip` unpacks to one) and
+"before" panel (any `g_body` model; `git show <rev>:dist/Miranda/OfficeSuite.zip`, the pack retired
+in D101, unpacks to one) and
 prints the number below for both.
 
 ## What the number says

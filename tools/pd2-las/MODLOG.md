@@ -1,3 +1,30 @@
+## 2026-11-28 — the OfficeSuite LAS pack is retired; the bunny pack builds its own body (D101)
+
+**The ask.** *"Delete LAS version of officesuit, but keep over bunny option."* Two packs, one outfit:
+`OfficeSuite` was the BeardLib `LegendaryArmours.officesuite` registration (LAS), `OfficeSuite_over_Bunny`
+the native `mod_overrides` replacement of Hop to It. The LAS one is gone.
+
+**What went.** `dist/Miranda/OfficeSuite.zip` and its `.sha256`; the row in `packs.py`; the `honokodae`
+make target and `tasks.py` entry; the `fresh.py` builder; `status.LAS_TARGETS` is one outfit again
+(`build`); the duplicate bunny row in `tools/pd2-las/README.md`; `honokodae` out of `AGENTS.md`'s
+target row, `test_tasks`, `test_determinism`.
+
+**What did not.** The body. `build_honoko2_dae.py` writes it to `build/honoko2/dist/OfficeSuite.zip`
+(untracked, no sidecar), and `build_bunny_body_mod.py` calls `ensure_body()` to build it when the
+intermediate is missing, so a clean clone still produces the shipped zip from source.
+
+**Proved.** From an empty `build/`: the body came out at `5,768,993 B`, sha256 `1b34bbea…` (the bytes
+the retired pack carried), and `dist/Miranda/OfficeSuite_over_Bunny.zip` was written **byte-identical**
+to the tracked one — `git status dist/` clean. Retiring the pack costs no shipped byte.
+
+**Renders.** The three sheets of the body (`24_OfficeSuite`, `35_OfficeSuite_fps`,
+`37_OfficeSuite_wrist`) stay as provenance and now read `office_body_zip()`; their captions name the
+OfficeSuite body instead of a `dist/` pack. The overview sheet loses the cell that was the pack.
+
+**Tests.** `OFFICE_BODY`/`SOURCE` point at the intermediate and the body-reading tests skip when it is
+absent; `test_pd2_las_invariants.ITEMS` keeps `Miranda_LAS`; `test_one_implementation` compares the
+writer only for specs whose zip still ships. Full suite 1111 passed, 19 skipped.
+
 ## 2026-11-28 — the Glasses.7z eyewear on the over-Hila head (render only)
 
 **The ask.** *"Got you glasses, check references/templates/Glasses.7z"* — the user supplied an archive on `main`
@@ -55,15 +82,15 @@ still needs a mask `.model`/`.unit` (the per-mask offset lives there).
 
 ## 2026-11-28 — Miranda over Sydney is withdrawn; the user keeps Hila
 
-**The ask.** *"Delete Sydney, Hila is better."* The pack built earlier today (D101) is gone: the
+**The ask.** *"Delete Sydney, Hila is better."* The pack built earlier today is gone: the
 revert removes `dist/Miranda_L4D2/Miranda_L4D2_over_Sydney.zip` and its sidecar, the `heads` row
-and its builder path, `test_tracked_sydney_head_replacement_pack`, D101 and its index link, the
+and its builder path, `test_tracked_sydney_head_replacement_pack`, the decision entry and its index link, the
 over-sydney sheet and the overview cell, and the Sydney lines in the checklist, READMEs,
 Makefile/tasks/CI. The builder's Sydney route is not kept as dead code; it is in the history
 (`2835990`, reverted) if the decision ever comes back.
 
 **What stays.** `Miranda_L4D2_over_Hila` is untouched: its sheet, README and checklist section are
-what the branch ships. The over-sydney render folder returns to its pre-D101 state (the Romance
+what the branch ships. The over-sydney render folder returns to the state it had before the Sydney entry (the Romance
 sheet, D83) and the dist overview to its six-pack sheet.
 
 **Measured.** Hila's pack rebuilds byte-identically (`8b598ca42bac`), and its model keeps vanilla's

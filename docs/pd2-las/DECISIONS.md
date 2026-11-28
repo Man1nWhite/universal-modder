@@ -47,7 +47,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
-*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope)
+*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D101](#d101--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack)
 
 ## Product and routes
 
@@ -2981,3 +2981,38 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Source:** the user's 2026-11-28 in-game screenshots (`build/uploads-2026-11-28/`); measurement
   scripts in `build/` (`violation_analysis.py`, `measure_envelopes.py`, `armcheck.py`).
 - **Status:** holds; awaiting the user's in-game check of the rebuilt bytes.
+
+### D101 — The OfficeSuite LAS pack is retired; its body is a build intermediate of the bunny pack
+
+- **Decided:** 2026-11-28, by the owner: *"delete LAS version of officesuit, but keep over bunny option."*
+- **Decision:** `dist/Miranda/OfficeSuite.zip` and its `.sha256` are gone with the row in `packs.py`, the
+  `honokodae` make target and `tasks.py` entry, the `fresh.py` builder and the `LAS_TARGETS` pair in
+  `status.py`. The **body is not deleted**: `build_honoko2_dae.py` writes it to
+  `build/honoko2/dist/OfficeSuite.zip` (untracked, no sidecar), and `build_bunny_body_mod.py` builds it
+  through `ensure_body()` when the intermediate is not on disk, instead of reading a shipped pack.
+- **Why:** the two packs were the same outfit by two routes — `OfficeSuite` was the BeardLib
+  `LegendaryArmours.officesuite` LAS registration (`main.xml`, hooks, localization, `own_hands`, the
+  glove adapter), `OfficeSuite_over_Bunny` the native `mod_overrides` replacement of Hop to It that
+  needs no BeardLib and no LAS. The owner keeps the native route, so the LAS route and everything that
+  existed only to ship it go; what the body's passes produce (the 5% slim, the clearance trim, the D70
+  palm cut, the D75 wrist twist) still ships, inside the bunny pack.
+- **Proved, not assumed:** from an empty `build/`, `build_bunny_body_mod.py` built the body
+  (`5,768,993 B`, sha256 `1b34bbea…` — the bytes the retired pack carried) and then wrote
+  `dist/Miranda/OfficeSuite_over_Bunny.zip` **byte-identical** to the tracked one. So retiring the pack
+  costs no shipped byte; it costs the LAS registration, which is the thing being retired.
+- **What moves with it:** three render sheets depicted the pack (`24_OfficeSuite`, `35_OfficeSuite_fps`,
+  `37_OfficeSuite_wrist`). They stay as provenance and now read the body build through
+  `office_body_zip()`; their captions name the OfficeSuite body rather than a pack. The duplicate
+  bunny row in `tools/pd2-las/README.md` folds into one. `docs/pd2-las/in-game-checklist.md` marks its
+  two OfficeSuite install sections retired and points at `OfficeSuite_over_Bunny.zip`.
+- **Tests:** `test_pd2_las.py`, `test_palm_cut.py`, `test_wrist_twist.py` and `test_bunny_body_mod.py`
+  read the body through one `OFFICE_BODY`/`SOURCE` constant and skip when the intermediate is absent;
+  the invariant list (`ITEMS`) keeps `Miranda_LAS` only; the builder lists in `test_tasks`,
+  `test_determinism` and `AGENTS.md` lose `honokodae`; `test_one_implementation` compares the writer
+  only for specs whose zip still ships.
+- **Not this:** keeping the pack as an unmaintained second route (it is the thing being deleted);
+  deleting the body with it (the bunny pack is built from it); leaving the LAS hooks in the body
+  builder (nothing would publish them).
+- **Source:** `docs/pd2-las/ADD-A-PACK.md` §"Retire a pack"; `tools/pd2-las/{packs,tasks,fresh,status}.py`;
+  `tools/pd2-las/{build_honoko2_dae,build_bunny_body_mod}.py`; `tests/test_bunny_body_mod.py`.
+- **Status:** holds; the bunny pack is unchanged in bytes and still the only route to the outfit.
