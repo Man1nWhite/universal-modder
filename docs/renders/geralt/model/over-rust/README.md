@@ -10,7 +10,7 @@
 
 ## v2 hairstyle comparison
 
-The left half is v2.a **Long Pony Tail**; the right half is v2.b **Short Pony Tail**. Both use the model and atlas from their own built ZIP, with matching views and framing.
+The left half is v2.a **Long Pony Tail**; the right half is v2.b **Short Pony Tail**. Both use the model and atlas from their own rebuilt ZIP, with matching views and framing. The corrected models retain the source NIF neck and omit the synthetic extension that produced visible triangular faceting and neck texture patches in the user's earlier in-game captures.
 
 ![Geralt v2 Long Pony Tail vs Short Pony Tail](geralt_over_rust_v2_hairstyle_comparison.png)
 

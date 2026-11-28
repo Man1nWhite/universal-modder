@@ -27,19 +27,14 @@ from pack_sources import SourceManifestError  # noqa: E402
 
 @pytest.fixture(scope="module")
 def mesh_inputs():
-    """Build the import contract and its measured Rust body reference once for this module."""
+    """Build the source import contract and sidecars once for this module."""
     import_path = geralt_import.build_import(force=True)
     document = json.loads(import_path.read_text(encoding="utf-8"))
     shapes = {
         record["name"]: geralt_v2._npz_shape(ROOT / "build/geralt_import", record)
         for record in document["shapes"]
     }
-    model_member = (f"Geralt over Rust/{v1.WILD_UNIT_DIR}/"
-                   "npc_criminal_wild_1.model")
-    with zipfile.ZipFile(geralt_v2.BASE_V1) as archive:
-        model_file, _pointers, _head = geralt_import._g_head_contract(archive.read(model_member))
-        body = geralt_import._drawable_contract(model_file, "g_body")
-    return document, shapes, body
+    return document, shapes
 
 
 def test_variant_names_and_hair_mapping_are_explicit():
@@ -52,7 +47,7 @@ def test_variant_names_and_hair_mapping_are_explicit():
 
 
 def test_composed_mesh_variant_and_quality_contract(mesh_inputs):
-    document, shapes, body = mesh_inputs
+    document, shapes = mesh_inputs
     expected_profiles = {
         variant["label"]: {
             "hair_shape": variant["hair_shape"],
@@ -61,9 +56,11 @@ def test_composed_mesh_variant_and_quality_contract(mesh_inputs):
         for variant in geralt_v2.VARIANTS.values()
     }
     assert document["pack_variants"] == expected_profiles
+    candidate = document["placement"]["neck_boundary_reference"]["rejected_neck_extension_candidate"]
+    assert candidate["emitted"] is False
 
     for variant, contract in geralt_v2.VARIANTS.items():
-        packed, stats = geralt_v2._compose_mesh(document, shapes, body, variant)
+        packed, stats = geralt_v2._compose_mesh(document, shapes, variant)
         assert stats["selected_hair"] == contract["hair_shape"]
         assert stats["omitted_shapes"] == [contract["omitted_hair_shape"]]
         assert contract["hair_shape"] in stats["per_shape"]
@@ -109,24 +106,11 @@ def test_composed_mesh_variant_and_quality_contract(mesh_inputs):
         assert np.allclose(weights.sum(axis=1), 1.0, atol=1e-6, rtol=0.0)
         assert stats["skin_weight_validation"]["max_sum_error"] <= 1e-6
 
-        skirt = stats["neck_skirt"]
-        assert skirt["added_vertices"] == 180
-        assert skirt["added_triangles"] == 360
-        assert skirt["top_seam_closed_edges"] == 60
-        assert skirt["bottom_boundary_edges"] == 60
-        assert skirt["source_boundary_edges"] == skirt["combined_boundary_edges"]
-        assert skirt["source_nonmanifold_edges"] == skirt["combined_nonmanifold_edges"]
-        assert skirt["source_orientation_conflicts"] == skirt["combined_orientation_conflicts"]
-        assert skirt["new_skirt_edges"] == {
-            "two_face": 480,
-            "bottom_boundary": 60,
-            "nonmanifold": 0,
-            "orientation_conflicts": 0,
-        }
-        ring_checks = skirt["ring_checks"]
-        assert [ring["inside_count"] for ring in ring_checks] == [12, 24, 30, 60]
-        assert all(ring["vertex_count"] == 60 for ring in ring_checks)
-        assert ring_checks[-1]["inside_count"] == ring_checks[-1]["vertex_count"]
+        neck = stats["neck_bridge"]
+        assert neck["method"] == "retain original NIF neck; no synthetic extension"
+        assert neck["source_boundary_vertices"] == 60
+        assert neck["added_vertices"] == 0
+        assert neck["added_triangles"] == 0
 
 
 def test_built_zips_are_isolated_and_preserve_v1():

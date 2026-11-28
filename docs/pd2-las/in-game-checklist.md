@@ -385,7 +385,12 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
 
-## Geralt over Rust v2 — hairstyle selection (not yet seen in game)
+## Geralt over Rust v2 neck and collar correction (retest required)
+
+On 2026-11-28, the user supplied in-game screenshots showing triangular neck faceting and
+texture patches; the installed variant and ZIP hash were not identified. Both variants were
+rebuilt to keep the source NIF neck and remove the synthetic extension. The corrected bytes
+still need an in-game check.
 
 Choose exactly one pack: `dist/Geralt/Geralt_over_Rust_v2.a.zip` is **Long Pony Tail**;
 `dist/Geralt/Geralt_over_Rust_v2.b.zip` is **Short Pony Tail**. Extract the chosen ZIP's
@@ -400,10 +405,12 @@ as `Geralt_over_Rust.zip`; it is not modified by this build.
    the front and both sides under the lobby/menu lighting. Look for missing cutout strands,
    opaque blocks, normal-map inversion, texture bleed into the other hairstyle's atlas cell,
    or a misplaced/empty portrait.
-3. **Neck and movement.** Inspect the head-to-neck seam from front, side and back at close range;
-   report any gap, visible skirt edge, body intersection or floating skin. Turn the head and check
-   ordinary heist movement for neck pinching, hair clipping and deformation.
+3. **Neck and movement.** From front, side and back close-ups, confirm the old triangular patches
+   and texture distortion are gone; check that the neck skin meets the collar without a gap,
+   floating surface or body intersection. Turn the head and check ordinary heist movement for
+   neck pinching, hair clipping and deformation. The corrected packs retain the original NIF neck
+   and add no synthetic neck bridge.
 4. **Evidence.** Record the exact variant filename and its `.sha256` digest, game resolution and
    graphics settings; include menu/lobby screenshots and the session's crash/BLT logs. The offline
-   topology, UV, normal, texture and skinweight checks do not establish in-game behavior.
+   topology, UV, normal, texture and render checks do not establish in-game behavior.
 

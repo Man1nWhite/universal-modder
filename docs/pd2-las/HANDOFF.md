@@ -90,8 +90,9 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | --- | --- | --- |
 | `Miranda_L4D2_LAS` (eye is the supplied picture since D84) | no record | — |
 | `Geralt_over_Rust` | no record | — |
-| `Geralt_over_Rust_v2.a` (Long Pony Tail; see [variant/build audit](GERALT_V2.md)) | no record | — (offline build and pack audits only; not yet installed in game) |
-| `Geralt_over_Rust_v2.b` (Short Pony Tail; install instead of v2.a) | no record | — (offline build and pack audits only; not yet installed in game) |
+| `Geralt_over_Rust_v2` (user screenshots; variant/hash unknown) | 2026-11-28, character-menu close-ups show triangular neck/collar faceting and texture patches | **no** — screenshots do not identify the installed ZIP/hash; both corrected variants remove the synthetic neck bridge and still need retest |
+| `Geralt_over_Rust_v2.a` (Long Pony Tail; see [variant/build audit](GERALT_V2.md)) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
+| `Geralt_over_Rust_v2.b` (Short Pony Tail; install instead of v2.a) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
 | `Arivus_over_Hoxton` | 2026-11-25 (face, D66/D69-era bytes) | **no** — rebuilt again for D79 (neck rim, skirt, skinning); the D72 neck and the `bone_offset` fix have never been in game |
 | `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100) | 2026-11-28, user supplied screenshots and reported head clipping: the eyewear cutting the brow/cheek, the temple arm riding over the hair, the tip glinting through the jaw curtain | **no** — the head was rebuilt the same day against vanilla Hila's own head envelope (D100) to answer all three; the corrected bytes still need the in-game check |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |

@@ -4,10 +4,11 @@
     make -sC tools/pd2-las geralt_v2
 
 The builder never writes or rebuilds ``Geralt_over_Rust.zip``. It verifies the pinned v1
-archive, reads Rust's ``g_head`` and ``g_body`` as measured placement references, then writes
-``Geralt_over_Rust_v2.a.zip`` (Long Pony Tail) and ``Geralt_over_Rust_v2.b.zip`` (Short Pony
-Tail), each with a SHA-256 sidecar. Install only one variant. In each pack, only the two
-Wild-unit models, the two head textures, and the HUD icon may differ from v1; every other
+archive, uses the audited ``g_head`` eye fit, and retains the source NIF neck without a synthetic
+extension (the earlier radial skirt caused visible neck faceting in user-supplied game captures).
+It then writes ``Geralt_over_Rust_v2.a.zip`` (Long Pony Tail) and ``Geralt_over_Rust_v2.b.zip``
+(Short Pony Tail), each with a SHA-256 sidecar. Install only one variant. In each pack, only the
+two Wild-unit models, the two head textures, and the HUD icon may differ from v1; every other
 member must remain byte-identical.
 
 The build first refreshes ``build/geralt_import/geralt_head_import.json`` and its shape/DDS
@@ -69,22 +70,6 @@ ATLAS_CELL_GUTTER_PIXELS = 2
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def _edge_audit(triangles: np.ndarray) -> tuple[dict[tuple[int, int], int], set[tuple[int, int]]]:
-    """Count undirected edge incidence and two-face orientation conflicts."""
-    incidence: dict[tuple[int, int], int] = {}
-    direction: dict[tuple[int, int], int] = {}
-    for tri in np.asarray(triangles, dtype=np.int64):
-        for first, second in ((int(tri[0]), int(tri[1])),
-                              (int(tri[1]), int(tri[2])),
-                              (int(tri[2]), int(tri[0]))):
-            key = (min(first, second), max(first, second))
-            incidence[key] = incidence.get(key, 0) + 1
-            direction[key] = direction.get(key, 0) + (1 if first < second else -1)
-    conflicts = {edge for edge, count in incidence.items()
-                 if count == 2 and direction[edge] != 0}
-    return incidence, conflicts
 
 
 def _deduplicate_mesh_precise(vertices: np.ndarray, normals: np.ndarray, uvs: np.ndarray,
@@ -316,216 +301,21 @@ def _split_shape(shape: dict[str, np.ndarray], cell: list[float], name: str
     }
 
 
-def _edge_direction(triangles: np.ndarray, edge_a: int, edge_b: int) -> tuple[int, int] | None:
-    """The oriented direction of a boundary edge in the one adjacent source triangle."""
-    key = (min(edge_a, edge_b), max(edge_a, edge_b))
-    found = None
-    for a, b, c in triangles:
-        for first, second in ((int(a), int(b)), (int(b), int(c)), (int(c), int(a))):
-            if (min(first, second), max(first, second)) == key:
-                if found is not None:
-                    raise SourceManifestError(f"neck edge {key} has more than one adjacent triangle")
-                found = (first, second)
-    if found is None:
-        raise SourceManifestError(f"neck edge {key} has no adjacent triangle")
-    return found
-
-
-def _add_neck_skirt(head: dict[str, np.ndarray], body_model: dict, fit: dict,
-                    neck: dict) -> tuple[dict[str, np.ndarray], dict]:
-    """Extrude the source's 60-edge neck boundary to a measured, body-enclosed end ring."""
-    source_p = np.asarray(head["vertices"], dtype=np.float64)
-    source_n = np.asarray(head["normals"], dtype=np.float64)
-    source_uv = np.asarray(head["uv"], dtype=np.float64)
-    source_t = np.asarray(head["triangles"], dtype=np.int64)
-    source_ring = [int(index) for index in neck["source_loop"]]
-    if len(source_ring) != 60:
-        raise SourceManifestError(f"neck skirt requires the audited 60-vertex source loop, got {len(source_ring)}")
-
-    config = neck["body_skirt"]
-    if config["body_drawable"] != "g_body" or config["bottom_ring_vertex_count"] != len(source_ring):
-        raise SourceManifestError("neck-skirt import contract does not match this source ring/body")
-    scale = float(fit["scale"])
-    translation = np.asarray(fit["translation"], dtype=np.float64)
-    mapped_ring = source_p[source_ring] * scale + translation
-    axis_xy = np.asarray(config["axis_xy_cm"], dtype=np.float64)
-    tuck = float(config["radial_scale"])
-    bottom_z = float(config["bottom_z_cm"])
-    bottom_ring = np.column_stack([
-        axis_xy + (mapped_ring[:, :2] - axis_xy) * tuck,
-        np.full(len(source_ring), bottom_z, dtype=np.float64),
-    ])
-    body_vertices = np.asarray(body_model["geometry"]["verts"], dtype=np.float64)
-    body_triangles = np.asarray(body_model["triangles"], dtype=np.int64)
-    inside = gi._ray_parity_inside(bottom_ring, body_vertices, body_triangles)
-    if int(inside.sum()) != len(bottom_ring):
-        raise SourceManifestError(f"neck-skirt end ring is not inside Rust g_body: "
-                                  f"{int(inside.sum())}/{len(bottom_ring)} vertices")
-    distances = gi._point_surface_distances(bottom_ring, body_vertices, body_triangles)
-    if (float(distances.max()) > 3.0
-            or abs(float(np.percentile(distances, 95)) - float(config["bottom_ring_surface_distance_cm"]["p95"])) > 0.05):
-        raise SourceManifestError("neck-skirt end ring no longer matches the audited g_body surface distances")
-
-    source_uv_ring = source_uv[source_ring]
-    source_v_tiles = np.floor(source_uv_ring[:, 1]).astype(np.int64)
-    if not np.all(source_v_tiles == -1):
-        raise SourceManifestError("neck UV extension expects the measured source V=-1 tile")
-    bottom_v = float(config["bottom_uv_image_v_fraction"]) - 1.0
-    if not -1.0 < bottom_v < 0.0:
-        raise SourceManifestError(f"neck skirt UV row {bottom_v} is outside the source V=-1 tile")
-
-    source_count = len(source_p)
-    new_vertices = []
-    new_normals = []
-    new_uvs = []
-    level_indices = [np.asarray(source_ring, dtype=np.int64)]
-    fractions = [float(value) for value in config["intermediate_fractions"]] + [1.0]
-    for fraction in fractions:
-        radial_scale = 1.0 + (tuck - 1.0) * fraction
-        positions = np.column_stack([
-            axis_xy + (mapped_ring[:, :2] - axis_xy) * radial_scale,
-            mapped_ring[:, 2] + fraction * (bottom_z - mapped_ring[:, 2]),
-        ])
-        v = source_uv_ring[:, 1] + fraction * (bottom_v - source_uv_ring[:, 1])
-        uv = np.column_stack([source_uv_ring[:, 0], v])
-        start = source_count + sum(len(items) for items in new_vertices)
-        level_indices.append(np.arange(start, start + len(source_ring), dtype=np.int64))
-        new_vertices.append(positions)
-        new_normals.append(np.zeros((len(source_ring), 3), dtype=np.float64))
-        new_uvs.append(uv)
-
-    skirt_triangles = []
-    for index, a in enumerate(source_ring):
-        next_index = (index + 1) % len(source_ring)
-        b = source_ring[next_index]
-        edge_direction = _edge_direction(source_t, a, b)
-        for level in range(len(level_indices) - 1):
-            top_a, top_b = int(level_indices[level][index]), int(level_indices[level][next_index])
-            bottom_a = int(level_indices[level + 1][index])
-            bottom_b = int(level_indices[level + 1][next_index])
-            if edge_direction == (a, b):
-                pair = [(top_b, top_a, bottom_a), (top_b, bottom_a, bottom_b)]
-            elif edge_direction == (b, a):
-                pair = [(top_a, top_b, bottom_b), (top_a, bottom_b, bottom_a)]
-            else:
-                raise SourceManifestError(f"neck boundary edge {a}-{b} has invalid winding")
-            skirt_triangles.extend(pair)
-
-    vertices = np.vstack([source_p, *new_vertices]).astype(np.float32)
-    normals = np.vstack([source_n, *new_normals]).astype(np.float32)
-    uvs = np.vstack([source_uv, *new_uvs]).astype(np.float32)
-    triangles = np.vstack([source_t, np.asarray(skirt_triangles, dtype=np.int64)]).astype(np.int32)
-    if len(set(source_ring)) != len(source_ring):
-        raise SourceManifestError("neck-skirt boundary loop repeats a source vertex")
-    source_edges, source_orientation_conflicts = _edge_audit(source_t)
-    combined_edges, combined_orientation_conflicts = _edge_audit(triangles)
-    ring_edges = {tuple(sorted((int(a), int(b))))
-                  for a, b in zip(source_ring, source_ring[1:] + source_ring[:1])}
-    bottom_ring = [int(index) for index in level_indices[-1]]
-    bottom_edges = {tuple(sorted((a, b)))
-                    for a, b in zip(bottom_ring, bottom_ring[1:] + bottom_ring[:1])}
-    source_boundary = {edge for edge, count in source_edges.items() if count == 1}
-    combined_boundary = {edge for edge, count in combined_edges.items() if count == 1}
-    source_nonmanifold = {edge for edge, count in source_edges.items() if count > 2}
-    combined_nonmanifold = {edge for edge, count in combined_edges.items() if count > 2}
-    new_edges = {edge for edge in combined_edges if edge[0] >= source_count or edge[1] >= source_count}
-    if any(combined_edges[edge] != (1 if edge in bottom_edges else 2) for edge in new_edges):
-        raise SourceManifestError("neck skirt has an open/non-manifold edge away from its bottom ring")
-    if not ring_edges.issubset(source_boundary) or any(combined_edges.get(edge) != 2 for edge in ring_edges):
-        raise SourceManifestError("neck skirt did not close every source boundary edge at the head seam")
-    if (source_boundary - ring_edges) != (combined_boundary - bottom_edges):
-        raise SourceManifestError("neck-skirt boundary audit found an unexpected open edge")
-    if source_nonmanifold != combined_nonmanifold:
-        raise SourceManifestError("neck skirt introduced or removed a non-manifold source edge")
-    if source_orientation_conflicts != combined_orientation_conflicts:
-        raise SourceManifestError("neck skirt introduced a two-face orientation conflict")
-    if any(edge in combined_orientation_conflicts for edge in new_edges):
-        raise SourceManifestError("neck skirt has an interior edge with inconsistent face winding")
-    skirt_edge_directions: dict[tuple[int, int], list[tuple[int, int]]] = {}
-    for tri in np.asarray(skirt_triangles, dtype=np.int64):
-        for first, second in ((int(tri[0]), int(tri[1])),
-                              (int(tri[1]), int(tri[2])),
-                              (int(tri[2]), int(tri[0]))):
-            skirt_edge_directions.setdefault((min(first, second), max(first, second)), []).append((first, second))
-    for a, b in zip(source_ring, source_ring[1:] + source_ring[:1]):
-        source_direction = _edge_direction(source_t, int(a), int(b))
-        skirt_directions = skirt_edge_directions.get((min(int(a), int(b)), max(int(a), int(b))), [])
-        if len(skirt_directions) != 1 or skirt_directions[0] != source_direction[::-1]:
-            raise SourceManifestError(f"neck-skirt seam edge {a}-{b} is not oppositely wound")
-
-    world_vertices = vertices.astype(np.float64)
-    world_vertices[:source_count] = world_vertices[:source_count] * scale + translation
-    face_vectors = np.cross(
-        world_vertices[triangles[:, 1]] - world_vertices[triangles[:, 0]],
-        world_vertices[triangles[:, 2]] - world_vertices[triangles[:, 0]],
-    )
-    valid_faces = np.linalg.norm(face_vectors, axis=1) > 1e-10
-    normal_sums = np.zeros_like(world_vertices)
-    for corner in range(3):
-        np.add.at(normal_sums, triangles[valid_faces, corner], face_vectors[valid_faces])
-    corrected_vertices = np.unique(np.concatenate([
-        np.asarray(source_ring, dtype=np.int64),
-        np.arange(source_count, len(vertices), dtype=np.int64),
-    ]))
-    correction_lengths = np.linalg.norm(normal_sums[corrected_vertices], axis=1, keepdims=True)
-    if np.any(correction_lengths < 1e-10):
-        raise SourceManifestError("neck-skirt normal reconstruction found a zero-area vertex fan")
-    normals[corrected_vertices] = (normal_sums[corrected_vertices]
-                                   / correction_lengths).astype(np.float32)
-
-    ring_checks = []
-    for fraction, ring_indices in zip([0.0, *fractions], level_indices):
-        points = world_vertices[ring_indices]
-        ring_inside = gi._ray_parity_inside(points, body_vertices, body_triangles)
-        ring_distances = gi._point_surface_distances(points, body_vertices, body_triangles)
-        ring_checks.append({
-            "fraction": float(fraction),
-            "inside_count": int(ring_inside.sum()),
-            "vertex_count": int(len(points)),
-            "surface_distance_cm": {
-                "min": float(ring_distances.min()),
-                "median": float(np.median(ring_distances)),
-                "p95": float(np.percentile(ring_distances, 95)),
-                "max": float(ring_distances.max()),
-            },
-        })
-    if ring_checks[-1]["inside_count"] != len(bottom_ring):
-        raise SourceManifestError("neck-skirt final ring failed the 4-ray g_body containment audit")
-
-    return {"vertices": vertices, "normals": normals, "uv": uvs, "triangles": triangles}, {
-        "added_vertices": int(sum(len(items) for items in new_vertices)),
-        "added_triangles": int(len(skirt_triangles)),
-        "normal_corrected_vertices": int(len(corrected_vertices)),
-        "source_ring_vertices": source_ring,
-        "intermediate_fractions": fractions[:-1],
-        "end_ring_inside_body_count": int(inside.sum()),
-        "end_ring_vertex_count": int(len(bottom_ring)),
-        "end_ring_surface_distance_cm": {
-            "min": float(distances.min()), "median": float(np.median(distances)),
-            "p95": float(np.percentile(distances, 95)), "max": float(distances.max()),
-        },
-        "bottom_z_cm": bottom_z,
-        "radial_scale": tuck,
-        "axis_xy_cm": axis_xy.tolist(),
-        "source_to_v1_ring_rms_cm": neck["alignment"]["rms_distance_cm"],
-        "source_to_v1_ring_p95_cm": neck["alignment"]["p95_distance_cm"],
-        "source_to_v1_ring_max_cm": neck["alignment"]["max_distance_cm"],
-        "containment_method": "four-ray parity against v1 g_body",
-        "ring_checks": ring_checks,
-        "top_seam_closed_edges": len(ring_edges),
-        "bottom_boundary_edges": len(bottom_edges),
-        "source_boundary_edges": len(source_boundary),
-        "combined_boundary_edges": len(combined_boundary),
-        "source_nonmanifold_edges": len(source_nonmanifold),
-        "combined_nonmanifold_edges": len(combined_nonmanifold),
-        "source_orientation_conflicts": len(source_orientation_conflicts),
-        "combined_orientation_conflicts": len(combined_orientation_conflicts),
-        "new_skirt_edges": {
-            "two_face": sum(combined_edges[edge] == 2 for edge in new_edges),
-            "bottom_boundary": sum(combined_edges[edge] == 1 for edge in new_edges),
-            "nonmanifold": sum(combined_edges[edge] > 2 for edge in new_edges),
-            "orientation_conflicts": len(combined_orientation_conflicts & new_edges),
-        },
+def _neck_bridge_stats(head: dict[str, np.ndarray], neck: dict) -> dict:
+    """Record the source neck boundary while keeping the NIF neck unextended."""
+    ring = [int(index) for index in neck["source_loop"]]
+    vertices = np.asarray(head["vertices"])
+    if len(ring) != 60 or len(set(ring)) != len(ring):
+        raise SourceManifestError(
+            f"expected the audited 60-vertex NIF neck loop, got {len(ring)} entries"
+        )
+    if min(ring) < 0 or max(ring) >= len(vertices):
+        raise SourceManifestError("NIF neck boundary references a vertex outside Head002")
+    return {
+        "method": "retain original NIF neck; no synthetic extension",
+        "source_boundary_vertices": len(ring),
+        "added_vertices": 0,
+        "added_triangles": 0,
     }
 
 
@@ -541,7 +331,7 @@ def _transform_nif_shape(shape: dict[str, np.ndarray], fit: dict) -> dict[str, n
 
 
 def _compose_mesh(import_doc: dict, source_shapes: dict[str, dict[str, np.ndarray]],
-                  body_model: dict, variant: str) -> tuple[dict, dict]:
+                  variant: str) -> tuple[dict, dict]:
     """Create one hairstyle's atlas-mapped, welded g_head arrays and 3-weight palette."""
     if variant not in VARIANTS:
         raise SourceManifestError(f"unknown Geralt v2 variant {variant!r}")
@@ -552,7 +342,8 @@ def _compose_mesh(import_doc: dict, source_shapes: dict[str, dict[str, np.ndarra
     fit = import_doc["placement"]
     neck = import_doc["placement"]["neck_boundary_reference"]
     cells = import_doc["atlas"]["cells"]
-    head_arrays, skirt_stats = _add_neck_skirt(source_shapes["Head002"], body_model, fit, neck)
+    head_arrays = source_shapes["Head002"]
+    neck_stats = _neck_bridge_stats(head_arrays, neck)
     parts_p: list[np.ndarray] = []
     parts_n: list[np.ndarray] = []
     parts_uv: list[np.ndarray] = []
@@ -664,7 +455,7 @@ def _compose_mesh(import_doc: dict, source_shapes: dict[str, dict[str, np.ndarra
     }
     return packed, {"variant": VARIANTS[variant]["label"], "selected_hair": selected_hair,
                     "omitted_shapes": omitted_shapes, "per_shape": shape_stats,
-        "neck_skirt": skirt_stats, "vertex_count": len(vertices),
+        "neck_bridge": neck_stats, "vertex_count": len(vertices),
         "pre_weld_vertex_count": int(pre_weld_vertex_count),
         "triangle_count": len(triangles),
         "rigid_head_vertices": int(rigid_head.sum()),
@@ -921,9 +712,7 @@ def _build_variant(import_doc: dict, source_zip: zipfile.ZipFile,
     if required_members - files.keys():
         raise SourceManifestError(f"v1 pack is missing required members: {sorted(required_members - files.keys())}")
 
-    base_mf, _pointers, _target_head = gi._g_head_contract(files[model_member])
-    target_body = gi._drawable_contract(base_mf, "g_body")
-    packed, geometry_stats = _compose_mesh(import_doc, shape_arrays, target_body, variant)
+    packed, geometry_stats = _compose_mesh(import_doc, shape_arrays, variant)
     model = _patch_model(files[model_member], packed)
     menu_model = _patch_model(files[menu_model_member], packed)
     df_dds, nm_dds, texture_stats = _make_atlases(source_zip, import_doc, variant)
@@ -975,10 +764,8 @@ def _build_variant(import_doc: dict, source_zip: zipfile.ZipFile,
         raise SourceManifestError("the protected v1 Geralt ZIP changed during the v2 build")
     mesh_audit = geometry_stats["mesh_validation"]
     weight_audit = geometry_stats["skin_weight_validation"]
-    skirt_audit = geometry_stats["neck_skirt"]
+    neck_audit = geometry_stats["neck_bridge"]
     hair_audit = geometry_stats["per_shape"][geometry_stats["selected_hair"]]
-    ring_counts = ",".join(f"{item['inside_count']}/{item['vertex_count']}"
-                            for item in skirt_audit["ring_checks"])
     print(f"{VARIANTS[variant]['label']}: {VARIANTS[variant]['hair_shape']}; "
           f"{geometry_stats['vertex_count']:,} vertices, {geometry_stats['triangle_count']:,} triangles; "
           f"hair UV: {hair_audit['split_triangles']} split, "
@@ -988,12 +775,10 @@ def _build_variant(import_doc: dict, source_zip: zipfile.ZipFile,
           f"min cosine {mesh_audit['minimum_face_normal_cosine']:.4f}, "
           f"{mesh_audit['normal_repairs']} local normal repairs; "
           f"weight-sum error {weight_audit['max_sum_error']:.1g}")
-    print(f"skirt audit: ring containment {ring_counts} (four-ray parity); "
-          f"seam {skirt_audit['top_seam_closed_edges']} closed, "
-          f"bottom {skirt_audit['bottom_boundary_edges']} open; "
-          f"source edges {skirt_audit['source_boundary_edges']} boundary/"
-          f"{skirt_audit['source_nonmanifold_edges']} non-manifold/"
-          f"{skirt_audit['source_orientation_conflicts']} orientation conflicts unchanged")
+    print(f"neck audit: {neck_audit['method']}; "
+          f"{neck_audit['source_boundary_vertices']} source boundary vertices, "
+          f"{neck_audit['added_vertices']} added vertices, "
+          f"{neck_audit['added_triangles']} added triangles")
     print(f"texture: 2048 DXT5, 12 mips; hair threshold "
           f"{texture_stats['hair_cutouts'][texture_stats['selected_hair']]['threshold']}, "
           f"diffuse {texture_stats['diffuse_sha256'][:12]}, normal {texture_stats['normal_sha256'][:12]}; "

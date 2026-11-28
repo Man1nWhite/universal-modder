@@ -4,8 +4,8 @@ Geralt v2 is two **mutually exclusive** variants built from the tracked No Beard
 
 | Pack | Hairstyle | Distribution ZIP |
 | --- | --- | --- |
-| `Geralt_over_Rust_v2.a` | Long Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.a.zip`](../../dist/Geralt/Geralt_over_Rust_v2.a.zip) · 6,029,570 B · SHA-256 `d65a19071ad4fad56eb552c8dfe630b955a92ffcc984f244cd72fc348ecbb9f3` |
-| `Geralt_over_Rust_v2.b` | Short Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.b.zip`](../../dist/Geralt/Geralt_over_Rust_v2.b.zip) · 5,669,686 B · SHA-256 `7b842d550ee1c9cc5f28f13ebc653566b164d20f7c38690ba48d4118a4742615` |
+| `Geralt_over_Rust_v2.a` | Long Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.a.zip`](../../dist/Geralt/Geralt_over_Rust_v2.a.zip) · 6,003,492 B · SHA-256 `4b9aea96efe9b55a928b7fd7e609259445f83062434d18e6f9eebe75210e1d02` |
+| `Geralt_over_Rust_v2.b` | Short Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.b.zip`](../../dist/Geralt/Geralt_over_Rust_v2.b.zip) · 5,644,400 B · SHA-256 `dcb7b8ab020b4b64a510752c947f600c3521276e90678312244643dd351028ec` |
 
 Install **one** variant at a time. Neither pack changes `dist/Geralt/Geralt_over_Rust.zip` (v1).
 The input ZIP, manifest, builders and registry live in this repository; source provenance and
@@ -43,14 +43,15 @@ to verify selected cutout coverage and variant isolation.
 
 | Audit | v2.a Long | v2.b Short |
 | --- | ---: | ---: |
-| Final vertices / triangles | 10,791 / 16,907 | 7,403 / 11,227 |
+| Final vertices / triangles | 10,500 / 16,547 | 7,112 / 10,867 |
 | Source-hair triangles split across UV tiles | 967 | 355 |
 | Source-hair triangles after clipping | 11,067 | 5,387 |
 | Zero-area clip slivers discarded | 66 | 0 |
-| Local normal repairs after clipping | 42 total (39 face/skirt, 3 hair) | 39 face/skirt |
+| Local normal repairs | 5 total (2 head, 3 hair) | 2 (head) |
+| Generated neck-bridge vertices / triangles | 0 / 0 | 0 / 0 |
 | Degenerate output triangles | 0 | 0 |
 | Nonpositive geometric-normal alignments | 0 | 0 |
-| Minimum face-normal cosine | 0.0273 | 0.0273 |
+| Minimum face-normal cosine | 0.1474 | 0.1474 |
 | Maximum blend index / bone-palette size | 3 / 6 | 3 / 6 |
 | Blendweight sum error (maximum) | 0.0 | 0.0 |
 | Diffuse + normal atlas | 2048² DXT5/BC3, 12 mips | 2048² DXT5/BC3, 12 mips |
@@ -60,27 +61,30 @@ are finite and unit length; every non-degenerate triangle's geometric normal has
 alignment with its vertex-normal sum. The builder rejects invalid skin indices, negative or
 non-unit-sum blendweights, escaped UVs, degenerate triangles and nonpositive normal alignment.
 
-### Skirt and inherited source topology
+### Neck correction from in-game captures
 
-The 60-edge source neck loop is joined to three generated 60-vertex rings (at one-third,
-two-thirds and the audited bottom) by 360 triangles. All 60 source seam edges become
-closed two-face edges; the skirt creates 480 ordinary two-face edges and only the intended
-60-edge open bottom boundary. It adds no non-manifold edge and no two-face winding conflict.
-The whole source boundary count remains 341 before/after the skirt; the source's 13
-non-manifold edges and six two-face orientation conflicts are inherited and unchanged.
+On 2026-11-28, the user supplied in-game close-ups showing triangular spikes and visible
+texture patches along the throat and nape. The installed v2 variant and ZIP hash were not
+identified; both variants share the affected neck mesh. The old radial-tuck extension added
+180 vertices and 360 triangles. Its endpoint-only containment audit did not establish that the
+interpolated surface was hidden by the body, and the rendered strip produced the reported
+faceting and texture distortion.
 
-The body-containment check uses four-ray parity against Rust's `g_body`, not nearest-vertex
-proximity. Ring counts are 12/60 at the source seam, 24/60 at one-third, 30/60 at two-thirds,
-and 60/60 at the final ring. Thus **only the final ring is fully inside the body**; the
-intermediate skirt deliberately bridges the measured head/body gap and must not be described
-as wholly enclosed. The bottom ring's four-ray test is 60/60 inside; its surface-distance
-p95 is 2.348 cm (maximum 2.604 cm). The importer records the 2.743/5.605/5.638 cm RMS/p95/max
-source-to-v1 neck-ring mismatch, so the endpoint test is not presented as proof of the entire
-interpolated surface being contained.
+The corrected builder keeps the source NIF `Head002` neck unchanged and adds no bridge
+vertices or triangles. The updated offline sheets no longer show the triangular fan. The source
+NIF's 60-edge neck boundary remains open as authored; its source topology still has 341 boundary
+edges, 13 non-manifold edges and six two-face orientation conflicts. No new neck topology is
+added. The importer keeps the old radial-tuck measurements only under
+`rejected_neck_extension_candidate`; those diagnostic values are not used to build the packs.
+
+The source-to-v1 neck-ring mismatch remains 2.743/5.605/5.638 cm RMS/p95/max. The static offline
+render now has a clean collar transition, but it cannot establish fit during the game's head
+turns or movement. Both rebuilt variants still need an in-game retest.
 
 ## What is not verified
 
-These results are offline archive, geometry, DDS, UV and skinweight checks. No game installation,
-menu preview or animation has been reported for either v2 pack; see the dated table in
-[`HANDOFF.md`](HANDOFF.md) and the [v2 in-game checklist](in-game-checklist.md#geralt-over-rust-v2--hairstyle-selection-not-yet-seen-in-game).
-v1 remains the known protected baseline and is not a substitute for in-game verification of v2.
+These results are offline archive, geometry, DDS, UV, skinweight and render checks. The user has
+supplied in-game captures showing the previous neck artifact, but the installed variant and hash
+are unknown. The corrected ZIPs have not yet been tested in game; see the dated table in
+[`HANDOFF.md`](HANDOFF.md) and the [v2 neck retest checklist](in-game-checklist.md#geralt-over-rust-v2-neck-and-collar-correction-retest-required).
+v1 remains unchanged and is not a substitute for in-game verification of the corrected v2 packs.

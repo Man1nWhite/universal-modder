@@ -52,14 +52,13 @@ ATLAS_CELLS = {
     "Long Pony Tail": {"part": "long_ponytail", "uv": [0.0, 0.5, 0.75, 0.25], "class": "cutout"},
 }
 
-# The lower ring is measured against Rust's actual g_body: a 0.45 radial tuck to z=152 cm
-# puts all 60 vertices inside its torso by four-way ray parity (±X and ±Y). The axis is
-# the transformed source ring's centroid, and the bottom skin sample uses source image V=.95.
-# Keep these together so the import audit and the v2 builder consume one explicit contract.
-NECK_SKIRT_TUCK = 0.45
-NECK_SKIRT_BOTTOM_Z_CM = 152.0
-NECK_SKIRT_UV_IMAGE_V = 0.95
-NECK_SKIRT_INTERMEDIATE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0)
+# Historical tuck proposal retained only as a diagnostic. It passed an endpoint check but
+# produced a visibly faceted, badly sampled neck in the user's in-game captures. The v2
+# builder now keeps the source NIF neck and does not emit this candidate geometry.
+NECK_CANDIDATE_TUCK = 0.45
+NECK_CANDIDATE_BOTTOM_Z_CM = 152.0
+NECK_CANDIDATE_UV_IMAGE_V = 0.95
+NECK_CANDIDATE_INTERMEDIATE_FRACTIONS = (1.0 / 3.0, 2.0 / 3.0)
 CHANNEL_NAMES = {
     dm.POSITION0: "POSITION0",
     dm.NORMAL0: "NORMAL0",
@@ -448,7 +447,7 @@ def align_boundary_cycles(source_points, source_cycle, target_points, target_cyc
 
 
 def _neck_boundary_reference(source_head, target_model: dict, fit: dict, target_body: dict) -> dict:
-    """Measure the source/v1 neck rings, then audit a tucked end ring against Rust's g_body."""
+    """Measure neck rings and retain the rejected radial-tuck proposal for diagnostics only."""
     import numpy as np
 
     source_scan = _boundary_loops(source_head.vertices, source_head.triangles)
@@ -472,23 +471,16 @@ def _neck_boundary_reference(source_head, target_model: dict, fit: dict, target_
     body_vertices = np.asarray(target_body["geometry"]["verts"], dtype=np.float64)
     body_triangles = np.asarray(target_body["triangles"], dtype=np.int64)
     if len(body_vertices) == 0 or len(body_triangles) == 0:
-        raise SourceManifestError("Rust g_body has no decoded surface for the neck containment audit")
+        raise SourceManifestError("Rust g_body has no decoded surface for the rejected neck-candidate audit")
     source_inside = _ray_parity_inside(source_world, body_vertices, body_triangles)
     target_inside = _ray_parity_inside(target_world, body_vertices, body_triangles)
     axis_xy = source_world[:, :2].mean(axis=0)
     bottom_world = np.column_stack([
-        axis_xy + (source_world[:, :2] - axis_xy) * NECK_SKIRT_TUCK,
-        np.full(len(source_world), NECK_SKIRT_BOTTOM_Z_CM, dtype=np.float64),
+        axis_xy + (source_world[:, :2] - axis_xy) * NECK_CANDIDATE_TUCK,
+        np.full(len(source_world), NECK_CANDIDATE_BOTTOM_Z_CM, dtype=np.float64),
     ])
     bottom_inside = _ray_parity_inside(bottom_world, body_vertices, body_triangles)
-    if int(bottom_inside.sum()) != len(bottom_world):
-        outside = np.flatnonzero(~bottom_inside).tolist()
-        raise SourceManifestError(f"the measured neck-skirt ring is not enclosed by Rust g_body: "
-                                  f"{len(outside)}/{len(bottom_world)} outside (indices {outside})")
     bottom_distance = _point_surface_distances(bottom_world, body_vertices, body_triangles)
-    if float(bottom_distance.max()) > 3.0:
-        raise SourceManifestError(f"neck-skirt end ring is too deep inside g_body: max surface distance "
-                                  f"{bottom_distance.max():.3f} cm exceeds 3.0 cm")
     body_bounds = {"min": body_vertices.min(axis=0).tolist(),
                    "max": body_vertices.max(axis=0).tolist()}
     return {
@@ -510,9 +502,10 @@ def _neck_boundary_reference(source_head, target_model: dict, fit: dict, target_
         "target_loop_aligned": alignment["target_cycle_aligned"],
         "alignment": {key: value for key, value in alignment.items()
                        if key not in ("source_cycle", "target_cycle_aligned")},
-        "body_skirt": {
-            "method": "linear radial tuck from the source boundary centroid to a horizontal ring, "
-                      "validated by odd ray parity along +X, -X, +Y, and -Y",
+        "rejected_neck_extension_candidate": {
+            "method": "linear radial tuck from the source boundary centroid to a horizontal ring",
+            "emitted": False,
+            "reason": "user-supplied in-game captures showed visible neck faceting and texture artifacts",
             "body_drawable": "g_body",
             "body_vertex_count": int(len(body_vertices)),
             "body_triangle_count": int(len(body_triangles)),
@@ -520,20 +513,21 @@ def _neck_boundary_reference(source_head, target_model: dict, fit: dict, target_
             "source_ring_inside_body_count": int(source_inside.sum()),
             "target_v1_ring_inside_body_count": int(target_inside.sum()),
             "axis_xy_cm": axis_xy.tolist(),
-            "radial_scale": NECK_SKIRT_TUCK,
-            "bottom_z_cm": NECK_SKIRT_BOTTOM_Z_CM,
-            "bottom_uv_image_v_fraction": NECK_SKIRT_UV_IMAGE_V,
-            "intermediate_fractions": list(NECK_SKIRT_INTERMEDIATE_FRACTIONS),
+            "radial_scale": NECK_CANDIDATE_TUCK,
+            "bottom_z_cm": NECK_CANDIDATE_BOTTOM_Z_CM,
+            "bottom_uv_image_v_fraction": NECK_CANDIDATE_UV_IMAGE_V,
+            "intermediate_fractions": list(NECK_CANDIDATE_INTERMEDIATE_FRACTIONS),
             "bottom_ring_vertex_count": int(len(bottom_world)),
             "bottom_ring_inside_body_count": int(bottom_inside.sum()),
+            "endpoint_containment_passed": bool(bottom_inside.all()),
+            "endpoint_surface_distance_passed": bool(float(bottom_distance.max()) <= 3.0),
             "bottom_ring_surface_distance_cm": {
                 "min": float(bottom_distance.min()),
                 "median": float(np.median(bottom_distance)),
                 "p95": float(np.percentile(bottom_distance, 95)),
                 "max": float(bottom_distance.max()),
             },
-            "note": "source and v1 rings are diagnostic references, not accepted as a seam; "
-                    "only the derived end ring is required to be inside the body",
+            "note": "endpoint containment did not validate the interpolated surface; this candidate is not built",
         },
     }
 
@@ -778,7 +772,7 @@ def build_import(output_dir: Path = OUTPUT_DIR, *, force: bool = False) -> Path:
                 "palette": ["Hips", "Spine2", "Neck", "Head", "LeftShoulder", "RightShoulder"],
                 "Head002": "continuous Spine2/Neck/Head weights from compute_joy_head_weights, palette offset 1, jaw_lift 7.5 cm",
                 "eyes_lashes_hair": "rigid Head (palette index 3), matching their source NIF bone palette",
-                "neck_skirt": "continuous Spine2/Neck/Head weights computed from final Rust-space vertices; end ring is ray-parity enclosed by g_body",
+                "neck_bridge": "no synthetic extension; preserve the original NIF neck geometry and weights",
             },
         },
         "atlas": {
@@ -806,12 +800,12 @@ def build_import(output_dir: Path = OUTPUT_DIR, *, force: bool = False) -> Path:
     print(f"fit: eye bounds scale {fit['scale']:.6f}, translation "
           f"{np.asarray(fit['translation']).round(5).tolist()}, eye p95 "
           f"{fit['source_to_target_nearest_p95_cm']:.3f}/{fit['target_to_source_nearest_p95_cm']:.3f} cm")
-    skirt = neck_reference["body_skirt"]
-    distance = skirt["bottom_ring_surface_distance_cm"]
+    candidate = neck_reference["rejected_neck_extension_candidate"]
+    distance = candidate["bottom_ring_surface_distance_cm"]
     print(f"neck: source-to-v1 ring RMS/p95/max {neck_fit['rms_distance_cm']:.3f}/"
           f"{neck_fit['p95_distance_cm']:.3f}/{neck_fit['max_distance_cm']:.3f} cm; "
-          f"g_body skirt ring enclosed {skirt['bottom_ring_inside_body_count']}/"
-          f"{skirt['bottom_ring_vertex_count']}, surface distance p95 {distance['p95']:.3f} cm")
+          f"rejected radial-tuck candidate endpoint {candidate['bottom_ring_inside_body_count']}/"
+          f"{candidate['bottom_ring_vertex_count']}, surface distance p95 {distance['p95']:.3f} cm; not emitted")
     return json_path
 
 
