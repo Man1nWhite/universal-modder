@@ -15,6 +15,7 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `37_OfficeSuite_wrist.png` (the D75 wrist junction)
   - `40_Geralt_beard.png` (the beard quadrant's own close-up, where the D90 tracked DDS is legible)
   - `41_Arivus_over_Hoxton_v2.png` (the v2 Arivus head next to v1's portrait, at the crown's scale)
+  - `42`/`43` Geralt v2 hairstyle sheets and `44` side-by-side comparison (Long Pony Tail vs Short Pony Tail)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -986,6 +987,47 @@ def render_heister_head_sheet(
     return p_34
 
 
+def render_geralt_v2_sheets(long_path: Path, short_path: Path, comparison_path: Path) -> None:
+    """Render both Geralt v2 hair packs with identical cameras and a comparison sheet."""
+    model_rel = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1.model"
+    df_rel = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1_head_df.texture"
+    icon_rel = "guis/dlcs/wild/textures/pd2/blackmarket/icons/characters/wild.texture"
+    variants = (
+        (long_path, "Geralt_over_Rust_v2.a.zip", "Geralt_over_Rust_v2.a — Long Pony Tail only"),
+        (short_path, "Geralt_over_Rust_v2.b.zip", "Geralt_over_Rust_v2.b — Short Pony Tail only"),
+    )
+    images = []
+    for out_path, zip_name, title in variants:
+        render_heister_head_sheet(
+            zip_name,
+            model_rel,
+            df_rel,
+            df_rel,
+            icon_rel,
+            "g_head",
+            (64, 58, 52),
+            (48, 44, 42),
+            title,
+            f"Actual model + atlas from {zip_name} | Flat suit stand-in | Offline render",
+            out_path,
+        )
+        with Image.open(out_path) as image:
+            images.append(image.convert("RGB"))
+
+    comparison = Image.new(
+        "RGB",
+        (sum(image.width for image in images), max(image.height for image in images)),
+        (18, 22, 30),
+    )
+    x = 0
+    for image in images:
+        comparison.paste(image, (x, 0))
+        x += image.width
+    comparison_path.parent.mkdir(parents=True, exist_ok=True)
+    comparison.save(comparison_path)
+    print(f"Saved {comparison_path}")
+
+
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     """v1 and v2 from the same three cameras: portrait, back three-quarter, crown.
 
@@ -1374,6 +1416,10 @@ UNIFIED_PATHS = {
     "38_OfficeSuite_over_Bunny_posed.png": "honoka/model/over-bunny/officesuite_over_bunny_posed_sheet.png",
     # not in the numbered overview: the beard quadrant's own close-up (D90's tracked DDS)
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
+    # Geralt's two v2 hairstyle packs plus a like-for-like comparison sheet
+    "42_Geralt_v2_long.png": "geralt/model/over-rust/geralt_over_rust_v2a_long_pony_tail_sheet.png",
+    "43_Geralt_v2_short.png": "geralt/model/over-rust/geralt_over_rust_v2b_short_pony_tail_sheet.png",
+    "44_Geralt_v2_comparison.png": "geralt/model/over-rust/geralt_over_rust_v2_hairstyle_comparison.png",
     # not in the numbered overview: v2 next to the v1 portrait it replaces
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
@@ -1395,6 +1441,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the OfficeSuite LAS sheet, with its FPS arms panel")
     ap.add_argument("--only-beard", action="store_true",
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
+    ap.add_argument("--only-geralt-v2", action="store_true",
+                    help="render the Geralt v2 Long/Short Pony Tail sheets and comparison")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the Arivus v2 sheet (v2 beside v1, plus the crown views)")
     args = ap.parse_args(argv)
@@ -1413,6 +1461,13 @@ def main(argv: list[str] | None = None) -> None:
         render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
         return
 
+    if args.only_geralt_v2:
+        render_geralt_v2_sheets(
+            target_for("42_Geralt_v2_long.png"),
+            target_for("43_Geralt_v2_short.png"),
+            target_for("44_Geralt_v2_comparison.png"),
+        )
+        return
 
     if args.only_hila_posture:
         render_hila_posture_sheet(target_for("39_Miranda_L4D2_over_Hila_posture.png"))
