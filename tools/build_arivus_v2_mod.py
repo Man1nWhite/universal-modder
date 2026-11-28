@@ -128,7 +128,7 @@ def build() -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
     v1.build_arivus_hoxton_mod(
-        v1.ensure_arivus_extracted(v1.EXTRACT_DIR / "arivus_extract"),
+        ROOT,  # the supplied scene already provides the mesh; no v1 GTA archive is read
         v1.ensure_suit_reference(v1.EXTRACT_DIR / "suit_extract"),
         [PACK],
         parts=scene_parts(mesh),

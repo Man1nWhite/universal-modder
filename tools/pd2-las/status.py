@@ -58,7 +58,6 @@ INPUTS = (
     "references/textures/geralt_head_nm.dds",
     "references/textures/geralt_beard_df.dds",
     "references/textures/geralt_beard_nm.dds",
-    "references/characters/1581859199_135363.rar",
     "references/textures/old_hoxton_head_df.dds",
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",

@@ -3,7 +3,7 @@
 
     .venv/bin/python tools/pd2-las/build_arivus_glb_pack.py
 
-Reads the tracked ``dist/Arivus/Arivus_over_Hoxton.zip`` — no game install and no 2B
+Reads the tracked ``dist/Arivus/Arivus_over_Hoxton_v2.zip`` — no game install and no 2B
 templates — and exports only ``g_head_old_hoxton`` with its bind-pose skin, plus
 every ``.texture`` in that pack as a DDS byte copy. ``model_to_glb.py`` does the
 conversion; this script is the packaging step that makes the result shippable: a
@@ -33,7 +33,7 @@ from dist_paths import dist_path  # noqa: E402
 from las_outfit_pack import zip_bytes  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
-SOURCE = ROOT / "dist/Arivus/Arivus_over_Hoxton.zip"
+SOURCE = ROOT / "dist/Arivus/Arivus_over_Hoxton_v2.zip"
 PACK = dist_path(ROOT, "Arivus_Head_over_Old_Hoxton_GLB.zip")
 INTERNAL = "Arivus Head GLB/"
 MODEL = "npc_criminals_suit_1.model"
