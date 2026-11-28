@@ -16,8 +16,9 @@ consumer takes:
 The colour keeps the VTF's coverage as a 0/255 cutout at the game's own
 `alpha_ref` threshold: the port ships an anti-aliased alpha, and a texel the
 material would still draw (12 of 255 and up, against `alpha_ref` 0.05) stays in,
-including the thin hair ends a 50 % cut would erase. The pack's atlas stores 24
-under a hair and 0 off one; that final quantisation is the builder's. The normal map is converted
+including the thin hair ends a 50 % cut would erase. The pack's atlas carries
+this cutout on as a 0/255 mask under the `ALPHA_MASKED` head material; that final
+quantisation is the builder's (0/255 since D103, 0/24 before it). The normal map is converted
 to Diesel's packed layout by the same helper, with the same Y flip, that the pack
 builder applies to this VTF - X in alpha, Y in green (Source's DirectX Y- flipped
 to PD2's Y+), 255 in red, 0 in blue - so the PNG is the picture the pack's atlas

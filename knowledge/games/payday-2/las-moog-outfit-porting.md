@@ -437,9 +437,16 @@ render-template zip are external downloads.
 
 - The green-channel orientation of ripped ME2 normals (DirectX vs OpenGL) is
   not decidable offline; currently flipped by default with a build flag.
-- Whether `CONTOUR` can combine with `ALPHA_MASKED` for masked materials
-  (lashes/hair cards) is not attested; such materials currently use the 2B
-  template without contour.
+- ~~Whether `CONTOUR` can combine with `ALPHA_MASKED` for masked materials
+  (lashes/hair cards)~~ — **attested since 2026-11-28**: shipped vanilla content
+  does it. `units/payday2/characters/npc_criminal_female_1`'s `mtr_hair_2` is
+  `generic:ALPHA_MASKED:CONTOUR:DIFFUSE_TEXTURE:DOUBLE_SIDED:EXTERNAL_ALPHA_REF:
+  NORMALMAP:OPACITY_TEXTURE:RL_PLAYERS:SIMPLE_TINT:SKINNED_3WEIGHTS` and carries
+  `contour_color` / `contour_opacity` at 0, in the same `Heister - FPS Gloves in
+  TPS 2.zip` that the heister material configs come from. A merged head atom (face
+  and hair cards on one material) is a *player* head, so it needs the contour the
+  guide asks for on every skin material; without it the wall outline stops at the
+  collar (D103).
 - Whether the forearm twist bones should carry weight: the 2B reference
   keeps `Left/RightForeArmRoll` in its skin palette, our model keeps the
   bone in the skeleton but binds no weight to it — which is what the guide

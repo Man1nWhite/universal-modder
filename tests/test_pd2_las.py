@@ -1457,6 +1457,7 @@ class TestLasScaffold:
     def test_geralt_over_rust_package(self):
         """Verify dist/Geralt_over_Rust.zip geometry, CCW winding, single-atom ALPHA_MASKED mtr_head, and textures."""
         import io
+        import re
         import diesel_model as dm
         import numpy as np
         from PIL import Image
@@ -1526,10 +1527,15 @@ class TestLasScaffold:
                 f"{prefix}/units/pd2_dlc_chill/characters/shared_character/mtr_criminal_wild_1.material_config",
             ):
                 txt = z.read(mcfg).decode("utf-8")
-                assert 'name="mtr_head"' in txt
-                assert 'ALPHA_MASKED' in txt
-                assert 'value="0.05"' in txt
-                assert 'npc_criminal_wild_1_head_df' in txt
+                head = re.search(r'<material\b[^>]*name="mtr_head".*?</material>', txt, re.S).group(0)
+                assert 'ALPHA_MASKED' in head
+                assert 'value="0.05"' in head
+                assert 'npc_criminal_wild_1_head_df' in head
+                # D103: the head is a *player* material, so it carries the wall contour a
+                # vanilla heister head has (CONTOUR + both variables + RL_PLAYERS); the pack
+                # used to ship the masked hair template alone and had no outline at all.
+                assert 'CONTOUR' in head and 'RL_PLAYERS' in head
+                assert 'name="contour_color"' in head and 'name="contour_opacity"' in head
 
             for tex_name in (
                 "npc_criminal_wild_1_head_df.texture",
@@ -1547,7 +1553,11 @@ class TestLasScaffold:
                 (df_arr[0:1024, 0:1536, 3] >= 16) & (df_arr[0:1024, 0:1536, 3] <= 32)
             ), "Top half of head_df must be 100% opaque (>13) with low natural specular (<=32)"
             hair_tile = df_arr[1024:2048, 0:1024]
-            assert int(hair_tile[:, :, 3].max()) <= 26, "Hair cutout alpha must keep low specular (<=26)"
+            assert set(np.unique(hair_tile[:, :, 3]).tolist()) == {0, 255}, (
+                "Hair cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D103)")
+            beard_tile = df_arr[1024:1536, 1024:2048]
+            assert set(np.unique(beard_tile[:, :, 3]).tolist()) == {0, 255}, (
+                "Beard cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D103)")
             hair_sat = hair_tile[:, :, :3].max(axis=2).astype(int) - hair_tile[:, :, :3].min(axis=2).astype(int)
             assert int(hair_sat.max()) <= 30, f"Unexpected color saturation artifact in hair_d tile: {hair_sat.max()}"
 

@@ -580,6 +580,12 @@ def test_materials_are_the_ones_the_material_config_declares(pack, stem):
                 assert "alpha_ref" in material["variables"], f"{name}: ALPHA_MASKED without alpha_ref"
             else:
                 assert "CONTOUR" in material["template"], f"{name}: a skin material without CONTOUR"
+            # A contour is not either/or with the mask. `mtr_hair_2` of
+            # npc_criminal_female_1 (the heister template) is
+            # `generic:ALPHA_MASKED:CONTOUR:...` with both variables at 0, and a merged head
+            # that holds the face is a player head: without the contour the wall outline
+            # stops at the collar (D103). Whatever the template, CONTOUR brings both.
+            if "CONTOUR" in material["template"]:
                 assert {"contour_color", "contour_opacity"} <= material["variables"], (
                     f"{name}: the contour variables are missing")
         else:
