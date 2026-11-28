@@ -1,69 +1,50 @@
-## 2026-11-28 — the attached crash is the October `load_packages` family, not the Sydney pack
+## 2026-11-28 — Miranda over Sydney is withdrawn; the user keeps Hila
 
-**The report.** The two files arrived with no message, after the Sydney build: `crash.txt` is
-the last entry of the 19-entry `crashlog.txt` (2026-10-17 23:37 -> 2026-11-28 17:39), `Sat Nov 28
-17:39:38 2026`, app `1.0.0-159542`, *Access violation reading address `0x00000009fdddff08`*, Main
-thread, `load_packages()` `lib/setups/menusetup.lua:76` <- `core/lib/setups/coresetup.lua:322`.
-The callstack is a run of about twenty `AK::WriteBytesCount::WriteBytes` frames with two
+**The ask.** *"Delete Sydney, Hila is better."* The pack built earlier today (D101) is gone: the
+revert removes `dist/Miranda_L4D2/Miranda_L4D2_over_Sydney.zip` and its sidecar, the `heads` row
+and its builder path, `test_tracked_sydney_head_replacement_pack`, D101 and its index link, the
+over-sydney sheet and the overview cell, and the Sydney lines in the checklist, READMEs,
+Makefile/tasks/CI. The builder's Sydney route is not kept as dead code; it is in the history
+(`2835990`, reverted) if the decision ever comes back.
+
+**What stays.** `Miranda_L4D2_over_Hila` is untouched: its sheet, README and checklist section are
+what the branch ships. The over-sydney render folder returns to its pre-D101 state (the Romance
+sheet, D83) and the dist overview to its six-pack sheet.
+
+**Measured.** Hila's pack rebuilds byte-identically (`8b598ca42bac`), and its model keeps vanilla's
+section table exactly (same types, same IDs, same order) and passes the drawable audit: 37
+drawables, every atom's triangle count equal to its topology length, no index reaching
+`vert_count`, every skinbones map list `atoms + 1` and inside `objects`.
+
+**Held to.** one-pack-table, dist layout/checksum and the full suite after the revert.
+
+## 2026-11-28 — the attached crash is the October `load_packages` / Wwise family
+
+**The report.** The two files arrived with no message: `crash.txt` is the last entry of the
+19-entry `crashlog.txt` (2026-10-17 23:37 -> 2026-11-28 17:39), `Sat Nov 28 17:39:38 2026`, app
+`1.0.0-159542`, *Access violation reading address `0x00000009fdddff08`*, Main thread,
+`load_packages()` `lib/setups/menusetup.lua:76` <- `core/lib/setups/coresetup.lua:322`. The
+callstack is a run of about twenty `AK::WriteBytesCount::WriteBytes` frames with two
 `AK::WriteBytesMem::Count`, ending in `wscanf_s` and `BaseThreadInitThunk`.
 
-**Why it is not this pack.** The same address on the same build with the same script line is
-already in the log two days earlier (`Thu Nov 26 22:24:23`), before `Miranda_L4D2_over_Sydney`
-existed. The older family (`1.0.0-159028`, Oct 17 23:37 -> Oct 18 18:10) has eleven entries at
-`menusetup.lua:72` with the same `AK::WriteBytes*` stack, recorded against the retired `lawson_*`
-packs; five more (Oct 18 15:30-18:10) are the *other* class, the menu-armour
-`set_character_visual_state` spawn (see the 2026-10-18 entry), and one (Oct 20) has no script
-stack. The stack is also not a usable trace: twenty repeats of an inline byte-writer is how a corrupted or overflowed stack
-unwinds, not a call path. A fault address that repeats across two launches is a deterministic
-input, and the input present on Nov 26 has to be named before the Nov 28 one is blamed on a pack
-added in between.
+**Why it is not a pack from here.** The same address on the same build with the same script line
+is already in the log two days earlier (`Thu Nov 26 22:24:23`, a different install). The older
+family (`1.0.0-159028`, Oct 17 23:37 -> Oct 18 18:10) has eleven entries at `menusetup.lua:72`
+with the same `AK::WriteBytes*` stack, recorded against the retired `lawson_*` packs; five more
+(Oct 18 15:30-18:10) are the *other* class, the menu-armour `set_character_visual_state` spawn
+(see the 2026-10-18 entry), and one (Oct 20) has no script stack. The stack is also not a usable
+trace: twenty repeats of an inline byte-writer is how a corrupted or overflowed stack unwinds,
+not a call path. A fault address that repeats across two launches is a deterministic input, and
+that input has to be named before a pack added in between is blamed.
 
-**Checked anyway.** The heist and menu `.model` keep the vanilla section table exactly: 264
-sections, same types, same IDs, same order as the vanilla unit (whose IDs are 10001+ and
-hashed, not 1..N); only eleven payloads
-differ (`g_head`, the two `g_hair_mask_*` drawables, their skinbones and three material
-sections). Every drawable's atom triangle counts equal its topology length, no index reaches
-`vert_count`, each skinbones map list matches `atoms + 1` and stays inside `objects`, and all
-five `.texture` files carry the vanilla header shape the Hila pack already ships (2048² DXT5/12
-mips, 256² 9, 512² 10, the 128² uncompressed icon). `Miranda_L4D2_over_Hila` is the same builder
-and the same shape, and it has been in the game. So the offline evidence does not implicate the
-new pack, and it cannot identify the package that does: that needs the crashing session's
-`assets/mod_overrides/` and `mods/` listings (plus the BLT log), or a bisect with only this pack
-installed.
+**Checked anyway.** `Miranda_L4D2_over_Hila` is patched in place by the same code and keeps
+vanilla's section table exactly; it passes the drawable audit above, and its five `.texture`
+headers are the vanilla shape (2048² DXT5/12 mips, 256² 9, the 128² uncompressed icon). It has
+been in the game without this crash. Naming the offending package needs the crashing session's
+`assets/mod_overrides/` and `mods/` listings (plus the BLT log), or a bisect with one pack at a
+time.
 
-**Held to / open.** No code changed for the report. Full suite after the Sydney pack: 1131
-passed, 19 skipped.
-
-## 2026-11-28 — Miranda over Sydney is back, on the surviving L4D2 head assembly (D101)
-
-**The ask.** *"Make Miranda over Sydney head mod."*
-
-**What was there.** Sydney was one of the four over-heister head packs the 2026-11-26 dist
-clean-up removed (D80); the L4D2 head assembly that wrote her pack is still the source of
-`Miranda_L4D2_over_Hila`, and her vanilla unit is in the tracked
-`references/templates/Heister - FPS Gloves in TPS 2.zip`. So the pack is rebuilt from the
-assembly, not restored from an old zip: `build_l4d2_hila_head` emits it beside the Hila pack and
-`packs.py` registers it under `heads`.
-
-**What differs from Hila's pack.** Sydney's `g_head` has the same two atoms (skin + 3D
-eyelashes), but her second material is `mtr_hair`, not `mtr_lashes`, so the heist, `_cc` and
-shared Safe House configs get `mtr_hair` as `ALPHA_MASKED` with `alpha_ref 0.30`. The collar
-shaping, neck skirt and D86 forward female-heister posture are shared; D100's accessory-envelope
-fit is not, because those envelopes are measured from vanilla Hila's head and hair. The pack ships
-the head/hair diffuses and normals, the two models (heist and menu, byte-identical), both
-`.object` files with the hair masks off, the three material configs and the Sydney icon.
-
-**Measured.** `g_head` is 4,508 vertices / 7,305 triangles (4,335 skin, 173 eyelash; 224 eyelash
-triangles), lowest z 142.98 cm (the skirt) and crown z 189.25 cm; weights three per vertex on the
-`['Hips', 'Spine2', 'Neck', 'Head', …]` palette, orthonormal tangents, hair drawables collapsed to
-the hidden triangle. A second `make -sC tools/pd2-las heads` reproduces the zip: the three
-existing packs are byte-identical (`Miranda_L4D2_over_Hila` `8b598ca42bac`, `Geralt_over_Rust`
-`48f4a5bc43aa`, `Arivus_over_Hoxton` `a232ec137f0f`).
-
-**Held to.** `tests/test_pd2_las.py::test_tracked_sydney_head_replacement_pack`, the one-pack-table
-tests and `fresh.py check --builders heads`; nothing here has been seen in game, so
-`runtime_verified` stays false. The over-sydney render README is rewritten to this pack; the
-Romance sheet stays in `docs/renders/` as the record of the retired line (D83).
+**Held to / open.** No code changed for the report. Full suite after the revert: SUITE.
 
 ## 2026-11-28 — Arivus rebuilt with the new `old_hoxton_head_df.dds` upload
 

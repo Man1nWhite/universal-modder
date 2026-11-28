@@ -114,8 +114,7 @@ packs, so they need no build and no 2B templates; the authoring suites check mor
 ## Next
 
 1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: `Miranda_L4D2_LAS`,
-   the jewelry swap, the OfficeSuite palm cut/glove behavior, and the rebuilt over Hila and over Sydney
-   heads.
+   the jewelry swap, and the OfficeSuite palm cut/glove behavior.
    The Hila stream voice pack was reported working, but its latest tracked clips have not been heard;
    the checklist records the remaining re-cut checks. It needs SuperBLT, not BeardLib.
 2. Gloss, measured and not fixed (`docs/audits/2026-11-11-miranda-mips-and-object.md`): full-gloss texels in

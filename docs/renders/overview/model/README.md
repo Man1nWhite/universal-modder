@@ -5,14 +5,14 @@
 - **Files:**
   - [`all_dist_mods_sheet.png`](all_dist_mods_sheet.png): complete overview grid covering every
     installable model-bearing `.zip` in `dist/` — `Miranda_L4D2_LAS`, `OfficeSuite`,
-    `OfficeSuite_over_Bunny`, `Miranda_L4D2_over_Hila`, `Miranda_L4D2_over_Sydney`,
-    `Geralt_over_Rust`, `Arivus_over_Hoxton`. **Re-rendered 2026-11-28 (D101):** adds the rebuilt
-    over Sydney head as the seventh model pack. The earlier 2026-11-27 render (D85, D86) added
-    `OfficeSuite_over_Bunny`, refreshed `Miranda_L4D2_over_Hila` with the forward female-heister
-    posture tilt, and dropped the duplicate `Miranda_L4D2_LAS` cell. The audio-only
+    `OfficeSuite_over_Bunny`, `Miranda_L4D2_over_Hila`, `Geralt_over_Rust`, `Arivus_over_Hoxton`.
+    **Re-rendered 2026-11-27 (D85, D86):** adds `OfficeSuite_over_Bunny`, refreshes `Miranda_L4D2_over_Hila`
+    with the forward female-heister posture tilt, and drops the duplicate
+    `Miranda_L4D2_LAS` cell, filling one 6-column row with the six distinct model packs. The audio-only
     packs — `Miranda_Lawson_VO_over_Hila_Stream`, and (until they were retired and deleted 2026-11-28,
     D89) `Geralt_VO_over_Rust_Stream` and `Arivus_VO_over_Hoxton_Stream` — have no model and no sheet,
-    and `Arivus_Head_over_Old_Hoxton_GLB` is a viewer export of `Arivus_over_Hoxton`.
+    and `Arivus_Head_over_Old_Hoxton_GLB` is a viewer export of `Arivus_over_Hoxton`. (The tracked PNG
+    predates the D89 retirement caption fix; the next re-render carries it.)
   - [`all_miranda_mods_sheet.png`](all_miranda_mods_sheet.png): **archived.** The 6x2 grid of the
     twelve Miranda head/full-body packs (Joy, Clover, Bonnie, Sydney, Busty, Christie) that shipped
     before 2026-11-26; those packs are retired and the current tool renders only

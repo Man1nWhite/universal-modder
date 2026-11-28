@@ -8,7 +8,7 @@ were missed only failed somewhere else. This is the table they are checked again
 
 A pack is one `<name>.zip` in `dist/<group>/` with a `<name>.zip.sha256` beside it. Its
 `builder` is the argv after the interpreter, run from the repository root; several packs
-may share one builder (the `heads` target writes four, from one head assembly).
+may share one builder (the `heads` target writes four, from one Ada/Geralt extraction).
 """
 from __future__ import annotations
 
@@ -45,9 +45,6 @@ PACKS: dict[str, Pack] = {
         Pack("Miranda_L4D2_over_Hila", "Miranda", "heads",
              ("tools/build_joy_head_mods.py",),
              "Hila's head replaced by the L4D2 Miranda head"),
-        Pack("Miranda_L4D2_over_Sydney", "Miranda_L4D2", "heads",
-             ("tools/build_joy_head_mods.py",),
-             "Sydney's head replaced by the L4D2 Miranda head"),
         Pack("Geralt_over_Rust", "Geralt", "heads",
              ("tools/build_joy_head_mods.py",),
              "Rust's head, hair and beard replaced by Geralt's"),

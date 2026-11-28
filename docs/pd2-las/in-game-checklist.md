@@ -385,24 +385,3 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
 
-## `Miranda_L4D2_over_Sydney` — the rebuilt head (2026-11-28, D101)
-
-Pack to install: `dist/Miranda_L4D2/Miranda_L4D2_over_Sydney.zip` → extract the
-`Miranda L4D2 over Sydney` folder into `PAYDAY 2\\assets\\mod_overrides\\` (native replacement, no
-loader, no BeardLib). Heist and menu models only.
-
-1. **Menu portrait.** Equip Sydney and look at the head in the lobby menu from the front and 3/4:
-   the face should be Miranda's, the hair should be full and the HUD icon should be the drawn
-   portrait, not Sydney's.
-2. **Heist.** Load a heist solo with Sydney equipped: the head should stay attached through the
-   animation set (look around, crouch, mask on/off) with no gap at the collar and no second face.
-3. **Eyelashes.** Close up on the eyes from the front and 3/4: the 3D eyelash cards must cut out
-   (alpha-masked `mtr_hair`), not show as grey or black quads.
-4. **Collar and throat.** From the side and behind, check the collar junction and the back of the
-   neck; report any skin line, hole or hair clipping through the jacket.
-5. **Safe House — known limitation.** Sydney's Safe House model is not replaced, so it keeps her
-   vanilla geometry while the four replaced textures are shared with it: the head there may look
-   wrong. Note what it shows; fixing it needs the Safe House unit's own model in `references/`.
-6. **Report the build.** Take menu and heist captures and note which zip was installed; nothing of
-   this pack has been seen in game yet (`runtime_verified` is false).
-

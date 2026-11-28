@@ -9,10 +9,9 @@ of them.
 
 ## What this fork adds
 
-PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the L4D2 Miranda Lawson Legendary
-Armour Skins outfit and the DOAXVV `OfficeSuite` body (also as a native Hop to It override), head
-replacements (Miranda's L4D2 head over Hila and Sydney, Geralt over Rust, Arivus over Old Hoxton), and
-the fork's audio — Miranda
+PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: full-body and body-only Legendary Armour
+Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt), a native
+OfficeSuite + Miranda Romance body-and-head replacement for Hila, and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
 (`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
@@ -31,13 +30,12 @@ rebuilt by `make -sC tools/pd2-las glb`.
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Miranda L4D2](dist/Miranda_L4D2/), [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/).
   The Miranda folder holds the whole-family packs: the `OfficeSuite` body, the L4D2 head over
-  Hila and the voice swap; `Miranda_L4D2/` keeps the LAS outfit and the L4D2 head over Sydney.
+  Hila and the voice swap.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
   renders stay in [`docs/renders/`](docs/renders/README.md) as the record.
 - See the user-supplied [OfficeSuite](docs/renders/honoka/in-game/officesuite/2026-11-15/README.md) screenshots,
-  [all packs](docs/renders/overview/model/all_dist_mods_sheet.png), the
-  [Sydney head sheet](docs/renders/miranda/model/over-sydney/README.md), or the
+  [all packs](docs/renders/overview/model/all_dist_mods_sheet.png), or the
   [Arivus over Old Hoxton](docs/renders/arivus/model/over-hoxton/README.md) sheet, and the
   [render index](docs/renders/README.md). Software renders are not proof of in-game behavior;
   screenshots do not establish the installed pack hashes.

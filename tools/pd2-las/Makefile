@@ -48,7 +48,7 @@ honokodae:  ## OfficeSuite (DOAXVV 'Secret Report' from .dae; ships the FPS arms
 bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop to It (bunny), body + FPS arms -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_bunny_body_mod.py)
 
-heads:      ## the over Hila and over Sydney heads, Geralt_over_Rust, Arivus_over_Hoxton -> dist/Miranda/, dist/Miranda_L4D2/, dist/Geralt/, dist/Arivus/; they read dist/Miranda_L4D2/Miranda_L4D2_LAS.zip
+heads:      ## the over Hila heads, Geralt_over_Rust, Arivus_over_Hoxton -> dist/Miranda/, dist/Geralt/, dist/Arivus/; they read dist/Miranda_L4D2/Miranda_L4D2_LAS.zip
 	$(call BUILD,tools/build_joy_head_mods.py)
 
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
