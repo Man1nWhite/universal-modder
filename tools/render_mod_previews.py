@@ -7,6 +7,8 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `01_Miranda_LAS.png`
   - `11_Geralt_over_Rust.png`
   - `19_Miranda_L4D2_over_Hila.png`
+  - `20_Miranda_L4D2_over_Sydney.png` (the rebuilt over Sydney pack, D101; the retired Romance
+    sheet stays in `docs/renders/` as history)
   - `24_OfficeSuite.png` (the 5% slim outfit in the user's third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70), the wrist twisting on ForeArmRoll (D75), plus the first-person arms panel)
   - `25_OfficeSuite_over_Bunny.png` (native `mod_overrides` replacement of Hop to It / `bunny`, 6-tile BC3 atlas + FPS arms)
   - `30_Arivus_over_Hoxton.png` (GTA SA Arivus head over Old Hoxton, FPS gloves in TPS)
@@ -876,6 +878,26 @@ CHEST_POLAR_VIEWS = (
 )
 
 
+#: Sydney's head sheet: the same L4D2 head as Hila's, over her own unit (D101)
+SYDNEY_SUIT_RGB = (52, 62, 82)
+SYDNEY_GLOVE_RGB = (70, 125, 185)
+SYDNEY_HEAD_SPEC = (
+    "20_Miranda_L4D2_over_Sydney.png",
+    "Miranda_L4D2_over_Sydney.zip",
+    "units/pd2_dlc_opera/characters/npc_criminals_fem_3/npc_criminal_sydney.model",
+    "units/pd2_dlc_opera/characters/npc_criminals_fem_3/npc_criminal_fem_3_head_df.texture",
+    "units/pd2_dlc_opera/characters/npc_criminals_fem_3/npc_criminal_fem_3_hair_df.texture",
+    "guis/dlcs/opera/textures/pd2/blackmarket/icons/characters/sydney.texture",
+    "g_head",
+    SYDNEY_SUIT_RGB,
+    SYDNEY_GLOVE_RGB,
+    "dist/Miranda_L4D2/Miranda_L4D2_over_Sydney.zip — Sydney Head Replacement (L4D2)",
+    "Replaces Sydney's head & hair (heist & menu models) + character icon | "
+    "eyelash atom on ALPHA_MASKED mtr_hair | Offline preview (D101)",
+    "Miranda_L4D2_over_Sydney.zip",
+)
+
+
 def render_heister_head_sheet(
     zip_name: str,
     model_rel: str,
@@ -1363,6 +1385,7 @@ UNIFIED_PATHS = {
     "11_Geralt_over_Rust.png": "geralt/model/over-rust/geralt_over_rust_sheet.png",
     "18_all_dist_mods_overview.png": "overview/model/all_dist_mods_sheet.png",
     "19_Miranda_L4D2_over_Hila.png": "miranda/model/over-hila/miranda_l4d2_over_hila_sheet.png",
+    "20_Miranda_L4D2_over_Sydney.png": "miranda/model/over-sydney/miranda_l4d2_over_sydney_sheet.png",
     "24_OfficeSuite.png": "honoka/model/dae/officesuite_las_sheet.png",
     "25_OfficeSuite_over_Bunny.png": "honoka/model/over-bunny/officesuite_over_bunny_sheet.png",
     "30_Arivus_over_Hoxton.png": "arivus/model/over-hoxton/arivus_over_hoxton_sheet.png",
@@ -1397,6 +1420,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the Arivus v2 sheet (v2 beside v1, plus the crown views)")
+    ap.add_argument("--only-sydney", action="store_true",
+                    help="render only the Miranda over Sydney head sheet (D101)")
     args = ap.parse_args(argv)
     out_dir = args.out or (ROOT / "docs" / "renders" if args.unified else ROOT / "build" / "previews")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1416,6 +1441,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_hila_posture:
         render_hila_posture_sheet(target_for("39_Miranda_L4D2_over_Hila_posture.png"))
+        return
+
+    if args.only_sydney:
+        render_heister_head_sheet(*SYDNEY_HEAD_SPEC[1:11], target_for(SYDNEY_HEAD_SPEC[0]))
         return
 
     if args.only_wrist:
@@ -1546,6 +1575,7 @@ def main(argv: list[str] | None = None) -> None:
             "Replaces Hila's head, hair & eyelashes (heist & menu models) + character icon | eyes: references/textures/EYE_Diff.png",
             "Miranda_L4D2_over_Hila.zip",
         ),
+        SYDNEY_HEAD_SPEC,
     ]
 
     for (
@@ -1612,7 +1642,7 @@ def main(argv: list[str] | None = None) -> None:
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "Miranda L4D2 LAS | OfficeSuite (LAS & Hop to It override) | Geralt, Arivus, Hila | the audio-only pack"
+        "Miranda L4D2 LAS | OfficeSuite (LAS & Hop to It override) | Geralt, Arivus, Hila, Sydney | the audio-only pack"
         " (Miranda_Lawson_VO_over_Hila_Stream) has no model sheet"
         " (the Geralt/Arivus VO packs were retired and deleted 2026-11-28, D89)",
     )

@@ -1060,6 +1060,93 @@ class TestLasScaffold:
                 assert geo["vert_count"] > 4000
                 assert len(topo["indices"]) == sum(a["tri_count"] for a in md["atoms"]) * 3
 
+    def test_tracked_sydney_head_replacement_pack(self):
+        """Miranda over Sydney: her heist and menu units, hair off, eyelashes alpha-cut (D101)."""
+        import io
+
+        import numpy as np
+        from PIL import Image
+
+        import diesel_model as dm
+
+        zip_name = "Miranda_L4D2_over_Sydney.zip"
+        prefix = "Miranda L4D2 over Sydney"
+        unit = "units/pd2_dlc_opera/characters/npc_criminals_fem_3"
+        icon = "guis/dlcs/opera/textures/pd2/blackmarket/icons/characters/sydney.texture"
+        zp = dist_path(REPO, zip_name)
+        sp = dist_path(REPO, f"{zip_name}.sha256")
+        assert zp.is_file(), f"missing {zp}"
+        assert sp.is_file(), f"missing {sp}"
+        assert sp.read_text().split()[0] == hashlib.sha256(zp.read_bytes()).hexdigest()
+
+        with zipfile.ZipFile(zp) as z:
+            names = set(z.namelist())
+            assert f"{prefix}/{icon}" in names
+            assert len(z.read(f"{prefix}/{icon}")) == 65664
+            for stem in (
+                "npc_criminal_sydney.model", "npc_criminal_sydney_menu.model",
+                "npc_criminal_sydney.object", "npc_criminal_sydney_menu.object",
+                "mtr_criminal_sydney.material_config", "mtr_criminal_sydney_cc.material_config",
+                "npc_criminal_fem_3_head_df.texture", "npc_criminal_fem_3_head_nm.texture",
+                "npc_criminal_fem_3_hair_df.texture", "npc_criminal_fem_3_hair_nm.texture",
+            ):
+                assert f"{prefix}/{unit}/{stem}" in names, f"{zip_name}: no {stem}"
+            chill_cfg = "units/pd2_dlc_chill/characters/shared_character/mtr_criminal_sydney.material_config"
+            assert f"{prefix}/{chill_cfg}" in names
+
+            # heist and menu carry the same patched model, as in the other head packs
+            assert z.read(f"{prefix}/{unit}/npc_criminal_sydney.model") == z.read(
+                f"{prefix}/{unit}/npc_criminal_sydney_menu.model")
+
+            mf = dm.ModelFile.read(z.read(f"{prefix}/{unit}/npc_criminal_sydney.model"))
+            md_by_hash = {
+                dm.decode_model_data(s.payload)["name_hash"]: s for s in mf.by_type(dm.MODEL_DATA)
+            }
+            md = dm.decode_model_data(md_by_hash[dm.hash64("g_head")].payload)
+            pg = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
+            geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+            mg = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)
+            sb = dm.decode_skinbones(mf.by_id(md["skinbones"]).payload)
+            mats = {dm.decode_material(mf.by_id(i).payload)["name_hash"] for i in mg["material_ids"]}
+            assert len(md["atoms"]) == 2 and md["atoms"][1]["tri_count"] == 224
+            assert mats == {dm.hash64("mtr_head"), dm.hash64("mtr_hair")}, (
+                "Sydney has no mtr_lashes: the eyelash atom runs on mtr_hair")
+            assert len(sb["maps"]) == 3
+            assert geo["vert_count"] == 4508, f"{geo['vert_count']} head verts, expected 4508"
+            assert len(dm.decode_topology(mf.by_id(pg["topology"]).payload)["indices"]) == 7305 * 3
+
+            # the forward female-heister posture (D86) is on this pack too; it is the whole head,
+            # not only the collar, so the crown reaches above Hila's accessorized envelope
+            v = np.asarray(geo["verts"], dtype=np.float64)
+            assert 189.0 <= float(v[:, 2].max()) <= 189.5, "crown not on the tilted L4D2 head"
+            chin = v[(np.abs(v[:, 0]) < 1.5) & (v[:, 2] >= 163.5) & (v[:, 2] <= 165.5)]
+            assert 16.5 <= float(chin[np.argmax(chin[:, 1]), 1]) <= 17.6, "chin did not lean forward"
+
+            for hair in ("g_hair_mask_off", "g_hair_mask_on"):
+                md_hair = dm.decode_model_data(md_by_hash[dm.hash64(hair)].payload)
+                assert [a["tri_count"] for a in md_hair["atoms"]] == [1], f"{hair} not collapsed"
+            for obj_name in ("npc_criminal_sydney.object", "npc_criminal_sydney_menu.object"):
+                obj = z.read(f"{prefix}/{unit}/{obj_name}").decode("utf-8", "ignore")
+                for hair in ("g_hair_mask_off", "g_hair_mask_on"):
+                    row = [ln for ln in obj.splitlines() if f'name="{hair}"' in ln and "object" in ln]
+                    assert row and all('enabled="false"' in ln for ln in row), f"{obj_name} keeps {hair} on"
+
+            for cfg_name in (
+                f"{unit}/mtr_criminal_sydney.material_config",
+                f"{unit}/mtr_criminal_sydney_cc.material_config",
+                chill_cfg,
+            ):
+                cfg = z.read(f"{prefix}/{cfg_name}").decode()
+                block = cfg[cfg.index('name="mtr_hair"'):]
+                block = block[: block.index("</material>")]
+                assert "ALPHA_MASKED" in block and "npc_criminal_fem_3_hair_df" in block
+                assert 'value="0.30"' in block
+
+            head_df = np.asarray(Image.open(io.BytesIO(
+                z.read(f"{prefix}/{unit}/npc_criminal_fem_3_head_df.texture"))).convert("RGBA"))
+            assert head_df.shape == (2048, 2048, 4)
+            assert int(head_df[0:1024, 0:1024, 3].max()) <= 18, "face gloss must stay low"
+
     def test_hila_packs_replace_the_ecp_unit_and_use_the_supplied_eye(self):
         """Hila is her own unit: `g_head` on `mtr_head` + `mtr_lashes`, hair collapsed, the supplied eye.
 

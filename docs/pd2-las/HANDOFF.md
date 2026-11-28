@@ -120,13 +120,15 @@ installed on 2026-11-15 were identified by the user, not hash-measured from the 
 
 - **The Miranda LAS packs** have the checklist `docs/pd2-las/in-game-checklist.md` waiting for a person with
   the game. No tracked bytes of either pack have been in game.
-- **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
-  Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
-  has no Safe House unit to swap). Her head pack carries the user-supplied `references/textures/EYE_Diff.png`
-  in the eye quadrant (D41), and since 2026-11-27 so does the `Miranda_L4D2_LAS` outfit's `miranda_eyes`
-  texture (D84) - the head pack's was rebuilt then, because the quadrant it shipped had been made from an
-  earlier repaint of that picture and the builder no longer reproduced its own bytes. There is no checklist
-  for the head packs. Until someone looks at a throat again the five L4D2 packs are *offline-verified only*.
+- **Head packs, coverage.** Hila and Sydney replace the heist + menu models only, so their Safe House units
+  keep the vanilla models (Hila has no Safe House unit to swap; Sydney's shared Safe House material config is
+  overridden, but its model is not). Hila's head pack carries the user-supplied
+  `references/textures/EYE_Diff.png` in the eye quadrant (D41), and since 2026-11-27 so does the
+  `Miranda_L4D2_LAS` outfit's `miranda_eyes` texture (D84) - the head pack's was rebuilt then, because the
+  quadrant it shipped had been made from an earlier repaint of that picture and the builder no longer
+  reproduced its own bytes. Sydney's pack (D101) is the same L4D2 assembly on her own unit, without Hila's
+  accessory-envelope fit. There is no checklist for the head packs. Until someone looks at a throat again
+  both head packs are *offline-verified only*.
 
 ## Dead ends — do not retry
 

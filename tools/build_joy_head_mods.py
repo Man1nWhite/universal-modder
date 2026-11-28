@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Build PAYDAY 2 `mod_overrides` head-replacement mods (3 packs).
+"""Build PAYDAY 2 `mod_overrides` head-replacement mods (4 packs).
 
 The head geometry, atlases and portrait icons these packs share are assembled
-from the tracked `Miranda_L4D2_LAS.zip` model; the over Joy/Clover/Bonnie/Sydney
+from the tracked `Miranda_L4D2_LAS.zip` model; the over Joy/Clover/Bonnie
 variants the same code used to emit are retired, and so is the ME2 Romance head it
 wrote for Hila, once the Romance line went (D83).
 
 1. Hila (`npc_criminals_ecp_female`, from `references/templates/npc_criminals_ecp_female.7z`; no Safe House unit):
    - `dist/Miranda/Miranda_L4D2_over_Hila.zip` (+ `.sha256`)
    This is the one Miranda pack whose eye quadrant is the user's `references/textures/EYE_Diff.png`.
-2. Rust (`npc_criminals_punk` + Safe House `npc_criminal_punk_chill`, from `references/characters/Geralt.7z`):
+2. Sydney (`npc_criminals_fem_3`, from `references/templates/Heister - FPS Gloves in TPS 2.zip`;
+   heist and menu models only, as before):
+   - `dist/Miranda_L4D2/Miranda_L4D2_over_Sydney.zip` (+ `.sha256`)
+3. Rust (`npc_criminals_punk` + Safe House `npc_criminal_punk_chill`, from `references/characters/Geralt.7z`):
    - `dist/Geralt/Geralt_over_Rust.zip` (+ `.sha256`)
-3. Old Hoxton (`npc_criminals_suit_1`, from `references/characters/1581859199_135363.rar` + the game's suit unit):
+4. Old Hoxton (`npc_criminals_suit_1`, from `references/characters/1581859199_135363.rar` + the game's suit unit):
    - `dist/Arivus/Arivus_over_Hoxton.zip` (+ `.sha256`)
 
 The character icon's 128-byte DDS header is the tracked
@@ -71,6 +74,11 @@ BONNIE_ICON_PATH = "guis/dlcs/character_pack_bonnie/textures/pd2/blackmarket/ico
 
 SYDNEY_UNIT_DIR = "units/pd2_dlc_opera/characters/npc_criminals_fem_3"
 SYDNEY_ICON_PATH = "guis/dlcs/opera/textures/pd2/blackmarket/icons/characters/sydney.texture"
+SYDNEY_UNIT_STEM = "npc_criminal_sydney"
+#: the unit's texture stem; its own files are npc_criminal_fem_3_*
+SYDNEY_TEX_STEM = "npc_criminal_fem_3"
+#: Sydney's hair drawables, collapsed to the hidden triangle and disabled in both object files
+SYDNEY_HAIR_OBJECTS = ("g_hair_mask_off", "g_hair_mask_on")
 
 WILD_UNIT_DIR = "units/pd2_dlc_wild/characters/npc_criminals_wild_1"
 WILD_ICON_PATH = "guis/dlcs/wild/textures/pd2/blackmarket/icons/characters/wild.texture"
@@ -1702,6 +1710,33 @@ def disable_objects_in_xml(xml_bytes: bytes, obj_names: list[str]) -> bytes:
     return text.encode("utf-8")
 
 
+def patch_sydney_material_config(xml_bytes: bytes, alpha_ref: str = "0.30") -> bytes:
+    """Upgrade Sydney's `mtr_hair` to ALPHA_MASKED, keeping the pack's hair texture paths.
+
+    Sydney's `g_head` carries a second atom (the 3D eyelashes) whose material is
+    `mtr_hair`, not a `mtr_lashes`; an opaque card there would show as two grey
+    rectangles over the eyes, so the hair material gets an external alpha cutout.
+    The heist, `_cc` and the shared Safe House (`shared_character`) configs are
+    patched the same way, as the old over Sydney pack did.
+    """
+    text = xml_bytes.decode("utf-8", errors="ignore")
+    new_hair = (
+        '<material name="mtr_hair" unique="true" version="2" '
+        'render_template="generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS">\n'
+        f'        <diffuse_texture file="{SYDNEY_UNIT_DIR}/{SYDNEY_TEX_STEM}_hair_df"/>\n'
+        f'        <bump_normal_texture file="{SYDNEY_UNIT_DIR}/{SYDNEY_TEX_STEM}_hair_nm"/>\n'
+        f'        <variable value="{alpha_ref}" type="scalar" name="alpha_ref"/>\n'
+        "    </material>"
+    )
+    text = re.sub(
+        r'<material\s+[^>]*name="mtr_hair"[^>]*>.*?</material>',
+        new_hair,
+        text,
+        flags=re.DOTALL,
+    )
+    return text.encode("utf-8")
+
+
 def patch_wild_material_config(xml_bytes: bytes, alpha_ref: str = "0.05") -> bytes:
     """Upgrade mtr_head in Rust's .material_config files to ALPHA_MASKED mip 0 on npc_criminal_wild_1_head_df/_nm."""
     text = xml_bytes.decode("utf-8", errors="ignore")
@@ -2068,12 +2103,89 @@ def _emit_hila_packages(
     write_deterministic_zip(files, [dist_path(ROOT, f"Miranda_{variant_tag}_over_Hila.zip")])
 
 
-def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
-    """Build the L4D2 Miranda head and emit `Miranda_L4D2_over_Hila.zip`.
+def _emit_sydney_packages(
+    *,
+    packed_head: dict,
+    head_df_dds: bytes,
+    head_nm_dds: bytes,
+    hair_df_dds: bytes,
+    hair_nm_dds: bytes,
+    icon_dds: bytes,
+) -> None:
+    """Package Miranda over Sydney (`npc_criminals_fem_3`) from the FPS-gloves archive.
 
-    The over Joy/Clover/Bonnie/Sydney variants this assembly used to write were retired in
-    the dist clean-up, together with their zip; what remains is the assembly and the Hila
-    pack it feeds (D80).
+    Sydney's `g_head` is one drawable, and the pack puts the same two-atom head on
+    it: the head on `mtr_head` and the 3D eyelashes on her `mtr_hair`, which is
+    upgraded to `ALPHA_MASKED` because there is no `mtr_lashes` on this unit. Her
+    hair lives in `g_hair_mask_off` / `g_hair_mask_on`, collapsed to the hidden
+    triangle and disabled in both object files. The `_cc` and shared Safe House
+    material configs point at the same four replaced textures and are patched with
+    the same alpha cutout; the Safe House *models* stay vanilla, so that unit keeps
+    Sydney's own geometry (the textures it shares are the replaced ones).
+    """
+    fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
+    if not fps_zip.is_file():
+        print(
+            "SKIP Miranda_L4D2_over_Sydney: references/templates/Heister - FPS Gloves in TPS 2.zip "
+            "is not there; that archive carries the vanilla Sydney unit",
+            file=sys.stderr,
+        )
+        return
+
+    with zipfile.ZipFile(fps_zip) as zf:
+        def read(rel: str) -> bytes:
+            return zf.read(f"{FPS_GLOVES_ZIP_PREFIX}{rel}")
+
+        model_bytes = patch_female_heister_model(
+            read(f"{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}.model"),
+            head_drawables=["g_head"],
+            collapse_drawables=list(SYDNEY_HAIR_OBJECTS),
+            head_mat_name="mtr_head",
+            hair_mat_name="mtr_hair",
+            packed_head=packed_head,
+        )
+        obj = disable_objects_in_xml(
+            read(f"{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}.object"), list(SYDNEY_HAIR_OBJECTS)
+        )
+        menu_obj = disable_objects_in_xml(
+            read(f"{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}_menu.object"), list(SYDNEY_HAIR_OBJECTS)
+        )
+        mtr = patch_sydney_material_config(
+            read(f"{SYDNEY_UNIT_DIR}/mtr_criminal_sydney.material_config")
+        )
+        mtr_cc = patch_sydney_material_config(
+            read(f"{SYDNEY_UNIT_DIR}/mtr_criminal_sydney_cc.material_config")
+        )
+        chill_mtr = patch_sydney_material_config(
+            read(f"{CHILL_UNIT_DIR}/mtr_criminal_sydney.material_config")
+        )
+
+    prefix = "Miranda L4D2 over Sydney"
+    files = {
+        f"{prefix}/{SYDNEY_ICON_PATH}": icon_dds,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}.model": model_bytes,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}_menu.model": model_bytes,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}.object": obj,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_UNIT_STEM}_menu.object": menu_obj,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/mtr_criminal_sydney.material_config": mtr,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/mtr_criminal_sydney_cc.material_config": mtr_cc,
+        f"{prefix}/{CHILL_UNIT_DIR}/mtr_criminal_sydney.material_config": chill_mtr,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_TEX_STEM}_head_df.texture": head_df_dds,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_TEX_STEM}_head_nm.texture": head_nm_dds,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_TEX_STEM}_hair_df.texture": hair_df_dds,
+        f"{prefix}/{SYDNEY_UNIT_DIR}/{SYDNEY_TEX_STEM}_hair_nm.texture": hair_nm_dds,
+    }
+    write_deterministic_zip(files, [dist_path(ROOT, "Miranda_L4D2_over_Sydney.zip")])
+
+
+def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
+    """Build the L4D2 Miranda head and emit the over Hila and over Sydney packs.
+
+    The over Joy/Clover/Bonnie variants this assembly used to write were retired in
+    the dist clean-up (D80); Hila and Sydney stay on the female heister rig, and
+    Sydney's pack is built here from the same assembled head (D100). Hila's own
+    pack keeps the accessory-envelope fit (D86); Sydney's skips it because those
+    envelopes are vanilla Hila's head, not Sydney's.
     """
     with zipfile.ZipFile(find_miranda_las_zip()) as zf:
         mir_bytes = zf.read("Miranda_LAS/assets/units/miranda/skins/miranda/miranda.model")
@@ -2149,7 +2261,17 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
     lash_uv = np.asarray(m_me2_lashes.uvs, dtype=np.float32)
     lash_tris = np.asarray(m_me2_lashes.triangles, dtype=np.int32)
 
-    def build_l4d2_meshes(for_suit: bool) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+    def build_l4d2_meshes(
+        for_suit: bool, fit_accessories: bool = True
+    ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+        """Assemble the head atoms for one rig.
+
+        `for_suit` selects the collar-shaped, forward-leaning female heister mesh;
+        `fit_accessories` then fits that mesh inside vanilla Hila's accessory
+        envelopes (D86) - a Hila-only tap, used by Hila's own pack. Sydney stands
+        on the same rig and gets the same posture, but the envelopes are Hila's
+        head, not hers, so her pack skips the tap.
+        """
         a0_verts, a0_norms, a0_uvs, a0_tris = [], [], [], []
 
         def append_part(target_v, target_n, target_uv, target_t, p, n, uv, t):
@@ -2185,7 +2307,7 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
                     n_s = soften_eyeball_normals(n_s)
                 if for_suit:
                     p_s, n_s = rigid_l4d2_head_posture(p_s, n_s)
-            if for_suit:
+            if for_suit and fit_accessories:
                 p_s, n_s = fit_l4d2_accessory_clearance(p_s, n_s, fit_envelope=mid in (1, 3))
             atoms_by_mid.setdefault(mid, []).append((p_s, n_s, uv_s, t_s))
 
@@ -2206,7 +2328,8 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
 
         if for_suit:
             lp_out, ln_out = rigid_l4d2_head_posture(lash_p, lash_n)
-            lp_out, ln_out = fit_l4d2_accessory_clearance(lp_out, ln_out, fit_envelope=False)
+            if fit_accessories:
+                lp_out, ln_out = fit_l4d2_accessory_clearance(lp_out, ln_out, fit_envelope=False)
         else:
             lp_out, ln_out = lash_p.copy(), lash_n.copy()
 
@@ -2230,6 +2353,10 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
     packed_suit_head = _prepare_combined_head_arrays(
         atom0_suit, atom1_suit, bone_offset=1, orthonormal_tangents=True
     )
+    atom0_sydney, atom1_sydney = build_l4d2_meshes(for_suit=True, fit_accessories=False)
+    packed_sydney_head = _prepare_combined_head_arrays(
+        atom0_sydney, atom1_sydney, bone_offset=1, orthonormal_tangents=True
+    )
 
     lash_rgba, lashes_df_dds, lashes_op_dds = prepare_crisp_eyelash_textures(me2_dir)
     eyes_df_dds = lashes_df_dds
@@ -2248,6 +2375,14 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
         head_nm_dds=head_nm_dds,
         sec_df_dds=eyes_df_dds,
         sec_op_dds=lashes_op_dds,
+        icon_dds=icon_dds,
+    )
+    _emit_sydney_packages(
+        packed_head=packed_sydney_head,
+        head_df_dds=encode_rgba_dds(atlas_df),
+        head_nm_dds=head_nm_dds,
+        hair_df_dds=eyes_df_dds,
+        hair_nm_dds=sec_nm_dds,
         icon_dds=icon_dds,
     )
 
@@ -3054,8 +3189,8 @@ def main() -> None:
     flat_nm[:, :] = [255, 128, 0, 128]
     sec_nm_dds = encode_rgba_dds(flat_nm)
 
-    # The head assemblies: each emits its over Hila pack and nothing else (the over Joy
-    # zips they used to write are retired, with the code that wrote them).
+    # The head assemblies: the L4D2 one emits the over Hila and over Sydney packs
+    # (the over Joy/Clover/Bonnie zips they used to write are retired, D80).
     build_l4d2_hila_head(me2_dir, sec_nm_dds=sec_nm_dds)
     build_geralt_rust_mod(
         geralt_root,

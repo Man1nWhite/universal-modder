@@ -1,3 +1,34 @@
+## 2026-11-28 — Miranda over Sydney is back, on the surviving L4D2 head assembly (D101)
+
+**The ask.** *"Make Miranda over Sydney head mod."*
+
+**What was there.** Sydney was one of the four over-heister head packs the 2026-11-26 dist
+clean-up removed (D80); the L4D2 head assembly that wrote her pack is still the source of
+`Miranda_L4D2_over_Hila`, and her vanilla unit is in the tracked
+`references/templates/Heister - FPS Gloves in TPS 2.zip`. So the pack is rebuilt from the
+assembly, not restored from an old zip: `build_l4d2_hila_head` emits it beside the Hila pack and
+`packs.py` registers it under `heads`.
+
+**What differs from Hila's pack.** Sydney's `g_head` has the same two atoms (skin + 3D
+eyelashes), but her second material is `mtr_hair`, not `mtr_lashes`, so the heist, `_cc` and
+shared Safe House configs get `mtr_hair` as `ALPHA_MASKED` with `alpha_ref 0.30`. The collar
+shaping, neck skirt and D86 forward female-heister posture are shared; D100's accessory-envelope
+fit is not, because those envelopes are measured from vanilla Hila's head and hair. The pack ships
+the head/hair diffuses and normals, the two models (heist and menu, byte-identical), both
+`.object` files with the hair masks off, the three material configs and the Sydney icon.
+
+**Measured.** `g_head` is 4,508 vertices / 7,305 triangles (4,335 skin, 173 eyelash; 224 eyelash
+triangles), lowest z 142.98 cm (the skirt) and crown z 189.25 cm; weights three per vertex on the
+`['Hips', 'Spine2', 'Neck', 'Head', …]` palette, orthonormal tangents, hair drawables collapsed to
+the hidden triangle. A second `make -sC tools/pd2-las heads` reproduces the zip: the three
+existing packs are byte-identical (`Miranda_L4D2_over_Hila` `8b598ca42bac`, `Geralt_over_Rust`
+`48f4a5bc43aa`, `Arivus_over_Hoxton` `a232ec137f0f`).
+
+**Held to.** `tests/test_pd2_las.py::test_tracked_sydney_head_replacement_pack`, the one-pack-table
+tests and `fresh.py check --builders heads`; nothing here has been seen in game, so
+`runtime_verified` stays false. The over-sydney render README is rewritten to this pack; the
+Romance sheet stays in `docs/renders/` as the record of the retired line (D83).
+
 ## 2026-11-28 — Arivus rebuilt with the new `old_hoxton_head_df.dds` upload
 
 **The ask.** *"I want you to use references/textures/old_hoxton_head_df.dds and rebuild it."*
