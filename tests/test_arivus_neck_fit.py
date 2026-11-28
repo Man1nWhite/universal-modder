@@ -26,8 +26,8 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import diesel_model as dm  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
-PACK = dist_path(ROOT, "Arivus_over_Hoxton.zip")
-PREFIX = "Arivus over Hoxton"
+PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
+PREFIX = "Arivus over Hoxton v2"
 MODELS = (
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_1.model",
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_menu_1.model",
@@ -138,7 +138,7 @@ def test_the_head_is_not_squashed(model_rel: str) -> None:
 
 @pytest.mark.parametrize("model_rel", MODELS)
 def test_every_head_vertex_indexes_its_own_skin_palette(model_rel: str) -> None:
-    """`bone_offset` bug (D73/D79): the palette is [Spine2, Neck, Head], indices 0-2."""
+    """`bone_offset` bug (D73/D79): `[Spine2, Neck, Head]` in suit, `[Hips, Spine2, Neck, Head]` in chill."""
     mf = _model(model_rel)
     _, _, extra = _drawable(mf, HEAD)
     md = extra["model_data"]
@@ -151,6 +151,9 @@ def test_every_head_vertex_indexes_its_own_skin_palette(model_rel: str) -> None:
         f"(palette {palette}, SkinBones objects {sb['objects']})")
     weights = np.asarray(extra["geometry"]["blendweights"], dtype=np.float64)
     assert np.allclose(weights.sum(axis=1), 1.0, atol=1e-3)
+    active = set(blend[:, :3][weights > 1e-5].tolist())
+    expected = {1, 2, 3} if "suit_chill" in model_rel else {0, 1, 2}
+    assert active == expected, (model_rel, sorted(active), expected)
 
 
 # ---------------------------------------------------------------- the helpers

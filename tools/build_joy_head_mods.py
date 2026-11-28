@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build PAYDAY 2 `mod_overrides` head-replacement mods (3 packs).
+"""Build PAYDAY 2 `mod_overrides` head-replacement mods (`Miranda_L4D2_over_Hila`, `Geralt_over_Rust`)
+and share the Old Hoxton suit-head packager used by `tools/build_arivus_v2_mod.py`.
 
 The head geometry, atlases and portrait icons these packs share are assembled
 from the tracked `Miranda_L4D2_LAS.zip` model; the over Joy/Clover/Bonnie/Sydney
@@ -11,8 +12,10 @@ wrote for Hila, once the Romance line went (D83).
    This is the one Miranda pack whose eye quadrant is the user's `references/textures/EYE_Diff.png`.
 2. Rust (`npc_criminals_punk` + Safe House `npc_criminal_punk_chill`, from `references/characters/Geralt.7z`):
    - `dist/Geralt/Geralt_over_Rust.zip` (+ `.sha256`)
-3. Old Hoxton (`npc_criminals_suit_1`, from `references/characters/1581859199_135363.rar` + the game's suit unit):
-   - `dist/Arivus/Arivus_over_Hoxton.zip` (+ `.sha256`)
+
+Old Hoxton's `Arivus_over_Hoxton_v2.zip` calls `build_arivus_hoxton_mod` from
+`tools/build_arivus_v2_mod.py` (`heads_v2`); the earlier Random4 `.dff` v1 pack and its
+`1581859199_135363.rar` source archive are retired.
 
 The character icon's 128-byte DDS header is the tracked
 `references/textures/icon_header_128x128_bgra8.dds` (written once by
@@ -26,7 +29,6 @@ import io
 import re
 import struct
 import subprocess
-from collections import deque
 import sys
 import zipfile
 from pathlib import Path
@@ -35,7 +37,7 @@ _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd
 from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 #: Derived archive trees under build/ are reused only while the input archive
@@ -53,7 +55,6 @@ import me2_dae  # noqa: E402
 import source_model as sm  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 import vtf as vtf_mod  # noqa: E402
-import rw_dff as rwd  # noqa: E402
 
 
 #: The 128-byte DDS header the character icons are written under: the uncompressed BGRA8
@@ -83,7 +84,6 @@ SUIT_UNIT_STEM = "npc_criminals_suit_1"
 SUIT_MENU_STEM = "npc_criminals_suit_menu_1"
 OLD_HOXTON_ICON_PATH = "guis/textures/pd2/blackmarket/icons/characters/old_hoxton.texture"
 OLD_HOXTON_TEX_DIR = "units/payday2/characters/shared_textures"
-ARIVUS_ARCHIVE = "1581859199_135363.rar"
 #: Supplied 1024x1024 DXT5 Geralt face maps (painted beard & moustache diffuse + PD2 normal relief).
 GERALT_HEAD_DF = ROOT / "references" / "textures" / "geralt_head_df.dds"
 GERALT_HEAD_NM = ROOT / "references" / "textures" / "geralt_head_nm.dds"
@@ -96,12 +96,6 @@ GERALT_HEAD_NM = ROOT / "references" / "textures" / "geralt_head_nm.dds"
 # git. Note the name: the *first* edit once carried this filename and was
 # removed on 2026-11-26, but this is a different file (sha256 c1397b75...).
 ARIVUS_DIFFUSE = ROOT / "references" / "textures" / "old_hoxton_head_df.dds"
-#: Random4 "Head" bone in the source rig (+x up, +y fwd, +z left), anchored to the
-#: PD2 male "Head" bone (Rust/suit rig world). Scale matches crown-to-crown
-#: (source head-top 0.8384 -> Rust g_head top z 187.56).
-ARIVUS_SCALE = 83.25
-ARIVUS_SRC_ANCHOR = (0.5885, 0.0396, -0.0022)
-ARIVUS_DST_ANCHOR = (0.0, 5.33, 166.76)
 
 # Hila (the H3H3 collaboration heister, DLC folder `ecp`) is not one of the units in the FPS-gloves
 # archive: her heist + menu models, objects and material configs ship in her own reference 7z.
@@ -164,22 +158,6 @@ def ensure_geralt_extracted(tmp_dir: Path) -> Path:
     geralt = Path("1259069870")
     _ensure_7z(tmp_dir, ROOT / "references" / "characters" / "Geralt.7z", geralt / "models/survivors/survivor_gambler.mdl")
     return tmp_dir / geralt
-
-
-def _ensure_rar(cache: Path, archive: Path, model: Path) -> None:
-    if (cache / model).is_file() and archive_cache.current(archive, cache):
-        return
-
-    def unpack(path: Path) -> None:
-        rwd.extract_rar(archive, path)
-
-    archive_cache.refresh(archive, cache, unpack, (model,))
-
-
-def ensure_arivus_extracted(tmp_dir: Path) -> Path:
-    """Unpack `references/characters/1581859199_135363.rar` (Random4 GTA SA RenderWare ped)."""
-    _ensure_rar(tmp_dir, ROOT / "references" / "characters" / ARIVUS_ARCHIVE, Path("Random4.dff"))
-    return tmp_dir
 
 
 def ensure_suit_reference(tmp_dir: Path) -> Path:
@@ -1555,8 +1533,22 @@ def patch_female_heister_model(
     hair_mat_name: str | None,
     packed_head: dict,
 ) -> bytes:
-    """Patch head drawables and collapse legacy hair drawables in Clover, Bonnie, Sydney, or Rust `.model`."""
+    """Patch head drawables and collapse legacy hair drawables in a heister `.model`.
+
+    Two container/reference invariants matter when the input is a shared cooked suit unit
+    (`npc_criminals_suit_1.model`, `DODB` v1):
+    1. `dm.ModelFile.write()` emits a legacy `0xFFFFFFFF` container, whose engine loader
+       shifts `GEOMETRY` channel `disk_type > 14` by `+2` and rejects cooked `item_size`
+       8/9 (`UByte4N` / `Half2`). When the input starts with `DODB`, every unpatched
+       `GEOMETRY` section must be decoded and re-encoded into the legacy layout too.
+    2. In `npc_criminals_suit_1.model`, `g_head_old_hoxton` shares `MATERIAL_GROUP` 29
+       (`[mtr_hair, mtr_head]`) with 16 other drawables. Never shrink a shared
+       `MATERIAL_GROUP` in-place: remap the head's `material_id` onto the existing group
+       when every target material is already in it, or allocate a private `MATERIAL_GROUP`.
+    """
+    is_dodb = model_bytes[:4] == b"DODB"
     mf = dm.ModelFile.read(model_bytes)
+    next_id = max((s.id for s in mf.sections if s.id < 100000), default=10000) + 1
 
     mat_by_hash = {
         dm.decode_material(s.payload)["name_hash"]: s.id
@@ -1570,10 +1562,13 @@ def patch_female_heister_model(
         if hair_hash in mat_by_hash:
             hair_mat_id = mat_by_hash[hair_hash]
         else:
-            hair_mat_id = max((s.id for s in mf.sections if s.id < 100000), default=10000) + 1
+            hair_mat_id = next_id
+            next_id += 1
             base_mat_dec = dm.decode_material(mf.by_id(head_mat_id).payload)
             base_mat_dec["name_hash"] = hair_hash
             inserted_hair_mat_sec = dm.Section(dm.MATERIAL, hair_mat_id, dm.encode_material(base_mat_dec))
+
+    wanted_mats = [head_mat_id] if hair_mat_id is None else [head_mat_id, hair_mat_id]
 
     head_hashes = {dm.hash64(n) for n in head_drawables}
     collapse_hashes = {dm.hash64(n) for n in collapse_drawables}
@@ -1590,8 +1585,14 @@ def patch_female_heister_model(
     col_mg_ids: set[int] = set()
     col_sb_ids: set[int] = set()
 
+    mg_users: dict[int, set[int]] = {}
+    md_mg: dict[int, int] = {}
+
     for s in mf.by_type(dm.MODEL_DATA):
         md = dm.decode_model_data(s.payload)
+        if "matgroup" in md:
+            mg_users.setdefault(md["matgroup"], set()).add(s.id)
+            md_mg[s.id] = md["matgroup"]
         nh = md.get("name_hash")
         if nh in head_hashes:
             pg = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
@@ -1607,6 +1608,39 @@ def patch_female_heister_model(
             col_topo_ids.add(pg["topology"])
             col_mg_ids.add(md["matgroup"])
             col_sb_ids.add(md["skinbones"])
+
+    private_head_mgs: set[int] = set()
+    head_md_atoms: dict[int, list[dict]] = {}
+    head_md_new_mg: dict[int, int] = {}
+    inserted_mg_after: dict[int, dm.Section] = {}
+    for mg_id in sorted(head_mg_ids):
+        if mg_users.get(mg_id, set()) <= head_md_ids:
+            private_head_mgs.add(mg_id)
+            continue
+        existing_mats = dm.decode_material_group(mf.by_id(mg_id).payload)["material_ids"]
+        if all(m in existing_mats for m in wanted_mats):
+            remapped = [
+                {**atom, "material_id": existing_mats.index(wanted_mats[atom["material_id"]])}
+                for atom in packed_head["atoms"]
+            ]
+            for md_id in head_md_ids:
+                if md_mg.get(md_id) == mg_id:
+                    head_md_atoms[md_id] = remapped
+        else:
+            new_mg_id = next_id
+            next_id += 1
+            inserted_mg_after[mg_id] = dm.Section(
+                dm.MATERIAL_GROUP,
+                new_mg_id,
+                dm.encode_material_group({"material_ids": wanted_mats, "remaining": b""}),
+            )
+            for md_id in head_md_ids:
+                if md_mg.get(md_id) == mg_id:
+                    head_md_new_mg[md_id] = new_mg_id
+
+    private_col_mgs = {
+        mg_id for mg_id in col_mg_ids if mg_users.get(mg_id, set()) <= col_md_ids
+    }
 
     # Tiny non-degenerate triangle hidden deep inside the Head bone (0.0, 5.33, 166.76)
     c_verts = [(0.0, 5.33, 166.76), (0.05, 5.33, 166.76), (0.0, 5.38, 166.76)]
@@ -1637,14 +1671,16 @@ def patch_female_heister_model(
             new_sections.append(dm.Section(s.type, s.id, dm.encode_topology(dec)))
         elif s.id in head_md_ids:
             dec = dm.decode_model_data(s.payload)
-            dec["atoms"] = packed_head["atoms"]
+            dec["atoms"] = head_md_atoms.get(s.id, packed_head["atoms"])
+            if s.id in head_md_new_mg:
+                dec["matgroup"] = head_md_new_mg[s.id]
             dec["bounds_min"] = packed_head["bmin"]
             dec["bounds_max"] = packed_head["bmax"]
             dec["bounding_radius"] = packed_head["radius"]
             new_sections.append(dm.Section(s.type, s.id, dm.encode_model_data(dec)))
-        elif s.id in head_mg_ids:
+        elif s.id in private_head_mgs:
             dec = dm.decode_material_group(s.payload)
-            dec["material_ids"] = [head_mat_id] if hair_mat_id is None else [head_mat_id, hair_mat_id]
+            dec["material_ids"] = wanted_mats
             new_sections.append(dm.Section(s.type, s.id, dm.encode_material_group(dec)))
         elif s.id in head_sb_ids:
             dec = dm.decode_skinbones(s.payload)
@@ -1672,7 +1708,7 @@ def patch_female_heister_model(
             dec["bounds_max"] = (0.05, 5.38, 166.76)
             dec["bounding_radius"] = 0.05
             new_sections.append(dm.Section(s.type, s.id, dm.encode_model_data(dec)))
-        elif s.id in col_mg_ids:
+        elif s.id in private_col_mgs:
             dec = dm.decode_material_group(s.payload)
             dec["material_ids"] = [dec["material_ids"][0]]
             new_sections.append(dm.Section(s.type, s.id, dm.encode_material_group(dec)))
@@ -1685,8 +1721,12 @@ def patch_female_heister_model(
             if hair_mat_name not in dec["names"]:
                 dec["names"].append(hair_mat_name)
             new_sections.append(dm.Section(s.type, s.id, dm.encode_custom_hashlist(dec)))
+        elif is_dodb and s.type == dm.GEOMETRY:
+            new_sections.append(dm.Section(s.type, s.id, dm.encode_geometry(dm.decode_geometry(s.payload))))
         else:
             new_sections.append(s)
+            if s.id in inserted_mg_after:
+                new_sections.append(inserted_mg_after[s.id])
             if s.id == head_mat_id and inserted_hair_mat_sec is not None:
                 new_sections.append(inserted_hair_mat_sec)
 
@@ -2562,308 +2602,6 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     write_deterministic_zip(files, out_zip_paths)
 
 
-#: Clean-skin patches of the Random4 head raster, used for its tone and its detail
-ARIVUS_SKIN_PATCHES = ((112, 150, 200, 320), (196, 216, 178, 225),
-                       (196, 216, 300, 347), (300, 330, 190, 232))
-#: The cleanest patch of the same raster: the structure the fill borrows (D64)
-ARIVUS_DETAIL_PATCH = (118, 150, 196, 330)
-#: The rows the painted mouth occupies on the same raster (`y 252..288`): a column's lip
-#: span is clipped to them so the chin hair under the lower lip cannot join the lips.
-LIP_ROWS = slice(252, 289)
-
-
-def _blur(arr: np.ndarray, radius: float) -> np.ndarray:
-    """Gaussian blur of a 2-D float array, in the raster's own 8-bit space."""
-    im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
-    return np.asarray(im.filter(ImageFilter.GaussianBlur(radius)), dtype=np.float32)
-
-
-def _smooth_mask(mask: np.ndarray, radius: float) -> np.ndarray:
-    """A 0..1 version of a boolean mask, blurred: the ramp used to feather an edge."""
-    im = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))
-    return np.asarray(im, dtype=np.float32) / 255.0
-
-
-def shave_arivus_face(cell: np.ndarray) -> np.ndarray:
-    """Erase the Random4 ped's painted beard, moustache and sideburns from its head raster.
-
-    The ped has no beard geometry: the hair is painted into `head_diff_000_a_whi`
-    as one dark blob that runs from the temples down around the jaw. A clean-shave
-    look therefore means inpainting that region with skin taken from around it —
-    and following the paint itself, not a hand-drawn box around it.
-
-    Four passes, in this order (D72):
-
-    * **Find the beard.** The geometric U of D64 ran diagonally across the clean cheeks
-      and its sideburn boxes were 88 px wide, so the inpaint covered a rectangle under a
-      pale forehead. The mask now floods from the raster's own dark hairs through the
-      softer stubble, but only inside the zone a beard can occupy (the lower face and
-      narrow strips in front of the ears). Ear pixels are kept by their pink chroma; the
-      darker, low-redness hairs that overlap the ear ellipse are given to the mask.
-    * **Harmonic fill** of the masked pixels: a Laplace relaxation from the clean
-      skin ring around them, started flat from the skin tone, so the jaw picks up the
-      real shading of its surroundings rather than a patch of one colour.
-    * **Tone and detail.** The fill is then matched to the mean of the clean skin just
-      outside it (a gain of at most ±15%, so it cannot invent shading), and given the
-      high-frequency structure of a clean patch of the same raster - pores, freckles,
-      the fine grain of the source - mirrored and tiled so it does not repeat as a grid.
-    * **Feather.** The filled result is blended into the untouched raster over a couple
-      of pixels, so the mask's outline is not an edge.
-
-    Lips, nostrils, ears and eyebrows are protected and pasted back verbatim. Fixed
-    512x512 layout, no randomness: the same raster always produces the same bytes.
-    """
-    rgb = cell[:, :, :3].astype(np.float32)
-    H, W = rgb.shape[:2]
-    if (H, W) != (512, 512):
-        raise ValueError(f"Random4 head atlas is 512x512, got {W}x{H}")
-    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    yy, xx = np.mgrid[0:H, 0:W]
-
-    samples = [rgb[y0:y1, x0:x1].reshape(-1, 3) for y0, y1, x0, x1 in ARIVUS_SKIN_PATCHES]
-    lums = [lum[y0:y1, x0:x1].ravel() for y0, y1, x0, x1 in ARIVUS_SKIN_PATCHES]
-    skin = np.median(np.concatenate(samples), axis=0)
-    skin_lum = float(np.median(np.concatenate(lums)))
-
-    # --- pixels that belong to the face itself and must survive the paint-out ---
-    protect = np.zeros((H, W), dtype=bool)
-    feature = np.zeros((H, W), dtype=bool)
-    for cx, cy, rx, ry in ((110, 210, 21, 34), (419, 210, 21, 34)):  # ears
-        protect |= ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1.0
-    for cx, cy, r in ((244, 230, 6), (266, 230, 6)):  # nostril openings
-        protect |= (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r
-    # lips: the painted mouth. Measured, not guessed: on this raster the lip-coloured
-    # pixels (redness 52..64 against the moustache's ~35) fill x 210..298, y 252..292.
-    # Those pixels alone would leave the mouth slit - the dark line between the two
-    # lips - to be painted over, and a ring of beard around them to be pasted back, so
-    # each column keeps the span from its top lip pixel to its bottom one (that span is
-    # the slit) and the result grows by one pixel for the lip's own antialiased outline.
-    redness = rgb[:, :, 0] - (rgb[:, :, 1] + rgb[:, :, 2]) / 2.0
-    # The ear ellipse overlaps the painted sideburn in front of it. Keeping the whole
-    # ellipse pastes that hair straight back (the dark strip beside the ear in the sheet);
-    # the ear itself is pinker than the hair (redness ~37..49 against ~25..30), so give back
-    # only the dark, low-redness pixels of the ellipse to the mask and keep the ear verbatim.
-    ear_hair = np.zeros((H, W), dtype=bool)
-    ear_hair |= ((xx - 110) / 21.0) ** 2 + ((yy - 210) / 34.0) ** 2 <= 1.0
-    ear_hair &= xx >= 120  # only the cheek-facing edge of the left ellipse
-    right_ear = ((xx - 419) / 21.0) ** 2 + ((yy - 210) / 34.0) ** 2 <= 1.0
-    ear_hair |= right_ear & (xx <= 410)  # and the cheek-facing edge of the right one
-    ear_hair &= (redness <= 33.0) & (lum <= 115.0)
-    protect &= ~ear_hair
-    feature &= ~ear_hair
-    mouth_oval = ((xx - 254) / 44.0) ** 2 + ((yy - 270) / 18.0) ** 2 <= 1.0
-    lip_core = mouth_oval & (redness > 48.0) & (lum > 66.0)
-    lip = np.zeros((H, W), dtype=bool)
-    for col in np.nonzero(mouth_oval.any(axis=0))[0]:
-        # the span is clipped to the mouth's own rows: the shadow under the lower lip is
-        # reddish and bright enough to pass the lip test, and letting a column's bottom
-        # follow it pastes the chin hairs back on (which is what the portrait showed)
-        rows = np.nonzero(lip_core[LIP_ROWS, col])[0]
-        if rows.size:
-            lip[rows.min() + LIP_ROWS.start:rows.max() + LIP_ROWS.start + 1, col] = True
-    lip &= mouth_oval
-    # The ped paints sparse hairs straight onto the skin under the lower lip, and a few of
-    # them are reddish enough to pass the lip test and join the protected set - which pastes
-    # a "soul patch" back on a clean-shaven face. Below the mouth slit they are given back to
-    # the mask; the slit itself (above this line) stays protected with the lips.
-    if lip.any():
-        under_lip = yy > 276
-        scars = under_lip & (lum < 0.70 * skin_lum)
-        # The column span also sweeps up two dark moustache ticks at the mouth's
-        # corners. Near the ends of the mouth the slit is pinker than the hair: give
-        # back the low-redness pixels there, while keeping the central dark slit.
-        corners = (((xx < 222) | (xx > 286)) & (redness < 30.0)
-                   & (lum < 0.72 * skin_lum))
-        lip &= ~(scars | corners)
-    protect |= lip
-    feature |= protect
-    # eyebrows: the dark blobs that sit above the eye line
-    seen = np.zeros((H, W), dtype=bool)
-    brow = np.zeros((H, W), dtype=bool)
-    for y0 in range(140, 200):
-        for x0 in range(150, 370):
-            if lum[y0, x0] >= 128 or seen[y0, x0]:
-                continue
-            stack = [(y0, x0)]
-            seen[y0, x0] = True
-            pts = []
-            while stack:
-                cy, cx = stack.pop()
-                pts.append((cy, cx))
-                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    ny, nx = cy + dy, cx + dx
-                    if 140 <= ny < 200 and 150 <= nx < 370 and not seen[ny, nx] and lum[ny, nx] < 128:
-                        seen[ny, nx] = True
-                        stack.append((ny, nx))
-            ys = [p[0] for p in pts]
-            xs = [p[1] for p in pts]
-            # A brow is a wide, flat arc; a sideburn can touch the same scan band
-            # but is tall and narrow, so keep it out of the protected set.
-            if len(pts) > 600 and min(ys) < 172 and (max(xs) - min(xs)) > 55 and (max(ys) - min(ys)) < 55:
-                for py, px in pts:
-                    brow[py, px] = True
-    brow = np.asarray(
-        Image.fromarray((brow * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
-    ) > 127
-    protect |= brow
-
-    # --- find the beard from its own pixels, not from a rectangle ---
-    # The old "geometric U" ran diagonally from each temple to the moustache, and the sideburn
-    # boxes were 88 px wide. Between them they covered the clean cheeks, eye corners and the
-    # bridge of the nose: the raster came out as one dark rectangle under a pale forehead (the
-    # 2026-11-25 sheet showed its edge on the face, not just in the atlas). The paint itself is
-    # easy to separate - the beard's hairs read 35..100 in luminance against ~140 on the clean
-    # cheek - so seed on the dark hairs and flood through the softer, reddish stubble, but only
-    # inside the zone a beard can occupy. A flood over the whole face (D64's first attempt)
-    # crossed the eye sockets and the nose's flank; this one cannot.
-    lower_zone = (yy >= 232) & (yy <= 338) & (xx >= 104) & (xx <= 416)
-    side_zone = ((yy >= 142) & (yy <= 266)
-                 & ((xx >= 106) & (xx <= 170) | (xx >= 362) & (xx <= 420)))
-    beard_zone = (lower_zone | side_zone) & ~protect
-    seed = beard_zone & (lum < 0.70 * skin_lum)
-    # The temple shadows are broad but hairless; a flood as permissive as the jaw's
-    # would follow them to a straight box edge, so the sideburns need a tighter cut.
-    stubble = (lower_zone & (lum < 0.86 * skin_lum)) | (side_zone & (lum < 0.78 * skin_lum))
-    mask = seed.copy()
-    queue = deque(map(tuple, np.argwhere(seed)))
-    while queue:
-        cy, cx = queue.popleft()
-        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            ny, nx = cy + dy, cx + dx
-            if 0 <= ny < H and 0 <= nx < W and stubble[ny, nx] and not mask[ny, nx]:
-                mask[ny, nx] = True
-                queue.append((ny, nx))
-    # The hairs leave bright gaps between strokes: close those, restore the outline, then
-    # take a couple of pixels of the soft painted edge. The original features are pasted
-    # back at the end, so nothing here reaches into a lip, an eye or an ear.
-    mask = np.asarray(
-        Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
-    ) > 127
-    mask = np.asarray(
-        Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))
-    ) > 127
-    mask = np.asarray(
-        Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
-    ) > 127
-    # Ring the mouth, nose and ears with inpainted skin, but only where the beard was:
-    # dilating every feature across the upper face is what left pale blobs beside the nose.
-    ring = np.asarray(
-        Image.fromarray((feature * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(11))
-    ) > 127
-    mask |= ring & beard_zone
-    mask &= ~protect
-
-    # --- harmonic fill from clean skin only ---
-    # Relaxation over the masked pixels, starting from the skin tone. The
-    # protected features are kept out of the boundary (weight 0) so the lips'
-    # dark shading does not bleed into the jaw as a halo: the fill takes its
-    # shading from the clean cheeks and neck around the beard.
-    out = rgb.copy()
-    out[mask] = skin
-    y0, y1, x0, x1 = 126, 356, 108, 416
-    sub = out[y0:y1, x0:x1]
-    mm = mask[y0:y1, x0:x1]
-    hgt, wid = sub.shape[:2]
-    wgt = (~protect[y0:y1, x0:x1]).astype(np.float32)
-    pw = np.pad(wgt, 1, mode="constant")
-    # the 8-neighbourhood as (row offset, column offset) slices into the padded box
-    offsets = ((0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2))
-    w_slices = [pw[a:a + hgt, b:b + wid] for a, b in offsets]
-    for _ in range(900):
-        pad = np.pad(sub, ((1, 1), (1, 1), (0, 0)), mode="edge")
-        num = np.zeros_like(sub)
-        den = np.zeros((hgt, wid), np.float32)
-        for (a, b), wsl in zip(offsets, w_slices):
-            num += pad[a:a + hgt, b:b + wid] * wsl[:, :, None]
-            den += wsl
-        good = mm & (den > 0)
-        sub[good] = num[good] / den[good][:, None]
-
-    # --- sweep the specks the growth could not reach ---
-    # A painted edge that thins into single hairs leaves them stranded where the rim stops,
-    # and a hair on a flat cheek reads as a freckle. Anything inside the filled area (plus a
-    # two-pixel skirt) that is much darker than the fill around it becomes that fill.
-    filled = np.clip(np.rint(sub), 0, 255).astype(np.uint8)
-    local = np.stack(
-        [_blur(filled[:, :, c].astype(np.float32), 3.0) for c in range(3)], axis=2
-    )
-    band = np.asarray(
-        Image.fromarray((mm * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
-    ) > 127
-    filled_lum = filled.astype(np.float32) @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    local_lum = local @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    specks = band & (filled_lum < 0.80 * local_lum)
-    sub[specks] = local[specks]
-
-    # --- the fill takes the level of the clean skin just outside it ---
-    ring_w = np.clip(_smooth_mask(mask, 6.0) - _smooth_mask(mask, 1.5), 0.0, 1.0)
-    ring_sel = (ring_w > 0.25) & ~mask
-    for c in range(3):
-        ref = float(rgb[:, :, c][ring_sel].mean()) if ring_sel.any() else float(skin[c])
-        got = float(sub[:, :, c][mm].mean())
-        if got > 1e-3 and ref > 1e-3:
-            sub[:, :, c][mm] *= float(np.clip(ref / got, 0.85, 1.15))
-
-    # --- and the structure of real skin, from a clean patch of the same raster ---
-    sy0, sy1, sx0, sx1 = ARIVUS_DETAIL_PATCH
-    patch = rgb[sy0:sy1, sx0:sx1]
-    high = patch - np.stack([_blur(patch[:, :, c], 2.0) for c in range(3)], axis=2)
-    # mirrored in both axes before tiling, so the patch's own edges do not read as a grid
-    tile = np.concatenate([high, high[::-1]], axis=0)
-    tile = np.concatenate([tile, tile[:, ::-1]], axis=1)
-    reps = (int(np.ceil(hgt / tile.shape[0])) + 1, int(np.ceil(wid / tile.shape[1])) + 1)
-    detail = np.tile(tile, (reps[0], reps[1], 1))[:hgt, :wid]
-    sub[mm] = np.clip(sub[mm] + 1.10 * detail[mm], 0, 255)
-
-    # --- one even skin field over the shaved area ---
-    # This ped paints its stubble in two layers: a reddish one under the hairs, and the hairs
-    # over it. The fill takes the hairs away, but the rim can only follow the painted edge so
-    # far, and the detail pass above adds the clean patch's grain at 1.1x - between them the
-    # cheek and the jaw still read as soot in the 2026-11-25 portrait ("still need work on
-    # textures"). So the shaved area is flattened into one field: its own low-frequency
-    # shading, this raster's own skin chroma (so no red mottle survives), and a third of its
-    # detail, which keeps it skin rather than a mannequin's cheek.
-    own_lum = sub @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    # The chroma reference is the clean skin *around this mask*, not the whole-raster median:
-    # that median is the pale forehead, and using it left the jaw a shade cooler than the
-    # cheeks it meets - which is what makes an inpainted patch read as a patch.
-    near = np.clip(_smooth_mask(mask, 9.0) - _smooth_mask(mask, 4.0), 0.0, 1.0) > 0.12
-    near &= ~mask
-    ref_col = (np.median(rgb[near], axis=0) if near.any() else skin).astype(np.float32)
-    ref_lum = float(ref_col @ np.array([0.299, 0.587, 0.114], dtype=np.float32))
-    skin_unit = ref_col / max(ref_lum, 1e-3)
-    toned = skin_unit[None, None, :] * own_lum[..., None]
-    # Its own luminance (so every wrinkle and shadow stays) on that chroma (so the stubble's
-    # red cast is gone), keeping a third of the original colour so the field is not one
-    # airbrushed tone - a fully flattened cheek reads as a grey mask against the untouched
-    # skin around it, which the first attempt at this showed. The mix is *faded* outward from
-    # the mask over ~9 px instead of stamped over a grown zone: a binary zone leaves a soft
-    # rectangle of its own, which is the same failure by another route.
-    fade = np.clip(_smooth_mask(mask, 9.0), 0.0, 1.0)[y0:y1, x0:x1]
-    fade = (fade * (~protect[y0:y1, x0:x1]).astype(np.float32))[..., None]
-    sub = sub * (1.0 - fade) + (0.68 * toned + 0.32 * sub) * fade
-    # ... and its level back to the clean skin just outside it: a field that is a shade
-    # lighter than the cheeks reads as a mask even when no hair is left in it. Same fade.
-    ring_w = np.clip(_smooth_mask(mask, 7.0) - _smooth_mask(mask, 4.0), 0.0, 1.0)
-    ring_sel = (ring_w > 0.3) & ~mask
-    if ring_sel.any():
-        for c in range(3):
-            ref = float(rgb[:, :, c][ring_sel].mean())
-            got = float((sub[:, :, c] * fade[..., 0]).sum() / max(float(fade.sum()), 1e-6))
-            if got > 1e-3 and ref > 1e-3:
-                gain = float(np.clip(ref / got, 0.90, 1.10))
-                sub[:, :, c] *= 1.0 + (gain - 1.0) * fade[..., 0]
-    out[y0:y1, x0:x1] = sub
-
-    # --- feather the mask's outline into the untouched raster ---
-    alpha = _smooth_mask(mask, 5.0)[:, :, None]
-    out = out * alpha + rgb * (1.0 - alpha)
-    out[protect] = rgb[protect]
-    cleaned = cell.copy()
-    cleaned[:, :, :3] = np.clip(np.rint(out), 0, 255).astype(np.uint8)
-    return cleaned
-
-
 def load_arivus_diffuse(path: Path = ARIVUS_DIFFUSE) -> tuple[np.ndarray, bytes]:
     """Read the supplied single-level 2048² BC3 Arivus atlas, retaining its blocks."""
     data = path.read_bytes()
@@ -2881,87 +2619,31 @@ def load_arivus_diffuse(path: Path = ARIVUS_DIFFUSE) -> tuple[np.ndarray, bytes]
 
 
 def build_arivus_hoxton_mod(
-    arivus_root: Path,
     suit_unit_dir: Path,
     out_zip_paths: list[Path],
     *,
-    parts: dict[str, dict] | None = None,
-    prefix: str = "Arivus over Hoxton",
-    close_neck: bool = True,
+    parts: dict[str, dict],
+    prefix: str = "Arivus over Hoxton v2",
+    close_neck: bool = False,
 ) -> None:
-    """Build the Arivus (Random4 GTA ped) head replacement over Old Hoxton.
+    """Build the Arivus head replacement over Old Hoxton from pre-placed Diesel-space parts.
 
     Old Hoxton is one of the suit heisters: his head is the `g_head_old_hoxton`
     drawable inside the shared `npc_criminals_suit_1` model (heist + menu), and
     the Safe House rides `npc_criminals_suit_chill.model`. The pack replaces that
     drawable and overrides the four `shared_textures/old_hoxton_head[_p_]df/_nm`
-    textures with the supplied 2048 Arivus atlas and a flat normal map. The atlas
-    matches the Random4 head (material 5) and hair (material 6) UVs; the necklace
-    (material 4) and shirt (material 7) are clothing
-    and stay out. Transform: source rig axes (+x up, +y fwd, +z left) map to
-    Diesel world (+x right, +y fwd, +z up) around the Head-bone anchors below.
+    textures with the supplied 2048 Arivus atlas and a flat normal map.
 
-    ``parts`` replaces the mesh the pack ships, keeping everything else: it is a
-    ``{"head": atom0_mesh, "hair": atom1_mesh}`` pair of Diesel-space meshes with
-    "verts"/"normals"/"uvs"/"tris", where the head and hair meshes are already
-    cut, placed, and UV-mapped onto the 2048 atlas. The v2 pack
-    (`tools/build_arivus_v2_mod.py`) supplies the owner's re-sculpted scene that
-    way; with ``parts=None`` the Random4 `.dff` is read and cut by the material
-    groups, as the v1 pack has always done. Nothing downstream can tell the two
-    apart: same neck skirt, same hair doubling, same weights, same atlas.
+    ``parts`` is a ``{"head": atom0_mesh, "hair": atom1_mesh}`` pair of Diesel-space
+    meshes with "verts"/"normals"/"uvs"/"tris", already cut, placed, and UV-mapped
+    onto the 2048 atlas (`tools/build_arivus_v2_mod.py`).
+
+    Note the two skin palettes: `npc_criminals_suit_1.model` / `npc_criminals_suit_menu_1.model`
+    list `[Spine2, Neck, Head]` (`bone_offset=0`), whereas `npc_criminals_suit_chill.model`
+    lists `[Hips, Spine2, Neck, Head]` (`bone_offset=1`).
     """
-    dff = None if parts is not None else rwd.read_dff((arivus_root / "Random4.dff").read_bytes())
-    V = dff.positions if dff is not None else None
-    Nrm = dff.normals if dff is not None else None
-    UV = dff.uvs if dff is not None else None
-
-    def _rot(pts: np.ndarray) -> np.ndarray:
-        return np.column_stack([-pts[:, 2], pts[:, 1], pts[:, 0]])
-
-    a_rot = _rot(np.asarray([ARIVUS_SRC_ANCHOR], dtype=np.float64))[0]
-    dst_anchor = np.asarray(ARIVUS_DST_ANCHOR, dtype=np.float64)
-
-    def extract_arivus_part(
-        mat_index: int, u_off: float, u_scale: float, v_off: float, v_scale: float
-    ) -> dict:
-        vidx = np.concatenate([v for m, v in dff.groups if m == mat_index]).reshape(-1, 3)
-        idx = vidx.ravel()
-        p_raw = V[idx].astype(np.float64)
-        n_raw = Nrm[idx].astype(np.float64)
-        uv_raw = UV[idx].reshape(-1, 3, 2).astype(np.float64)
-        # Shift all 3 vertices of each triangle by the same integer UV tile offset
-        u_tile = np.floor(uv_raw[:, :, 0].mean(axis=1, keepdims=True))
-        v_tile = np.floor(uv_raw[:, :, 1].mean(axis=1, keepdims=True))
-        u_img = np.clip(uv_raw[:, :, 0] - u_tile, 0.002, 0.998).ravel()
-        # Random4's UVs put v = 0 at the texture top (DirectX order): the
-        # fractional v already counts image rows downwards. Flipping it here puts
-        # the beard on the forehead and the eye quads on the chin.
-        v_img = np.clip(uv_raw[:, :, 1] - v_tile, 0.002, 0.998).ravel()
-        p = (_rot(p_raw) - a_rot) * ARIVUS_SCALE + dst_anchor
-        # The ped is left where it lands. D72 used to drag the whole neck cone down
-        # (up to 4.3 cm at the throat) and push it back up near z 168, which squashed
-        # the neck to half its height and still left its open rim in the collar
-        # opening as a jagged skin line (D79). The rim is closed by a skirt instead,
-        # below, where it can be measured.
-        n = _rot(n_raw)
-        u_atlas = u_off + u_scale * u_img
-        v_img_atlas = v_off + v_scale * v_img
-        uv_diesel = np.column_stack([u_atlas, 1.0 - v_img_atlas]).astype(np.float32)
-        t = np.arange(len(p), dtype=np.int32).reshape(-1, 3)
-        return {
-            "verts": p.astype(np.float32),
-            "normals": n.astype(np.float32),
-            "uvs": uv_diesel,
-            "tris": t,
-        }
-
-    # The supplied edit already uses this mesh's atlas layout: skin/eyes at
-    # top left, cutout hair at bottom left. Its BC3 base level is preserved
-    # exactly; mip levels are generated below for the game's texture sampler.
     head_df_atlas, head_df_base = load_arivus_diffuse()
 
-    # No source normal map exists for this ped; a flat PD2 normal is honest
-    # (R = 255, G = 128, B = 0, A = 128, as in the other head packs' channels).
     head_nm_atlas = np.zeros((2048, 2048, 4), dtype=np.uint8)
     head_nm_atlas[:, :] = [255, 128, 0, 128]
 
@@ -2971,28 +2653,26 @@ def build_arivus_hoxton_mod(
             raise FileNotFoundError(f"{name} missing from the npc_criminals_suit_1 reference")
         return p.read_bytes()
 
-    if parts is None:
-        atom0_mesh = extract_arivus_part(5, 0.0, 0.5, 0.0, 0.5)  # head: top-left cell
-        atom1_mesh = extract_arivus_part(6, 0.0, 0.5, 0.5, 0.5)  # hair: bottom-left cell
-    else:
-        # Already cut, placed and UV-mapped by the caller: the v2 scene. The neck skirt
-        # and the hair doubling below are applied to it exactly as to the `.dff` cut.
-        atom0_mesh = {key: np.array(value) for key, value in parts["head"].items()}
-        atom1_mesh = {key: np.array(value) for key, value in parts["hair"].items()}
-    # Close the neck (D79): drop the ped's V-shaped cut to the collar's height, then
-    # stitch a skirt from the rim down to z 148 tucked inside the suit. The extract
-    # is triangle soup (one vertex per corner), so the rim only exists as an *open
-    # edge* after welding: dedup first, then close it.
+    atom0_mesh = {key: np.array(value) for key, value in parts["head"].items()}
+    atom1_mesh = {key: np.array(value) for key, value in parts["hair"].items()}
     if close_neck:
         welded = deduplicate_mesh(atom0_mesh["verts"], atom0_mesh["normals"],
                                   atom0_mesh["uvs"], atom0_mesh["tris"])
         neck_skirt = extend_neck_into_collar(*welded)
         atom0_mesh = {"verts": neck_skirt[0], "normals": neck_skirt[1],
                       "uvs": neck_skirt[2], "tris": neck_skirt[3]}
-    packed_head = _prepare_combined_head_arrays(
+    packed_suit_head = _prepare_combined_head_arrays(
         atom0_mesh,
         atom1_mesh,
-        bone_offset=0,  # the head's palette starts at Spine2: SkinBones lists exactly it
+        bone_offset=0,  # suit_1 / suit_menu_1 SkinBones: [Spine2, Neck, Head]
+        jaw_lift=7.5,
+        single_atom=True,
+        double_side_atom1=True,
+    )
+    packed_chill_head = _prepare_combined_head_arrays(
+        atom0_mesh,
+        atom1_mesh,
+        bone_offset=1,  # suit_chill SkinBones: [Hips, Spine2, Neck, Head]
         jaw_lift=7.5,
         single_atom=True,
         double_side_atom1=True,
@@ -3005,7 +2685,7 @@ def build_arivus_hoxton_mod(
     head_df_dds = encode_cutout_head_df_dds(head_df_atlas, base_payload=head_df_base)
     head_nm_dds = encode_rgba_dds(head_nm_atlas)
 
-    def patch_suit_model(model_bytes: bytes) -> bytes:
+    def patch_suit_model(model_bytes: bytes, packed_head: dict) -> bytes:
         return patch_female_heister_model(
             model_bytes,
             head_drawables=["g_head_old_hoxton"],
@@ -3015,13 +2695,14 @@ def build_arivus_hoxton_mod(
             packed_head=packed_head,
         )
 
-    suit_model = patch_suit_model(suit_bytes(f"{SUIT_UNIT_STEM}.model"))
-    suit_menu_model = patch_suit_model(suit_bytes(f"{SUIT_MENU_STEM}.model"))
+    suit_model = patch_suit_model(suit_bytes(f"{SUIT_UNIT_STEM}.model"), packed_suit_head)
+    suit_menu_model = patch_suit_model(suit_bytes(f"{SUIT_MENU_STEM}.model"), packed_suit_head)
 
     fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
     with zipfile.ZipFile(fps_zip) as zf:
         chill_model = patch_suit_model(
-            zf.read(f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/npc_criminals_suit_chill.model")
+            zf.read(f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/npc_criminals_suit_chill.model"),
+            packed_chill_head,
         )
         chill_mtr = patch_old_hoxton_material_config(
             zf.read(f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/mtr_old_hoxton.material_config")
@@ -3054,27 +2735,11 @@ def main() -> None:
     flat_nm[:, :] = [255, 128, 0, 128]
     sec_nm_dds = encode_rgba_dds(flat_nm)
 
-    # The head assemblies: each emits its over Hila pack and nothing else (the over Joy
-    # zips they used to write are retired, with the code that wrote them).
     build_l4d2_hila_head(me2_dir, sec_nm_dds=sec_nm_dds)
     build_geralt_rust_mod(
         geralt_root,
         [dist_path(ROOT, "Geralt_over_Rust.zip")],
     )
-    arivus_root = ensure_arivus_extracted(EXTRACT_DIR / "arivus_extract")
-    try:
-        suit_unit_dir = ensure_suit_reference(EXTRACT_DIR / "suit_extract")
-    except FileNotFoundError as exc:
-        # The shared suit model is game content; the pack builds once the user
-        # extracts units/payday2/characters/npc_criminals_suit_1/ (see
-        # ensure_suit_reference). Everything else keeps building meanwhile.
-        print(f"SKIP Arivus_over_Hoxton: {exc}", file=sys.stderr)
-    else:
-        build_arivus_hoxton_mod(
-            arivus_root,
-            suit_unit_dir,
-            [dist_path(ROOT, "Arivus_over_Hoxton.zip")],
-        )
 
 
 if __name__ == "__main__":

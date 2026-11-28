@@ -4,24 +4,18 @@
     make -sC tools/pd2-las heads_v2          # writes dist/Arivus/Arivus_over_Hoxton_v2.zip
     .venv/bin/python tools/build_arivus_v2_mod.py --check   # ... and fails if bytes move
 
-This is `build_joy_head_mods.build_arivus_hoxton_mod` (the v1 builder) with one
-difference: the head and hair come from the owner's Blender scene, through the tracked
-digest `references/arivus_v2/head_v2.json`, instead of from the Random4 `.dff` the v1
-pack cuts. Everything after the mesh — the neck skirt, the hair's back faces, the
-weights, the atlas and its mip chain, the flat normal map, the icon, the two `.object`
-files, the three material configs, the heist/menu/Safe-House models — is the same code,
-so the two packs differ only where the scene differs from the `.dff`.
+Reads the owner's Blender scene through the tracked digest
+`references/arivus_v2/head_v2.json` and packages it via
+`build_joy_head_mods.build_arivus_hoxton_mod` (the hair's back faces, the weights,
+the atlas and its mip chain, the flat normal map, the icon, the two `.object` files,
+the three material configs, and the heist/menu/Safe-House models). The earlier v1 pack
+and its Random4 `.dff` source archive are retired.
 
-Why the scene at all: it is the owner's own edit of this head, saved with the v1 atlas
-packed in. It is the v1 mesh, re-rigged onto three bones and re-sculpted at the crown and
-the back of the skull (0.03 cm median from v1, 0.26 cm p95, 0.68 cm max, none of it below
-z 168.6), and it already carries v1's neck skirt and the v1 winding. `tests/test_arivus_v2.py`
-holds that measurement to the two shipped zips, and holds the parts that must not move
-(uv0, weights, the textures, the material, the suit) to the v1 pack's own bytes.
-
-The user-facing difference is real but small, and the pack says so: it is the owner's
-re-sculpt, not a new head. `docs/renders/arivus/model/over-hoxton-v2/` is the sheet that
-shows it beside v1 from the same three cameras.
+Why the scene: it is the owner's own edit of this head (`references/templates/Arivus Head BLEND.7z`),
+re-rigged onto three bones and re-sculpted at the crown and the back of the skull
+(0.03 cm median, 0.26 cm p95, 0.68 cm max, none of it below z 168.6), and it already
+carries the D79 neck skirt and outward winding. `tests/test_arivus_v2.py` holds those
+geometry, container, material-group and skinning invariants on the shipped zip.
 """
 from __future__ import annotations
 
@@ -128,12 +122,11 @@ def build() -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
     v1.build_arivus_hoxton_mod(
-        v1.ensure_arivus_extracted(v1.EXTRACT_DIR / "arivus_extract"),
         v1.ensure_suit_reference(v1.EXTRACT_DIR / "suit_extract"),
         [PACK],
         parts=scene_parts(mesh),
         prefix=PREFIX,
-        # the scene was derived from this pack and already carries the D79 skirt
+        # the scene already carries the D79 skirt
         close_neck=False,
     )
     return PACK

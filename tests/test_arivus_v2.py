@@ -1,24 +1,32 @@
 """`Arivus_over_Hoxton_v2.zip`: the owner's Blender scene as a head pack over Old Hoxton.
 
-The pack is v1's builder with the head and hair taken from the owner's scene instead of
-the Random4 `.dff`, so these tests are in three groups:
+The pack builds from the tracked mesh digest `references/arivus_v2/head_v2.json` (extracted
+from `references/templates/Arivus Head BLEND.7z`, which also holds the archived v1 GLB export
+`Arivus Head GLB/arivus_head_over_old_hoxton.glb` the scene was sculpted from). These tests
+cover four groups:
 
-* **the source** — the tracked digest is the scene it says it is, and the builder reads
-  nothing else;
-* **what must not move** — every file that is not one of the three models is v1's, byte
-  for byte, and the geometry keeps v1's topology, uv0, weights and palette;
-* **what did move** — the crown and the back of the skull, by a measured, small amount,
-  and nowhere else.
-
-Everything is measured on the two shipped zips, not on a render: a bind-pose render
-cannot see skinning, which is how the D72 neck regression got past the sheets.
+* **the source** — the tracked digest is the scene it says it is, and the `.blend` opens in
+  the pinned Blender 4.2;
+* **Diesel `.model` container, material-group & skinning invariants** — every `GEOMETRY`
+  section in the legacy `0xFFFFFFFF` container uses legacy channel headers (preventing the
+  `menusetup.lua:76` `load_packages()` crash on `DODB` v1 inputs), shared `MATERIAL_GROUP`
+  `id=29` in `suit_1`/`suit_menu_1` stays intact (`[mtr_hair, mtr_head]`, `material_id=1`),
+  and Safe House `npc_criminals_suit_chill.model` shifts `blendindices` by `bone_offset=1`
+  past `Hips` slot `0`;
+* **what must not move** — the complete 10-file zip inventory, triangle count, uv0, normals,
+  and palette weights against the archived v1 GLB baseline;
+* **what did move** — the crown and the back of the skull, by a measured, small amount, and
+  nowhere else, with the neck skirt enclosed inside the suit on all three models.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import struct
 import sys
+import tempfile
 import zipfile
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -34,19 +42,18 @@ from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
 PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
-V1 = dist_path(ROOT, "Arivus_over_Hoxton.zip")
 MESH = ROOT / "references/arivus_v2/head_v2.json"
 SCENE = ROOT / "references/templates/Arivus Head BLEND.7z"
+ARCHIVED_V1_GLB = "Arivus Head GLB/arivus_head_over_old_hoxton.glb"
 PREFIX = "Arivus over Hoxton v2"
-PREFIX_V1 = "Arivus over Hoxton"
 HEAD = "g_head_old_hoxton"
 SUIT_MODELS = (
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_1.model",
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_menu_1.model",
     "units/pd2_dlc_chill/characters/shared_character/npc_criminals_suit_chill.model",
 )
-#: the four textures and the icon are v1's own encode of the same atlas
-SAME_AS_V1 = (
+NON_MODEL_FILES = (
+    "guis/textures/pd2/blackmarket/icons/characters/old_hoxton.texture",
     "units/payday2/characters/shared_textures/old_hoxton_head_df.texture",
     "units/payday2/characters/shared_textures/old_hoxton_head_nm.texture",
     "units/payday2/characters/shared_textures/old_hoxton_head_p_df.texture",
@@ -60,11 +67,7 @@ SAME_AS_V1 = (
 
 
 def _nearest(points: np.ndarray, queries: np.ndarray, chunk: int = 512) -> np.ndarray:
-    """Distance from each query to the nearest point, in chunks to bound the pairwise array.
-
-    A plain NumPy brute force: scipy is not a dependency of this repository (`pins.txt`),
-    and 4,600 by 4,600 is 170 MB per axis as one float64 block, which is why it is chunked.
-    """
+    """Distance from each query to the nearest point, in chunks to bound the pairwise array."""
     out = np.empty(len(queries))
     for start in range(0, len(queries), chunk):
         block = queries[start:start + chunk]
@@ -84,13 +87,59 @@ def _radii(points: np.ndarray, queries: np.ndarray, radius: float, chunk: int = 
     return out
 
 
-def _members(path: Path) -> dict[str, bytes]:
-    with zipfile.ZipFile(path) as zf:
+@lru_cache(maxsize=1)
+def _members() -> dict[str, bytes]:
+    with zipfile.ZipFile(PACK) as zf:
         return {name.split("/", 1)[1]: zf.read(name) for name in zf.namelist()}
 
 
+@lru_cache(maxsize=1)
+def _archived_v1_drawable() -> dict:
+    """Read the v1 `g_head_old_hoxton` baseline from `Arivus Head BLEND.7z` in Diesel cm."""
+    py7zr = pytest.importorskip("py7zr", reason="the archived v1 GLB is inside a .7z")
+    with tempfile.TemporaryDirectory() as scratch:
+        with py7zr.SevenZipFile(SCENE, mode="r") as archive:
+            archive.extract(path=scratch, targets=[ARCHIVED_V1_GLB])
+        raw = (Path(scratch) / ARCHIVED_V1_GLB).read_bytes()
+    magic, version, _ = struct.unpack_from("<III", raw, 0)
+    assert (magic, version) == (0x46546C67, 2)
+    jlen, _ = struct.unpack_from("<II", raw, 12)
+    gltf = json.loads(raw[20:20 + jlen])
+    blen, _ = struct.unpack_from("<II", raw, 20 + jlen)
+    blob = raw[28 + jlen:28 + jlen + blen]
+    prim = gltf["meshes"][0]["primitives"][0]
+    attrs = prim["attributes"]
+
+    def _buf(acc_idx: int, dtype, cols: int) -> np.ndarray:
+        acc = gltf["accessors"][acc_idx]
+        bv = gltf["bufferViews"][acc["bufferView"]]
+        arr = np.frombuffer(blob, dtype=dtype, count=acc["count"] * cols,
+                            offset=bv.get("byteOffset", 0) + acc.get("byteOffset", 0))
+        return arr.reshape(acc["count"], cols) if cols > 1 else arr
+
+    pos_g = _buf(attrs["POSITION"], np.float32, 3).astype(np.float64)
+    nrm_g = _buf(attrs["NORMAL"], np.float32, 3).astype(np.float64)
+    uv0 = _buf(attrs["TEXCOORD_0"], np.float32, 2).astype(np.float64).copy()
+    uv0[:, 1] = 1.0 - uv0[:, 1]  # model_to_glb flips v: glTF top-left -> Diesel bottom-up
+    joints = _buf(attrs["JOINTS_0"], np.uint16, 4).astype(np.int64)
+    weights = _buf(attrs["WEIGHTS_0"], np.float32, 4).astype(np.float64)
+    tris = _buf(prim["indices"], np.uint32, 1).astype(np.int64).reshape(-1, 3)
+
+    # Inverse of model_to_glb.TO_GLTF: (x, y, z)_dm = (100*x, -100*z, 100*y)_gltf
+    verts = np.column_stack([100.0 * pos_g[:, 0], -100.0 * pos_g[:, 2], 100.0 * pos_g[:, 1]])
+    normals = np.column_stack([nrm_g[:, 0], -nrm_g[:, 2], nrm_g[:, 1]])
+    return {
+        "verts": verts,
+        "normals": normals,
+        "uv0": uv0,
+        "blendindices": joints[:, :3],
+        "blendweights": weights[:, :3],
+        "tris": tris,
+    }
+
+
 def _drawable(model_bytes: bytes, name: str = HEAD) -> dict:
-    """One drawable of a packed `.model`: its geometry, topology and both palettes."""
+    """One drawable of a packed `.model`: its geometry, topology and SkinBones palette."""
     mf = dm.ModelFile.read(model_bytes)
     want = dm.hash64(name)
     for shape in mf.by_type(dm.MODEL_DATA):
@@ -137,14 +186,7 @@ def test_the_digest_is_the_tracked_scene():
 
 
 def test_the_scene_opens_in_the_pinned_blender():
-    """The tracked `.blend` is saved by 4.2, the Blender this repository pins.
-
-    It shipped saved by 5.1 (501), which 4.2 refuses outright; `resave_arivus_blend.py`
-    rewrote it with 4.2.23 from a data dump of the original. The stamp is in the file's
-    own header, behind Blender's zstd frame.
-    """
-    import tempfile
-
+    """The tracked `.blend` is saved by 4.2, the Blender this repository pins."""
     py7zr = pytest.importorskip("py7zr", reason="the scene is inside a .7z")
 
     with tempfile.TemporaryDirectory() as scratch:
@@ -164,17 +206,15 @@ def test_the_scene_opens_in_the_pinned_blender():
 
 def test_the_archive_kept_everything_but_the_blend():
     """The re-save replaced the `.blend` and left the v1 export folder beside it alone."""
-    import py7zr
+    py7zr = pytest.importorskip("py7zr", reason="the scene is inside a .7z")
 
     with py7zr.SevenZipFile(SCENE, mode="r") as archive:
         names = set(archive.getnames())
     assert "Arivus Head GLB/Untitled.blend" in names
-    # the v1 GLB/DDS export the owner shipped in the same archive
-    for name in ("Arivus Head GLB/arivus_head_over_old_hoxton.glb",
+    for name in (ARCHIVED_V1_GLB,
                  "Arivus Head GLB/manifest.json",
                  "Arivus Head GLB/old_hoxton_head_df.dds"):
         assert name in names, name
-    # and the digest still names the member it was read from
     assert json.loads(MESH.read_text())["source"]["member"] == "Untitled.blend"
 
 
@@ -187,72 +227,139 @@ def test_the_digest_is_in_diesel_centimetres():
 
 
 def test_the_scene_carries_v1s_neck_skirt_so_it_is_not_stitched_twice():
-    """The scene was derived from this pack; it already ends at the D79 ring."""
+    """The scene already ends at the D79 ring and is not given a second skirt."""
     document = json.loads(MESH.read_text())
     z = np.asarray(document["positions"], np.float64)[:, 2] / 1e5
     ring = np.nonzero(np.abs(z - 148.0) < 0.01)[0]
     assert 20 <= len(ring) <= 26, f"{len(ring)} scene vertices at z 148, expected v1's ring of 22"
-    v1 = _drawable(_members(V1)[SUIT_MODELS[0]])
-    assert len(v1["verts"]) - 4618 <= 2, "v2 must not carry a second skirt"
+    v2 = _drawable(_members()[SUIT_MODELS[0]])
+    assert abs(len(v2["verts"]) - 4618) <= 2, "v2 must not carry a second skirt"
+
+
+# --------------------- Diesel .model container, material-group & skinning bugs
+
+@pytest.mark.parametrize("model", SUIT_MODELS)
+def test_every_packed_model_uses_legacy_geometry_channels(model: str):
+    """Regression test for the `menusetup.lua:76` `load_packages()` access violation.
+
+    `ModelFile.write()` writes legacy `0xFFFFFFFF` container headers; leaving `DODB` v1
+    `GEOMETRY` payloads (`disk_type` 17/19/22/23, `item_size` 8/9) un-reencoded inside a
+    `0xFFFFFFFF` container crashes Diesel's legacy reader when loading `suit_1` at boot.
+    """
+    raw = _members()[model]
+    magic, _ = struct.unpack_from("<II", raw, 0)
+    assert magic == 0xFFFFFFFF, (model, hex(magic))
+    mf = dm.ModelFile.read(raw)
+    geometries = mf.by_type(dm.GEOMETRY)
+    assert len(geometries) >= 26, model
+    for section in geometries:
+        _, header_count = struct.unpack_from("<II", section.payload, 0)
+        for i in range(header_count):
+            item_size, disk_type = struct.unpack_from("<II", section.payload, 8 + 8 * i)
+            assert item_size <= 7 and disk_type <= 21, (
+                f"{model} GEOMETRY id={section.id} still carries cooked DODB channel "
+                f"(item_size={item_size}, disk_type={disk_type})")
+        decoded = dm.decode_geometry(section.payload)
+        assert decoded["vert_count"] > 0, (model, section.id)
+
+
+@pytest.mark.parametrize("model", SUIT_MODELS)
+def test_shared_material_group_is_preserved_for_sibling_drawables(model: str):
+    """Shrinking shared `matgroup=29` (`[30, 31]`) to `[31]` broke 16 sibling drawables."""
+    mf = dm.ModelFile.read(_members()[model])
+    materials = {s.id: dm.decode_material(s.payload)["name_hash"] for s in mf.by_type(dm.MATERIAL)}
+    matgroups = {s.id: dm.decode_material_group(s.payload)["material_ids"]
+                 for s in mf.by_type(dm.MATERIAL_GROUP)}
+    head_md = None
+    for s in mf.by_type(dm.MODEL_DATA):
+        md = dm.decode_model_data(s.payload)
+        if md.get("version") != 3 or not md.get("atoms"):
+            continue
+        mg_list = matgroups[md["matgroup"]]
+        for atom in md["atoms"]:
+            assert 0 <= atom["material_id"] < len(mg_list), (
+                f"{model} MODEL_DATA id={s.id} atom material_id={atom['material_id']} "
+                f"out of range for matgroup {md['matgroup']} ({mg_list})")
+        if md.get("name_hash") == dm.hash64(HEAD):
+            head_md = md
+    assert head_md is not None, model
+    mg_list = matgroups[head_md["matgroup"]]
+    atom_mid = head_md["atoms"][0]["material_id"]
+    assert materials[mg_list[atom_mid]] == dm.hash64("mtr_head"), model
+    if "suit_chill" in model:
+        assert atom_mid == 0 and len(mg_list) == 1, model
+    else:
+        assert head_md["matgroup"] == 29 and mg_list == [30, 31] and atom_mid == 1, model
+        assert materials[30] == dm.hash64("mtr_hair") and materials[31] == dm.hash64("mtr_head")
+
+
+@pytest.mark.parametrize("model", SUIT_MODELS)
+def test_chill_safe_house_skinbones_skips_hips_slot_zero(model: str):
+    """`suit_1`/`suit_menu_1` have `[Spine2, Neck, Head]`; `chill` prepends `Hips` at slot 0."""
+    head = _drawable(_members()[model])
+    active = set(head["blendindices"][:, :3][head["blendweights"] > 1e-5].tolist())
+    if "suit_chill" in model:
+        assert len(head["palette"]) == 4, model
+        assert active == {1, 2, 3}, f"{model} weights Hips slot 0: {sorted(active)}"
+    else:
+        assert len(head["palette"]) == 3, model
+        assert active == {0, 1, 2}, (model, sorted(active))
+
+
+def test_model_to_glb_exports_all_three_packed_models_with_skin(tmp_path: Path):
+    """Every drawable in all three packed `.model` files decodes and exports to skinned glTF."""
+    import model_to_glb
+
+    assert model_to_glb.main([str(PACK), "-o", str(tmp_path), "--skin", "--all-textures"]) == 0
+    for stem in ("npc_criminals_suit_1", "npc_criminals_suit_menu_1", "npc_criminals_suit_chill"):
+        glb = tmp_path / f"{stem}.glb"
+        assert glb.is_file() and glb.stat().st_size > 1_000_000, stem
 
 
 # ------------------------------------------------------- what must not move
 
-@pytest.mark.parametrize("member", SAME_AS_V1)
-def test_this_file_is_v1s_byte_for_byte(member: str):
-    """Everything but the three models is v1's: same atlas encode, same material, same objects."""
-    assert _members(PACK)[member] == _members(V1)[member], member
-
-
-def test_the_pack_holds_the_same_files_as_v1():
-    assert set(_members(PACK)) == set(_members(V1))
+def test_the_pack_holds_exact_member_inventory():
+    members = _members()
+    assert set(members) == set(SUIT_MODELS) | set(NON_MODEL_FILES)
+    for rel in NON_MODEL_FILES:
+        assert len(members[rel]) > 0, rel
 
 
 def test_the_geometry_is_v1s_topology_and_uvs():
     """Same triangle count, same UV keys: the atlas lands on it exactly as on v1."""
-    v2 = _drawable(_members(PACK)[SUIT_MODELS[0]])
-    v1 = _drawable(_members(V1)[SUIT_MODELS[0]])
+    v2 = _drawable(_members()[SUIT_MODELS[0]])
+    v1 = _archived_v1_drawable()
     assert len(v2["tris"]) == len(v1["tris"]) == 8692, "the hair's back faces are doubled in both"
     assert v2["model_data"]["atoms"][0]["tri_count"] == 8692
-    assert v2["model_data"]["atoms"][0]["material_id"] == v1["model_data"]["atoms"][0]["material_id"]
-    # uv0 lands on the same atlas cell, but not on the same last bit: the scene's UVs
-    # are float32 in Blender and v1's come from the `.dff`'s float16-ish stream. Every
-    # corner is within 3e-3 UV (~6 texels at 2048, well inside one cell of the atlas).
     near = _nearest(v1["uv0"], v2["uv0"])
     assert near.max() < 3e-3, f"a v2 corner is {near.max():.4f} UV from any v1 corner"
     assert near.mean() < 1e-4, f"the two atlases are laid out differently (mean {near.mean():.5f})"
 
 
-def test_the_weights_are_the_same_palette_and_the_same_bones():
-    """Same bones, same blend: the scene was re-weighted onto the pack's own palette."""
+def test_the_weights_match_the_archived_v1_baseline():
+    """Same blend onto `[Spine2, Neck, Head]`, shifted by `+1` in Safe House (`chill`)."""
+    v1 = _archived_v1_drawable()
     for model in SUIT_MODELS:
-        v2 = _drawable(_members(PACK)[model])
-        v1 = _drawable(_members(V1)[model])
-        # the heist/menu unit numbers the head's three bones 40-42, the Safe House unit
-        # 10132-10137; both packs take each unit's own numbers, unchanged
-        assert v2["palette"] == v1["palette"], model
+        v2 = _drawable(_members()[model])
         assert len(v2["palette"]) in (3, 4), model
         assert v2["blendindices"].max() < len(v2["palette"]), (
             f"{model}: a vertex weights a palette slot that does not exist")
         assert np.allclose(v2["blendweights"].sum(axis=1), 1.0, atol=1e-3), model
         i2, i1 = _paired(v1, v2)
         assert len(i2) > 4000, model
-        # the same palette slot and the same weight, vertex for vertex
-        assert np.array_equal(v2["blendindices"][i2], v1["blendindices"][i1]), model
-        # jaw_lift re-weights the moved crown, so a few weights differ by ~2e-3
+        offset = 1 if "suit_chill" in model else 0
+        active = v2["blendweights"][i2] > 1e-5
+        assert np.array_equal(
+            v2["blendindices"][i2, :3][active],
+            v1["blendindices"][i1][active] + offset,
+        ), model
         assert np.allclose(v2["blendweights"][i2], v1["blendweights"][i1], atol=5e-3), model
 
 
 # ------------------------------------------------------------- what did move
 
 def _paired(v1: dict, v2: dict) -> tuple[np.ndarray, np.ndarray]:
-    """v2 vertex -> its v1 vertex: same uv0 cell, nearest position.
-
-    Candidates are the v1 corners within 3e-3 UV (the two files store the same atlas
-    cell with float32 rounding between them); among those the nearest in position is the
-    one the vertex came from. The hair is in the mesh twice - v1 doubles it so the cutout
-    cards read from inside - so more than one candidate is normal there.
-    """
+    """v2 vertex -> its v1 vertex: same uv0 cell, nearest position."""
     near = _radii(v1["uv0"], v2["uv0"], 3e-3)
     i_v2, i_v1 = [], []
     for i, candidates in enumerate(near):
@@ -266,14 +373,13 @@ def _paired(v1: dict, v2: dict) -> tuple[np.ndarray, np.ndarray]:
 
 def test_the_re_sculpt_is_present_and_small():
     """The reason the pack exists: a moved crown, and nothing else moved far."""
-    v1 = _drawable(_members(V1)[SUIT_MODELS[0]])
-    v2 = _drawable(_members(PACK)[SUIT_MODELS[0]])
+    v1 = _archived_v1_drawable()
+    v2 = _drawable(_members()[SUIT_MODELS[0]])
     i2, i1 = _paired(v1, v2)
     assert len(i2) > 4000, f"only {len(i2)} of {len(v2['verts'])} v2 vertices paired with v1"
     moved = np.linalg.norm(v2["verts"][i2] - v1["verts"][i1], axis=1)
     assert np.median(moved) < 0.05, f"median vertex move {np.median(moved):.3f} cm: not a re-sculpt of v1"
     assert moved.max() < 1.0, f"a vertex moved {moved.max():.2f} cm: that is a different shape"
-    # the change is the crown and the back of the skull, above the collar
     big = moved > 0.3
     assert big.sum() >= 40, "nothing moved: the packaged head is not the scene's"
     assert v2["verts"][i2][big][:, 2].min() > 165.0, (
@@ -281,15 +387,9 @@ def test_the_re_sculpt_is_present_and_small():
 
 
 def test_the_scene_supplies_the_normals_and_they_are_v1s():
-    """v2's normals are the scene's own, and v1 stores the same ones.
-
-    The comparison cannot be index-for-index: v1 ships the hair twice, at the same
-    position and uv with opposite normals (so the cutout cards read from inside), and
-    which copy a vertex pairs with is arbitrary. A v2 vertex therefore counts as
-    agreeing when *any* v1 vertex at the same uv within 7 mm carries its normal.
-    """
-    v1 = _drawable(_members(V1)[SUIT_MODELS[0]])
-    v2 = _drawable(_members(PACK)[SUIT_MODELS[0]])
+    """v2's normals are the scene's own, and the archived v1 GLB stores the same ones."""
+    v1 = _archived_v1_drawable()
+    v2 = _drawable(_members()[SUIT_MODELS[0]])
     assert np.allclose(np.linalg.norm(v2["normals"], axis=1), 1.0, atol=1e-3)
     near = _radii(v1["uv0"], v2["uv0"], 3e-3)
     agree = total = 0
@@ -306,13 +406,8 @@ def test_the_scene_supplies_the_normals_and_they_are_v1s():
 
 @pytest.mark.parametrize("model", SUIT_MODELS)
 def test_the_head_opens_no_neck_into_the_collar(model: str):
-    """Stricter than `test_arivus_neck_fit`: the necklace must not be reachable.
-
-    v2 ships the scene's skirt rather than a stitched one, so the guarantee is
-    measured here on v2's own bytes: every vertex at the skirt's ring is inside the
-    suit's closed neck, and the rim's lowest band stays under the collar.
-    """
-    members = _members(PACK)
+    """Every vertex at the skirt's ring is inside the suit's closed neck."""
+    members = _members()
     head = _drawable(members[model])
     body = _drawable(members[model], "g_body")
     ring = np.nonzero(np.abs(head["verts"][:, 2] - 148.0) < 0.05)[0]
