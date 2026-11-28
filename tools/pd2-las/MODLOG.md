@@ -1,3 +1,40 @@
+## 2026-11-28 — the L4D2 LAS pack is retired; the head over Hila builds its own outfit (D104)
+
+**The ask.** *"Delete LAS version of l4d2 but keep head replacement over Hila."* The other LAS outfit
+went the same day (D103); this one is the L4D2 port's, and the head replacement that must survive is
+`Miranda_L4D2_over_Hila.zip`.
+
+**What went.** `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip` and its `.sha256`, and with them an empty
+`dist/Miranda_L4D2/`; the row in `packs.py`; the `build` make target and its `tasks.py` entry (and with
+it `heads: build`, the ordering rule between the two model passes); the `fresh.py` `miranda` builder
+and `BUILDERS["build"]`/`all`; `status.LAS_TARGETS`, which has nothing to select any more; the
+`Miranda_L4D2` folder in `dist_paths.py` and the `Miranda_LAS.zip` legacy alias; the build's promotion
+of its zip and sidecar into `dist/`; `packs.FRESH_NAMES`, which only existed to map `build` to
+`miranda`.
+
+**What did not.** The outfit. `build_models.py` writes it to `build/pd2-las/Miranda_LAS.zip`
+(untracked, no sidecar), and `ensure_outfit()` builds it there when it is missing — which is what
+`tools/build_joy_head_mods.py` calls for Miranda's face, head and hair. The dev tools that defaulted to
+the pack (`audit_metrics.py`, `check_mesh_geometry.py`, `diagnose_mesh.py`, `mip_audit.py`,
+`neck_junction.py`, `uv_check.py`) now default to that build, and `uv_check.py` builds it when its
+default is absent.
+
+**Proved.** From an empty `build/`: the outfit came out at `5,944,292 B`, sha256 `14485fcb…` — the
+bytes the retired pack carried — in about twelve seconds, and `make -sC tools/pd2-las heads` on top of
+it rebuilt `Miranda_L4D2_over_Hila.zip` and `Geralt_over_Rust.zip` byte-identically
+(`fresh.py check --builders heads`: **same**). The surviving head pack is unchanged.
+
+**Renders.** `01_Miranda_LAS` and `31_Miranda_LAS_fps` stay as the outfit's record and read
+`miranda_outfit_zip()`; their captions say the pack is retired. The overview grid loses the cell (four
+model packs left: bunny, Geralt, over-Hila, Arivus v2).
+
+**Tests.** Each module that decodes the outfit carries an `OUTFIT` constant and skips with *"the L4D2
+outfit is a build intermediate (D104)"* when `make -sC tools/pd2-las heads` has not been run; the skip
+budget in `tools/pd2-port/check_skip_budget.py` carries the count. `test_tracked_miranda_las_pack`
+became `test_outfit_build_is_installable_and_self_consistent` (no sidecar on an intermediate), the
+`fresh` ordering test became a check that no base target survives, and `test_dist_layout` /
+`test_pack_inventory` assert the retired name is unknown to `dist_paths` and claimed by no pack.
+
 ## 2026-11-28 — the OfficeSuite LAS pack is retired; the bunny pack builds its own body (D103)
 
 **The ask.** *"Delete LAS version of officesuit, but keep over bunny option."* Two packs, one outfit:

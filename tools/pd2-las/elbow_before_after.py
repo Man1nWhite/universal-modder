@@ -17,10 +17,10 @@ cm is printed in the row label so the scale is on the page.
 
 Usage (the "before" pack is whatever you last shipped, e.g. from git):
 
-    git show <sha>:dist/Miranda_L4D2/Miranda_L4D2_LAS.zip > build/before.zip
+    git show <sha>:<the retired LAS pack> > build/before.zip   # the pack as last shipped
     .venv/bin/python tools/pd2-las/elbow_before_after.py --mode elbow \\
         --pack Miranda_LAS --item miranda \\
-        --before build/before.zip --after dist/Miranda_L4D2/Miranda_L4D2_LAS.zip \\
+        --before build/before.zip --after build/pd2-las/Miranda_LAS.zip \\
         --templates "<2B>/assets/units/2b/skins/2b" \\
         --out build/pd2-las/renders
 

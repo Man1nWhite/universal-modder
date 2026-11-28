@@ -268,7 +268,7 @@ def test_makefile_targets_match_the_readme_and_the_scripts():
         "the README's commands need -s: a bare `make -C` wraps the output in directory lines")
     used = set(re.findall(r"make -sC tools/pd2-las (\w+)", readme))
     used |= set(re.findall(r"^\| `(?:Miranda|Christie)\w*`.*\| `(\w+)` \|$", readme, flags=re.M))
-    assert {"env", "status", "build", "fresh", "test", "green"} <= used, used
+    assert {"env", "status", "bunny", "fresh", "test", "green"} <= used, used
     assert used <= targets, f"README names make targets that do not exist: {sorted(used - targets)}"
 
     scripts = re.findall(r"\$\(HERE\)/([\w.]+)", makefile)
@@ -533,21 +533,22 @@ def test_env_scripts_do_not_trust_a_venv_without_pip():
         assert "python3 -m venv --clear .venv" in code, f"{rel} does not start a venv without pip again"
 
 
-def test_parallel_make_orders_base_before_its_consumers(tmp_path):
+def test_the_makefile_has_no_base_target_the_heads_would_wait_for(tmp_path):
+    """`heads` builds the outfit it reads itself (D104), so no rule orders it against a base build.
+
+    The Makefile used to carry `heads: build`, for two model passes that shared the outfit ZIP.
+    With the outfit a build intermediate the dependency is gone: neither `all` nor a standalone
+    `heads` may fire the outfit builder as a separate target.
+    """
     scratch = tmp_path / "tools/pd2-las"
     scratch.mkdir(parents=True)
     shutil.copyfile(HERE / "Makefile", scratch / "Makefile")
     (scratch / "status.py").write_text("pass\n")
     builder = """\
-import sys, time
+import sys
 from pathlib import Path
-marker = Path('base-ready')
 if Path(sys.argv[0]).stem == 'build_models':
-    time.sleep(0.25)
-    marker.touch()
     Path('base-was-run').touch()
-elif Path(sys.argv[0]).stem == 'build_joy_head_mods':
-    assert marker.is_file(), 'started before the base finished'
 """
     for argv in importlib.import_module("fresh").BUILDERS.values():
         path = tmp_path / argv[0]
@@ -560,9 +561,6 @@ elif Path(sys.argv[0]).stem == 'build_joy_head_mods':
         assert proc.returncode == 0, proc.stdout + proc.stderr
 
     run("all")
-    (tmp_path / "base-was-run").unlink()
+    assert not (tmp_path / "base-was-run").exists(), "`all` still runs the retired base target"
     run("heads")
-    assert not (tmp_path / "base-was-run").exists(), "standalone heads should reuse the base ZIP"
-    (tmp_path / "base-ready").unlink()
-    run("heads", "build")
-    assert (tmp_path / "base-was-run").exists()
+    assert not (tmp_path / "base-was-run").exists(), "`heads` fired a separate base build"

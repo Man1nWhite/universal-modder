@@ -17,7 +17,7 @@ as exposed and the trailing mesh as winning; see ``tools/pd2-las/MODLOG.md``
 (2026-11-07). Do not "fix" a comparison here without reading that entry.
 
     .venv/bin/python tools/pd2-las/neck_junction.py \\
-        --body dist/Miranda_L4D2/Miranda_L4D2_LAS.zip \\
+        --body build/pd2-las/Miranda_LAS.zip \\
         --head dist/Miranda/Miranda_L4D2_over_Hila.zip
 
 Reported per head:

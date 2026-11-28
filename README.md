@@ -26,10 +26,13 @@ pack is installed and what the pipelines share.
 ## Packs and previews
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
-  [Miranda L4D2](dist/Miranda_L4D2/), [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/).
-  The Miranda folder holds the whole-family packs: the OfficeSuite body over the vanilla bunny
-  outfit, the L4D2 head over Hila and the voice swap. Its LAS pack, `OfficeSuite.zip`, was retired
-  on 2026-11-28 (D103); the body it carried ships inside `OfficeSuite_over_Bunny.zip`.
+  [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the whole-family
+  packs: the OfficeSuite body over the vanilla bunny outfit, the L4D2 head over Hila and the voice
+  swap. Both LAS outfits this repository used to ship are gone as packs: `OfficeSuite.zip` on
+  2026-11-28 (D103) and `Miranda_L4D2_LAS.zip` the same day (D104), their bodies built on demand
+  under `build/` — the OfficeSuite body ships inside `OfficeSuite_over_Bunny.zip`, and the L4D2
+  outfit is the model the over-Hila head pack is baked from. **The head replacement over Hila is
+  untouched and still installs.**
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
   renders stay in [`docs/renders/`](docs/renders/README.md) as the record.

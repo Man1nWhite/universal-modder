@@ -84,7 +84,7 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 
 | Pack | Last seen in game | Were those the tracked bytes? |
 | --- | --- | --- |
-| `Miranda_L4D2_LAS` (eye is the supplied picture since D84) | no record | — |
+| `Miranda_L4D2_LAS` (**retired 2026-11-28, D104; its model is the build the over-Hila head is baked from**) | no record | — (the outfit was never heard back on in game; what still ships is the head pack below) |
 | `Geralt_over_Rust` | no record | — |
 | `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
 | `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100) | 2026-11-28, user supplied screenshots and reported head clipping: the eyewear cutting the brow/cheek, the temple arm riding over the hair, the tip glinting through the jaw curtain | **no** — the head was rebuilt the same day against vanilla Hila's own head envelope (D100) to answer all three; the corrected bytes still need the in-game check |
@@ -114,13 +114,13 @@ behaviour, the inner elbow under a rifle, movement, the cuff/glove stack in ever
 remain unchecked — the [checklist](in-game-checklist.md) is still waiting for a person with the game. The builds
 installed on 2026-11-15 were identified by the user, not hash-measured from the captured bytes.
 
-- **The Miranda LAS packs** have the checklist `docs/pd2-las/in-game-checklist.md` waiting for a person with
-  the game. No tracked bytes of either pack have been in game.
+- **The Miranda LAS outfits** are retired (D103 OfficeSuite, D104 L4D2); the checklist's LAS steps in
+  `docs/pd2-las/in-game-checklist.md` stay as the record of what was never confirmed in game.
 - **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
   Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
   has no Safe House unit to swap). Her head pack carries the user-supplied `references/textures/EYE_Diff.png`
-  in the eye quadrant (D41), and since 2026-11-27 so does the `Miranda_L4D2_LAS` outfit's `miranda_eyes`
-  texture (D84) - the head pack's was rebuilt then, because the quadrant it shipped had been made from an
+  in the eye quadrant (D41), and since 2026-11-27 so did the `Miranda_L4D2_LAS` outfit's `miranda_eyes`
+  texture (D84), whose build is still what the head pack is baked from - the head pack's was rebuilt then, because the quadrant it shipped had been made from an
   earlier repaint of that picture and the builder no longer reproduced its own bytes. There is no checklist
   for the head packs. Until someone looks at a throat again the five L4D2 packs are *offline-verified only*.
 

@@ -44,7 +44,7 @@ references/templates/2b.rar. It defaults to DEFAULT_TEMPLATES, the tracked
 references/templates/2b/ that extract_2b.py names.
 
 The finished zip is a **build intermediate**, not a shipped pack: the LAS pack that used to carry it
-(`dist/Miranda_L4D2/Miranda_L4D2_LAS.zip`) was retired on 2026-11-28 (D104), and what still needs the
+was retired on 2026-11-28 (D104), and what still needs the
 outfit is the over-Hila head pack, which takes Miranda's face out of it. `ensure_outfit()` writes it to
 `build/pd2-las/Miranda_LAS.zip` on demand for exactly that caller. Previews are written to
 <out>/previews/.

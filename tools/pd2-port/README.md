@@ -47,5 +47,6 @@ question and the guide compliance it built. The port's own test module went with
 
 The LAS contract itself did not go: it is in
 [`knowledge/games/payday-2/las-armor-skin-outfit.md`](../../knowledge/games/payday-2/las-armor-skin-outfit.md),
-and the two LAS packs the repository still ships — `Miranda_L4D2_LAS` and `OfficeSuite` — are built
-by [tools/pd2-las/](../pd2-las/README.md).
+and the two LAS outfits that used to ship as packs (`Miranda_L4D2_LAS`, `OfficeSuite`) are still built
+by [tools/pd2-las/](../pd2-las/README.md) — as build intermediates under `build/`, since both packs
+were retired on 2026-11-28 (D103, D104).

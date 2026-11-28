@@ -19,9 +19,10 @@ def test_character_folders_and_retired_pack_names():
     # the retired packs have no folder any more: asking dist_path for one is an error
     with pytest.raises(ValueError):
         dist_path(ROOT, 'Christie_LAS.zip')
-    # a retired variant still has a group, but no file: the group is not the check
-    for gone in ('Miranda_L4D2_Busty_LAS.zip', 'Miranda_L4D2_over_Joy.zip'):
-        assert not dist_path(ROOT, gone).exists()
+    # every name that used to live in dist/Miranda_L4D2/ is unknown now that the group is gone
+    for gone in ('Miranda_L4D2_over_Joy.zip', 'Miranda_L4D2_Busty_LAS.zip'):
+        with pytest.raises(ValueError):
+            dist_path(ROOT, gone)
     # the L4D2 outfit is a build intermediate, not a pack: no folder, no name (D104)
     with pytest.raises(ValueError):
         dist_path(ROOT, 'Miranda_L4D2_LAS.zip')

@@ -12,8 +12,23 @@ import sys
 import zipfile
 from pathlib import Path
 import sys as _dist_sys
-_dist_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
+REPO = Path(__file__).resolve().parents[1]
+_dist_sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 from dist_paths import dist_path  # noqa: E402
+
+#: The L4D2 outfit is a build intermediate since its LAS pack was retired (D104).
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+
+
+def _zip_path(name: str) -> Path:
+    """A pack's zip — or the outfit's build, which is not a pack any more."""
+    if name != "Miranda_LAS":
+        return dist_path(REPO, f"{name}.zip")
+    if not OUTFIT.is_file():
+        import pytest
+
+        pytest.skip("the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+    return OUTFIT
 
 REPO = Path(__file__).resolve().parents[1]
 LAS, PORT = REPO / "tools" / "pd2-las", REPO / "tools" / "pd2-port"
@@ -62,7 +77,7 @@ def test_the_idstring_hash_is_written_once():
 def test_the_hash_is_the_one_the_tracked_models_were_named_with():
     """A model lists its names, and its objects carry the hashes of those names."""
     for name in ("Miranda_LAS",):
-        with zipfile.ZipFile(dist_path(REPO, f"{name}.zip")) as z:
+        with zipfile.ZipFile(_zip_path(name)) as z:
             member = next(n for n in z.namelist() if n.endswith(".model") and "/fps_" not in n)
             model = diesel_model.ModelFile.read(z.read(member))
         listed = {diesel_model.hash64(text) for section in model.by_type(diesel_model.CUSTOM_HASHLIST)
@@ -106,7 +121,7 @@ def _strings(path: Path) -> str:
 
 
 def _pack(name: str) -> dict:
-    with zipfile.ZipFile(dist_path(REPO, f"{name}.zip")) as z:
+    with zipfile.ZipFile(_zip_path(name)) as z:
         return {info.filename: z.read(info) for info in z.infolist()}
 
 
@@ -119,7 +134,7 @@ def _registrations() -> dict:
     # `build_honoko2_dae.PACKS` is the OfficeSuite body's spec; its LAS pack is retired (D103),
     # so only specs whose zip still ships are compared with the writer.
     for spec in build_honoko2_dae.PACKS:
-        if dist_path(REPO, f"{spec.pack_dir}.zip").is_file():
+        if spec.pack_dir != "Miranda_LAS" and dist_path(REPO, f"{spec.pack_dir}.zip").is_file():
             out[spec.pack_dir] = build_honoko2_dae.registration(spec)
     return out
 
@@ -162,7 +177,7 @@ def test_that_writer_gives_each_tracked_pack_its_files():
             label = told.display_name
             assert writer.render_glove_adapter_lua(told.item_id, label) == text(f"/hooks/{told.item_id}_glove_adapter.lua"), name
     for name in ("Miranda_LAS", "Miranda_L4D2_over_Hila"):
-        assert writer.zip_bytes(_pack(name).items()) == (dist_path(REPO, f"{name}.zip")).read_bytes(), name
+        assert writer.zip_bytes(_pack(name).items()) == _zip_path(name).read_bytes(), name
 
 
 def test_the_flag_follows_whether_the_pack_has_a_head():

@@ -1,10 +1,15 @@
 # Miranda LAS — in-game verification checklist
 
-Pack to install: `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip` → extract the `Miranda_LAS`
-folder into `PAYDAY 2\assets\mod_overrides\`. Requires BeardLib + the LegendaryArmours
-(LAS) framework, exactly like the 2B reference pack (`2b.rar`), which
-installs the same way (its `main.xml` + `hooks/` are loaded by BeardLib's
-AddFramework from `assets/mod_overrides/`).
+> **Retired, D104:** the L4D2 LAS pack is gone. The outfit's build is a build intermediate
+> (`build/pd2-las/Miranda_LAS.zip`) the over-Hila head pack is baked from, and nothing installs it as
+> an LAS item any more. **What ships instead is the head over Hila:** install
+> `dist/Miranda/Miranda_L4D2_over_Hila.zip` and check the steps below that concern the face.
+> The install steps kept here are the record of what the pack did.
+
+The pack used to install as `Miranda_L4D2_LAS.zip` → the `Miranda_LAS` folder into
+`PAYDAY 2\assets\mod_overrides\`, with BeardLib + the LegendaryArmours (LAS) framework, exactly like
+the 2B reference pack (`2b.rar`). Its bytes are in git history (`git show <sha>:dist/Miranda_L4D2/`
+was its path) and the same build is written to `build/pd2-las/` today.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
