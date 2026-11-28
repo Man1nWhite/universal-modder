@@ -44,7 +44,7 @@ been in the game without this crash. Naming the offending package needs the cras
 `assets/mod_overrides/` and `mods/` listings (plus the BLT log), or a bisect with one pack at a
 time.
 
-**Held to / open.** No code changed for the report. Full suite after the revert: SUITE.
+**Held to / open.** No code changed for the report. Full suite after the revert: 1129 passed, 19 skipped.
 
 ## 2026-11-28 — Arivus rebuilt with the new `old_hoxton_head_df.dds` upload
 
