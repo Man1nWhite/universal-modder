@@ -48,7 +48,7 @@ honokodae:  ## OfficeSuite (DOAXVV 'Secret Report' from .dae; ships the FPS arms
 bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop to It (bunny), body + FPS arms -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_bunny_body_mod.py)
 
-heads:      ## the over Hila heads, Geralt_over_Rust, Arivus_over_Hoxton -> dist/Miranda/, dist/Geralt/, dist/Arivus/; they read dist/Miranda_L4D2/Miranda_L4D2_LAS.zip
+heads:      ## Miranda_L4D2_over_Hila, Geralt_over_Rust -> dist/Miranda/, dist/Geralt/; reads dist/Miranda_L4D2/Miranda_L4D2_LAS.zip
 	$(call BUILD,tools/build_joy_head_mods.py)
 
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
@@ -83,9 +83,6 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | notes)
 voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/
 	@cd "$(ROOT)" && $(PY) tools/build_vo_master.py
 
-glb:            ## Arivus_Head_over_Old_Hoxton_GLB: the Arivus head .glb + its .dds, from the tracked Arivus_over_Hoxton.zip -> dist/Arivus/
-	$(call BUILD,$(HERE)/build_arivus_glb_pack.py)
-
 # These consumers share base build files or read the base ZIP. Order them when
 # both goals are requested, but don't rebuild an existing base for `make heads`.
 ifneq ($(filter all build,$(MAKECMDGOALS)),)
@@ -96,11 +93,7 @@ ifneq ($(filter all honokodae,$(MAKECMDGOALS)),)
 bunny: honokodae
 endif
 
-ifneq ($(filter all heads,$(MAKECMDGOALS)),)
-glb: heads
-endif
-
-all: build honokodae bunny heads heads_v2 geralt_v2 voices_stream voices_geralt glb  ## every tracked pack
+all: build honokodae bunny heads heads_v2 geralt_v2 voices_stream voices_geralt  ## every tracked pack
 
 inventory:  ## what the source archive contains -> tools/pd2-las/source_inventory.json, the tracked record (and stdout)
 	cd "$(ROOT)" && $(PY) $(HERE)/build_las.py --stage inventory --out $(HERE)

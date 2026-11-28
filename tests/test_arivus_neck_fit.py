@@ -26,8 +26,8 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import diesel_model as dm  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
-PACK = dist_path(ROOT, "Arivus_over_Hoxton.zip")
-PREFIX = "Arivus over Hoxton"
+PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
+PREFIX = "Arivus over Hoxton v2"
 MODELS = (
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_1.model",
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_menu_1.model",
@@ -101,14 +101,16 @@ def test_the_cut_rim_ends_under_the_collar(model_rel: str) -> None:
     """The ped's V of a cut must not stand above the collar's own rim (~160)."""
     head_v, head_t, _ = _drawable(_model(model_rel), HEAD)
     boundary = _boundary_edges(head_t)
+    # Exclude the internal axial UV-seam strip climbing inside the skull (z >= 168.7 after D102
+    # eye-line placement); every actual neck-rim and skirt edge sits below z 167.
     near_axis = [e for e in boundary
-                 if max(head_v[e[0], 2], head_v[e[1], 2]) < 170.0
+                 if max(head_v[e[0], 2], head_v[e[1], 2]) < 167.0
                  and max(np.hypot(head_v[e[0], 0], head_v[e[0], 1]),
                          np.hypot(head_v[e[1], 0], head_v[e[1], 1])) < 9.5]
     rim_z = np.array([max(head_v[a, 2], head_v[b, 2]) for a, b in near_axis])
-    # D79: nothing of the cut ring is left standing above the collar.
+    # D79/D102: nothing of the cut ring is left standing above the collar.
     assert len(rim_z) > 0, "no neck rim found: the rim must exist to be closed"
-    assert rim_z.max() <= 160.5, f"cut rim reaches z {rim_z.max():.2f}, above the collar"
+    assert rim_z.max() <= 156.5, f"cut rim reaches z {rim_z.max():.2f}, above the collar"
 
 
 @pytest.mark.parametrize("model_rel", MODELS)
@@ -138,7 +140,7 @@ def test_the_head_is_not_squashed(model_rel: str) -> None:
 
 @pytest.mark.parametrize("model_rel", MODELS)
 def test_every_head_vertex_indexes_its_own_skin_palette(model_rel: str) -> None:
-    """`bone_offset` bug (D73/D79): the palette is [Spine2, Neck, Head], indices 0-2."""
+    """`bone_offset` bug (D73/D79): `[Spine2, Neck, Head]` in suit, `[Hips, Spine2, Neck, Head]` in chill."""
     mf = _model(model_rel)
     _, _, extra = _drawable(mf, HEAD)
     md = extra["model_data"]
@@ -151,6 +153,9 @@ def test_every_head_vertex_indexes_its_own_skin_palette(model_rel: str) -> None:
         f"(palette {palette}, SkinBones objects {sb['objects']})")
     weights = np.asarray(extra["geometry"]["blendweights"], dtype=np.float64)
     assert np.allclose(weights.sum(axis=1), 1.0, atol=1e-3)
+    active = set(blend[:, :3][weights > 1e-5].tolist())
+    expected = {1, 2, 3} if "suit_chill" in model_rel else {0, 1, 2}
+    assert active == expected, (model_rel, sorted(active), expected)
 
 
 # ---------------------------------------------------------------- the helpers

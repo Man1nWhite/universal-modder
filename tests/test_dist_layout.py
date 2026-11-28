@@ -37,6 +37,6 @@ def test_character_archives_live_in_references():
     refs = ROOT / 'references'
     for name in ('characters/Geralt.7z',
                  'characters/PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip',
-                 'characters/1581859199_135363.rar', 'templates/npc_criminals_suit_1.7z'):
+                 'templates/Arivus Head BLEND.7z', 'templates/npc_criminals_suit_1.7z'):
         assert (refs / name).is_file()
     assert not (ROOT / 'models').exists()
