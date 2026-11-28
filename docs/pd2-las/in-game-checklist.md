@@ -299,31 +299,34 @@ make:
    is the folder in `mod_overrides/` and that the v1 folder is not beside it — the two cannot be
    installed together, and whichever loads last wins.
 
-## Arivus over Old Hoxton v2 — Blender re-sculpt & `.model` fixes (2026-11-28, D97, D101)
+## Arivus over Old Hoxton v2 — Blender re-sculpt, `.model` fixes & rig rescale (2026-11-28, D97, D101, D102)
 
 Pack to install: `dist/Arivus/Arivus_over_Hoxton_v2.zip` → extract the `Arivus over Hoxton v2`
 folder into `PAYDAY 2\assets\mod_overrides\` (remove any older `Arivus over Hoxton` folder first).
 Put Old Hoxton in the menu/lobby, in a heist, and in the Safe House (`npc_criminals_suit_chill.model`).
 
-1. **Startup `load_packages()` boot check.** Launch PAYDAY 2 to the main menu with `Arivus over Hoxton v2`
-   installed. Before D101, `npc_criminals_suit_1.model` and `npc_criminals_suit_menu_1.model` mixed a
-   legacy `0xFFFFFFFF` container header with 41 unpatched cooked `DODB` v1 `GEOMETRY` sections, causing
-   an immediate access violation at `lib/setups/menusetup.lua:76` (`load_packages()`). The game must
-   now boot cleanly to the main menu and BlackMarket character screen.
-2. **Sibling heisters on the shared suit unit.** Preview Dallas, Chains, Wolf, Houston, Sokol and Dragan
+1. **Startup `load_packages()` boot check (verified 2026-11-28).** Launch PAYDAY 2 to the main menu with
+   `Arivus over Hoxton v2` installed. D101 re-encoded all 41 unpatched cooked `DODB` v1 `GEOMETRY`
+   sections to legacy `0xFFFFFFFF` channel headers, resolving the `menusetup.lua:76` startup crash.
+2. **Hats, visors & sunglasses (`a_head` fit, D102).** Equip a dealer visor / cap and aviator sunglasses
+   on Old Hoxton in the BlackMarket preview: after the D102 `1.17x` eye-anchored rescale onto vanilla
+   `g_head_old_hoxton` (`ear width = 17.65 cm`, `visor width = 17.71 cm`, `eyes = (0, 15.40, 174.54)`),
+   the visor headband should sit snugly on the forehead and temples without floating wide or clipping
+   hair, and sunglasses should rest on the nose bridge and hook cleanly at the ears.
+3. **Sibling heisters on the shared suit unit.** Preview Dallas, Chains, Wolf, Houston, Sokol and Dragan
    in the BlackMarket character screen (`npc_criminals_suit_menu_1.model`) and in a heist
    (`npc_criminals_suit_1.model`). Before D101, overwriting shared `MATERIAL_GROUP` `id=29`
    (`[mtr_hair, mtr_head]`) to `[mtr_head]` invalidated `material_id=1` on 16 sibling head drawables
    and swapped `material_id=0` on `mtr_hair`. Every other shared-suit heister must keep their vanilla
    head and hair materials.
-3. **Crown, face & cutout hair.** On Old Hoxton, check the re-sculpted crown and back of the skull in
+4. **Crown, face & cutout hair.** On Old Hoxton, check the re-sculpted crown and back of the skull in
    the turntable preview and under heist lighting: the supplied 2048 BC3 atlas
    (`old_hoxton_head_df.dds`) should read as natural skin (`alpha >= 15`) with clean `ALPHA_MASKED`
    (`alpha_ref 0.05`) hair cards and no haloing, flickering or exposed scalp at the crown.
-4. **Collar & neck skirt.** Turn Old Hoxton from front, three-quarter and behind: the D79 neck skirt
+5. **Collar & neck skirt.** Turn Old Hoxton from front, three-quarter and behind: the D79 neck skirt
    (ending at `z = 148` inside the suit) should leave an unbroken collar line with no gap, stretch or
    pinching when `Neck` and `Head` rotate.
-5. **Safe House (`chill`) skinning.** Enter the Safe House and observe Old Hoxton's idle head turns
+6. **Safe House (`chill`) skinning.** Enter the Safe House and observe Old Hoxton's idle head turns
    (`npc_criminals_suit_chill.model`). Before D101, `chill` used `bone_offset=0` against a 4-bone
    `[Hips, Spine2, Neck, Head]` palette (binding the lower neck to `Hips`); with `bone_offset=1`, the
    head and neck must track `Spine2`, `Neck` and `Head` cleanly with no torso-root tethering.

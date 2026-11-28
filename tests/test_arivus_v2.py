@@ -33,9 +33,12 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 
 import arivus_v2_from_blend as arivus  # noqa: E402
+import build_arivus_v2_mod as bav2  # noqa: E402
+import build_joy_head_mods as bj  # noqa: E402
 import diesel_model as dm  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
@@ -336,27 +339,99 @@ def test_the_geometry_is_v1s_topology_and_uvs():
     assert near.mean() < 1e-4, f"the two atlases are laid out differently (mean {near.mean():.5f})"
 
 
-def test_the_weights_match_the_archived_v1_baseline():
-    """Same blend onto `[Spine2, Neck, Head]`, shifted by `+1` in Safe House (`chill`)."""
-    v1 = _archived_v1_drawable()
+def test_the_weights_match_the_rig_formula():
+    """Continuous 3-bone blend onto `[Spine2, Neck, Head]`, shifted by `+1` in Safe House (`chill`)."""
     for model in SUIT_MODELS:
         v2 = _drawable(_members()[model])
         assert len(v2["palette"]) in (3, 4), model
         assert v2["blendindices"].max() < len(v2["palette"]), (
             f"{model}: a vertex weights a palette slot that does not exist")
         assert np.allclose(v2["blendweights"].sum(axis=1), 1.0, atol=1e-3), model
-        i2, i1 = _paired(v1, v2)
-        assert len(i2) > 4000, model
         offset = 1 if "suit_chill" in model else 0
-        active = v2["blendweights"][i2] > 1e-5
-        assert np.array_equal(
-            v2["blendindices"][i2, :3][active],
-            v1["blendindices"][i1][active] + offset,
-        ), model
-        assert np.allclose(v2["blendweights"][i2], v1["blendweights"][i1], atol=5e-3), model
+        exp_idx, exp_w = bj.compute_joy_head_weights(
+            v2["verts"].astype(np.float32), bone_offset=offset, jaw_lift=7.5
+        )
+        exp_idx_arr = np.asarray(exp_idx, np.int64)[:, :3]
+        exp_w_arr = np.asarray(exp_w, np.float64)
+        active = v2["blendweights"] > 1e-5
+        assert np.array_equal(v2["blendindices"][:, :3][active], exp_idx_arr[active]), model
+        assert np.allclose(v2["blendweights"], exp_w_arr, atol=5e-3), model
+
+        # Skirt ring moves 100% with Spine2; chin and face move 100% with Head.
+        skirt = np.abs(v2["verts"][:, 2] - 148.0) < 0.05
+        assert np.all(v2["blendindices"][skirt, 0] == offset)
+        assert np.allclose(v2["blendweights"][skirt, 0], 1.0, atol=1e-3)
+        chin = (v2["verts"][:, 2] >= 162.0) & (v2["verts"][:, 1] > 12.0)
+        assert int(chin.sum()) > 10
+        assert np.all(v2["blendindices"][chin, 0] == 2 + offset)
+        assert np.allclose(v2["blendweights"][chin, 0], 1.0, atol=1e-3)
+
+
+def test_head_scale_and_landmarks_match_vanilla_old_hoxton():
+    """Regression test for D102: full male head scale & `a_head` hat/glasses landmark alignment."""
+    py7zr = pytest.importorskip("py7zr", reason="vanilla suit_1 template is inside a .7z")
+    with tempfile.TemporaryDirectory() as scratch:
+        with py7zr.SevenZipFile(ROOT / "references/templates/npc_criminals_suit_1.7z", "r") as z:
+            z.extractall(path=scratch)
+        van_raw = next(Path(scratch).rglob("npc_criminals_suit_1.model")).read_bytes()
+    van = _drawable(van_raw)
+    v2 = _drawable(_members()[SUIT_MODELS[0]])
+
+    verts = v2["verts"]
+    skin = verts[v2["uv0"][:, 1] > 0.5]
+
+    # Full male ear-to-ear width (vanilla male heisters: 17.62–19.58 cm; undersized v1/v2 was 15.09 cm)
+    ears = skin[(skin[:, 2] >= 170.0) & (skin[:, 2] <= 177.0)]
+    ear_width = float(ears[:, 0].max() - ears[:, 0].min())
+    assert 17.5 <= ear_width <= 18.5, f"ear width {ear_width:.2f} cm outside male heister range"
+    assert abs(float(ears[:, 0].max() + ears[:, 0].min())) < 0.25, "head is off-centre in X"
+
+    # Visor headband slice z in [178, 181] (vanilla male heisters: 16.47–17.73 cm width, y=17.16–18.44)
+    visor = verts[(verts[:, 2] >= 178.0) & (verts[:, 2] <= 181.0)]
+    visor_width = float(visor[:, 0].max() - visor[:, 0].min())
+    visor_front_y = float(visor[np.abs(visor[:, 0]) < 1.5, 1].max())
+    assert 16.5 <= visor_width <= 17.8, f"visor-band width {visor_width:.2f} cm"
+    assert 17.0 <= visor_front_y <= 17.8, f"forehead visor y {visor_front_y:.2f} cm"
+
+    # Nose tip & chin match vanilla Old Hoxton within a few mm
+    van_nose = van["verts"][(np.abs(van["verts"][:, 0]) < 1.0) & (van["verts"][:, 2] >= 168.0) & (van["verts"][:, 2] <= 176.0)]
+    van_nose_tip = van_nose[np.argmax(van_nose[:, 1])]
+    v2_nose = skin[(np.abs(skin[:, 0]) < 1.0) & (skin[:, 2] >= 168.0) & (skin[:, 2] <= 176.0)]
+    v2_nose_tip = v2_nose[np.argmax(v2_nose[:, 1])]
+    assert np.linalg.norm(v2_nose_tip - van_nose_tip) < 0.35, (v2_nose_tip, van_nose_tip)
+
+    van_chin_z = float(
+        van["verts"][
+            (np.abs(van["verts"][:, 0]) < 1.5)
+            & (van["verts"][:, 1] > 12.0)
+            & (van["verts"][:, 2] >= 161.0)
+            & (van["verts"][:, 2] < 167.0),
+            2,
+        ].min()
+    )
+    v2_chin_z = float(
+        skin[
+            (np.abs(skin[:, 0]) < 1.5)
+            & (skin[:, 1] > 12.0)
+            & (skin[:, 2] >= 161.0)
+            & (skin[:, 2] < 167.0),
+            2,
+        ].min()
+    )
+    assert abs(v2_chin_z - van_chin_z) < 0.35, (v2_chin_z, van_chin_z)
+
+    # Lower-neck front clavicle stays tucked behind g_body's tie knot (front_y ~ 10.68 at z <= 159)
+    low_front = verts[(verts[:, 2] > 150.0) & (verts[:, 2] <= 159.0)]
+    assert float(low_front[:, 1].max()) <= 10.2, f"lower neck pokes forward to y={low_front[:, 1].max():.2f}"
 
 
 # ------------------------------------------------------------- what did move
+
+def _fitted_v1_drawable() -> dict:
+    """The archived v1 baseline mapped through the same D102 Old Hoxton rig placement."""
+    v1 = _archived_v1_drawable()
+    return dict(v1, verts=bav2.fit_positions_to_old_hoxton(v1["verts"]))
+
 
 def _paired(v1: dict, v2: dict) -> tuple[np.ndarray, np.ndarray]:
     """v2 vertex -> its v1 vertex: same uv0 cell, nearest position."""
@@ -372,30 +447,30 @@ def _paired(v1: dict, v2: dict) -> tuple[np.ndarray, np.ndarray]:
 
 
 def test_the_re_sculpt_is_present_and_small():
-    """The reason the pack exists: a moved crown, and nothing else moved far."""
-    v1 = _archived_v1_drawable()
+    """The reason the pack exists: a moved crown, and nothing else moved far relative to fitted v1."""
+    v1 = _fitted_v1_drawable()
     v2 = _drawable(_members()[SUIT_MODELS[0]])
     i2, i1 = _paired(v1, v2)
     assert len(i2) > 4000, f"only {len(i2)} of {len(v2['verts'])} v2 vertices paired with v1"
     moved = np.linalg.norm(v2["verts"][i2] - v1["verts"][i1], axis=1)
-    assert np.median(moved) < 0.05, f"median vertex move {np.median(moved):.3f} cm: not a re-sculpt of v1"
-    assert moved.max() < 1.0, f"a vertex moved {moved.max():.2f} cm: that is a different shape"
-    big = moved > 0.3
+    assert np.median(moved) < 0.06, f"median vertex move {np.median(moved):.3f} cm: not a re-sculpt of v1"
+    assert moved.max() < 1.2, f"a vertex moved {moved.max():.2f} cm: that is a different shape"
+    big = moved > 0.35
     assert big.sum() >= 40, "nothing moved: the packaged head is not the scene's"
     assert v2["verts"][i2][big][:, 2].min() > 165.0, (
         f"the neck moved: lowest large move at z {v2['verts'][i2][big][:, 2].min():.1f}")
 
 
 def test_the_scene_supplies_the_normals_and_they_are_v1s():
-    """v2's normals are the scene's own, and the archived v1 GLB stores the same ones."""
-    v1 = _archived_v1_drawable()
+    """v2's normals agree with the archived v1 baseline across the fitted mesh."""
+    v1 = _fitted_v1_drawable()
     v2 = _drawable(_members()[SUIT_MODELS[0]])
     assert np.allclose(np.linalg.norm(v2["normals"], axis=1), 1.0, atol=1e-3)
     near = _radii(v1["uv0"], v2["uv0"], 3e-3)
     agree = total = 0
     for i in range(len(v2["verts"])):
         candidates = [q for q in near[i]
-                      if np.linalg.norm(v1["verts"][q] - v2["verts"][i]) < 0.7]
+                      if np.linalg.norm(v1["verts"][q] - v2["verts"][i]) < 0.85]
         if not candidates:
             continue
         total += 1

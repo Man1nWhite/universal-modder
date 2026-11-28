@@ -1901,18 +1901,32 @@ def make_character_icon_dds(portrait_rgb: Image.Image) -> bytes:
     return header + bgra.tobytes()
 
 
-def render_head_portrait(atom0_mesh: dict, atom1_mesh: dict, atlas_rgb: np.ndarray, atom1_rgba: np.ndarray, alpha_cut: bool) -> Image.Image:
+def render_head_portrait(
+    atom0_mesh: dict,
+    atom1_mesh: dict,
+    atlas_rgb: np.ndarray,
+    atom1_rgba: np.ndarray,
+    alpha_cut: bool,
+    *,
+    z_center: float | None = None,
+    scale: float | None = None,
+) -> Image.Image:
     """Render a front portrait of the head for the character icon."""
     W, H = 256, 256
     img = np.full((H, W, 3), [28, 30, 38], dtype=np.uint8)
     zbuf = np.full((H, W), -1e9, dtype=np.float32)
     light = np.array([0.20, 0.88, 0.42], dtype=np.float32)
     light /= np.linalg.norm(light)
-    z_max_a1 = float(np.asarray(atom1_mesh["verts"], np.float32)[:, 2].max())
-    if z_max_a1 > 189.0:
-        z_center, scale = 176.5, 8.2
-    else:
-        z_center, scale = 173.5, 9.2
+    if z_center is None or scale is None:
+        z_max_a1 = float(np.asarray(atom1_mesh["verts"], np.float32)[:, 2].max())
+        if z_max_a1 > 189.0:
+            default_z, default_scale = 176.5, 8.2
+        else:
+            default_z, default_scale = 173.5, 9.2
+        if z_center is None:
+            z_center = default_z
+        if scale is None:
+            scale = default_scale
 
     for m, tex, is_cut in [(atom0_mesh, atlas_rgb, False), (atom1_mesh, atom1_rgba, alpha_cut)]:
         pos = np.asarray(m["verts"], np.float32)
@@ -2679,7 +2693,13 @@ def build_arivus_hoxton_mod(
     )
 
     portrait = render_head_portrait(
-        atom0_mesh, atom1_mesh, head_df_atlas[:, :, :3], head_df_atlas, alpha_cut=True
+        atom0_mesh,
+        atom1_mesh,
+        head_df_atlas[:, :, :3],
+        head_df_atlas,
+        alpha_cut=True,
+        z_center=175.0,
+        scale=8.4,
     )
     icon_dds = make_character_icon_dds(portrait)
     head_df_dds = encode_cutout_head_df_dds(head_df_atlas, base_payload=head_df_base)

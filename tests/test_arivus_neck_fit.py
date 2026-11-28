@@ -101,14 +101,16 @@ def test_the_cut_rim_ends_under_the_collar(model_rel: str) -> None:
     """The ped's V of a cut must not stand above the collar's own rim (~160)."""
     head_v, head_t, _ = _drawable(_model(model_rel), HEAD)
     boundary = _boundary_edges(head_t)
+    # Exclude the internal axial UV-seam strip climbing inside the skull (z >= 168.7 after D102
+    # eye-line placement); every actual neck-rim and skirt edge sits below z 167.
     near_axis = [e for e in boundary
-                 if max(head_v[e[0], 2], head_v[e[1], 2]) < 170.0
+                 if max(head_v[e[0], 2], head_v[e[1], 2]) < 167.0
                  and max(np.hypot(head_v[e[0], 0], head_v[e[0], 1]),
                          np.hypot(head_v[e[1], 0], head_v[e[1], 1])) < 9.5]
     rim_z = np.array([max(head_v[a, 2], head_v[b, 2]) for a, b in near_axis])
-    # D79: nothing of the cut ring is left standing above the collar.
+    # D79/D102: nothing of the cut ring is left standing above the collar.
     assert len(rim_z) > 0, "no neck rim found: the rim must exist to be closed"
-    assert rim_z.max() <= 160.5, f"cut rim reaches z {rim_z.max():.2f}, above the collar"
+    assert rim_z.max() <= 156.5, f"cut rim reaches z {rim_z.max():.2f}, above the collar"
 
 
 @pytest.mark.parametrize("model_rel", MODELS)

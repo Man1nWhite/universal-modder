@@ -1004,7 +1004,7 @@ def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
         (0.0, 173.8, 10.8, 135.0, 0.0, "Portrait Front (0°)"),
         (32.0, 173.8, 10.8, 135.0, 0.0, "Collar & Head 3/4 (32°)"),
         (150.0, 174.5, 9.4, 150.0, 0.0, "Back 3/4 (150°)"),
-        (150.0, 180.5, 17.0, 170.0, 22.0, "Crown, from above"),
+        (150.0, 180.0, 14.8, 170.5, 22.0, "Crown, from above"),
     )
     panels: list[tuple[Image.Image, str]] = []
     for deg, z, scale, clip, pitch, label in cameras:

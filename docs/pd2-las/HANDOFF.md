@@ -67,7 +67,10 @@ the initial v2 build; D101 fixed all three `.model` defects in `patch_female_hei
 `suit_menu_1` to legacy `0xFFFFFFFF` channel headers, (2) preserving shared `MATERIAL_GROUP` `id=29`
 (`[mtr_hair, mtr_head]`) for its 16 sibling drawables and setting `g_head_old_hoxton`'s atom
 `material_id=1`, and (3) applying `bone_offset=1` on `npc_criminals_suit_chill.model` whose `SkinBones`
-prepends `Hips` at slot 0.
+prepends `Hips` at slot 0. In-game testing the same day confirmed the startup crash was resolved and
+showed `a_head` visor hats and sunglasses floating around an undersized head (`15.09` cm legacy `0.8325x`
+shrink); D102 added `fit_positions_to_old_hoxton` (`1.17x` uniform head scale anchored onto vanilla Old
+Hoxton's `(0.00, 15.40, 174.54)` eyeball midpoint with a smooth collar blend onto the `z = 148` skirt).
 
 ## Seen in game
 
@@ -81,7 +84,7 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | --- | --- | --- |
 | `Miranda_L4D2_LAS` (eye is the supplied picture since D84) | no record | — |
 | `Geralt_over_Rust` | no record | — |
-| `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes) | 2026-11-28, user reported a startup access violation (`menusetup.lua:76` `load_packages()`) on the pre-D101 build | **no** — rebuilt on 2026-11-28 (D101) to re-encode all `DODB` v1 `GEOMETRY` sections to legacy headers, preserve shared `matgroup=29`, and fix Safe House `bone_offset=1`; the rebuilt bytes await in-game check (the earlier v1 pack and GLB export were retired the same day, D101) |
+| `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
 | `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100) | 2026-11-28, user supplied screenshots and reported head clipping: the eyewear cutting the brow/cheek, the temple arm riding over the hair, the tip glinting through the jaw curtain | **no** — the head was rebuilt the same day against vanilla Hila's own head envelope (D100) to answer all three; the corrected bytes still need the in-game check |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |
 | `OfficeSuite_Head` (**retired 2026-11-26, D83**) | no record | — (the whole-character pack; the D75 wrist pass and its palettes are still checked on the `OfficeSuite` body it shared) |

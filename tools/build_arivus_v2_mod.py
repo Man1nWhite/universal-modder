@@ -41,6 +41,57 @@ PREFIX = "Arivus over Hoxton v2"
 #: below 0.5 is the cutout hair sheet.
 HAIR_V = 0.5
 
+#: Rig-scale & landmark alignment onto vanilla `g_head_old_hoxton` (`npc_criminals_suit_1.model`, D102).
+#: The Blender scene inherited the legacy v1 `0.8325x` shrink (`15.09 cm` ear-to-ear vs vanilla
+#: male `17.62–19.58 cm`) and sat slightly off-centre, recessed, and high (`eye anchor = (0.12,
+#: 12.64, 176.10)` vs vanilla Old Hoxton `(0.00, 15.40, 174.54)`), leaving `a_head` hats/visors and
+#: sunglasses floating around the head. A uniform `1.17x` similarity transform anchored at the
+#: eye reference aligns pupils (`y = 15.40, z = 174.54`), nose tip (`19.98, 170.95`), forehead
+#: visor band (`17.23 cm`, hair width `17.71 cm` inside vanilla `16.47–17.73 cm`), ears (`17.65 cm`),
+#: and chin (`z = 162.58`), while smoothly tucking the lower neck (`orig_z < 164.0`) behind the
+#: suit tie knot and keeping the 22-vertex D79 skirt ring enclosed at `z = 148.0`.
+HEAD_SCALE = 1.17
+SRC_EYE_CM = (0.12, 12.64, 176.10)
+DST_EYE_CM = (0.00, 15.40, 174.54)
+NECK_BLEND_Z_CM = (160.2, 165.0)
+SKIRT_BLEND_Z_CM = (148.5, 158.5)
+COLLAR_X_TAPER = 0.92
+
+
+def fit_positions_to_old_hoxton(positions):
+    """Scale and align Diesel-space scene vertices onto Old Hoxton's head rig and collar (D102).
+
+    Uses only IEEE-754 ``+ - * /`` and clamping so the output is bit-identical across
+    platforms without libm transcendental calls (D26). Every vertex above ``orig_z = 165.0``
+    (all of the chin, jaw, face, eyes, ears, skull, hair, and the owner's crown re-sculpt)
+    undergoes an exact uniform ``1.17x`` similarity transform.
+    """
+    import numpy as np
+
+    p = np.asarray(positions, dtype=np.float64)
+    src = np.asarray(SRC_EYE_CM, dtype=np.float64)
+    dst = np.asarray(DST_EYE_CM, dtype=np.float64)
+    z = p[:, 2]
+
+    z0_s, z1_s = SKIRT_BLEND_Z_CM
+    u_z = np.clip((z - z0_s) / (z1_s - z0_s), 0.0, 1.0)
+    w_z = u_z * u_z * (3.0 - 2.0 * u_z)
+
+    z0_n, z1_n = NECK_BLEND_Z_CM
+    u_neck = np.clip((z - z0_n) / (z1_n - z0_n), 0.0, 1.0)
+    w_neck = u_neck * u_neck * (3.0 - 2.0 * u_neck)
+
+    p_head = (p - src) * HEAD_SCALE + dst
+    is_skirt = z < 150.0
+    p_col_x = np.where(is_skirt, p[:, 0], p_head[:, 0] * COLLAR_X_TAPER)
+    p_col_y = p[:, 1]
+
+    out = np.empty_like(p)
+    out[:, 0] = np.where(is_skirt, p[:, 0], p_col_x + w_neck * (p_head[:, 0] - p_col_x))
+    out[:, 1] = np.where(is_skirt, p[:, 1], p_col_y + w_neck * (p_head[:, 1] - p_col_y))
+    out[:, 2] = z + w_z * (p_head[:, 2] - z)
+    return out
+
 
 def read_mesh(path: Path = MESH) -> dict:
     """The tracked digest as float arrays, in Diesel centimetres."""
@@ -121,10 +172,11 @@ def face_normals(positions, triangles):
 def build() -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
+    fitted = dict(mesh, positions=fit_positions_to_old_hoxton(mesh["positions"]))
     v1.build_arivus_hoxton_mod(
         v1.ensure_suit_reference(v1.EXTRACT_DIR / "suit_extract"),
         [PACK],
-        parts=scene_parts(mesh),
+        parts=scene_parts(fitted),
         prefix=PREFIX,
         # the scene already carries the D79 skirt
         close_neck=False,
