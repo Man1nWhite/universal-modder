@@ -116,7 +116,7 @@ def _registrations() -> dict:
     import las_pack
 
     out = {"Miranda_LAS": las_pack.registration()}
-    # `build_honoko2_dae.PACKS` is the OfficeSuite body's spec; its LAS pack is retired (D101),
+    # `build_honoko2_dae.PACKS` is the OfficeSuite body's spec; its LAS pack is retired (D103),
     # so only specs whose zip still ships are compared with the writer.
     for spec in build_honoko2_dae.PACKS:
         if dist_path(REPO, f"{spec.pack_dir}.zip").is_file():

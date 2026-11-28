@@ -32,7 +32,7 @@ import extract_2b  # noqa: E402
 
 TEMPLATES = extract_2b.TEMPLATES
 needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.MISSING)
-#: The OfficeSuite body is a build intermediate since 2026-11-28 (D101): the LAS pack it
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D103): the LAS pack it
 #: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
 BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 
@@ -110,7 +110,7 @@ def _info_text(pack):
 def _info(pack=BODY):
     path = Path(pack)
     if not path.is_file():
-        pytest.skip("the OfficeSuite body is a build intermediate (D101): `make -sC tools/pd2-las bunny` writes it")
+        pytest.skip("the OfficeSuite body is a build intermediate (D103): `make -sC tools/pd2-las bunny` writes it")
     return _info_text(pack)
 
 
@@ -166,7 +166,7 @@ def test_the_shadow_caster_takes_the_same_reweighting_as_the_body():
 def test_the_forearm_hands_its_distal_half_to_the_roll_bone(side, key):
     """`u` 0.2-0.4 stays ForeArm's; the wrist end is the roll's - the vanilla curve, measured."""
     if not BODY.is_file():
-        pytest.skip("the OfficeSuite body is a build intermediate (D101)")
+        pytest.skip("the OfficeSuite body is a build intermediate (D103)")
     template, verts, weights, _slot, _faces = _outfit()
     elbow, wrist, axis, length = _frames(template)[side]
     u = ((verts - elbow) @ axis) / length
@@ -195,7 +195,7 @@ def test_no_vertex_in_the_shipped_body_is_dominated_by_a_hand_bone():
     """`tests/test_palm_cut.py` and `tests/test_hila_body_override.py` require this: the hand
     blend must stay below the roll's weight everywhere, not just on average."""
     if not BODY.is_file():
-        pytest.skip("the OfficeSuite body is a build intermediate (D101)")
+        pytest.skip("the OfficeSuite body is a build intermediate (D103)")
     _template_, _verts, weights, _slot, _faces = _outfit()
     hand_dominated = [i for i, w in enumerate(weights)
                       if w and bm.is_hand_bone(max(w, key=w.get))]
@@ -212,7 +212,7 @@ def test_the_cut_and_the_bracelet_are_where_they_were(side):
     """The pass must not move the cut: the rim stays 0.7-0.8 cm proximal of the crease, and the
     bracelet - a rigid ring - keeps its own vertices and its own radius."""
     if not BODY.is_file():
-        pytest.skip("the OfficeSuite body is a build intermediate (D101)")
+        pytest.skip("the OfficeSuite body is a build intermediate (D103)")
     template, verts, weights, slot, _faces = _outfit()
     origin = np.asarray(template.worlds[template.name_id[("Left" if side < 0 else "Right") + "Hand"]][12:15],
                         dtype=np.float64)
@@ -420,6 +420,6 @@ def test_a_posed_wrist_no_longer_stands_through_the_glove_cuff(which):
     through in every pose; it is now inside it everywhere.
     """
     if not BODY.is_file():
-        pytest.skip("the OfficeSuite body is a build intermediate (D101)")
+        pytest.skip("the OfficeSuite body is a build intermediate (D103)")
     worst = _worst_protrusion(which)
     assert worst < 0.20, f"{which}: the wrist still stands {worst:.2f} cm outside the cuff"

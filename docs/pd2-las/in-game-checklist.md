@@ -108,7 +108,7 @@ levels are there for motion, and only the game shows motion.
 
 ## OfficeSuite — the jewelry diffuse (2026-11-18)
 
-**Retired, D101:** the LAS pack is gone. The outfit installs only as
+**Retired, D103:** the LAS pack is gone. The outfit installs only as
 `dist/Miranda/OfficeSuite_over_Bunny.zip` (extract `OfficeSuite over Bunny/` into
 `PAYDAY 2\assets\mod_overrides\`, plus the bundled `mods/` companion); the checks below
 still describe the body it carries.
@@ -302,43 +302,37 @@ make:
    is the folder in `mod_overrides/` and that the v1 folder is not beside it — the two cannot be
    installed together, and whichever loads last wins.
 
-## Arivus over Old Hoxton — the shaved face (2026-11-25, D64)
+## Arivus over Old Hoxton v2 — Blender re-sculpt, `.model` fixes & rig rescale (2026-11-28, D97, D101, D102)
 
-Install `dist/Arivus/Arivus_over_Hoxton.zip` and put Old Hoxton in a heist (and in the Safe House —
-the pack also rewrites the chill model). The ped has no beard geometry; the beard is painted into its
-head texture and the build inpaints it. These are the checks the offline render cannot make:
+Pack to install: `dist/Arivus/Arivus_over_Hoxton_v2.zip` → extract the `Arivus over Hoxton v2`
+folder into `PAYDAY 2\assets\mod_overrides\` (remove any older `Arivus over Hoxton` folder first).
+Put Old Hoxton in the menu/lobby, in a heist, and in the Safe House (`npc_criminals_suit_chill.model`).
 
-1. **The shave reads as skin.** Under the heist's lighting the jaw, cheeks and chin should look like
-   one face, not like a lighter panel: no straight line down either side of the face, no line across
-   the jaw, and no dark crescent beside either ear. Turn the head in the lobby, where the light
-   moves across it, and look at the jaw in the blackmarket preview too.
-2. **No stubble, and no washed-out face.** The painted beard's edge is soft; look for a reddish
-   freckle-like shadow across the lower face at close range (the collar & head 3/4 view in the sheet
-   is the reference angle) and for stray hairs under the lower lip. The face must also keep its own
-   shading — the nose's flank, the eye sockets and the cheeks were flat in the 2026-11-25 build
-   (D66: the shave had repainted the whole face), so a face that looks airbrushed is the failure.
-   D69 tuned the colour: the shaved field takes its hue from the clean skin ring round the beard
-   (the jaw's own ≈ 148,105,90), not from the pale forehead, and keeps its own light and shade. The
-   face should read as **one skin tone under one light**; the two things to look for are a **grey or
-   sooty patch** (the field taken the wrong hue — this is what the 2026-11-25 portrait showed) and a
-   **flat rectangle** across the jaw (the level match, not the hue). Say which, since they are
-   different levers, and say where on the face it starts. D72 found the beard from the raster's own
-   hairs instead of a hand-drawn U, so the upper cheeks and eye corners must keep their own shading;
-   the painted hairs in front of each ear and the two ticks at the mouth's corners are gone. The
-   hair cards in the hair half of the atlas (z ≈ 169.5 upward) are still geometry and may shade a
-   little dark in front of the ear under the game's light — that is not leftover paint.
-3. **The features are the ped's own.** Eyebrows, both lips (with the mouth's dark slit), nostrils and
-   the ears should sit where they did before: nothing blurry, nothing doubled, no pale or thin mouth,
-   and no drawn outline around it.
-4. **The hair reads as hair.** The cutout fringe is `ALPHA_MASKED` with `alpha_ref 0.05`: it should
-   not flicker, halo or draw as a solid band against the forehead, and the scalp should not show
-   through at the crown.
-5. **The head still fits the suit.** No gap or stretched skin at the collar, **including the back
-   of the neck**: D79 dropped the ped's V-shaped cut below the collar rim and closed it with a skirt
-   tucked inside the suit, so from behind the collar should read as an unbroken line with skin above
-   it and nothing showing through. Watch also for the neck creasing or pinching when the head turns
-   (the rim now sits ~5 cm lower than the cut did, and it is the part the `Neck` bone moves).
-   The menu portrait should match the in-game head, and the HUD icon is the same face.
+1. **Startup `load_packages()` boot check (verified 2026-11-28).** Launch PAYDAY 2 to the main menu with
+   `Arivus over Hoxton v2` installed. D101 re-encoded all 41 unpatched cooked `DODB` v1 `GEOMETRY`
+   sections to legacy `0xFFFFFFFF` channel headers, resolving the `menusetup.lua:76` startup crash.
+2. **Hats, visors & sunglasses (`a_head` fit, D102).** Equip a dealer visor / cap and aviator sunglasses
+   on Old Hoxton in the BlackMarket preview: after the D102 `1.17x` eye-anchored rescale onto vanilla
+   `g_head_old_hoxton` (`ear width = 17.65 cm`, `visor width = 17.71 cm`, `eyes = (0, 15.40, 174.54)`),
+   the visor headband should sit snugly on the forehead and temples without floating wide or clipping
+   hair, and sunglasses should rest on the nose bridge and hook cleanly at the ears.
+3. **Sibling heisters on the shared suit unit.** Preview Dallas, Chains, Wolf, Houston, Sokol and Dragan
+   in the BlackMarket character screen (`npc_criminals_suit_menu_1.model`) and in a heist
+   (`npc_criminals_suit_1.model`). Before D101, overwriting shared `MATERIAL_GROUP` `id=29`
+   (`[mtr_hair, mtr_head]`) to `[mtr_head]` invalidated `material_id=1` on 16 sibling head drawables
+   and swapped `material_id=0` on `mtr_hair`. Every other shared-suit heister must keep their vanilla
+   head and hair materials.
+4. **Crown, face & cutout hair.** On Old Hoxton, check the re-sculpted crown and back of the skull in
+   the turntable preview and under heist lighting: the supplied 2048 BC3 atlas
+   (`old_hoxton_head_df.dds`) should read as natural skin (`alpha >= 15`) with clean `ALPHA_MASKED`
+   (`alpha_ref 0.05`) hair cards and no haloing, flickering or exposed scalp at the crown.
+5. **Collar & neck skirt.** Turn Old Hoxton from front, three-quarter and behind: the D79 neck skirt
+   (ending at `z = 148` inside the suit) should leave an unbroken collar line with no gap, stretch or
+   pinching when `Neck` and `Head` rotate.
+6. **Safe House (`chill`) skinning.** Enter the Safe House and observe Old Hoxton's idle head turns
+   (`npc_criminals_suit_chill.model`). Before D101, `chill` used `bone_offset=0` against a 4-bone
+   `[Hips, Spine2, Neck, Head]` palette (binding the lower neck to `Hips`); with `bone_offset=1`, the
+   head and neck must track `Spine2`, `Neck` and `Head` cleanly with no torso-root tethering.
 
 ## OfficeSuite over Bunny — native Hop to It outfit override (2026-11-27, D85)
 

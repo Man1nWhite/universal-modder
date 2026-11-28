@@ -47,15 +47,13 @@ import trace_run  # noqa: E402
 BUILDERS = {
     "miranda": ["tools/pd2-las/build_models.py"],
     "heads": ["tools/build_joy_head_mods.py"],
-    # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D101)
+    # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D103)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
     # One pack per purpose-authored bark set, same id-keyed route as voices_stream.
     "voices_stream": ["tools/build_hila_stream_mod.py"],
     # Reads the tracked mesh digest, not another pack, so it runs anywhere after `env`.
     "heads_v2": ["tools/build_arivus_v2_mod.py"],
     "voices_geralt": ["tools/build_geralt_vo_mod.py"],
-    # Reads the tracked Arivus head pack, so it runs after `heads`.
-    "glb": ["tools/pd2-las/build_arivus_glb_pack.py"],
 }
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"

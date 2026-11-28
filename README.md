@@ -21,9 +21,7 @@ The two shared-bank character packs that used to ship alongside Hila's
 (`Geralt_VO_over_Rust_Stream`, `Arivus_VO_over_Hoxton_Stream`) were retired and deleted on
 2026-11-28 (D89) — never heard in game; the Hila pack is the only VO `.stream` pack.
 Three pipelines under `tools/` build them; [`tools/README.md`](tools/README.md) says which builds what, how a
-pack is installed and what the pipelines share. The Arivus head also ships as a tracked `.glb` + `.dds`
-interchange export ([`Arivus_Head_over_Old_Hoxton_GLB.zip`](dist/Arivus/Arivus_Head_over_Old_Hoxton_GLB.zip)),
-rebuilt by `make -sC tools/pd2-las glb`.
+pack is installed and what the pipelines share.
 
 ## Packs and previews
 
@@ -31,13 +29,13 @@ rebuilt by `make -sC tools/pd2-las glb`.
   [Miranda L4D2](dist/Miranda_L4D2/), [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/).
   The Miranda folder holds the whole-family packs: the OfficeSuite body over the vanilla bunny
   outfit, the L4D2 head over Hila and the voice swap. Its LAS pack, `OfficeSuite.zip`, was retired
-  on 2026-11-28 (D101); the body it carried ships inside `OfficeSuite_over_Bunny.zip`.
+  on 2026-11-28 (D103); the body it carried ships inside `OfficeSuite_over_Bunny.zip`.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
   renders stay in [`docs/renders/`](docs/renders/README.md) as the record.
 - See the user-supplied [OfficeSuite](docs/renders/honoka/in-game/officesuite/2026-11-15/README.md) screenshots,
   [all packs](docs/renders/overview/model/all_dist_mods_sheet.png), or the
-  [Arivus over Old Hoxton](docs/renders/arivus/model/over-hoxton/README.md) sheet, and the
+  [Arivus over Old Hoxton v2](docs/renders/arivus/model/over-hoxton-v2/README.md) sheet, and the
   [render index](docs/renders/README.md). Software renders are not proof of in-game behavior;
   screenshots do not establish the installed pack hashes.
 - Sources and templates are catalogued in [`references/README.md`](references/README.md). The

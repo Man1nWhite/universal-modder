@@ -1,4 +1,4 @@
-## 2026-11-28 — the OfficeSuite LAS pack is retired; the bunny pack builds its own body (D101)
+## 2026-11-28 — the OfficeSuite LAS pack is retired; the bunny pack builds its own body (D103)
 
 **The ask.** *"Delete LAS version of officesuit, but keep over bunny option."* Two packs, one outfit:
 `OfficeSuite` was the BeardLib `LegendaryArmours.officesuite` registration (LAS), `OfficeSuite_over_Bunny`

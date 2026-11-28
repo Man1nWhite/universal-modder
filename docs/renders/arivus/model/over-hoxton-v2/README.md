@@ -1,35 +1,9 @@
-# Arivus over Old Hoxton v2 — beside v1
+# Arivus over Old Hoxton — v2 (from the Blender scene)
 
-The [offline preview](arivus_over_hoxton_v2_sheet.png) is three pairs of panels: the portrait,
-the back three-quarter and the crown from above, v1 on the left of each pair and v2 on the
-right. Every panel is the pack's own `g_head_old_hoxton` drawable over flat-coloured body parts,
-drawn by the same rasteriser from the same atlas, so a difference between two panels is a
-difference between the two packs. Suit and gloves use placeholder colours, and this is a
-diffuse-only software render: it is not evidence of the game's lighting, animation or runtime
-behaviour.
+![Solo four-panel preview of Arivus_over_Hoxton_v2.zip: Portrait Front (0°), Collar & Head 3/4 (32°), Back 3/4 (150°), and Crown from above](arivus_over_hoxton_v2_sheet.png)
 
-**What v2 is.** `references/templates/Arivus Head BLEND.7z` (the tracked archive the
-[decisions record](../../../../pd2-las/DECISIONS.md#d96--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack)
-describes) holds the owner's Blender scene of this head — the same mesh, re-rigged onto three bones and
-re-sculpted at the crown and the back of the skull, with v1's atlas packed in. Measured against
-v1's shipped drawable, the scene is 0.03 cm different at the median vertex, 0.26 cm at p95 and
-0.68 cm at the worst, and every move of more than 0.3 cm is above z 168.6 cm: the neck, the
-UVs and the skin weights are v1's. That is what the sheet is for — side by side, the crown and
-the back of the head are where the two differ, and nowhere else is.
-
-**What v2 is not.** It is not a new head and not a re-texture. The 2048² atlas, its cutout mip
-chain, the flat normal map and the icon are byte-identical to v1's, because both packs are built
-from the same diffuse (`references/textures/old_hoxton_head_df.dds`) — the scene's own packed
-diffuse was the earlier edit, and the builder supplies the tracked atlas instead. The two material configs, the two `.object` files and the heist, menu and Safe
-House units are v1's own code and v1's own bytes.
-
-**The neck.** v1's D79 skirt is in the scene already — 22 vertices at z 148.001 — so v2 ships
-the owner's skirt rather than stitching a second one over it (which grew the mesh by 27 vertices
-when tried). A ray-parity test against the suit's own body says all 22 vertices are enclosed on
-the heist, menu and Safe House models.
-
-Rebuild with `make -sC tools/pd2-las heads_v2`; the mesh it builds from is the tracked digest
-`references/arivus_v2/head_v2.json`, which `tools/pd2-las/arivus_v2_from_blend.py` writes from the
-scene. Install the ZIP's `Arivus over Hoxton v2` folder into `PAYDAY 2/assets/mod_overrides/`.
-No in-game verification has been performed
-([checklist](../../../../pd2-las/in-game-checklist.md)).
+* **Pack:** `dist/Arivus/Arivus_over_Hoxton_v2.zip` (`make -sC tools/pd2-las heads_v2`, `tools/build_arivus_v2_mod.py`).
+* **Source:** `references/templates/Arivus Head BLEND.7z` (`Arivus Head GLB/Untitled.blend`, re-saved with Blender 4.2.23 so the pinned Blender opens it) → tracked digest `references/arivus_v2/head_v2.json`. The earlier v1 pack, its Random4 `.dff` source archive, and the standalone GLB interchange zip were retired on 2026-11-28 (D101); the archived v1 `.glb` remains inside `Arivus Head BLEND.7z` as provenance and test baseline.
+* **What the scene changes:** the crown and the back of the skull, and nothing below `z = 168.6` cm — median vertex move 0.03 cm against the archived v1 baseline, 95th percentile 0.26 cm, maximum 0.68 cm. The scene carries the D79 neck skirt (`z = 148` cm inside the suit), outward winding, and doubled hair back-faces (`8,692` triangles in the packed `g_head_old_hoxton` drawable).
+* **Diesel `.model` fixes & Old Hoxton rig rescale (D101, D102):** all 41 unpatched `DODB` v1 `GEOMETRY` sections in `npc_criminals_suit_1.model` and `npc_criminals_suit_menu_1.model` are decoded and re-encoded to legacy `0xFFFFFFFF` channel headers (fixing the `menusetup.lua:76` `load_packages()` startup crash), shared `MATERIAL_GROUP` `id=29` (`[mtr_hair, mtr_head]`) is preserved intact with `g_head_old_hoxton` bound to `material_id=1`, Safe House `npc_criminals_suit_chill.model` uses `bone_offset=1` onto `[Hips, Spine2, Neck, Head]`, and `fit_positions_to_old_hoxton` applies a `1.17x` uniform head scale anchored onto vanilla Old Hoxton's `(0.00, 15.40, 174.54)` eyeball midpoint (`17.65` cm ear-to-ear, `17.71` cm visor band) with a smooth lower-neck tuck onto the `z = 148` skirt.
+* **Rendered by:** `.venv/bin/python tools/render_mod_previews.py --unified --only-arivus-v2` (`render_arivus_v2_sheet`). Offline software preview, bind pose — not in-game verification (`docs/pd2-las/HANDOFF.md`).

@@ -7,7 +7,7 @@ downloads are grouped under `dist/`, and previews with their source provenance a
 
 | Folder | Files | Size | What it is |
 |---|---|---|---|
-| `characters/` | 4 | 30.5 MB | the character sources the LAS and head packs are cut from |
+| `characters/` | 3 | 17.6 MB | the character sources the LAS and head packs are cut from |
 | `honoka/` | 31 | 17.4 MB | the DOAXVV export, this repo's own glTF of it, and the DDS dump |
 | `voice/` | 7 | 65.1 MB | the packs the three VO routes copy containers, tables and clips from |
 | `sheets/` | 7 | 2.3 MB | the community voice-line sheets, held as the full exports |
@@ -17,14 +17,13 @@ repository, and every pack in `dist/` is rebuilt from it, so a file that leaves 
 record. The audit that sorted it — what is read, what was removed on 2026-11-26 and why, and what a
 move costs — is `docs/audits/2026-11-26-references-inventory.md`.
 
-## `characters/` — 30.5 MB
+## `characters/` — 17.6 MB
 
 | Archive | Source Format | Consumed By | Outputs in `dist/` |
 |---|---|---|---|
 | `l4d2_miranda_lawson_1.zip` | Left 4 Dead 2 `miranda_rochelle.vpk` (`.mdl` / `.vvd` / `.vtx` / `.vtf`) | `tools/pd2-las/build_models.py`, `tools/pd2-las/build_las.py`, `tools/build_joy_head_mods.py` | `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip`, `dist/Miranda/Miranda_L4D2_over_Hila.zip` |
 | `PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip` | Mass Effect 2 COLLADA `.dae` (`Miranda Lawson (Romance) - Adjusted Version.dae`) + `.png` textures | `tools/build_joy_head_mods.py` (the face mesh whose UVs place the L4D2 head's eyelashes) | nothing since 2026-11-26: it fed `Miranda_Romance_LAS` and `Miranda_Romance_over_Hila`, both retired (D83) |
 | `Geralt.7z` | Witcher 3 Geralt of Rivia L4D2 port archive (a subscribed Garry's Mod addon: `.mdl`/`.vvd`/`.vtx`/`.vtf`, LZMA `.gma` layout). Its `beard_d.vtf` / `beard_n.vtf` are the source of the tracked beard textures in `textures/` | `tools/build_joy_head_mods.py`; `tools/extract_beard_textures.py` (reads the two VTF) | `dist/Geralt/Geralt_over_Rust.zip` |
-| `1581859199_135363.rar` | GTA San Andreas RenderWare 3.6 ped (LibertyCity "Random4" CJ replacement: `Random4.dff` model + `Random4.txd` textures, 19,727 tris, 7-material body) | `tools/build_joy_head_mods.py` (via `tools/pd2-las/rw_dff.py`) | `dist/Arivus/Arivus_over_Hoxton.zip` (head materials 5 "head" + 6 "hair" only) |
 
 ## `templates/` — 57.1 MB
 
@@ -32,18 +31,19 @@ move costs — is `docs/audits/2026-11-26-references-inventory.md`.
 |---|---|---|
 | `2b.rar` | Reference Legendary Armour Skins (`LAS`) pack (`2B - LAS`) providing the 136-bone Diesel `.model` skeleton template (`2b.model`, `fps_2b.model`) | `tools/pd2-las/` (templates, unpacked to `build/pd2-las/2b/` by `recover_env.sh`); `tools/pd2-port/extract_las_rig.py` (the rig contract `reference/las_rig.json` was extracted from its model once) |
 | `2b/2b.model`, `2b/fps_2b.model` | The two template models cut from `2b.rar` (3,897,376 B and 527,171 B), tracked since 2026-11-27 so no clone needs a RAR unpacker before its first build. Game-derived, committed at the owner's call; `tools/pd2-las/extract_2b.py --check` fails when a copy is not the archive's bytes | all of `tools/pd2-las/` (the default `--templates`), `tools/build_joy_head_mods.py` via them |
-| `Outfit for Honoka-109-1-1-1628020933.zip` | Source: a Dead or Alive Xtreme Venus Vacation (DOAXVV) costume — the "Secret Report" office-lady outfit for the custom character Honoka (`Honoka_DOAXVV_Secret_Report.{TMC,TMCL,PHYD,texch,dlicon}`) | `tools/pd2-las/tmc.py` + `tmc_export.py` read the TMC (Route B, 2026-11-14); exports extracted under `Honoka/` (OBJ + DDS + `Honoka_DOAXVV_Secret_Report.rigged.glb`, the 171-joint skinned export; findings in `docs/pd2-las/honoka-tmc-format.md`); source of the skin weights and joint binds transferred by `build_honoko2_dae.py` into the OfficeSuite body that `OfficeSuite_over_Bunny` is packed from (`build/honoko2/dist/`, built on demand since the LAS pack was retired, D101; the earlier `Honoko2`..`Honoko4` builds of this route were removed on 2026-11-23, D57) |
+| `Outfit for Honoka-109-1-1-1628020933.zip` | Source: a Dead or Alive Xtreme Venus Vacation (DOAXVV) costume — the "Secret Report" office-lady outfit for the custom character Honoka (`Honoka_DOAXVV_Secret_Report.{TMC,TMCL,PHYD,texch,dlicon}`) | `tools/pd2-las/tmc.py` + `tmc_export.py` read the TMC (Route B, 2026-11-14); exports extracted under `Honoka/` (OBJ + DDS + `Honoka_DOAXVV_Secret_Report.rigged.glb`, the 171-joint skinned export; findings in `docs/pd2-las/honoka-tmc-format.md`); source of the skin weights and joint binds transferred by `build_honoko2_dae.py` into the OfficeSuite body that `OfficeSuite_over_Bunny` is packed from (`build/honoko2/dist/`, built on demand since the LAS pack was retired, D103; the earlier `Honoko2`..`Honoko4` builds of this route were removed on 2026-11-23, D57) |
 | `Heister - FPS Gloves in TPS 2.zip` | Reference heister third-person & Safe House `.model` templates (`npc_criminal_female_1.model`, `npc_criminal_bonnie.model`, `npc_criminal_sydney.model`, `npc_criminal_female_chill.model`, `npc_criminal_bonnie_chill.model`, plus the Joy, Wild and Max units) | `tools/build_joy_head_mods.py` |
 | `npc_criminals_ecp_female.7z` | Reference Hila `mod_overrides` unit (H3H3 collaboration heister, DLC folder `ecp`): `npc_criminal_ecp_female.model` / `_menu.model`, both `.object` files and `mtr_criminal_ecp_female[_cc].material_config`; her hair is `g_hair_mask_off` / `g_hair_mask_on` and her head `g_head` carries two atoms (head, 3D eyelashes) on `mtr_head` + `mtr_lashes` | `tools/build_joy_head_mods.py` (`_emit_hila_packages`) |
 | `Glasses.7z` | User-supplied eyewear/prop set (uploaded 2026-11-28): ten `mod_overrides` units with their `.model`/`.object`/`.unit`/`.material_config` files — `msk_glasses_tinted_love` (heart sunglasses), `msk_groucho_glasses`, the `pta_prop_city_party_glasses_*` novelties, `tag_prop_office_glasses`, `uno_prop_acc_glasses`, `trai_int_guardhouse_glasses` — plus a headset texture set. The masks' `orientation_object` is identity and the units carry no attachment node, so a per-mask seat is not recoverable from it. | `tools/render_mod_previews.py` (`--only-glasses`, `_glasses_parts`): seats `msk_glasses_tinted_love` on the shipped over-Hila head in `docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png`; no builder reads it |
-| `npc_criminals_suit_1.7z` | Vanilla Old Hoxton shared-suit unit folder (user game extract 2026-11-24, DieselBundleViewer): cooked DODB `npc_criminals_suit_1.model`, `npc_criminals_suit_menu_1.model` (byte-identical), `.object`s, `mtr_old_hoxton[_cc].material_config`, per-heister `.unit`s | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`) -> `dist/Arivus/Arivus_over_Hoxton.zip` |
+| `npc_criminals_suit_1.7z` | Vanilla Old Hoxton shared-suit unit folder (user game extract 2026-11-24, DieselBundleViewer): cooked DODB `npc_criminals_suit_1.model`, `npc_criminals_suit_menu_1.model` (byte-identical), `.object`s, `mtr_old_hoxton[_cc].material_config`, per-heister `.unit`s | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`) -> `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
+| `Arivus Head BLEND.7z` | Owner's Blender 4.2 scene (`Arivus Head GLB/Untitled.blend`) re-sculpting the Arivus crown and back of skull, bundled with the archived v1 GLB/DDS baseline (`Arivus Head GLB/arivus_head_over_old_hoxton.glb`) | `tools/pd2-las/arivus_v2_from_blend.py` -> `references/arivus_v2/head_v2.json` -> `tools/build_arivus_v2_mod.py` -> `dist/Arivus/Arivus_over_Hoxton_v2.zip`; `tests/test_arivus_v2.py` |
 | `ccmt_acc_bunny.7z` | Vanilla **Hop to It** (`player_styles.bunny`) outfit folder (`units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/`): the five third-person body `.model`/`.object`/`.unit` variants (`female_average`, `female_fat`, `male_average`, `male_big`, `male_fat`), first-person `ccmt_acc_fps_bunny_male`, `shared_materials/ccmt_acc_bunny[_fps].material_config`, outfit `.dds` textures and `bunny.dds` menu icon | `tools/pd2-las/build_bunny_body_mod.py` -> `dist/Miranda/OfficeSuite_over_Bunny.zip` (D85) |
 
 ## `textures/` — 24.0 MB
 
 | File | Purpose | Consumed By |
 |---|---|---|
-| `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the whole alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton.zip` and `Arivus_over_Hoxton_v2.zip`; the GLB export reads the v1 pack |
+| `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the whole alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
 | `EYE_Diff.png` | The Miranda Lawson eye diffuse (256×256 RGB: blue iris, veined sclera), supplied by the user on 2026-11-15 and repainted again the same day (rounder iris, 1.38× the first repaint's, with a catchlight; the earlier bytes stay in git history). It is a repaint of `EYE_Diff.png` inside `characters/PC _ Computer - Mass Effect 2 … (Romance).zip`, kept here as its own input because the archives are read in place and not edited. | Both Miranda packs: `Miranda_L4D2_over_Hila` through `load_hila_eye_texture()` in `tools/build_joy_head_mods.py`, which crops and magnifies it about its centre into the head atlas' eye quadrant by a factor measured off the iris it finds (2.03 since the second repaint, D43); and `Miranda_L4D2_LAS` through `supplied_eye_values()` in `tools/pd2-las/build_las.py`, which crops it to the eyeball's own planar map at `EYE_ZOOM` 2.7 (D84). Geralt's and Arivus' packs do not read it |
 | `geralt_beard_df.png` | The beard cut out of Geralt's head atlas: 1024×512 RGBA, the colour and the hair's 0/255 cutout, cropped from `dist/Geralt/Geralt_over_Rust.zip`'s `npc_criminal_wild_1_head_df.texture` (rows 1024–1536, columns 1024–2048) by `python tools/extract_beard_textures.py`. Nothing in `dist/` reads it back: it is the beard as a texture of its own, for another mod or another engine | `tools/extract_beard_textures.py`, which writes it, its `.dds`, and the normal map beside it; no builder reads it |
 | `geralt_beard_nm.png` | The same rectangle of the pack's `npc_criminal_wild_1_head_nm.texture`: 1024×512 in Diesel's packed normal layout — X in alpha, Y in green, 255 in red and 0 in blue, which the shader does not read (a standard RGB normal map is X = alpha, Y = green, Z from the unit length) | the same tool |
@@ -98,14 +98,14 @@ offline.
 
 ## Notes on specific inputs
 
-**Game input (Old Hoxton / Arivus head pack):** `dist/Arivus/Arivus_over_Hoxton.zip` replaces the
+**Game input (Old Hoxton / Arivus head pack):** `dist/Arivus/Arivus_over_Hoxton_v2.zip` replaces the
 `g_head_old_hoxton` drawable of the **shared suit model**, built from `templates/npc_criminals_suit_1.7z` — the
 vanilla `units/payday2/characters/npc_criminals_suit_1/` folder (`npc_criminals_suit_1.model` = cooked
 DODB container, `npc_criminals_suit_menu_1.model` (byte-identical to the heist one), the `.object`s and
 `mtr_old_hoxton[_cc].material_config`), user-extracted from `assets/bundle_db_blb` with DieselBundleViewer
 and supplied on 2026-11-24. `tools/pd2-las/diesel_model.py` reads DODB containers and cooked geometry
-channels (packed UByte4N normals/UV directions, Half2 UVs); the patched models are written back in the
-legacy container the modding ecosystem ships.
+channels (packed UByte4N normals/UV directions, Half2 UVs); every `GEOMETRY` section in the patched models
+is re-encoded to the legacy container layout (`0xFFFFFFFF`, D101).
 
 **Removed source inputs:** the Skyrim source archives `1.zip` through `5.zip` were deleted from the
 repository on 2026-11-04, after the Skyrim outfit port was cancelled, and the tools that read them on
@@ -114,4 +114,6 @@ explicitly reopens the work. On 2026-11-26 the same sweep removed four files tha
 `Honoka/location` (a `Location$` shell artifact), a duplicate of `voice_lines_vox/hila_regular_vox.csv`,
 the superseded first Arivus atlas under the `old_hoxton_head_df.dds` name (in git history; the
 2026-11-28 upload reuses that path for different bytes) and the retired `Honoko4` suit diffuse
-`Tex_07(L_7) 2.dds` — and moved everything else into the six folders above.
+`Tex_07(L_7) 2.dds` — and moved everything else into the six folders above. On 2026-11-28, the retired
+Arivus v1 ped archive (`characters/1581859199_135363.rar`) was removed along with the v1 pack and GLB
+export (`docs/pd2-las/DECISIONS.md`, D101).

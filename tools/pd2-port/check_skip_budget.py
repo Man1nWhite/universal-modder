@@ -65,7 +65,7 @@ ALLOWED: dict[str, int] = {
     # tools/pd2-las/extract_2b.MISSING; any other wording is unbudgeted and fails.
     "2B templates not extracted": 0,
     "Tokoyami Hila reference archive is absent": 1,
-    # The OfficeSuite body stopped being a shipped pack on 2026-11-28 (D101): the LAS pack
+    # The OfficeSuite body stopped being a shipped pack on 2026-11-28 (D103): the LAS pack
     # it lived in is retired, `build_bunny_body_mod.py` builds it into `build/honoko2/dist/`,
     # and the tests that compare against those bytes skip where only `dist/` is present (a
     # CI checkout). A dev checkout that has built the bunny pack runs them, so the count there

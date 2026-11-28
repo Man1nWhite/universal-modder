@@ -4,24 +4,18 @@
     make -sC tools/pd2-las heads_v2          # writes dist/Arivus/Arivus_over_Hoxton_v2.zip
     .venv/bin/python tools/build_arivus_v2_mod.py --check   # ... and fails if bytes move
 
-This is `build_joy_head_mods.build_arivus_hoxton_mod` (the v1 builder) with one
-difference: the head and hair come from the owner's Blender scene, through the tracked
-digest `references/arivus_v2/head_v2.json`, instead of from the Random4 `.dff` the v1
-pack cuts. Everything after the mesh — the neck skirt, the hair's back faces, the
-weights, the atlas and its mip chain, the flat normal map, the icon, the two `.object`
-files, the three material configs, the heist/menu/Safe-House models — is the same code,
-so the two packs differ only where the scene differs from the `.dff`.
+Reads the owner's Blender scene through the tracked digest
+`references/arivus_v2/head_v2.json` and packages it via
+`build_joy_head_mods.build_arivus_hoxton_mod` (the hair's back faces, the weights,
+the atlas and its mip chain, the flat normal map, the icon, the two `.object` files,
+the three material configs, and the heist/menu/Safe-House models). The earlier v1 pack
+and its Random4 `.dff` source archive are retired.
 
-Why the scene at all: it is the owner's own edit of this head, saved with the v1 atlas
-packed in. It is the v1 mesh, re-rigged onto three bones and re-sculpted at the crown and
-the back of the skull (0.03 cm median from v1, 0.26 cm p95, 0.68 cm max, none of it below
-z 168.6), and it already carries v1's neck skirt and the v1 winding. `tests/test_arivus_v2.py`
-holds that measurement to the two shipped zips, and holds the parts that must not move
-(uv0, weights, the textures, the material, the suit) to the v1 pack's own bytes.
-
-The user-facing difference is real but small, and the pack says so: it is the owner's
-re-sculpt, not a new head. `docs/renders/arivus/model/over-hoxton-v2/` is the sheet that
-shows it beside v1 from the same three cameras.
+Why the scene: it is the owner's own edit of this head (`references/templates/Arivus Head BLEND.7z`),
+re-rigged onto three bones and re-sculpted at the crown and the back of the skull
+(0.03 cm median, 0.26 cm p95, 0.68 cm max, none of it below z 168.6), and it already
+carries the D79 neck skirt and outward winding. `tests/test_arivus_v2.py` holds those
+geometry, container, material-group and skinning invariants on the shipped zip.
 """
 from __future__ import annotations
 
@@ -46,6 +40,57 @@ PREFIX = "Arivus over Hoxton v2"
 #: for skin, `(6, 0, .5, .5, .5)` for hair). The scene carries the same two cells; a `v`
 #: below 0.5 is the cutout hair sheet.
 HAIR_V = 0.5
+
+#: Rig-scale & landmark alignment onto vanilla `g_head_old_hoxton` (`npc_criminals_suit_1.model`, D102).
+#: The Blender scene inherited the legacy v1 `0.8325x` shrink (`15.09 cm` ear-to-ear vs vanilla
+#: male `17.62–19.58 cm`) and sat slightly off-centre, recessed, and high (`eye anchor = (0.12,
+#: 12.64, 176.10)` vs vanilla Old Hoxton `(0.00, 15.40, 174.54)`), leaving `a_head` hats/visors and
+#: sunglasses floating around the head. A uniform `1.17x` similarity transform anchored at the
+#: eye reference aligns pupils (`y = 15.40, z = 174.54`), nose tip (`19.98, 170.95`), forehead
+#: visor band (`17.23 cm`, hair width `17.71 cm` inside vanilla `16.47–17.73 cm`), ears (`17.65 cm`),
+#: and chin (`z = 162.58`), while smoothly tucking the lower neck (`orig_z < 164.0`) behind the
+#: suit tie knot and keeping the 22-vertex D79 skirt ring enclosed at `z = 148.0`.
+HEAD_SCALE = 1.17
+SRC_EYE_CM = (0.12, 12.64, 176.10)
+DST_EYE_CM = (0.00, 15.40, 174.54)
+NECK_BLEND_Z_CM = (160.2, 165.0)
+SKIRT_BLEND_Z_CM = (148.5, 158.5)
+COLLAR_X_TAPER = 0.92
+
+
+def fit_positions_to_old_hoxton(positions):
+    """Scale and align Diesel-space scene vertices onto Old Hoxton's head rig and collar (D102).
+
+    Uses only IEEE-754 ``+ - * /`` and clamping so the output is bit-identical across
+    platforms without libm transcendental calls (D26). Every vertex above ``orig_z = 165.0``
+    (all of the chin, jaw, face, eyes, ears, skull, hair, and the owner's crown re-sculpt)
+    undergoes an exact uniform ``1.17x`` similarity transform.
+    """
+    import numpy as np
+
+    p = np.asarray(positions, dtype=np.float64)
+    src = np.asarray(SRC_EYE_CM, dtype=np.float64)
+    dst = np.asarray(DST_EYE_CM, dtype=np.float64)
+    z = p[:, 2]
+
+    z0_s, z1_s = SKIRT_BLEND_Z_CM
+    u_z = np.clip((z - z0_s) / (z1_s - z0_s), 0.0, 1.0)
+    w_z = u_z * u_z * (3.0 - 2.0 * u_z)
+
+    z0_n, z1_n = NECK_BLEND_Z_CM
+    u_neck = np.clip((z - z0_n) / (z1_n - z0_n), 0.0, 1.0)
+    w_neck = u_neck * u_neck * (3.0 - 2.0 * u_neck)
+
+    p_head = (p - src) * HEAD_SCALE + dst
+    is_skirt = z < 150.0
+    p_col_x = np.where(is_skirt, p[:, 0], p_head[:, 0] * COLLAR_X_TAPER)
+    p_col_y = p[:, 1]
+
+    out = np.empty_like(p)
+    out[:, 0] = np.where(is_skirt, p[:, 0], p_col_x + w_neck * (p_head[:, 0] - p_col_x))
+    out[:, 1] = np.where(is_skirt, p[:, 1], p_col_y + w_neck * (p_head[:, 1] - p_col_y))
+    out[:, 2] = z + w_z * (p_head[:, 2] - z)
+    return out
 
 
 def read_mesh(path: Path = MESH) -> dict:
@@ -127,13 +172,13 @@ def face_normals(positions, triangles):
 def build() -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
+    fitted = dict(mesh, positions=fit_positions_to_old_hoxton(mesh["positions"]))
     v1.build_arivus_hoxton_mod(
-        v1.ensure_arivus_extracted(v1.EXTRACT_DIR / "arivus_extract"),
         v1.ensure_suit_reference(v1.EXTRACT_DIR / "suit_extract"),
         [PACK],
-        parts=scene_parts(mesh),
+        parts=scene_parts(fitted),
         prefix=PREFIX,
-        # the scene was derived from this pack and already carries the D79 skirt
+        # the scene already carries the D79 skirt
         close_neck=False,
     )
     return PACK

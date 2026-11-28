@@ -43,11 +43,11 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Building and the build environment* — [D5](#d5--our-own-model-codec-byte-exact-no-blender-or-external-tool-in-the-build), [D6](#d6--retarget-by-anatomical-partition-not-per-bone-and-not-by-frame-deltas), [D7](#d7--geometry-conventions-are-the-2b-models), [D8](#d8--install-under-assetsmod_overrides), [D80](#d80--the-over-joy-zips-are-gone-the-assembly-that-wrote-them-is-the-over-hila-builder)
 
-*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse)
+*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
-*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D101](#d101--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack)
+*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope)
 
 ## Product and routes
 
@@ -1691,6 +1691,99 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/build_joy_head_mods.py`, `references/README.md`.
 - **Status:** holds.
 
+### D101 — Retire Arivus v1 & GLB packs; fix three Diesel `.model` defects in `Arivus_over_Hoxton_v2`
+
+- **Decided:** 2026-11-28, after the user reported a PAYDAY 2 (`1.0.0-159542`) startup crash with
+  `Arivus_over_Hoxton_v2.zip` installed (`Access violation reading address 0x00000009fdddff08` on thread
+  `Main` at `lib/setups/menusetup.lua:76`, `MenuSetup:load_packages()`) and requested retiring the old
+  v1 Arivus pack, its Random4 `.dff` source archive, its v1 render sheet, and the standalone GLB pack
+  while keeping the Arivus voice reference files (`references/voice/ARIVUS VOICE (PAYDAY 2).zip` and
+  `voice_lines_vox/arivus/`).
+- **Decision:** remove `dist/Arivus/Arivus_over_Hoxton.zip` (+ `.sha256`),
+  `dist/Arivus/Arivus_Head_over_Old_Hoxton_GLB.zip` (+ `.sha256`),
+  `references/characters/1581859199_135363.rar`, `tools/pd2-las/build_arivus_glb_pack.py`,
+  `tools/pd2-las/rw_dff.py`, the `glb` make target, the v1 `Random4.dff` extraction and beard-shave code
+  in `tools/build_joy_head_mods.py`, `tests/test_arivus_glb_pack.py`, `tests/test_arivus_shave.py`, and
+  `docs/renders/arivus/model/over-hoxton/` (preserving the archived v1 `.glb` inside
+  `references/templates/Arivus Head BLEND.7z` as provenance and test baseline), and rebuild
+  `dist/Arivus/Arivus_over_Hoxton_v2.zip` with three Diesel `.model` fixes in
+  `patch_female_heister_model` / `build_arivus_hoxton_mod`.
+- **Why (measured on the shipped bytes):**
+  1. **Hybrid `0xFFFFFFFF` / `DODB` v1 container crash (`menusetup.lua:76` `load_packages()`):**
+     vanilla `npc_criminals_suit_1.model` and `npc_criminals_suit_menu_1.model` in
+     `references/templates/npc_criminals_suit_1.7z` are cooked `DODB` v1 containers (`magic = 0x42444F44`,
+     348 sections, 42 `GEOMETRY` sections) whose vertex channel headers use `DODB` v1 codes (`disk_type`
+     `17, 19, 22, 23` and packed normal/tangent `item_size` `8, 9`). `dm.ModelFile.write()` always writes
+     a legacy `0xFFFFFFFF` container header, and `patch_female_heister_model` only re-encoded the single
+     patched `g_head_old_hoxton` `GEOMETRY` (`id=64`) while copying the other 41 `GEOMETRY` sections raw.
+     At boot, Diesel's legacy `0xFFFFFFFF` reader parsed those `DODB` channel headers with its legacy
+     stride table and faulted out of bounds during `MenuSetup:load_packages()`. Re-encoding every
+     unpatched `dm.GEOMETRY` section via `dm.encode_geometry(..., dm.decode_geometry(s.payload))` when
+     `model_bytes[:4] == b"DODB"` converts all 42 `GEOMETRY` sections to valid legacy channel headers
+     (matching `build_bunny_body_mod.py`), while leaving already-legacy `0xFFFFFFFF` inputs
+     (`Miranda_L4D2_over_Hila`, `Geralt_over_Rust`, `npc_criminals_suit_chill.model`) byte-identical.
+  2. **Shared `MATERIAL_GROUP` (`id=29`) clobbering:** in `suit_1` and `suit_menu_1`,
+     `g_head_old_hoxton` (`MODEL_DATA` `id=131`) shares `MATERIAL_GROUP` `id=29` (`[30, 31]` =
+     `[mtr_hair, mtr_head]`) with 16 other drawables (`id=100` uses slot `0` `mtr_hair`; 15 other heads
+     use slot `1` `mtr_head`). `patch_female_heister_model` had overwritten `id=29` in place to `[31]`
+     and left `g_head_old_hoxton`'s atom at `material_id=0`, putting `material_id=1` out of bounds on all
+     15 sibling head drawables and swapping `id=100` from `mtr_hair` to `mtr_head`. When a target
+     `MATERIAL_GROUP` is referenced by multiple `MODEL_DATA` sections and already contains every wanted
+     material ID, `patch_female_heister_model` now leaves the shared `MATERIAL_GROUP` untouched and
+     remaps the patched drawable's `atom["material_id"]` to `existing_mats.index(wanted_mats[k])` (`1` in
+     `suit_1`/`suit_menu_1`, `0` in `chill`'s private `matgroup=10102`).
+  3. **Safe House (`npc_criminals_suit_chill.model`) `SkinBones` `bone_offset=1`:** `suit_1` and
+     `suit_menu_1` bind `g_head_old_hoxton` to 3-bone `SkinBones` `id=304` (`[Spine2, Neck, Head]`,
+     `bone_offset=0`), whereas `npc_criminals_suit_chill.model` binds `g_head_old_hoxton` to 4-bone
+     `SkinBones` `id=10101` (`[Hips, Spine2, Neck, Head]`, `bone_offset=1`). Reusing the `bone_offset=0`
+     payload in `chill` weighted the lower neck to `Hips` (slot `0`) and the crown to `Neck` (slot `2`).
+     `build_arivus_hoxton_mod` now packs `chill` separately with `bone_offset=1`.
+- **Held to:** `tests/test_arivus_v2.py` (including explicit regression tests for all three `.model`
+  defects), `tests/test_arivus_neck_fit.py`, `tests/test_arivus_diffuse.py`, byte-for-byte preservation
+  of `Miranda_L4D2_over_Hila.zip` and `Geralt_over_Rust.zip`, and `make -sC tools/pd2-las green`.
+- **Source:** user crash logs (`2026-11-28`); `tools/build_joy_head_mods.py`,
+  `tools/build_arivus_v2_mod.py`, `tools/pd2-las/diesel_model.py`.
+- **Status:** holds (startup boot verified in-game by the user on 2026-11-28; head scale and landmark
+  placement updated the same day in D102).
+
+### D102 — Rescale `Arivus_over_Hoxton_v2` onto vanilla Old Hoxton's head and accessory envelope
+
+- **Decided:** 2026-11-28, after the user verified in-game that the D101 build booted cleanly and
+  supplied three BlackMarket screenshots (dealer visor front & side, aviator sunglasses three-quarter)
+  reporting *"head is too small"*.
+- **Decision:** keep `references/templates/Arivus Head BLEND.7z` and its lossless digest
+  `references/arivus_v2/head_v2.json` unchanged, and apply `fit_positions_to_old_hoxton` in
+  `tools/build_arivus_v2_mod.py` before packaging: a uniform `1.17x` similarity transform mapping eye
+  reference `(0.12, 12.64, 176.10)` cm to vanilla `g_head_old_hoxton`'s eyeball midpoint
+  `(0.00, 15.40, 174.54)` cm across the entire head (`orig_z >= 165.0` cm — chin, jaw, face, ears,
+  skull, hair, and the owner's crown re-sculpt), blended via cubic `smoothstep` below the jawline
+  (`NECK_BLEND_Z_CM = (160.2, 165.0)`, `SKIRT_BLEND_Z_CM = (148.5, 158.5)`, `COLLAR_X_TAPER = 0.92`)
+  onto the suit collar and the 22-vertex D79 skirt ring at `z = 148.0` cm, with BlackMarket icon framing
+  `z_center = 175.0, scale = 8.4`.
+- **Why (measured against all 10 vanilla shared-suit male heads and the in-game screenshots):**
+  1. `head_v2.json` inherited the legacy v1 `0.8325x` shrink (`1 / 1.2012`) plus an off-centre,
+     recessed, high placement: ear-to-ear skin width was `15.09` cm vs vanilla Old Hoxton `18.28` cm
+     (vanilla male range `17.62–19.58` cm), eyeball midpoint sat `2.76` cm behind and `1.56` cm above
+     vanilla Old Hoxton (`(0.215, 12.64, 176.10)` vs `(0.00, 15.40, 174.54)`), nose tip sat at
+     `(0.28, 16.55, 173.03)` vs `(0.00, 19.81, 170.91)`, and lowest chin sat at `z = 166.18` vs
+     `162.45`, leaving `a_head`-parented hats/visors and sunglasses floating forward and wide around the
+     head.
+  2. At `HEAD_SCALE = 1.17` anchored on `(0.12, 12.64, 176.10) -> (0.00, 15.40, 174.54)`, ear-to-ear
+     skin width is `17.65` cm (centred to `0.04` cm), visor-band width at `z in [178, 181]` is `17.71` cm
+     (inside vanilla male `16.47–17.73` cm and the `~18.06` cm visor inner rim measured from the
+     front screenshot), forehead visor `y` is `17.23` cm (matching vanilla Old Hoxton `17.16` and Dallas
+     `17.23`), nose tip is `(-0.02, 19.98, 170.95)` (`0.18` cm from vanilla Old Hoxton), and lowest chin
+     is `z = 162.58` (`0.13` cm from vanilla Old Hoxton).
+  3. Below the jawline, continuing `z` uniformly down to the collar rim (`z = 154.5..155.4` cm) avoids
+     any vertical throat compression while blending `(x, y)` keeps the front clavicle behind `g_body`'s
+     tie knot (`y <= 9.95` cm vs `10.68` cm) and all 22 `z = 148.0` skirt vertices enclosed across
+     `suit_1`, `suit_menu_1`, and `suit_chill`. Only IEEE-754 `+ - * /` and clamping enter (D26).
+- **Held to:** `tests/test_arivus_v2.py::test_head_scale_and_landmarks_match_vanilla_old_hoxton`,
+  `tests/test_arivus_neck_fit.py`, `tests/test_arivus_diffuse.py`, and `make -sC tools/pd2-las green`.
+- **Source:** user in-game screenshots (`2026-11-28`); `tools/build_arivus_v2_mod.py`,
+  `tools/build_joy_head_mods.py`, `references/templates/npc_criminals_suit_1.7z`.
+- **Status:** holds; awaiting the user's in-game check of the rescaled `Arivus_over_Hoxton_v2.zip`.
+
 ## Voice lines and the stream packs
 
 ### D61 — Only the id-keyed stream pack ships; the BeardLib voice pack is dropped
@@ -2982,7 +3075,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   scripts in `build/` (`violation_analysis.py`, `measure_envelopes.py`, `armcheck.py`).
 - **Status:** holds; awaiting the user's in-game check of the rebuilt bytes.
 
-### D101 — The OfficeSuite LAS pack is retired; its body is a build intermediate of the bunny pack
+### D103 — The OfficeSuite LAS pack is retired; its body is a build intermediate of the bunny pack
 
 - **Decided:** 2026-11-28, by the owner: *"delete LAS version of officesuit, but keep over bunny option."*
 - **Decision:** `dist/Miranda/OfficeSuite.zip` and its `.sha256` are gone with the row in `packs.py`, the

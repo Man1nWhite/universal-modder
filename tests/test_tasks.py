@@ -68,8 +68,7 @@ def test_the_build_targets_are_the_ones_make_logs():
     # a builder's stdout goes to build/pd2-las/<target>.log in both; map script -> target name
     scripts = {tasks.TASKS[t][0][-1].replace("{py}", "").strip(): t for t in tasks.BUILDERS}
     assert set(tasks.BUILDERS) == {
-        "build", "bunny",
-        "heads", "voices_stream", "voices_geralt", "glb"}
+        "build", "bunny", "heads", "heads_v2", "voices_stream", "voices_geralt"}
     assert len(scripts) == len(tasks.BUILDERS)
 
 

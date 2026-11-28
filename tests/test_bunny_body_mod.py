@@ -39,12 +39,12 @@ from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
 PACK = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
-#: the OfficeSuite body, a build intermediate since the LAS pack was retired (D101)
+#: the OfficeSuite body, a build intermediate since the LAS pack was retired (D103)
 SOURCE = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
-#: The body is a build intermediate since the LAS pack was retired (D101); without it these
+#: The body is a build intermediate since the LAS pack was retired (D103); without it these
 #: comparisons have nothing to compare against, and `fresh.py` is what checks the bytes.
 needs_body = pytest.mark.skipif(not SOURCE.is_file(),
-                                reason="the OfficeSuite body is a build intermediate (D101)")
+                                reason="the OfficeSuite body is a build intermediate (D103)")
 PREFIX = f"{MOD_PREFIX}/"
 
 HAND_AND_FINGER_HASHES = {
