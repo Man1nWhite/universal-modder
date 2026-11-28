@@ -1134,21 +1134,34 @@ def render_hila_mask_attachment_sheet(out_path: Path) -> Image.Image:
 
 GLASSES_ARCHIVE = "references/templates/Glasses.7z"
 GLASSES_EYEWEAR = "msk_glasses_tinted_love"
-#: Hand-set seat of the archive's heart sunglasses on the over-Hila head: the lens plane
-#: sits 1 cm in front of the nose bridge, centred on the eye line. The archive's `.unit`
-#: files carry no attachment node and the mask's `orientation_object` is identity, so the
-#: game's own per-mask offset is not recoverable from it.
-GLASSES_OFFSET = (0.0, 19.2, 174.2)
+#: The archive's and this repo's frames disagree by one axis swap: the eyewear is authored
+#: x right / y up / z depth, the heister head x right / y forward / z up. `_glasses_parts`
+#: permutes them, so these numbers are in head space, centimetres.
+#:
+#: The seat is measured off the head, not guessed: the iris texels of the head atlas pick out
+#: the eye surfaces at (+-2.55, 17.30, 173.7) cm, and the lens assembly's rim plane sits at
+#: local z 4.3 (the hearts' dome curves from z 7.7 at the nose side out to 5.2 at the rim, so
+#: the rim, not the model origin — which is 4 cm behind it — is what touches the face).
+#: At 0.82 the frame is 14.5 cm wide — the face's own width at eye level — so the rims reach the
+#: temples instead of standing off them, and the nearest frame vertex is 0.12 cm from the head.
+GLASSES_SCALE = 0.82
+GLASSES_GAP = 0.45
+GLASSES_RIM_Z = 4.3
+GLASSES_EYES = ((-2.55, 17.30, 173.65), (2.55, 17.30, 173.80))
+#: `(x, y, z)` origin of the model file, from the rim/gap figures above.
+GLASSES_OFFSET = (0.0,
+                  round(GLASSES_EYES[0][1] + GLASSES_GAP - GLASSES_RIM_Z * GLASSES_SCALE, 2),
+                  round((GLASSES_EYES[0][2] + GLASSES_EYES[1][2]) / 2, 2))
 
 
-def _glasses_parts(member: str, offset, rot_deg: float = 90.0, scale: float = 1.0,
+def _glasses_parts(member: str, offset, rot_deg: float = 90.0, scale: float = GLASSES_SCALE,
                    colours=((198, 202, 214), (44, 62, 88))):
     """The archive's eyewear as `rasterize_parts` parts, seated at `offset`.
 
-    The geometry is authored in a prop frame (x right, y up, z depth), so `rot_x(90)` stands
-    it up; the extra 180 pill about the vertical turns it the right way round (the arms were
-    pointing at the camera), and the pieces are flat-coloured because the materials point at
-    game textures the archive does not carry.
+    The geometry is authored x right / y up / z depth; `rot_x(90)` with a 180 pill about the
+    vertical turns that into the head's x right / y forward / z up with the arms pointing
+    backwards (`world = (-x, z, y)`), and the pieces are flat-coloured because the materials
+    point at game textures the archive does not carry.
     """
     import tempfile
 
@@ -1203,10 +1216,10 @@ def render_hila_glasses_sheet(out_path: Path) -> Image.Image:
 
     W, H = 760, 900
     views = (
-        (0.0, 28.0, 174.2, 0.0, "Front (0°)"),
-        (32.0, 28.0, 174.2, 0.0, "3/4 (32°)"),
-        (90.0, 24.0, 172.0, -7.3, "Profile (90°)"),
-        (22.0, 9.0, 168.0, 0.0, "Full rig (22°)"),
+        (0.0, 34.0, 174.0, 0.0, "Front (0°)"),
+        (34.0, 34.0, 174.0, 0.0, "3/4 (34°)"),
+        (90.0, 30.0, 172.5, -7.5, "Profile (90°)"),
+        (24.0, 9.0, 168.0, 0.0, "Full rig (24°)"),
     )
     canvas = Image.new("RGB", (W * len(views), H + 58), (16, 19, 26))
     for index, (deg, scale, z_center, pan_x, label) in enumerate(views):
@@ -1218,13 +1231,14 @@ def render_hila_glasses_sheet(out_path: Path) -> Image.Image:
     add_header_and_badges(
         canvas,
         f"Miranda over Hila wearing the Glasses archive — {GLASSES_EYEWEAR}",
-        f"Hand-set to the eye line (y {GLASSES_OFFSET[1]:.1f}, z {GLASSES_OFFSET[2]:.1f} cm): the archive's units carry no "
-        "attachment offset | flat colours | heist model, suit stand-in | offline preview",
+        f"Seat measured, not guessed: rim plane {GLASSES_GAP:.2f} cm in front of the iris surfaces the head atlas "
+        f"gives | flat colours | heist model, suit stand-in | offline preview",
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path)
     print(f"Saved {out_path}")
     return canvas
+
 
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     """v1 and v2 from the same three cameras: portrait, back three-quarter, crown.

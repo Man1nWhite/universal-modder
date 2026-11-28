@@ -11,12 +11,18 @@ as one mesh); `pta_prop_city_party_glasses_*` are novelty props, `tag_prop_offic
 masks' `orientation_object` is identity and no `.unit` carries an attachment node, so the game's per-mask seat
 (the offset in its mask data) is not in the archive.
 
-**How it renders.** `render_hila_glasses_sheet` seats `msk_glasses_tinted_love` on the shipped over-Hila head: the
-prop frame is x-right/y-up/z-depth, so `_glasses_parts` stands it up with `rot_x(90)` and turns it the right way
-round with a 180° pill about the vertical (without it the arms pointed at the camera), then seats the lens plane
-1 cm in front of the nose bridge at `(0.0, 19.2, 174.2)` cm. Pieces are flat-coloured because the materials name
-game textures the archive does not carry. Views: front, 3/4, profile and the full rig; `--only-glasses` renders it
-alone and `--unified` writes `docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png` (`43_...`).
+**How it renders.** `render_hila_glasses_sheet` seats `msk_glasses_tinted_love` on the shipped over-Hila head. The
+prop frame is x-right/y-up/z-depth, so `_glasses_parts` maps it to the head's x-right/y-forward/z-up with
+`rot_x(90)` and a 180° pill about the vertical (`world = (-x, z, y)`; without it the arms pointed at the camera).
+The seat itself is measured, not guessed: the first cut sat the *model origin* on the eye line and stood the lenses
+6–10 cm off the face, because the origin is 4 cm behind the rim. The head atlas' iris texels now place the eye
+surfaces at `(±2.55, 17.30, 173.7)` cm (`build/previews/eyes.py`, confirmed by dot markers in
+`build/previews/markers.png`), a heart's dome runs from local `z 7.7` at the nose side out to `5.2` at the rim, and
+the rim plane sits 0.45 cm in front of the irises at `0.82` scale, which makes the frame 14.5 cm wide — the
+face's own width at eye level, so the rims reach the temples (nearest frame vertex 0.12 cm from the head).
+Pieces are flat-coloured because the materials name game textures the archive does not carry. Views: front, 3/4,
+profile and the full rig; `--only-glasses` renders it alone and `--unified` writes
+`docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png` (`43_...`).
 `tests/test_render_rules.py::test_hila_glasses_sheet_source_is_the_tracked_archive` keeps it reading the tracked
 `.7z`, and `references/README.md` now lists the archive.
 

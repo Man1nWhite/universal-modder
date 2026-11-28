@@ -263,6 +263,12 @@ def test_hila_glasses_sheet_source_is_the_tracked_archive():
         assert f"Glasses/{previews.GLASSES_EYEWEAR}.model" in set(bundle.getnames())
     assert (RENDERS / "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png").is_file()
 
+    # the seat is derived from the eyes, so keep it: the rim plane must sit just in front of them
+    eye_y = previews.GLASSES_EYES[0][1]
+    rim_plane = previews.GLASSES_OFFSET[1] + previews.GLASSES_RIM_Z * previews.GLASSES_SCALE
+    assert 0.2 <= rim_plane - eye_y <= 0.8, rim_plane - eye_y
+    assert abs(previews.GLASSES_OFFSET[2] - previews.GLASSES_EYES[0][2]) < 1.0
+
 
 def test_orphan_model_render_is_detected_from_an_absolute_path(tmp_path):
     paths = [tmp_path / "demo/model/orphan.png", tmp_path / "demo/in-game/capture.png"]
