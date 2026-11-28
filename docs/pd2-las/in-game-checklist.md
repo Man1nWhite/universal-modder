@@ -379,3 +379,24 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
 
+
+## `Geralt_over_Rust` — the head outline and the beard are still open (2026-11-28, D103)
+
+Not a checklist yet: there is nothing new in the tracked bytes to check. The user reported two things in
+game — the head shows no wall outline, and the beard reads as a bright speckled mass — and the first
+attempt at either was reverted the same day, because adding `CONTOUR`/`RL_PLAYERS` to the masked head
+material drew the whole head black (D103). The tracked zip is the D96 build again.
+
+What is left, in the order it should be done:
+
+1. **Split the head, then the outline.** The face and the hair/beard cards are one atom on one
+   `ALPHA_MASKED` material, which is why no contour pass can see the head. `mtr_head` (face, teeth, eyes)
+   has to become vanilla's opaque `generic:CONTOUR:...:RL_PLAYERS` material with both contour variables,
+   and the cards a second material of their own — the layout `Miranda_L4D2_over_Hila` already ships. Only
+   then is the wall outline a thing to look for, and looking for it is the check at the top of this file:
+   a heist, behind a wall, outline up the body onto the head.
+2. **The beard's cutout, one change at a time.** The hair/beard/lash alpha is 0/24 against a `0.05`
+   (12.75/255) cut; filtering that averages more than 47 % background drops strand texels and punches the
+   pin-holes the screenshot shows. A 0/255 mask is the vanilla shape and was shipped in the reverted build,
+   so it is untested on its own — it cannot black a material out (the face's alpha was untouched there and
+   the face went black with the template), but it has not been seen either.
