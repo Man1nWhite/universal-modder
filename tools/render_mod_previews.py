@@ -1890,10 +1890,8 @@ def main(argv: list[str] | None = None) -> None:
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "OfficeSuite over Bunny | Geralt, Arivus v2, Hila | the audio-only pack"
-        " (Miranda_Lawson_VO_over_Hila_Stream) has no model sheet"
-        " (the Geralt/Arivus VO packs were retired and deleted 2026-11-28, D89); the L4D2 outfit"
-        " is a build intermediate, not a pack (D104)",
+        "OfficeSuite over Bunny | Geralt | over-Hila | Arivus v2 — the audio-only pack has no"
+        " sheet, and both LAS outfits are build intermediates now (D103, D104)",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):
         row_i, col_i = divmod(idx, cols)
