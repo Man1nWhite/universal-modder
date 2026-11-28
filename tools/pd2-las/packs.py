@@ -48,9 +48,6 @@ PACKS: dict[str, Pack] = {
         Pack("Geralt_over_Rust", "Geralt", "heads",
              ("tools/build_joy_head_mods.py",),
              "Rust's head, hair and beard replaced by Geralt's"),
-        Pack("Arivus_over_Hoxton", "Arivus", "heads",
-             ("tools/build_joy_head_mods.py",),
-             "the GTA Arivus head over Old Hoxton"),
         Pack("Arivus_over_Hoxton_v2", "Arivus", "heads_v2",
              ("tools/build_arivus_v2_mod.py",),
              "the owner's v2 Arivus head, from the tracked Blender scene, over Old Hoxton"),
@@ -60,9 +57,6 @@ PACKS: dict[str, Pack] = {
         Pack("Geralt_VO_over_Rust", "Geralt", "voices_geralt",
              ("tools/build_geralt_vo_mod.py",),
              "Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),
-        Pack("Arivus_Head_over_Old_Hoxton_GLB", "Arivus", "glb",
-             ("tools/pd2-las/build_arivus_glb_pack.py",),
-             "the Arivus head as glTF + DDS, for other engines"),
     )
 }
 

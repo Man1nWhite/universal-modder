@@ -9,12 +9,11 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `19_Miranda_L4D2_over_Hila.png`
   - `24_OfficeSuite.png` (the 5% slim outfit in the user's third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70), the wrist twisting on ForeArmRoll (D75), plus the first-person arms panel)
   - `25_OfficeSuite_over_Bunny.png` (native `mod_overrides` replacement of Hop to It / `bunny`, 6-tile BC3 atlas + FPS arms)
-  - `30_Arivus_over_Hoxton.png` (GTA SA Arivus head over Old Hoxton, FPS gloves in TPS)
   - `31`/`35`/`36` `*_fps.png` (first-person `fps_*.model` / `ccmt_acc_fps_bunny_male.model` sheets —
     Miranda_L4D2_LAS, OfficeSuite, and OfficeSuite_over_Bunny — player, three-quarter, side and top-down views, auto-framed)
   - `37_OfficeSuite_wrist.png` (the D75 wrist junction)
   - `40_Geralt_beard.png` (the beard quadrant's own close-up, where the D90 tracked DDS is legible)
-  - `41_Arivus_over_Hoxton_v2.png` (the v2 Arivus head next to v1's portrait, at the crown's scale)
+  - `41_Arivus_over_Hoxton_v2.png` (the solo v2 Arivus head over Old Hoxton: portrait, three-quarter, back three-quarter and crown views)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -987,47 +986,51 @@ def render_heister_head_sheet(
 
 
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
-    """v1 and v2 from the same three cameras: portrait, back three-quarter, crown.
+    """Solo v2 Arivus head sheet: portrait, 3/4, back 3/4, and crown from above.
 
     Every panel is the pack's own `g_head_old_hoxton` drawable over flat-coloured body
-    parts, drawn by `rasterize_parts` from the same atlas. The change from v1 to v2 is at
-    the crown and the back of the skull (0.03 cm median, 0.68 cm max, none of it below
-    z 168.6 cm), so the second and third pairs are where it shows.
+    parts, drawn by `rasterize_parts` from `old_hoxton_head_df.texture`. Returns the
+    `Collar & Head 3/4 (32°)` panel for the complete `dist/` overview grid.
     """
-    v1 = heister_head_parts("Arivus_over_Hoxton.zip")
+    zp = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
+    with zipfile.ZipFile(zp) as zf:
+        prefix = [n.split("/")[0] for n in zf.namelist()][0]
+        icon_im = decode_bgra_icon(
+            zf.read(f"{prefix}/guis/textures/pd2/blackmarket/icons/characters/old_hoxton.texture")
+        )
     v2 = heister_head_parts("Arivus_over_Hoxton_v2.zip")
     W, H = 360, 480
     cameras = (
-        (0.0, 173.8, 10.8, 135.0, 0.0, "portrait 0°"),
-        (150.0, 174.5, 9.4, 150.0, 0.0, "back 3/4 (150°)"),
-        (150.0, 180.5, 17.0, 170.0, 22.0, "crown, from above"),
+        (0.0, 173.8, 10.8, 135.0, 0.0, "Portrait Front (0°)"),
+        (32.0, 173.8, 10.8, 135.0, 0.0, "Collar & Head 3/4 (32°)"),
+        (150.0, 174.5, 9.4, 150.0, 0.0, "Back 3/4 (150°)"),
+        (150.0, 180.0, 14.8, 170.5, 22.0, "Crown, from above"),
     )
     panels: list[tuple[Image.Image, str]] = []
-    for deg, z, scale, clip, pitch, what in cameras:
-        for label, parts in (("v1", v1), ("v2", v2)):
-            image = rasterize_parts(parts, W, H, deg, z, scale, z_min_clip=clip, pitch_deg=pitch,
-                                    center=(0.0, 9.0, 179.0) if pitch else None)
-            panels.append((image, f"{label} — {what}"))
+    for deg, z, scale, clip, pitch, label in cameras:
+        image = rasterize_parts(
+            v2, W, H, deg, z, scale, z_min_clip=clip, pitch_deg=pitch,
+            center=(0.0, 9.0, 179.0) if pitch else None,
+        )
+        panels.append((image, label))
 
     header = 58
     canvas = Image.new("RGB", (W * len(panels), H + header), (18, 22, 30))
     for i, (image, label) in enumerate(panels):
         draw = ImageDraw.Draw(image)
-        draw.rectangle([8, H - 30, W - 8, H - 8], fill=(14, 17, 24))
+        draw.rectangle([8, H - 30, 235, H - 8], fill=(14, 17, 24))
         draw.text((14, H - 26), label, fill=(230, 235, 245), font=FONT_REG_12)
         canvas.paste(image, (i * W, header))
-    draw = ImageDraw.Draw(canvas)
-    draw.text((12, 12), "Arivus over Old Hoxton — v2 from the Blender scene, beside v1",
-              fill=(242, 245, 252), font=FONT_BOLD_16)
-    draw.text((12, 34),
-              "5,716 triangles, single-sided hair (v1: 8,692, hair doubled) | same atlas, same "
-              "material | crown re-sculpted, max 0.68 cm | Offline preview",
-              fill=(165, 178, 200), font=FONT_REG_12)
-    draw.line([(0, header - 4), (canvas.width, header - 4)], fill=(58, 128, 220), width=2)
+    add_header_and_badges(
+        canvas,
+        "dist/Arivus/Arivus_over_Hoxton_v2.zip — Old Hoxton Head Replacement (Arivus v2)",
+        "8,692 triangles (hair doubled) | crown re-sculpted from Blender scene | heist, menu & Safe House models | Offline preview",
+        icon_im,
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path)
     print(f"Saved {out_path}")
-    return canvas
+    return panels[1][0]
 
 
 def heister_head_parts(zip_name: str) -> list[tuple]:
@@ -1365,7 +1368,6 @@ UNIFIED_PATHS = {
     "19_Miranda_L4D2_over_Hila.png": "miranda/model/over-hila/miranda_l4d2_over_hila_sheet.png",
     "24_OfficeSuite.png": "honoka/model/dae/officesuite_las_sheet.png",
     "25_OfficeSuite_over_Bunny.png": "honoka/model/over-bunny/officesuite_over_bunny_sheet.png",
-    "30_Arivus_over_Hoxton.png": "arivus/model/over-hoxton/arivus_over_hoxton_sheet.png",
     "31_Miranda_LAS_fps.png": "miranda/model/las/miranda_las_fps_sheet.png",
     "35_OfficeSuite_fps.png": "honoka/model/dae/officesuite_las_fps_sheet.png",
     "36_OfficeSuite_over_Bunny_fps.png": "honoka/model/over-bunny/officesuite_over_bunny_fps_sheet.png",
@@ -1374,7 +1376,6 @@ UNIFIED_PATHS = {
     "38_OfficeSuite_over_Bunny_posed.png": "honoka/model/over-bunny/officesuite_over_bunny_posed_sheet.png",
     # not in the numbered overview: the beard quadrant's own close-up (D90's tracked DDS)
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
-    # not in the numbered overview: v2 next to the v1 portrait it replaces
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
@@ -1396,7 +1397,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--only-beard", action="store_true",
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
     ap.add_argument("--only-arivus-v2", action="store_true",
-                    help="render only the Arivus v2 sheet (v2 beside v1, plus the crown views)")
+                    help="render only the solo Arivus v2 sheet")
     args = ap.parse_args(argv)
     out_dir = args.out or (ROOT / "docs" / "renders" if args.unified else ROOT / "build" / "previews")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1578,25 +1579,7 @@ def main(argv: list[str] | None = None) -> None:
         thumbs.append((short_lbl, th))
 
     render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
-
-    # Arivus replaces a drawable inside the shared suit model, so its frame sits a
-    # little higher than the female heisters' heads and needs its own portrait framing.
-    th_arivus = render_heister_head_sheet(
-        "Arivus_over_Hoxton.zip",
-        "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_1.model",
-        "units/payday2/characters/shared_textures/old_hoxton_head_df.texture",
-        "units/payday2/characters/shared_textures/old_hoxton_head_df.texture",
-        "guis/textures/pd2/blackmarket/icons/characters/old_hoxton.texture",
-        "g_head_old_hoxton",
-        (58, 62, 68),
-        (42, 44, 48),
-        "Arivus over Old Hoxton — supplied diffuse",
-        "Arivus mesh and hair; user-supplied old_hoxton_head_df.dds | Offline preview",
-        target_for("30_Arivus_over_Hoxton.png"),
-        portrait=(173.8, 10.8),
-        full=(82.0, 2.55),
-    )
-    render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+    th_arivus = render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
 
     # Complete dist/ overview grid: every tracked pack's model sheet
     tw, th_h = 330, 440
@@ -1605,16 +1588,15 @@ def main(argv: list[str] | None = None) -> None:
         ("OfficeSuite.zip", th_os),
         ("OfficeSuite_over_Bunny.zip", th_bunny),
         *thumbs,  # Geralt, Hila L4D2
-        ("Arivus_over_Hoxton.zip", th_arivus),
+        ("Arivus_over_Hoxton_v2.zip", th_arivus),
     ]
     rows = (len(all_dist_cells) + 5) // 6
     grid = Image.new("RGB", (tw * 6, th_h * rows + 58), (16, 19, 26))
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "Miranda L4D2 LAS | OfficeSuite (LAS & Hop to It override) | Geralt, Arivus, Hila | the audio-only pack"
-        " (Miranda_Lawson_VO_over_Hila_Stream) has no model sheet"
-        " (the Geralt/Arivus VO packs were retired and deleted 2026-11-28, D89)",
+        "Miranda L4D2 LAS | OfficeSuite (LAS & Hop to It override) | Geralt, Arivus v2, Hila | audio-only VO packs"
+        " (Miranda_Lawson_VO_over_Hila_Stream, Geralt_VO_over_Rust) have no model sheet",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):
         row_i, col_i = divmod(idx, 6)

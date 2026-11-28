@@ -51,32 +51,26 @@ fell from +2.7/+3.2/−2.6 mm to +1.6/−1.8/−5.5 mm. `OfficeSuite` carries it
 seen in game: the two packs they were first measured on — the native `OfficeSuite_Miranda_Romance_over_Hila`
 override (D82) and `OfficeSuite_Head` (D83) — were both retired on 2026-11-26.
 
-`Arivus_over_Hoxton` (`build_arivus_hoxton_mod`, `references/characters/1581859199_135363.rar`) replaces Old Hoxton's
-head — the `g_head_old_hoxton` drawable inside the shared suit model (`npc_criminals_suit_1.model` +
-`npc_criminals_suit_menu_1.model`, plus `npc_criminals_suit_chill.model` for the Safe House) — with the
-head and hair of the GTA SA "Random4" RenderWare ped (materials 5 `head` + 6 `hair`; the necklace and
-shirt stay out). It overrides the four `shared_textures/old_hoxton_head[_p_]df/_nm` textures with one
-2048 atlas (opaque skin top half, cutout hair bottom half) and rewrites `mtr_head` to `ALPHA_MASKED` +
-`alpha_ref 0.05`. The vanilla unit is the user's 2026-11-24 game extract (`npc_criminals_suit_1.7z`,
-cooked DODB containers; `diesel_model.py` reads those and the packed channel formats). Fit constants
-(Head-bone anchors, scale 83.25) are derived against the Rust male rig and proven offline
-(`build/arivus-solo-*.png`). The ped has no beard geometry — the beard, moustache and sideburns are
-painted into `head_diff_000_a_whi` — so the build inpaints them away, and the pack is clean-shaven by
-construction rather than by texture choice. D64/D66 found the beard with a hand-drawn U and wide
-sideburn boxes, which washed the face out; D69 fixed the fill's hue to the jaw's own clean ring
-(≈ 148,105,90) rather than the pale forehead's median. D72 replaced the hand-drawn mask with a flood
-from the raster's own dark hairs confined to the beard zone, so the clean upper face is left alone,
-removed the painted hairs in front of the ears, and shortened the neck so it no longer shows through
-the back of the collar. D79 removed that shortening again — it had squashed the neck to half its
-height (a 6 cm drop and a 4 cm lift applied to the same vertices) and still left the ped's V-shaped
-cut standing above the collar at the back, where the opening looked straight through into the neck.
-The ped now sits where it lands, its cut rim is dropped to the collar's height, and a skirt tucked to
-0.35 of the rim's radius ends at z 148 inside the suit. The same change fixed the skin: the head had
-every vertex weighting `BLENDINDICES 3` against a three-entry palette (`bone_offset=1` on a drawable
-whose `SkinBones` lists exactly `Spine2, Neck, Head`), which no bind-pose render can see.
-Lips, nostrils, ears and brows are pasted back pixel for pixel. Seen in game
-on 2026-11-25, which is why D66 exists: D64's mask had grown through the whole face and washed it out.
-Not seen since D69 (nor since D72 or D79).
+`Arivus_over_Hoxton_v2` (`tools/build_arivus_v2_mod.py`, `references/arivus_v2/head_v2.json` from
+`references/templates/Arivus Head BLEND.7z`, packaged by `build_arivus_hoxton_mod`) replaces Old
+Hoxton's head — the `g_head_old_hoxton` drawable inside the shared suit model (`npc_criminals_suit_1.model`
++ `npc_criminals_suit_menu_1.model`, plus `npc_criminals_suit_chill.model` for the Safe House) — with the
+owner's re-sculpted Blender scene of the Arivus head and hair (crown and back of skull adjusted by up to
+0.68 cm above z 168.6 cm, preserving the D79 neck skirt at z 148). It overrides the four
+`shared_textures/old_hoxton_head[_p_]df/_nm` textures with the user-supplied 2048 BC3 atlas
+(`references/textures/old_hoxton_head_df.dds`, opaque skin top half, cutout hair bottom half) and rewrites
+`mtr_head` to `ALPHA_MASKED` + `alpha_ref 0.05`. The earlier v1 pack, its GTA SA Random4 `.dff` source
+archive, and the standalone GLB interchange pack were retired on 2026-11-28 (D101). On the same date, the
+user reported a PAYDAY 2 startup access violation (`load_packages()` at `lib/setups/menusetup.lua:76`) on
+the initial v2 build; D101 fixed all three `.model` defects in `patch_female_heister_model` /
+`build_arivus_hoxton_mod`: (1) re-encoding all 41 unpatched `DODB` v1 `GEOMETRY` sections in `suit_1` and
+`suit_menu_1` to legacy `0xFFFFFFFF` channel headers, (2) preserving shared `MATERIAL_GROUP` `id=29`
+(`[mtr_hair, mtr_head]`) for its 16 sibling drawables and setting `g_head_old_hoxton`'s atom
+`material_id=1`, and (3) applying `bone_offset=1` on `npc_criminals_suit_chill.model` whose `SkinBones`
+prepends `Hips` at slot 0. In-game testing the same day confirmed the startup crash was resolved and
+showed `a_head` visor hats and sunglasses floating around an undersized head (`15.09` cm legacy `0.8325x`
+shrink); D102 added `fit_positions_to_old_hoxton` (`1.17x` uniform head scale anchored onto vanilla Old
+Hoxton's `(0.00, 15.40, 174.54)` eyeball midpoint with a smooth collar blend onto the `z = 148` skirt).
 
 ## Seen in game
 
@@ -90,7 +84,7 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | --- | --- | --- |
 | `Miranda_L4D2_LAS` (eye is the supplied picture since D84) | no record | — |
 | `Geralt_over_Rust` | no record | — |
-| `Arivus_over_Hoxton` | 2026-11-25 (face, D66/D69-era bytes) | **no** — rebuilt again for D79 (neck rim, skirt, skinning); the D72 neck and the `bone_offset` fix have never been in game |
+| `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
 | `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100) | 2026-11-28, user supplied screenshots and reported head clipping: the eyewear cutting the brow/cheek, the temple arm riding over the hair, the tip glinting through the jaw curtain | **no** — the head was rebuilt the same day against vanilla Hila's own head envelope (D100) to answer all three; the corrected bytes still need the in-game check |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |
 | `OfficeSuite_Head` (**retired 2026-11-26, D83**) | no record | — (the whole-character pack; the D75 wrist pass and its palettes are still checked on the `OfficeSuite` body it shared) |
