@@ -1,3 +1,39 @@
+## 2026-11-28 — the attached crash is the October `load_packages` family, not the Sydney pack
+
+**The report.** The two files arrived with no message, after the Sydney build: `crash.txt` is
+the last entry of the 19-entry `crashlog.txt` (2026-10-17 23:37 -> 2026-11-28 17:39), `Sat Nov 28
+17:39:38 2026`, app `1.0.0-159542`, *Access violation reading address `0x00000009fdddff08`*, Main
+thread, `load_packages()` `lib/setups/menusetup.lua:76` <- `core/lib/setups/coresetup.lua:322`.
+The callstack is a run of about twenty `AK::WriteBytesCount::WriteBytes` frames with two
+`AK::WriteBytesMem::Count`, ending in `wscanf_s` and `BaseThreadInitThunk`.
+
+**Why it is not this pack.** The same address on the same build with the same script line is
+already in the log two days earlier (`Thu Nov 26 22:24:23`), before `Miranda_L4D2_over_Sydney`
+existed. The older family (`1.0.0-159028`, Oct 17 23:37 -> Oct 18 18:10) has eleven entries at
+`menusetup.lua:72` with the same `AK::WriteBytes*` stack, recorded against the retired `lawson_*`
+packs; five more (Oct 18 15:30-18:10) are the *other* class, the menu-armour
+`set_character_visual_state` spawn (see the 2026-10-18 entry), and one (Oct 20) has no script
+stack. The stack is also not a usable trace: twenty repeats of an inline byte-writer is how a corrupted or overflowed stack
+unwinds, not a call path. A fault address that repeats across two launches is a deterministic
+input, and the input present on Nov 26 has to be named before the Nov 28 one is blamed on a pack
+added in between.
+
+**Checked anyway.** The heist and menu `.model` keep the vanilla section table exactly: 264
+sections, same types, same IDs, same order as the vanilla unit (whose IDs are 10001+ and
+hashed, not 1..N); only eleven payloads
+differ (`g_head`, the two `g_hair_mask_*` drawables, their skinbones and three material
+sections). Every drawable's atom triangle counts equal its topology length, no index reaches
+`vert_count`, each skinbones map list matches `atoms + 1` and stays inside `objects`, and all
+five `.texture` files carry the vanilla header shape the Hila pack already ships (2048² DXT5/12
+mips, 256² 9, 512² 10, the 128² uncompressed icon). `Miranda_L4D2_over_Hila` is the same builder
+and the same shape, and it has been in the game. So the offline evidence does not implicate the
+new pack, and it cannot identify the package that does: that needs the crashing session's
+`assets/mod_overrides/` and `mods/` listings (plus the BLT log), or a bisect with only this pack
+installed.
+
+**Held to / open.** No code changed for the report. Full suite after the Sydney pack: 1131
+passed, 19 skipped.
+
 ## 2026-11-28 — Miranda over Sydney is back, on the surviving L4D2 head assembly (D101)
 
 **The ask.** *"Make Miranda over Sydney head mod."*
