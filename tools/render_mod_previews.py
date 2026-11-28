@@ -17,6 +17,8 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `41_Arivus_over_Hoxton_v2.png` (the v2 Arivus head next to v1's portrait, at the crown's scale)
   - `42_Miranda_L4D2_over_Hila_mask_attachment.png` (where a heist mask pivots: the `Head`
     bone origin on the shipped over-Hila head, at the face centre for scale)
+  - `43_Miranda_L4D2_over_Hila_glasses.png` (the `Glasses.7z` archive's heart sunglasses on the
+    same head; hand-set to the eye line, since the archive carries no attachment offsets)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -1130,6 +1132,100 @@ def render_hila_mask_attachment_sheet(out_path: Path) -> Image.Image:
     print(f"Saved {out_path}")
     return canvas
 
+GLASSES_ARCHIVE = "references/templates/Glasses.7z"
+GLASSES_EYEWEAR = "msk_glasses_tinted_love"
+#: Hand-set seat of the archive's heart sunglasses on the over-Hila head: the lens plane
+#: sits 1 cm in front of the nose bridge, centred on the eye line. The archive's `.unit`
+#: files carry no attachment node and the mask's `orientation_object` is identity, so the
+#: game's own per-mask offset is not recoverable from it.
+GLASSES_OFFSET = (0.0, 19.2, 174.2)
+
+
+def _glasses_parts(member: str, offset, rot_deg: float = 90.0, scale: float = 1.0,
+                   colours=((198, 202, 214), (44, 62, 88))):
+    """The archive's eyewear as `rasterize_parts` parts, seated at `offset`.
+
+    The geometry is authored in a prop frame (x right, y up, z depth), so `rot_x(90)` stands
+    it up; the extra 180 pill about the vertical turns it the right way round (the arms were
+    pointing at the camera), and the pieces are flat-coloured because the materials point at
+    game textures the archive does not carry.
+    """
+    import tempfile
+
+    import py7zr
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with py7zr.SevenZipFile(ROOT / GLASSES_ARCHIVE) as archive:
+            archive.extractall(path=tmp)
+        raw = (Path(tmp) / "Glasses" / f"{member}.model").read_bytes()
+
+    mf = dm.ModelFile.read(raw)
+    rad = np.deg2rad(rot_deg)
+    c, s = np.cos(rad), np.sin(rad)
+    rotation = np.diag([-1.0, -1.0, 1.0]) @ np.array(
+        [[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]], dtype=np.float64) * scale
+    parts = []
+    for index, section in enumerate(mf.by_type(dm.MODEL_DATA)):
+        data = dm.decode_model_data(section.payload)
+        try:
+            pg = dm.decode_passthroughgp(mf.by_id(data["passthroughgp"]).payload)
+            geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+            topo = np.array(dm.decode_topology(mf.by_id(pg["topology"]).payload)["indices"],
+                            dtype=np.int32).reshape(-1, 3)
+        except ValueError:
+            continue  # prop meshes with channels this decoder does not know (not eyewear)
+        verts = np.asarray(geo["verts"], dtype=np.float64)
+        normals = np.asarray(geo["normals"], dtype=np.float64) if len(geo["normals"]) else np.zeros_like(verts)
+        uvs = np.asarray(geo["uv0"], dtype=np.float64) if len(geo["uv0"]) else np.zeros((len(verts), 2))
+        verts = verts @ rotation.T + np.asarray(offset, dtype=np.float64)
+        normals = normals @ rotation.T
+        texture = np.full((8, 8, 4), [*colours[index % len(colours)], 255], dtype=np.uint8)
+        for atom in data["atoms"]:
+            sl = slice(atom["base_index"] // 3, atom["base_index"] // 3 + atom["tri_count"])
+            parts.append((verts.astype(np.float32), normals.astype(np.float32), topo[sl],
+                          uvs.astype(np.float32), texture, False, False))
+    return parts
+
+
+def render_hila_glasses_sheet(out_path: Path) -> Image.Image:
+    """The `Glasses.7z` eyewear on the shipped over-Hila head, at the eye line (D100's check)."""
+    parts = _heister_parts_from_pack(
+        "Miranda_L4D2_over_Hila.zip",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female.model",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_head_df.texture",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_lashes_df.texture",
+        "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
+        "g_head",
+        (66, 60, 56),
+        (48, 42, 40),
+    )[0]
+    parts += _glasses_parts(GLASSES_EYEWEAR, GLASSES_OFFSET)
+
+    W, H = 760, 900
+    views = (
+        (0.0, 28.0, 174.2, 0.0, "Front (0°)"),
+        (32.0, 28.0, 174.2, 0.0, "3/4 (32°)"),
+        (90.0, 24.0, 172.0, -7.3, "Profile (90°)"),
+        (22.0, 9.0, 168.0, 0.0, "Full rig (22°)"),
+    )
+    canvas = Image.new("RGB", (W * len(views), H + 58), (16, 19, 26))
+    for index, (deg, scale, z_center, pan_x, label) in enumerate(views):
+        image = rasterize_parts(parts, W, H, deg, z_center, scale, pan_x=pan_x)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle([8, H - 32, 190, H - 8], fill=(14, 17, 24))
+        draw.text((14, H - 27), label, fill=(230, 235, 245), font=FONT_REG_12)
+        canvas.paste(image, (index * W, 58))
+    add_header_and_badges(
+        canvas,
+        f"Miranda over Hila wearing the Glasses archive — {GLASSES_EYEWEAR}",
+        f"Hand-set to the eye line (y {GLASSES_OFFSET[1]:.1f}, z {GLASSES_OFFSET[2]:.1f} cm): the archive's units carry no "
+        "attachment offset | flat colours | heist model, suit stand-in | offline preview",
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
+
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     """v1 and v2 from the same three cameras: portrait, back three-quarter, crown.
 
@@ -1523,6 +1619,9 @@ UNIFIED_PATHS = {
     # the heist mask pivot on the shipped over-Hila head (no mask meshes in the repo)
     "42_Miranda_L4D2_over_Hila_mask_attachment.png":
         "miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png",
+    # the Glasses.7z eyewear on the same head (the archive carries no attachment offsets)
+    "43_Miranda_L4D2_over_Hila_glasses.png":
+        "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
 }
@@ -1546,6 +1645,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the Arivus v2 sheet (v2 beside v1, plus the crown views)")
     ap.add_argument("--only-mask-attachment", action="store_true",
                     help="render only the over-Hila mask attachment point (the Head bone pivot)")
+    ap.add_argument("--only-glasses", action="store_true",
+                    help="render only the Glasses.7z eyewear on the over-Hila head")
     args = ap.parse_args(argv)
     out_dir = args.out or (ROOT / "docs" / "renders" if args.unified else ROOT / "build" / "previews")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1564,6 +1665,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_mask_attachment:
         render_hila_mask_attachment_sheet(target_for("42_Miranda_L4D2_over_Hila_mask_attachment.png"))
+        return
+
+    if args.only_glasses:
+        render_hila_glasses_sheet(target_for("43_Miranda_L4D2_over_Hila_glasses.png"))
         return
 
 
@@ -1732,6 +1837,7 @@ def main(argv: list[str] | None = None) -> None:
 
     render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
     render_hila_mask_attachment_sheet(target_for("42_Miranda_L4D2_over_Hila_mask_attachment.png"))
+    render_hila_glasses_sheet(target_for("43_Miranda_L4D2_over_Hila_glasses.png"))
 
     # Arivus replaces a drawable inside the shared suit model, so its frame sits a
     # little higher than the female heisters' heads and needs its own portrait framing.

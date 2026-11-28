@@ -248,6 +248,22 @@ def test_hila_mask_attachment_pivot_is_the_head_bone():
     assert (RENDERS / "miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png").is_file()
 
 
+def test_hila_glasses_sheet_source_is_the_tracked_archive():
+    """The glasses sheet must come from the tracked `.7z`, not from a loose copy."""
+    import sys
+
+    import py7zr
+
+    sys.path[:0] = [str(REPO / "tools"), str(REPO / "tools" / "pd2-las")]
+    import render_mod_previews as previews
+
+    archive = REPO / previews.GLASSES_ARCHIVE
+    assert archive.is_file()
+    with py7zr.SevenZipFile(archive) as bundle:
+        assert f"Glasses/{previews.GLASSES_EYEWEAR}.model" in set(bundle.getnames())
+    assert (RENDERS / "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png").is_file()
+
+
 def test_orphan_model_render_is_detected_from_an_absolute_path(tmp_path):
     paths = [tmp_path / "demo/model/orphan.png", tmp_path / "demo/in-game/capture.png"]
     assert _unmapped_model_renders(paths, tmp_path, {"demo/model/other.png"}) == {"demo/model/orphan.png"}

@@ -1,3 +1,28 @@
+## 2026-11-28 — the Glasses.7z eyewear on the over-Hila head (render only)
+
+**The ask.** *"Got you glasses, check references/templates/Glasses.7z"* — the user supplied an archive on `main`
+(`47656cb`, with the "No Beard Version" zip); the branch merges it rather than copying anything out of it.
+
+**What is in it.** Ten `mod_overrides` units, each with `.model`/`.object`/`.unit` and a `.material_config`, plus a
+headset texture set (`acc_glasses_headset_tie_*`, textures only). Only a few are wearable eyewear:
+`msk_glasses_tinted_love` (heart sunglasses) and `msk_groucho_glasses` (a mask with the glasses, nose and moustache
+as one mesh); `pta_prop_city_party_glasses_*` are novelty props, `tag_prop_office_glasses` is a window frame,
+`uno_prop_acc_glasses` a single accessory piece, and `trai_int_guardhouse_glasses` a shattered-pane prop. The
+masks' `orientation_object` is identity and no `.unit` carries an attachment node, so the game's per-mask seat
+(the offset in its mask data) is not in the archive.
+
+**How it renders.** `render_hila_glasses_sheet` seats `msk_glasses_tinted_love` on the shipped over-Hila head: the
+prop frame is x-right/y-up/z-depth, so `_glasses_parts` stands it up with `rot_x(90)` and turns it the right way
+round with a 180° pill about the vertical (without it the arms pointed at the camera), then seats the lens plane
+1 cm in front of the nose bridge at `(0.0, 19.2, 174.2)` cm. Pieces are flat-coloured because the materials name
+game textures the archive does not carry. Views: front, 3/4, profile and the full rig; `--only-glasses` renders it
+alone and `--unified` writes `docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png` (`43_...`).
+`tests/test_render_rules.py::test_hila_glasses_sheet_source_is_the_tracked_archive` keeps it reading the tracked
+`.7z`, and `references/README.md` now lists the archive.
+
+**Held to / open.** It is not a fitted accessory: the seat is hand-set, the arms pass through the hair, and a real
+`a_head` check still needs the game. No pack byte changed.
+
 ## 2026-11-28 — the mask pivot on the shipped over-Hila head (render only)
 
 **The ask.** *"Show me renders with masks here"*, then *"attachment point, yes"*. The repo tracks
