@@ -12,9 +12,11 @@ no Source compile step, Blender, or running game is needed.
 | `OfficeSuite_over_Bunny` — the same `OfficeSuite` body, shadow caster and FPS arms packed into a 4096×2048 BC3 6-tile atlas over the vanilla **Hop to It** (`player_styles.bunny`, `ccmt_acc_bunny`) outfit across all five body types plus the `bunny` outfit icon; native `mod_overrides`, no BeardLib or LAS; bundled SuperBLT companion disables the extra forearm adapter (D85) | `OfficeSuite.zip` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — the same audio on the id-keyed route: 699 Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of voice_lines_vox/vo_master.xlsx) | references/voice/Голос Лоусон.7z (clips), `references/voice/LAWSON VOICE (PAYDAY 2).7z` (purpose-authored takes for the slots below the fit floor), `references/voice/Tokoyami Hila.7z` (the container it copies) | `tools/build_hila_stream_mod.py` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) built from the owner's Blender scene of the head: re-sculpted crown and back of skull (max 0.68 cm, every move above z 168.6 cm), D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `chill` `bone_offset=1` (D97, D101) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
+| `Geralt_over_Rust_v2.a` — the audited clean-shaven No Beard NIF over Rust, with **Long Pony Tail only**; a separately built head pack that retains the source neck, uses a UV-clipped 2048 atlas, and protects v1 | `references/geralt-v2/No_Beard_Version/No Beard Version-88913-1.zip` + `SOURCE.txt` | `tools/pd2-las/build_geralt_v2_mod.py` | `geralt_v2` |
+| `Geralt_over_Rust_v2.b` — the same audited No Beard NIF and build contract, with **Short Pony Tail only**; install only one of v2.a and v2.b | same tracked source + provenance manifest | `tools/pd2-las/build_geralt_v2_mod.py` | `geralt_v2` |
 | `Geralt_VO_over_Rust` — all 36 Geralt takes as mono 44.1 kHz Ogg Vorbis clips over Rust (`prefix="rb16"`): 29 bark slots (`<random>` on `civ.down`, `inspire.faster`, `mask.go`) + 2 summon shouts (`f21ab_sin` Hila, `f21d_sin` Old Hoxton), paired with a companion Lua `SoundManager` lifecycle fix (`beardlib_sound_fix.lua`) so BeardLib 5.2.0 keeps `<Sounds>` buffers open in heists (D97) | `references/voice/GERALT VOICE (PAYDAY 2).zip` + `voice_lines_vox/geralt/rust_beardlib_takes.csv` | `tools/build_geralt_vo_mod.py` | `voices_geralt` |
 
-See `docs/pd2-las/HANDOFF.md` for in-game evidence.
+See `docs/pd2-las/HANDOFF.md` for in-game evidence and [`docs/pd2-las/GERALT_V2.md`](../../docs/pd2-las/GERALT_V2.md) for the v2.a/v2.b hairstyle mapping, neck correction, offline validation and inherited source-topology limits.
 ## Status
 
 Authoritative: `python3 tools/pd2-las/status.py` — read-only, no venv needed, one JSON object: the environment, every tracked pack of the three pipelines (size, sha256, `make` target, whether the zip `is` what git tracks), the next command.
@@ -26,16 +28,14 @@ From the repo root, `make -sC tools/pd2-las` with no target lists them.
 ```sh
 make -sC tools/pd2-las env      # fresh clone or restarted sandbox: missing tracked files, pinned .venv, 2B template models; ends with status
 make -sC tools/pd2-las status   # the JSON above; when something is missing, its "hint" is the command to run
-make -sC tools/pd2-las build    # or honokodae | bunny | heads | heads_v2 | voices_stream | voices_geralt | all
+make -sC tools/pd2-las build    # or honokodae | bunny | heads | heads_v2 | geralt_v2 | voices_stream | voices_geralt | all
 make -sC tools/pd2-las fresh    # every tracked pack built again in a copy, each zip against its sha256, no tolerance
 make -sC tools/pd2-las test     # the whole suite, offline
 make -sC tools/pd2-las green    # everything the test workflow checks, test and fresh included, one line each
 ```
 
 - `make -n <target>` prints what a target runs. Without `-s`, make wraps the JSON in "Entering directory" lines.
-- Windows: `env` is a bash script. Make the venv once by hand (`py -3.11 -m venv .venv`), install with
-  `pip install -c tools/pd2-las/pins.txt` (the versions the packs rebuild byte for byte with), then the
-  same `make` calls work under git-bash/MSYS: they find `.venv/Scripts/python.exe` themselves.
+- Windows: `env` is a bash script; create the venv with `py -3.11 -m venv .venv`, install `pip install -c tools/pd2-las/pins.txt`, then use the same calls under git-bash/MSYS, which finds `.venv/Scripts/python.exe`.
 - The two 2B template models are tracked in `references/templates/2b/` (D92): `env` unpacks nothing and a
   build needs no unpacker. The rest of the pack - textures, `ss.model`, the manifest - stays in
   `references/templates/2b.rar`, and `extract_2b.read_member()` reads one file out of it on demand
@@ -56,6 +56,7 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 | `build_las.py`, `las_pack.py` | scaffold stage: VPK → textures, hook, `main.xml`, locales, unit XML, `BUILD_INFO.json`, reproducible zip. Run alone, `build_las.py` leaves a scaffold without models, marked `WIP_DO_NOT_INSTALL.txt` |
 | `source_inventory.json` | what the L4D2 source archive contains (bones, meshes, triangle counts, texture formats); tracked, make -sC tools/pd2-las inventory rewrites it, and a test fails while it is stale |
 | `build_honoko2_dae.py`, las_head.py, `tmc_las.py`, `tmc.py`, `tmc_export.py`, `tmc_skeleton_map.json`, `render_honoka.py` | the OfficeSuite LAS packs built from the Collada `.dae` with the TMC's skinning, the donor head re-skin, TMC decoder + glTF exporter, MOT → PD2 bone map, and Honoka source preview renderer |
+| `build_geralt_v2_mod.py`, `geralt_import.py`, `nif.py`, `bsa.py`, `geralt_archive.py`, `pack_sources.py` | the isolated Geralt v2.a/v2.b NIF hairstyle packs; NIF/BSA/DDS audit, provenance, bind-space fit, source-neck boundary audit, tile-clipped atlas and protected-v1 pack build |
 | `packs.py`, `dist_paths.py`, `las_outfit_pack.py` | **the one pack table** (name → dist/ folder, make target, builder); the path map derived from it; shared registration, hook, localization, unit/object XML, zip, glove adapter |
 | `diesel_model.py` | Diesel `.model` codec; change it only with the round-trip tests green |
 | `vpk.py`, `source_model.py`, `vtf.py`, `dds_encode.py` | Source readers (VPK, MDL 44–49 + VVD + VTX, VTF) and DDS writers |
@@ -113,7 +114,7 @@ packs, so they need no build and no 2B templates; the authoring suites check mor
 ## Next
 
 1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: `Miranda_L4D2_LAS`,
-   the jewelry swap, and the OfficeSuite palm cut/glove behavior.
+   the jewelry swap, the OfficeSuite palm cut/glove behavior, and one Geralt v2 hairstyle (install v2.a or v2.b, not both).
    The Hila stream voice pack was reported working, but its latest tracked clips have not been heard;
    the checklist records the remaining re-cut checks. It needs SuperBLT, not BeardLib.
 2. Gloss, measured and not fixed (`docs/audits/2026-11-11-miranda-mips-and-object.md`): full-gloss texels in

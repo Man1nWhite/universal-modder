@@ -3074,4 +3074,3 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Source:** the user's 2026-11-28 in-game screenshots (`build/uploads-2026-11-28/`); measurement
   scripts in `build/` (`violation_analysis.py`, `measure_envelopes.py`, `armcheck.py`).
 - **Status:** holds; awaiting the user's in-game check of the rebuilt bytes.
-
