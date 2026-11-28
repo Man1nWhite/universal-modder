@@ -74,9 +74,9 @@ ALLOWED: dict[str, int] = {
     # The L4D2 outfit went the same way on the same day (D104): its LAS pack is retired, the
     # over-Hila head pack builds the outfit into `build/pd2-las/` on demand, and every test that
     # decodes it — the determinism, geometry, pack and invariant modules — skips where that build
-    # has not happened (a CI checkout). A dev checkout that has run `make -sC tools/pd2-las heads`
-    # reports 0 here; this is the CI count, and `fresh.py check --builders heads` builds the outfit
-    # and both head packs in a copy of the tree, so their bytes are still verified in both.
+    # has not happened. The `test` job builds it before pytest, so CI reports 0 here; a dev
+    # checkout that has run `make -sC tools/pd2-las heads` does too. The number is what a checkout
+    # without it reports (invariants alone are 22 of them).
     "the L4D2 outfit is a build intermediate": 78,
 }
 

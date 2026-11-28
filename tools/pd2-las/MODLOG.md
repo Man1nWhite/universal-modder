@@ -30,7 +30,9 @@ model packs left: bunny, Geralt, over-Hila, Arivus v2).
 
 **Tests.** Each module that decodes the outfit carries an `OUTFIT` constant and skips with *"the L4D2
 outfit is a build intermediate (D104)"* when `make -sC tools/pd2-las heads` has not been run; the skip
-budget in `tools/pd2-port/check_skip_budget.py` carries the count. `test_tracked_miranda_las_pack`
+budget in `tools/pd2-port/check_skip_budget.py` carries the count (78). CI's `test` job builds the
+outfit before pytest instead of skipping: dropping those tests took the suite from 61.2 % to 56.8 %
+against its 61 % floor. `test_tracked_miranda_las_pack`
 became `test_outfit_build_is_installable_and_self_consistent` (no sidecar on an intermediate), the
 `fresh` ordering test became a check that no base target survives, and `test_dist_layout` /
 `test_pack_inventory` assert the retired name is unknown to `dist_paths` and claimed by no pack.

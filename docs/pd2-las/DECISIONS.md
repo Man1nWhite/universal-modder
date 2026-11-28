@@ -1814,7 +1814,10 @@ from documents, tests and tools, so they never change; the headings are appendix
   retired and points at the head pack instead.
 - **Tests:** the suite reads the outfit through one `OUTFIT` constant per module and skips with *"the
   L4D2 outfit is a build intermediate (D104)"* when it is absent — the determinism, geometry, pack
-  and invariant modules included, since all of them decode that outfit. `test_pd2_las`'s tracked-pack
+  and invariant modules included, since all of them decode that outfit. The `test` job of
+  `.github/workflows/test.yml` builds the outfit before pytest (12 s), because those modules carry
+  enough of the coverage floor to matter: without it the suite reports 56.8 % against a 61 % floor,
+  with it 61.2 % locally and more on CI (which also installs ffmpeg). `test_pd2_las`'s tracked-pack
   test became an "installable and self-consistent, no sidecar" test; `test_dist_layout` and
   `test_pack_inventory` assert the retired name raises in `dist_paths` and that no pack claims it;
   `test_one_implementation` compares the writer against the build.
