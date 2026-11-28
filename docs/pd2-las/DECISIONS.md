@@ -3009,7 +3009,9 @@ from documents, tests and tools, so they never change; the headings are appendix
   read the body through one `OFFICE_BODY`/`SOURCE` constant and skip when the intermediate is absent;
   the invariant list (`ITEMS`) keeps `Miranda_LAS` only; the builder lists in `test_tasks`,
   `test_determinism` and `AGENTS.md` lose `honokodae`; `test_one_implementation` compares the writer
-  only for specs whose zip still ships.
+  only for specs whose zip still ships. The new skip reason is budgeted at 20 in
+  `tools/pd2-port/check_skip_budget.ALLOWED` (the CI count, 0 in a checkout that has built the pack),
+  because the body is a build intermediate and CI only has `dist/`.
 - **Not this:** keeping the pack as an unmaintained second route (it is the thing being deleted);
   deleting the body with it (the bunny pack is built from it); leaving the LAS hooks in the body
   builder (nothing would publish them).
