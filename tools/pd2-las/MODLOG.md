@@ -1,3 +1,27 @@
+## 2026-11-28 — the mask pivot on the shipped over-Hila head (render only)
+
+**The ask.** *"Show me renders with masks here"*, then *"attachment point, yes"*. The repo tracks
+no heist-mask meshes (the checklist says so), so what is rendered is the point a mask is parented
+to: the `Head` bone origin, walked from the shipped model's `object3D` chain (`parent` is the
+parent's **section ID**, and the stored matrices are row-vector, so the chain composes
+`M = M @ local`) — `(0.00, 5.33, 166.76)` cm — marked together with the frontmost nose vertex
+`(-0.02, 18.82, 171.17)` cm, `14.19` cm apart. The front view shows the pivot projected over the
+mouth because `y` is depth; the profile is the panel that reads it. It is the same point the D86
+menu pose rotates the head about.
+
+**How it ships.** `tools/render_mod_previews.py` gains `_bone_world`, `_frontmost_face_point` and
+`render_hila_mask_attachment_sheet`; `--only-mask-attachment` renders it alone and `--unified`
+writes `docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png` (`42_...`).
+The per-pack sheet's body/head assembly moved into `_heister_parts_from_pack`, which the new sheet
+reuses; the tracked Hila sheet re-renders byte-identically after the move. Both numbers are read
+from the model rather than written down, and
+`tests/test_render_rules.py::test_hila_mask_attachment_pivot_is_the_head_bone` pins them against
+the tracked pack.
+
+**Held to / open.** Render-rules and docs tests; a full `--unified` re-render changed no other
+sheet. No pack byte changed; body, hands and arms stay flat stand-ins, and a real mask render
+still needs a mask `.model`/`.unit` (the per-mask offset lives there).
+
 ## 2026-11-28 — Miranda over Sydney is withdrawn; the user keeps Hila
 
 **The ask.** *"Delete Sydney, Hila is better."* The pack built earlier today (D101) is gone: the

@@ -224,6 +224,30 @@ def test_every_tracked_model_render_sheet_belongs_to_render_mod_previews():
     assert not unmapped, sorted(unmapped)
 
 
+def test_hila_mask_attachment_pivot_is_the_head_bone():
+    """The mask-pivot sheet's two points come from the shipped model, not literals."""
+    import sys
+    import zipfile
+
+    import numpy as np
+
+    sys.path[:0] = [str(REPO / "tools"), str(REPO / "tools" / "pd2-las")]
+    import diesel_model as dm
+    import render_mod_previews as previews
+    from dist_paths import dist_path
+
+    with zipfile.ZipFile(dist_path(REPO, "Miranda_L4D2_over_Hila.zip")) as zf:
+        prefix = zf.namelist()[0].split("/")[0]
+        mf = dm.ModelFile.read(zf.read(f"{prefix}/{previews.HILA_MASK_UNIT}npc_criminal_ecp_female.model"))
+
+    pivot = previews._bone_world(mf, "Head")
+    face = previews._frontmost_face_point(mf)
+    assert np.round(pivot, 2).tolist() == [0.0, 5.33, 166.76]
+    assert np.round(face, 2).tolist() == [-0.02, 18.82, 171.17]
+    assert round(float(np.linalg.norm(face - pivot)), 2) == 14.19
+    assert (RENDERS / "miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png").is_file()
+
+
 def test_orphan_model_render_is_detected_from_an_absolute_path(tmp_path):
     paths = [tmp_path / "demo/model/orphan.png", tmp_path / "demo/in-game/capture.png"]
     assert _unmapped_model_renders(paths, tmp_path, {"demo/model/other.png"}) == {"demo/model/orphan.png"}

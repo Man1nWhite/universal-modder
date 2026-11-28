@@ -15,6 +15,8 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `37_OfficeSuite_wrist.png` (the D75 wrist junction)
   - `40_Geralt_beard.png` (the beard quadrant's own close-up, where the D90 tracked DDS is legible)
   - `41_Arivus_over_Hoxton_v2.png` (the v2 Arivus head next to v1's portrait, at the crown's scale)
+  - `42_Miranda_L4D2_over_Hila_mask_attachment.png` (where a heist mask pivots: the `Head`
+    bone origin on the shipped over-Hila head, at the face centre for scale)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -876,7 +878,7 @@ CHEST_POLAR_VIEWS = (
 )
 
 
-def render_heister_head_sheet(
+def _heister_parts_from_pack(
     zip_name: str,
     model_rel: str,
     head_df_rel: str,
@@ -885,12 +887,14 @@ def render_heister_head_sheet(
     head_draw_name: str,
     suit_rgb: tuple[int, int, int],
     glove_rgb: tuple[int, int, int],
-    title: str,
-    subtitle: str,
-    out_path: Path,
-    portrait: tuple[float, float] | None = None,
-    full: tuple[float, float] | None = None,
-) -> Image.Image:
+) -> tuple[list[tuple], Image.Image]:
+    """Body/head parts and HUD icon of one head pack, as `rasterize_parts` wants them.
+
+    The head and its maps come from the pack; the body, hands and arms are flat-colour
+    stand-ins, because a head pack carries neither the game's suit textures nor its
+    materials. Both the per-pack head sheet and the mask-attachment sheet assemble the
+    same drawables through here.
+    """
     zp = dist_path(ROOT, zip_name)
     with zipfile.ZipFile(zp) as zf:
         prefix = [n.split("/")[0] for n in zf.namelist()][0]
@@ -947,6 +951,27 @@ def render_heister_head_sheet(
         a0, a1 = md_head["atoms"][0], md_head["atoms"][1]
         parts.append((vh, nh, topo_head[a0["base_index"] // 3 : a0["base_index"] // 3 + a0["tri_count"]], uvh, head_df, False, False))
         parts.append((vh, nh, topo_head[a1["base_index"] // 3 : a1["base_index"] // 3 + a1["tri_count"]], uvh, sec_df, True, False))
+    return parts, icon_im
+
+
+def render_heister_head_sheet(
+    zip_name: str,
+    model_rel: str,
+    head_df_rel: str,
+    sec_df_rel: str,
+    icon_rel: str,
+    head_draw_name: str,
+    suit_rgb: tuple[int, int, int],
+    glove_rgb: tuple[int, int, int],
+    title: str,
+    subtitle: str,
+    out_path: Path,
+    portrait: tuple[float, float] | None = None,
+    full: tuple[float, float] | None = None,
+) -> Image.Image:
+    parts, icon_im = _heister_parts_from_pack(
+        zip_name, model_rel, head_df_rel, sec_df_rel, icon_rel, head_draw_name, suit_rgb, glove_rgb
+    )
 
     W_col, H_row = 360, 480
     canvas = Image.new("RGB", (W_col * 4, H_row + 58), (18, 22, 30))
@@ -985,6 +1010,125 @@ def render_heister_head_sheet(
     print(f"Saved {out_path}")
     return p_34
 
+
+HILA_MASK_UNIT = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/"
+
+
+def _bone_world(mf, name: str) -> np.ndarray:
+    """Bind-pose world position of an `object3D` bone's origin.
+
+    `object3D.parent` is the parent's **section ID** (10001+), not a name hash, and the
+    stored matrices are row-vector (translation in the last row), so the chain to the
+    root composes as ``M = M @ local``. Used to read the `Head` pivot a mask is
+    parented to without hard-coding the number.
+    """
+    by_id = {section.id: dm.decode_object3d(section.payload) for section in mf.by_type(dm.OBJECT3D)}
+    oid = next((sid for sid, obj in by_id.items() if obj["name_hash"] == dm.hash64(name)), None)
+    if oid is None:
+        raise KeyError(f"no object3D named {name!r}")
+    matrix = np.eye(4)
+    for _ in range(64):
+        if not oid or oid not in by_id:
+            break
+        matrix = matrix @ np.asarray(by_id[oid]["matrix"], dtype=np.float64).reshape(4, 4)
+        oid = by_id[oid]["parent"]
+    return matrix[3, :3]
+
+
+def _frontmost_face_point(mf) -> np.ndarray:
+    """The nose tip: frontmost `g_head` vertex inside the 3 cm band around the eye line."""
+    md_head = next(dm.decode_model_data(section.payload) for section in mf.by_type(dm.MODEL_DATA)
+                   if dm.decode_model_data(section.payload)["name_hash"] == dm.hash64("g_head"))
+    pg = dm.decode_passthroughgp(mf.by_id(md_head["passthroughgp"]).payload)
+    geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+    verts = np.asarray(geo["verts"], dtype=np.float64)
+    band = (np.abs(verts[:, 0]) < 3.0) & (np.abs(verts[:, 2] - 173.8) < 3.0)
+    if not band.any():
+        return np.array([0.0, float(verts[:, 1].max()), 171.0])
+    return verts[band][np.argmax(verts[band, 1])]
+
+
+def render_hila_mask_attachment_sheet(out_path: Path) -> Image.Image:
+    """Two close-ups of the point a heist mask pivots on, on the shipped over-Hila head.
+
+    The repo carries no mask meshes, so the render shows the pivot the game parents a
+    mask to — the `Head` bone origin, read from the model's `object3D` chain — with the
+    frontmost nose vertex for scale. Offline preview; the body is a stand-in.
+    """
+    parts, icon_im = _heister_parts_from_pack(
+        "Miranda_L4D2_over_Hila.zip",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female.model",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_head_df.texture",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_lashes_df.texture",
+        "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
+        "g_head",
+        (66, 60, 56),
+        (48, 42, 40),
+    )
+    with zipfile.ZipFile(dist_path(ROOT, "Miranda_L4D2_over_Hila.zip")) as zf:
+        prefix = [n.split("/")[0] for n in zf.namelist()][0]
+        mf = dm.ModelFile.read(zf.read(f"{prefix}/{HILA_MASK_UNIT}npc_criminal_ecp_female.model"))
+
+    attach = _bone_world(mf, "Head")
+    face = _frontmost_face_point(mf)
+    gap = float(np.linalg.norm(face - attach))
+
+    W = H = 900
+
+    def marker(draw: ImageDraw.ImageDraw, xy, colour, label, dy: int, flip: bool) -> None:
+        x, y = xy
+        draw.ellipse([x - 17, y - 17, x + 17, y + 17], outline=colour, width=3)
+        for dx, dz in ((1, 0), (0, 1)):
+            draw.line([x - 52 * dx, y - 52 * dz, x - 21 * dx, y - 21 * dz], fill=colour, width=3)
+            draw.line([x + 21 * dx, y + 21 * dz, x + 52 * dx, y + 52 * dz], fill=colour, width=3)
+        width = draw.textlength(label, font=FONT_REG_12)
+        tx = x - 24 - width if flip else x + 24
+        draw.rectangle([tx - 5, y + dy - 3, tx + width + 5, y + dy + 16], fill=(14, 17, 24))
+        draw.text((tx, y + dy), label, fill=colour, font=FONT_REG_12)
+
+    def panel(deg: float, scale: float, centre: np.ndarray, label: str,
+              attach_dy: int, face_dy: int, flip: bool) -> Image.Image:
+        rotation = view_rotation(deg)
+        centred = np.asarray(centre, dtype=np.float64) @ rotation.T
+        pan_x, z_center = float(centred[0]), float(centred[2])
+
+        def project(point: np.ndarray) -> tuple[float, float]:
+            rotated = np.asarray(point, dtype=np.float64) @ rotation.T
+            return (W / 2 + (rotated[0] - pan_x) * scale, H / 2 - (rotated[2] - z_center) * scale)
+
+        image = rasterize_parts(parts, W, H, deg, z_center, scale, pan_x=pan_x, bg=(18, 22, 30))
+        draw = ImageDraw.Draw(image)
+        pivot_px, face_px = project(attach), project(face)
+        if deg == 90.0:
+            draw.line([pivot_px, face_px], fill=(255, 120, 40), width=2)
+            draw.text((min(pivot_px[0], face_px[0]) - 120, (pivot_px[1] + face_px[1]) / 2 + 10),
+                      f"{gap:.2f} cm", fill=(255, 160, 90), font=FONT_BOLD_16)
+        marker(draw, pivot_px, (80, 220, 255), "attach: Head bone", attach_dy, flip)
+        marker(draw, face_px, (255, 120, 40), "face centre", face_dy, flip)
+        draw.rectangle([8, H - 32, 470, H - 8], fill=(14, 17, 24))
+        draw.text((14, H - 27), label, fill=(230, 235, 245), font=FONT_REG_12)
+        return image
+
+    front = panel(0.0, 42.0, attach, "Front (0°) — cyan is the pivot behind the mouth", -30, 18, False)
+    profile = panel(90.0, 21.0, (attach + face) / 2.0, "Profile (90°) — pivot behind the nose", 20, -22, True)
+
+    head = 58
+    canvas = Image.new("RGB", (W, head + H * 2), (16, 19, 26))
+    canvas.paste(front, (0, head))
+    canvas.paste(profile, (0, head + H))
+    def fmt(point: np.ndarray) -> str:
+        return ", ".join(f"{(0.0 if abs(value) < 5e-3 else value):.2f}" for value in point)
+
+    add_header_and_badges(
+        canvas,
+        "Miranda over Hila — the mask's attachment point",
+        f"Head bone origin ({fmt(attach)}) cm | face centre ({fmt(face)}) cm | {gap:.2f} cm apart",
+        icon_im,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
 
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     """v1 and v2 from the same three cameras: portrait, back three-quarter, crown.
@@ -1376,6 +1520,9 @@ UNIFIED_PATHS = {
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
     # not in the numbered overview: v2 next to the v1 portrait it replaces
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
+    # the heist mask pivot on the shipped over-Hila head (no mask meshes in the repo)
+    "42_Miranda_L4D2_over_Hila_mask_attachment.png":
+        "miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
 }
@@ -1397,6 +1544,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the Arivus v2 sheet (v2 beside v1, plus the crown views)")
+    ap.add_argument("--only-mask-attachment", action="store_true",
+                    help="render only the over-Hila mask attachment point (the Head bone pivot)")
     args = ap.parse_args(argv)
     out_dir = args.out or (ROOT / "docs" / "renders" if args.unified else ROOT / "build" / "previews")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1411,6 +1560,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_arivus_v2:
         render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+        return
+
+    if args.only_mask_attachment:
+        render_hila_mask_attachment_sheet(target_for("42_Miranda_L4D2_over_Hila_mask_attachment.png"))
         return
 
 
@@ -1578,6 +1731,7 @@ def main(argv: list[str] | None = None) -> None:
         thumbs.append((short_lbl, th))
 
     render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
+    render_hila_mask_attachment_sheet(target_for("42_Miranda_L4D2_over_Hila_mask_attachment.png"))
 
     # Arivus replaces a drawable inside the shared suit model, so its frame sits a
     # little higher than the female heisters' heads and needs its own portrait framing.
