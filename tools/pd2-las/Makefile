@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads heads_v2 geralt_v2 voices_stream voices_geralt voices_tables
+.PHONY: help status env bunny heads heads_v2 xps_heads geralt_v2 voices_stream voices_geralt voices_tables
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -47,6 +47,9 @@ heads:      ## Miranda_L4D2_over_Hila, Geralt_over_Rust -> dist/Miranda/, dist/G
 
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
 	$(call BUILD,tools/build_arivus_v2_mod.py)
+
+xps_heads:  ## Geralt_Armor_over_Rust, Miranda_Custom_over_Hila: head-only replacements from the XPS scenes -> dist/Geralt/, dist/Miranda/
+	$(call BUILD,tools/build_xps_head_mods.py)
 
 geralt_v2: ## Geralt_over_Rust_v2.a (long ponytail) + v2.b (short ponytail), from the audited No Beard NIF -> dist/Geralt/
 	$(call BUILD,$(HERE)/build_geralt_v2_mod.py)

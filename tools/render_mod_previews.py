@@ -20,6 +20,8 @@ that lands there is a render nobody can see (D110). `--unified` still parses, as
     carry `CONTOUR` and which — the hair and beard cards — do not)
   - `49_all_renders.png` (contact sheet of every tracked image under `docs/renders/`)
   - `50_Geralt_beard_shading.png` (the beard shaded with its normal map, as the game does)
+  - `51_Geralt_Armor_over_Rust.png`, `52_Miranda_Custom_over_Hila.png` (the two head-only XPS
+    packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
 
   - `42_Miranda_L4D2_over_Hila_mask_attachment.png` (where a heist mask pivots: the `Head`
     bone origin on the shipped over-Hila head, at the face centre for scale)
@@ -1315,6 +1317,47 @@ def render_geralt_v2_sheets(long_path: Path, short_path: Path, comparison_path: 
     print(f"Saved {comparison_path}")
 
 
+def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
+    """The two XPS head packs (D113): Geralt over Rust, Miranda over Hila.
+
+    The geometry and the atlas are the shipped zip's own `g_head` — the fit renders under
+    `<plan>/model/xps-head/` show the scene before it is packed; these show the Diesel model after,
+    which is what a report about the shipped bytes is about.
+    """
+    wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1"
+    ecp = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
+    specs = (
+        # (plan, zip, unit, (dlc, icon file), ...) — the two heads sit in different DLC folders
+        ("geralt", "Geralt_Armor_over_Rust.zip", wild, ("wild", "wild"),
+         "Geralt_Armor_over_Rust — the XPS head over Rust (D113)",
+         "Head only: Rust's body, collar and suit are the game's | Flat suit stand-in | Offline render",
+         (186.0, 11.0), (97.5, 2.40)),
+        ("miranda", "Miranda_Custom_over_Hila.zip", ecp, ("ecp", "ecp_female"),
+         "Miranda_Custom_over_Hila — the XPS head over Hila (D113)",
+         "Head only: hair and lashes on one masked atom | Flat suit stand-in | Offline render",
+         (176.0, 10.6), None),
+    )
+    thumbs = {}
+    for key, zip_name, unit, icon, title, subtitle, portrait, full in specs:
+        dlc, icon_name = icon
+        thumbs[key] = render_heister_head_sheet(
+            zip_name,
+            f"{unit}.model",
+            f"{unit}_head_df.texture",
+            f"{unit}_head_df.texture",
+            f"guis/dlcs/{dlc}/textures/pd2/blackmarket/icons/characters/{icon_name}.texture",
+            "g_head",
+            (64, 58, 52),
+            (48, 44, 42),
+            title,
+            subtitle,
+            paths[key],
+            portrait=portrait,
+            full=full,
+        )
+    return thumbs
+
+
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     """Solo v2 Arivus head sheet: portrait, 3/4, back 3/4, and crown from above.
 
@@ -2087,6 +2130,9 @@ UNIFIED_PATHS = {
         "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
+    # the two head-only packs from the owners' XPS scenes (D113)
+    "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
+    "52_Miranda_Custom_over_Hila.png": "miranda/model/xps-head/miranda_custom_over_hila_sheet.png",
 }
 
 
@@ -2114,6 +2160,8 @@ def main(argv: list[str] | None = None) -> None:
 
     ap.add_argument("--only-geralt-v2", action="store_true",
                     help="render the Geralt v2 Long/Short Pony Tail sheets and comparison")
+    ap.add_argument("--only-xps-heads", action="store_true",
+                    help="render only the two XPS head packs, Geralt over Rust and Miranda over Hila (D113)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     ap.add_argument("--only-mask-attachment", action="store_true",
@@ -2141,6 +2189,13 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_all_renders:
         render_all_renders_sheet(target_for("49_all_renders.png"))
+        return
+
+    if args.only_xps_heads:
+        render_xps_head_sheets({
+            "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
+            "miranda": target_for("52_Miranda_Custom_over_Hila.png"),
+        })
         return
 
     if args.only_arivus_v2:
@@ -2336,12 +2391,18 @@ def main(argv: list[str] | None = None) -> None:
     render_hila_glasses_sheet(target_for("43_Miranda_L4D2_over_Hila_glasses.png"))
 
     th_arivus = render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+    th_xps = render_xps_head_sheets({
+        "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
+        "miranda": target_for("52_Miranda_Custom_over_Hila.png"),
+    })
     # Complete dist/ overview grid: every tracked pack's model sheet
     tw, th_h = 330, 440
     all_dist_cells = [
         ("OfficeSuite_over_Bunny.zip", th_bunny),
         *thumbs,  # Geralt, Hila L4D2
         ("Arivus_over_Hoxton_v2.zip", th_arivus),
+        ("Geralt_Armor_over_Rust.zip", th_xps["geralt"]),
+        ("Miranda_Custom_over_Hila.zip", th_xps["miranda"]),
     ]
     cols = min(6, len(all_dist_cells))
     rows = (len(all_dist_cells) + cols - 1) // cols
@@ -2349,8 +2410,8 @@ def main(argv: list[str] | None = None) -> None:
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "OfficeSuite over Bunny | Geralt | over-Hila | Arivus v2 — the audio-only pack has no"
-        " sheet, and both LAS outfits are build intermediates now (D103, D104)",
+        "OfficeSuite over Bunny | Geralt | over-Hila | Arivus v2 | the two XPS heads (D113) — the"
+        " audio-only pack has no sheet, and both LAS outfits are build intermediates now (D103, D104)",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):
         row_i, col_i = divmod(idx, cols)

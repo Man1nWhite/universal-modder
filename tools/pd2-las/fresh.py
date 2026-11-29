@@ -55,6 +55,8 @@ BUILDERS = {
     # Reads the tracked mesh digest, not another pack, so it runs anywhere after `env`.
     "heads_v2": ["tools/build_arivus_v2_mod.py"],
     "voices_geralt": ["tools/build_geralt_vo_mod.py"],
+    # The two XPS head-only packs; one builder, two argv-selected packs.
+    "xps_heads": ["tools/build_xps_head_mods.py"],
 }
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"

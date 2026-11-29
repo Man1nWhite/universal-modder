@@ -11,7 +11,8 @@ of them.
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: full-body and body-only Legendary Armour
 Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt, plus separate
-Geralt-over-Rust v2.a long-hair and v2.b short-hair packs), a native OfficeSuite + Miranda Romance body-and-head
+Geralt-over-Rust v2.a long-hair and v2.b short-hair packs, and two head-only packs taken from the owners'
+XPS scenes — `Geralt_Armor_over_Rust` and `Miranda_Custom_over_Hila`, D113), a native OfficeSuite + Miranda Romance body-and-head
 replacement for Hila, and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
 (`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
@@ -28,8 +29,8 @@ pack is installed and what the pipelines share.
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the whole-family
-  packs: the OfficeSuite body over the vanilla bunny outfit, the L4D2 head over Hila and the voice
-  swap. Both LAS outfits this repository used to ship are gone as packs: `OfficeSuite.zip` on
+  packs: the OfficeSuite body over the vanilla bunny outfit, the L4D2 head over Hila, the custom-outfit
+  head over Hila and the voice swap. Both LAS outfits this repository used to ship are gone as packs: `OfficeSuite.zip` on
   2026-11-28 (D103) and `Miranda_L4D2_LAS.zip` the same day (D104), their bodies built on demand
   under `build/` — the OfficeSuite body ships inside `OfficeSuite_over_Bunny.zip`, and the L4D2
   outfit is the model the over-Hila head pack is baked from. **The head replacement over Hila is

@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""The head-only replacement packs taken from XPS scenes.
+
+    .venv/bin/python tools/build_xps_head_mods.py            # both packs
+    .venv/bin/python tools/build_xps_head_mods.py geralt     # one
+
+Writes, through the same emitters the other head packs use:
+
+    dist/Geralt/Geralt_Armor_over_Rust.zip        (npc_criminal_wild_1)
+    dist/Miranda/Miranda_Custom_over_Hila.zip     (npc_criminal_ecp_female)
+
+Both are *heads only*: nothing else of the outfit, no body, no first-person
+arms, no voice. What each pack replaces is the target's `g_head` drawable, so
+the vanilla body, collar and everything else stay exactly as the game ships
+them — which is also why the two callers reuse `patch_female_heister_model` and
+`_prepare_combined_head_arrays` from `build_joy_head_mods.py` instead of writing
+a second model patcher.
+
+Two atoms, not one, for the same reason Geralt over Rust has two: atom 0 draws
+the opaque `mtr_head` (face, teeth, eyes), atom 1 the `ALPHA_MASKED`
+`mtr_hair`/`mtr_lashes` cards (hair, lashes). A masked material with a contour
+renders black (D107); a single atom cannot be both.
+
+The source side is `xps_head_plans.py` (which meshes are the head, and where it
+lands in Diesel centimetres) over `xps_import.py` (space, UV repeats, winding).
+Neither builder holds a number that a scene could state.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
+sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+
+import build_joy_head_mods as joy  # noqa: E402
+import dds  # noqa: E402
+import determinism  # noqa: E402
+import xps_head_atlas as atlas_mod  # noqa: E402
+import xps_head_plans as plans  # noqa: E402
+from dist_paths import dist_path  # noqa: E402
+
+
+def _smoothstep(t: np.ndarray) -> np.ndarray:
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def break_hair_at_collar(verts: np.ndarray, *, z_top: float, z_bottom: float) -> np.ndarray:
+    """Fade a long hair sheet in below the jaw, for a target whose clearance masks are off.
+
+    Hila's own hair is two hidden drawables (`g_hair_mask_off/_on`) that the pack
+    collapses, and her collar is authored around *her* bob. Miranda's hair reaches
+    the shoulders, so the part of it that would sit inside the collar is blended
+    down onto the neck axis rather than being left to intersect the coat. Above
+    `z_top` nothing moves; below `z_bottom` the sheet is on the neck's radius.
+    """
+    out = verts.copy()
+    z = out[:, 2]
+    weight = 1.0 - _smoothstep((z - z_bottom) / max(z_top - z_bottom, 1e-6))
+    if not weight.any():
+        return out
+    radial = out[:, :2].copy()
+    radius = np.linalg.norm(radial, axis=1, keepdims=True)
+    target = np.minimum(radius, 7.0)
+    shrunk = radial / np.maximum(radius, 1e-6) * target
+    keep_locks = np.clip((158.0 - z) / 6.0, 0.0, 1.0)  # the long locks may hang past the collar
+    weight = weight * (1.0 - keep_locks)
+    out[:, :2] = radial * (1.0 - weight[:, None]) + shrunk * weight[:, None]
+    return out
+
+
+def lift_crushed_art(rgba: np.ndarray, *, floor: float, pivot: float,
+                     tint: tuple[int, int, int] | None = None) -> np.ndarray:
+    """Raise an authored near-black albedo off the floor, keeping the hue and the alpha.
+
+    Both of Miranda's card textures arrive crushed: her hair diffuse never leaves
+    0..36 across the whole covered area (p50 6/4/3, p99 23/15/9) and her lash art is
+    literally `(0, 0, 0)`. Shaded through a `generic` specular lobe a near-black
+    albedo has nothing to say but its highlight, which in game reads as glossy black
+    ribbons rather than as hair and as one solid black wing rather than as lashes —
+    the 2026-11-29 report.
+
+    The remap is the one the over-Hila bob needed (D111/D112): one scalar per texel,
+    `floor..pivot` mapped linearly over the texels at or below `pivot`, everything
+    above untouched, so the strand separation is what gets scaled up rather than
+    invented. The alpha channel is not touched — it is the cutout.
+
+    A multiplicative remap cannot move a texel that is *exactly* black, and her lash
+    art is exactly black (every channel 0 over the whole tile). Those texels take
+    `tint`, which is vanilla's own lash albedo `(16, 12, 8)`: the darkest colour the
+    game's own lashes carry, so the cards read as lashes rather than as a silhouette.
+    """
+    arr = np.asarray(rgba, dtype=np.float64).copy()
+    m = arr[..., :3].max(axis=2)
+    t = np.clip(m / pivot, 0.0, 1.0)
+    f = floor + t * (pivot - floor)
+    scale = np.where(m > 0.0, f / np.maximum(m, 1e-8), 0.0)
+    out = arr[..., :3] * scale[..., None]
+    out = np.where(m[..., None] > pivot, arr[..., :3], out)
+    if tint is not None:
+        out = np.where(m[..., None] <= 0.0, np.asarray(tint, np.float64), out)
+    arr[..., :3] = np.clip(out + 0.5, 0, 255).astype(np.uint8)
+    return arr.astype(np.uint8)
+
+
+def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict[str, float]]) -> dict[str, np.ndarray]:
+    """Apply the per-tile art fixes a plan asks for (`HeadPlan.extra["card_art"]`)."""
+    out = dict(images)
+    for tile, spec in art.items():
+        if tile in out:
+            out[tile] = lift_crushed_art(
+                out[tile], floor=spec["floor"], pivot=spec["pivot"], tint=spec.get("tint"))
+    return out
+
+
+def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
+    """Split the soup into the opaque and cutout atoms and pack them for Diesel.
+
+    The split is by atlas tile, not by material name: the tiles a plan marks
+    `cutout` (hair, lashes) are the ones drawn by the masked atom, and everything
+    else is the opaque `mtr_head` atom.
+    """
+    cutout_tiles = {"hair", "lashes"}
+    opaque_tris: list[np.ndarray] = []
+    cut_tris: list[np.ndarray] = []
+    offset = 0
+    for part in parts:
+        tris = part.tris + offset
+        (cut_tris if part.tile in cutout_tiles else opaque_tris).append(tris)
+        offset += len(part.positions)
+    if offset != len(mesh["verts"]):
+        raise AssertionError(f"{plan.name}: merged {len(mesh['verts'])} vertices, walked {offset}")
+
+    def atom_from(tris: np.ndarray) -> dict[str, np.ndarray]:
+        used, inverse = np.unique(tris.ravel(), return_inverse=True)
+        return {
+            "verts": mesh["verts"][used],
+            "normals": mesh["normals"][used],
+            "uvs": mesh["uvs"][used],
+            "tris": inverse.reshape(-1, 3).astype(np.int32),
+        }
+
+    atom0 = atom_from(np.vstack(opaque_tris))
+    # A head with no cards at all still needs an atom 1: the target's `g_head`
+    # has two atoms and a material group of two, so an empty masked atom is a
+    # degenerate triangle rather than a mismatch.
+    atom1 = atom_from(np.vstack(cut_tris)) if cut_tris else {
+        "verts": atom0["verts"][:3].copy(),
+        "normals": atom0["normals"][:3].copy(),
+        "uvs": np.zeros((3, 2), np.float32),
+        "tris": np.array([[0, 1, 2]], np.int32),
+    }
+    packed = joy._prepare_combined_head_arrays(
+        atom0,
+        atom1,
+        bone_offset=1,
+        jaw_lift=7.5,
+        single_atom=False,
+        double_side_atom1=True,
+    )
+    return packed, atom0, atom1
+
+
+def _diffuse_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray]) -> np.ndarray:
+    """The pack's `_head_df`: one atlas, the cutouts cut at the thresholds the plan names."""
+    return atlas_mod.build(
+        atlas_mod.HEAD_TILES, images, normal=False, cutout_tiles={"hair", "lashes"},
+        cutout_coverage=plan.cutout_coverage or 0.25,
+    )
+
+
+def _portrait(plan, atom0, atom1, images) -> Image.Image:
+    """Front portrait for the character icon, from the same atlas the pack ships.
+
+    `render_head_portrait` samples one RGB array for atom 0 and one RGBA array
+    for atom 1; the pack's atlas is a single image with both halves, so each
+    call is handed the whole atlas (the UVs are already in atlas space) and the
+    icons come out of the exact pixels that ship.
+    """
+    df = _diffuse_atlas(plan, images)
+    return joy.render_head_portrait(
+        atom0, atom1, df[:, :, :3], df, alpha_cut=True,
+        z_center=plan.portrait_z, scale=plan.portrait_scale,
+    )
+
+
+def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray]) -> np.ndarray:
+    """PD2 normal atlas from each source part's `_n` map, neutral where a part has none.
+
+    XPS names its slots `_d01`/`_n01`/`_s01` (Geralt) or `_Diff`/`_Norm` (Miranda);
+    only the normal slot is used here, and the conversion is the one every other
+    pack ships (`dds.pd2_normal_channels`, invert Y for DirectX-authored
+    sources, move X into alpha).
+    """
+    scene = plan.scene_object()
+    normals: dict[str, np.ndarray] = {}
+    for part_plan in plan.parts:
+        if part_plan.tile in normals:
+            continue
+        meshes = scene.meshes(part_plan.mesh)
+        if not meshes:
+            continue
+        source = None
+        for candidate in meshes[0].textures:
+            stem = candidate[0].rsplit(".", 1)[0].lower()
+            if stem.endswith("_n01") or stem.endswith("_norm"):
+                source = candidate[0]
+                break
+        if source is None:
+            continue
+        tile = atlas_mod.HEAD_TILES[part_plan.tile]
+        image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
+        image = atlas_mod.fit_image(Image.fromarray(image), (tile.w, tile.h))
+        normals[part_plan.tile] = dds.pd2_normal_channels(image, invert_y=True)
+    return atlas_mod.build(
+        atlas_mod.HEAD_TILES, normals, normal=True,
+    )
+
+
+def _head_textures(
+    plan: plans.HeadPlan,
+    images: dict[str, np.ndarray],
+) -> tuple[bytes, bytes]:
+    df = _diffuse_atlas(plan, images)
+    nm = _normal_atlas(plan, images)
+    return atlas_mod.encode(df), atlas_mod.encode(nm)
+
+
+def patch_hila_head_and_hair(xml_bytes: bytes) -> bytes:
+    """Hila's `mtr_head` and `mtr_hair`, both pointed at this pack's one atlas.
+
+    `patch_hila_material_config` (the L4D2 pack's) leaves `mtr_hair` and
+    `mtr_lashes` alone because that pack only replaces head and lashes. This
+    pack draws hair *and* lashes — one masked atom, one texture — so both
+    materials are rewritten over the atlas, with the same two templates the Rust
+    pack uses: an opaque contoured `mtr_head` and an `ALPHA_MASKED` `mtr_hair`.
+
+    `mtr_head` also loses the ECP GSMA gloss map: it was authored for Hila's own
+    UVs, and every other heister carries gloss in the diffuse alpha instead.
+    """
+    text = xml_bytes.decode("utf-8", errors="ignore")
+    base = f"{joy.HILA_UNIT_DIR}/{joy.HILA_UNIT_STEM}"
+    head = (
+        '<material name="mtr_head" unique="true" '
+        'render_template="generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:SKINNED_3WEIGHTS" version="2">\n'
+        f'        <diffuse_texture file="{base}_head_df"/>\n'
+        f'        <bump_normal_texture file="{base}_head_nm"/>\n'
+        '        <variable value="0 0 0" type="vector3" name="contour_color"/>\n'
+        '        <variable value="0" type="scalar" name="contour_opacity"/>\n'
+        "    </material>"
+    )
+    hair = (
+        '<material name="mtr_hair" unique="true" '
+        'render_template="generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS" version="2">\n'
+        f'        <diffuse_texture file="{base}_head_df"/>\n'
+        f'        <bump_normal_texture file="{base}_head_nm"/>\n'
+        '        <variable value="0.05" type="scalar" name="alpha_ref"/>\n'
+        "    </material>"
+    )
+    for name, block in (("mtr_head", head), ("mtr_hair", hair)):
+        text, count = re.subn(
+            rf'<material\s+[^>]*name="{name}"[^>]*>.*?</material>', block, text, flags=re.DOTALL
+        )
+        if count != 1:
+            raise ValueError(f"{name}: {count} blocks in the vanilla config, expected one")
+    return text.encode("utf-8")
+
+
+def build_geralt_armor() -> None:
+    """`Geralt_Armor_over_Rust`: the XPS armour scene's head over Rust."""
+    import zipfile
+
+    plan = plans.GERALT_ARMOR
+    mesh, images, parts, scale, translation = plans.build_parts(plan)
+    print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
+    packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
+    head_df_dds, head_nm_dds = _head_textures(plan, images)
+
+    portrait = _portrait(plan, atom0, atom1, images)
+    icon_dds = joy.make_character_icon_dds(portrait)
+
+    fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
+    wild = joy.WILD_UNIT_DIR
+    chill = joy.CHILL_UNIT_DIR
+    with zipfile.ZipFile(fps_zip) as zf:
+        model = joy.patch_female_heister_model(
+            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1.model"),
+            head_drawables=["g_head"],
+            collapse_drawables=[],
+            head_mat_name="mtr_head",
+            hair_mat_name="mtr_hair",
+            packed_head=packed,
+        )
+        obj = zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1.object")
+        menu_obj = zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1_menu.object")
+        mtr = joy.patch_wild_material_config(
+            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/mtr_criminal_wild_1.material_config"))
+        mtr_cc = joy.patch_wild_material_config(
+            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/mtr_criminal_wild_1_cc.material_config"))
+        chill_mtr = joy.patch_wild_material_config(
+            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{chill}/mtr_criminal_wild_1.material_config"))
+
+    prefix = "Geralt Armor over Rust"
+    files = {
+        f"{prefix}/{joy.WILD_ICON_PATH}": icon_dds,
+        f"{prefix}/{wild}/npc_criminal_wild_1.model": model,
+        f"{prefix}/{wild}/npc_criminal_wild_1_menu.model": model,
+        f"{prefix}/{wild}/npc_criminal_wild_1.object": obj,
+        f"{prefix}/{wild}/npc_criminal_wild_1_menu.object": menu_obj,
+        f"{prefix}/{wild}/mtr_criminal_wild_1.material_config": mtr,
+        f"{prefix}/{wild}/mtr_criminal_wild_1_cc.material_config": mtr_cc,
+        f"{prefix}/{chill}/mtr_criminal_wild_1.material_config": chill_mtr,
+        f"{prefix}/{wild}/npc_criminal_wild_1_head_df.texture": head_df_dds,
+        f"{prefix}/{wild}/npc_criminal_wild_1_head_nm.texture": head_nm_dds,
+    }
+    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.zip")])
+
+
+def build_miranda_custom() -> None:
+    """`Miranda_Custom_over_Hila`: the XPS custom-outfit head over Hila."""
+    plan = plans.MIRANDA_CUSTOM
+    mesh, images, parts, scale, translation = plans.build_parts(plan)
+    images = dress_cards(images, plan.card_art)
+    print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
+    mesh["verts"] = break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
+    packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
+    head_df_dds, head_nm_dds = _head_textures(plan, images)
+
+    portrait = _portrait(plan, atom0, atom1, images)
+    icon_dds = joy.make_character_icon_dds(portrait)
+
+    hila_root = joy.ensure_hila_extracted(joy.EXTRACT_DIR / "ecp_female")
+    hair_objs = ["g_hair_mask_off", "g_hair_mask_on"]
+    stem = joy.HILA_UNIT_STEM
+    model = joy.patch_female_heister_model(
+        (hila_root / f"{stem}.model").read_bytes(),
+        head_drawables=["g_head"],
+        collapse_drawables=hair_objs,
+        head_mat_name="mtr_head",
+        hair_mat_name="mtr_hair",
+        packed_head=packed,
+    )
+    obj = joy.disable_objects_in_xml((hila_root / f"{stem}.object").read_bytes(), hair_objs)
+    menu_obj = joy.disable_objects_in_xml(
+        (hila_root / f"{stem}_menu.object").read_bytes(), hair_objs)
+    mtr = patch_hila_head_and_hair(
+        (hila_root / "mtr_criminal_ecp_female.material_config").read_bytes())
+    mtr_cc = patch_hila_head_and_hair(
+        (hila_root / "mtr_criminal_ecp_female_cc.material_config").read_bytes())
+
+    prefix = "Miranda Custom over Hila"
+    files = {
+        f"{prefix}/{joy.HILA_ICON_PATH}": icon_dds,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.model": model,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_menu.model": model,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.object": obj,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_menu.object": menu_obj,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female.material_config": mtr,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female_cc.material_config": mtr_cc,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
+    }
+    joy.write_deterministic_zip(files, [dist_path(ROOT, "Miranda_Custom_over_Hila.zip")])
+
+
+BUILDERS = {
+    "geralt": build_geralt_armor,
+    "miranda": build_miranda_custom,
+}
+
+
+def main() -> None:
+    determinism.enter(__file__)
+    wanted = sys.argv[1:] or list(BUILDERS)
+    for name in wanted:
+        if name not in BUILDERS:
+            raise SystemExit(f"unknown pack {name!r}; pick from {', '.join(BUILDERS)}")
+        BUILDERS[name]()
+
+
+if __name__ == "__main__":
+    main()

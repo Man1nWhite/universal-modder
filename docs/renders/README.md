@@ -23,6 +23,7 @@ From the repository root, after preparing the environment described in
 ```sh
 .venv/bin/python tools/render_mod_previews.py --unified
 .venv/bin/python tools/pd2-las/render_honoka.py --unified
+.venv/bin/python tools/xps_head_preview.py geralt --both   # and: miranda --both
 ```
 
 The first command renders the tracked packs, comparison views and overview, plus a
@@ -34,9 +35,11 @@ OfficeSuite body, D103) and the D75 wrist junction
 wall-outline pass (`--only-contour`, the sheet that shows which atoms carry `CONTOUR`), the beard shaded
 with its normal map as the game shades it (`--only-beard-shading`) and the contact sheet of every image
 tracked here (`--only-all-renders`, written last so it indexes the tree as the run leaves it); Geralt's
-separate v2 hairstyle sheets and comparison regenerate with `--only-geralt-v2`. The
+separate v2 hairstyle sheets and comparison regenerate with `--only-geralt-v2`, and the two head-only
+XPS packs (D113) with `--only-xps-heads`. The
 second renders Honoka's
-source TMC, DDS and GLB assets. Both renderers write into this tree by default — `--unified` is still
+source TMC, DDS and GLB assets; the third renders the two XPS head plans' fit — one batch each, under
+`<plan>/model/xps-head/`, written from the same `xps_head_plans` their packs are built from (D113). Both renderers write into this tree by default — `--unified` is still
 accepted but no longer does anything. Identical inputs can
 
 produce byte-identical images, so a fresh render does not necessarily create a Git diff. The archived

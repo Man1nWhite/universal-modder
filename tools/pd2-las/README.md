@@ -8,6 +8,7 @@ no Source compile step, Blender, or running game is needed.
 | Tracked pack (`dist/<character>/<name>.zip`) | Source archive | Builder | `make` target |
 | --- | --- | --- | --- |
 | *(no pack)* — the L4D2 outfit, full body and first-person arms, is a **build intermediate** since its LAS pack was retired (D104): `build/pd2-las/`, written by `build_models.py` on demand for the over-Hila head pack | `references/characters/l4d2_miranda_lawson_1.zip` | `build_models.py` (`ensure_outfit()`) | — (`heads` builds it) |
+| `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila` — **head-only** replacements from the owners' XPS scenes (D111): Geralt's armoured head (face, eyes, teeth, lashes, both hair meshes) over Rust's `g_head`, the custom outfit's head (face, scalp, neck, hair, lashes, eyes) over Hila's. The eye pair is placed on the targets' own landmarks; each scene is repacked into one 2048² atlas. No body, no FPS arms | `references/characters/Geralt armor set.zip`, `references/characters/Miranda Lawson Custom Outfit.zip` (`.xps` + textures) | `tools/build_xps_head_mods.py` | `xps_heads` |
 | `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with that same body and FPS arms (D85; the LAS pack it used to ship is retired, D103, and this builder builds that body itself into `build/honoko2/dist/`) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — the same audio on the id-keyed route: 699 Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of voice_lines_vox/vo_master.xlsx) | references/voice/Голос Лоусон.7z (clips), `references/voice/LAWSON VOICE (PAYDAY 2).7z` (purpose-authored takes for the slots below the fit floor), `references/voice/Tokoyami Hila.7z` (the container it copies) | `tools/build_hila_stream_mod.py` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) built from the owner's Blender scene of the head: re-sculpted crown and back of skull (max 0.68 cm, every move above z 168.6 cm), D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `chill` `bone_offset=1` (D97, D101) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
@@ -60,10 +61,10 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 | `build_honoko2_dae.py`, las_head.py, `tmc_las.py`, `tmc.py`, `tmc_export.py`, `tmc_skeleton_map.json`, `render_honoka.py` | the OfficeSuite LAS packs built from the Collada `.dae` with the TMC's skinning, the donor head re-skin, TMC decoder + glTF exporter, MOT → PD2 bone map, and Honoka source preview renderer |
 | `build_geralt_v2_mod.py`, `geralt_import.py`, `nif.py`, `bsa.py`, `geralt_archive.py`, `pack_sources.py` | the isolated Geralt v2.a/v2.b NIF hairstyle packs; NIF/BSA/DDS audit, provenance, bind-space fit, source-neck boundary audit, tile-clipped atlas and protected-v1 pack build |
 | `packs.py`, `dist_paths.py`, `las_outfit_pack.py` | **the one pack table** (name → dist/ folder, make target, builder); the path map derived from it; shared registration, hook, localization, unit/object XML, zip, glove adapter |
+| `xps.py`, `xps_import.py`, `xps_head_atlas.py`, `xps_head_plans.py` | the XPS head packs: reader, mapper into Diesel centimetres (UV repeats folded into an atlas, winding), tile table, head plans |
 | `diesel_model.py` | Diesel `.model` codec; change it only with the round-trip tests green |
 | `vpk.py`, `source_model.py`, `vtf.py`, `dds_encode.py` | Source readers (VPK, MDL 44–49 + VVD + VTX, VTF) and DDS writers |
-| `skeleton_map.json`, `las_target_skeleton.json` | Source → PD2 bone map; the PD2 rig and object names |
-| `segment_fit.py`, `render_mesh_skeleton.py`, `preview.py` | fit measurements and renders the builders call |
+| `segment_fit.py`, `render_mesh_skeleton.py`, `preview.py` | fit measurements and renders the builders call; `skeleton_map.json` / `las_target_skeleton.json` are the Source → PD2 bone map and the PD2 rig |
 | `pose_preview.py`, `preview_textured.py`, `shellview.py` | what those diagnostics render with: the arms-down pose and two rasterisers, one lit, one flat per face |
 | `gma.py`, `smd.py`, `inspect_gma.py`, `inspect_textures.py` | GMod/Source addon inspection and SMD export, off the build path |
 | `mip_audit.py` | for the two Miranda textures the build writes itself (the repainted face and the supplied eye): which mip level is on screen at which distance, how far each level is from the picture it stands for, and the before/after render (make -sC tools/pd2-las audit) |
@@ -115,9 +116,8 @@ packs, so they need no build and no 2B templates; the authoring suites check mor
 
 ## Next
 
-1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: the jewelry swap,
-   the OfficeSuite palm cut/glove behavior, the over-Hila head (D100-D106), one Geralt v2 hairstyle (v2.a or v2.b).
-   The Hila stream voice pack was reported working, but its latest clips have not been heard (SuperBLT, not BeardLib).
+1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: the jewelry swap, the
+   OfficeSuite palm cut, the over-Hila head (D100-D106), the two XPS heads (D111), one Geralt v2 hairstyle.
 2. Gloss, measured and not fixed (`docs/audits/2026-11-11-miranda-mips-and-object.md`): full-gloss texels in
    the Miranda packs' `body_df`/`head_df`; no in-game record of the head packs.
 
