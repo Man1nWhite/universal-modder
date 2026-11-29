@@ -16,6 +16,7 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `41_Arivus_over_Hoxton_v2.png` (the solo v2 Arivus head over Old Hoxton: portrait, three-quarter, back three-quarter and crown views)
   - `42_Geralt_contour.png` (the wall-outline pass, read from the shipped materials: which atoms
     carry `CONTOUR` and which — the hair and beard cards — do not)
+  - `43_all_renders.png` (contact sheet of every tracked image under `docs/renders/`)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -1207,13 +1208,29 @@ def _geralt_head_atoms_by_contour() -> list[tuple]:
 
 
 def _contour_coverage(
-    atoms: list[tuple], contoured: bool, W: int, H: int, deg: float, z_center: float, scale: float
+    atoms: list[tuple],
+    mode: str,
+    W: int,
+    H: int,
+    deg: float,
+    z_center: float,
+    scale: float,
 ) -> np.ndarray:
-    """Coverage mask of the atoms whose material does (or does not) write a contour."""
+    """Coverage mask of the atoms the outline pass draws (`mode`) or of the rest (`not mode`).
+
+    `mode` is `"drawn"`, `"absent"`, or `"headless"` — the last one is the pre-D104 state, where
+    the whole head was one masked material without `CONTOUR`, so no part of `g_head` was drawn.
+    """
     white = np.full((8, 8, 4), 255, np.uint8)
     parts = []
-    for verts, _n, tris, uv, _drawable, _name, has in atoms:
-        if has is not contoured or not len(tris):
+    for verts, _n, tris, uv, drawable, _name, has in atoms:
+        if not len(tris):
+            continue
+        if mode == "headless":
+            keep = has and not drawable.startswith("g_head")
+        else:
+            keep = has is (mode == "drawn")
+        if not keep:
             continue
         # a constant direction lights every kept triangle, so the silhouette is one flat colour
         flat = np.tile(np.array([0.28, 0.85, 0.44], np.float32), (len(verts), 1))
@@ -1230,26 +1247,32 @@ def render_geralt_contour_sheet(out_path: Path, size: int = 340) -> Image.Image:
     """Which atoms of `Geralt_over_Rust` the wall-outline pass draws, and which it cannot see.
 
     The user reported that the head has no outline behind a wall. The outline is per material:
-    the game draws it for atoms whose render template carries `CONTOUR`, so an all-masked head —
-    face and hair cards on one `ALPHA_MASKED` material without it — is outside the pass entirely
-    while the suit around it is inside (D103, D104). This sheet resolves every atom's material
-    through the shipped `.material_config` and paints the two groups apart, full body and head.
+    the game draws it for atoms whose render template carries `CONTOUR`. Until D104 the whole head
+    was one `ALPHA_MASKED` material without it, so the pass drew the suit and a hole above the
+    collar; D104 put the face on vanilla's contoured `mtr_head` and left the cards on `mtr_hair`.
+    This sheet resolves every atom's material through the *shipped* `.material_config` and paints
+    the two groups apart — before, now, and the head close up.
     """
     atoms = _geralt_head_atoms_by_contour()
     bg = np.array([18, 22, 30], np.float32)
-    panels = (
-        # (label, caption, yaw, camera z, camera scale)
-        ("The whole player", "gold = contoured | rust = never seen", 0.0, 97.5, 2.40),
-        ("The head, three-quarter", "26,172 card tris, no contour", -34.0, 173.5, 7.10),
-    )
     H = int(size * 4.6 / 3.4)
+    # (label, caption, what the pass draws, yaw, camera z, camera scale, paint the absences?)
+    panels = (
+        ("Before D104", "no `CONTOUR` on the head — no head at all", "headless", 0.0, 97.5, 2.40, False),
+        ("Now, the whole player", "gold = in the pass | rust = never seen", "drawn", 0.0, 97.5, 2.40, True),
+        ("The head, three-quarter", "the shell is in, 26,172 cards out", "drawn", -34.0, 173.5, 7.10, True),
+    )
     canvas = Image.new("RGB", (size * len(panels), H + 58 + 58), tuple(bg.astype(int)))
-    for i, (label, caption, deg, z_center, scale) in enumerate(panels):
-        drawn = _contour_coverage(atoms, True, size, H, deg, z_center, scale)
-        absent = _contour_coverage(atoms, False, size, H, deg, z_center, scale)
-        cover = np.clip(drawn + absent, 0.0, 1.0)[..., None]
-        # cards sit in front of the shell, so where they overlap the cards win, as in game
-        tint = np.where(absent[..., None] > 0.02, CONTOUR_ABSENT, CONTOUR_DRAWN)
+    for i, (label, caption, mode, deg, z_center, scale, show_absent) in enumerate(panels):
+        drawn = _contour_coverage(atoms, mode, size, H, deg, z_center, scale)
+        if show_absent:
+            absent = _contour_coverage(atoms, "absent", size, H, deg, z_center, scale)
+            cover = np.clip(drawn + absent, 0.0, 1.0)[..., None]
+            # cards sit in front of the shell, so where they overlap the cards win, as in game
+            tint = np.where(absent[..., None] > 0.02, CONTOUR_ABSENT, CONTOUR_DRAWN)
+        else:
+            cover = drawn[..., None]
+            tint = CONTOUR_DRAWN
         canvas.paste(Image.fromarray((bg * (1.0 - cover) + tint * cover).astype(np.uint8)),
                      (i * size, 58))
         d = ImageDraw.Draw(canvas)
@@ -1259,12 +1282,59 @@ def render_geralt_contour_sheet(out_path: Path, size: int = 340) -> Image.Image:
     add_header_and_badges(
         canvas,
         "dist/Geralt/Geralt_over_Rust.zip — Wall-Outline (Contour) Pass",
-        "gold = atoms whose material template carries `CONTOUR`, rust = atoms it cannot see (D104 split the head)",
+        "Rendered from the shipped materials: gold = atoms whose template carries `CONTOUR`, rust = atoms it cannot see",
         None,
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_path)
     print(f"Saved {out_path}")
+    return canvas
+
+
+def render_all_renders_sheet(out_path: Path, cols: int = 7, cell: int = 300) -> Image.Image:
+    """Every image tracked under `docs/renders/`, on one sheet, in path order.
+
+    The render tree grew into 50-odd sheets and captures across a dozen projects, and there was no
+    single place to see them: `docs/README.md` lists `renders/` as one entry by design, and the pack
+    overviews only carry the model sheets. This is that place — a contact sheet of the tracked
+    images exactly as they are on disk, captioned with their own path, so a missing or stale sheet is
+    visible at a glance. It is derived, not rendered from a pack: nothing here is evidence about a
+    mod, only an index of the evidence.
+    """
+    tree = ROOT / "docs" / "renders"
+    paths = sorted(p for p in tree.rglob("*.png") if p.resolve() != out_path.resolve())
+    narrow = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 9)
+    thumb_h, label_h = int(cell * 0.72), 34
+    rows = max(1, (len(paths) + cols - 1) // cols)
+    canvas = Image.new("RGB", (cell * cols, 58 + rows * (thumb_h + label_h)), (16, 19, 26))
+    draw = ImageDraw.Draw(canvas)
+    for i, path in enumerate(paths):
+        rel = path.relative_to(tree)
+        cx, cy = (i % cols) * cell, 58 + (i // cols) * (thumb_h + label_h)
+        draw.rectangle([cx + 2, cy + 2, cx + cell - 3, cy + thumb_h - 3], fill=(24, 28, 36))
+        with Image.open(path) as src:
+            im = src.convert("RGB")
+            im.thumbnail((cell - 8, thumb_h - 8), Image.Resampling.LANCZOS)
+            canvas.paste(im, (cx + (cell - im.width) // 2, cy + (thumb_h - im.height) // 2))
+        draw.rectangle([cx + 2, cy + thumb_h - 2, cx + cell - 3, cy + thumb_h + label_h - 4],
+                       fill=(14, 16, 22))
+        # the path, wrapped over two lines: the project/scope is the part that identifies it
+        parts = rel.parts
+        text = "/".join(parts[:-1]) if len(parts) > 1 else ""
+        draw.text((cx + 6, cy + thumb_h + 1), text[:46], fill=(150, 168, 196), font=narrow)
+        draw.text((cx + 6, cy + thumb_h + 11), parts[-1][:52], fill=(232, 238, 248), font=narrow)
+        if len(parts) > 1 and len(text) > 46:
+            draw.text((cx + 6, cy + thumb_h + 21), "…" + text[-44:], fill=(150, 168, 196), font=narrow)
+    add_header_and_badges(
+        canvas,
+        f"docs/renders — Every Tracked Render ({len(paths)} images)",
+        "Contact sheet of the render tree in path order | generated sheets and archived in-game captures"
+        " | derived index, not evidence",
+        None,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path} ({len(paths)} images)")
     return canvas
 
 
@@ -1512,6 +1582,8 @@ UNIFIED_PATHS = {
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
     # not in the numbered overview: which atoms the wall-outline pass can see (D104)
     "42_Geralt_contour.png": "geralt/model/over-rust/geralt_contour_sheet.png",
+    # not in the numbered overview: the contact sheet of the whole render tree
+    "43_all_renders.png": "overview/model/all_renders_sheet.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
@@ -1532,6 +1604,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the OfficeSuite LAS sheet, with its FPS arms panel")
     ap.add_argument("--only-beard", action="store_true",
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
+    ap.add_argument("--only-all-renders", action="store_true",
+                    help="render only the contact sheet of every tracked image under docs/renders/")
     ap.add_argument("--only-contour", action="store_true",
                     help="render only the Geralt wall-outline (contour) pass, read from the shipped materials (D104)")
     ap.add_argument("--only-arivus-v2", action="store_true",
@@ -1550,6 +1624,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_contour:
         render_geralt_contour_sheet(target_for("42_Geralt_contour.png"))
+        return
+
+    if args.only_all_renders:
+        render_all_renders_sheet(target_for("43_all_renders.png"))
         return
 
     if args.only_arivus_v2:
@@ -1755,6 +1833,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Saved {dist_ov_path}")
 
     render_hila_posture_sheet(target_for("39_Miranda_L4D2_over_Hila_posture.png"))
+    # last, so it indexes the tree as the other sheets have just left it
+    render_all_renders_sheet(target_for("43_all_renders.png"))
 
 
 if __name__ == "__main__":

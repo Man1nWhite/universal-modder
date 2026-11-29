@@ -3,6 +3,7 @@
 | Sheet | Contents |
 | --- | --- |
 | [`all_dist_mods_sheet.png`](all_dist_mods_sheet.png) | Side-by-side thumbnail grid of all 6 model packages in `dist/` (the two audio-only packs, `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` and `dist/Geralt/Geralt_VO_over_Rust.zip`, have no model sheets) |
+| [`all_renders_sheet.png`](all_renders_sheet.png) | Contact sheet of **every** tracked image under `docs/renders/` in path order — the generated sheets and the archived in-game captures together, captioned with their own paths. A derived index of the tree, not a render of a pack: it answers "what is in `docs/renders/` and is it stale" in one image. Regenerate only it with `.venv/bin/python tools/render_mod_previews.py --unified --only-all-renders` |
 
 ## Included Packages
 

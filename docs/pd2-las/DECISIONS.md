@@ -1857,9 +1857,16 @@ from documents, tests and tools, so they never change; the headings are appendix
   earlier merge existed only because the whole head was one atom; splitting the atom is the fix.
 - **The render that shows it:** [`docs/renders/geralt/model/over-rust/geralt_contour_sheet.png`](../renders/geralt/model/over-rust/geralt_contour_sheet.png)
   (`.venv/bin/python tools/render_mod_previews.py --unified --only-contour`) resolves every atom's
-  material through the shipped `.material_config` and paints the two groups apart: before this decision
-  the pass saw the suit, the gloves and the bags but no head at all. The lit sheets are unchanged by the
-  split and cannot show an outline, which is why this one exists.
+  material through the shipped `.material_config` and paints the two groups apart, in three panels:
+  *before* (no `CONTOUR` on the head, so the pass sees the suit, the gloves and the bags and no head at
+  all), *now* (the shell is in the pass, the 26,172 card triangles are not), and the head close up. The
+  lit sheets are unchanged by the split and cannot show an outline, which is why this one exists.
+- **And the render tree's own index:** [`docs/renders/overview/model/all_renders_sheet.png`](../renders/overview/model/all_renders_sheet.png)
+  (`.venv/bin/python tools/render_mod_previews.py --unified --only-all-renders`, written last in a
+  unified run) is a contact sheet of every PNG tracked under `docs/renders/`, captioned with its path.
+  It exists because the tree had grown to 53 images across a dozen projects with no single place to see
+  them, and because a regenerate-everything run changes no bytes — the index is what makes the tree
+  legible, not what proves a fix. It is derived output, not evidence about any pack.
 - **The beard, separately:** still not settled. The tangent handedness across the card UVs
   (`cross(uvdir_u, uvdir_v) . n` is -0.159 on the hair, -0.088 on the beard, 0.000 on the lashes, with a
   50/50 sign split, against -0.852/-0.995/-0.916 on the face, teeth and eyes) is a real lighting defect
