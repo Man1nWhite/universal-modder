@@ -43,7 +43,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Building and the build environment* — [D5](#d5--our-own-model-codec-byte-exact-no-blender-or-external-tool-in-the-build), [D6](#d6--retarget-by-anatomical-partition-not-per-bone-and-not-by-frame-deltas), [D7](#d7--geometry-conventions-are-the-2b-models), [D8](#d8--install-under-assetsmod_overrides), [D80](#d80--the-over-joy-zips-are-gone-the-assembly-that-wrote-them-is-the-over-hila-builder)
 
-*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D104](#d104--the-l4d2-las-pack-is-retired-its-outfit-is-a-build-intermediate-of-the-over-hila-head-pack), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack), [D105](#d105--the-over-hila-head-rises-125-cm-on-the-neck-and-is-squeezed-into-hilas-own-silhouette), [D106](#d106--the-hair-keeps-its-squeezed-silhouette-but-the-squeeze-is-relaxed-before-it-ships), [D107](#d107--a-contour-on-the-masked-geralt-head-renders-the-head-black-the-build-is-reverted), [D108](#d108--geralts-head-ships-as-vanillas-two-atom-head-pair-contoured-shell-plus-masked-cards), [D109](#d109--geralts-beard-ships-darker-than-the-supplied-art-because-it-read-as-frost-in-game), [D110](#d110--every-render-is-written-into-docsrenders-build-is-not-a-render-destination)
+*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D104](#d104--the-l4d2-las-pack-is-retired-its-outfit-is-a-build-intermediate-of-the-over-hila-head-pack), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack), [D105](#d105--the-over-hila-head-rises-125-cm-on-the-neck-and-is-squeezed-into-hilas-own-silhouette), [D106](#d106--the-hair-keeps-its-squeezed-silhouette-but-the-squeeze-is-relaxed-before-it-ships), [D107](#d107--a-contour-on-the-masked-geralt-head-renders-the-head-black-the-build-is-reverted), [D108](#d108--geralts-head-ships-as-vanillas-two-atom-head-pair-contoured-shell-plus-masked-cards), [D109](#d109--geralts-beard-ships-darker-than-the-supplied-art-because-it-read-as-frost-in-game), [D110](#d110--every-render-is-written-into-docsrenders-build-is-not-a-render-destination), [D111](#d111--the-strand-art-carries-the-separation-now-a-levels-remap-on-rusts-hair-an-orthonormal-tangent-frame-on-his-cards-a-gated-lift-on-hilas), [D112](#d112--d111-darkened-too-timidly-and-lifted-too-flatly-rusts-hair-drops-another-35--the-beard-drops-to-045-hilas-lift-becomes-a-linear-floor)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -2095,6 +2095,104 @@ from documents, tests and tools, so they never change; the headings are appendix
   `build/pd2-las/renders/`, or if `docs/renders/README.md` stops saying where renders go.
 - **Source:** the user, 2026-11-29; `docs/renders/README.md`, `tests/test_render_rules.py`.
 - **Status:** holds; every render from here is committed.
+
+### D111 — The strand art carries the separation now: a levels remap on Rust's hair, an orthonormal tangent frame on his cards, a gated lift on Hila's
+
+- **Decided:** 2026-11-29, on the user's ask (*"Fix hair and beard"*, five screenshots, the same day
+  as D107–D110): the over-Hila bob reads as one flat black mass, the over-Rust hair as a bright
+  sheet with no strand structure, and the beard as frost. Scope set with the user first: both packs'
+  hair and Geralt's beard, in the shipped bytes; v2.a/v2.b out of scope (the screenshots are the v1
+  look); the beard's colour question stays D109's (this build's beard tile is byte-identical to D109's).
+- **What the measurements said:**
+  - Rust's hair tile (the `mtr_hair` cutout) shipped at mean RGB [137.9, 137.8, 135.0] — the supplied
+    strand art is nearly flat and bright (max-channel p1/p99 ≈ 33/192, median ≈ 163) and D108's flat
+    `0.86` gain left it at 118–165: crests drove to near 255 under the game's key light with no dark
+    trough between strands, i.e. a white sheet, hue a uniform grey (saturation max 17).
+  - The basis those cards stored was sheared: `|U·V|` measured **max 0.195** (~11.3° from the
+    orthonormal frame vanilla cards keep, |U·V| ≤ 1e-7), because `compute_tangents` never
+    orthogonalised V against U — so the shader's binormal came from an inconsistent V on the strand,
+    beard and lash cards. This is the tangent half of the "frost" alongside D109's brightness half.
+  - Hila's strand art is authored crushed (max-channel p1/p50/p99 ≈ [21, 41, 82], mean ≈ 11–12),
+    so in a pack whose head material has no specular term the whole bob rendered as one black mass.
+- **Decision:** three coordinated changes, one build per pack.
+  1. **Rust's hair tile carries a levels remap, not a flat gain** (`geralt_hair_levels` in
+     `build_joy_head_mods.py`, replacing the `0.86`): the art's low anchor (30) maps onto 6 and its
+     high anchor (195) onto 156 with a gamma 1.3 through the mids. One scalar per texel — hue ratios
+     preserved exactly; troughs land far down while crests stay under 160; the tile now measures
+     mean [117.5, 117.6, 115.4], p50 120, p99 150, saturation max 17 (the test gate allows 30).
+     Cutout alpha is untouched ({0, 255}).
+  2. **Rust's head now packs with `orthonormal_tangents=True`** — the same `tangents.tangent_frames`
+     path the L4D2 head uses, with the handedness sign accumulated from the UV map per vertex.
+     Measured on the shipped model: `|U|, |V| = 1` to ≤ 4.4e-8, `|N·U|, |N·V|, |U·V|` ≤ 7.2e-8
+     (was max 0.195), per atom — the beard, strand and lash cards now get a consistent binormal
+     and their strand normal relief reads as one direction instead of sparkle.
+  3. **Hila's strand art carries a gated lift** (`lift_l4d2_hair`): gamma 0.62 on the normalised
+     value wherever max-channel < 48, blended out by a cubic smoothstep across 48..110, so the teeth,
+     the neck strip and the skin islands (all above the band) are untouched and the hair-to-neck
+     boundary crosses no seam. One scalar per texel. Measured on the shipped atlas: `m < 48` texels
+     mean 9.8 → 28.9; hair-upper mean 12.2 → 35.8, hair-mid 11.1 → 30.2, neck strip 93.7 → 99.3.
+     The mouth-interior/teeth pocket (quadrant-local x 0–270, y 420–800) is authored near-black like
+     the hair and is *not* strand art; an `exclude` box keeps it **byte-identical** to the previous
+     bytes. The face, body and eye quadrants, and the whole alpha channel, are byte-identical.
+- **Why a remap and not a repaint or a bigger flat gain:** the tracked source DDS stays the source
+  of truth (the hand-out copy and the pack ship the same pixels); a levels remap is one visible
+  constant set in the diff and is exactly revertable. A deeper flat gain (D109-style) cannot create
+  trough/crest separation — it scales the already-bright sheet down, leaving it a grey sheet. A
+  repaint would bake a judgement into an input the hand-out reads.
+- **Bytes:** `dist/Geralt/Geralt_over_Rust.zip` → **8,206,781 B**, sha256 `1cc9abac44c5941c923552e195c8135cc4a2c98e4c3ebe407b4f21ebac76bb44` (model, menu model, head_df, icon changed; `head_nm` and the beard tile are byte-identical to D109's). `dist/Miranda/Miranda_L4D2_over_Hila.zip` → **7,322,681 B**, sha256 `d261420a26207314f3446c0e87725a5d9312699606164e5c621250e281787ea1` (head_df and the icon changed; model untouched — the L4D2 head was already on orthonormal frames). The Geralt v2 builder pin moves `fd92d279…` → `1cc9abac…`; v2.a/v2.b rebuild **byte-identical** to the tracked packs (`f3d12cbc…`, `e85057f3…`) and `GERALT_V2.md` names the new pin — their atlas is built from the No Beard NIF source, so this fix does **not** reach them; if the v2 hair is wanted in the same treatment, that is one more explicit decision.
+- **Branch note:** the tracked v1 at the branch point was `fd92d279…` (8,197,315 B); the `48f4a5bc…`
+  / 8,208,044 B figures still present in older MODLOG/DECISIONS text predate the PR #96 merge and
+  were already stale there. This entry and `GERALT_V2.md` carry the figures that apply now.
+- **Offline limits:** the offline renderer cannot reproduce PD2's `mtr_hair` specular path; it shows
+  the strand separation now present in the diffuse and nothing about the game's highlight. The sheets
+  regenerated: `geralt_over_rust_sheet.png`, `geralt_beard_closeup.png`, `geralt_beard_shading.png`,
+  `miranda_l4d2_over_hila_sheet.png` (plus glasses, mask-attachment, posture-before-after, bunny-posed
+  and both overview sheets, all of which draw the rebuilt heads). The user's in-game check is the gate.
+- **Held to:** `tests/test_pd2_las.py` — the hair-tile saturation gate (≤ 30, measures 17), the
+  cutout alpha gate ({0, 255}), the top-half alpha gate (∈ [16, 32]), the eye-quadrant gate, the
+  orthonormal-basis gates; and the full suite: **1097 passed, 19 skipped**; `make -sC tools/pd2-las
+  fresh` rebuilds both head packs to the tracked sidecars.
+- **Source:** the user, 2026-11-29 (*"Fix hair and beard"*; scope settled in the same-day ask);
+  `tools/build_joy_head_mods.py` (`geralt_hair_levels`, `lift_l4d2_hair`, `orthonormal_tangents=True`);
+  in-game frames of the D108/D109 build.
+- **Status:** superseded in part by D112 (the constants and Hila's curve), which landed the same day.
+
+### D112 — D111 darkened too timidly and lifted too flatly: Rust's hair drops another ~35 %, the beard drops to 0.45, Hila's lift becomes a linear floor
+
+- **Decided:** 2026-11-29, on the owner's in-game screenshots of the hair state (`build/uploads-2026-11-29c/`):
+  *"Pretty bad."* Miranda's bob renders as glossy dark ribbons over a helmet of near-black (image shows
+  lum ~12–22 on the crown); Geralt's hair renders near-white against a mid-dark face with the beard as
+  silver grains — under the game's key light, D111's crest cap (156) was nowhere near tight enough.
+- **Evidence note:** measured pixel statistics of the five screenshots match the pre-D111 bytes (Hila's
+  hair at lum 12–22 is the crushed source art; the D111 build reads brighter), i.e. the round judged the
+  PR #96 build, not PR #98 — but the direction is unambiguous either way and D112 is built to be visibly
+  different from both.
+- **Decision:** three coordinated constant changes in one rebuild, nothing else — Rust's hair levels
+  drop (OUT_HI 156 → 108, gamma 1.3 → 1.35), the beard gain drops (0.65 → 0.45), and Hila's gamma
+  compression lift is replaced by a linear floor remap (26..96, hard pivot, one scalar per texel).
+  Rust's tangent frame (D111) and Hila's mouth-pocket/face/body/eye/alpha bytes are untouched.
+- **What changed (one constant family per symptom, nothing else):**
+  - **Rust hair levels** — `HAIR_LEVELS_OUT_LO` 6 → **4**, `HAIR_LEVELS_OUT_HI` 156 → **108**,
+    `HAIR_LEVELS_GAMMA` 1.3 → **1.35**. The shipped tile is now mean [79.7, 80.2, 77.9], p1/p50/p99
+    [4, 82, 105], saturation max 16 (gate ≤ 30).
+  - **Rust beard gain** — `BEARD_RGB_GAIN` 0.65 → **0.45** (D109's frost verdict stands; the in-game
+    captures of that build still read silver). Shipped beard quadrant mean 104 → **71.3**.
+  - **Hila strand lift** — the D111 gamma-0.62 compression lift is replaced by a direct **linear floor
+    remap**: texels with max channel ≤ `L4D2_HAIR_LIFT_PIVOT` (96) are mapped linearly into
+    `L4D2_HAIR_LIFT_FLOOR` (26)..96 (contrast inside the strand range preserved, crush gone); everything
+    above 96 is byte-identical. The mouth/teeth pocket keeps its byte-identical exclusion; face, body,
+    eye quadrants and the entire alpha channel remain byte-identical to D106/D111 (all verified in the
+    build log and by decode).
+- **Bytes:** `Geralt_over_Rust.zip` → **8,112,391 B**, sha256 `37946e66a29e8c80bec221df2c10f2c4759e65c1da6517fafe9238d81fd87032` (icon, head_df; model identical to D111 — the tangent frame stays). `Miranda_L4D2_over_Hila.zip` → **7,308,027 B**, sha256 `b75f94bc12783ad138e7bc078c0ccf3ba1a39dccaad19976f2525fd84d622231` (icon, head_df; model identical to D106). Geralt v2 pin moved `1cc9abac…` → `37946e66…`; v2.a/v2.b rebuild byte-identical (`f3d12cbc…`, `e85057f3…`); `GERALT_V2.md` updated.
+- **Still open, deliberately:** whether `generic`'s gloss lobe on the smooth card normals is the residual
+  "wet" driver on Hila's hair (her `g_head` renders with `mtr_head`, no GSMA); the next lever, if the
+  owner still sees ribbons, is the strand NM amplitude or a separate matte hair atom — both are larger
+  steps and were not taken without a round of in-game evidence.
+- **Source:** the user, 2026-11-29 ("*Pretty bad*", five in-game screenshots); D111's build and
+  `tools/build_joy_head_mods.py`.
+- **Status:** shipped in the tracked zips (PR #98 branch), **not seen in game**. The acceptance loop is
+  the same two checklist sections; if the Hila strands now read too dark, raise `L4D2_HAIR_LIFT_FLOOR`;
+  if Rust still blows out, lower `HAIR_LEVELS_OUT_HI`.
 
 ## Voice lines and the stream packs
 
