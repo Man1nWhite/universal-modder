@@ -387,6 +387,11 @@ vanilla's contour template, the hair/beard/lash cards are a masked `mtr_hair` be
 cutout is 0/255. Two symptoms are on trial together — the missing wall outline and the bright speckled
 beard. Both were reported against earlier bytes, so nothing here is confirmed yet.
 
+0. **The beard's colour is new in this build (D105).** The quadrant ships at 0.65 of the tracked
+   diffuse instead of 0.90 — a darker grey beard, chosen offline to stop it reading as frost. Look at
+   it first: if the beard now reads as hair, that part is done; if it is too dark against the hair cards
+   (which did not change), say so, the number is one constant.
+
 1. **The outline.** Whatever you did the first time (behind a wall, outline up), do it again with this
    zip installed. What to look for: the outline follows the suit up the collar **and onto the head** —
    the skull, the ears, the jaw. The hair and beard cards will not be in it (vanilla's `mtr_hair` carries

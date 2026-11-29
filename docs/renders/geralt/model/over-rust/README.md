@@ -11,4 +11,5 @@
   ```sh
   .venv/bin/python tools/render_mod_previews.py --unified --only-contour
   ```
+- **Beard brightness:** the beard quadrant is the tracked `geralt_beard_df.dds` times the builder's gain, `0.65` since D105 (`0.90` before it). The supplied art is near-white, dense strand detail, and PD2's `generic` hair material has no specular and no strand shadowing, so it read as frost in game; the darker gain is the only change here that rests on a judgement rather than a measurement.
 - **Caveats:** Suit and gloves are rendered with flat placeholder colors to isolate the replaced Geralt head, hair, beard, and collar junction. The contour sheet is a material/template diagram, not a shaded render: it answers *whether* an atom writes the outline, not what the outline looks like on screen; offline renders only.
