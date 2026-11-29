@@ -24,11 +24,9 @@ to PD2's Y+), 255 in red, 0 in blue - so the PNG is the picture the pack's atlas
 quadrant holds, not a Source-format VTF.
 
 `build_joy_head_mods.build_geralt_rust_mod` reads the DDS pair rather than the
-VTFs: the pack's atlas beard, and so `dist/Geralt/Geralt_over_Rust.zip`, is built
-from these tracked files. Re-run this tool and then `make -sC tools/pd2-las heads`
-after changing anything it reads. Re-encoding is not idempotent through lossy
-DXT5, so a byte-for-byte rebuild needs these tracked files, not a fresh run:
-`tests/test_beard_textures.py` holds the two together.
+VTFs: the Geralt pack's atlas beard was built from these tracked files until the
+pack was removed on 2026-11-29. Re-encoding is not idempotent through lossy
+DXT5, so byte-for-byte reproduction needs these tracked files, not a fresh run.
 
     python tools/extract_beard_textures.py
     python tools/extract_beard_textures.py --out build/geralt-beard   # elsewhere

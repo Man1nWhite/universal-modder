@@ -27,7 +27,7 @@ def _zip_path(name: str) -> Path:
     if not OUTFIT.is_file():
         import pytest
 
-        pytest.skip("the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+        pytest.skip("the L4D2 outfit is a build intermediate (D104): the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
     return OUTFIT
 
 REPO = Path(__file__).resolve().parents[1]
@@ -134,7 +134,13 @@ def _registrations() -> dict:
     # `build_honoko2_dae.PACKS` is the OfficeSuite body's spec; its LAS pack is retired (D103),
     # so only specs whose zip still ships are compared with the writer.
     for spec in build_honoko2_dae.PACKS:
-        if spec.pack_dir != "Miranda_LAS" and dist_path(REPO, f"{spec.pack_dir}.zip").is_file():
+        if spec.pack_dir == "Miranda_LAS":
+            continue
+        try:
+            candidate = dist_path(REPO, f"{spec.pack_dir}.zip")
+        except ValueError:
+            continue                    # a retired pack name dist_paths no longer maps (2026-11-29)
+        if candidate.is_file():
             out[spec.pack_dir] = build_honoko2_dae.registration(spec)
     return out
 
@@ -176,7 +182,7 @@ def test_that_writer_gives_each_tracked_pack_its_files():
         if told.glove_adapter:
             label = told.display_name
             assert writer.render_glove_adapter_lua(told.item_id, label) == text(f"/hooks/{told.item_id}_glove_adapter.lua"), name
-    for name in ("Miranda_LAS", "Miranda_L4D2_over_Hila"):
+    for name in ("Miranda_LAS",):
         assert writer.zip_bytes(_pack(name).items()) == _zip_path(name).read_bytes(), name
 
 

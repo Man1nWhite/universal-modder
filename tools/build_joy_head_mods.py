@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-"""Build PAYDAY 2 `mod_overrides` head-replacement mods (`Miranda_L4D2_over_Hila`, `Geralt_over_Rust`)
-and share the Old Hoxton suit-head packager used by `tools/build_arivus_v2_mod.py`.
+"""Kept for `build_arivus_hoxton_mod` (writes `Arivus_over_Hoxton_v2.zip`), plus the
+Old Hoxton suit-head packager shared with `tools/build_arivus_v2_mod.py`.
 
-The head geometry, atlases and portrait icons these packs share are assembled
+The head-replacement mods this file used to emit are gone: the L4D2 outfit was retired
+on 2026-11-28 (D104) and `Miranda_L4D2_over_Hila.zip` and `Geralt_over_Rust.zip` were removed
+on 2026-11-29 (their inputs and renders went with them). The geometry below stayed because
+`tools/build_arivus_v2_mod.py` calls it; the L4D2-specific entry points refuse to run.
+The head geometry, atlases and portrait icons these packs once shared were assembled
 from the L4D2 outfit build, `build/pd2-las/Miranda_LAS.zip`, which
 `tools/pd2-las/build_models.py` writes on demand — the LAS pack that used to ship
 that model was retired on 2026-11-28 (D104); the over Joy/Clover/Bonnie/Sydney
 variants the same code used to emit are retired, and so is the ME2 Romance head it
 wrote for Hila, once the Romance line went (D83).
-
-1. Hila (`npc_criminals_ecp_female`, from `references/templates/npc_criminals_ecp_female.7z`; no Safe House unit):
-   - `dist/Miranda/Miranda_L4D2_over_Hila.zip` (+ `.sha256`)
-   This is the one Miranda pack whose eye quadrant is the user's `references/textures/EYE_Diff.png`.
-2. Rust (`npc_criminals_punk` + Safe House `npc_criminal_punk_chill`, from `references/characters/Geralt.7z`):
-   - `dist/Geralt/Geralt_over_Rust.zip` (+ `.sha256`)
 
 Old Hoxton's `Arivus_over_Hoxton_v2.zip` calls `build_arivus_hoxton_mod` from
 `tools/build_arivus_v2_mod.py` (`heads_v2`); the earlier Random4 `.dff` v1 pack and its
@@ -3050,17 +3048,10 @@ def build_arivus_hoxton_mod(
 
 
 def main() -> None:
-    determinism.enter(__file__)
-    me2_dir = ensure_me2_extracted(EXTRACT_DIR / "me2_extract")
-    geralt_root = ensure_geralt_extracted(EXTRACT_DIR / "geralt_extract")
-    flat_nm = np.zeros((512, 512, 4), dtype=np.uint8)
-    flat_nm[:, :] = [255, 128, 0, 128]
-    sec_nm_dds = encode_rgba_dds(flat_nm)
-
-    build_l4d2_hila_head(me2_dir, sec_nm_dds=sec_nm_dds)
-    build_geralt_rust_mod(
-        geralt_root,
-        [dist_path(ROOT, "Geralt_over_Rust.zip")],
+    raise SystemExit(
+        "the L4D2/over-Hila and Geralt routes this builder used to run were retired on "
+        "2026-11-29 (packs, inputs and renders removed; see docs/pd2-las/DECISIONS.md). "
+        "The module survives for build_arivus_hoxton_mod, called by tools/build_arivus_v2_mod.py."
     )
 
 

@@ -20,7 +20,9 @@ def test_character_folders_and_retired_pack_names():
     with pytest.raises(ValueError):
         dist_path(ROOT, 'Christie_LAS.zip')
     # every name that used to live in dist/Miranda_L4D2/ is unknown now that the group is gone
-    for gone in ('Miranda_L4D2_over_Joy.zip', 'Miranda_L4D2_Busty_LAS.zip'):
+    for gone in ('Miranda_L4D2_over_Joy.zip', 'Miranda_L4D2_Busty_LAS.zip',
+                 'Miranda_L4D2_over_Hila.zip', 'Geralt_over_Rust.zip',
+                 'Geralt_over_Rust_v2.a.zip', 'Geralt_over_Rust_v2.b.zip'):
         with pytest.raises(ValueError):
             dist_path(ROOT, gone)
     # the L4D2 outfit is a build intermediate, not a pack: no folder, no name (D104)
@@ -33,8 +35,10 @@ def test_character_folders_and_retired_pack_names():
 
 def test_character_archives_live_in_references():
     refs = ROOT / 'references'
-    for name in ('characters/Geralt.7z',
-                 'characters/PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip',
-                 'templates/Arivus Head BLEND.7z', 'templates/npc_criminals_suit_1.7z'):
+    for name in ('characters/Geralt armor set.zip',
+                 'characters/Miranda Lawson Custom Outfit.zip',
+                 'templates/Arivus Head BLEND.7z', 'templates/npc_criminals_suit_1.7z',
+                 'templates/ccmt_acc_bunny.7z', 'voice/GERALT VOICE (PAYDAY 2).zip',
+                 'voice/Tokoyami Hila.7z'):
         assert (refs / name).is_file()
     assert not (ROOT / 'models').exists()

@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[1]
 OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
 needs_outfit = pytest.mark.skipif(
     not OUTFIT.is_file(),
-    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+    reason="the L4D2 outfit is a build intermediate (D104): the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
 
 
 @pytest.mark.skipif(not extract_2b.present(), reason=extract_2b.MISSING)

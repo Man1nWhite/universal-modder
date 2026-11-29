@@ -68,8 +68,8 @@ _dist_sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 from dist_paths import dist_path  # noqa: E402
 SHIPPED_MODELS = [
     (
-        "Miranda_L4D2_over_Hila.zip",
-        "Miranda L4D2 over Hila",
+        "Miranda_Custom_over_Hila.zip",
+        "Miranda Custom over Hila",
         "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model",
     ),
 ]
@@ -84,7 +84,7 @@ class TestShippedHeisterModels:
     verified end to end."""
 
     @pytest.mark.skipif(not (dist_path(REPO, SHIPPED_MODELS[0][0])).exists(), reason="dist packs not built")
-    @pytest.mark.parametrize("zip_name,prefix,model_rel", SHIPPED_MODELS, ids=["l4d2-hila"])
+    @pytest.mark.parametrize("zip_name,prefix,model_rel", SHIPPED_MODELS, ids=["miranda-custom-hila"])
     def test_every_geometry_section_round_trips(self, zip_name, prefix, model_rel):
         import zipfile
 

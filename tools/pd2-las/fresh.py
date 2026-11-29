@@ -37,17 +37,12 @@ PY = REPO / ".venv" / "bin" / "python"
 sys.path.insert(0, str(HERE))
 
 import determinism  # noqa: E402
-import extract_2b  # noqa: E402
 from pack_checksum import distribution_zips, sha256_file, verify_checksum  # noqa: E402
-from status import target as make_target  # noqa: E402
+from status import head_paths, target as make_target  # noqa: E402
 import trace_run  # noqa: E402
 
-#: What builds the tracked packs, in dependency order. The builders share a
-#: texture staging directory; the head packs consume the base Miranda ZIP.
+#: What builds the tracked packs. The builders share a texture staging directory.
 BUILDERS = {
-    # builds the L4D2 outfit itself (the LAS pack it shipped is retired, D104)
-    "heads": ["tools/build_joy_head_mods.py"],
-    "geralt_v2": ["tools/pd2-las/build_geralt_v2_mod.py"],
     # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D103)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
     # One pack per purpose-authored bark set, same id-keyed route as voices_stream.
@@ -84,12 +79,13 @@ class BuildFailed(Exception):
 
 def tracked_zips() -> list[str]:
     """Enumerate ZIPs independently of sidecars, and fail on incomplete coverage."""
-    paths = set()
-    for command in (["ls-files", "-z", "--", "dist"], ["ls-tree", "-rz", "--name-only", "HEAD", "--", "dist"]):
-        listing = subprocess.run(["git", *command], cwd=REPO, capture_output=True)
-        if listing.returncode and command[0] == "ls-files":
-            raise SystemExit(f"cannot list build inputs: {os.fsdecode(listing.stderr).strip()}")
-        paths.update(os.fsdecode(raw) for raw in listing.stdout.split(b"\0") if raw)
+    listing = subprocess.run(["git", "ls-files", "-z", "--", "dist"],
+                             cwd=REPO, capture_output=True)
+    if listing.returncode:
+        raise SystemExit(f"cannot list build inputs: {os.fsdecode(listing.stderr).strip()}")
+    # HEAD is the fallback record for tracked packs; a staged deletion is filtered out of it
+    paths = {os.fsdecode(raw) for raw in listing.stdout.split(b"\0") if raw}
+    paths |= set(head_paths("dist", root=REPO) or ())
     try:
         return distribution_zips(REPO, paths)
     except ValueError as error:
@@ -139,15 +135,14 @@ def copy_tree(tree: Path, outputs: list[str]) -> None:
 
 
 def require_env(plan: dict[str, list[str]]) -> None:
-    needs_2b = plan.keys() - {"heads", "heads_v2", "geralt_v2", "voices_stream", "voices_geralt"}
-    if not PY.is_file() or (needs_2b and not extract_2b.ready()):
-        raise SystemExit("no .venv or no current 2B templates: run `make -sC tools/pd2-las env` first")
+    if not PY.is_file():
+        raise SystemExit("no .venv: run `make -sC tools/pd2-las env` first")
 
 
 def run_builders(tree: Path, extra: dict, plan: dict[str, list[str]], trace_dir: Path | None = None) -> None:
     logs = tree.parent / "log"
     logs.mkdir(exist_ok=True)
-    env = {**os.environ, **extra, extract_2b.ENV: str(extract_2b.TEMPLATES.resolve())}
+    env = {**os.environ, **extra}
     for name, outputs in plan.items():
         occupied = [rel for zip_rel in outputs for rel in (zip_rel, zip_rel + ".sha256")
                     if (tree / rel).exists() or (tree / rel).is_symlink()]

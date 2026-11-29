@@ -64,10 +64,6 @@ jobs:
           sudo rm -f /var/lib/man-db/auto-update
           sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=1 update
           sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o Acquire::Retries=1 install -y --no-install-recommends ffmpeg
-      - name: check the tracked 2B templates
-        # The two template models are tracked since 2026-11-27 (D90); this fails when a
-        # checkout has lost them or a tracked byte is not the archive's.
-        run: python tools/pd2-las/extract_2b.py --check
       - name: verify the checked-in pack checksums
         # The suite reads the original artifacts. The independent rebuild in the
         # `packs` job writes only inside build/fresh/.
@@ -86,15 +82,10 @@ jobs:
           python tools/pd2-port/check_links.py
           python tools/gen_docs_index.py --check
           python tools/build_vo_master.py --check
-      # The L4D2 outfit is a build intermediate since its LAS pack was retired (D104): the
-      # over-Hila head pack and the geometry/determinism tests read it, and it is not in `dist/`
-      # any more. It is built here, like an input, so those tests run instead of skipping (12 s:
-      # without them the suite falls from 61.2 % to 56.8 % against its 61 % floor).
       - name: tests and skip budget
         run: |
           set -o pipefail
           mkdir -p build
-          python tools/pd2-las/build_models.py --no-previews
           python -m pytest -q -rsxX tests --cov --cov-fail-under=61 | tee build/pytest-rsxX.txt
           python tools/pd2-port/check_skip_budget.py --report build/pytest-rsxX.txt
       - run: ./bin/um --help && for g in scan fal comfy sprite render3d video win backup publish kb; do ./bin/um $g --help > /dev/null; done
@@ -169,10 +160,10 @@ jobs:
           fi
 
   packs:
-    # Every tracked pack must equal a fresh build, byte for byte. All 9 are built again in a
+    # Every tracked pack must equal a fresh build, byte for byte. All six are built again in a
     # copy of the checkout, on this runner, and each generated ZIP is compared to the verified
-    # byte digest of the original. No copied outputs can count. `env` makes the pinned .venv
-    # (the 2B template models are tracked since D90, so nothing is unpacked there). The builders put
+    # byte digest of the original. No copied outputs can count. `env` makes the pinned .venv.
+    # The builders put
     # themselves on the declared code path (tools/pd2-las/determinism.py), which is why a runner
     # with AVX-512 and one without build the same bytes. Before 2026-11-12 they did not:
     # docs/audits/2026-11-12-cpu-independence.md.

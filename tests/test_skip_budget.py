@@ -57,8 +57,8 @@ def test_what_has_no_budget_fails():
     _, failures = budget.judge(REPORT + "XFAIL tests/test_um.py::test_anything - somebody wanted it out of the way\n")
     assert failures == ["unbudgeted expected failure (xfail): tests/test_um.py::test_anything (1x)"]
 
-    _, failures = budget.judge(REPORT + "SKIPPED [4] tests/test_pd2_las.py:20: 2B templates not extracted: run make env\n")
-    assert failures == ["skip reason over budget: '2B templates not extracted' (4x, budget 0x)"]
+    _, failures = budget.judge(REPORT + "SKIPPED [2] tests/test_character_stream_packs.py:76: the arivus-old-hoxton source archive is absent (the ARIVUS VOICE zip was removed on 2026-11-29 with the retired stream packs, D89)\n")
+    assert failures == ["skip reason over budget: 'the arivus-old-hoxton source archive is absent' (2x, budget 1x)"]
 
     _, failures = budget.judge(
         REPORT + "SKIPPED [1] tests/test_pd2_las_status.py:114: Miranda_Romance_LAS is not the tracked zip in this checkout\n"

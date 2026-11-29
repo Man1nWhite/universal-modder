@@ -116,9 +116,10 @@ def test_a_pick_window_is_a_positive_window_inside_its_source():
 
 def test_only_the_stream_pack_ships():
     """D61: the BeardLib `SoundsModule` pack is gone, and nothing builds it back."""
-    beardlib = dist_path(ROOT, f"{BEARDLIB}.zip")
-    assert not beardlib.exists(), f"{beardlib.name} is back in dist/"
-    assert not beardlib.with_suffix(".zip.sha256").exists()
+    # D61 retired it; 2026-11-29 retired the last `dist/Hila` content, so dist_paths no longer
+    # maps the name: if it ever comes back, dist_paths would have to grow the group first.
+    with pytest.raises(ValueError):
+        dist_path(ROOT, f"{BEARDLIB}.zip")
 
     makefile = (ROOT / "tools" / "pd2-las" / "Makefile").read_text(encoding="utf-8")
     assert "build_hila_voice_mod.py" not in makefile

@@ -84,15 +84,15 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 
 | Pack | Last seen in game | Were those the tracked bytes? |
 | --- | --- | --- |
-| `Miranda_L4D2_LAS` (**retired 2026-11-28, D104; its model is the build the over-Hila head is baked from**) | no record | — (the outfit was never heard back on in game; what still ships is the head pack below) |
-| `Geralt_over_Rust` (split head D108; beard colour D109 → 0.45 in D112; hair levels remap + orthonormal tangent frame D113, re-cut darker in D112) | 2026-11-28, the user's in-game screenshots and report: the head has no wall outline and the beard reads as a bright speckled mass. 2026-11-29: in-game frames of the split-head build — face, hair, beard, sunglasses and suit all draw, so the split is confirmed, but the beard read as frost; then five more screenshots, the owner's one-line verdict **"Pretty bad"** | **no** — those frames are the PR #96 bytes (the D113/D112 build has never been in game); the tracked bytes are `37946e66…` (D112) |
-| `Geralt_over_Rust_v2` (user screenshots; variant/hash unknown) | 2026-11-28, character-menu close-ups show triangular neck/collar faceting and texture patches | **no** — screenshots do not identify the installed ZIP/hash; both corrected variants remove the synthetic neck bridge and still need retest |
-| `Geralt_over_Rust_v2.a` (Long Pony Tail; see [variant/build audit](GERALT_V2.md)) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
-| `Geralt_over_Rust_v2.b` (Short Pony Tail; install instead of v2.a) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
+| `Miranda_L4D2_LAS` (**retired 2026-11-28, D104; its model outlived it as the over-Hila head's build input, and the whole L4D2 line was deleted on 2026-11-29**) | no record | — (the outfit was never heard back on in game) |
+| `Geralt_over_Rust` (split head D108; beard colour D109 → 0.45 in D112; hair levels remap + orthonormal tangent frame D113, re-cut darker in D112; **deleted 2026-11-29**) | 2026-11-28, the user's in-game screenshots and report: the head has no wall outline and the beard reads as a bright speckled mass. 2026-11-29: in-game frames of the split-head build — face, hair, beard, sunglasses and suit all draw, so the split is confirmed, but the beard read as frost; then five more screenshots, the owner's one-line verdict **"Pretty bad"** | **no** — those frames are the PR #96 bytes (the D113/D112 build has never been in game); those bytes are gone from `dist/` as of 2026-11-29; git history keeps them |
+| `Geralt_over_Rust_v2` (user screenshots; variant/hash unknown; **deleted 2026-11-29**) | 2026-11-28, character-menu close-ups show triangular neck/collar faceting and texture patches | **no** — screenshots do not identify the installed ZIP/hash; the corrected variants (v2.a/v2.b) also removed and never retested |
+| `Geralt_over_Rust_v2.a` (Long Pony Tail; **deleted 2026-11-29**) | no record of the corrected 2026-11-28 bytes | — never in game; the variant/build audit it pointed at is gone with it (git history) |
+| `Geralt_over_Rust_v2.b` (Short Pony Tail; **deleted 2026-11-29**) | no record of the corrected 2026-11-28 bytes | — never in game; the variant/build audit it pointed at is gone with it (git history) |
 | `Geralt_Armor_over_Rust` (XPS scene, head only, D113) | 2026-11-29, the owner's in-game screenshots of the head in heists and the menu, with and without `a_head` sunglasses: the head, its white hair, its beard, the scar and the eye colour all read correctly — **accepted, done** | **yes** — the frames are this pack's tracked bytes (`9f7f6ad4…`), and the owner's verdict on this build is *done* |
 | `Miranda_Custom_over_Hila` (XPS scene, head only, D113; card art and lash cutout re-cut, D114) | 2026-11-29, the same batch of screenshots: the head reads *relatively normal* ("С Лоусон относительно нормально"), with two defects — the hair glares far too much and the lashes are "просто черные крылья", solid black wings | **partly** — those frames are the first build (`2fa69d24…`); the D114 re-cut has not been in game, and the fix was made from the report plus the measured source (the cards are authored near-black, the lash albedo exactly `(0, 0, 0)`) |
 | `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
-| `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100; raised on the neck and squeezed into Hila's silhouette D105; squeeze relaxed so the hair stops folding D106; strand art lifted D113, linear floor remap D112) | 2026-11-28/29, three rounds: the eyewear cutting the brow/cheek with the arm riding the hair; then (D100 bytes) *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*; then (D105 bytes) *"Good now fix hair."*; then five screenshots — the hair a glossy near-black ribbon helmet, owner's verdict **"Pretty bad"** | **no** — those frames are the PR #96 bytes (the D113/D112 build has never been in game); the tracked bytes are `b75f94bc…` (D112) |
+| `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100; raised on the neck and squeezed into Hila's silhouette D105; squeeze relaxed so the hair stops folding D106; strand art lifted D113, linear floor remap D112; **deleted 2026-11-29 with the L4D2 line**) | 2026-11-28/29, three rounds: the eyewear cutting the brow/cheek with the arm riding the hair; then (D100 bytes) *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*; then (D105 bytes) *"Good now fix hair."*; then five screenshots — the hair a glossy near-black ribbon helmet, owner's verdict **"Pretty bad"** | **no** — those frames are the PR #96 bytes (the D113/D112 build has never been in game); those bytes are gone from `dist/` as of 2026-11-29; git history keeps them |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |
 | `OfficeSuite_Head` (**retired 2026-11-26, D83**) | no record | — (the whole-character pack; the D75 wrist pass and its palettes are still checked on the `OfficeSuite` body it shared) |
 | `Miranda_Romance_LAS` (**retired 2026-11-26, D83**) | no record | — (the ME2 Romance LAS outfit and the port that built it; [`tools/pd2-port/STATUS.md`](../../tools/pd2-port/STATUS.md) is its record) |
@@ -110,11 +110,11 @@ New [OfficeSuite](../renders/honoka/in-game/officesuite/2026-11-15/README.md) me
 are archived separately; they do not establish installed hashes, first-person behavior or animation.
 
 Eight captures of `Honoko2` (no longer a tracked pack, D57) on 2026-11-15 — the outfit menu, not a
-heist — are archived under
-[`docs/renders/honoka/in-game/2026-11-15/`](../renders/honoka/in-game/2026-11-15/README.md): the purple
+heist — were archived under
+the `honoka/in-game/2026-11-15/` folder of the renders tree: the purple
 "Secret Report" blazer and skirt with the vanilla blue heister gloves over the wrist cut, from the front,
-three-quarter, side and back. An earlier set of six captures (archived at `da891d7`, removed in the
-`docs/renders/README.md` cleanup) showed the deleted TMC-only pack plus the retired outfits. Lobby/heist
+three-quarter, side and back; they were removed with the 2026-11-29 sweep, as was an earlier set of six
+captures (archived at `da891d7`, removed in the `docs/renders/README.md` cleanup). Lobby/heist
 behaviour, the inner elbow under a rifle, movement, the cuff/glove stack in every pose and the crash logs
 remain unchecked — the [checklist](in-game-checklist.md) is still waiting for a person with the game. The builds
 installed on 2026-11-15 were identified by the user, not hash-measured from the captured bytes.
@@ -128,11 +128,10 @@ installed on 2026-11-15 were identified by the user, not hash-measured from the 
   lashes drew as solid black wings (D114).
 - **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
   Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
-  has no Safe House unit to swap). Her head pack carries the user-supplied `references/textures/EYE_Diff.png`
-  in the eye quadrant (D41), and since 2026-11-27 so did the `Miranda_L4D2_LAS` outfit's `miranda_eyes`
-  texture (D84), whose build is still what the head pack is baked from - the head pack's was rebuilt then, because the quadrant it shipped had been made from an
-  earlier repaint of that picture and the builder no longer reproduced its own bytes. There is no checklist
-  for the head packs. Until someone looks at a throat again the five L4D2 packs are *offline-verified only*.
+  has no Safe House unit to swap). The over-Hila head pack carried the user-supplied
+  the user-supplied eye-diff picture in the eye quadrant (D41), and since 2026-11-27 so did the
+  `Miranda_L4D2_LAS` outfit's `miranda_eyes` texture (D84). Both were deleted on 2026-11-29 with the L4D2
+  line; git history keeps them. There is no checklist for the head packs.
 
 ## Dead ends — do not retry
 

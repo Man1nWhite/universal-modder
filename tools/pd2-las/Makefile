@@ -1,7 +1,7 @@
 # pd2-las commands. From the repo root:  make -sC tools/pd2-las <target>
 #
 # Every target is one command with no arguments to remember: the scripts carry
-# the defaults (the 2B templates directory, the output paths). `make -n <target>`
+# the defaults (the output paths). `make -n <target>`
 # prints the command, to run by hand from the repo root where there is no make.
 #
 # Keep the -s. GNU make wraps the output of a bare `make -C` in "Entering
@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads heads_v2 xps_heads geralt_v2 voices_stream voices_geralt voices_tables
+.PHONY: help status env bunny heads_v2 xps_heads voices_stream voices_geralt voices_tables
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -36,23 +36,17 @@ help:       ## list the targets
 status:     ## one JSON object: environment, all tracked packs, the next command (needs no venv)
 	@cd "$(ROOT)" && $(SYS_PY) $(HERE)/status.py
 
-env:        ## once per fresh clone or restarted sandbox: missing tracked files, pinned .venv, 2B template models; then status
+env:        ## once per fresh clone or restarted sandbox: missing tracked files, pinned .venv; then status
 	@cd "$(ROOT)" && bash $(HERE)/recover_env.sh
 
 bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop to It (bunny), body + FPS arms -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_bunny_body_mod.py)
-
-heads:      ## Miranda_L4D2_over_Hila, Geralt_over_Rust -> dist/Miranda/, dist/Geralt/; builds the L4D2 outfit it reads (build/pd2-las/)
-	$(call BUILD,tools/build_joy_head_mods.py)
 
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
 	$(call BUILD,tools/build_arivus_v2_mod.py)
 
 xps_heads:  ## Geralt_Armor_over_Rust, Miranda_Custom_over_Hila: head-only replacements from the XPS scenes -> dist/Geralt/, dist/Miranda/
 	$(call BUILD,tools/build_xps_head_mods.py)
-
-geralt_v2: ## Geralt_over_Rust_v2.a (long ponytail) + v2.b (short ponytail), from the audited No Beard NIF -> dist/Geralt/
-	$(call BUILD,$(HERE)/build_geralt_v2_mod.py)
 
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_hila_stream_mod.py)
@@ -63,14 +57,6 @@ voices_geralt:  ## Geralt_VO_over_Rust: Geralt's 36 Ogg Vorbis takes over Rust (
 voices_tables:  ## the Rust and Old Hoxton stream tables (slot -> bank -> id) -> voice_lines_vox/targets/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
-# Geralt_VO_over_Rust_Stream / Arivus_VO_over_Hoxton_Stream (shared regular_vox .stream packs)
-# were retired and deleted from dist/ 2026-11-28 (D89); Geralt_VO_over_Rust now ships via
-# BeardLib <Sounds> + lifecycle fix above (voices_geralt). The stream builder remains for char_rust.
-# Not a BUILD target: the re-keyed pack is not tracked in dist/ until the id map exists (D74),
-# so `fresh` and `status` do not own it - the builder prints its own state.
-voices_char_rust:  ## Geralt's takes onto Rust's own char_rust bank (refuses until voice_lines_vox/geralt/char_rust_ids.csv names every id)
-	@cd "$(ROOT)" && $(PY) tools/build_character_stream_mod.py --pack geralt-rust --bank char_rust
-
 # Not a BUILD target either: an import is an input, not a pack, so `fresh`/`status` do not own it.
 voices_sheets:  ## import a community voice-line sheet (id | who | what | notes) -> voice_lines_vox/sheets/ ; SHEET=references/sheets/<file>.csv WANT=Rust
 	@cd "$(ROOT)" && test -n "$(SHEET)" || { echo "usage: make -sC tools/pd2-las voices_sheets SHEET=references/sheets/<file>.csv [WANT=Rust]"; exit 1; }
@@ -80,16 +66,7 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | notes)
 voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/
 	@cd "$(ROOT)" && $(PY) tools/build_vo_master.py
 
-# The outfit the head packs read is a build intermediate now (D104): build_joy_head_mods.py
-# writes build/pd2-las/Miranda_LAS.zip itself when it is missing, so nothing here depends on it.
-
-all: bunny heads heads_v2 geralt_v2 voices_stream voices_geralt  ## every tracked pack
-
-inventory:  ## what the source archive contains -> tools/pd2-las/source_inventory.json, the tracked record (and stdout)
-	cd "$(ROOT)" && $(PY) $(HERE)/build_las.py --stage inventory --out $(HERE)
-
-audit:      ## the mip levels of the face and eye textures against the pictures they stand for (Markdown on stdout)
-	cd "$(ROOT)" && $(PY) $(HERE)/mip_audit.py
+all: bunny heads_v2 xps_heads voices_stream voices_geralt  ## every tracked pack
 
 fresh:      ## every tracked pack built again in a copy of the tree and compared with its tracked sha256, no tolerance
 	cd "$(ROOT)" && $(PY) $(HERE)/fresh.py check

@@ -23,11 +23,7 @@ import mip_audit  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
     not mip_audit.PACK.is_file(),
-    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
-
-
-@pytest.mark.skipif(not (REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip").is_file(),
-                    reason="the L4D2 source zip is missing; restore it with `git checkout -- references`")
+    reason="the L4D2 outfit is a build intermediate (D104): the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
 
 
 def test_ciede2000_matches_the_published_test_pairs():

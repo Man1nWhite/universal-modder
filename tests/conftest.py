@@ -6,11 +6,11 @@ Two problems are fixed here, both of them a fresh clone's first five minutes:
   order. That is one `sys.path[:0] = [...]` per file to keep in sync; `pytest` imports this
   module before collecting, so one line here does the same job for all of them.
 
-* The 2B reference templates (`references/templates/2b/{2b,fps_2b}.model`) are tracked build
-  inputs (from 2026-11-27, D92). A checkout that has lost them used to report four *failures*
-  with `FileNotFoundError: .../2b.model`; now the suite skips the tests that read them with
-  `tools/pd2-las/extract_2b.MISSING` as the reason — the wording the skip budget knows
-  (`tools/pd2-port/check_skip_budget.py`), and the command that restores them is in it.
+* The 2B reference templates (`references/templates/2b/{2b,fps_2b}.model`) are tracked
+  build inputs (2026-11-27, D92). They left the tree with the LAS outfit route on
+  2026-11-29 and came back the same day for the kept `OfficeSuite_over_Bunny` chain
+  (D117). The suite reads them; `tools/pd2-las/extract_2b.MISSING` stays for a checkout
+  that lacks them.
 """
 from __future__ import annotations
 

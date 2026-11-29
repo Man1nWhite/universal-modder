@@ -2,10 +2,10 @@
 
 A tag is a moving pointer: `actions/checkout@v4` is whatever commit the maintainer moved `v4`
 to this morning, and one of the jobs that ran it holds `contents: write`. The same is true of
-`node-unrar-js@2.0.2`, which reads members out of the 2B reference archive (the two template
-models every OfficeSuite pack is skinned onto are tracked since D92, but the archive's textures
-are still read on demand): a patch release on npm changes what a diagnostic sees with no commit
-in this repository.
+`node-unrar-js@2.0.2`, which reads members out of a RAR5 archive on demand (the 2B pack was
+removed on 2026-11-29 with the LAS route; `extract_2b.read_member` stays for diagnostics run
+against the archive from git history): a patch release on npm changes what a diagnostic sees
+with no commit in this repository.
 
 So: actions name a 40-character commit with the release in a comment, `package.json` names an
 exact version, and `package-lock.json` agrees with it. `dependabot.yml` moves all of it weekly,

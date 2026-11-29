@@ -81,7 +81,7 @@ DEFAULT_TEMPLATES = extract_2b.TEMPLATES
 DEFAULT_OUT = REPO / "build" / "honoko2" / "dist"
 DEFAULT_WORK = REPO / "build" / "honoko2"
 DAE_PATH = REPO / "references" / "honoka" / "Honoka_DOAXVV_Secret_Reportout.dae"
-SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"
+SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"  # tracked again 2026-11-29 (D117): the kept bunny chain rebuilds from it
 TMC_NAME = "Honoka_DOAXVV_Secret_Report.TMC"
 TEX_DIR = REPO / "references" / "honoka"
 

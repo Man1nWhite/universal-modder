@@ -9,38 +9,34 @@ of them.
 
 ## What this fork adds
 
-PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: full-body and body-only Legendary Armour
-Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt, plus separate
-Geralt-over-Rust v2.a long-hair and v2.b short-hair packs, and two head-only packs taken from the owners'
-XPS scenes — `Geralt_Armor_over_Rust` and `Miranda_Custom_over_Hila`, D113), a native OfficeSuite + Miranda Romance body-and-head
-replacement for Hila, and the fork's audio — Miranda
+PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSuite body as a native
+outfit over Hop to It (`OfficeSuite_over_Bunny`), two head-only packs taken from the owners' XPS scenes
+(`Geralt_Armor_over_Rust` and `Miranda_Custom_over_Hila`, D113), a head replacement over Old Hoxton
+sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`), and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
 (`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
 `install` and `format` tabs), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
 via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D97).
-The two shared-bank character packs that used to ship alongside Hila's
-(`Geralt_VO_over_Rust_Stream`, `Arivus_VO_over_Hoxton_Stream`) were retired and deleted on
-2026-11-28 (D89) — never heard in game; the Hila pack is the only VO `.stream` pack.
+The retired lines (the L4D2 LAS outfit, the L4D2 and v2 head packs over Hila and Rust, the Romance
+line) were removed on 2026-11-29; git history keeps them.
 Three pipelines under `tools/` build them; [`tools/README.md`](tools/README.md) says which builds what, how a
 pack is installed and what the pipelines share.
 
 ## Packs and previews
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
-  [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the whole-family
-  packs: the OfficeSuite body over the vanilla bunny outfit, the L4D2 head over Hila, the custom-outfit
-  head over Hila and the voice swap. Both LAS outfits this repository used to ship are gone as packs: `OfficeSuite.zip` on
-  2026-11-28 (D103) and `Miranda_L4D2_LAS.zip` the same day (D104), their bodies built on demand
-  under `build/` — the OfficeSuite body ships inside `OfficeSuite_over_Bunny.zip`, and the L4D2
-  outfit is the model the over-Hila head pack is baked from. **The head replacement over Hila is
-  untouched and still installs.**
+  [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
+  over the vanilla bunny outfit, the custom-outfit head over Hila and the voice swap. The retired
+  lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
+  the L4D2 over-Hila head pack, both Geralt v2 hairstyle packs and the split-head Rust pack on
+  2026-11-29; their builds either live on as build intermediates under `build/` (the OfficeSuite
+  body inside `OfficeSuite_over_Bunny.zip`) or are gone entirely. Git history keeps the rest.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
   renders stay in [`docs/renders/`](docs/renders/README.md) as the record.
 - See the user-supplied [OfficeSuite](docs/renders/honoka/in-game/officesuite/2026-11-15/README.md) screenshots,
-  [all packs](docs/renders/overview/model/all_dist_mods_sheet.png), or the
-  [Arivus over Old Hoxton v2](docs/renders/arivus/model/over-hoxton-v2/README.md) sheet, and the
+  the [Arivus over Old Hoxton v2](docs/renders/arivus/model/over-hoxton-v2/README.md) sheet, and the
   [render index](docs/renders/README.md). Software renders are not proof of in-game behavior;
   screenshots do not establish the installed pack hashes.
 - Sources and templates are catalogued in [`references/README.md`](references/README.md). The

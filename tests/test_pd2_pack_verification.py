@@ -22,7 +22,7 @@ from pack_checksum import sidecar_path, write_checksum  # noqa: E402
 #: The L4D2 outfit build, a build intermediate since its LAS pack was retired (D104).
 L4D2 = ROOT / "build" / "pd2-las" / "Miranda_LAS.zip"
 
-pytestmark = pytest.mark.skipif(not L4D2.is_file(), reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+pytestmark = pytest.mark.skipif(not L4D2.is_file(), reason="the L4D2 outfit is a build intermediate (D104): the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
 
 
 def cli(script, *args):

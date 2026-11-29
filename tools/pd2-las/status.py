@@ -13,9 +13,9 @@ used to quote and get wrong:
 - ``ready``: are the required inputs, pinned environment, and intact ZIP pairs
   present? ``hint`` suggests what to do if not. Use ``fresh`` to prove a rebuild.
 - ``env``:   is there a ``.venv`` with the pinned versions of ``pins.txt``,
-  are the 2B templates unpacked (``extract_2b.TEMPLATES``), are the source
-  archives there, and how many tracked files are missing from the checkout (a
-  restarted sandbox deletes ``dist/``, ``build/`` and ``node_modules/``).
+  are the source archives there, and how many tracked files are missing from
+  the checkout (a restarted sandbox deletes ``dist/``, ``build/`` and
+  ``node_modules/``).
 - ``packs``: per pack in ``dist/`` its size, its sha256, the make target that
   rebuilds it, and ``is``:
     ``tracked``  the zip is byte for byte what git tracks (``ok`` where there is no git to ask)
@@ -42,31 +42,16 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
-import extract_2b  # noqa: E402
 import packs  # noqa: E402
 from pack_checksum import read_checksum, sha256_file, sidecar_path  # noqa: E402
 
-#: the tracked 2B template models: the default of every builder's --templates
-TEMPLATES = extract_2b.TEMPLATES
-
 #: archives and inputs the builders read (repo-relative)
 INPUTS = (
-    "references/characters/l4d2_miranda_lawson_1.zip",
-    "references/characters/PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip",
-    "references/characters/Geralt.7z",
-    "references/geralt-v2/No_Beard_Version/No Beard Version-88913-1.zip",
-    "references/geralt-v2/No_Beard_Version/SOURCE.txt",
-    "references/textures/geralt_head_df.dds",
-    "references/textures/geralt_head_nm.dds",
-    "references/textures/geralt_beard_df.dds",
-    "references/textures/geralt_beard_nm.dds",
     "references/textures/old_hoxton_head_df.dds",
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",
     "references/templates/ccmt_acc_bunny.7z",
-    "references/textures/EYE_Diff.png",
     "references/textures/icon_header_128x128_bgra8.dds",   # the head packs' icon header
-    "references/templates/2b.rar",
     "references/templates/Heister - FPS Gloves in TPS 2.zip",
     # Arivus_over_Hoxton_v2: the owner's scene, and the digest the builder actually reads
     "references/templates/Arivus Head BLEND.7z",
@@ -74,19 +59,15 @@ INPUTS = (
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",
     "references/honoka/Tex_07(L_7)3.dds",
     "references/honoka/Tex_23(L_23)2.dds",
-    "references/templates/Outfit for Honoka-109-1-1-1628020933.zip",
     # the stream targets: the container pack, and the clips the two VO routes cut from
     "references/voice/Tokoyami Hila.7z",
     "references/voice/Голос Лоусон.7z",
     "references/voice/LAWSON VOICE (PAYDAY 2).7z",
     "references/voice/GERALT VOICE (PAYDAY 2).zip",
-    "references/voice/ARIVUS VOICE (PAYDAY 2).zip",
-    "references/voice/Marine VO for Rust.7z.001",
 )
 
-#: pack -> make target, from the one table (`packs.py`); every other *_over_* pack is a head
+#: pack -> make target, from the one table (`packs.py`)
 TARGETS = dict(packs.TARGETS)
-HEADS = "heads"
 
 MAKE = "make -sC tools/pd2-las"
 ENV = f"{MAKE} env"
@@ -98,7 +79,7 @@ WIPED = ("dist", "node_modules")
 
 
 def target(name: str) -> str | None:
-    return TARGETS.get(name) or (HEADS if "_over_" in name else None)
+    return TARGETS.get(name)
 
 
 def pack_paths(include_head: bool = False) -> dict[str, str]:
@@ -109,11 +90,15 @@ def pack_paths(include_head: bool = False) -> dict[str, str]:
     tests and `pack_names()` must drop a pack in the same commit that `git rm`s it (a
     staged deletion used to leave every pack-walking test red until it was committed),
     while `collect()` passes `include_head=True` so `make status` still names a pair the
-    worktree has lost as `missing` instead of quietly forgetting it.
+    worktree has lost as `missing` instead of quietly forgetting it — including during a
+    staged deletion, until the commit drops it from HEAD too.
     """
     paths = set(git("ls-files", "-z", "--", "dist") or [])
     paths |= {p.relative_to(REPO).as_posix() for p in (REPO / "dist").rglob("*") if p.is_file()}
     if include_head:
+        # kept in full on purpose: a pair whose deletion is staged is still named here, so
+        # `make status` reports the loss instead of forgetting it (see the two staged-deletion
+        # tests). The entries drop out on their own in the commit that removes them.
         paths |= set(git("ls-tree", "-rz", "--name-only", "HEAD", "--", "dist") or [])
     zips = {rel.removesuffix(".sha256") for rel in paths if rel.endswith((".zip", ".zip.sha256"))}
     packs = {Path(rel).stem: rel for rel in sorted(zips)}
@@ -144,29 +129,51 @@ def venv_versions() -> dict[str, str]:
     return found
 
 
-def git(*args: str) -> list[str] | None:
-    """Paths git prints for this checkout, or None where REPO is not the top of a git work tree.
+def git(*args: str, root: Path | None = None) -> list[str] | None:
+    """Paths git prints for this checkout, or None where it is not the top of a git work tree.
 
     Handles detached HEAD, missing git binary, and non-UTF8 paths via surrogateescape.
-    Returns None when git is unavailable or REPO is not a work tree.
+    Returns None when git is unavailable or the checkout is not a work tree. `root`
+    names another checkout; callers that get their REPO monkeypatched to a fixture pass it.
     """
+    base = REPO if root is None else Path(root)
     exe = shutil.which("git")
     if not exe:
         return None
     try:
-        top = subprocess.run([exe, "-C", str(REPO), "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5)
+        top = subprocess.run([exe, "-C", str(base), "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5)
         if top.returncode != 0:
             return None
         try:
             resolved = Path(top.stdout.strip()).resolve()
         except (OSError, ValueError):
             return None
-        if resolved != REPO.resolve():
+        if resolved != base.resolve():
             return None
-        out = subprocess.run([exe, "-C", str(REPO), *args], capture_output=True, check=True, timeout=10).stdout
+        out = subprocess.run([exe, "-C", str(base), *args], capture_output=True, check=True, timeout=10).stdout
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
     return [raw.decode("utf-8", "surrogateescape") for raw in out.split(b"\0") if raw]
+
+
+def head_paths(*pathspec: str, root: Path | None = None) -> list[str] | None:
+    """`git ls-tree HEAD` for `pathspec`, minus whatever is staged for deletion.
+
+    A staged deletion is the checkout's own statement that a path is on its way out:
+    until it is committed, HEAD still lists it, and any inventory built from HEAD would
+    owe a file that no longer exists. Filtering on `git diff --cached --diff-filter=D`
+    keeps an inventory consistent while a removal is in flight; post-commit the filter
+    is empty and this is exactly `ls-tree`. `root` names another checkout; callers that
+    get their REPO monkeypatched to a fixture pass it.
+    """
+    head = git("ls-tree", "-rz", "--name-only", "HEAD", "--", *pathspec, root=root)
+    if head is None:
+        return None
+    staged = git("diff", "--cached", "-z", "--name-only", "--diff-filter=D", "HEAD", "--", *pathspec, root=root)
+    if staged:
+        gone = set(staged)
+        head = [path for path in head if path not in gone]
+    return head
 
 
 def pack_status(name: str, rel: str, committed: set[str] | None,
@@ -209,11 +216,11 @@ def collect(only: list[str] | None = None, full: bool = False) -> dict:
         venv = any((REPO / ".venv" / sub).is_file() for sub in ("bin/python", "Scripts/python.exe"))
         gone = git("ls-files", "-z", "--deleted", "--", *WIPED, "references")
         env: dict[str, object] = {"venv": venv, "pins_ok": venv and all(have.get(k) == v for k, v in want.items()),
-               "templates": extract_2b.ready(), "inputs": all((REPO / rel).is_file() for rel in INPUTS),
+               "inputs": all((REPO / rel).is_file() for rel in INPUTS),
                "tracked_files_missing": len(gone or [])}
         if venv and not env["pins_ok"]:
             env.update(pinned=want, installed=have)
-        if not all(env[key] for key in ("pins_ok", "templates", "inputs")) or env["tracked_files_missing"]:
+        if not all(env[key] for key in ("pins_ok", "inputs")) or env["tracked_files_missing"]:
             hint = ENV
         status = {"ready": hint is None, "hint": hint, "env": env, "packs": packs}
     if "changed" in states and not hint:
@@ -240,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     full = "--sha256" in args
     only = [arg for arg in args if arg != "--sha256"]
-    known = set(pack_paths(include_head=True)) | set(TARGETS.values()) | {HEADS}
+    known = set(pack_paths(include_head=True)) | set(TARGETS.values())
     if set(only) - known:
         print(f"status.py: not a pack or a make target that builds one: {sorted(set(only) - known)}", file=sys.stderr)
         return 2

@@ -1,16 +1,19 @@
 # Honoka "Secret Report" TMC — decode findings and rigged export (2026-11-14/15)
 
-**Status: decode complete; the rigged export is tracked.** This page is the record of the source file. The outfits
-that ships is `OfficeSuite`, built from the Collada export and using this TMC only for its skin weights and
-joint world binds (`docs/pd2-las/DECISIONS.md`, D40–D46, D50); the TMC-only pack built here in 2026-11-15 was deleted
-the same day. Read the decode sections as written; the last section says what the shipped build takes from this file.
+**Status: decode complete; the rigged export is tracked.** This page is the record of the source file.
+`OfficeSuite` ships today from the Collada export tracked in `references/honoka/`, using this TMC only for its
+skin weights and joint world binds (`docs/pd2-las/DECISIONS.md`, D40–D46, D50); the TMC-only pack built here in
+2026-11-15 was deleted the same day. The source zip itself was deleted on 2026-11-29 with the retired LAS chain
+(git history keeps it); the archive is no longer an input a build can read, and the TMC inside it is gone with
+it. The Collada export, the rigged `.glb` and the `.dds` set live in `references/honoka/`. Read the decode
+sections as written; the last section says what the shipped build takes from this file.
 
 ## Source
 
 | File | sha256 |
 |---|---|
-| `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` | `86fc084c7310e9cd78bfb39cd4bb15486a15295f1c233c754492e1c4f572e154` |
-| `Honoka_DOAXVV_Secret_Report.TMC` (in the zip) | `12d4f370ee47a183bfc3ba4792b7fda47b4176b13444a87745c89089cefa129b` |
+| `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` (tracked again since D117) | `86fc084c7310e9cd78bfb39cd4bb15486a15295f1c233c754492e1c4f572e154` |
+| `Honoka_DOAXVV_Secret_Report.TMC` (in the zip above) | `12d4f370ee47a183bfc3ba4792b7fda47b4176b13444a87745c89089cefa129b` |
 | `references/honoka/Honoka_DOAXVV_Secret_Report_ALL_EXPORT.OBJ` (3rd-party dump) | `e6e2529018eff64d84721f1468538abc9750564265ca7ea01b2e0bdebe97f4bd` |
 | `references/honoka/Honoka_DOAXVV_Secret_Report.rigged.glb` (this repo's export, regenerated 2026-11-15 with palette-remapped joints and normal-aligned winding) | `ef23c55e738bf857b2b04ace890c4dffa3413f7d1e831bef7dd438e05940c326` |
 
@@ -224,9 +227,11 @@ heuristic. `runtime_verified` stays `false`.
 
 `OfficeSuite` is built by `tools/pd2-las/build_honoko2_dae.py` from
 `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae`, which carries the six material slots the source binds and
-the buttoned suit. The TMC-only pack this page used to describe — three merged material slots over the raw TMC
-meshes, the unbuttoned `WGT_cap2` jacket laid over the buttoned `WGT_headdress2` suit — was deleted on 2026-11-15
-at the owner's direction; its bytes stay in git history (`ce1d1c0`, `2e49f14`). See D40–D46, D50.
+the buttoned suit; the builder is kept, but its `--source-zip` default (the deleted archive above) means it cannot
+run until the archive is restored from git history or the DAE is supplied directly. The TMC-only pack this page
+used to describe — three merged material slots over the raw TMC meshes, the unbuttoned `WGT_cap2` jacket laid over
+the buttoned `WGT_headdress2` suit — was deleted on 2026-11-15 at the owner's direction; its bytes stay in git
+history (`ce1d1c0`, `2e49f14`). See D40–D46, D50.
 
 What the shipped build still takes from this file:
 

@@ -1,3 +1,13 @@
+## 2026-11-29 — the kept bunny chain's inputs come back: D117
+
+**The ask.** *"Restore the three inputs (keep six packs)."* — the owner, after the `packs` job on PR #100 failed: `bunny did not build (exit 1): 2B templates not found in references/templates/2b`. The six kept packs include `OfficeSuite_over_Bunny`; its body builds through `build_honoko2_dae.py` (the Honoka "Secret Report" Collada export + the Outfit-109 TMC archive for the skinning weights) and retargets onto the 2B template skeleton — three files the D115 sweep deleted four hours earlier.
+
+**What came back.** Exactly those three, byte for byte, sha256 re-verified against the recorded digests: `references/templates/2b/2b.model` and `fps_2b.model` (the D92 digests `f2d09f97…` / `7de45adb…`), and `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` (`86fc084c…`, the digest `docs/pd2-las/honoka-tmc-format.md` records). NOT restored: `2b.rar` (the LAS registration, retired with the line) and every L4D2/LAS/Geralt input — the omission in `[tool.coverage.run]` is unchanged.
+
+**What was re-tightened, not widened.** The two permanent-removal skip budgets that outlived their reason (`2B template models were removed from` 28x, `Honoka TMC source archive is not present` 4x) are deleted from `check_skip_budget.ALLOWED`; the stale "nothing restores the templates" notes in `extract_2b.py`, `tests/conftest.py`, `tests/test_pd2_las_status.py`, `tests/test_build_models.py`, `tools/pd2-las/README.md`, `recover_env.sh`, `build_models.py` (the `require_templates` refusal), `build_honoko2_dae.py`, `render_honoka.py`, `docs/pd2-las/honoka-tmc-format.md` now describe the restore. D117 in DECISIONS; D115/D116 left untouched as history.
+
+**State.** The suite runs the template/TMC tests again instead of skipping them; gates green locally; the `packs` job rebuilds all six from scratch on the next push.
+
 ## 2026-11-28 — the head over Hila rises on the neck and meets vanilla Hila's silhouette (D105)
 
 **The ask.** *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*
