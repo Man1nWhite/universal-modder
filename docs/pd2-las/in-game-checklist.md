@@ -390,13 +390,12 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
 5. **Other hats/masks.** The fit is measured against Hila's own head, not accessory meshes (the repo
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
-6. **Hair colour (D111, new in this build).** The strand art shipped crushed black; it now carries a
-   gated lift (gamma 0.62 under max-channel 48, fading out by 110) so the strands read with structure
-   instead of one black mass. The mouth-interior/teeth art is byte-identical to the D106 bytes, as are
-   the face, the body and the eyes. What to look for: the hair reading as dark brown with visible
-   strands — if it still reads as a black mass, say so; if it reads grey, washed-out or lighter than
-   the rest of the face, say so too — the lift strength is one number (`L4D2_HAIR_LIFT_GAMMA`), not a
-   resculpt.
+6. **Hair colour (D111/D112).** The strand art shipped crushed black; D111 lifted it (gamma 0.62,
+   later seen as wet glossy ribbons), D112 now remaps it linearly — texels at or below max-channel 96
+   land in 26..96, everything above untouched. The mouth-interior/teeth art is byte-identical to the
+   D106 bytes, as are the face, the body and the eyes. What to look for: the hair reading as dark brown
+   with strand structure — if it is still a black mass, say so (raise `L4D2_HAIR_LIFT_FLOOR`); if it
+   reads washed-out or light, say so too (lower it) — one number, not a resculpt.
 
 ## Geralt over Rust v2 neck and collar correction (retest required)
 
@@ -434,15 +433,13 @@ vanilla's contour template, the hair/beard/lash cards are a masked `mtr_hair` be
 cutout is 0/255. Two symptoms are on trial together — the missing wall outline and the bright speckled
 beard. Both were reported against earlier bytes, so nothing here is confirmed yet.
 
-0. **The beard's colour is new in this build (D109).** The quadrant ships at 0.65 of the tracked
-   diffuse instead of 0.90 — a darker grey beard, chosen offline to stop it reading as frost. Look at
-   it first: if the beard now reads as hair, that part is done; if it is too dark against the hair cards
-   (which did not change), say so, the number is one constant. Note the build also moved the *hair*
-   (D111): the hair tile carries a levels remap with the crests held under 160 and the troughs pushed
-   down, and the card meshes now store an orthonormal tangent frame (`|U·V|` was max 0.195, now ≤ 7.2e-8)
-   so the strand relief lights as one direction. If the beard and hair now read as one mass of dark
-   grey with no strand separation in either, that is the single most useful thing to report — the two
-   constants it would move are `HAIR_LEVELS_OUT_HI` and `BEARD_RGB_GAIN`.
+0. **The beard's colour moved again (D109 -> D112).** It ships at 0.45 of the tracked diffuse now
+   (was 0.65): the owner's in-game captures of the D109 build still read silver grains against the
+   face. The hair tile moved as well: its levels remap now lands the crests at ~108 (was 156) after
+   the same captures showed the D111 tile near-white under the game's key light, and the strand cards
+   carry the orthonormal tangent frame from D111 (`|U·V|` was max 0.195). If the beard and hair now
+   read as one mass of dark grey with no strand separation in either, that is the single most useful
+   thing to report — the two constants it would move are `HAIR_LEVELS_OUT_HI` and `BEARD_RGB_GAIN`.
 
 1. **The outline.** Whatever you did the first time (behind a wall, outline up), do it again with this
    zip installed. What to look for: the outline follows the suit up the collar **and onto the head** —

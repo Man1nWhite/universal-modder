@@ -493,22 +493,25 @@ L4D2_TGT_EYE_YZ = (15.70, 173.80)
 L4D2_POSTURE_BLEND_Z = (156.0, 163.2)  # 0 at collar rim/skirt (z<=156.0), 1 on head/seam (z>=163.2)
 L4D2_THROAT_ARCH_CM = 0.90
 
-#: Geralt's beard quadrant is the tracked diffuse times this gain (D109). The supplied art is
-#: near-white and read as frost under PD2's lighting, so the beard ships darker than the hair.
-BEARD_RGB_GAIN = 0.65
+#: Geralt's beard quadrant is the tracked diffuse times this gain. The supplied art is near-white
+#: (mean 164) and reads as frost under PD2's lighting. D109 shipped 0.65 (mean 104); the owner's
+#: in-game screenshots of that build (2026-11-29) still read "silver grains", so D112 ships 0.45
+#: (mean ~72) — one constant, revertible.
+BEARD_RGB_GAIN = 0.45
 
-#: Geralt's hair quadrant (D111). The supplied strand art is nearly flat and bright
-#: (max-channel p1/p99 ~33/192, median ~163): under the old flat 0.86 it sat at
-#: 138-165, so the crests clipped to white under the game's key light and the strands
-#: had no dark separation to read against. The levels remap anchors the art's own
-#: percentiles and sinks the troughs towards black, keeping the crests under 160.
-#: One scalar per texel, so hue and per-texel chroma ratios are preserved exactly,
-#: exactly as the flat gain preserved them.
+#: Geralt's hair quadrant (D111, re-cut D112). The supplied strand art is nearly flat and bright
+#: (max-channel p1/p99 ~33/192, median ~163): under the old flat 0.86 it sat at 138-165, so the crests
+#: clipped to white under the game's key light and the strands had no dark separation to read against
+#: ("white foil"). The levels remap anchors the art's own percentiles and sinks the whole curve far
+#: down: crests land at OUT_HI, troughs on OUT_LO, keeping per-texel hue and chroma ratios.
+#: D112 (in-game screenshots, 2026-11-29): D111's OUT_HI 156 was far too hot — the game renders this
+#: tile near-white against a mid-dark skin. The remap now sinks the tile into the 4..108 band
+#: (mean ~58), in line with how dark Rust's own painted face plays.
 HAIR_LEVELS_LO = 30.0  # the art's low anchor (its p1); below it the texels land on OUT_LO
 HAIR_LEVELS_HI = 195.0  # the art's high anchor (its p99); above it the texels land on OUT_HI
-HAIR_LEVELS_OUT_LO = 6.0
-HAIR_LEVELS_OUT_HI = 156.0
-HAIR_LEVELS_GAMMA = 1.3  # the mid-tone curve: the troughs fall faster than the crests
+HAIR_LEVELS_OUT_LO = 4.0
+HAIR_LEVELS_OUT_HI = 108.0
+HAIR_LEVELS_GAMMA = 1.35  # the mid-tone curve: the troughs fall faster than the crests
 
 
 def geralt_hair_levels(rgb: np.ndarray) -> np.ndarray:
@@ -2196,25 +2199,27 @@ def render_head_portrait(
     return Image.fromarray(img)
 
 
-#: The over-Hila strand art (D111). The L4D2 head texture's hair islands are authored nearly
-#: black (max-channel mean ~19, the strand mass below ~45), so with an `mtr_head` that has no
-#: specular term they stayed a flat black mass in game ("flat", as the owner put it). The lift
-#: raises only texels dark enough to be hair, fading to zero across the 48..110 max-channel
-#: band so the teeth, the neck strip and the skin islands are left untouched; one scalar per
-#: texel, so hue is preserved exactly.
-L4D2_HAIR_LIFT_GAMMA = 0.62
-L4D2_HAIR_LIFT_FULL = 48.0
-L4D2_HAIR_LIFT_FADE = 110.0
+#: The over-Hila strand art (D111, re-cut D112). The L4D2 head texture's hair islands are authored
+#: nearly black (max-channel p1/p50/p99 ~ 8/41/82), so with an `mtr_head` material they stayed a
+#: flat black mass in game. The lift maps every texel at or below the pivot linearly into
+#: L4D2_HAIR_LIFT_FLOOR..L4D2_HAIR_LIFT_PIVOT (contrast inside the strand range is kept, the crush is
+#: gone), and every texel above the pivot is left byte-identical — the teeth/mouth art, the neck strip
+#: and the skin islands all live there. One scalar per texel, so hue is preserved exactly.
+#: D112 (in-game screenshots, 2026-11-29): the D111 gamma lift compressed the strand range and left
+#: the art's painted sheen bands standing as glossy ribbons; a linear floor at 26 and a hard pivot at
+#: 96 pulls the blacks up and holds the ribbons to within 1.2x of the base tone instead.
+L4D2_HAIR_LIFT_FLOOR = 26.0
+L4D2_HAIR_LIFT_PIVOT = 96.0
 
 
 def lift_l4d2_hair(head_df_rgba: np.ndarray,
                    exclude: tuple[tuple[int, int, int, int], ...] = ()) -> np.ndarray:
-    """Lift the L4D2 head diffuse's strand art so it stops reading as a black mass (D111).
+    """Lift the L4D2 head diffuse's strand art so it stops reading as a black mass (D111/D112).
 
-    A gamma curve on the normalised value (gamma < 1) applied where the max channel is under
-    the fade band, blended by a cubic smoothstep on the max channel so the hair-to-neck
-    boundary crosses no seam. The teeth, the neck strip and the skin islands, all above the
-    band, are untouched. One scalar per texel keeps the hue; the alpha is untouched.
+    Texels whose max channel is at or below ``L4D2_HAIR_LIFT_PIVOT`` are remapped linearly onto
+    ``L4D2_HAIR_LIFT_FLOOR``..``L4D2_HAIR_LIFT_PIVOT``; everything above the pivot is untouched, so the
+    neck strip, the skin islands and the teeth/mouth art keep their authored bytes. One scalar per
+    texel keeps the hue; the alpha is untouched.
 
     ``exclude`` holds ``(y0, y1, x0, x1)`` boxes in the quadrant's pixel coordinates that keep
     their exact authored art: the mouth-interior/teeth pocket, which is authored near-black
@@ -2222,11 +2227,11 @@ def lift_l4d2_hair(head_df_rgba: np.ndarray,
     """
     arr = np.asarray(head_df_rgba, dtype=np.float64)
     m = arr[..., :3].max(axis=2)
-    span = L4D2_HAIR_LIFT_FADE - L4D2_HAIR_LIFT_FULL
-    t = np.clip((L4D2_HAIR_LIFT_FADE - m) / span, 0.0, 1.0)
-    w = t * t * (3.0 - 2.0 * t)
-    lifted = 255.0 * (arr[..., :3] / 255.0) ** L4D2_HAIR_LIFT_GAMMA
-    out = arr[..., :3] * (1.0 - w[..., None]) + lifted * w[..., None]
+    t = np.clip(m / L4D2_HAIR_LIFT_PIVOT, 0.0, 1.0)
+    f = L4D2_HAIR_LIFT_FLOOR + t * (L4D2_HAIR_LIFT_PIVOT - L4D2_HAIR_LIFT_FLOOR)
+    scale = np.where(m > 0.0, f / np.maximum(m, 1e-8), 0.0)
+    out = arr[..., :3] * scale[..., None]
+    out = np.where((m[..., None] > L4D2_HAIR_LIFT_PIVOT), arr[..., :3], out)
     for y0, y1, x0, x1 in exclude:
         out[y0:y1, x0:x1, :3] = arr[y0:y1, x0:x1, :3]
     arr[..., :3] = determinism.rounded(out, "the strand art of the over-Hila head").astype(np.uint8)

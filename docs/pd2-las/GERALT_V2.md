@@ -22,7 +22,7 @@ python tools/pd2-las/fresh.py check --builders geralt_v2
 ```
 
 The build refreshes `build/geralt_import/` from the tracked NIF and sidecars, pins the v1 ZIP
-SHA-256 (`1cc9abac44c5941c923552e195c8135cc4a2c98e4c3ebe407b4f21ebac76bb44`), then builds
+SHA-256 (`37946e66a29e8c80bec221df2c10f2c4759e65c1da6517fafe9238d81fd87032`), then builds
 both packs separately. Each starts from the v1 archive and is allowed to change exactly five
 members: the two Wild-unit models, head diffuse texture, head normal texture, and HUD icon.
 The builder checks the member list, CRCs, per-pack checksum sidecar, and the protected v1
@@ -34,14 +34,15 @@ that one ZIP path but it must remain in `dist/Geralt/` and cannot alias v1. The 
 
 ## State after the hair round (D111)
 
-v1's hair art ships a levels remap and both v1 cards an orthonormal tangent frame in D111, and the
-v1 pin in `build_geralt_v2_mod.py` / `geralt_import.py` moved with it (`fd92d279…` → `1cc9abac…`,
-8,206,781 B). Rebuilt against that baseline, v2.a and v2.b come out **byte-identical** to the tracked
-packs (`f3d12cbc…`, `e85057f3…`): v2's atlas is built from the No Beard NIF source (`hair_d.dds`
-resized to its own cutout cells), not from v1's remapped quadrant, and its cards run on their own
-tangent path. The D111 hair levels and the D109 beard gain therefore do **not** reach these packs;
-their hair slopes are whatever the NIF-derived build produces. If the v2 ponytails are wanted in
-the same treatment, that is an explicit decision, not a side effect of a v1 rebuild.
+v1's hair art ships a levels remap and both v1 cards an orthonormal tangent frame in D111 (re-cut in
+D112), and the v1 pin in `build_geralt_v2_mod.py` / `geralt_import.py` moved with both (`fd92d279…` →
+`1cc9abac…` → `37946e66a29e8c80bec221df2c10f2c4759e65c1da6517fafe9238d81fd87032`). Rebuilt against
+that baseline, v2.a and v2.b come out **byte-identical** to the tracked packs (`f3d12cbc…`,
+`e85057f3…`): v2's atlas is built from the No Beard NIF source (`hair_d.dds` resized to its own
+cutout cells), not from v1's remapped quadrant, and its cards run on their own tangent path. The
+D111/D112 hair levels and the D109/D112 beard gains therefore do **not** reach these packs; their
+hair slopes are whatever the NIF-derived build produces. If the v2 ponytails are wanted in the same
+treatment, that is an explicit decision, not a side effect of a v1 rebuild.
 
 ## State after the split head (D108) and the darker beard (D109)
 

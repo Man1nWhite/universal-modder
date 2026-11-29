@@ -40,7 +40,7 @@ OUTPUT_DIR = ROOT / "build/geralt_import"
 IMPORT_JSON = OUTPUT_DIR / "geralt_head_import.json"
 BASE_V1_ZIP = OUTPUT_DIR / "reference/Geralt_over_Rust.zip"
 V1_TRACKED = ROOT / "dist/Geralt/Geralt_over_Rust.zip"
-V1_SHA256 = "1cc9abac44c5941c923552e195c8135cc4a2c98e4c3ebe407b4f21ebac76bb44"
+V1_SHA256 = "37946e66a29e8c80bec221df2c10f2c4759e65c1da6517fafe9238d81fd87032"
 
 ATLAS_CELLS = {
     "Head002": {"part": "face", "uv": [0.0, 0.5, 0.0, 0.5], "class": "opaque"},
