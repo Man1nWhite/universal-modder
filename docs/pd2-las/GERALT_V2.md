@@ -4,8 +4,8 @@ Geralt v2 is two **mutually exclusive** variants built from the tracked No Beard
 
 | Pack | Hairstyle | Distribution ZIP |
 | --- | --- | --- |
-| `Geralt_over_Rust_v2.a` | Long Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.a.zip`](../../dist/Geralt/Geralt_over_Rust_v2.a.zip) · 6,003,492 B · SHA-256 `4b9aea96efe9b55a928b7fd7e609259445f83062434d18e6f9eebe75210e1d02` |
-| `Geralt_over_Rust_v2.b` | Short Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.b.zip`](../../dist/Geralt/Geralt_over_Rust_v2.b.zip) · 5,644,400 B · SHA-256 `dcb7b8ab020b4b64a510752c947f600c3521276e90678312244643dd351028ec` |
+| `Geralt_over_Rust_v2.a` | Long Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.a.zip`](../../dist/Geralt/Geralt_over_Rust_v2.a.zip) · 6,003,555 B · SHA-256 `f3d12cbc72e681170dc2037d1570c4bb1385a7d631737517de05211f85e592ac` |
+| `Geralt_over_Rust_v2.b` | Short Pony Tail only | [`dist/Geralt/Geralt_over_Rust_v2.b.zip`](../../dist/Geralt/Geralt_over_Rust_v2.b.zip) · 5,644,493 B · SHA-256 `e85057f3640162a75492ada0e70dc7747d7142aa3ce07721ca0b6dbd86b6beca` |
 
 Install **one** variant at a time. Neither pack changes `dist/Geralt/Geralt_over_Rust.zip` (v1).
 The input ZIP, manifest, builders and registry live in this repository; source provenance and
@@ -22,7 +22,7 @@ python tools/pd2-las/fresh.py check --builders geralt_v2
 ```
 
 The build refreshes `build/geralt_import/` from the tracked NIF and sidecars, pins the v1 ZIP
-SHA-256 (`48f4a5bc43aac90c11c1ac6ca1911e7261eed9b3db4afcb8e1275fa8648e3f7b`), then builds
+SHA-256 (`fd92d27923bfdf82cded22826a3602ff0ee63c72b29fe602d29d8cb9d516ebf6`), then builds
 both packs separately. Each starts from the v1 archive and is allowed to change exactly five
 members: the two Wild-unit models, head diffuse texture, head normal texture, and HUD icon.
 The builder checks the member list, CRCs, per-pack checksum sidecar, and the protected v1
@@ -31,6 +31,21 @@ bytes before and after writing. All other v1 members must remain byte-identical.
 To build just one pack, run the script with `--variant a` or `--variant b`; `--out` may override
 that one ZIP path but it must remain in `dist/Geralt/` and cannot alias v1. The default
 `geralt_v2` target builds both outputs.
+
+## State after the split head (D108) and the darker beard (D109)
+
+v2 builds *from* the v1 archive, so the two packs were rebuilt when v1's head became vanilla's
+two-atom pair (`mtr_head` shell + `mtr_hair` cards, D108) and its beard atlas darkened (D109).
+Two consequences, both recorded rather than hidden:
+
+- v2's own head is still a **single atom** (`material_id 0`, the head material). Its composition
+  welds the ponytail into the face mesh, so the head/card vertex blocks the split needs do not
+  exist there; the pack therefore draws its hair with the head material exactly as it did before
+  the rebuild. `g_head`'s material group now also lists `mtr_hair`, inherited from v1, and that
+  slot is unused by v2 — a candidate for the split when v2 is next worked on.
+- v2 has **no beard cards at all**: it is built from the No Beard NIF and its 2048 atlas carries
+  face, eyes, lashes and the selected ponytail only. D109's `0.65` beard gain therefore does not
+  reach these packs, and their beard is whatever the face map's painted strands are.
 
 ## Offline geometry and atlas audit
 

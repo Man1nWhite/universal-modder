@@ -24,6 +24,9 @@ RENDER_OUTPUT_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 ALLOWED_SOURCE_EXTS = {
     "model", "mdl", "smd", "obj", "tmc", "dae", "glb", "gltf", "fbx", "nif",
     "texture", "dds", "vtf", "tga", "in-game",
+    # tool-written ad-hoc renders; the only folder allowed to hold a tool's scratch output inside the
+    # render tree, because there is no scratch destination any more (D110)
+    "diagnostics",
 }
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^20\d{2}-\d{2}-\d{2}$")
@@ -105,15 +108,79 @@ def test_unified_render_rules_and_layout():
     assert not violations, "docs/renders/ layout violations:\n  " + "\n  ".join(violations)
 
 
-def test_render_tools_do_not_default_to_retired_folders():
-    previews_tool = (REPO / "tools" / "render_mod_previews.py").read_text(encoding="utf-8")
-    assert 'ROOT / "docs" / "previews"' not in previews_tool
-    assert 'ROOT / "build" / "previews"' in previews_tool
-    assert "--unified" in previews_tool
+RENDER_TOOLS = (
+    "tools/render_mod_previews.py",
+    "tools/pd2-las/render_honoka.py",
+    "tools/pd2-las/uv_check.py",
+    "tools/pd2-las/render_mesh_skeleton.py",
+    "tools/pd2-las/elbow_before_after.py",
+)
 
-    elbow_tool = (REPO / "tools" / "pd2-las" / "elbow_before_after.py").read_text(encoding="utf-8")
-    assert "docs/pd2-las/renders" not in elbow_tool
-    assert "build/pd2-las/renders" in elbow_tool
+RETIRED_DESTINATIONS = (
+    "build/previews", "build/pd2-las/renders", "build/pd2-las/previews", "build/honoka-renders",
+    "docs/previews", "docs/pd2-las/renders",
+)
+
+
+def test_every_render_tool_writes_into_docs_renders() -> None:
+    """A render destination under `build/` is a render nobody can see (D110).
+
+    `build/` is untracked and does not survive a workspace restore, so a sheet written there is
+    invisible in the diff and gone after a restore. Every render tool therefore writes into
+    `docs/renders/`, and the retired destinations stay retired.
+    """
+    for rel in RENDER_TOOLS:
+        source = (REPO / rel).read_text(encoding="utf-8")
+        for retired in RETIRED_DESTINATIONS:
+            assert retired not in source, f"{rel} still names the retired destination {retired}"
+        assert "docs" in source, f"{rel} does not write into docs/renders"
+        assert 'default=REPO / "build"' not in source, rel
+        assert 'default=HERE.parents[1] / "build"' not in source, rel
+
+
+def test_the_sheet_renderers_default_to_the_tracked_tree() -> None:
+    previews = (REPO / "tools" / "render_mod_previews.py").read_text(encoding="utf-8")
+    assert 'out_dir = args.out or ROOT / "docs" / "renders"' in previews
+    # `build/` may still be *read* — the retired LAS outfits are build intermediates now (D103,
+    # D104), and the renderer builds them on demand from `build/*/dist/`. What a renderer may not
+    # do is write a render there, so every `build` path it names must be a pack tree, not a sheet.
+    build_paths = [line.strip() for line in previews.splitlines() if 'ROOT / "build"' in line]
+    assert build_paths, "expected the retired packs to be built on demand"
+    for line in build_paths:
+        assert any(tree in line for tree in ('"dist"', "build_models", "build_honoko2")), line
+    assert "--unified" in previews  # kept, as a no-op, for old invocations
+
+    honoka = (REPO / "tools" / "pd2-las" / "render_honoka.py").read_text(encoding="utf-8")
+    assert 'root = args.out or REPO / "docs" / "renders" / "honoka"' in honoka
+    assert 'REPO / "build"' not in honoka
+
+
+def test_the_policy_is_written_down_and_has_a_home_for_tool_output() -> None:
+    """D110: the README says `build/` is not a render destination, and diagnostics has a home."""
+    readme = (RENDERS / "README.md").read_text(encoding="utf-8")
+    assert "`build/` is not a render destination" in readme
+    assert "diagnostics/" in readme
+    assert (RENDERS / "pd2-las" / "diagnostics" / "README.md").is_file(), (
+        "tool output needs a batch README to be rule-compliant"
+    )
+
+
+def test_no_tracked_document_sends_renders_to_build() -> None:
+    """The instruction is gone from the docs too, not only from the code.
+
+    `DECISIONS.md` is exempt: it is the record that *names* the retired destinations to explain why
+    they are retired, and a record that cannot quote history is not a record.
+    """
+    record = REPO / "docs" / "pd2-las" / "DECISIONS.md"
+    offenders = []
+    for path in sorted((REPO / "docs").rglob("*.md")) + [REPO / "tools" / "README.md"]:
+        if path == record:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for retired in RETIRED_DESTINATIONS[:3]:
+            if retired + "/" in text:
+                offenders.append(f"{path.relative_to(REPO).as_posix()}: {retired}/")
+    assert not offenders, offenders
 
 
 def test_validate_render_tree_catches_invalid_and_accepts_valid(tmp_path):

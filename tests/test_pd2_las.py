@@ -1480,8 +1480,9 @@ class TestLasScaffold:
             assert got.max() <= 18.0, f"{zip_name}: face-quadrant alpha not attenuated (max {got.max():.0f})"
 
     def test_geralt_over_rust_package(self):
-        """Verify dist/Geralt_over_Rust.zip geometry, CCW winding, single-atom ALPHA_MASKED mtr_head, and textures."""
+        """Verify dist/Geralt_over_Rust.zip geometry, CCW winding, the mtr_head/mtr_hair split, and textures."""
         import io
+        import re
         import diesel_model as dm
         import numpy as np
         from PIL import Image
@@ -1511,9 +1512,17 @@ class TestLasScaffold:
                 for s in mf.by_type(dm.MODEL_DATA)
             }
             md = dm.decode_model_data(md_by_hash[dm.hash64("g_head")].payload)
-            assert len(md["atoms"]) == 1
+            # D108: two atoms on two materials, the layout vanilla Bonnie's `g_head` has —
+            # atom 0 the opaque `mtr_head` (face, teeth, eyes), atom 1 the masked `mtr_hair`
+            # (hair/beard/lash cards). One merged masked atom cannot carry the wall contour:
+            # adding it drew the whole head black in game (D107).
+            assert len(md["atoms"]) == 2
+            assert [atom["material_id"] for atom in md["atoms"]] == [0, 1]
             mg = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)
-            assert mg["material_ids"] == [mat_by_hash[dm.hash64("mtr_head")]]
+            assert mg["material_ids"] == [
+                mat_by_hash[dm.hash64("mtr_head")], mat_by_hash[dm.hash64("mtr_hair")]]
+            sb = dm.decode_skinbones(mf.by_id(md["skinbones"]).payload)
+            assert len(sb["maps"]) == len(md["atoms"]) + 1, "vanilla keeps one map per atom plus one"
 
             pg = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
             geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
@@ -1551,10 +1560,18 @@ class TestLasScaffold:
                 f"{prefix}/units/pd2_dlc_chill/characters/shared_character/mtr_criminal_wild_1.material_config",
             ):
                 txt = z.read(mcfg).decode("utf-8")
-                assert 'name="mtr_head"' in txt
-                assert 'ALPHA_MASKED' in txt
-                assert 'value="0.05"' in txt
-                assert 'npc_criminal_wild_1_head_df' in txt
+                head = re.search(r'<material\b[^>]*name="mtr_head".*?</material>', txt, re.S).group(0)
+                hair = re.search(r'<material\b[^>]*name="mtr_hair".*?</material>', txt, re.S).group(0)
+                # the opaque head: vanilla's own template, contour and all (D107: 20 of 20
+                # heister `mtr_head` blocks in the tracked template carry it)
+                assert 'ALPHA_MASKED' not in head
+                assert 'CONTOUR' in head and 'RL_PLAYERS' in head
+                assert 'name="contour_color"' in head and 'name="contour_opacity"' in head
+                # the cards: the masked template this pack has always shipped for them
+                assert 'ALPHA_MASKED' in hair and 'EXTERNAL_ALPHA_REF' in hair
+                assert 'value="0.05"' in hair
+                assert 'CONTOUR' not in hair
+                assert 'npc_criminal_wild_1_head_df' in head and 'npc_criminal_wild_1_head_df' in hair
 
             for tex_name in (
                 "npc_criminal_wild_1_head_df.texture",
@@ -1572,7 +1589,11 @@ class TestLasScaffold:
                 (df_arr[0:1024, 0:1536, 3] >= 16) & (df_arr[0:1024, 0:1536, 3] <= 32)
             ), "Top half of head_df must be 100% opaque (>13) with low natural specular (<=32)"
             hair_tile = df_arr[1024:2048, 0:1024]
-            assert int(hair_tile[:, :, 3].max()) <= 26, "Hair cutout alpha must keep low specular (<=26)"
+            assert set(np.unique(hair_tile[:, :, 3]).tolist()) == {0, 255}, (
+                "Hair cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D108)")
+            beard_tile = df_arr[1024:1536, 1024:2048]
+            assert set(np.unique(beard_tile[:, :, 3]).tolist()) == {0, 255}, (
+                "Beard cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D108)")
             hair_sat = hair_tile[:, :, :3].max(axis=2).astype(int) - hair_tile[:, :, :3].min(axis=2).astype(int)
             assert int(hair_sat.max()) <= 30, f"Unexpected color saturation artifact in hair_d tile: {hair_sat.max()}"
 

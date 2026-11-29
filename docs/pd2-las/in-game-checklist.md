@@ -62,7 +62,7 @@ levels are there for motion, and only the game shows motion.
 4. **Texture orientation** — **pre-verified offline** against the 2B
    reference: `tools/pd2-las/uv_check.py` renders our UVs and the known-good
    2B UVs with an identical sampler; the results match (see
-   `build/pd2-las/previews/uvcheck_*` — face/outfit/eyes land anatomically). The probe
+   `docs/renders/pd2-las/diagnostics/uvcheck_*` — face/outfit/eyes land anatomically). The probe
    reads the tracked ZIP and its textures by default. The stored convention is the p2mt GLTF import
    `v = 1 − v_src`, same as 2B. Still confirm in game; if it ever reads
    flipped, it is a single sign flip in `build_models.py`
@@ -420,3 +420,40 @@ as `Geralt_over_Rust.zip`; it is not modified by this build.
    graphics settings; include menu/lobby screenshots and the session's crash/BLT logs. The offline
    topology, UV, normal, texture and render checks do not establish in-game behavior.
 
+## `Geralt_over_Rust` — the split head: outline and beard, one session (2026-11-29, D108)
+
+The tracked zip is the two-atom build: the face, teeth and eyes are an opaque `mtr_head` that carries
+vanilla's contour template, the hair/beard/lash cards are a masked `mtr_hair` beside it, and the card
+cutout is 0/255. Two symptoms are on trial together — the missing wall outline and the bright speckled
+beard. Both were reported against earlier bytes, so nothing here is confirmed yet.
+
+0. **The beard's colour is new in this build (D109).** The quadrant ships at 0.65 of the tracked
+   diffuse instead of 0.90 — a darker grey beard, chosen offline to stop it reading as frost. Look at
+   it first: if the beard now reads as hair, that part is done; if it is too dark against the hair cards
+   (which did not change), say so, the number is one constant.
+
+1. **The outline.** Whatever you did the first time (behind a wall, outline up), do it again with this
+   zip installed. What to look for: the outline follows the suit up the collar **and onto the head** —
+   the skull, the ears, the jaw. The hair and beard cards will not be in it (vanilla's `mtr_hair` carries
+   no contour either, so the outline hugs the scalp and the strand tips stick out past it). A head-shaped
+   hole in the outline means the shell atom still is not being drawn by the pass.
+2. **The beard, in the same session.** Lobby lighting first, then a heist. The old symptom was a bright
+   speckled mass — pin-holes where filtering ate the strands. What to look for: continuous strands, no
+   white background coming through the cards, the beard reading darker than the face instead of glowing.
+3. **The face, because the split moved it.** It is a different material now, so confirm the face still
+   shades normally (skin, eyes, teeth) and nothing has gone flat or unlit. It is drawn by atom 0 on its
+   own template — if *it* is black, the split is wrong and this is a stop-and-report, not a tweak.
+
+Failure modes worth naming when you report:
+
+- **the whole head black** — D107's failure returning through the shell material; say so explicitly,
+  it changes what gets tried next;
+- **the head lit but still no outline** — the contour is not per-material in the build the game loaded,
+  and the next thing to measure is which drawables the pass covers at all;
+- **the outline present but ragged at the collar** — two atoms means two bounds; the seam is a thing to
+  measure, not a guess.
+
+The sheet that shows the split offline is
+[`docs/renders/geralt/model/over-rust/geralt_contour_sheet.png`](../renders/geralt/model/over-rust/geralt_contour_sheet.png)
+(gold = atoms the outline pass can see, rust = the ones it cannot). It is a material diagram, not a lit
+render: it proves which material each atom is on, not what the game will draw.

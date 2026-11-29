@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render multi-stage inspection sheets for Honoka ("Secret Report") across formats.
 
-By default writes to `build/honoka-renders/` (gitignored scratch). Pass `--unified` to
-emit into `docs/renders/honoka/<ext>/` per `docs/renders/README.md`:
+Writes into `docs/renders/honoka/<ext>/` per `docs/renders/README.md` — the only render destination,
+because anything under `build/` is untracked and does not survive a workspace restore (D110).
+`--unified` still parses, as a no-op.
   - `tmc/`: `honoka_tmc_full_sheet.png`, `honoka_tmc_parts_sheet.png`
   - `dds/`: `honoka_dds_contact_sheet.png`
   - `glb/`: `honoka_glb_sheet.png`
@@ -303,11 +304,11 @@ def render_glb_sheet(rp, out_dir: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=None,
-                    help="output root (default: build/honoka-renders, or docs/renders/honoka with --unified)")
+                    help="output root (default: docs/renders/honoka — the only render destination, D110)")
     ap.add_argument("--unified", action="store_true",
-                    help="write into docs/renders/honoka/<ext>/ per docs/renders/README.md")
+                    help="deprecated no-op: the sheets always land under docs/renders/honoka/<ext>/")
     args = ap.parse_args(argv)
-    root = args.out or (REPO / "docs" / "renders" / "honoka" if args.unified else REPO / "build" / "honoka-renders")
+    root = args.out or REPO / "docs" / "renders" / "honoka"
     root.mkdir(parents=True, exist_ok=True)
 
     rp = _load_rasterizer()

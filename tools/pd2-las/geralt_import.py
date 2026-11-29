@@ -40,7 +40,7 @@ OUTPUT_DIR = ROOT / "build/geralt_import"
 IMPORT_JSON = OUTPUT_DIR / "geralt_head_import.json"
 BASE_V1_ZIP = OUTPUT_DIR / "reference/Geralt_over_Rust.zip"
 V1_TRACKED = ROOT / "dist/Geralt/Geralt_over_Rust.zip"
-V1_SHA256 = "48f4a5bc43aac90c11c1ac6ca1911e7261eed9b3db4afcb8e1275fa8648e3f7b"
+V1_SHA256 = "fd92d27923bfdf82cded22826a3602ff0ee63c72b29fe602d29d8cb9d516ebf6"
 
 ATLAS_CELLS = {
     "Head002": {"part": "face", "uv": [0.0, 0.5, 0.0, 0.5], "class": "opaque"},
@@ -158,7 +158,16 @@ def _g_head_contract(model_bytes: bytes) -> tuple[dict, dict, dict]:
 
 
 def _atom_triangles(model_data: dict, topology: dict, vertex_count: int, name: str):
-    """Return only a drawable's indexed triangles, with its atom base-vertex offsets applied."""
+    """Return a drawable's indexed triangles atom by atom.
+
+    Topology indices are **absolute** vertex numbers, not offsets into the atom's
+    own block: `base_vertex`/`slice_len` only say which vertices an atom's
+    material is bound to (see `build_models.atom_problems`). Adding
+    `base_vertex` here doubles the offset on every atom after the first, which
+    is invisible on a single-atom drawable and wrong on vanilla's two-atom
+    `g_head` (`mtr_head` shell + masked card atom) — exactly the shape the v1
+    pack ships since D108.
+    """
     import numpy as np
 
     indices = np.asarray(topology["indices"], dtype=np.int64)
@@ -171,7 +180,7 @@ def _atom_triangles(model_data: dict, topology: dict, vertex_count: int, name: s
             raise SourceManifestError(f"{name} atom index span {first}:{end} exceeds {len(indices)} topology indices")
         if count % 3:
             raise SourceManifestError(f"{name} atom has a non-triangular index count {count}")
-        face = indices[first:end].reshape(-1, 3) + int(atom["base_vertex"])
+        face = indices[first:end].reshape(-1, 3)
         if face.size and (int(face.min()) < 0 or int(face.max()) >= int(vertex_count)):
             raise SourceManifestError(f"{name} topology references a vertex outside its geometry")
         triangles.append(face)

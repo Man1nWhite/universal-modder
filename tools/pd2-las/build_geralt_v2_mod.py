@@ -47,7 +47,7 @@ from pack_checksum import verify_checksum  # noqa: E402
 from pack_sources import SourceManifestError, parse_source, verify_source  # noqa: E402
 
 BASE_V1 = ROOT / "dist/Geralt/Geralt_over_Rust.zip"
-V1_SHA256 = "48f4a5bc43aac90c11c1ac6ca1911e7261eed9b3db4afcb8e1275fa8648e3f7b"
+V1_SHA256 = "fd92d27923bfdf82cded22826a3602ff0ee63c72b29fe602d29d8cb9d516ebf6"
 VARIANTS = {
     "a": {
         "label": "v2.a",

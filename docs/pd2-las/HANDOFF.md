@@ -85,7 +85,7 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | Pack | Last seen in game | Were those the tracked bytes? |
 | --- | --- | --- |
 | `Miranda_L4D2_LAS` (**retired 2026-11-28, D104; its model is the build the over-Hila head is baked from**) | no record | — (the outfit was never heard back on in game; what still ships is the head pack below) |
-| `Geralt_over_Rust` | no record | — |
+| `Geralt_over_Rust` (split head D108; beard colour D109) | 2026-11-28, the user's in-game screenshots and report: the head has no wall outline and the beard reads as a bright speckled mass. 2026-11-29: in-game frames of the split-head build — face, hair, beard, sunglasses and suit all draw, so the split is confirmed, but the beard read as frost | **partly** — those frames are the tracked bytes of the split build; the beard's 0.65 colour gain (D109) and every outline claim are still unseen in game |
 | `Geralt_over_Rust_v2` (user screenshots; variant/hash unknown) | 2026-11-28, character-menu close-ups show triangular neck/collar faceting and texture patches | **no** — screenshots do not identify the installed ZIP/hash; both corrected variants remove the synthetic neck bridge and still need retest |
 | `Geralt_over_Rust_v2.a` (Long Pony Tail; see [variant/build audit](GERALT_V2.md)) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
 | `Geralt_over_Rust_v2.b` (Short Pony Tail; install instead of v2.a) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |

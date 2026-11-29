@@ -43,7 +43,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Building and the build environment* — [D5](#d5--our-own-model-codec-byte-exact-no-blender-or-external-tool-in-the-build), [D6](#d6--retarget-by-anatomical-partition-not-per-bone-and-not-by-frame-deltas), [D7](#d7--geometry-conventions-are-the-2b-models), [D8](#d8--install-under-assetsmod_overrides), [D80](#d80--the-over-joy-zips-are-gone-the-assembly-that-wrote-them-is-the-over-hila-builder)
 
-*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D104](#d104--the-l4d2-las-pack-is-retired-its-outfit-is-a-build-intermediate-of-the-over-hila-head-pack), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack), [D105](#d105--the-over-hila-head-rises-125-cm-on-the-neck-and-is-squeezed-into-hilas-own-silhouette), [D106](#d106--the-hair-keeps-its-squeezed-silhouette-but-the-squeeze-is-relaxed-before-it-ships)
+*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D104](#d104--the-l4d2-las-pack-is-retired-its-outfit-is-a-build-intermediate-of-the-over-hila-head-pack), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack), [D105](#d105--the-over-hila-head-rises-125-cm-on-the-neck-and-is-squeezed-into-hilas-own-silhouette), [D106](#d106--the-hair-keeps-its-squeezed-silhouette-but-the-squeeze-is-relaxed-before-it-ships), [D107](#d107--a-contour-on-the-masked-geralt-head-renders-the-head-black-the-build-is-reverted), [D108](#d108--geralts-head-ships-as-vanillas-two-atom-head-pair-contoured-shell-plus-masked-cards), [D109](#d109--geralts-beard-ships-darker-than-the-supplied-art-because-it-read-as-frost-in-game), [D110](#d110--every-render-is-written-into-docsrenders-build-is-not-a-render-destination)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -1927,6 +1927,174 @@ from documents, tests and tools, so they never change; the headings are appendix
   scripts `build/hair_health.py`, `build/hair_sweep.py` and `build/arm_clearance.py` (both untracked
   build scripts).
 - **Status:** shipped in the D106 bytes; awaiting the owner's in-game check.
+
+### D107 — A contour on the masked Geralt head renders the head black; the build is reverted
+
+- **Decided:** 2026-11-28, from the user's in-game screenshots of the attempted build: the whole head —
+  face, hair and beard — draws unlit black in the lobby and in the menu still, while the sunglasses frame,
+  the chain and the suit keep their materials.
+- **What was tried:** the user reported no wall outline on the head and a bright speckled beard. The head
+  is one atom on one material (face + cards), and that material was the render template of Bonnie's
+  `mtr_hair`, so no contour pass could see it (all 20 vanilla `mtr_head` blocks in the tracked
+  `Heister - FPS Gloves in TPS 2.zip` are `generic:CONTOUR:...:RL_PLAYERS` with both contour variables).
+  The attempt added `CONTOUR` and `RL_PLAYERS` plus `contour_color` / `contour_opacity` to that material
+  and turned the atlas' cutout quadrants from 0/24 into a 0/255 mask (0/24 sat only 1.9x above the 0.05
+  cut, which speckles the strands under filtering).
+- **What it says:** the texture is not the cause — the face quadrant's alpha was left at 18/28 and the
+  face went black too — so the *material template* is. Every token added is attested, but only inside
+  vanilla's full set: `npc_criminal_female_1`'s `mtr_hair_2` is `generic:ALPHA_MASKED:CONTOUR:
+  DIFFUSE_TEXTURE:DOUBLE_SIDED:EXTERNAL_ALPHA_REF:NORMALMAP:OPACITY_TEXTURE:RL_PLAYERS:SIMPLE_TINT:
+  SKINNED_3WEIGHTS`. The subset that leaves out `DOUBLE_SIDED`, `OPACITY_TEXTURE` and `SIMPLE_TINT` is not
+  a permutation the game renders: it draws solid black, which is the failure the LAS guide warns about
+  ("hand-combining keywords the game does not support yields black materials"). `CONTOUR` with
+  `ALPHA_MASKED` being *possible* in shipped content does not make every subset of that combination valid.
+- **Decision:** revert. `dist/Geralt/Geralt_over_Rust.zip` is the D96 bytes again (its size and sha256 are
+  what `make -sC tools/pd2-las status` prints), the builder, the tests and the documents are back, and the
+  revert commit is `1bc1d8f`. Two changes had been made at once; that is the cost of it, and the next
+  attempt changes one thing.
+- **The fix this rules in:** stop merging the face and the cards onto one material. Atom 0 `mtr_head`
+  (face, teeth, eyes) takes vanilla's `generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:
+  SKINNED_3WEIGHTS` with the two contour variables; atom 1 `mtr_hair` (hair, beard, lashes) takes Bonnie's
+  masked template unchanged. The machinery exists and is used by `Miranda_L4D2_over_Hila` today
+  (`_prepare_combined_head_arrays(single_atom=False)` + `patch_female_heister_model(hair_mat_name=...)`),
+  so this is a geometry/material-group change to `build_geralt_rust_mod`, not a config experiment.
+- **Not retried:** the 0/255 cutout alone. It was shipped together with the template change, so the
+  screenshots cannot clear it, and the face going black with an untouched alpha says it was not the cause.
+- **Held to:** the reverted suite (`1104 passed`) and `make -sC tools/pd2-las green`; every tracked zip
+  rebuilds to its tracked bytes.
+- **Source:** the user, 2026-11-28 (three in-game frames of the attempted build, then "revert back");
+  `tools/build_joy_head_mods.py`, `references/templates/Heister - FPS Gloves in TPS 2.zip`.
+- **Status:** reverted; the head still has no wall outline and the beard still has the 0/24 cutout, both
+  open until the head is split.
+
+### D108 — Geralt's head ships as vanilla's two-atom head pair, contoured shell plus masked cards
+
+- **Decided:** 2026-11-29, the day after the D107 revert, on the user's instruction to render the pack and
+  fix both symptoms again in one build. D107 established that a merged masked head material cannot carry
+  a contour; this changes the *layout* instead of the keyword subset, and ships the atlas' cutout change
+  with it because the two are now separable in a way they were not before (atom 0 is opaque, atom 1 is
+  masked, and only atom 1 has an alpha test at all).
+- **What changed in `dist/Geralt/Geralt_over_Rust.zip`:** `g_head`'s geometry is cut into two atoms on two
+  materials instead of one — atom 0 is 7,529 triangles of face, teeth and eyes on `mtr_head`, atom 1 is
+  26,172 triangles of hair, beard and lash cards on `mtr_hair`. The material group holds both, the model's
+  custom hashlist names `mtr_hair`, and the skinbones section carries 3 maps over 6 objects. That is
+  vanilla's own shape for this head: measured in the tracked
+  `references/templates/Heister - FPS Gloves in TPS 2.zip`, `npc_criminal_bonnie(_menu).model`'s `g_head`
+  is 2 atoms on 2 materials with 3 skinbones maps, and `npc_criminal_joy_1.model`'s is 3 atoms / 3
+  materials / 4 maps. The rule is one map per atom plus one.
+- **Decision:** ship it. Geralt's head is two atoms on vanilla's two head materials, with the contour on the shell only, and the card cutout at 0/255 in the same build — the outline and the speckled beard are two symptoms of one wrong layout (one masked material for everything), so they are fixed in one build and judged in one in-game session.
+- **The materials:** `mtr_head` is `generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:
+  SKINNED_3WEIGHTS` with `contour_color` and `contour_opacity` — the template all 20 vanilla `mtr_head`
+  blocks in that template archive use, unchanged, not a combination invented here. `mtr_hair` is the
+  masked template this pack shipped for its whole head until now
+  (`generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS`, `alpha_ref`
+  `0.05`), which is attested by the bank of screenshots of the earlier builds. Both read the same
+  `npc_criminal_wild_1_head_{df,nm}` atlas and each atom samples its own quadrants.
+- **The atlas:** the card quadrants (hair, beard, lashes) are a 0/255 mask again and mips keep a texel
+  when at least a quarter of it is covered, written 255. The 0/24 that shipped was 1.9x above the 0.05
+  cut, so any filter averaging more than 47 % background deleted strand texels — the bright speckled mass
+  in the screenshots. The face quadrant stays solid (`18`, eyes `28`), which is why the shell's alpha is
+  not the cause of anything.
+- **Why this is not D107 repeated:** D107 added `CONTOUR`/`RL_PLAYERS` to the one material that also drew
+  the face and the cards, which is a keyword subset the engine does not render (black head). Here the
+  contour is on a material that is vanilla's, verbatim, and the cards are on their own material. The
+  earlier merge existed only because the whole head was one atom; splitting the atom is the fix.
+- **The render that shows it:** [`docs/renders/geralt/model/over-rust/geralt_contour_sheet.png`](../renders/geralt/model/over-rust/geralt_contour_sheet.png)
+  (`.venv/bin/python tools/render_mod_previews.py --unified --only-contour`) resolves every atom's
+  material through the shipped `.material_config` and paints the two groups apart, in three panels:
+  *before* (no `CONTOUR` on the head, so the pass sees the suit, the gloves and the bags and no head at
+  all), *now* (the shell is in the pass, the 26,172 card triangles are not), and the head close up. The
+  lit sheets are unchanged by the split and cannot show an outline, which is why this one exists.
+- **And the render tree's own index:** [`docs/renders/overview/model/all_renders_sheet.png`](../renders/overview/model/all_renders_sheet.png)
+  (`.venv/bin/python tools/render_mod_previews.py --unified --only-all-renders`, written last in a
+  unified run) is a contact sheet of every PNG tracked under `docs/renders/`, captioned with its path.
+  It exists because the tree had grown to 53 images across a dozen projects with no single place to see
+  them, and because a regenerate-everything run changes no bytes — the index is what makes the tree
+  legible, not what proves a fix. It is derived output, not evidence about any pack.
+- **The beard, separately:** still not settled. The tangent handedness across the card UVs
+  (`cross(uvdir_u, uvdir_v) . n` is -0.159 on the hair, -0.088 on the beard, 0.000 on the lashes, with a
+  50/50 sign split, against -0.852/-0.995/-0.916 on the face, teeth and eyes) is a real lighting defect
+  and it is *not* fixed by this build. The cutout change removes the pin-holes; it does not make the
+  strands lit coherently. One thing at a time: the outline and the speckling are what the user asked for
+  in this build.
+- **Held to:** the suite (`107 passed` on the three touched test files, then the full `make green`), the
+  new `geralt_contour_sheet.png` in `UNIFIED_PATHS` (so the tracked-sheet rule still passes), and every
+  other tracked zip rebuilding to its tracked bytes.
+- **Source:** the user, 2026-11-29 (*"Render it and try to fix both again"*), on the D107 revert record;
+  `tools/build_joy_head_mods.py`, `references/templates/Heister - FPS Gloves in TPS 2.zip`.
+- **Status:** shipped in the tracked zip, **not seen in game**. The check is in
+  [in-game-checklist.md](in-game-checklist.md): a heist, behind a wall, outline up the suit and onto the
+  head, and the beard at the same moment.
+
+### D109 — Geralt's beard ships darker than the supplied art, because it read as frost in game
+
+- **Decided:** 2026-11-29, by the user, picking the second of four shading candidates the assistant
+  rendered from the shipped bytes after the D108 build went in game.
+- **What the screenshots showed:** D108 fixed what it was for — the head draws in the lobby and in a
+  heist with face, hair, beard, sunglasses and suit all on their own materials, so the split head is
+  confirmed in game and the beard is a continuous mass instead of a perforated one. What was left read
+  as *frost*: dense white grains rather than hair.
+- **What it is not:** the material. `mtr_hair` is Bonnie's masked template verbatim and the beard's
+  normal map is the tracked D90 map passed through unchanged. A shading pass built for this question —
+  per-pixel normals from the shipped map, tangent frame from the card UVs, alpha test at 0.05 — puts
+  the normal map at about 7 % of the high-frequency energy of the beard region (Laplacian std 78.8 with
+  it, 73.4 without), so dropping `NORMALMAP` would have bought almost nothing and cost the strand
+  relief.
+- **What it is:** the art's own brightness. The supplied beard diffuse is thin, dense strands at mean
+  RGB 164 on transparency; PD2's `generic` material has no specular and nothing that shadows one strand
+  against its neighbour, so the strands were driven to near 255 and the beard became the brightest thing
+  on the character — white on white, with no dark separation to read as hair.
+- **Decision:** keep the material and darken the quadrant. The builder already scaled it by 0.90 (and
+  the hair card by 0.86, unchanged here); the beard becomes `BEARD_RGB_GAIN = 0.65`, which is 0.72 of
+  the shipped value — the factor the user picked off the four-panel test (shipped / 0.72× / 0.72× warm /
+  normal map off). Mean RGB in the shipped quadrant is now 104, against 148 before.
+- **Why a gain and not a repaint:** the tracked `geralt_beard_df.dds` stays the source of truth and the
+  repository's copy of it stays untouched; the gain is one constant in `build_geralt_rust_mod`, visible
+  in the diff, and reverting it is one number. A repaint would have baked a colour choice into an input
+  the hand-out reads.
+- **Cost:** a darker beard is a judgement, not a measurement. It is the one change in this pack that
+  rests on the user's eye rather than on an attested template or a byte-level fact, which is why it ships
+  alone — nothing else changed with it.
+- **Shows up offline:** unlike the material split, this one moves pixels. The beard close-up, the pack
+  sheet and both overview sheets changed; the wall-outline sheet did not (it draws silhouettes, and the
+  colour of the quadrant is not part of them).
+- **Held to:** the beard test now asserts the pack's quadrant is the tracked diffuse times `0.65`, and
+  `make -sC tools/pd2-las green` (12/12) plus every tracked zip rebuilding to its tracked bytes.
+- **Source:** the user, 2026-11-29 (*"Do 2"*, on the four-panel shading test); in-game frames of the
+  D108 build; `tools/build_joy_head_mods.py`, `references/textures/geralt_beard_df.dds`.
+- **Status:** shipped in the tracked zip, **not seen in game**. The check is in
+  [in-game-checklist.md](in-game-checklist.md).
+
+### D110 — Every render is written into `docs/renders`; `build/` is not a render destination
+
+- **Decided:** 2026-11-29, by the user: *"Since I can't see renders in /build I want all renders to be
+  done in /docs in the future."* That is the whole argument — a render under `build/` is untracked, does
+  not appear in the diff, and does not survive a workspace restore, so it is a render nobody can look at.
+  Two of this pack's own decision aids (the four-panel beard shading test and the wall-outline before /
+  after) had to be re-run because they had been written there.
+- **What a render is, for this rule:** anything a tool draws from a pack, a source asset or a texture —
+  sheets, comparisons, diagnostics — as opposed to `docs/media/` branding, `knowledge/**/media/` figures
+  and `examples/` mod assets, which keep their own homes.
+- **Decision:** every render — sheet, comparison or diagnostic — is written into `docs/renders/` and
+  committed, and no tool defaults to a `build/` destination again.
+- **What changed:** `tools/render_mod_previews.py` and `tools/pd2-las/render_honoka.py` now default to
+  `docs/renders/<project>/model/...` (their `--unified` flag still parses and does nothing); the ad-hoc
+  inspection tools — `uv_check.py`, `render_mesh_skeleton.py`, `elbow_before_after.py` — write into
+  [`docs/renders/pd2-las/diagnostics/`](../renders/pd2-las/diagnostics/README.md), which is a new
+  `diagnostics` ext in the render-tree schema and the only place a tool's scratch output may land;
+  `--out` still overrides the root for a genuine one-off.
+- **What it costs:** the tree now holds a diagnostics folder whose contents are not evidence about a
+  shipped zip, which is why it carries its own batch README saying exactly that. It also means every
+  re-render is visible in `git status` — which is the point: a sheet that does not change bytes still
+  tells you the pack did not move, and a sheet that does change is now in the diff instead of in a
+  directory nobody opens.
+- **`build/` is not retired:** it remains the home of pack build trees, extraction caches and the
+  `build/fresh` verification tree. It just no longer holds renders.
+- **Held to:** `tests/test_render_rules.py` now fails if any render tool names a `build/` destination,
+  if any tracked document tells a reader to look in `build/previews/`, `build/pd2-las/previews/` or
+  `build/pd2-las/renders/`, or if `docs/renders/README.md` stops saying where renders go.
+- **Source:** the user, 2026-11-29; `docs/renders/README.md`, `tests/test_render_rules.py`.
+- **Status:** holds; every render from here is committed.
 
 ## Voice lines and the stream packs
 

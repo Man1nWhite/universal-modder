@@ -437,9 +437,23 @@ render-template zip are external downloads.
 
 - The green-channel orientation of ripped ME2 normals (DirectX vs OpenGL) is
   not decidable offline; currently flipped by default with a build flag.
-- Whether `CONTOUR` can combine with `ALPHA_MASKED` for masked materials
-  (lashes/hair cards) is not attested; such materials currently use the 2B
-  template without contour.
+- `CONTOUR` with `ALPHA_MASKED` **is** attested — `npc_criminal_female_1`'s
+  `mtr_hair_2` ships as `generic:ALPHA_MASKED:CONTOUR:DIFFUSE_TEXTURE:
+  DOUBLE_SIDED:EXTERNAL_ALPHA_REF:NORMALMAP:OPACITY_TEXTURE:RL_PLAYERS:
+  SIMPLE_TINT:SKINNED_3WEIGHTS` — but **not every subset of it renders**.
+  Dropping `DOUBLE_SIDED`, `OPACITY_TEXTURE` and `SIMPLE_TINT` while adding
+  `CONTOUR` and `RL_PLAYERS` to a merged head material (face and hair cards on
+  one `ALPHA_MASKED` material) drew the whole head solid black in game on
+  2026-11-28 (D107), texture untouched. Do not retry that subset on a merged
+  head: split the head into an opaque contoured head material and a masked hair
+  material instead. A material template is a permutation the engine has, not a
+  bag of independent keywords. The split itself is not exotic — it is vanilla's
+  own head layout: in `references/templates/Heister - FPS Gloves in TPS 2.zip`,
+  `g_head` is 2 atoms on `mtr_head` + `mtr_hair` with `skinbones.maps` one per
+  atom plus one (`npc_criminal_bonnie`), or 3 atoms / 4 maps
+  (`npc_criminal_joy_1`). `Geralt_over_Rust` has shipped that shape since D108;
+  whether the game draws its outline is still an in-game question, not an
+  offline one.
 - Whether the forearm twist bones should carry weight: the 2B reference
   keeps `Left/RightForeArmRoll` in its skin palette, our model keeps the
   bone in the skeleton but binds no weight to it — which is what the guide
