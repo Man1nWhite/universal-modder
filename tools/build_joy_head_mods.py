@@ -494,6 +494,13 @@ L4D2_SIDE_SQUEEZE_MARGIN_CM = 0.15  # sit just outside her own silhouette
 L4D2_SIDE_SQUEEZE_FLOOR_CM = 8.60  # behind the jaw her head is only 3.7 cm wide - never pinch below this
 L4D2_SIDE_SQUEEZE_FLOOR_Y = (2.0, 5.0)  # the floor holds behind the jaw and is gone in front of the ear
 L4D2_SIDE_SQUEEZE_KEEP = 0.15  # compress, don't flatten: the outer 85 % of the excess goes
+L4D2_SIDE_SQUEEZE_GATE_X = (7.0, 7.6)  # the face shell ends at 6.68, so only hair and the ear rim move
+L4D2_SIDE_SQUEEZE_SOFT_CM = 0.3  # how softly the ceiling bites
+L4D2_SIDE_SMOOTH_PASSES = 1  # extra 5-tap blurs on her silhouette: the ceiling's slope is a shear
+L4D2_SIDE_SQUEEZE_GATE_Z = (161.0, 163.0, 178.0, 180.0)  # the eyewear arm's own band is z 164.5-179.5
+#: D106: edge-relax iterations on the squeeze's displacement field (see
+#: :func:`relax_hair_clearance_creases`); 0 turns the relaxer off.
+L4D2_HAIR_RELAX_ITERATIONS = 16
 
 
 def _l4d2_posture_cos_sin(half_tan: float = L4D2_POSTURE_HALF_TAN) -> tuple[float, float]:
@@ -569,6 +576,21 @@ def _catmull_sample(grid: np.ndarray, a: np.ndarray, b: np.ndarray
             da += wb[m] * dwa[k] * g
             db += dwb[m] * wa[k] * g
     return val, da, db
+
+
+def _blur_grid(grid: np.ndarray, passes: int) -> np.ndarray:
+    """The same 5-tap separable blur `_smooth_grid` ends with, applied `passes` times."""
+    kernel = np.array([1.0, 4.0, 6.0, 4.0, 1.0]) / 16.0
+    out = grid
+    for _ in range(passes):
+        tmp = np.empty_like(out)
+        for r in range(out.shape[0]):
+            tmp[r] = np.convolve(out[r], kernel, mode="same")
+        nxt = np.empty_like(out)
+        for c in range(out.shape[1]):
+            nxt[:, c] = np.convolve(tmp[:, c], kernel, mode="same")
+        out = nxt
+    return out
 
 
 def _smooth_grid(values: np.ndarray, valid: np.ndarray) -> np.ndarray:
@@ -660,6 +682,7 @@ def hila_accessory_envelopes() -> dict:
     z_side = np.arange(155.0, 190.0 + 1e-9, 0.5)
     side_grid, _ = _cell_max(both, lambda v: v[:, 1], lambda v: v[:, 2],
                              lambda v: np.abs(v[:, 0]), y_side, z_side)
+    side_grid = _blur_grid(side_grid, L4D2_SIDE_SMOOTH_PASSES)
     _HILA_ENVELOPES = {
         "front_grid": front_grid, "front_u": u_front, "front_z": z_front,
         "side_grid": side_grid, "side_y": y_side, "side_z": z_side,
@@ -813,17 +836,17 @@ def fit_l4d2_accessory_clearance(
     dfloor = -L4D2_SIDE_SQUEEZE_FLOOR_CM * framp(2.0, 5.0, out[:, 1])[1]
     ceiling = np.maximum(s_val, floor) + L4D2_SIDE_SQUEEZE_MARGIN_CM
     s_y = np.where(s_val >= floor, s_y, dfloor)
-    wx3, dwx3 = framp(7.0, 7.6, absx)  # face shell ends at 6.68: only hair and the ear rim move
+    wx3, dwx3 = framp(L4D2_SIDE_SQUEEZE_GATE_X[0], L4D2_SIDE_SQUEEZE_GATE_X[1], absx)
     wy3, dwy3 = framp(-0.5, 1.0, out[:, 1])
     wy3 = wy3 * (1.0 - framp(14.0, 15.5, out[:, 1])[0])
     dwy3 = dwy3 * (1.0 - framp(14.0, 15.5, out[:, 1])[0]) \
         - framp(-0.5, 1.0, out[:, 1])[0] * framp(14.0, 15.5, out[:, 1])[1]
-    z3_up, dz3_up = ramp(161.0, 163.0)
-    z3_dn, dz3_dn = ramp(178.0, 180.0)
+    z3_up, dz3_up = ramp(L4D2_SIDE_SQUEEZE_GATE_Z[0], L4D2_SIDE_SQUEEZE_GATE_Z[1])
+    z3_dn, dz3_dn = ramp(L4D2_SIDE_SQUEEZE_GATE_Z[2], L4D2_SIDE_SQUEEZE_GATE_Z[3])
     wz3 = z3_up * (1.0 - z3_dn)
     dwz3 = dz3_up * (1.0 - z3_dn) - z3_up * dz3_dn
     w3 = wx3 * wy3 * wz3
-    h3, dh3 = _smoothmax_poly(absx - ceiling, 0.3)
+    h3, dh3 = _smoothmax_poly(absx - ceiling, L4D2_SIDE_SQUEEZE_SOFT_CM)
     keep = 1.0 - L4D2_SIDE_SQUEEZE_KEEP
     out[:, 0] -= signx * w3 * h3 * keep
 
@@ -849,6 +872,77 @@ def fit_l4d2_accessory_clearance(
         + (jt[:, 0, 0] * jt[:, 1, 1] - jt[:, 0, 1] * jt[:, 1, 0]) * n[:, 2]
     normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-8)
     return out.astype(np.float32), normal.astype(np.float32)
+
+
+def relax_hair_clearance_creases(
+    before: np.ndarray, positions: np.ndarray, normals: np.ndarray,
+    tris: np.ndarray, iterations: int = 3, rate: float = 0.6,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Blur the squeeze's lateral displacement field across the hair sheet (D106).
+
+    The side squeeze maps `|x|` through a clamped map whose slope falls to near zero at
+    the ceiling, so neighbouring vertices 2-4 cm apart end up 2-3 mm apart and the
+    triangles between them fold: the D105 pack left 41 inverted and 117 >60 deg
+    triangles at the temples, which the in-game key light reads as creased, plastered
+    hair. The map itself is fine - it is the *slope* that has to be continuous - so this
+    relaxes the per-vertex displacement (not the positions) over the mesh edges first and
+    only then applies it: the silhouette keeps its mean, the folds go away.
+
+    Normals follow: the warp's inverse-transpose normals were built from the unrelaxed
+    slope, so every vertex whose displacement moved by more than 0.2 mm gets its normal
+    blended half way to the relaxed sheet's geometric normal (the authored strand
+    direction still dominates outside the smoothed band).
+    """
+    p = np.asarray(positions, dtype=np.float64)
+    n = np.asarray(normals, dtype=np.float64)
+    b = np.asarray(before, dtype=np.float64)
+    disp = b[:, 0] - p[:, 0]  # positive where the squeeze pulled the vertex inward
+    moved = np.abs(disp) > 1e-4
+    if not moved.any() or iterations <= 0:
+        return positions, normals
+
+    t = np.asarray(tris, dtype=np.int64)
+    edges = np.vstack((t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]))
+    edges = np.unique(np.sort(edges, axis=1), axis=0)
+    nbr_sum = np.zeros(len(p))
+    nbr_cnt = np.zeros(len(p))
+    # Vertices the warp did not move hold the field at zero, which is what keeps the
+    # smoothing from dragging the whole squeezed band inward.
+    np.add.at(nbr_sum, edges[:, 0], disp[edges[:, 1]])
+    np.add.at(nbr_sum, edges[:, 1], disp[edges[:, 0]])
+    np.add.at(nbr_cnt, edges[:, 0], 1.0)
+    np.add.at(nbr_cnt, edges[:, 1], 1.0)
+
+    smoothed = disp.copy()
+    for _ in range(iterations):
+        candidate = (1.0 - rate) * smoothed + rate * nbr_sum / np.maximum(nbr_cnt, 1.0)
+        smoothed = np.where(moved, candidate, smoothed)
+        nbr_sum = np.zeros(len(p))
+        np.add.at(nbr_sum, edges[:, 0], smoothed[edges[:, 1]])
+        np.add.at(nbr_sum, edges[:, 1], smoothed[edges[:, 0]])
+
+    change = smoothed - disp
+    touched = moved & (np.abs(change) > 2e-4)
+    if not touched.any():
+        return positions, normals
+
+    out = p.copy()
+    out[:, 0] = b[:, 0] - smoothed
+
+    # geometric normals of the relaxed sheet, wound the same way as the authored ones
+    a, bb, c = out[t[:, 0]], out[t[:, 1]], out[t[:, 2]]
+    face = np.cross(bb - a, c - a)
+    face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
+    gsum = np.zeros_like(out)
+    for k in range(3):
+        np.add.at(gsum, t[:, k], face)
+    gnorm = gsum / np.maximum(np.linalg.norm(gsum, axis=1, keepdims=True), 1e-12)
+    flip = np.einsum("ij,ij->i", gnorm, n) < 0.0
+    gnorm[flip] *= -1.0
+    mixed = 0.5 * n + 0.5 * gnorm
+    mixed /= np.maximum(np.linalg.norm(mixed, axis=1, keepdims=True), 1e-8)
+    n_out = np.where(touched[:, None], mixed, n)
+    return out.astype(np.float32), n_out.astype(np.float32)
 
 
 def raise_l4d2_head_on_neck(
@@ -2299,8 +2393,13 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
                 if for_suit:
                     p_s, n_s = rigid_l4d2_head_posture(p_s, n_s)
             if for_suit:
+                p_before_clearance = p_s.copy()
                 p_s, n_s = fit_l4d2_accessory_clearance(p_s, n_s, fit_envelope=mid in (1, 3))
                 p_s, n_s = raise_l4d2_head_on_neck(p_s, n_s)
+                if mid == 3:
+                    p_s, n_s = relax_hair_clearance_creases(
+                        p_before_clearance, p_s, n_s, t_s,
+                        iterations=L4D2_HAIR_RELAX_ITERATIONS)
             atoms_by_mid.setdefault(mid, []).append((p_s, n_s, uv_s, t_s))
 
         face_p, face_n, face_uv, face_t = atoms_by_mid[1][0]

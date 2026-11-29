@@ -1443,3 +1443,49 @@ reason ("dist/ is absent from this sandbox snapshot") because the two zips it re
 and deleted on 2026-11-28 (D89) — it had been passing silently and skipped only after the
 deletion. It now pins `written=yes` against the pick tables and the Vorbis ids (the same inputs
 the builder writes from), so the tables cannot drift from their sources; no unbudgeted skip.
+## 2026-11-28/29 — D106, the hair stops folding at the temples
+
+**What the owner saw.** D105's glasses were accepted (*"Good now fix hair"*), and the same round of
+screenshots (`build/uploads-2026-11-29/`, aviators and wayfarers) showed the reason: the curtain over
+both temples is creased into flat, plastered facets, with a flap standing off the jaw and a shelf under
+the ear.
+
+**What it was.** The side squeeze maps `|x|` through a clamped map whose *slope* falls to almost zero at
+the ceiling, so neighbouring vertices 2-4 cm apart in x land 2-3 mm apart and the triangles between them
+fold. Against the D105 bytes (`d73a8af9…`) the arm band carried **41 inverted and 117 >60° triangles**,
+11 triangles crushed under 15 % of their old area, first-percentile area ratio `0.142` — all of it in two
+patches at `x ±7-9`, `y 6-14`, `z 162-178`, which is the crease and the flap in the pictures. A sweep of
+the map's own knobs (softness 0.3-3.0, gate `6.4-9.6`, keep 0.10-0.60, silhouette blur 1-8 passes, y/z
+gates) moved the inverted count between 3 and 40 and never reached a clean mesh at D105's silhouette: the
+flips come from the *hard* gate, and any setting soft enough to remove them widens the curtain past the
+fit the owner had just accepted.
+
+**What changed.** `relax_hair_clearance_creases` in `build_joy_head_mods.py`: the per-vertex lateral
+displacement the squeeze computes is averaged over the mesh edges (16 iterations, rate 0.6) before it is
+applied, with unmoved vertices holding the field at zero so the band's mean survives; normals of every
+vertex the relax moved by more than 0.2 mm blend half way to the relaxed sheet's geometric normal. The
+map itself is untouched — `KEEP 0.15`, margin `0.15`, gate `|x| 7.0..7.6`, `y -0.5..15.5`, `z 161..180`,
+softness `0.3`, one silhouette blur — because D105's silhouette is what the glasses were signed off on.
+`L4D2_HAIR_RELAX_ITERATIONS = 16` turns it off at 0. It runs on material 3 (scalp sheet, neck skirt and
+hair) between `fit_l4d2_accessory_clearance` and `repair_skin_and_neck_normals`, and the mesh is
+otherwise the same: same vertex and triangle count, same topology, same UVs.
+
+**Measured.** Inverted triangles 41 -> **3**, >60° 117 -> **24**, first-percentile area ratio 0.142 ->
+**0.24**, no triangle under 15 % of its old area. Silhouette +0.09 cm in front of the ear (6.55 vs 6.46)
+and +0.30 cm over it (8.63 vs 8.33), both still inside the corridor D105 was accepted on. Against the
+seated `Glasses.7z` eyewear the head stands *less* far outside the arms than D105 did wherever a model
+has an arm at all (hearts `+2.30 -> +1.61`, groucho `+2.12 -> +1.72`, party_01 `+1.50 -> +0.76`, office
+`+2.11 -> +1.21`), so the relax did not spend the fit.
+
+**Bytes.** `dist/Miranda/Miranda_L4D2_over_Hila.zip` is 7,285,883 B, sha256 `b1af20e4…`, and
+`fresh.py check --builders heads` rebuilds it and `Geralt_over_Rust` (`48f4a5bc…`, unchanged) as `2 of 2
+tracked zips are the tracked bytes`. Suite 1087 passed / 19 skipped; the two new pins are in
+`tests/test_miranda_accessory_fit.py` (an untouched sheet comes back byte-identical, a folded one loses a
+quarter of its displacement jump without moving its mean or its outermost point). Renders regenerated
+with `--unified`; the D106 entry is in `docs/pd2-las/DECISIONS.md` and the hand-off row in
+`docs/pd2-las/HANDOFF.md` now reads three rounds and points at these bytes.
+
+**Tooling left behind (untracked).** `build/hair_health.py` (triangle-level D106-vs-parent diff),
+`build/hair_sweep.py` (rebuild + measure a parameter variant in ~5 s) and `build/arm_clearance.py` (the
+seated `Glasses.7z` models against the packed head's side surface). They are the instruments the next
+hair round should start from.
