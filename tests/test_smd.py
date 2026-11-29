@@ -25,8 +25,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
 
 import smd  # noqa: E402
-from source_model import Bone, ModelData, SkinVertex, SubMesh  # noqa: E402
-from vpk import VpkArchive  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 TPP = (

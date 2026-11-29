@@ -14,7 +14,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
 
 import build_models as bm  # noqa: E402
-import diesel_model as dm  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 
