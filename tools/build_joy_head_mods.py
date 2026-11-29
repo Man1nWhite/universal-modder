@@ -493,10 +493,43 @@ L4D2_TGT_EYE_YZ = (15.70, 173.80)
 L4D2_POSTURE_BLEND_Z = (156.0, 163.2)  # 0 at collar rim/skirt (z<=156.0), 1 on head/seam (z>=163.2)
 L4D2_THROAT_ARCH_CM = 0.90
 
-#: Geralt's beard quadrant is the tracked diffuse times this gain (D109). The supplied art is
-#: near-white and read as frost under PD2's lighting, so the beard ships darker than the hair,
-#: whose own 0.86 is separate and unchanged.
-BEARD_RGB_GAIN = 0.65
+#: Geralt's beard quadrant is the tracked diffuse times this gain. The supplied art is near-white
+#: (mean 164) and reads as frost under PD2's lighting. D109 shipped 0.65 (mean 104); the owner's
+#: in-game screenshots of that build (2026-11-29) still read "silver grains", so D112 ships 0.45
+#: (mean ~72) — one constant, revertible.
+BEARD_RGB_GAIN = 0.45
+
+#: Geralt's hair quadrant (D111, re-cut D112). The supplied strand art is nearly flat and bright
+#: (max-channel p1/p99 ~33/192, median ~163): under the old flat 0.86 it sat at 138-165, so the crests
+#: clipped to white under the game's key light and the strands had no dark separation to read against
+#: ("white foil"). The levels remap anchors the art's own percentiles and sinks the whole curve far
+#: down: crests land at OUT_HI, troughs on OUT_LO, keeping per-texel hue and chroma ratios.
+#: D112 (in-game screenshots, 2026-11-29): D111's OUT_HI 156 was far too hot — the game renders this
+#: tile near-white against a mid-dark skin. The remap now sinks the tile into the 4..108 band
+#: (mean ~58), in line with how dark Rust's own painted face plays.
+HAIR_LEVELS_LO = 30.0  # the art's low anchor (its p1); below it the texels land on OUT_LO
+HAIR_LEVELS_HI = 195.0  # the art's high anchor (its p99); above it the texels land on OUT_HI
+HAIR_LEVELS_OUT_LO = 4.0
+HAIR_LEVELS_OUT_HI = 108.0
+HAIR_LEVELS_GAMMA = 1.35  # the mid-tone curve: the troughs fall faster than the crests
+
+
+def geralt_hair_levels(rgb: np.ndarray) -> np.ndarray:
+    """Levels remap of the Geralt hair card's RGB (D111).
+
+    Maps the lowest anchor onto ``HAIR_LEVELS_OUT_LO`` and the highest onto
+    ``HAIR_LEVELS_OUT_HI`` with a gamma curve through the mids, applied per texel
+    as one scalar on the whole RGB triple: hue and per-texel chroma ratios are
+    preserved exactly. Alpha is not touched.
+    """
+    arr = np.asarray(rgb, dtype=np.float64)
+    m = arr.max(axis=2)
+    span_in = HAIR_LEVELS_HI - HAIR_LEVELS_LO
+    span_out = HAIR_LEVELS_OUT_HI - HAIR_LEVELS_OUT_LO
+    t = np.clip((m - HAIR_LEVELS_LO) / span_in, 0.0, 1.0)
+    f = (t ** HAIR_LEVELS_GAMMA) * span_out + HAIR_LEVELS_OUT_LO
+    scale = np.where(m > 0.0, f / np.maximum(m, 1e-8), 0.0)
+    return determinism.rounded(arr * scale[..., None], "the hair card of a Geralt head").astype(np.uint8)
 L4D2_HAIR_THROAT_CLEAR_CM = 1.55
 
 # D105: the eyewear is vanilla `a_head` on Hila's own rig, so the head has to meet it. Two
@@ -2166,6 +2199,45 @@ def render_head_portrait(
     return Image.fromarray(img)
 
 
+#: The over-Hila strand art (D111, re-cut D112). The L4D2 head texture's hair islands are authored
+#: nearly black (max-channel p1/p50/p99 ~ 8/41/82), so with an `mtr_head` material they stayed a
+#: flat black mass in game. The lift maps every texel at or below the pivot linearly into
+#: L4D2_HAIR_LIFT_FLOOR..L4D2_HAIR_LIFT_PIVOT (contrast inside the strand range is kept, the crush is
+#: gone), and every texel above the pivot is left byte-identical — the teeth/mouth art, the neck strip
+#: and the skin islands all live there. One scalar per texel, so hue is preserved exactly.
+#: D112 (in-game screenshots, 2026-11-29): the D111 gamma lift compressed the strand range and left
+#: the art's painted sheen bands standing as glossy ribbons; a linear floor at 26 and a hard pivot at
+#: 96 pulls the blacks up and holds the ribbons to within 1.2x of the base tone instead.
+L4D2_HAIR_LIFT_FLOOR = 26.0
+L4D2_HAIR_LIFT_PIVOT = 96.0
+
+
+def lift_l4d2_hair(head_df_rgba: np.ndarray,
+                   exclude: tuple[tuple[int, int, int, int], ...] = ()) -> np.ndarray:
+    """Lift the L4D2 head diffuse's strand art so it stops reading as a black mass (D111/D112).
+
+    Texels whose max channel is at or below ``L4D2_HAIR_LIFT_PIVOT`` are remapped linearly onto
+    ``L4D2_HAIR_LIFT_FLOOR``..``L4D2_HAIR_LIFT_PIVOT``; everything above the pivot is untouched, so the
+    neck strip, the skin islands and the teeth/mouth art keep their authored bytes. One scalar per
+    texel keeps the hue; the alpha is untouched.
+
+    ``exclude`` holds ``(y0, y1, x0, x1)`` boxes in the quadrant's pixel coordinates that keep
+    their exact authored art: the mouth-interior/teeth pocket, which is authored near-black
+    like the hair and is not part of the strand art.
+    """
+    arr = np.asarray(head_df_rgba, dtype=np.float64)
+    m = arr[..., :3].max(axis=2)
+    t = np.clip(m / L4D2_HAIR_LIFT_PIVOT, 0.0, 1.0)
+    f = L4D2_HAIR_LIFT_FLOOR + t * (L4D2_HAIR_LIFT_PIVOT - L4D2_HAIR_LIFT_FLOOR)
+    scale = np.where(m > 0.0, f / np.maximum(m, 1e-8), 0.0)
+    out = arr[..., :3] * scale[..., None]
+    out = np.where((m[..., None] > L4D2_HAIR_LIFT_PIVOT), arr[..., :3], out)
+    for y0, y1, x0, x1 in exclude:
+        out[y0:y1, x0:x1, :3] = arr[y0:y1, x0:x1, :3]
+    arr[..., :3] = determinism.rounded(out, "the strand art of the over-Hila head").astype(np.uint8)
+    return arr.astype(np.uint8)
+
+
 def shade_nostril_cavities(face_rgba: np.ndarray) -> np.ndarray:
     """Darken the two nostril-cavity interior UV pockets and zero their specular gloss so inner nostril walls do not catch bright frontal highlights.
 
@@ -2348,9 +2420,13 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
 
     crisp_eye_1024 = build_crisp_miranda_eye_texture(me2_dir, size=1024)
 
+    # The mouth-interior/teeth pocket (measured off the quadrant: the arcs span x 0-266, y 460-780)
+    # is authored near-black like the strand art and is not hair; keep it byte-identical.
+    head_df_arr = lift_l4d2_hair(np.asarray(head_df_im), exclude=((420, 800, 0, 270),))
+
     atlas_df = np.zeros((2048, 2048, 4), dtype=np.uint8)
     atlas_df[0:1024, 0:1024] = np.asarray(face_df_im)
-    atlas_df[0:1024, 1024:2048] = np.asarray(head_df_im)
+    atlas_df[0:1024, 1024:2048] = head_df_arr
     atlas_df[1024:2048, 0:1024] = body_df_arr
     atlas_df[1024:2048, 1024:2048] = crisp_eye_1024
     atlas_df[0:1024, 0:1024, 3] = np.minimum(atlas_df[0:1024, 0:1024, 3], 18)
@@ -2618,7 +2694,7 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     eyes_bm_arr[:, :, 3] = 28
 
     hair_arr = load_vtf_rgba("hair_d", (1024, 1024))
-    hair_arr[:, :, :3] = np.clip(hair_arr[:, :, :3].astype(np.float32) * 0.86, 0, 255).astype(np.uint8)
+    hair_arr[:, :, :3] = geralt_hair_levels(hair_arr[:, :, :3])
     hair_mask = (hair_arr[:, :, 3] >= 25).astype(np.int32)
     # Remove only isolated 1px specks (neigh_sum == 1) while preserving 1px diagonal temple hair strands
     padded = np.pad(hair_mask, 1, mode="edge")
@@ -2767,6 +2843,12 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     # `mtr_head` (face, teeth, eyes), atom 1 the `ALPHA_MASKED` `mtr_hair` (hair/beard/lash cards) —
     # and a merged atom cannot be both. A masked material with a contour renders black in game
     # (D107), and without the contour the head is the one player head no outline pass can see.
+    # The orthonormal frames (D111): the `compute_tangents` fallback this call used to take
+    # never orthogonalised V against U, so every card vertex stored a basis ~11° sheared from
+    # the vanilla convention (|U·V| 0.195 vs vanilla's 0.0) — the shader's binormal came from
+    # an inconsistent V on the strand/beard/lash cards. `tangents.tangent_frames` stores the
+    # vanilla basis exactly (U normal to N, V = ±cross(N, U), |U·V| ~ 6e-8), with the sign
+    # accumulated from the UV map per vertex — the same code path the L4D2 head uses.
     packed_rust_head = _prepare_combined_head_arrays(
         atom0_mesh,
         atom1_mesh,
@@ -2774,6 +2856,7 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
         jaw_lift=7.5,
         single_atom=False,
         double_side_atom1=True,
+        orthonormal_tangents=True,
     )
 
     def encode_geralt_head_df_dds(arr: np.ndarray, face_bc3: bytes) -> bytes:

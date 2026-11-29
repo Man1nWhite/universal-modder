@@ -298,7 +298,7 @@ def test_every_tracked_model_render_sheet_belongs_to_render_mod_previews():
     assert not (REPO / "tools" / "render_clover_honoko.py").exists()
     paths = _tracked_under("docs/renders")
     assert any(path.relative_to(RENDERS).parts[1:2] == ("model",) for path in paths)
-    # the XPS head fit renders are written by their own tool, which declares its map (D111)
+    # the XPS head fit renders are written by their own tool, which declares its map (D113)
     mapped = set(mapping.values()) | _import("xps_head_preview").render_paths()
     unmapped = {path for path in _unmapped_model_renders(paths, RENDERS, mapped)
                 if not path.startswith(ARCHIVED_RENDERS)}

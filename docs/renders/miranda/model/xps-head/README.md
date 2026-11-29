@@ -18,7 +18,7 @@
   curtain in the profile view is the geometry that ships over Hila's collar.
 - **Fit of this render:** scale 1.0617, eye midpoint `(0, 15.5, 174.9)` cm, IPD 6.10 cm, crown at
   `186.45` cm — the same landmarks Hila's own head packs use (D105). Materials, the single masked
-  atom over `mtr_hair` and the pack contents are in D111 and
+  atom over `mtr_hair` and the pack contents are in D113 and
   `docs/pd2-las/in-game-checklist.md`.
 - **Caveat:** the preview draws every texel with alpha > 0, so the hair's cutout edge is fuzzier here
   than at the pack's `alpha_ref 0.05`; it also shades from vertex normals only, without the normal

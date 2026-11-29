@@ -34,7 +34,7 @@ TEXTURES = REPO / "references" / "textures"
 GERALT_PACK = REPO / "dist" / "Geralt" / "Geralt_over_Rust.zip"
 #: the builder's colour factor and its atlas cutout alpha, `build_geralt_rust_mod`
 #: the builder's own colour gain for the beard quadrant (D109)
-BEARD_GAIN = 0.65
+BEARD_GAIN = 0.45  # D112; keep in step with BEARD_RGB_GAIN in tools/build_joy_head_mods.py
 #: the cards are drawn by `mtr_hair` (`ALPHA_MASKED`), so the alpha is opacity: a 0/255 mask
 #: cut at `alpha_ref` 0.05, as in vanilla (Joy's lash strip). It was 0/24, 1.9x above the cut,
 #: which speckled the strands under filtering (D108).

@@ -21,7 +21,7 @@ that lands there is a render nobody can see (D110). `--unified` still parses, as
   - `49_all_renders.png` (contact sheet of every tracked image under `docs/renders/`)
   - `50_Geralt_beard_shading.png` (the beard shaded with its normal map, as the game does)
   - `51_Geralt_Armor_over_Rust.png`, `52_Miranda_Custom_over_Hila.png` (the two head-only XPS
-    packs, D111; their scene-side fit renders are `tools/xps_head_preview.py`'s)
+    packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
 
   - `42_Miranda_L4D2_over_Hila_mask_attachment.png` (where a heist mask pivots: the `Head`
     bone origin on the shipped over-Hila head, at the face centre for scale)
@@ -1318,7 +1318,7 @@ def render_geralt_v2_sheets(long_path: Path, short_path: Path, comparison_path: 
 
 
 def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
-    """The two XPS head packs (D111): Geralt over Rust, Miranda over Hila.
+    """The two XPS head packs (D113): Geralt over Rust, Miranda over Hila.
 
     The geometry and the atlas are the shipped zip's own `g_head` — the fit renders under
     `<plan>/model/xps-head/` show the scene before it is packed; these show the Diesel model after,
@@ -1329,11 +1329,11 @@ def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
     specs = (
         # (plan, zip, unit, (dlc, icon file), ...) — the two heads sit in different DLC folders
         ("geralt", "Geralt_Armor_over_Rust.zip", wild, ("wild", "wild"),
-         "Geralt_Armor_over_Rust — the XPS head over Rust (D111)",
+         "Geralt_Armor_over_Rust — the XPS head over Rust (D113)",
          "Head only: Rust's body, collar and suit are the game's | Flat suit stand-in | Offline render",
          (186.0, 11.0), (97.5, 2.40)),
         ("miranda", "Miranda_Custom_over_Hila.zip", ecp, ("ecp", "ecp_female"),
-         "Miranda_Custom_over_Hila — the XPS head over Hila (D111)",
+         "Miranda_Custom_over_Hila — the XPS head over Hila (D113)",
          "Head only: hair and lashes on one masked atom | Flat suit stand-in | Offline render",
          (176.0, 10.6), None),
     )
@@ -2130,7 +2130,7 @@ UNIFIED_PATHS = {
         "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
-    # the two head-only packs from the owners' XPS scenes (D111)
+    # the two head-only packs from the owners' XPS scenes (D113)
     "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
     "52_Miranda_Custom_over_Hila.png": "miranda/model/xps-head/miranda_custom_over_hila_sheet.png",
 }
@@ -2161,7 +2161,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--only-geralt-v2", action="store_true",
                     help="render the Geralt v2 Long/Short Pony Tail sheets and comparison")
     ap.add_argument("--only-xps-heads", action="store_true",
-                    help="render only the two XPS head packs, Geralt over Rust and Miranda over Hila (D111)")
+                    help="render only the two XPS head packs, Geralt over Rust and Miranda over Hila (D113)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     ap.add_argument("--only-mask-attachment", action="store_true",
@@ -2410,7 +2410,7 @@ def main(argv: list[str] | None = None) -> None:
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "OfficeSuite over Bunny | Geralt | over-Hila | Arivus v2 | the two XPS heads (D111) — the"
+        "OfficeSuite over Bunny | Geralt | over-Hila | Arivus v2 | the two XPS heads (D113) — the"
         " audio-only pack has no sheet, and both LAS outfits are build intermediates now (D103, D104)",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):

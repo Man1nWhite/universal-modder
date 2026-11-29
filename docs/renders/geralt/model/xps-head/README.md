@@ -16,7 +16,7 @@
   directional light, not a game render. It is a fit and UV check: scale, where the eyes sit, where the
   hair cards end, whether the atlas tiles land on the right mesh.
 - **Fit of this render:** scale 0.9212, eye midpoint `(0, 15.5, 174.9)` cm, IPD 6.10 cm, crown at
-  `185.75` cm. The pack, its materials and the `mtr_hair` split are described in D111 and
+  `185.75` cm. The pack, its materials and the `mtr_hair` split are described in D113 and
   `docs/pd2-las/in-game-checklist.md`.
 - **Caveat:** depth order and lighting here are the preview's, not the game's; the shipped
   `_head_df` alpha (gloss) and the masked cards' `alpha_ref` are not simulated. Only the game settles
