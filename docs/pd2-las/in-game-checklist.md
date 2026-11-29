@@ -368,7 +368,11 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    down (`co_box` culling), and twist cleanly when aiming, reloading and interacting.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
-## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113)
+## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113 — **accepted, done**)
+
+**Done:** the owner's in-game screenshots of 2026-11-29 accepted this build — head, white hair, beard,
+scar and eye colour all read correctly, with and without `a_head` sunglasses. The steps below stay as the
+record of what was checked (and of what to re-check if the pack is ever rebuilt).
 
 Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.zip` → extract the `Geralt Armor over Rust`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head
@@ -387,7 +391,7 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 5. **Masks.** Any heist mask parented to the head will sit on the head's pivot, not on Geralt's
    skull — report it only if it is grossly inside or outside.
 
-## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113)
+## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113 + D114)
 
 Pack to install: `dist/Miranda/Miranda_Custom_over_Hila.zip` → extract the `Miranda Custom over Hila`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack. Hila only.
@@ -398,9 +402,15 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila h
    this pack's own, so a black or smeared neck is a report.
 3. **Hair over the shoulders.** The long hair is a masked curtain past the collar. Report it cutting
    into the suit, floating off the shoulder, or the shoulder clipping through it.
-4. **Lashes and brows.** Lashes are masked cards sharing the hair's material; brows and lashes should
-   be drawn, not a bare or black band across the eyes.
-5. **The same accessory check as `Miranda_L4D2_over_Hila`**: glasses, beret and any mask, since those
+4. **Lashes and brows (re-cut, D114).** The first build drew the lashes as solid black wings: at the
+   0.25 cutout threshold the fan's gaps filled in. They are now cut at 0.5, which keeps 0.232 of the tile
+   — vanilla Hila's own lash coverage — and their albedo is vanilla's own `(16, 12, 8)` instead of pure
+   black. What to look at: individual strands with visible gaps, not one card; brows still drawn.
+5. **Hair glare (re-cut, D114).** The first build's hair glared. The card albedo is lifted out of the
+   near-black it is authored in (p50 6 -> 30, still black hair). What to look at: strand separation under
+   the game's key light rather than one glossy black mass. If it still glares, the remaining levers are the
+   strand normal amplitude or a specular slot — report which.
+6. **The same accessory check as `Miranda_L4D2_over_Hila`**: glasses, beret and any mask, since those
    were fitted to Hila's own head envelope (D100).
 
 ## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28/29, D100 + D105 + D106 + D111)

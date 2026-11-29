@@ -91,9 +91,17 @@ def build(
     cutout_tiles: set[str] = frozenset(),
     solid_alpha: int = 18,
     cutout_alpha: int = 255,
-    cutout_coverage: float = 0.25,
+    cutout_coverage: float | dict[str, float] = 0.25,
 ) -> np.ndarray:
-    """Compose the RGBA atlas from tile arrays (image order, tile-sized, RGBA)."""
+    """Compose the RGBA atlas from tile arrays (image order, tile-sized, RGBA).
+
+    `cutout_coverage` is one threshold for every cutout tile, or a per-tile map.
+    It is worth setting per tile: a hair sheet is a broad opaque mass where a low
+    threshold costs nothing, while a lash fan is a spray of thin strands where a
+    low threshold turns the gaps into card. Miranda's lashes measure 0.231
+    coverage at 0.5 against vanilla Hila's own lash diffuse at 0.231 (>= 64 of
+    255), which is why lashes are cut at 0.5 and hair at 0.25.
+    """
     check_tiles(tiles)
     blank = NEUTRAL_NM.copy() if normal else np.zeros(4, np.uint8)
     out = np.empty((SIZE, SIZE, 4), np.uint8)
@@ -116,7 +124,9 @@ def build(
         if name in cutout_tiles:
             sel = out[t.y:t.y + t.h, t.x:t.x + t.w]
             a = sel[:, :, 3]
-            sel[:, :, 3] = np.where(a >= int(255 * cutout_coverage), cutout_alpha, 0)
+            coverage = (cutout_coverage.get(name, 0.25) if isinstance(cutout_coverage, dict)
+                        else cutout_coverage)
+            sel[:, :, 3] = np.where(a >= int(255 * coverage), cutout_alpha, 0)
         else:
             out[t.y:t.y + t.h, t.x:t.x + t.w, 3] = np.minimum(
                 out[t.y:t.y + t.h, t.x:t.x + t.w, 3], solid_alpha)

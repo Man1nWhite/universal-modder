@@ -20,6 +20,12 @@
   `186.45` cm — the same landmarks Hila's own head packs use (D105). Materials, the single masked
   atom over `mtr_hair` and the pack contents are in D113 and
   `docs/pd2-las/in-game-checklist.md`.
+- **Card art (D114).** The sheet above is the second cut. The first build's hair glared in game and its
+  lashes drew as solid black wings: the source's card albedo is crushed (hair p50 6/4/3, lashes exactly
+  `(0, 0, 0)`) and the lash fan was cut at 0.25, which closed the gaps between its strands. The hair tile
+  is now lifted to p50 30 (still black) and the fan cut at 0.5, which keeps vanilla Hila's own 0.231
+  coverage. The flat preview shades from vertex normals only, so it cannot show glare — the numbers in
+  the pack are the evidence, and the in-game check is the verdict.
 - **Caveat:** the preview draws every texel with alpha > 0, so the hair's cutout edge is fuzzier here
   than at the pack's `alpha_ref 0.05`; it also shades from vertex normals only, without the normal
   map. Only the game settles how it looks.

@@ -33,6 +33,7 @@ sys.path.insert(0, str(REPO / "tools" / "pd2-port"))
 import diesel_model as dm  # noqa: E402
 import xps  # noqa: E402
 import xps_head_atlas as atlas  # noqa: E402
+import build_xps_head_mods as builder  # noqa: E402
 import xps_head_plans as plans  # noqa: E402
 import xps_import as xi  # noqa: E402
 
@@ -356,3 +357,49 @@ def test_both_packs_are_heads_only(pack_models):
         verts = np.asarray(gd["verts"], np.float64)
         assert verts[:, 2].min() > 140.0, f"{name} reaches below the neck"
         assert verts[:, 2].max() > 184.0, f"{name} does not reach the crown"
+
+def test_the_lash_fan_keeps_vanillas_own_coverage():
+    """A lash fan is a spray of strands: a low cutout threshold closes the gaps.
+
+    Measured against the game's own lashes: Hila's shipped `lashes_df` carries
+    0.231 of its 256² tile at or above 64 of 255. Cut at 0.25 the XPS fan keeps
+    0.302 (it reads as one card, the 2026-11-29 report); cut at 0.5 it keeps
+    0.232, which is vanilla's own number.
+    """
+    plan = plans.MIRANDA_CUSTOM
+    mesh, images, parts, scale, translation = plans.build_parts(plan)
+    atlas_arr = builder._diffuse_atlas(plan, images)
+    tile = atlas.HEAD_TILES["lashes"]
+    cut = atlas_arr[tile.y:tile.y + tile.h, tile.x:tile.x + tile.w, 3]
+    coverage = (cut > 0).mean()
+    assert 0.20 <= coverage <= 0.26, f"lash coverage {coverage:.3f}, vanilla Hila's is 0.231"
+
+    loose = atlas.build(atlas.HEAD_TILES, images, normal=False,
+                        cutout_tiles={"hair", "lashes"}, cutout_coverage=0.25)
+    loose_cut = loose[tile.y:tile.y + tile.h, tile.x:tile.x + tile.w, 3]
+    assert (loose_cut > 0).mean() > coverage + 0.05, "the 0.25 cut keeps more than the 0.5 one"
+
+
+def test_the_crushed_card_art_is_lifted_without_stopping_being_black():
+    """Her cards arrive near-black; a lift has to leave them black (the 2026-11-29 report).
+
+    The authored hair tile never leaves 0..36 (p50 6/4/3) and the lash art is
+    exactly (0, 0, 0). Both are lifted onto a range where a specular lobe has
+    structure to modulate, but the hair stays unmistakably black — the owner asked
+    for less glare, not a colour change — and the lashes take vanilla's own lash
+    albedo, because no multiplicative remap can move a texel that is exactly 0.
+    """
+    plan = plans.MIRANDA_CUSTOM
+    mesh, images, parts, scale, translation = plans.build_parts(plan)
+    dressed = builder.dress_cards(images, plan.card_art)
+
+    hair = dressed["hair"]
+    covered = hair[..., 3] > 0
+    p50 = np.percentile(hair[..., :3][covered], 50)
+    assert 18 <= p50 <= 45, p50
+    assert np.percentile(hair[..., :3][covered], 99) <= 80, "the hair stopped being black"
+    assert np.array_equal(dressed["hair"][..., 3], images["hair"][..., 3]), "the alpha is the cutout"
+
+    lash = dressed["lashes"]
+    colours = np.unique(lash[..., :3][lash[..., 3] > 0].reshape(-1, 3), axis=0)
+    assert colours.tolist() == [[16, 12, 8]], colours      # vanilla Hila's own lash albedo

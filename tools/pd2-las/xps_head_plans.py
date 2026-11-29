@@ -54,6 +54,11 @@ class HeadPlan:
     crown_z: float                # crown height the fit should land near (a check, not an input)
     portrait_z: float             # icon render centre
     portrait_scale: float
+    #: Per-tile art fix for a source whose cards arrive crushed: `{tile: {"floor": ..,
+    #: "pivot": .., "tint": (r, g, b)}}`, applied by the builder's `dress_cards`.
+    card_art: dict = field(default_factory=dict)
+    #: Per-tile cutout threshold; tiles not named here use the builder's 0.25.
+    cutout_coverage: dict = field(default_factory=dict)
     extra: dict = field(default_factory=dict)
 
     def scene_object(self) -> xi.XpsScene:
@@ -139,6 +144,25 @@ MIRANDA_CUSTOM = HeadPlan(
     crown_z=187.6,
     portrait_z=176.0,
     portrait_scale=8.4,
+    # The custom outfit's cards are authored near-black: the hair diffuse never leaves
+    # 0..36 (p50 6/4/3) and the lash art is *exactly* (0, 0, 0) with the fan in the
+    # alpha. Shaded through a specular lobe, a near-black albedo has nothing to say but
+    # its highlight, which in game read as glossy black ribbons and one solid wing
+    # (the 2026-11-29 report). The lift is deliberately small — it raises the crush
+    # (p50 6 -> 23) so the strand separation exists for the highlight to modulate,
+    # and stops well short of the point at which the hair stops being black: the
+    # owner asked for less glare, not a colour change: p50 6 -> 30, still black hair.
+    # The constants are the ones the over-Hila bob needed for the same symptom
+    # (D111/D112, `L4D2_HAIR_LIFT_FLOOR` / `_PIVOT`), so both Hila heads now respond
+    # to the same lever. The lashes are exactly black, which no multiplicative remap
+    # can move, so they take vanilla's own lash albedo (16, 12, 8) — the darkest
+    # colour the game's own lashes carry.
+    card_art={"hair": {"floor": 26.0, "pivot": 96.0},
+              "lashes": {"floor": 26.0, "pivot": 96.0, "tint": (16, 12, 8)}},
+    # A hair sheet is a broad mass and a lash fan is a spray of thin strands: at 0.25
+    # the fan's gaps close up and the lashes read as one card. Cut at 0.5 they measure
+    # 0.231 coverage, which is vanilla Hila's own lash diffuse to the thousandth.
+    cutout_coverage={"lashes": 0.5},
     extra={
         # Miranda's `25_MirandaHair` runs down past the shoulders (z 142 in the
         # source); the mask-off hair cards are collapsed on Hila, so the long

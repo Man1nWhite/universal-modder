@@ -18,6 +18,8 @@
 - **Fit of this render:** scale 0.9212, eye midpoint `(0, 15.5, 174.9)` cm, IPD 6.10 cm, crown at
   `185.75` cm. The pack, its materials and the `mtr_hair` split are described in D113 and
   `docs/pd2-las/in-game-checklist.md`.
+- **Accepted:** the owner's in-game screenshots of 2026-11-29 approved this build (D113); the sheet above
+  is still the offline render, not their capture.
 - **Caveat:** depth order and lighting here are the preview's, not the game's; the shipped
   `_head_df` alpha (gloss) and the masked cards' `alpha_ref` are not simulated. Only the game settles
   how it looks.

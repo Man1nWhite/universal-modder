@@ -75,6 +75,50 @@ def break_hair_at_collar(verts: np.ndarray, *, z_top: float, z_bottom: float) ->
     return out
 
 
+def lift_crushed_art(rgba: np.ndarray, *, floor: float, pivot: float,
+                     tint: tuple[int, int, int] | None = None) -> np.ndarray:
+    """Raise an authored near-black albedo off the floor, keeping the hue and the alpha.
+
+    Both of Miranda's card textures arrive crushed: her hair diffuse never leaves
+    0..36 across the whole covered area (p50 6/4/3, p99 23/15/9) and her lash art is
+    literally `(0, 0, 0)`. Shaded through a `generic` specular lobe a near-black
+    albedo has nothing to say but its highlight, which in game reads as glossy black
+    ribbons rather than as hair and as one solid black wing rather than as lashes —
+    the 2026-11-29 report.
+
+    The remap is the one the over-Hila bob needed (D111/D112): one scalar per texel,
+    `floor..pivot` mapped linearly over the texels at or below `pivot`, everything
+    above untouched, so the strand separation is what gets scaled up rather than
+    invented. The alpha channel is not touched — it is the cutout.
+
+    A multiplicative remap cannot move a texel that is *exactly* black, and her lash
+    art is exactly black (every channel 0 over the whole tile). Those texels take
+    `tint`, which is vanilla's own lash albedo `(16, 12, 8)`: the darkest colour the
+    game's own lashes carry, so the cards read as lashes rather than as a silhouette.
+    """
+    arr = np.asarray(rgba, dtype=np.float64).copy()
+    m = arr[..., :3].max(axis=2)
+    t = np.clip(m / pivot, 0.0, 1.0)
+    f = floor + t * (pivot - floor)
+    scale = np.where(m > 0.0, f / np.maximum(m, 1e-8), 0.0)
+    out = arr[..., :3] * scale[..., None]
+    out = np.where(m[..., None] > pivot, arr[..., :3], out)
+    if tint is not None:
+        out = np.where(m[..., None] <= 0.0, np.asarray(tint, np.float64), out)
+    arr[..., :3] = np.clip(out + 0.5, 0, 255).astype(np.uint8)
+    return arr.astype(np.uint8)
+
+
+def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict[str, float]]) -> dict[str, np.ndarray]:
+    """Apply the per-tile art fixes a plan asks for (`HeadPlan.extra["card_art"]`)."""
+    out = dict(images)
+    for tile, spec in art.items():
+        if tile in out:
+            out[tile] = lift_crushed_art(
+                out[tile], floor=spec["floor"], pivot=spec["pivot"], tint=spec.get("tint"))
+    return out
+
+
 def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
     """Split the soup into the opaque and cutout atoms and pack them for Diesel.
 
@@ -123,6 +167,14 @@ def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
     return packed, atom0, atom1
 
 
+def _diffuse_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray]) -> np.ndarray:
+    """The pack's `_head_df`: one atlas, the cutouts cut at the thresholds the plan names."""
+    return atlas_mod.build(
+        atlas_mod.HEAD_TILES, images, normal=False, cutout_tiles={"hair", "lashes"},
+        cutout_coverage=plan.cutout_coverage or 0.25,
+    )
+
+
 def _portrait(plan, atom0, atom1, images) -> Image.Image:
     """Front portrait for the character icon, from the same atlas the pack ships.
 
@@ -131,9 +183,7 @@ def _portrait(plan, atom0, atom1, images) -> Image.Image:
     call is handed the whole atlas (the UVs are already in atlas space) and the
     icons come out of the exact pixels that ship.
     """
-    df = atlas_mod.build(
-        atlas_mod.HEAD_TILES, images, normal=False, cutout_tiles={"hair", "lashes"},
-    )
+    df = _diffuse_atlas(plan, images)
     return joy.render_head_portrait(
         atom0, atom1, df[:, :, :3], df, alpha_cut=True,
         z_center=plan.portrait_z, scale=plan.portrait_scale,
@@ -177,12 +227,7 @@ def _head_textures(
     plan: plans.HeadPlan,
     images: dict[str, np.ndarray],
 ) -> tuple[bytes, bytes]:
-    df = atlas_mod.build(
-        atlas_mod.HEAD_TILES,
-        images,
-        normal=False,
-        cutout_tiles={"hair", "lashes"},
-    )
+    df = _diffuse_atlas(plan, images)
     nm = _normal_atlas(plan, images)
     return atlas_mod.encode(df), atlas_mod.encode(nm)
 
@@ -281,6 +326,7 @@ def build_miranda_custom() -> None:
     """`Miranda_Custom_over_Hila`: the XPS custom-outfit head over Hila."""
     plan = plans.MIRANDA_CUSTOM
     mesh, images, parts, scale, translation = plans.build_parts(plan)
+    images = dress_cards(images, plan.card_art)
     print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
     mesh["verts"] = break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
     packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
