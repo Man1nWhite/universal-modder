@@ -25,7 +25,7 @@ ALLOWED_SOURCE_EXTS = {
     "model", "mdl", "smd", "obj", "tmc", "dae", "glb", "gltf", "fbx", "nif",
     "texture", "dds", "vtf", "tga", "in-game",
     # tool-written ad-hoc renders; the only folder allowed to hold a tool's scratch output inside the
-    # render tree, because there is no scratch destination any more (D106)
+    # render tree, because there is no scratch destination any more (D110)
     "diagnostics",
 }
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -123,7 +123,7 @@ RETIRED_DESTINATIONS = (
 
 
 def test_every_render_tool_writes_into_docs_renders() -> None:
-    """A render destination under `build/` is a render nobody can see (D106).
+    """A render destination under `build/` is a render nobody can see (D110).
 
     `build/` is untracked and does not survive a workspace restore, so a sheet written there is
     invisible in the diff and gone after a restore. Every render tool therefore writes into
@@ -150,7 +150,7 @@ def test_the_sheet_renderers_default_to_the_tracked_tree() -> None:
 
 
 def test_the_policy_is_written_down_and_has_a_home_for_tool_output() -> None:
-    """D106: the README says `build/` is not a render destination, and diagnostics has a home."""
+    """D110: the README says `build/` is not a render destination, and diagnostics has a home."""
     readme = (RENDERS / "README.md").read_text(encoding="utf-8")
     assert "`build/` is not a render destination" in readme
     assert "diagnostics/" in readme

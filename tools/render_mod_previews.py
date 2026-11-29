@@ -3,7 +3,7 @@
 
 Writes every sheet into `docs/renders/<project>/model/...` per `docs/renders/README.md`. There is no
 scratch destination: `build/` is not tracked and does not survive a workspace restore, so a render
-that lands there is a render nobody can see (D106). `--unified` still parses, as a no-op.
+that lands there is a render nobody can see (D110). `--unified` still parses, as a no-op.
   - `00_all_dist_mods_overview.png` (grid of every pack in `dist/`)
   - `01_Miranda_LAS.png`
   - `11_Geralt_over_Rust.png`
@@ -1167,7 +1167,7 @@ def _geralt_head_atoms_by_contour() -> list[tuple]:
 
     Returns `(verts, normals, tris, uv0, drawable, material, contoured)`. `contoured` is read off
     the *shipped* `mtr_criminal_wild_1.material_config`, not off the builder, so the sheet shows
-    what the pack says rather than what the source meant to write (D104).
+    what the pack says rather than what the source meant to write (D108).
     """
     zp = dist_path(ROOT, "Geralt_over_Rust.zip")
     wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1"
@@ -1220,7 +1220,7 @@ def _contour_coverage(
 ) -> np.ndarray:
     """Coverage mask of the atoms the outline pass draws (`mode`) or of the rest (`not mode`).
 
-    `mode` is `"drawn"`, `"absent"`, or `"headless"` — the last one is the pre-D104 state, where
+    `mode` is `"drawn"`, `"absent"`, or `"headless"` — the last one is the pre-D108 state, where
     the whole head was one masked material without `CONTOUR`, so no part of `g_head` was drawn.
     """
     white = np.full((8, 8, 4), 255, np.uint8)
@@ -1249,9 +1249,9 @@ def render_geralt_contour_sheet(out_path: Path, size: int = 340) -> Image.Image:
     """Which atoms of `Geralt_over_Rust` the wall-outline pass draws, and which it cannot see.
 
     The user reported that the head has no outline behind a wall. The outline is per material:
-    the game draws it for atoms whose render template carries `CONTOUR`. Until D104 the whole head
+    the game draws it for atoms whose render template carries `CONTOUR`. Until D108 the whole head
     was one `ALPHA_MASKED` material without it, so the pass drew the suit and a hole above the
-    collar; D104 put the face on vanilla's contoured `mtr_head` and left the cards on `mtr_hair`.
+    collar; D108 put the face on vanilla's contoured `mtr_head` and left the cards on `mtr_hair`.
     This sheet resolves every atom's material through the *shipped* `.material_config` and paints
     the two groups apart — before, now, and the head close up.
     """
@@ -1260,7 +1260,7 @@ def render_geralt_contour_sheet(out_path: Path, size: int = 340) -> Image.Image:
     H = int(size * 4.6 / 3.4)
     # (label, caption, what the pass draws, yaw, camera z, camera scale, paint the absences?)
     panels = (
-        ("Before D104", "no `CONTOUR` on the head — no head at all", "headless", 0.0, 97.5, 2.40, False),
+        ("Before D108", "no `CONTOUR` on the head — no head at all", "headless", 0.0, 97.5, 2.40, False),
         ("Now, the whole player", "gold = in the pass | rust = never seen", "drawn", 0.0, 97.5, 2.40, True),
         ("The head, three-quarter", "the shell is in, 26,172 cards out", "drawn", -34.0, 173.5, 7.10, True),
     )
@@ -1422,7 +1422,7 @@ def _shade_head_atoms(atoms, df, nm, W: int, H: int, z_center: float, scale: flo
 def render_geralt_beard_shading_sheet(out_path: Path, size: int = 520) -> Image.Image:
     """The beard as the game shades it, with and without the normal map.
 
-    D105 darkened the beard quadrant because it read as frost in game, and the reason it could not be
+    D109 darkened the beard quadrant because it read as frost in game, and the reason it could not be
     judged from the lit sheets is that they shade from vertex normals only: the beard's per-strand
     relief never appeared. This sheet shades `g_head` the way the engine does — per-pixel normals from
     the shipped map, tangent frame from the card UVs, `alpha_ref` cutting the cards — so the strand
@@ -1741,11 +1741,11 @@ UNIFIED_PATHS = {
     "38_OfficeSuite_over_Bunny_posed.png": "honoka/model/over-bunny/officesuite_over_bunny_posed_sheet.png",
     # not in the numbered overview: the beard quadrant's own close-up (D90's tracked DDS)
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
-    # not in the numbered overview: which atoms the wall-outline pass can see (D104)
+    # not in the numbered overview: which atoms the wall-outline pass can see (D108)
     "42_Geralt_contour.png": "geralt/model/over-rust/geralt_contour_sheet.png",
     # not in the numbered overview: the contact sheet of the whole render tree
     "43_all_renders.png": "overview/model/all_renders_sheet.png",
-    # not in the numbered overview: the beard shaded with per-pixel normals (the D105 question)
+    # not in the numbered overview: the beard shaded with per-pixel normals (the D109 question)
     "44_Geralt_beard_shading.png": "geralt/model/over-rust/geralt_beard_shading.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
@@ -1756,9 +1756,9 @@ UNIFIED_PATHS = {
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=None,
-                    help="output root (default: docs/renders, the only render destination — D106)")
+                    help="output root (default: docs/renders, the only render destination — D110)")
     ap.add_argument("--unified", action="store_true",
-                    help="deprecated no-op: the sheets always land under <project>/model/... (D106)")
+                    help="deprecated no-op: the sheets always land under <project>/model/... (D110)")
     ap.add_argument("--only-wrist", action="store_true",
                     help="render only the OfficeSuite wrist junction (the D75 comparison)")
     ap.add_argument("--only-hila-posture", action="store_true",
@@ -1772,7 +1772,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--only-all-renders", action="store_true",
                     help="render only the contact sheet of every tracked image under docs/renders/")
     ap.add_argument("--only-contour", action="store_true",
-                    help="render only the Geralt wall-outline (contour) pass, read from the shipped materials (D104)")
+                    help="render only the Geralt wall-outline (contour) pass, read from the shipped materials (D108)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     args = ap.parse_args(argv)
@@ -1780,7 +1780,7 @@ def main(argv: list[str] | None = None) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def target_for(name: str) -> Path:
-        """Every sheet has one path, in docs/renders, set by UNIFIED_PATHS (D106)."""
+        """Every sheet has one path, in docs/renders, set by UNIFIED_PATHS (D110)."""
         return out_dir / UNIFIED_PATHS[name]
 
     if args.only_beard:

@@ -380,14 +380,14 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
    intersection — each one is another envelope point to measure.
 
 
-## `Geralt_over_Rust` — the split head: outline and beard, one session (2026-11-29, D104)
+## `Geralt_over_Rust` — the split head: outline and beard, one session (2026-11-29, D108)
 
 The tracked zip is the two-atom build: the face, teeth and eyes are an opaque `mtr_head` that carries
 vanilla's contour template, the hair/beard/lash cards are a masked `mtr_hair` beside it, and the card
 cutout is 0/255. Two symptoms are on trial together — the missing wall outline and the bright speckled
 beard. Both were reported against earlier bytes, so nothing here is confirmed yet.
 
-0. **The beard's colour is new in this build (D105).** The quadrant ships at 0.65 of the tracked
+0. **The beard's colour is new in this build (D109).** The quadrant ships at 0.65 of the tracked
    diffuse instead of 0.90 — a darker grey beard, chosen offline to stop it reading as frost. Look at
    it first: if the beard now reads as hair, that part is done; if it is too dark against the hair cards
    (which did not change), say so, the number is one constant.
@@ -406,7 +406,7 @@ beard. Both were reported against earlier bytes, so nothing here is confirmed ye
 
 Failure modes worth naming when you report:
 
-- **the whole head black** — D103's failure returning through the shell material; say so explicitly,
+- **the whole head black** — D107's failure returning through the shell material; say so explicitly,
   it changes what gets tried next;
 - **the head lit but still no outline** — the contour is not per-material in the build the game loaded,
   and the next thing to measure is which drawables the pass covers at all;

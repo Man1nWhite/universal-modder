@@ -1487,10 +1487,10 @@ class TestLasScaffold:
                 for s in mf.by_type(dm.MODEL_DATA)
             }
             md = dm.decode_model_data(md_by_hash[dm.hash64("g_head")].payload)
-            # D104: two atoms on two materials, the layout vanilla Bonnie's `g_head` has —
+            # D108: two atoms on two materials, the layout vanilla Bonnie's `g_head` has —
             # atom 0 the opaque `mtr_head` (face, teeth, eyes), atom 1 the masked `mtr_hair`
             # (hair/beard/lash cards). One merged masked atom cannot carry the wall contour:
-            # adding it drew the whole head black in game (D103).
+            # adding it drew the whole head black in game (D107).
             assert len(md["atoms"]) == 2
             assert [atom["material_id"] for atom in md["atoms"]] == [0, 1]
             mg = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)
@@ -1537,7 +1537,7 @@ class TestLasScaffold:
                 txt = z.read(mcfg).decode("utf-8")
                 head = re.search(r'<material\b[^>]*name="mtr_head".*?</material>', txt, re.S).group(0)
                 hair = re.search(r'<material\b[^>]*name="mtr_hair".*?</material>', txt, re.S).group(0)
-                # the opaque head: vanilla's own template, contour and all (D103: 20 of 20
+                # the opaque head: vanilla's own template, contour and all (D107: 20 of 20
                 # heister `mtr_head` blocks in the tracked template carry it)
                 assert 'ALPHA_MASKED' not in head
                 assert 'CONTOUR' in head and 'RL_PLAYERS' in head
@@ -1565,10 +1565,10 @@ class TestLasScaffold:
             ), "Top half of head_df must be 100% opaque (>13) with low natural specular (<=32)"
             hair_tile = df_arr[1024:2048, 0:1024]
             assert set(np.unique(hair_tile[:, :, 3]).tolist()) == {0, 255}, (
-                "Hair cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D104)")
+                "Hair cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D108)")
             beard_tile = df_arr[1024:1536, 1024:2048]
             assert set(np.unique(beard_tile[:, :, 3]).tolist()) == {0, 255}, (
-                "Beard cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D104)")
+                "Beard cutout alpha must be the 0/255 mask ALPHA_MASKED reads (D108)")
             hair_sat = hair_tile[:, :, :3].max(axis=2).astype(int) - hair_tile[:, :, :3].min(axis=2).astype(int)
             assert int(hair_sat.max()) <= 30, f"Unexpected color saturation artifact in hair_d tile: {hair_sat.max()}"
 

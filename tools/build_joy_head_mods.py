@@ -292,7 +292,7 @@ def encode_cutout_head_df_dds(
     the gloss-flavoured defaults (24, 6); the Geralt atlas, whose cards are drawn
     by an `ALPHA_MASKED` material that reads the alpha as opacity, passes
     `255, 64.0` — a quarter-covered texel survives, the same 25 % the old 6-of-24
-    rule meant, in units the filter can resolve (D104).
+    rule meant, in units the filter can resolve (D108).
     """
     cur = np.ascontiguousarray(arr, dtype=np.uint8)
     size = int(cur.shape[0])
@@ -491,7 +491,7 @@ L4D2_TGT_EYE_YZ = (15.70, 173.80)
 L4D2_POSTURE_BLEND_Z = (156.0, 163.2)  # 0 at collar rim/skirt (z<=156.0), 1 on head/seam (z>=163.2)
 L4D2_THROAT_ARCH_CM = 0.90
 
-#: Geralt's beard quadrant is the tracked diffuse times this gain (D105). The supplied art is
+#: Geralt's beard quadrant is the tracked diffuse times this gain (D109). The supplied art is
 #: near-white and read as frost under PD2's lighting, so the beard ships darker than the hair,
 #: whose own 0.86 is separate and unchanged.
 BEARD_RGB_GAIN = 0.65
@@ -1776,13 +1776,13 @@ def patch_wild_material_config(xml_bytes: bytes, alpha_ref: str = "0.05") -> byt
     `mtr_hair`, and all 20 `mtr_head` blocks of the tracked heister template are
     `generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:SKINNED_3WEIGHTS` with both contour
     variables. Neither block here is new: `mtr_head` is vanilla's own head template and `mtr_hair` is
-    the masked template this pack shipped for the whole head before, which rendered (D103 shipped it
+    the masked template this pack shipped for the whole head before, which rendered (D107 shipped it
     for months, and its cutout is what the 2026-11-28 screenshots show). Merging them — a masked head
-    material with a contour — drew the head black (D103), so the pair is the way back to an outline.
+    material with a contour — drew the head black (D107), so the pair is the way back to an outline.
 
     The cutout alpha of the card quadrants is 0/255 with `alpha_ref` 0.05: the old 0/24 sat 1.9x above
     the cut, so any filter that averaged more than 47 % background punched pin-holes in the strands
-    (D104).
+    (D108).
     """
     text = xml_bytes.decode("utf-8", errors="ignore")
     new_head = (
@@ -2470,7 +2470,7 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     # `tools/extract_beard_textures.py` (the same conversions this builder used to inline); the
     # pack's beard quadrant is built from those files, so the texture the repository hands out
     # and the texture the pack ships cannot drift apart.
-    # The card gain (D105). The supplied beard is thin, dense, near-white strands (mean RGB 164);
+    # The card gain (D109). The supplied beard is thin, dense, near-white strands (mean RGB 164);
     # with no shadowing between them and a `generic` material that has no specular, PD2's lighting
     # drove it to near 255 in game, where it read as frost rather than hair — white on white leaves
     # no dark separation. The hair card keeps its 0.86; the beard ships at 0.65, which is 0.72 of
@@ -2606,7 +2606,7 @@ def build_geralt_rust_mod(geralt_root: Path, out_zip_paths: list[Path]) -> None:
     # Two atoms, not one: vanilla Bonnie's `g_head` is exactly this pair — atom 0 the opaque
     # `mtr_head` (face, teeth, eyes), atom 1 the `ALPHA_MASKED` `mtr_hair` (hair/beard/lash cards) —
     # and a merged atom cannot be both. A masked material with a contour renders black in game
-    # (D103), and without the contour the head is the one player head no outline pass can see.
+    # (D107), and without the contour the head is the one player head no outline pass can see.
     packed_rust_head = _prepare_combined_head_arrays(
         atom0_mesh,
         atom1_mesh,

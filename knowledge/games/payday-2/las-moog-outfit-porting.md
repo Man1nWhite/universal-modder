@@ -444,14 +444,14 @@ render-template zip are external downloads.
   Dropping `DOUBLE_SIDED`, `OPACITY_TEXTURE` and `SIMPLE_TINT` while adding
   `CONTOUR` and `RL_PLAYERS` to a merged head material (face and hair cards on
   one `ALPHA_MASKED` material) drew the whole head solid black in game on
-  2026-11-28 (D103), texture untouched. Do not retry that subset on a merged
+  2026-11-28 (D107), texture untouched. Do not retry that subset on a merged
   head: split the head into an opaque contoured head material and a masked hair
   material instead. A material template is a permutation the engine has, not a
   bag of independent keywords. The split itself is not exotic — it is vanilla's
   own head layout: in `references/templates/Heister - FPS Gloves in TPS 2.zip`,
   `g_head` is 2 atoms on `mtr_head` + `mtr_hair` with `skinbones.maps` one per
   atom plus one (`npc_criminal_bonnie`), or 3 atoms / 4 maps
-  (`npc_criminal_joy_1`). `Geralt_over_Rust` has shipped that shape since D104;
+  (`npc_criminal_joy_1`). `Geralt_over_Rust` has shipped that shape since D108;
   whether the game draws its outline is still an in-game question, not an
   offline one.
 - Whether the forearm twist bones should carry weight: the 2B reference

@@ -33,11 +33,11 @@ import extract_beard_textures as beard  # noqa: E402
 TEXTURES = REPO / "references" / "textures"
 GERALT_PACK = REPO / "dist" / "Geralt" / "Geralt_over_Rust.zip"
 #: the builder's colour factor and its atlas cutout alpha, `build_geralt_rust_mod`
-#: the builder's own colour gain for the beard quadrant (D105)
+#: the builder's own colour gain for the beard quadrant (D109)
 BEARD_GAIN = 0.65
 #: the cards are drawn by `mtr_hair` (`ALPHA_MASKED`), so the alpha is opacity: a 0/255 mask
 #: cut at `alpha_ref` 0.05, as in vanilla (Joy's lash strip). It was 0/24, 1.9x above the cut,
-#: which speckled the strands under filtering (D104).
+#: which speckled the strands under filtering (D108).
 ATLAS_ALPHA = 255
 
 pytestmark = pytest.mark.skipif(

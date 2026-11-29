@@ -4,7 +4,7 @@
 Legacy render folders (`docs/previews/`, `docs/pd2-las/renders/`, and loose image dumps under
 `docs/audits/`) are retired; no tracked render lives outside this directory.
 
-- **Every render is written here. `build/` is not a render destination (D106).** A render under
+- **Every render is written here. `build/` is not a render destination (D110).** A render under
   `build/` is untracked, does not appear in the diff, and does not survive a workspace restore — so it
   is a render nobody can look at. The sheet renderers (`tools/render_mod_previews.py`,
   `tools/pd2-las/render_honoka.py`) write straight into this tree by default and have no scratch mode;

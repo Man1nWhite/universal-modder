@@ -11,6 +11,6 @@ shipped zip, and a file may be replaced by the next run of its tool.
 | `tools/pd2-las/elbow_before_after.py` | the elbow/wrist panels of a pass, before and after | `.venv/bin/python tools/pd2-las/elbow_before_after.py` |
 
 **Why they live in `docs/`:** renders under `build/` are untracked, are not in the diff, and do not
-survive a workspace restore, so a diagnostic written there is one nobody can look at (D106). The
+survive a workspace restore, so a diagnostic written there is one nobody can look at (D110). The
 `diagnostics/` folder is the one place that is allowed to hold a tool's scratch output inside the
 render tree; filenames stay lowercase, and the batch README above is what the render rules ask for.
