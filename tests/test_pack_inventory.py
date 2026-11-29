@@ -9,7 +9,7 @@ sys.path[:0] = [str(REPO / "tools" / "pd2-las"), str(REPO / "tests")]
 
 import fresh  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
-from status import LAS_TARGETS, pack_names  # noqa: E402
+from status import pack_names  # noqa: E402
 from test_pd2_las_invariants import ITEMS  # noqa: E402
 
 
@@ -22,14 +22,10 @@ def test_every_pack_inventory_agrees_with_status_pack_names():
     outputs = fresh.build_plan("", tracked_zips)
     assert {Path(path).stem for paths in outputs.values() for path in paths} == names
 
-    # The invariant suite keys internal asset folders, not public ZIP names.
-    internal_to_public = {
-        "Miranda_LAS": "Miranda_L4D2_LAS",
-        **{name: name for name in ITEMS if name != "Miranda_LAS"},
-    }
-    expected_las = set(LAS_TARGETS)
-    assert set(internal_to_public.values()) == expected_las
-    assert set(internal_to_public.values()) <= names
+    # The invariant suite keys internal asset folders, not public ZIP names. The LAS outfit it
+    # covers is a build intermediate now, not a pack (D104), so it is checked against the build.
+    assert set(ITEMS) == {"Miranda_LAS"}
+    assert "Miranda_L4D2_LAS" not in names
 
     folders = {dist_path(REPO, f"{name}.zip").parent.name for name in names}
     actual_folders = {path.name for path in (REPO / "dist").iterdir() if path.is_dir()}

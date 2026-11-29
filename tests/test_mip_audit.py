@@ -22,8 +22,12 @@ import dds_encode  # noqa: E402
 import mip_audit  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
-    not mip_audit.PACK.is_file() or not (REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip").is_file(),
-    reason="the tracked Miranda_LAS.zip or the source zip is missing; restore them with `git checkout -- dist models`")
+    not mip_audit.PACK.is_file(),
+    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+
+
+@pytest.mark.skipif(not (REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip").is_file(),
+                    reason="the L4D2 source zip is missing; restore it with `git checkout -- references`")
 
 
 def test_ciede2000_matches_the_published_test_pairs():

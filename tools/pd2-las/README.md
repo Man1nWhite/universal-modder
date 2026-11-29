@@ -7,9 +7,8 @@ no Source compile step, Blender, or running game is needed.
 
 | Tracked pack (`dist/<character>/<name>.zip`) | Source archive | Builder | `make` target |
 | --- | --- | --- | --- |
-| `Miranda_L4D2_LAS` — full body and first-person arms | `references/characters/l4d2_miranda_lawson_1.zip` | `build_models.py` | `build` |
-| `OfficeSuite` — the DOAXVV "Secret Report" costume, built from `.dae` (6 mats), 5% slim with the user's suit and jewelry diffuses, palms cut *on* the line where they begin, with no extension past it (`palm_cut`, `extend_cm`/`clipped_to_cm: 0.0` in `BUILD_INFO.json`, D70; no default glove, a chosen one wins), in TPP and FPS | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` | `build_honoko2_dae.py` | `honokodae` |
-| `OfficeSuite_over_Bunny` — the same `OfficeSuite` body, shadow caster and FPS arms packed into a 4096×2048 BC3 6-tile atlas over the vanilla **Hop to It** (`player_styles.bunny`, `ccmt_acc_bunny`) outfit across all five body types plus the `bunny` outfit icon; native `mod_overrides`, no BeardLib or LAS; bundled SuperBLT companion disables the extra forearm adapter (D85) | `OfficeSuite.zip` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
+| *(no pack)* — the L4D2 outfit, full body and first-person arms, is a **build intermediate** since its LAS pack was retired (D104): `build/pd2-las/`, written by `build_models.py` on demand for the over-Hila head pack | `references/characters/l4d2_miranda_lawson_1.zip` | `build_models.py` (`ensure_outfit()`) | — (`heads` builds it) |
+| `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with that same body and FPS arms (D85; the LAS pack it used to ship is retired, D103, and this builder builds that body itself into `build/honoko2/dist/`) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — the same audio on the id-keyed route: 699 Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of voice_lines_vox/vo_master.xlsx) | references/voice/Голос Лоусон.7z (clips), `references/voice/LAWSON VOICE (PAYDAY 2).7z` (purpose-authored takes for the slots below the fit floor), `references/voice/Tokoyami Hila.7z` (the container it copies) | `tools/build_hila_stream_mod.py` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) built from the owner's Blender scene of the head: re-sculpted crown and back of skull (max 0.68 cm, every move above z 168.6 cm), D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `chill` `bone_offset=1` (D97, D101) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
 | `Geralt_over_Rust_v2.a` — the audited clean-shaven No Beard NIF over Rust, with **Long Pony Tail only**; a separately built head pack that retains the source neck, uses a UV-clipped 2048 atlas, and protects v1 | `references/geralt-v2/No_Beard_Version/No Beard Version-88913-1.zip` + `SOURCE.txt` | `tools/pd2-las/build_geralt_v2_mod.py` | `geralt_v2` |
@@ -28,7 +27,7 @@ From the repo root, `make -sC tools/pd2-las` with no target lists them.
 ```sh
 make -sC tools/pd2-las env      # fresh clone or restarted sandbox: missing tracked files, pinned .venv, 2B template models; ends with status
 make -sC tools/pd2-las status   # the JSON above; when something is missing, its "hint" is the command to run
-make -sC tools/pd2-las build    # or honokodae | bunny | heads | heads_v2 | geralt_v2 | voices_stream | voices_geralt | all
+make -sC tools/pd2-las bunny    # or heads | heads_v2 | geralt_v2 | voices_stream | voices_geralt | all
 make -sC tools/pd2-las fresh    # every tracked pack built again in a copy, each zip against its sha256, no tolerance
 make -sC tools/pd2-las test     # the whole suite, offline
 make -sC tools/pd2-las green    # everything the test workflow checks, test and fresh included, one line each
@@ -42,12 +41,15 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
   (`uv_check.py` needs its atlas); `PD2_2B_TEMPLATES` still points diagnostics at a hand-unpacked unit.
 - The LAS outfit's eye is `references/textures/EYE_Diff.png`, the same picture the Hila head pack wears, cropped to the eyeball's own planar map (`EYE_ZOOM`, D84); it is not converted from the source, whose eye is drawn by a shader and has no texture to convert.
 - A build **overwrites the tracked zips** in dist/, so only
-  `"is": "tracked"` (the zip is what git holds) proves a rebuild; the builder's output is in
+  `"is": "tracked"` (the zip is what git holds) proves a rebuild
+  (the L4D2 outfit is not a tracked zip any more: `build_models.py` writes it to gitignored `build/pd2-las/`, D104); the builder's output is in
   `build/pd2-las/<target>.log`. In the pinned environment an unchanged tree reproduces the zips on any x86-64
   Linux machine: every builder uses the declared `determinism.py` code path. `fresh` verifies original
-  checksums before building in a copy; `check --builders NAME` limits what it rebuilds. A custom Miranda
-  `--out` does not promote to dist/; verify its sidecar from there.
-- Order: `build` before `heads`, which reads the L4D2 pack's model. **Done means:** `green` passes and `status` shows `changed` only for the packs you meant to change.
+  checksums before building in a copy; `check --builders NAME` limits what it rebuilds. `build_models.py`
+  writes nothing outside its `--out`; the outfit build carries no sidecar to verify.
+- Order: `heads` needs nothing built first — it writes the L4D2 outfit it reads into `build/pd2-las/` when
+  that is missing (D104). **Done means:** `green` passes and `status` shows `changed` only for the packs
+  you meant to change.
 ## File map
 
 | Path (tools/pd2-las/) | Role |
@@ -113,10 +115,9 @@ packs, so they need no build and no 2B templates; the authoring suites check mor
 
 ## Next
 
-1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: `Miranda_L4D2_LAS`,
-   the jewelry swap, the OfficeSuite palm cut/glove behavior, and one Geralt v2 hairstyle (install v2.a or v2.b, not both).
-   The Hila stream voice pack was reported working, but its latest tracked clips have not been heard;
-   the checklist records the remaining re-cut checks. It needs SuperBLT, not BeardLib.
+1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: the jewelry swap,
+   the OfficeSuite palm cut/glove behavior, the over-Hila head (D100-D106), one Geralt v2 hairstyle (v2.a or v2.b).
+   The Hila stream voice pack was reported working, but its latest clips have not been heard (SuperBLT, not BeardLib).
 2. Gloss, measured and not fixed (`docs/audits/2026-11-11-miranda-mips-and-object.md`): full-gloss texels in
    the Miranda packs' `body_df`/`head_df`; no in-game record of the head packs.
 

@@ -26,7 +26,9 @@ export `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae`:
   the 2B PD2 skeleton via `tmc_skeleton_map.json` + `build_models.retarget_maps`.
 * **One third-person BODY_ONLY LAS pack (`LegendaryArmours.officesuite`)** — the
   alternate suit and jewelry diffuses plus waist/hip/cuff fit adjustments, and a
-  deterministic `dist/Miranda/OfficeSuite.zip` + `.sha256`. `Honoko2`..`Honoko4`, the
+  deterministic body tree, and a `.zip` of it in ``build/honoko2/dist`` (the LAS pack it
+  used to ship in ``dist/Miranda`` was retired on 2026-11-28, D103; ``build_bunny_body_mod.py``
+  builds this body on demand). `Honoko2`..`Honoko4`, the
   earlier base/slim/alternate-suit builds of this same source, are no longer tracked
   (D57); their bytes are in git history. `OfficeSuite` cuts the hands where the palms
   begin (`PackSpec.hands="palm_cut"`, D59/D60/D70): the plane is perpendicular to the palm,
@@ -74,7 +76,9 @@ import extract_2b  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 DEFAULT_TEMPLATES = extract_2b.TEMPLATES
-DEFAULT_OUT = REPO / "dist" / "Miranda"
+#: The LAS pack this builder used to ship was retired on 2026-11-28 (D103); the body is
+#: now an untracked intermediate that `build_bunny_body_mod.py` builds for itself.
+DEFAULT_OUT = REPO / "build" / "honoko2" / "dist"
 DEFAULT_WORK = REPO / "build" / "honoko2"
 DAE_PATH = REPO / "references" / "honoka" / "Honoka_DOAXVV_Secret_Reportout.dae"
 SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"
@@ -1375,8 +1379,13 @@ def build_pack(
     built_zip = lop.zip_pack(pack)
     if built_zip != zip_out:
         shutil.copy2(built_zip, zip_out)
-    zip_sha256 = write_pack_checksum(zip_out, REPO)
-    sha_rel = zip_out.relative_to(REPO).as_posix() if zip_out.is_relative_to(REPO) else zip_out.name
+    if zip_out.resolve().is_relative_to(REPO / "dist"):
+        zip_sha256 = write_pack_checksum(zip_out, REPO)
+        sha_rel = zip_out.relative_to(REPO).as_posix()
+    else:
+        import hashlib as _h
+        zip_sha256 = _h.sha256(zip_out.read_bytes()).hexdigest()
+        sha_rel = str(zip_out)
 
     report = {
         "runtime_verified": False,

@@ -60,8 +60,17 @@ def _status():
 #: holds it to each pack's BUILD_INFO.json and to the list `status.py` reports on.
 ITEMS = {
     "Miranda_LAS": "miranda",
-    "OfficeSuite": "officesuite",
 }
+#: The outfit build the one entry is read from: a build intermediate since its LAS pack was
+#: retired on 2026-11-28 (D104), written by `tools/pd2-las/build_models.py` / `make ... heads`.
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+
+
+def _outfit() -> Path:
+    """The outfit build, or a skip that names the command which writes it."""
+    if not OUTFIT.is_file():
+        pytest.skip("the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+    return OUTFIT
 PACKS = tuple(ITEMS)
 RESTORE = "a tracked pack is missing; restore it with `make -sC tools/pd2-las env`"
 
@@ -105,7 +114,7 @@ class Model:
 
 @functools.lru_cache(maxsize=None)
 def _zip(pack: str) -> zipfile.ZipFile:
-    path = dist_path(REPO, f"{pack}.zip")
+    path = _outfit() if pack == "Miranda_LAS" else dist_path(REPO, f"{pack}.zip")
     assert path.is_file(), f"{path.relative_to(REPO)}: {RESTORE}"
     return zipfile.ZipFile(path)
 
@@ -764,10 +773,8 @@ def test_registration_follows_the_2b_contract(pack):
     copy. `BUILD_INFO.json` says the same as the files.
     """
     # Every LAS outfit pack built by tools/pd2-las; the DODB Lawson pack has its own checks.
-    status = _status()
-    pack_folder = {"Miranda_L4D2_LAS": "Miranda_LAS"}
-    las = {pack_folder.get(name, name) for name, tgt in status.LAS_TARGETS.items() if tgt != "lawson"}
-    assert set(ITEMS) == las, "this file no longer covers every tracked tools/pd2-las LAS pack"
+    # The LAS outfit is a build intermediate now (D104); this file is the whole list of them.
+    assert set(ITEMS) == {"Miranda_LAS"}, "this file no longer covers every tools/pd2-las outfit"
     z = _zip(pack)
     files = {n[len(pack) + 1:] for n in z.namelist() if not n.endswith("/")}
     info = _info(pack)
@@ -847,12 +854,16 @@ def test_tracked_bytes_match_their_sidecar_and_build_info(pack):
     inside it pins every file, with nothing missing and nothing extra; the entries
     carry one fixed timestamp, which is what lets a rebuild reproduce the archive.
     """
-    path = dist_path(REPO, f"{pack}.zip")
+    path = _outfit() if pack == "Miranda_LAS" else dist_path(REPO, f"{pack}.zip")
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     sidecar = path.with_name(path.name + ".sha256")
-    assert sidecar.is_file(), f"{sidecar.relative_to(REPO)}: {RESTORE}"
-    assert sidecar.read_text().split()[0] == digest, "the zip is not the one its sidecar names"
+    if pack == "Miranda_LAS":
+        # a build intermediate carries no sidecar; the bytes still have to match BUILD_INFO.json
+        assert not sidecar.exists(), "a build intermediate carries no sidecar; only shipped packs do"
+    else:
+        assert sidecar.is_file(), f"{sidecar.relative_to(REPO)}: {RESTORE}"
+        assert sidecar.read_text().split()[0] == digest, "the zip is not the one its sidecar names"
 
     z = _zip(pack)
     entries = [i for i in z.infolist() if not i.is_dir()]

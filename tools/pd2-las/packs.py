@@ -33,15 +33,9 @@ class Pack:
 PACKS: dict[str, Pack] = {
     pack.name: pack
     for pack in (
-        Pack("Miranda_L4D2_LAS", "Miranda_L4D2", "build",
-             ("tools/pd2-las/build_models.py",),
-             "the L4D2 Miranda LAS outfit and its first-person arms"),
-        Pack("OfficeSuite", "Miranda", "honokodae",
-             ("tools/pd2-las/build_honoko2_dae.py",),
-             "the DOAXVV Secret Report outfit from the Collada .dae, body-only, with FPS arms"),
         Pack("OfficeSuite_over_Bunny", "Miranda", "bunny",
              ("tools/pd2-las/build_bunny_body_mod.py",),
-             "the vanilla Hop to It (bunny) outfit replaced by OfficeSuite, body and FPS arms"),
+             "the vanilla Hop to It (bunny) outfit replaced by the OfficeSuite body and FPS arms"),
         Pack("Miranda_L4D2_over_Hila", "Miranda", "heads",
              ("tools/build_joy_head_mods.py",),
              "Hila's head replaced by the L4D2 Miranda head"),
@@ -71,8 +65,9 @@ GROUPS: dict[str, str] = {pack.name: pack.group for pack in PACKS.values()}
 
 #: make target -> the name `fresh.py check --builders NAME` knows it by, where it differs
 #: (fresh.py grew the builder names before the Makefile did; renaming its CLI would break
-#: the recorded commands in docs and the tests that pass these names).
-FRESH_NAMES: dict[str, str] = {"build": "miranda"}
+#: the recorded commands in docs and the tests that pass these names). Empty since the LAS
+#: outfit stopped being a shipped pack (D104): every remaining target is named after itself.
+FRESH_NAMES: dict[str, str] = {}
 
 #: name -> make target, for `status.TARGETS`
 TARGETS: dict[str, str] = {pack.name: pack.make for pack in PACKS.values()}

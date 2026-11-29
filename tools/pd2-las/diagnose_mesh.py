@@ -27,7 +27,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
-from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
 
@@ -39,8 +38,11 @@ import build_models as bm  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import render_mesh_skeleton as rms  # noqa: E402
 
+#: The L4D2 outfit build (the LAS pack that used to ship it is retired, D104).
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+
 PACKS = {
-    "base": (dist_path(REPO, "Miranda_L4D2_LAS.zip"), "Miranda_LAS", "miranda", -1.0),
+    "base": (OUTFIT, "Miranda_LAS", "miranda", -1.0),
 }
 ROLE = ["mtr_body", "mtr_head", "mtr_hair"]
 

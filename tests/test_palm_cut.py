@@ -32,6 +32,11 @@ TEMPLATES = extract_2b.TEMPLATES
 needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.MISSING)
 
 #: pack, the unit inside it, and the drawable that carries the outfit body
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D103): the LAS pack it
+#: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
+OFFICE_BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
+needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
+                                reason="the OfficeSuite body is a build intermediate (D103)")
 PACKS = (
     ("OfficeSuite", "officesuite"),
 )
@@ -65,7 +70,7 @@ def test_the_landmark_is_the_hand_joint_and_the_knuckles_on_the_rig():
 
 
 def _info(pack: str) -> dict:
-    path = dist_path(ROOT, f"{pack}.zip")
+    path = OFFICE_BODY if pack == "OfficeSuite" else dist_path(ROOT, f"{pack}.zip")
     if not path.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     with zipfile.ZipFile(path) as z:
@@ -73,11 +78,13 @@ def _info(pack: str) -> dict:
 
 
 def _body_model(pack: str, stem: str):
-    with zipfile.ZipFile(dist_path(ROOT, f"{pack}.zip")) as z:
+    path = OFFICE_BODY if pack == "OfficeSuite" else dist_path(ROOT, f"{pack}.zip")
+    with zipfile.ZipFile(path) as z:
         blob = z.read(f"{pack}/assets/units/{stem}/skins/{stem}/{stem}.model")
     return bm.template(dm.ModelFile.read(blob))
 
 
+@needs_body
 @pytest.mark.parametrize("pack,stem", PACKS)
 def test_each_pack_records_the_plane_it_cut_on(pack, stem):
     info = _info(pack)
@@ -103,6 +110,7 @@ def test_each_pack_records_the_plane_it_cut_on(pack, stem):
     assert sum(cut["removed_bones"].values()) > 1000
 
 
+@needs_body
 @pytest.mark.parametrize("pack,stem", PACKS)
 def test_the_recorded_plane_is_the_one_on_the_rig(pack, stem):
     info = _info(pack)
@@ -118,6 +126,7 @@ def test_the_recorded_plane_is_the_one_on_the_rig(pack, stem):
         assert -0.9 < cut[key]["kept_to_cm"] < 0.0, cut[key]
 
 
+@needs_body
 @pytest.mark.parametrize("pack,stem", PACKS)
 def test_the_shipped_body_has_no_hand_left(pack, stem):
     """No hand geometry survives, and nothing reaches past the palm line.

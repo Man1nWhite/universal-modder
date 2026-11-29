@@ -35,8 +35,12 @@ LAS_PACKS = (("Miranda_LAS", "miranda"),)
 #: an eight-vertex box in every first-person model, copied from fps_2b.model as it is
 TEMPLATE_BOX = 777890663
 
-pytestmark = pytest.mark.skipif(not (dist_path(REPO, "Miranda_LAS.zip")).is_file(),
-                                reason="pack not built in this checkout")
+#: The L4D2 outfit build the head packs and this module read (its LAS pack is retired, D104).
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+
+pytestmark = pytest.mark.skipif(
+    not OUTFIT.is_file(),
+    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
 
 
 # ------------------------------------------------------------------ rounding
@@ -198,7 +202,7 @@ def test_tangent_frames_in_the_tracked_models_follow_from_the_file():
     """
     checked = ruled = 0
     for pack, unit in LAS_PACKS:
-        with zipfile.ZipFile(dist_path(REPO, f"{pack}.zip")) as z:
+        with zipfile.ZipFile(OUTFIT if pack == "Miranda_LAS" else dist_path(REPO, f"{pack}.zip")) as z:
             for name in (f"{unit}.model", f"fps_{unit}.model"):
                 for geometry, geo, face_lists in _geometries(z.read(f"{pack}/assets/units/{unit}/skins/{unit}/{name}")):
                     if not geo["uvdir_u"]:
@@ -286,5 +290,4 @@ def test_two_traces_are_compared_by_function(tmp_path):
     assert lines[1:] == ["exact: return of a.g#1"]
     assert {Path(path).stem for path in fresh.tracked_zips()} == set(status.pack_names())
     assert list(fresh.BUILDERS) == [
-        "miranda", "heads", "geralt_v2", "honokodae", "bunny",
-        "voices_stream", "heads_v2", "voices_geralt"]
+        "heads", "geralt_v2", "bunny", "voices_stream", "heads_v2", "voices_geralt"]

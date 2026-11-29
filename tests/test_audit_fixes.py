@@ -64,10 +64,12 @@ def fresh_builder(fresh_checkout, tmp_path_factory, monkeypatch):
 
     fresh, root = fresh_checkout
     built_rel = Path("dist/Miranda/Miranda_L4D2_over_Hila.zip")
-    dep_rel = Path("dist/Miranda_L4D2/Miranda_L4D2_LAS.zip")
+    # any other tracked pack: the point is that a subset build keeps it as an input, not that
+    # `heads` depends on it (the L4D2 outfit it reads is a build intermediate now, D104)
+    dep_rel = Path("dist/Miranda/OfficeSuite_over_Bunny.zip")
     for rel in (built_rel, dep_rel):
         pack = root / rel
-        pack.parent.mkdir(parents=True)
+        pack.parent.mkdir(parents=True, exist_ok=True)
         pack.write_bytes(b"zip output from input")
         write_checksum(pack, root=root)
     builder = root / "builder.py"
@@ -78,6 +80,9 @@ def fresh_builder(fresh_checkout, tmp_path_factory, monkeypatch):
         (external / name).touch()
     monkeypatch.setenv(fresh.extract_2b.ENV, str(external))
     monkeypatch.setattr(fresh.extract_2b, "TEMPLATES", external)
+    # the stub templates are not the archive's bytes; `heads` now builds the outfit it reads and
+    # so needs them, which is what this fixture is standing in for (D104)
+    monkeypatch.setattr(fresh.extract_2b, "ready", lambda: True)
     return fresh, root, builder, built_rel, dep_rel, external
 
 

@@ -18,7 +18,6 @@ import zipfile
 from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
-from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
 import pytest
@@ -36,11 +35,12 @@ def _templates() -> Path:
 
 
 TEMPLATES = _templates()
-PACK = dist_path(REPO, "Miranda_L4D2_LAS.zip")
+#: The L4D2 outfit build (the LAS pack that used to ship it is retired, D104).
+PACK = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
 
 pytestmark = pytest.mark.skipif(
     not PACK.is_file(),
-    reason="Miranda_L4D2_LAS.zip is not in dist/ in this checkout",
+    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it",
 )
 
 

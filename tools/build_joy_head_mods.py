@@ -3,7 +3,9 @@
 and share the Old Hoxton suit-head packager used by `tools/build_arivus_v2_mod.py`.
 
 The head geometry, atlases and portrait icons these packs share are assembled
-from the tracked `Miranda_L4D2_LAS.zip` model; the over Joy/Clover/Bonnie/Sydney
+from the L4D2 outfit build, `build/pd2-las/Miranda_LAS.zip`, which
+`tools/pd2-las/build_models.py` writes on demand — the LAS pack that used to ship
+that model was retired on 2026-11-28 (D104); the over Joy/Clover/Bonnie/Sydney
 variants the same code used to emit are retired, and so is the ME2 Romance head it
 wrote for Hila, once the Romance line went (D83).
 
@@ -476,6 +478,30 @@ L4D2_POSTURE_BLEND_Z = (156.0, 163.2)  # 0 at collar rim/skirt (z<=156.0), 1 on 
 L4D2_THROAT_ARCH_CM = 0.90
 L4D2_HAIR_THROAT_CLEAR_CM = 1.55
 
+# D105: the eyewear is vanilla `a_head` on Hila's own rig, so the head has to meet it. Two
+# measured corrections from the 2026-11-28 in-game screenshots (the third over-Hila report):
+#   * the eye line sat 1.23 cm below Hila's (lashes z 172.27-174.24 vs her 173.53-175.45), so the
+#     lenses centred under the pupils and the chin sat close to the collar. Raise the whole head
+#     group on the neck by 1.25 cm; the raise fades out by the crown so the D86 hat clearance
+#     stays where it was validated and the collar rim (z <= 156) still hides the skirt.
+#   * the temple/jaw curtain stood up to 2.6 cm wider than Hila's own silhouette (|x| 11.75 at
+#     z 171 vs her 9.11), so the eyewear arms vanished inside the hair and the frames read as
+#     floating. Squeeze the silhouette into her measured head+hair envelope instead of flooring
+#     the hair outward past the arms.
+L4D2_HEAD_RAISE_CM = 1.25
+L4D2_HEAD_RAISE_FADE_Z = (177.0, 184.0)  # full raise below 177.0, none from 184.0 up
+L4D2_SIDE_SQUEEZE_MARGIN_CM = 0.15  # sit just outside her own silhouette
+L4D2_SIDE_SQUEEZE_FLOOR_CM = 8.60  # behind the jaw her head is only 3.7 cm wide - never pinch below this
+L4D2_SIDE_SQUEEZE_FLOOR_Y = (2.0, 5.0)  # the floor holds behind the jaw and is gone in front of the ear
+L4D2_SIDE_SQUEEZE_KEEP = 0.15  # compress, don't flatten: the outer 85 % of the excess goes
+L4D2_SIDE_SQUEEZE_GATE_X = (7.0, 7.6)  # the face shell ends at 6.68, so only hair and the ear rim move
+L4D2_SIDE_SQUEEZE_SOFT_CM = 0.3  # how softly the ceiling bites
+L4D2_SIDE_SMOOTH_PASSES = 1  # extra 5-tap blurs on her silhouette: the ceiling's slope is a shear
+L4D2_SIDE_SQUEEZE_GATE_Z = (161.0, 163.0, 178.0, 180.0)  # the eyewear arm's own band is z 164.5-179.5
+#: D106: edge-relax iterations on the squeeze's displacement field (see
+#: :func:`relax_hair_clearance_creases`); 0 turns the relaxer off.
+L4D2_HAIR_RELAX_ITERATIONS = 16
+
 
 def _l4d2_posture_cos_sin(half_tan: float = L4D2_POSTURE_HALF_TAN) -> tuple[float, float]:
     t2 = half_tan * half_tan
@@ -552,6 +578,21 @@ def _catmull_sample(grid: np.ndarray, a: np.ndarray, b: np.ndarray
     return val, da, db
 
 
+def _blur_grid(grid: np.ndarray, passes: int) -> np.ndarray:
+    """The same 5-tap separable blur `_smooth_grid` ends with, applied `passes` times."""
+    kernel = np.array([1.0, 4.0, 6.0, 4.0, 1.0]) / 16.0
+    out = grid
+    for _ in range(passes):
+        tmp = np.empty_like(out)
+        for r in range(out.shape[0]):
+            tmp[r] = np.convolve(out[r], kernel, mode="same")
+        nxt = np.empty_like(out)
+        for c in range(out.shape[1]):
+            nxt[:, c] = np.convolve(tmp[:, c], kernel, mode="same")
+        out = nxt
+    return out
+
+
 def _smooth_grid(values: np.ndarray, valid: np.ndarray) -> np.ndarray:
     """Fill invalid cells from the nearest valid cell, then a 5-tap separable blur."""
     filled = values.copy()
@@ -583,9 +624,10 @@ def hila_accessory_envelopes() -> dict:
     Every `a_head` accessory was authored to sit on Hila's own head, so her head
     is the offline stand-in for the missing accessory meshes: her front surface
     bounds where eyewear frames may reach (face may not poke past it), and her
-    side profile bounds where the eyewear arm rides (the hair curtain must stay
-    outside it). ``front`` is max-y of her head+hair per (|x|, z); ``side`` is
-    max-|x| of her head skin per (y, z).
+    side silhouette bounds how wide the head may be where the eyewear arm rides
+    (D105: the curtain has to stop at her profile so the arm stays outside it).
+    ``front`` is max-y of her head+hair per (|x|, z); ``side`` is max-|x| of her
+    head+hair per (y, z).
     """
     global _HILA_ENVELOPES
     if _HILA_ENVELOPES is not None:
@@ -638,8 +680,9 @@ def hila_accessory_envelopes() -> dict:
     # side: rows z, cols y
     y_side = np.arange(-3.0, 20.0 + 1e-9, 0.5)
     z_side = np.arange(155.0, 190.0 + 1e-9, 0.5)
-    side_grid, _ = _cell_max(head, lambda v: v[:, 1], lambda v: v[:, 2],
+    side_grid, _ = _cell_max(both, lambda v: v[:, 1], lambda v: v[:, 2],
                              lambda v: np.abs(v[:, 0]), y_side, z_side)
+    side_grid = _blur_grid(side_grid, L4D2_SIDE_SMOOTH_PASSES)
     _HILA_ENVELOPES = {
         "front_grid": front_grid, "front_u": u_front, "front_z": z_front,
         "side_grid": side_grid, "side_y": y_side, "side_z": z_side,
@@ -677,12 +720,13 @@ def fit_l4d2_accessory_clearance(
        where her face sat behind `a_head` frames (the 2026-11-28 in-game report
        showed the frames cutting Miranda's brow and cheek, which sat 0.3-0.9 cm
        in front of Hila's);
-    3. **two side-corridor floors** - the temple sweep is floored to |x| = 9.45
-       (past the arm's crossing) and the jaw curtain to |x| = 10.6 (past the
-       arm's tip), so the arms pass under the hair sheets instead of riding over
-       them (the same report showed the arm riding the hair and its tip piercing
-       it). The gates start beyond the face shell (|x| 6.68), so only hair and
-       the welded ear rim move; the eye bundle rides stage 1 only.
+    3. **side squeeze** - every surface wider than Hila's own measured head+hair
+       silhouette is compressed back to it (plus 5 mm, keeping a seventh of the
+       excess so the hair keeps its layering). D100 floored the hair *outward*
+       instead, which buried the eyewear arms: her temple is 9.11 cm wide and
+       her arms ride outside that, while Miranda's curtain stood at 11.75. The
+       gates start beyond the face shell (|x| 7.0-7.6), so only hair and the
+       welded ear rim move; the eye bundle rides stage 1 only.
 
     No accessory meshes exist offline, so Hila's own measured head is the
     stand-in for them; this is a measured fit to her envelope, not a claim of
@@ -752,7 +796,10 @@ def fit_l4d2_accessory_clearance(
     t_z = t_db / (gz[1] - gz[0])
     wc, dwc = framp(4.8, 3.8, absx)  # 1 on the brow corridor, 0 past |x| 4.8
     z_up, dz_up = ramp(166.5, 168.5)
-    z_dn, dz_dn = ramp(179.5, 181.5)
+    # D105: the 1.25 cm head raise moved the brow ridge up to z 179-184, so the corridor's
+    # upper fade moved with it (it used to end at 181.5) - otherwise the ridge above the
+    # band stayed 1.4 cm in front of Hila's forehead and the frame's top bar cut it again.
+    z_dn, dz_dn = ramp(180.5, 183.0)
     wz = z_up * (1.0 - z_dn)
     dwz = dz_up * (1.0 - z_dn) - z_up * dz_dn
     w_tuck = wc * wz
@@ -766,52 +813,50 @@ def fit_l4d2_accessory_clearance(
     j2[:, 1, 1] = 1.0 - w_tuck * dg
     j2[:, 1, 2] = -wt_z * g + w_tuck * dg * t_z
 
-    # ---- 3) side-corridor floors: hair outside the eyewear arm's ride (2 sheets)
-    # The arm rides outside Hila's head over her ear and temple; its tip crosses
-    # the jaw curtain. Two clamped floors put the hair sheets outside the arm's
-    # measured corridor: F1 lifts the temple sweep above the arm crossing (the
-    # in-game report showed the arm riding the hair there), F2 swings the jaw
-    # curtain out past the tip (the report showed the tip's metal glinting
-    # through it). Gates start at 6.9 cm - the face shell ends at |x| 6.68, so
-    # neither the face, the fringe edge below the gate, nor the ear lobes in the
-    # y-fade gaps can move; every other surface is either the hair itself or the
-    # welded ear rim that shares the hair's own edge verts.
-    # F1: temple sweep, target 9.45 cm (outside the arm at its crossing)
-    wx1, dwx1 = framp(6.9, 7.5, absx)
-    wy1, dwy1 = framp(10.0, 11.0, out[:, 1])
-    wy1 = wy1 * (1.0 - framp(16.5, 17.5, out[:, 1])[0])
-    dwy1 = dwy1 * (1.0 - framp(16.5, 17.5, out[:, 1])[0]) \
-        - framp(10.0, 11.0, out[:, 1])[0] * framp(16.5, 17.5, out[:, 1])[1]
-    z1_up, dz1_up = ramp(169.5, 171.0)
-    z1_dn, dz1_dn = ramp(178.5, 179.5)
-    wz1 = z1_up * (1.0 - z1_dn)
-    dwz1 = dz1_up * (1.0 - z1_dn) - z1_up * dz1_dn
-    w1 = wx1 * wy1 * wz1
-    h1, dh1 = _smoothmax_poly(9.45 - absx, 0.5)
+    # ---- 3) side squeeze: the curtain stops at Hila's own silhouette ----
+    # The arm rides outside Hila's head over her ear and temple, where her own silhouette is
+    # |x| 9.11, and her head simply ends behind the jaw (3.7 cm wide there), so the arm tip
+    # crosses open space. Miranda's hair curtain stood at 10.6-11.75 in those same cells, so
+    # the arms disappeared inside it - the 2026-11-28 report read that as the frames floating
+    # with no arms - and the tips glinted through the jaw curtain. Squeeze every surface past
+    # her measured profile back to it, keeping a seventh of the excess so the hair keeps its
+    # layering instead of collapsing onto one flat sheet. Her jaw gap is too narrow to keep a
+    # curtain in, so the ceiling never drops below 8.6 cm; the arms then sit outside the hair
+    # exactly where vanilla Hila wears them.
+    sy, sz = env["side_y"], env["side_z"]
+    col = (out[:, 1] - sy[0]) / (sy[1] - sy[0]) + 1.0
+    row = (out[:, 2] - sz[0]) / (sz[1] - sz[0]) + 1.0
+    s_val, s_da, s_db = _catmull_sample(env["side_grid"], col, row)
+    s_y = s_da / (sy[1] - sy[0])
+    s_z = s_db / (sz[1] - sz[0])
+    # Her head really does end behind the jaw (3.7 cm), and no curtain can be squeezed into that,
+    # so the ceiling is floored there only; in front of the ear (y >= 5) her own profile rules,
+    # which is what pulls the curtain back off the temple so the arm has skin to ride on.
+    floor = L4D2_SIDE_SQUEEZE_FLOOR_CM * (1.0 - framp(2.0, 5.0, out[:, 1])[0])
+    dfloor = -L4D2_SIDE_SQUEEZE_FLOOR_CM * framp(2.0, 5.0, out[:, 1])[1]
+    ceiling = np.maximum(s_val, floor) + L4D2_SIDE_SQUEEZE_MARGIN_CM
+    s_y = np.where(s_val >= floor, s_y, dfloor)
+    wx3, dwx3 = framp(L4D2_SIDE_SQUEEZE_GATE_X[0], L4D2_SIDE_SQUEEZE_GATE_X[1], absx)
+    wy3, dwy3 = framp(-0.5, 1.0, out[:, 1])
+    wy3 = wy3 * (1.0 - framp(14.0, 15.5, out[:, 1])[0])
+    dwy3 = dwy3 * (1.0 - framp(14.0, 15.5, out[:, 1])[0]) \
+        - framp(-0.5, 1.0, out[:, 1])[0] * framp(14.0, 15.5, out[:, 1])[1]
+    z3_up, dz3_up = ramp(L4D2_SIDE_SQUEEZE_GATE_Z[0], L4D2_SIDE_SQUEEZE_GATE_Z[1])
+    z3_dn, dz3_dn = ramp(L4D2_SIDE_SQUEEZE_GATE_Z[2], L4D2_SIDE_SQUEEZE_GATE_Z[3])
+    wz3 = z3_up * (1.0 - z3_dn)
+    dwz3 = dz3_up * (1.0 - z3_dn) - z3_up * dz3_dn
+    w3 = wx3 * wy3 * wz3
+    h3, dh3 = _smoothmax_poly(absx - ceiling, L4D2_SIDE_SQUEEZE_SOFT_CM)
+    keep = 1.0 - L4D2_SIDE_SQUEEZE_KEEP
+    out[:, 0] -= signx * w3 * h3 * keep
 
-    # F2: jaw curtain past the arm tip, target 10.6 cm
-    wx2, dwx2 = framp(7.5, 8.1, absx)
-    wy2, dwy2 = framp(0.5, 1.5, out[:, 1])
-    wy2 = wy2 * (1.0 - framp(5.5, 6.5, out[:, 1])[0])
-    dwy2 = dwy2 * (1.0 - framp(5.5, 6.5, out[:, 1])[0]) \
-        - framp(0.5, 1.5, out[:, 1])[0] * framp(5.5, 6.5, out[:, 1])[1]
-    z2_up, dz2_up = ramp(164.5, 165.5)
-    z2_dn, dz2_dn = ramp(172.0, 173.0)
-    wz2 = z2_up * (1.0 - z2_dn)
-    dwz2 = dz2_up * (1.0 - z2_dn) - z2_up * dz2_dn
-    w2 = wx2 * wy2 * wz2
-    h2, dh2 = _smoothmax_poly(10.6 - absx, 0.5)
-
-    out[:, 0] += signx * (w1 * h1 + w2 * h2)
     j3 = np.tile(np.eye(3), (len(p), 1, 1))
-    # The floor targets are constants, so each stage's Jacobian row is
-    # d/d(u,y,z) of sign(u)*(w*h): the weight slope term plus the clamp slope.
-    du = (dwx1 * wy1 * wz1 * h1 - w1 * dh1) + (dwx2 * wy2 * wz2 * h2 - w2 * dh2)
-    ddy = wx1 * dwy1 * wz1 * h1 + wx2 * dwy2 * wz2 * h2
-    ddz = wx1 * wy1 * dwz1 * h1 + wx2 * wy2 * dwz2 * h2
-    j3[:, 0, 0] = 1.0 + du
-    j3[:, 0, 1] = signx * ddy
-    j3[:, 0, 2] = signx * ddz
+    # x' = x - sign(x) * w * h * keep with h = max(|x| - ceiling(y, z), 0) and d|x|/dx =
+    # sign(x): the weight slope and the clamp slope both enter x, and the ceiling's own y/z
+    # slopes pull the point in as it slides along her profile.
+    j3[:, 0, 0] = 1.0 - (dwx3 * wy3 * wz3 * h3 + w3 * dh3) * keep
+    j3[:, 0, 1] = -signx * (wx3 * dwy3 * wz3 * h3 - w3 * dh3 * s_y) * keep
+    j3[:, 0, 2] = -signx * (wx3 * wy3 * dwz3 * h3 - w3 * dh3 * s_z) * keep
 
     # ---- normals: adjugate of the composed Jacobian, applied to n ----
     jt = j3 @ j2 @ j1
@@ -825,6 +870,114 @@ def fit_l4d2_accessory_clearance(
     normal[:, 2] = (jt[:, 0, 1] * jt[:, 1, 2] - jt[:, 0, 2] * jt[:, 1, 1]) * n[:, 0] \
         + (jt[:, 0, 2] * jt[:, 1, 0] - jt[:, 0, 0] * jt[:, 1, 2]) * n[:, 1] \
         + (jt[:, 0, 0] * jt[:, 1, 1] - jt[:, 0, 1] * jt[:, 1, 0]) * n[:, 2]
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-8)
+    return out.astype(np.float32), normal.astype(np.float32)
+
+
+def relax_hair_clearance_creases(
+    before: np.ndarray, positions: np.ndarray, normals: np.ndarray,
+    tris: np.ndarray, iterations: int = 3, rate: float = 0.6,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Blur the squeeze's lateral displacement field across the hair sheet (D106).
+
+    The side squeeze maps `|x|` through a clamped map whose slope falls to near zero at
+    the ceiling, so neighbouring vertices 2-4 cm apart end up 2-3 mm apart and the
+    triangles between them fold: the D105 pack left 41 inverted and 117 >60 deg
+    triangles at the temples, which the in-game key light reads as creased, plastered
+    hair. The map itself is fine - it is the *slope* that has to be continuous - so this
+    relaxes the per-vertex displacement (not the positions) over the mesh edges first and
+    only then applies it: the silhouette keeps its mean, the folds go away.
+
+    Normals follow: the warp's inverse-transpose normals were built from the unrelaxed
+    slope, so every vertex whose displacement moved by more than 0.2 mm gets its normal
+    blended half way to the relaxed sheet's geometric normal (the authored strand
+    direction still dominates outside the smoothed band).
+    """
+    p = np.asarray(positions, dtype=np.float64)
+    n = np.asarray(normals, dtype=np.float64)
+    b = np.asarray(before, dtype=np.float64)
+    disp = b[:, 0] - p[:, 0]  # positive where the squeeze pulled the vertex inward
+    moved = np.abs(disp) > 1e-4
+    if not moved.any() or iterations <= 0:
+        return positions, normals
+
+    t = np.asarray(tris, dtype=np.int64)
+    edges = np.vstack((t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]))
+    edges = np.unique(np.sort(edges, axis=1), axis=0)
+    nbr_sum = np.zeros(len(p))
+    nbr_cnt = np.zeros(len(p))
+    # Vertices the warp did not move hold the field at zero, which is what keeps the
+    # smoothing from dragging the whole squeezed band inward.
+    np.add.at(nbr_sum, edges[:, 0], disp[edges[:, 1]])
+    np.add.at(nbr_sum, edges[:, 1], disp[edges[:, 0]])
+    np.add.at(nbr_cnt, edges[:, 0], 1.0)
+    np.add.at(nbr_cnt, edges[:, 1], 1.0)
+
+    smoothed = disp.copy()
+    for _ in range(iterations):
+        candidate = (1.0 - rate) * smoothed + rate * nbr_sum / np.maximum(nbr_cnt, 1.0)
+        smoothed = np.where(moved, candidate, smoothed)
+        nbr_sum = np.zeros(len(p))
+        np.add.at(nbr_sum, edges[:, 0], smoothed[edges[:, 1]])
+        np.add.at(nbr_sum, edges[:, 1], smoothed[edges[:, 0]])
+
+    change = smoothed - disp
+    touched = moved & (np.abs(change) > 2e-4)
+    if not touched.any():
+        return positions, normals
+
+    out = p.copy()
+    out[:, 0] = b[:, 0] - smoothed
+
+    # geometric normals of the relaxed sheet, wound the same way as the authored ones
+    a, bb, c = out[t[:, 0]], out[t[:, 1]], out[t[:, 2]]
+    face = np.cross(bb - a, c - a)
+    face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
+    gsum = np.zeros_like(out)
+    for k in range(3):
+        np.add.at(gsum, t[:, k], face)
+    gnorm = gsum / np.maximum(np.linalg.norm(gsum, axis=1, keepdims=True), 1e-12)
+    flip = np.einsum("ij,ij->i", gnorm, n) < 0.0
+    gnorm[flip] *= -1.0
+    mixed = 0.5 * n + 0.5 * gnorm
+    mixed /= np.maximum(np.linalg.norm(mixed, axis=1, keepdims=True), 1e-8)
+    n_out = np.where(touched[:, None], mixed, n)
+    return out.astype(np.float32), n_out.astype(np.float32)
+
+
+def raise_l4d2_head_on_neck(
+    positions: np.ndarray, normals: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Lift the head group on the neck so the eye line meets Hila's (D105).
+
+    The eyewear is vanilla ``a_head``: its lens centres were authored at Hila's
+    pupil height, z 174.49 (her lashes span 173.53-175.45). Miranda's lashes sat
+    at 172.27-174.24, 1.23 cm low, so her frames centred under the eyes, the top
+    rims cut the brow, and her chin sat close to the collar ("maybe just a bit
+    longer neck"). One rigid +1.25 cm lift of every head-group vertex puts the
+    pupils back on the lens centres and pulls 1.25 cm of the neck sheet out of
+    the collar - the neck reads longer without touching the suit, whose body
+    drawable is byte-identical to vanilla and whose collar rim still covers the
+    skirt (the sheet's lower edge rises to z 144.2, deep inside the torso).
+
+    The lift fades to nothing between z 177 and 184 so the crown, and with it the
+    D86 hat clearance, stays where it was validated; the head is a touch shorter
+    over the skull, which is what a face sitting 1.2 cm low needed anyway. A
+    z-only stretch has an exact inverse transpose, so normals are rescaled rather
+    than rebuilt.
+    """
+    p = np.asarray(positions, dtype=np.float64)
+    n = np.asarray(normals, dtype=np.float64)
+    z = p[:, 2]
+    lo, hi = L4D2_HEAD_RAISE_FADE_Z
+    t = np.clip((z - lo) / (hi - lo), 0.0, 1.0)
+    fade = t * t * (3.0 - 2.0 * t)
+    dfade = 6.0 * t * (1.0 - t) / (hi - lo)
+    out = p.copy()
+    out[:, 2] += L4D2_HEAD_RAISE_CM * (1.0 - fade)
+    stretch = np.maximum(1.0 - L4D2_HEAD_RAISE_CM * dfade, 1e-3)
+    normal = n.copy()
+    normal[:, 2] /= stretch
     normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-8)
     return out.astype(np.float32), normal.astype(np.float32)
 
@@ -2048,14 +2201,14 @@ def prepare_crisp_eyelash_textures(me2_dir: Path) -> tuple[np.ndarray, bytes, by
 
 
 def find_miranda_las_zip() -> Path:
-    for candidate in (
-        dist_path(ROOT, "Miranda_LAS.zip"),
-        ROOT / "build" / "pd2-las" / "Miranda_LAS.zip",
-        ROOT / "Miranda_LAS.zip",
-    ):
-        if candidate.exists():
-            return candidate
-    raise FileNotFoundError("Missing dist/Miranda_L4D2/Miranda_L4D2_LAS.zip (run tools/pd2-las/build_models.py first)")
+    """The outfit build Miranda's face is taken from, written on demand.
+
+    The LAS pack that used to ship this zip was retired on 2026-11-28 (D104): the outfit is a
+    build intermediate now, and `tools/pd2-las/build_models.py` writes it when it is missing.
+    """
+    import build_models
+
+    return build_models.ensure_outfit()
 
 
 def write_deterministic_zip(files: dict[str, bytes], out_zip_paths: list[Path]) -> None:
@@ -2240,7 +2393,13 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
                 if for_suit:
                     p_s, n_s = rigid_l4d2_head_posture(p_s, n_s)
             if for_suit:
+                p_before_clearance = p_s.copy()
                 p_s, n_s = fit_l4d2_accessory_clearance(p_s, n_s, fit_envelope=mid in (1, 3))
+                p_s, n_s = raise_l4d2_head_on_neck(p_s, n_s)
+                if mid == 3:
+                    p_s, n_s = relax_hair_clearance_creases(
+                        p_before_clearance, p_s, n_s, t_s,
+                        iterations=L4D2_HAIR_RELAX_ITERATIONS)
             atoms_by_mid.setdefault(mid, []).append((p_s, n_s, uv_s, t_s))
 
         face_p, face_n, face_uv, face_t = atoms_by_mid[1][0]
@@ -2261,6 +2420,7 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
         if for_suit:
             lp_out, ln_out = rigid_l4d2_head_posture(lash_p, lash_n)
             lp_out, ln_out = fit_l4d2_accessory_clearance(lp_out, ln_out, fit_envelope=False)
+            lp_out, ln_out = raise_l4d2_head_on_neck(lp_out, ln_out)
         else:
             lp_out, ln_out = lash_p.copy(), lash_n.copy()
 

@@ -8,7 +8,7 @@ then it is advisory.
 
 | Job | Runs | Cost | Blocking? |
 | --- | --- | --- | --- |
-| `test` | every gate that reads the tree: checksums, ruff, mypy, links, docs index, the suite (+ coverage floor), skip budget, `um` CLI, knowledge base, publish check | ~4 min | **yes** |
+| `test` | every gate that reads the tree: checksums, ruff, mypy, links, docs index, the L4D2 outfit build (a build intermediate, D104), the suite (+ coverage floor), skip budget, `um` CLI, knowledge base, publish check | ~4 min | **yes** |
 | `changes` | pull requests only: did this change touch `dist/`, `tools/` or `references/`? | seconds | no, it feeds `packs` |
 | `smoke` | Windows and macOS: the launchers, the CLI help, the pure quoting/launch tests | ~2 min | not yet (see below) |
 | `packs` | `tools/pd2-las/fresh.py check`: all 9 tracked ZIPs built again from scratch and compared byte for byte | ~15 min | on `main` yes |

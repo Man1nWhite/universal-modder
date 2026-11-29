@@ -4,8 +4,10 @@
     .venv/bin/python tools/pd2-las/build_bunny_body_mod.py
     .venv/bin/python tools/pd2-las/build_bunny_body_mod.py --out build/OfficeSuite_over_Bunny.zip
 
-Reads the tracked ``dist/Miranda/OfficeSuite.zip`` (the 5% slim DOAXVV Honoka
-"Secret Report" outfit with D70 palm cut and D75 ``ForeArmRoll`` wrist twist) and
+Reads the OfficeSuite body — the 5% slim DOAXVV Honoka "Secret Report" outfit with the
+D70 palm cut and the D75 ``ForeArmRoll`` wrist twist — which it builds itself through
+``build_honoko2_dae.py`` into ``build/honoko2/dist/OfficeSuite.zip`` when that intermediate
+is not on disk (the LAS pack it used to ship was retired on 2026-11-28, D103), and
 ``references/templates/ccmt_acc_bunny.7z`` (the vanilla ``player_styles.bunny``
 units), and emits ``dist/Miranda/OfficeSuite_over_Bunny.zip`` for installation in
 ``PAYDAY 2\\assets\\mod_overrides\\`` without BeardLib or Legendary Armour Skins. A bundled SuperBLT companion disables
@@ -50,7 +52,10 @@ from dist_paths import dist_path  # noqa: E402
 from las_outfit_pack import zip_bytes  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
-DEFAULT_SOURCE = dist_path(ROOT, "OfficeSuite.zip")
+#: `build/honoko2/dist/OfficeSuite.zip`, written by `build_honoko2_dae.py`. It used to be a
+#: shipped pack; that LAS pack was retired on 2026-11-28 (D103) and this builder now builds
+#: the body for itself when the intermediate is not on disk.
+DEFAULT_SOURCE = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 DEFAULT_BUNNY_ARCHIVE = ROOT / "references/templates/ccmt_acc_bunny.7z"
 DEFAULT_CACHE = ROOT / "build/pd2-las/ccmt_acc_bunny"
 DEFAULT_OUT = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
@@ -502,6 +507,22 @@ def patch_bunny_fps_model(model_bytes: bytes, packed_fps: dict[str, Any]) -> byt
     return dm.ModelFile(new_sections).write()
 
 
+def ensure_body(source: Path) -> Path:
+    """Build the OfficeSuite body into `source`'s directory when it is not there yet.
+
+    The body is the retired LAS pack's own geometry, built by `build_honoko2_dae.py` from
+    the Collada export and the TMC; nothing about it is read out of `dist/` any more.
+    """
+    if source.is_file():
+        return source
+    import build_honoko2_dae
+
+    build_honoko2_dae.main([])
+    if not source.is_file():
+        raise SystemExit(f"built the OfficeSuite body but {source} is still missing")
+    return source
+
+
 def build_members(
     office_suite_zip: Path = DEFAULT_SOURCE,
     bunny_archive: Path = DEFAULT_BUNNY_ARCHIVE,
@@ -509,9 +530,7 @@ def build_members(
 ) -> dict[str, bytes]:
     """Build all zip entries for ``OfficeSuite_over_Bunny.zip``."""
     if not office_suite_zip.is_file():
-        raise SystemExit(
-            f"missing {office_suite_zip}; build OfficeSuite first (`make -sC tools/pd2-las honokodae`)"
-        )
+        ensure_body(office_suite_zip)
     bunny_dir = ensure_bunny_extracted(bunny_archive, cache_dir)
 
     with zipfile.ZipFile(office_suite_zip) as zf:
@@ -589,7 +608,8 @@ def build_members(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--source-zip", type=Path, default=DEFAULT_SOURCE,
-                    help="path to OfficeSuite.zip (default: dist/Miranda/OfficeSuite.zip)")
+                    help="path to the OfficeSuite body zip (default: build/honoko2/dist/OfficeSuite.zip, "
+                         "built here when missing)")
     ap.add_argument("--bunny-archive", type=Path, default=DEFAULT_BUNNY_ARCHIVE,
                     help="path to ccmt_acc_bunny.7z (default: references/templates/ccmt_acc_bunny.7z)")
     ap.add_argument("--work-dir", type=Path, default=DEFAULT_CACHE,

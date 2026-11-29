@@ -10,10 +10,14 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `24_OfficeSuite.png` (the 5% slim outfit in the user's third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70), the wrist twisting on ForeArmRoll (D75), plus the first-person arms panel)
   - `25_OfficeSuite_over_Bunny.png` (native `mod_overrides` replacement of Hop to It / `bunny`, 6-tile BC3 atlas + FPS arms)
   - `31`/`35`/`36` `*_fps.png` (first-person `fps_*.model` / `ccmt_acc_fps_bunny_male.model` sheets —
-    Miranda_L4D2_LAS, OfficeSuite, and OfficeSuite_over_Bunny — player, three-quarter, side and top-down views, auto-framed)
+    the L4D2 outfit build, OfficeSuite, and OfficeSuite_over_Bunny — player, three-quarter, side and top-down views, auto-framed)
   - `37_OfficeSuite_wrist.png` (the D75 wrist junction)
   - `40_Geralt_beard.png` (the beard quadrant's own close-up, where the D90 tracked DDS is legible)
   - `41_Arivus_over_Hoxton_v2.png` (the solo v2 Arivus head over Old Hoxton: portrait, three-quarter, back three-quarter and crown views)
+  - `42_Miranda_L4D2_over_Hila_mask_attachment.png` (where a heist mask pivots: the `Head`
+    bone origin on the shipped over-Hila head, at the face centre for scale)
+  - `43_Miranda_L4D2_over_Hila_glasses.png` (the `Glasses.7z` archive's heart sunglasses on the
+    same head; hand-set to the eye line, since the archive carries no attachment offsets)
   - `42`/`43` Geralt v2 hairstyle sheets and `44` side-by-side comparison (Long Pony Tail vs Short Pony Tail)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
@@ -394,9 +398,20 @@ def load_las_variant_parts(zip_path: Path, tag: str, prefix: str):
     return tpp_parts, fps_parts, icon_im
 
 
+def miranda_outfit_zip() -> Path:
+    """The L4D2 outfit build, the model the over-Hila head and this sheet are made from.
+
+    The LAS pack that used to ship it was retired on 2026-11-28 (D104), so the outfit lives in
+    `build/pd2-las/Miranda_LAS.zip` and `build_models.py` writes it on demand.
+    """
+    import build_models
+
+    return build_models.ensure_outfit()
+
+
 def load_miranda_las_parts() -> tuple[list, list, Image.Image]:
-    """Load TPP and FPS parts + icon from dist/Miranda_L4D2/Miranda_L4D2_LAS.zip."""
-    return load_las_variant_parts(dist_path(ROOT, "Miranda_LAS.zip"), "Miranda_LAS", "miranda")
+    """Load TPP and FPS parts + icon from the L4D2 outfit build (`build/pd2-las/`)."""
+    return load_las_variant_parts(miranda_outfit_zip(), "Miranda_LAS", "miranda")
 
 
 def _parse_matcfg_diffuse(xml_bytes: bytes) -> dict[str, str]:
@@ -717,7 +732,9 @@ def render_bunny_posed_audit_sheet(
     W_cell, H_cell = 480, 360
     canvas = Image.new("RGB", (W_cell * 3, H_cell * 2 + 58), (18, 22, 30))
     cells = [
-        (rasterize_parts(comp_hila, W_cell, H_cell, 18.0, 150.0, 7.2, z_min_clip=120.0), "1. Hila Head + Bunny Override Collar (18°)"),
+        # D105 raised the head 1.25 cm on the neck: this cell frames the head, so its centre
+        # follows (150 -> 159) and the crown keeps a margin instead of running off the top.
+        (rasterize_parts(comp_hila, W_cell, H_cell, 18.0, 159.0, 7.2, z_min_clip=120.0), "1. Hila Head + Bunny Override Collar (18°)"),
         (rasterize_parts([(vp, np_, tp, uvp, df_atlas, False, True)], W_cell, H_cell, 20.0, 82.0, 1.95), "2. Posed LBS Deformation + Wrist Roll 40°"),
         (rasterize_parts([(vs, ns, ts, uvs, shadow_tex, False, True)], W_cell, H_cell, 20.0, 82.0, 1.95), "3. s_body Shadow Caster (SKINNED_1WEIGHT)"),
         (rasterize_parts([(v0, pert_n, topo_b, uv0, clay_tex, False, True)], W_cell, H_cell, -24.0, 128.0, 4.3, z_min_clip=92.0), "4. Clay + acc_bunny_nm Tangent Normal Relief"),
@@ -876,7 +893,7 @@ CHEST_POLAR_VIEWS = (
 )
 
 
-def render_heister_head_sheet(
+def _heister_parts_from_pack(
     zip_name: str,
     model_rel: str,
     head_df_rel: str,
@@ -885,12 +902,14 @@ def render_heister_head_sheet(
     head_draw_name: str,
     suit_rgb: tuple[int, int, int],
     glove_rgb: tuple[int, int, int],
-    title: str,
-    subtitle: str,
-    out_path: Path,
-    portrait: tuple[float, float] | None = None,
-    full: tuple[float, float] | None = None,
-) -> Image.Image:
+) -> tuple[list[tuple], Image.Image]:
+    """Body/head parts and HUD icon of one head pack, as `rasterize_parts` wants them.
+
+    The head and its maps come from the pack; the body, hands and arms are flat-colour
+    stand-ins, because a head pack carries neither the game's suit textures nor its
+    materials. Both the per-pack head sheet and the mask-attachment sheet assemble the
+    same drawables through here.
+    """
     zp = dist_path(ROOT, zip_name)
     with zipfile.ZipFile(zp) as zf:
         prefix = [n.split("/")[0] for n in zf.namelist()][0]
@@ -947,6 +966,27 @@ def render_heister_head_sheet(
         a0, a1 = md_head["atoms"][0], md_head["atoms"][1]
         parts.append((vh, nh, topo_head[a0["base_index"] // 3 : a0["base_index"] // 3 + a0["tri_count"]], uvh, head_df, False, False))
         parts.append((vh, nh, topo_head[a1["base_index"] // 3 : a1["base_index"] // 3 + a1["tri_count"]], uvh, sec_df, True, False))
+    return parts, icon_im
+
+
+def render_heister_head_sheet(
+    zip_name: str,
+    model_rel: str,
+    head_df_rel: str,
+    sec_df_rel: str,
+    icon_rel: str,
+    head_draw_name: str,
+    suit_rgb: tuple[int, int, int],
+    glove_rgb: tuple[int, int, int],
+    title: str,
+    subtitle: str,
+    out_path: Path,
+    portrait: tuple[float, float] | None = None,
+    full: tuple[float, float] | None = None,
+) -> Image.Image:
+    parts, icon_im = _heister_parts_from_pack(
+        zip_name, model_rel, head_df_rel, sec_df_rel, icon_rel, head_draw_name, suit_rgb, glove_rgb
+    )
 
     W_col, H_row = 360, 480
     canvas = Image.new("RGB", (W_col * 4, H_row + 58), (18, 22, 30))
@@ -986,6 +1026,246 @@ def render_heister_head_sheet(
     return p_34
 
 
+HILA_MASK_UNIT = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/"
+
+
+def _bone_world(mf, name: str) -> np.ndarray:
+    """Bind-pose world position of an `object3D` bone's origin.
+
+    `object3D.parent` is the parent's **section ID** (10001+), not a name hash, and the
+    stored matrices are row-vector (translation in the last row), so the chain to the
+    root composes as ``M = M @ local``. Used to read the `Head` pivot a mask is
+    parented to without hard-coding the number.
+    """
+    by_id = {section.id: dm.decode_object3d(section.payload) for section in mf.by_type(dm.OBJECT3D)}
+    oid = next((sid for sid, obj in by_id.items() if obj["name_hash"] == dm.hash64(name)), None)
+    if oid is None:
+        raise KeyError(f"no object3D named {name!r}")
+    matrix = np.eye(4)
+    for _ in range(64):
+        if not oid or oid not in by_id:
+            break
+        matrix = matrix @ np.asarray(by_id[oid]["matrix"], dtype=np.float64).reshape(4, 4)
+        oid = by_id[oid]["parent"]
+    return matrix[3, :3]
+
+
+def _frontmost_face_point(mf) -> np.ndarray:
+    """The nose tip: frontmost `g_head` vertex inside the 3 cm band around the eye line."""
+    md_head = next(dm.decode_model_data(section.payload) for section in mf.by_type(dm.MODEL_DATA)
+                   if dm.decode_model_data(section.payload)["name_hash"] == dm.hash64("g_head"))
+    pg = dm.decode_passthroughgp(mf.by_id(md_head["passthroughgp"]).payload)
+    geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+    verts = np.asarray(geo["verts"], dtype=np.float64)
+    band = (np.abs(verts[:, 0]) < 3.0) & (np.abs(verts[:, 2] - 173.8) < 3.0)
+    if not band.any():
+        return np.array([0.0, float(verts[:, 1].max()), 171.0])
+    return verts[band][np.argmax(verts[band, 1])]
+
+
+def render_hila_mask_attachment_sheet(out_path: Path) -> Image.Image:
+    """Two close-ups of the point a heist mask pivots on, on the shipped over-Hila head.
+
+    The repo carries no mask meshes, so the render shows the pivot the game parents a
+    mask to — the `Head` bone origin, read from the model's `object3D` chain — with the
+    frontmost nose vertex for scale. Offline preview; the body is a stand-in.
+    """
+    parts, icon_im = _heister_parts_from_pack(
+        "Miranda_L4D2_over_Hila.zip",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female.model",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_head_df.texture",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_lashes_df.texture",
+        "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
+        "g_head",
+        (66, 60, 56),
+        (48, 42, 40),
+    )
+    with zipfile.ZipFile(dist_path(ROOT, "Miranda_L4D2_over_Hila.zip")) as zf:
+        prefix = [n.split("/")[0] for n in zf.namelist()][0]
+        mf = dm.ModelFile.read(zf.read(f"{prefix}/{HILA_MASK_UNIT}npc_criminal_ecp_female.model"))
+
+    attach = _bone_world(mf, "Head")
+    face = _frontmost_face_point(mf)
+    gap = float(np.linalg.norm(face - attach))
+
+    W = H = 900
+
+    def marker(draw: ImageDraw.ImageDraw, xy, colour, label, dy: int, flip: bool) -> None:
+        x, y = xy
+        draw.ellipse([x - 17, y - 17, x + 17, y + 17], outline=colour, width=3)
+        for dx, dz in ((1, 0), (0, 1)):
+            draw.line([x - 52 * dx, y - 52 * dz, x - 21 * dx, y - 21 * dz], fill=colour, width=3)
+            draw.line([x + 21 * dx, y + 21 * dz, x + 52 * dx, y + 52 * dz], fill=colour, width=3)
+        width = draw.textlength(label, font=FONT_REG_12)
+        tx = x - 24 - width if flip else x + 24
+        draw.rectangle([tx - 5, y + dy - 3, tx + width + 5, y + dy + 16], fill=(14, 17, 24))
+        draw.text((tx, y + dy), label, fill=colour, font=FONT_REG_12)
+
+    def panel(deg: float, scale: float, centre: np.ndarray, label: str,
+              attach_dy: int, face_dy: int, flip: bool) -> Image.Image:
+        rotation = view_rotation(deg)
+        centred = np.asarray(centre, dtype=np.float64) @ rotation.T
+        pan_x, z_center = float(centred[0]), float(centred[2])
+
+        def project(point: np.ndarray) -> tuple[float, float]:
+            rotated = np.asarray(point, dtype=np.float64) @ rotation.T
+            return (W / 2 + (rotated[0] - pan_x) * scale, H / 2 - (rotated[2] - z_center) * scale)
+
+        image = rasterize_parts(parts, W, H, deg, z_center, scale, pan_x=pan_x, bg=(18, 22, 30))
+        draw = ImageDraw.Draw(image)
+        pivot_px, face_px = project(attach), project(face)
+        if deg == 90.0:
+            draw.line([pivot_px, face_px], fill=(255, 120, 40), width=2)
+            draw.text((min(pivot_px[0], face_px[0]) - 120, (pivot_px[1] + face_px[1]) / 2 + 10),
+                      f"{gap:.2f} cm", fill=(255, 160, 90), font=FONT_BOLD_16)
+        marker(draw, pivot_px, (80, 220, 255), "attach: Head bone", attach_dy, flip)
+        marker(draw, face_px, (255, 120, 40), "face centre", face_dy, flip)
+        draw.rectangle([8, H - 32, 470, H - 8], fill=(14, 17, 24))
+        draw.text((14, H - 27), label, fill=(230, 235, 245), font=FONT_REG_12)
+        return image
+
+    front = panel(0.0, 42.0, attach, "Front (0°) — cyan is the pivot behind the mouth", -30, 18, False)
+    profile = panel(90.0, 21.0, (attach + face) / 2.0, "Profile (90°) — pivot behind the nose", 20, -22, True)
+
+    head = 58
+    canvas = Image.new("RGB", (W, head + H * 2), (16, 19, 26))
+    canvas.paste(front, (0, head))
+    canvas.paste(profile, (0, head + H))
+    def fmt(point: np.ndarray) -> str:
+        return ", ".join(f"{(0.0 if abs(value) < 5e-3 else value):.2f}" for value in point)
+
+    add_header_and_badges(
+        canvas,
+        "Miranda over Hila — the mask's attachment point",
+        f"Head bone origin ({fmt(attach)}) cm | face centre ({fmt(face)}) cm | {gap:.2f} cm apart",
+        icon_im,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
+
+GLASSES_ARCHIVE = "references/templates/Glasses.7z"
+GLASSES_EYEWEAR = "msk_glasses_tinted_love"
+#: The archive's and this repo's frames disagree by one axis swap: the eyewear is authored
+#: x right / y up / z depth, the heister head x right / y forward / z up. `_glasses_parts`
+#: permutes them, so these numbers are in head space, centimetres.
+#:
+#: The seat is measured off the head, not guessed: the iris texels of the head atlas pick out
+#: the eye surfaces at (+-2.55, 17.30, 173.7) cm, and the lens assembly's rim plane sits at
+#: local z 4.3 (the hearts' dome curves from z 7.7 at the nose side out to 5.2 at the rim, so
+#: the rim, not the model origin — which is 4 cm behind it — is what touches the face).
+#: At 0.82 the frame is 14.5 cm wide — the face's own width at eye level — so the rims reach the
+#: temples instead of standing off them, and the nearest frame vertex is 0.12 cm from the head.
+GLASSES_SCALE = 0.82
+GLASSES_GAP = 0.45
+GLASSES_RIM_Z = 4.3
+#: D105 raised the head 1.25 cm on the neck to meet vanilla Hila's eyewear, so the measured
+#: eye points move up with it (a test pins this to `build_joy_head_mods.L4D2_HEAD_RAISE_CM`).
+GLASSES_EYES_LIFT = 1.25
+GLASSES_EYES = ((-2.55, 17.30, round(173.65 + GLASSES_EYES_LIFT, 2)),
+                (2.55, 17.30, round(173.80 + GLASSES_EYES_LIFT, 2)))
+#: `(x, y, z)` origin of the model file, from the rim/gap figures above.
+GLASSES_OFFSET = (0.0,
+                  round(GLASSES_EYES[0][1] + GLASSES_GAP - GLASSES_RIM_Z * GLASSES_SCALE, 2),
+                  round((GLASSES_EYES[0][2] + GLASSES_EYES[1][2]) / 2, 2))
+
+
+def office_body_zip() -> Path:
+    """The OfficeSuite body build, the input the bunny pack is made from.
+
+    The LAS pack that used to ship it was retired on 2026-11-28 (D103), so the body lives in
+    `build/honoko2/dist/OfficeSuite.zip` and `build_honoko2_dae.py` writes it on demand.
+    """
+    import build_bunny_body_mod
+
+    return build_bunny_body_mod.ensure_body(ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip")
+
+
+def _glasses_parts(member: str, offset, rot_deg: float = 90.0, scale: float = GLASSES_SCALE,
+                   colours=((198, 202, 214), (44, 62, 88))):
+    """The archive's eyewear as `rasterize_parts` parts, seated at `offset`.
+
+    The geometry is authored x right / y up / z depth; `rot_x(90)` with a 180 pill about the
+    vertical turns that into the head's x right / y forward / z up with the arms pointing
+    backwards (`world = (-x, z, y)`), and the pieces are flat-coloured because the materials
+    point at game textures the archive does not carry.
+    """
+    import tempfile
+
+    import py7zr
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with py7zr.SevenZipFile(ROOT / GLASSES_ARCHIVE) as archive:
+            archive.extractall(path=tmp)
+        raw = (Path(tmp) / "Glasses" / f"{member}.model").read_bytes()
+
+    mf = dm.ModelFile.read(raw)
+    rad = np.deg2rad(rot_deg)
+    c, s = np.cos(rad), np.sin(rad)
+    rotation = np.diag([-1.0, -1.0, 1.0]) @ np.array(
+        [[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]], dtype=np.float64) * scale
+    parts = []
+    for index, section in enumerate(mf.by_type(dm.MODEL_DATA)):
+        data = dm.decode_model_data(section.payload)
+        try:
+            pg = dm.decode_passthroughgp(mf.by_id(data["passthroughgp"]).payload)
+            geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+            topo = np.array(dm.decode_topology(mf.by_id(pg["topology"]).payload)["indices"],
+                            dtype=np.int32).reshape(-1, 3)
+        except ValueError:
+            continue  # prop meshes with channels this decoder does not know (not eyewear)
+        verts = np.asarray(geo["verts"], dtype=np.float64)
+        normals = np.asarray(geo["normals"], dtype=np.float64) if len(geo["normals"]) else np.zeros_like(verts)
+        uvs = np.asarray(geo["uv0"], dtype=np.float64) if len(geo["uv0"]) else np.zeros((len(verts), 2))
+        verts = verts @ rotation.T + np.asarray(offset, dtype=np.float64)
+        normals = normals @ rotation.T
+        texture = np.full((8, 8, 4), [*colours[index % len(colours)], 255], dtype=np.uint8)
+        for atom in data["atoms"]:
+            sl = slice(atom["base_index"] // 3, atom["base_index"] // 3 + atom["tri_count"])
+            parts.append((verts.astype(np.float32), normals.astype(np.float32), topo[sl],
+                          uvs.astype(np.float32), texture, False, False))
+    return parts
+
+
+def render_hila_glasses_sheet(out_path: Path) -> Image.Image:
+    """The `Glasses.7z` eyewear on the shipped over-Hila head, at the eye line (D100's check)."""
+    parts = _heister_parts_from_pack(
+        "Miranda_L4D2_over_Hila.zip",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female.model",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_head_df.texture",
+        HILA_MASK_UNIT + "npc_criminal_ecp_female_lashes_df.texture",
+        "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
+        "g_head",
+        (66, 60, 56),
+        (48, 42, 40),
+    )[0]
+    parts += _glasses_parts(GLASSES_EYEWEAR, GLASSES_OFFSET)
+
+    W, H = 760, 900
+    views = (
+        (0.0, 34.0, 174.0, 0.0, "Front (0°)"),
+        (34.0, 34.0, 174.0, 0.0, "3/4 (34°)"),
+        (90.0, 30.0, 172.5, -7.5, "Profile (90°)"),
+        (24.0, 9.0, 168.0, 0.0, "Full rig (24°)"),
+    )
+    canvas = Image.new("RGB", (W * len(views), H + 58), (16, 19, 26))
+    for index, (deg, scale, z_center, pan_x, label) in enumerate(views):
+        image = rasterize_parts(parts, W, H, deg, z_center, scale, pan_x=pan_x)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle([8, H - 32, 190, H - 8], fill=(14, 17, 24))
+        draw.text((14, H - 27), label, fill=(230, 235, 245), font=FONT_REG_12)
+        canvas.paste(image, (index * W, 58))
+    add_header_and_badges(
+        canvas,
+        f"Miranda over Hila wearing the Glasses archive — {GLASSES_EYEWEAR}",
+        f"Seat measured, not guessed: rim plane {GLASSES_GAP:.2f} cm in front of the iris surfaces the head atlas "
+        f"gives | flat colours | heist model, suit stand-in | offline preview",
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
 def render_geralt_v2_sheets(long_path: Path, short_path: Path, comparison_path: Path) -> None:
     """Render both Geralt v2 hair packs with identical cameras and a comparison sheet."""
     model_rel = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1.model"
@@ -1181,8 +1461,8 @@ def render_hila_posture_sheet(out_path: Path) -> None:
     import build_joy_head_mods as bj
 
     hila_zip = dist_path(ROOT, "Miranda_L4D2_over_Hila.zip")
-    mir_zip = dist_path(ROOT, "Miranda_L4D2_LAS.zip")
-    os_zip = dist_path(ROOT, "OfficeSuite.zip")
+    mir_zip = miranda_outfit_zip()
+    os_zip = office_body_zip()
 
     with zipfile.ZipFile(hila_zip) as zf:
         m_raw = zf.read("Miranda L4D2 over Hila/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model")
@@ -1388,7 +1668,8 @@ def render_hila_posture_sheet(out_path: Path) -> None:
     )
     drs.text(
         (gap + 4, 36),
-        "+10.5° rational pitch | Eyeball (12.00, 174.72) -> (15.70, 173.80) cm (cornea 17.29 cm) | Orthonormal TBN | 0/114 rim edges exposed",
+        "+10.5° rational pitch, then +1.25 cm on the neck (D105) | Eyeball (12.00, 174.72) -> "
+        "lashes on Hila's 173.53-175.45 (cornea 16.89 cm) | Orthonormal TBN | 0/114 rim edges exposed",
         fill=(165, 178, 200),
         font=FONT_REG_12,
     )
@@ -1419,10 +1700,16 @@ UNIFIED_PATHS = {
     # not in the numbered overview: the beard quadrant's own close-up (D90's tracked DDS)
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
     # Geralt's two v2 hairstyle packs plus a like-for-like comparison sheet
-    "42_Geralt_v2_long.png": "geralt/model/over-rust/geralt_over_rust_v2a_long_pony_tail_sheet.png",
-    "43_Geralt_v2_short.png": "geralt/model/over-rust/geralt_over_rust_v2b_short_pony_tail_sheet.png",
-    "44_Geralt_v2_comparison.png": "geralt/model/over-rust/geralt_over_rust_v2_hairstyle_comparison.png",
+    "45_Geralt_v2_long.png": "geralt/model/over-rust/geralt_over_rust_v2a_long_pony_tail_sheet.png",
+    "46_Geralt_v2_short.png": "geralt/model/over-rust/geralt_over_rust_v2b_short_pony_tail_sheet.png",
+    "47_Geralt_v2_comparison.png": "geralt/model/over-rust/geralt_over_rust_v2_hairstyle_comparison.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
+    # the heist mask pivot on the shipped over-Hila head (no mask meshes in the repo)
+    "42_Miranda_L4D2_over_Hila_mask_attachment.png":
+        "miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png",
+    # the Glasses.7z eyewear on the same head (the archive carries no attachment offsets)
+    "43_Miranda_L4D2_over_Hila_glasses.png":
+        "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
 }
@@ -1446,6 +1733,10 @@ def main(argv: list[str] | None = None) -> None:
                     help="render the Geralt v2 Long/Short Pony Tail sheets and comparison")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
+    ap.add_argument("--only-mask-attachment", action="store_true",
+                    help="render only the over-Hila mask attachment point (the Head bone pivot)")
+    ap.add_argument("--only-glasses", action="store_true",
+                    help="render only the Glasses.7z eyewear on the over-Hila head")
     args = ap.parse_args(argv)
     out_dir = args.out or (ROOT / "docs" / "renders" if args.unified else ROOT / "build" / "previews")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1462,11 +1753,19 @@ def main(argv: list[str] | None = None) -> None:
         render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
         return
 
+    if args.only_mask_attachment:
+        render_hila_mask_attachment_sheet(target_for("42_Miranda_L4D2_over_Hila_mask_attachment.png"))
+        return
+
+    if args.only_glasses:
+        render_hila_glasses_sheet(target_for("43_Miranda_L4D2_over_Hila_glasses.png"))
+        return
+
     if args.only_geralt_v2:
         render_geralt_v2_sheets(
-            target_for("42_Geralt_v2_long.png"),
-            target_for("43_Geralt_v2_short.png"),
-            target_for("44_Geralt_v2_comparison.png"),
+            target_for("45_Geralt_v2_long.png"),
+            target_for("46_Geralt_v2_short.png"),
+            target_for("47_Geralt_v2_comparison.png"),
         )
         return
 
@@ -1487,10 +1786,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_officesuite:
         tpp_os, fps_os, icon_os = load_multi_mat_las_parts(
-            dist_path(ROOT, "OfficeSuite.zip"), "OfficeSuite", "officesuite", has_fps=True
+            office_body_zip(), "OfficeSuite", "officesuite", has_fps=True
         )
-        th_os = render_las_sheet(
-            "dist/Miranda/OfficeSuite.zip — Body-Only LAS Outfit, slim, black suit (DOAXVV Honoka Secret Report DAE)",
+        render_las_sheet(
+            "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D103",
             "The 5% slim, cleared geometry in the user's revised third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70); wrist twisted on ForeArmRoll and its cut ring centred on the glove (D75) | fps_officesuite.model | "
             "Source: Honoka_DOAXVV_Secret_Reportout.dae + Tex_07(L_7)3.dds + Tex_23(L_23)2.dds",
             tpp_os,
@@ -1500,7 +1799,7 @@ def main(argv: list[str] | None = None) -> None:
             has_head=False,
         )
         render_fps_sheet(
-            "dist/Miranda/OfficeSuite.zip — First-Person Arms (fps_officesuite.model)",
+            "OfficeSuite body — first-person arms (fps_officesuite.model)",
             "Player, three-quarter, side and top-down views, auto-framed | sleeves, cuffs and jewelry cuff, ending at the palm line, the bracelet on the forearm's roll",
             fps_os,
             target_for("35_OfficeSuite_fps.png"),
@@ -1510,8 +1809,8 @@ def main(argv: list[str] | None = None) -> None:
     thumbs: list[tuple[str, Image.Image]] = []
 
     tpp_mir, fps_mir, icon_mir = load_miranda_las_parts()
-    th_mir = render_las_sheet(
-        "dist/Miranda_L4D2/Miranda_L4D2_LAS.zip — Full-Body LAS Outfit (L4D2 Port)",
+    render_las_sheet(
+        "L4D2 outfit build — full body (build/pd2-las/Miranda_LAS.zip); LAS pack retired, D104",
         "Legendary Armour Skins (LAS) full-body outfit + first-person arms | Source: l4d2_miranda_lawson_1.zip",
         tpp_mir,
         fps_mir,
@@ -1519,17 +1818,17 @@ def main(argv: list[str] | None = None) -> None:
         target_for("01_Miranda_LAS.png"),
     )
     render_fps_sheet(
-        "dist/Miranda_L4D2/Miranda_L4D2_LAS.zip — First-Person Arms (fps_miranda.model)",
+        "L4D2 outfit build — first-person arms (fps_miranda.model)",
         "Player, three-quarter, side and top-down views, auto-framed | the L4D2 outfit's arms unit, hands only",
         fps_mir,
         target_for("31_Miranda_LAS_fps.png"),
     )
 
     tpp_os, fps_os, icon_os = load_multi_mat_las_parts(
-        dist_path(ROOT, "OfficeSuite.zip"), "OfficeSuite", "officesuite", has_fps=True
+        office_body_zip(), "OfficeSuite", "officesuite", has_fps=True
     )
-    th_os = render_las_sheet(
-        "dist/Miranda/OfficeSuite.zip — Body-Only LAS Outfit, slim, black suit (DOAXVV Honoka Secret Report DAE)",
+    render_las_sheet(
+        "OfficeSuite body — slim black suit (DOAXVV Honoka Secret Report DAE); LAS pack retired, D103",
         "The 5% slim, cleared geometry in the user's revised third suit & jewelry colourway, palms cut on the line where they begin, no extension past it (D70); wrist twisted on ForeArmRoll (D75) | First-person arms unit | "
         "Source: Honoka_DOAXVV_Secret_Reportout.dae + Tex_07(L_7)3.dds + Tex_23(L_23)2.dds",
         tpp_os,
@@ -1539,7 +1838,7 @@ def main(argv: list[str] | None = None) -> None:
         has_head=False,
     )
     render_fps_sheet(
-        "dist/Miranda/OfficeSuite.zip — First-Person Arms (fps_officesuite.model)",
+        "OfficeSuite body — first-person arms (fps_officesuite.model)",
         "Player, three-quarter, side and top-down views, auto-framed | sleeves, cuffs and jewelry cuff, ending at the palm line, the bracelet on the forearm's roll",
         fps_os,
         target_for("35_OfficeSuite_fps.png"),
@@ -1565,7 +1864,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     render_bunny_posed_audit_sheet(
         dist_path(ROOT, "OfficeSuite_over_Bunny.zip"),
-        dist_path(ROOT, "OfficeSuite.zip"),
+        office_body_zip(),
         dist_path(ROOT, "Miranda_L4D2_over_Hila.zip"),
         tpp_bunny,
         fps_bunny,
@@ -1634,27 +1933,28 @@ def main(argv: list[str] | None = None) -> None:
         thumbs.append((short_lbl, th))
 
     render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
-    th_arivus = render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+    render_hila_mask_attachment_sheet(target_for("42_Miranda_L4D2_over_Hila_mask_attachment.png"))
+    render_hila_glasses_sheet(target_for("43_Miranda_L4D2_over_Hila_glasses.png"))
 
+    th_arivus = render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
     # Complete dist/ overview grid: every tracked pack's model sheet
     tw, th_h = 330, 440
     all_dist_cells = [
-        ("Miranda_L4D2_LAS.zip", th_mir),
-        ("OfficeSuite.zip", th_os),
         ("OfficeSuite_over_Bunny.zip", th_bunny),
         *thumbs,  # Geralt, Hila L4D2
         ("Arivus_over_Hoxton_v2.zip", th_arivus),
     ]
-    rows = (len(all_dist_cells) + 5) // 6
-    grid = Image.new("RGB", (tw * 6, th_h * rows + 58), (16, 19, 26))
+    cols = min(6, len(all_dist_cells))
+    rows = (len(all_dist_cells) + cols - 1) // cols
+    grid = Image.new("RGB", (tw * cols, th_h * rows + 58), (16, 19, 26))
     add_header_and_badges(
         grid,
         f"PAYDAY 2 — All {len(all_dist_cells)} Model Packages in dist/ (Complete Overview)",
-        "Miranda L4D2 LAS | OfficeSuite (LAS & Hop to It override) | Geralt, Arivus v2, Hila | audio-only VO packs"
-        " (Miranda_Lawson_VO_over_Hila_Stream, Geralt_VO_over_Rust) have no model sheet",
+        "OfficeSuite over Bunny | Geralt | over-Hila | Arivus v2 — the audio-only pack has no"
+        " sheet, and both LAS outfits are build intermediates now (D103, D104)",
     )
     for idx, (lbl, im) in enumerate(all_dist_cells):
-        row_i, col_i = divmod(idx, 6)
+        row_i, col_i = divmod(idx, cols)
         cell = im.resize((tw, th_h), Image.Resampling.LANCZOS)
         d = ImageDraw.Draw(cell)
         d.rectangle([6, 6, tw - 6, 30], fill=(14, 17, 24))

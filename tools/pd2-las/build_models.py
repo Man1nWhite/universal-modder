@@ -41,9 +41,13 @@ Usage (from the repo root):
 
 --templates is the directory holding 2b.model and fps_2b.model from
 references/templates/2b.rar. It defaults to DEFAULT_TEMPLATES, the tracked
-references/templates/2b/ that extract_2b.py names. With the default --out (build/pd2-las) the finished
-zip also replaces the tracked dist/Miranda_L4D2/Miranda_L4D2_LAS.zip; any other --out leaves the
-tracked files alone. Previews are written to <out>/previews/.
+references/templates/2b/ that extract_2b.py names.
+
+The finished zip is a **build intermediate**, not a shipped pack: the LAS pack that used to carry it
+was retired on 2026-11-28 (D104), and what still needs the
+outfit is the over-Hila head pack, which takes Miranda's face out of it. `ensure_outfit()` writes it to
+`build/pd2-las/Miranda_LAS.zip` on demand for exactly that caller. Previews are written to
+<out>/previews/.
 """
 
 from __future__ import annotations
@@ -55,8 +59,6 @@ import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from dist_paths import dist_path
-from pack_checksum import write_pack_checksum
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -70,6 +72,10 @@ from vpk import VpkArchive  # noqa: E402
 
 REPO = HERE.parents[1]
 SOURCE_ZIP = REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
+#: Where the outfit build lands: gitignored, the intermediate the head packs are baked from.
+DEFAULT_OUT = REPO / "build" / "pd2-las"
+#: The zip `las_outfit_pack.zip_pack` writes there, named after the pack folder.
+OUTFIT_ZIP = "Miranda_LAS.zip"
 #: The default of every builder's --templates: the tracked references/templates/2b/,
 #: where extract_2b.py's two models live. That module is the one place the path is written.
 DEFAULT_TEMPLATES = extract_2b.TEMPLATES
@@ -1639,7 +1645,9 @@ def main(argv=None) -> int:
     ap.add_argument("--templates", type=Path, default=DEFAULT_TEMPLATES,
                     help="directory containing 2b.model and fps_2b.model "
                          "(default: the tracked references/templates/2b/)")
-    ap.add_argument("--out", type=Path, default=REPO / "build" / "pd2-las")
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
+                    help="where the pack folder, its zip and previews go "
+                         "(default: build/pd2-las, the build intermediate)")
     ap.add_argument("--source-zip", type=Path, default=SOURCE_ZIP)
     ap.add_argument("--no-previews", action="store_true")
     args = ap.parse_args(argv)
@@ -1704,8 +1712,6 @@ def main(argv=None) -> int:
         raise SystemExit(f"build_las failed with exit code {rc}")
     if not unit_dir.is_dir():
         raise SystemExit(f"pack scaffold still missing at {unit_dir}")
-    import shutil
-
     import las_pack
 
     # the two models go in, and each unit's .object is rewritten from its model
@@ -1716,16 +1722,25 @@ def main(argv=None) -> int:
     })
     import las_outfit_pack
     zip_path = las_outfit_pack.zip_pack(pack_dir)
-    default_out = args.out.resolve() == (REPO / "build" / "pd2-las").resolve()
-    zip_sha = write_pack_checksum(zip_path, REPO)
-    print(f"pack updated: {zip_path} (sha256={zip_sha[:16]}…)")
-    if default_out:
-        dist_zip = dist_path(REPO, zip_path.name)
-        dist_zip.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(zip_path, dist_zip)
-        write_pack_checksum(dist_zip, REPO)
-        print(f"dist: {dist_zip}")
+    sha = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    print(f"outfit build: {zip_path} ({zip_path.stat().st_size:,} B, sha256={sha[:16]}…)")
     return 0
+
+
+def ensure_outfit(source: Path | None = None) -> Path:
+    """The L4D2 outfit zip, built from the tracked inputs when it is not on disk.
+
+    The LAS pack that used to ship this zip was retired on 2026-11-28 (D104), so it is a build
+    intermediate now: `build/pd2-las/Miranda_LAS.zip`, read by `tools/build_joy_head_mods.py` for
+    Miranda's face and by the render tool for the outfit's own sheets.
+    """
+    source = source or DEFAULT_OUT / OUTFIT_ZIP
+    if source.is_file():
+        return source
+    main(["--out", str(source.parent), "--no-previews"])
+    if not source.is_file():
+        raise SystemExit(f"built the L4D2 outfit but {source} is still missing")
+    return source
 
 
 if __name__ == "__main__":
