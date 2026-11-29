@@ -11,9 +11,8 @@
 #   * tests whose inputs are gone skip with the reason that names what is missing.
 # This script restores what can be restored. Under dist/, build/ and node_modules/ it
 # only puts back tracked files that are missing: a file that is there, changed or not,
-# is left as it is. It writes nothing outside the repo. (The 2B template models and
-# their archive were removed on 2026-11-29 with the retired LAS chain; nothing restores
-# them, and the builders that needed them refuse to start.)
+# is left as it is. It writes nothing outside the repo. (The 2b.rar archive is gone for
+# good with the LAS chain; the two 2B template models are tracked again since D117.)
 #
 # Usage:
 #   bash tools/pd2-las/recover_env.sh           # venv + missing tracked files
@@ -91,8 +90,9 @@ if [ "$EXTRAS" = 1 ]; then
 fi
 
 # ------------------------------------------------------ 2. optional verification
-# The 2B template models and their archive were removed on 2026-11-29 with the retired LAS
-# chain's inputs; extract_2b.py stays in the tree for the tools that import its constants.
+# The 2b.rar archive was removed on 2026-11-29 with the retired LAS chain's inputs; the two
+# template models came back the same day (D117). extract_2b.py stays in the tree for the
+# tools that import its constants.
 if [ "$VERIFY" = 1 ]; then
     echo "== suite"
     .venv/bin/python -m pytest tests -q --tb=no 2>&1 | tail -n 2

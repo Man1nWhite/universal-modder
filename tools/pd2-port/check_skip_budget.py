@@ -60,17 +60,13 @@ ALLOWED: dict[str, int] = {
     "lupa (LuaJIT) not installed": 12,
     "Git Bash / MSYS only": 1,
     "declared code path requires x86-64 Linux": 1,
-    # The 2B templates were deleted on 2026-11-29 with the LAS outfit route. Every test
-    # that needs them skips with tools/pd2-las/extract_2b.MISSING; any other wording fails.
-    "2B template models were removed from": 28,
     "the 2B reference archive is not in this checkout": 1,
     "Tokoyami Hila reference archive is absent": 1,
     # The Arivus stream pack was retired on 2026-11-28 (D89) and its source zip was deleted on
     # 2026-11-29; the arivus arm of test_character_stream_packs.py can never read its sources again.
     "the arivus-old-hoxton source archive is absent": 1,
-    # The Honoka "Secret Report" outfit source (the Outfit-109 zip) was deleted on
-    # 2026-11-29; test_tmc.py keeps the decoder pinned but can never read the archive again.
-    "Honoka TMC source archive is not present": 4,
+    # The Honoka "Secret Report" outfit source (the Outfit-109 zip) is tracked again since
+    # 2026-11-29 (D117), so the TMC decode tests run; no budget any more.
     # A dist/-less snapshot skips the pack-reading tests that run against the six tracked
     # packs. CI and any clone have dist/; this is the budget for the snapshot case.
     "dist/ is absent from this sandbox snapshot": 10,
@@ -78,12 +74,16 @@ ALLOWED: dict[str, int] = {
     # it lived in is retired, `build_bunny_body_mod.py` builds it into `build/honoko2/dist/`,
     # and the tests that compare against those bytes skip where only `dist/` is present.
     # The `test` job does not build it; the budget is the count such a checkout reports.
-    "the OfficeSuite body is a build intermediate": 7,
+    # Recounted 2026-11-29 (D117): with the 2B templates tracked again the template-dependent
+    # tests run and reach these skips, so the count moved up from 7.
+    "the OfficeSuite body is a build intermediate": 17,
     # The L4D2 outfit went the same way (D104) and its route was deleted on 2026-11-29, so the
     # budget is what the suite reports now: the outfit cannot be built, and the skips are
     # permanent. One further L4D2-flavoured skip (the deleted tracked pack in
     # test_inspect_textures) and the determinism eye-input record are budgeted separately.
-    "the L4D2 outfit is a build intermediate": 24,
+    # Recounted 2026-11-29 (D117): with the 2B templates tracked again the template-dependent
+    # tests run and reach these skips, so the count moved up from 24.
+    "the L4D2 outfit is a build intermediate": 36,
     "tracked L4D2 pack is absent": 1,
     "the L4D2 LAS route was retired on 2026-11-29": 1,
 }

@@ -2,8 +2,8 @@
 
 Unit tests cover the Procrustes fit, the winding rules and the atom plan. The
 integration tests that ran the full L4D2 -> 2B authoring against the tracked
-archive were removed on 2026-11-29 with that chain's inputs (the L4D2 archive and
-the 2B templates); the pure machinery stays.
+archive were removed on 2026-11-29 with that chain's inputs (the L4D2 archive; the 2B
+templates were restored the same day, D117); the pure machinery stays.
 """
 import math
 import sys

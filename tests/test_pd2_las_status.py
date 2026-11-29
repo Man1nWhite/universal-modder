@@ -242,8 +242,9 @@ def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     The path used to be a required argument that every README spelled out, pointing into a
     /tmp that a fresh session does not have. Now it is one constant, and a builder that
     finds it empty names where the templates live instead of dying on a missing file
-    halfway through. The 2B templates were removed from the tree on 2026-11-29; the
-    builder cannot run and refuses to start.
+    halfway through. The 2B templates left the tree on 2026-11-29 with the LAS line and
+    were restored the same day for the kept bunny chain (D117); a builder that still
+    finds them missing refuses to start.
     """
     pytest.importorskip("numpy")
     monkeypatch.syspath_prepend(str(HERE))

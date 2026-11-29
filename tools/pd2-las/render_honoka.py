@@ -38,7 +38,7 @@ FONT_BOLD_12 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-B
 FONT_REG_12 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
 FONT_REG_11 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 11)
 
-TMC_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"  # deleted 2026-11-29; the TMC sheets cannot render without it (git history keeps it)
+TMC_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"  # tracked again 2026-11-29 (D117); the TMC sheets rebuild from it
 TMC_NAME = "Honoka_DOAXVV_Secret_Report.TMC"
 TEX_DIR = REPO / "references" / "honoka"
 GLB_PATH = REPO / "references" / "honoka" / "Honoka_DOAXVV_Secret_Report.rigged.glb"

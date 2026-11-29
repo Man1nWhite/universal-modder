@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""The 2B reference pack (`references/templates/2b.rar`) and the two models cut out of it.
+"""The 2B reference models (`references/templates/2b/2b.model`, `fps_2b.model`) — the
+136-bone Diesel `.model` skeleton the builders skin onto.
 
-The 2B archive was a working Legendary Armour Skins pack: it defined the pack shape and
-supplied the 136-bone Diesel `.model` skeleton every builder in `tools/pd2-las/` skinned
-onto. The models (`references/templates/2b/2b.model`, `fps_2b.model`) and the archive
-were removed from the tree on 2026-11-29 with the LAS outfit route; git history keeps
-them (`tools/pd2-las/README.md` says where). A builder that wants the 2B skeleton is
-gone with the route — nothing here restores the models. This module stays because the
-suite's skip wording and the remaining error messages come from it:
+The archive they were cut from (`references/templates/2b.rar`, the `2B - LAS` pack) is
+gone for good: it was the LAS route's registration and it is retired with it. The two
+template models are back in the tree as of 2026-11-29 (D117): they left with the LAS
+outfits earlier the same day, and the kept `OfficeSuite_over_Bunny` chain cannot rebuild
+without them, so both are tracked again. Their absence still gets a named reason:
 
-    references/templates/2b/2b.model        the third-person template (deleted 2026-11-29)
-    references/templates/2b/fps_2b.model    the first-person template (deleted 2026-11-29)
+    references/templates/2b/2b.model        the third-person template
+    references/templates/2b/fps_2b.model    the first-person template
 
 Stdlib only, so it also runs before the venv exists.
 """
@@ -28,7 +27,7 @@ REPO = Path(__file__).resolve().parents[2]
 #: the archive path; absent since the LAS route was retired. `read_member` is the only reader left,
 #: for diagnostics that still name it.
 RAR = REPO / "references" / "templates" / "2b.rar"
-#: where the tracked template models lived; absent since 2026-11-29
+#: the two tracked template models (D117)
 TEMPLATES = REPO / "references" / "templates" / "2b"
 #: where a hand unpack of the whole archive goes (gitignored): unit folder, for the
 #: diagnostics that want the 2B textures or the `ss.model` sidecar beside the models
@@ -45,8 +44,8 @@ ENV = "PD2_2B_TEMPLATES"
 #: the command that recovered a checkout's missing models; kept for the error text only
 RECOVER = "bash tools/pd2-las/recover_env.sh"
 #: one wording for "the templates are not there": skip reasons, errors, hints
-MISSING = (f"2B template models were removed from {TEMPLATES.relative_to(REPO).as_posix()} on 2026-11-29 "
-           f"(git history keeps them; a builder wants --templates DIR instead)")
+MISSING = (f"2B template models are not in {TEMPLATES.relative_to(REPO).as_posix()} "
+           f"(tracked since D117; a checkout without them wants git history, or --templates DIR)")
 
 
 def present(directory: Path | None = None) -> bool:

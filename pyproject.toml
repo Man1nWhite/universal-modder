@@ -124,7 +124,8 @@ branch = false
 # together because the pipeline it implements no longer exists and none of it ships in the six
 # kept packs. The floor itself is unchanged (D116).
 omit = [
-    # the LAS builders: L4D2/2B data was the input, deleted 2026-11-29
+    # the LAS builders: their L4D2 inputs were deleted 2026-11-29 (the 2B skeleton the kept
+    # bunny chain rebuilds onto was restored the same day, D117)
     "tools/pd2-las/build_models.py",
     "tools/pd2-las/build_las.py",
     "tools/pd2-las/build_honoko2_dae.py",
