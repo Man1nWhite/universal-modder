@@ -380,23 +380,35 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe Hous
    intersection — each one is another envelope point to measure.
 
 
-## `Geralt_over_Rust` — the head outline and the beard are still open (2026-11-28, D103)
+## `Geralt_over_Rust` — the split head: outline and beard, one session (2026-11-29, D104)
 
-Not a checklist yet: there is nothing new in the tracked bytes to check. The user reported two things in
-game — the head shows no wall outline, and the beard reads as a bright speckled mass — and the first
-attempt at either was reverted the same day, because adding `CONTOUR`/`RL_PLAYERS` to the masked head
-material drew the whole head black (D103). The tracked zip is the D96 build again.
+The tracked zip is the two-atom build: the face, teeth and eyes are an opaque `mtr_head` that carries
+vanilla's contour template, the hair/beard/lash cards are a masked `mtr_hair` beside it, and the card
+cutout is 0/255. Two symptoms are on trial together — the missing wall outline and the bright speckled
+beard. Both were reported against earlier bytes, so nothing here is confirmed yet.
 
-What is left, in the order it should be done:
+1. **The outline.** Whatever you did the first time (behind a wall, outline up), do it again with this
+   zip installed. What to look for: the outline follows the suit up the collar **and onto the head** —
+   the skull, the ears, the jaw. The hair and beard cards will not be in it (vanilla's `mtr_hair` carries
+   no contour either, so the outline hugs the scalp and the strand tips stick out past it). A head-shaped
+   hole in the outline means the shell atom still is not being drawn by the pass.
+2. **The beard, in the same session.** Lobby lighting first, then a heist. The old symptom was a bright
+   speckled mass — pin-holes where filtering ate the strands. What to look for: continuous strands, no
+   white background coming through the cards, the beard reading darker than the face instead of glowing.
+3. **The face, because the split moved it.** It is a different material now, so confirm the face still
+   shades normally (skin, eyes, teeth) and nothing has gone flat or unlit. It is drawn by atom 0 on its
+   own template — if *it* is black, the split is wrong and this is a stop-and-report, not a tweak.
 
-1. **Split the head, then the outline.** The face and the hair/beard cards are one atom on one
-   `ALPHA_MASKED` material, which is why no contour pass can see the head. `mtr_head` (face, teeth, eyes)
-   has to become vanilla's opaque `generic:CONTOUR:...:RL_PLAYERS` material with both contour variables,
-   and the cards a second material of their own — the layout `Miranda_L4D2_over_Hila` already ships. Only
-   then is the wall outline a thing to look for, and looking for it is the check at the top of this file:
-   a heist, behind a wall, outline up the body onto the head.
-2. **The beard's cutout, one change at a time.** The hair/beard/lash alpha is 0/24 against a `0.05`
-   (12.75/255) cut; filtering that averages more than 47 % background drops strand texels and punches the
-   pin-holes the screenshot shows. A 0/255 mask is the vanilla shape and was shipped in the reverted build,
-   so it is untested on its own — it cannot black a material out (the face's alpha was untouched there and
-   the face went black with the template), but it has not been seen either.
+Failure modes worth naming when you report:
+
+- **the whole head black** — D103's failure returning through the shell material; say so explicitly,
+  it changes what gets tried next;
+- **the head lit but still no outline** — the contour is not per-material in the build the game loaded,
+  and the next thing to measure is which drawables the pass covers at all;
+- **the outline present but ragged at the collar** — two atoms means two bounds; the seam is a thing to
+  measure, not a guess.
+
+The sheet that shows the split offline is
+[`docs/renders/geralt/model/over-rust/geralt_contour_sheet.png`](../renders/geralt/model/over-rust/geralt_contour_sheet.png)
+(gold = atoms the outline pass can see, rust = the ones it cannot). It is a material diagram, not a lit
+render: it proves which material each atom is on, not what the game will draw.

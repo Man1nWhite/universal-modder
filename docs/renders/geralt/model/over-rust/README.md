@@ -7,4 +7,8 @@
   ```sh
   .venv/bin/python tools/render_mod_previews.py --unified --only-beard
   ```
-- **Caveats:** Suit and gloves are rendered with flat placeholder colors to isolate the replaced Geralt head, hair, beard, and collar junction; offline renders only.
+- **Wall-outline (contour) pass ([`geralt_contour_sheet.png`](geralt_contour_sheet.png)):** every atom of the shipped pack painted by what the game's outline pass can see of it — gold for atoms whose material template carries `CONTOUR`, rust for the ones it never draws (the `ALPHA_MASKED` hair/beard/lash cards). Whole player at the sheet's camera, then the head at a three-quarter view. This is the sheet that changes when the head's material split changes (D103, D104); the lit sheets above do not. Regenerate only it with:
+  ```sh
+  .venv/bin/python tools/render_mod_previews.py --unified --only-contour
+  ```
+- **Caveats:** Suit and gloves are rendered with flat placeholder colors to isolate the replaced Geralt head, hair, beard, and collar junction. The contour sheet is a material/template diagram, not a shaded render: it answers *whether* an atom writes the outline, not what the outline looks like on screen; offline renders only.

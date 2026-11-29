@@ -14,6 +14,8 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `37_OfficeSuite_wrist.png` (the D75 wrist junction)
   - `40_Geralt_beard.png` (the beard quadrant's own close-up, where the D90 tracked DDS is legible)
   - `41_Arivus_over_Hoxton_v2.png` (the solo v2 Arivus head over Old Hoxton: portrait, three-quarter, back three-quarter and crown views)
+  - `42_Geralt_contour.png` (the wall-outline pass, read from the shipped materials: which atoms
+    carry `CONTOUR` and which — the hair and beard cards — do not)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -24,6 +26,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -1134,6 +1137,137 @@ def render_geralt_beard_closeup(out_path: Path, size: int = 900) -> Image.Image:
     return canvas
 
 
+#: the game draws a wall outline for the atoms whose material template carries `CONTOUR`, and
+#: nothing at all for the rest. The two silhouette colours stand for exactly that split.
+CONTOUR_DRAWN = np.array([238, 196, 108], np.float32)
+CONTOUR_ABSENT = np.array([146, 62, 68], np.float32)
+
+
+def _material_templates_by_hash(zf: zipfile.ZipFile, prefix: str, cfg_rel: str) -> dict:
+    """`name hash -> (material name, render template)` from the pack's own material_config.
+
+    The config is what names a material and gives it a shader; the `.model`'s material sections
+    carry only the 64-bit hash, and its hashlist names drawables, not materials.
+    """
+    cfg = zf.read(f"{prefix}/{cfg_rel}").decode("utf-8", "ignore")
+    out = {}
+    for tag in re.findall(r"<material\b[^>]*>", cfg):
+        name = re.search(r'name="([^"]+)"', tag)
+        template = re.search(r'render_template="([^"]+)"', tag)
+        if name and template:
+            out[dm.hash64(name.group(1))] = (name.group(1), template.group(1))
+    return out
+
+
+def _geralt_head_atoms_by_contour() -> list[tuple]:
+    """Every atom of the shipped Geralt over Rust pack, with the contour verdict of its material.
+
+    Returns `(verts, normals, tris, uv0, drawable, material, contoured)`. `contoured` is read off
+    the *shipped* `mtr_criminal_wild_1.material_config`, not off the builder, so the sheet shows
+    what the pack says rather than what the source meant to write (D104).
+    """
+    zp = dist_path(ROOT, "Geralt_over_Rust.zip")
+    wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1"
+    with zipfile.ZipFile(zp) as zf:
+        prefix = zf.namelist()[0].split("/")[0]
+        mbytes = zf.read(f"{prefix}/{wild}/npc_criminal_wild_1.model")
+        templates = _material_templates_by_hash(zf, prefix, f"{wild}/mtr_criminal_wild_1.material_config")
+
+    mf = dm.ModelFile.read(mbytes)
+    mat_of = {}
+    for sec in mf.by_type(dm.MATERIAL):
+        mat_of[sec.id] = dm.decode_material(sec.payload)["name_hash"]
+
+    out = []
+    for sec in mf.by_type(dm.MODEL_DATA):
+        md = dm.decode_model_data(sec.payload)
+        drawable = _drawable_name(mf, md["name_hash"])
+        if not drawable.startswith("g_"):
+            continue
+        pg = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
+        geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+        topo = np.array(
+            dm.decode_topology(mf.by_id(pg["topology"]).payload)["indices"], np.int32
+        ).reshape(-1, 3)
+        group = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)["material_ids"]
+        for atom in md["atoms"]:
+            mat_hash = mat_of[group[atom["material_id"]]]
+            name, template = templates.get(mat_hash, (f"#{mat_hash:016x}", ""))
+            start = atom["base_index"] // 3
+            out.append((
+                np.asarray(geo["verts"], np.float32),
+                np.asarray(geo["normals"], np.float32),
+                topo[start:start + atom["tri_count"]],
+                np.asarray(geo["uv0"], np.float32).reshape(-1, 2),
+                drawable,
+                name,
+                "CONTOUR" in template,
+            ))
+    return out
+
+
+def _contour_coverage(
+    atoms: list[tuple], contoured: bool, W: int, H: int, deg: float, z_center: float, scale: float
+) -> np.ndarray:
+    """Coverage mask of the atoms whose material does (or does not) write a contour."""
+    white = np.full((8, 8, 4), 255, np.uint8)
+    parts = []
+    for verts, _n, tris, uv, _drawable, _name, has in atoms:
+        if has is not contoured or not len(tris):
+            continue
+        # a constant direction lights every kept triangle, so the silhouette is one flat colour
+        flat = np.tile(np.array([0.28, 0.85, 0.44], np.float32), (len(verts), 1))
+        parts.append((verts, flat, tris, uv, white, False, False))
+    if not parts:
+        return np.zeros((H, W), np.float32)
+    img = np.asarray(
+        rasterize_parts(parts, W, H, deg, z_center, scale, bg=(0, 0, 0)), np.float32
+    )
+    return np.clip(img.max(axis=2) / 255.0, 0.0, 1.0)
+
+
+def render_geralt_contour_sheet(out_path: Path, size: int = 340) -> Image.Image:
+    """Which atoms of `Geralt_over_Rust` the wall-outline pass draws, and which it cannot see.
+
+    The user reported that the head has no outline behind a wall. The outline is per material:
+    the game draws it for atoms whose render template carries `CONTOUR`, so an all-masked head —
+    face and hair cards on one `ALPHA_MASKED` material without it — is outside the pass entirely
+    while the suit around it is inside (D103, D104). This sheet resolves every atom's material
+    through the shipped `.material_config` and paints the two groups apart, full body and head.
+    """
+    atoms = _geralt_head_atoms_by_contour()
+    bg = np.array([18, 22, 30], np.float32)
+    panels = (
+        # (label, caption, yaw, camera z, camera scale)
+        ("The whole player", "gold = contoured | rust = never seen", 0.0, 97.5, 2.40),
+        ("The head, three-quarter", "26,172 card tris, no contour", -34.0, 173.5, 7.10),
+    )
+    H = int(size * 4.6 / 3.4)
+    canvas = Image.new("RGB", (size * len(panels), H + 58 + 58), tuple(bg.astype(int)))
+    for i, (label, caption, deg, z_center, scale) in enumerate(panels):
+        drawn = _contour_coverage(atoms, True, size, H, deg, z_center, scale)
+        absent = _contour_coverage(atoms, False, size, H, deg, z_center, scale)
+        cover = np.clip(drawn + absent, 0.0, 1.0)[..., None]
+        # cards sit in front of the shell, so where they overlap the cards win, as in game
+        tint = np.where(absent[..., None] > 0.02, CONTOUR_ABSENT, CONTOUR_DRAWN)
+        canvas.paste(Image.fromarray((bg * (1.0 - cover) + tint * cover).astype(np.uint8)),
+                     (i * size, 58))
+        d = ImageDraw.Draw(canvas)
+        x, y = i * size + 14, H + 58 + 8
+        d.text((x, y), label, fill=(240, 244, 252), font=FONT_BOLD_13)
+        d.text((x, y + 20), caption, fill=(178, 192, 214), font=FONT_REG_11)
+    add_header_and_badges(
+        canvas,
+        "dist/Geralt/Geralt_over_Rust.zip — Wall-Outline (Contour) Pass",
+        "gold = atoms whose material template carries `CONTOUR`, rust = atoms it cannot see (D104 split the head)",
+        None,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
+
+
 def render_hila_posture_sheet(out_path: Path) -> None:
     """Render the 6-panel D86 posture, collar-throat & macro verification sheet for `Miranda_L4D2_over_Hila`."""
     import build_joy_head_mods as bj
@@ -1376,6 +1510,8 @@ UNIFIED_PATHS = {
     "38_OfficeSuite_over_Bunny_posed.png": "honoka/model/over-bunny/officesuite_over_bunny_posed_sheet.png",
     # not in the numbered overview: the beard quadrant's own close-up (D90's tracked DDS)
     "40_Geralt_beard.png": "geralt/model/over-rust/geralt_beard_closeup.png",
+    # not in the numbered overview: which atoms the wall-outline pass can see (D104)
+    "42_Geralt_contour.png": "geralt/model/over-rust/geralt_contour_sheet.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
@@ -1396,6 +1532,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the OfficeSuite LAS sheet, with its FPS arms panel")
     ap.add_argument("--only-beard", action="store_true",
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
+    ap.add_argument("--only-contour", action="store_true",
+                    help="render only the Geralt wall-outline (contour) pass, read from the shipped materials (D104)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     args = ap.parse_args(argv)
@@ -1409,6 +1547,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_beard:
         render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
+
+    if args.only_contour:
+        render_geralt_contour_sheet(target_for("42_Geralt_contour.png"))
+        return
 
     if args.only_arivus_v2:
         render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
@@ -1579,6 +1721,7 @@ def main(argv: list[str] | None = None) -> None:
         thumbs.append((short_lbl, th))
 
     render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
+    render_geralt_contour_sheet(target_for("42_Geralt_contour.png"))
     th_arivus = render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
 
     # Complete dist/ overview grid: every tracked pack's model sheet
