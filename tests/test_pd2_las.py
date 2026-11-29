@@ -1070,20 +1070,20 @@ class TestLasScaffold:
                 topo = dm.decode_topology(mf.by_id(pg["topology"]).payload)
                 mg = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)
                 sb = dm.decode_skinbones(mf.by_id(md["skinbones"]).payload)
-                assert len(md["atoms"]) == 2
-                assert len(mg["material_ids"]) == 2
-                assert len(sb["maps"]) == 3
+                assert len(md["atoms"]) == 3, "head, lashes and the source hair are separate atoms"
+                assert len(mg["material_ids"]) == 3
+                assert len(sb["maps"]) == 4
                 assert geo["vert_count"] > 4000
                 assert len(topo["indices"]) == sum(a["tri_count"] for a in md["atoms"]) * 3
 
     def test_hila_packs_replace_the_ecp_unit_and_use_the_supplied_eye(self):
-        """Hila is her own unit: `g_head` on `mtr_head` + `mtr_lashes`, hair collapsed, the supplied eye.
+        """Hila's head uses separate face, lash and Miranda source-hair atoms, plus the supplied eye.
 
         The ECP heister is not in `Heister - FPS Gloves in TPS 2.zip` (she ships in her own 7z), her
-        head drawable carries *two* atoms whose second material is `mtr_lashes` rather than the other
-        heisters' `mtr_hair`, and `mtr_head` is authored against a GSMA gloss map the atlas does not
-        have. The over Hila pack is also the one whose eye quadrant is the user's
-        `references/textures/EYE_Diff.png` instead of the synthesised eye, so both halves are pinned here.
+        head drawable carries separate `mtr_head`, `mtr_lashes`, and `mtr_hair` materials, and `mtr_head`
+        is authored against a GSMA gloss map the atlas does not have. The over Hila pack is also the one
+        whose eye quadrant is the user's `references/textures/EYE_Diff.png` instead of the synthesised
+        eye, so both halves are pinned here.
         """
         import io
         import sys as _sys
@@ -1109,7 +1109,8 @@ class TestLasScaffold:
                 for stem in ("npc_criminal_ecp_female.model", "npc_criminal_ecp_female_menu.model",
                              "npc_criminal_ecp_female.object", "npc_criminal_ecp_female_menu.object",
                              "npc_criminal_ecp_female_head_df.texture", "npc_criminal_ecp_female_head_nm.texture",
-                             "npc_criminal_ecp_female_lashes_df.texture", "npc_criminal_ecp_female_lashes_op.texture"):
+                             "npc_criminal_ecp_female_lashes_df.texture", "npc_criminal_ecp_female_lashes_op.texture",
+                             "npc_criminal_ecp_female_hair_df.texture", "npc_criminal_ecp_female_hair_op.texture"):
                     assert f"{prefix}/{unit}/{stem}" in names, f"{zip_name}: no {stem}"
                 assert f"{prefix}/{unit}/mtr_criminal_ecp_female.material_config" in names
                 assert f"{prefix}/{unit}/mtr_criminal_ecp_female_cc.material_config" in names
@@ -1122,9 +1123,8 @@ class TestLasScaffold:
                 md_head = dm.decode_model_data(md_by_hash[dm.hash64("g_head")].payload)
                 mg = dm.decode_material_group(mf.by_id(md_head["matgroup"]).payload)
                 mats = {dm.decode_material(mf.by_id(i).payload)["name_hash"] for i in mg["material_ids"]}
-                assert mats == {dm.hash64("mtr_head"), dm.hash64("mtr_lashes")}, (
-                    f"{zip_name}: the eyelash atom must run on mtr_lashes, not mtr_hair")
-                assert len(md_head["atoms"]) == 2 and md_head["atoms"][1]["tri_count"] == 224
+                assert mats == {dm.hash64("mtr_head"), dm.hash64("mtr_lashes"), dm.hash64("mtr_hair")}
+                assert [a["tri_count"] for a in md_head["atoms"]] == [3398, 224, 3562]
                 for hair in ("g_hair_mask_off", "g_hair_mask_on"):
                     md_hair = dm.decode_model_data(md_by_hash[dm.hash64(hair)].payload)
                     assert [a["tri_count"] for a in md_hair["atoms"]] == [1], f"{zip_name}: {hair} not collapsed"
@@ -1299,14 +1299,11 @@ class TestLasScaffold:
         assert float(info["slim"]["floor_shift_cm"]) == pytest.approx(-0.1192, abs=0.01)
 
     def test_neck_skirt_is_on_the_l4d2_head(self):
-        """The skirt is the L4D2 path's: +113 verts at z 143 and 212 triangles.
+        """The separate face/neck, lash and source-hair atoms retain the collar junction.
 
-        The path the same assembly took for the ME2 Romance rig - where the neck
-        skin shares the "Hair" mesh with the hair cap and the flyaway strips, so
-        the rim filter caught hair-sheet edges and the wire pass squashed the new
-        ring into the head (a pale lump under the chin in the previews) - went
-        with that pack (D83). What is left is the shape that has to keep holding:
-        the counts and the lowest vertex are pinned here. Diagnosis §10.3.
+        The ME2 hair atom includes the neck-skin island, while the face atom carries the
+        L4D2 head's neck skirt. Pin the combined geometry footprint and lowest neck point;
+        detailed collar coverage remains an offline junction audit, not an in-game claim.
         """
         import numpy as np
 
@@ -1315,13 +1312,11 @@ class TestLasScaffold:
         zp = dist_path(REPO, "Miranda_L4D2_over_Hila.zip")
         assert zp.is_file(), f"missing {zp}"
         v, f = nj._head_mesh(zp)
-        assert len(v) == 4508, f"{len(v)} verts, expected 4508"
-        assert len(f) == 7305, f"{len(f)} tris, expected 7305"
-        # D105 lifted the whole head group 1.25 cm on the neck, so the skirt's lower rim rides
-        # at 144.23 cm; the collar rim (z 156-165.66) still covers it with 20 cm to spare.
-        assert float(np.min(v[:, 2])) == pytest.approx(144.23, abs=0.1), (
-            f"lowest head vertex z {np.min(v[:, 2]):.2f}, expected 144.23 "
-            f"- a skirt above the collar is a skirt that is not there"
+        assert len(v) == 4908, f"{len(v)} verts, expected face/lashes/source-hair geometry"
+        assert len(f) == 7184, f"{len(f)} tris, expected face/lashes/source-hair geometry"
+        # The rebuilt face/neck and ME2 hair atoms both reach below the collar rim.
+        assert float(np.min(v[:, 2])) == pytest.approx(147.996, abs=0.02), (
+            f"lowest head vertex z {np.min(v[:, 2]):.2f}, expected retained neck coverage"
         )
 
     def test_l4d2_hila_head_is_tilted_forward_to_heister_posture(self):
@@ -1397,7 +1392,7 @@ class TestLasScaffold:
         # A small setback from the D86 posture gives the eyewear trial more room.
         # This is not proof of intersection-free fit without the accessory meshes.
         assert 16.85 <= cornea_max_y <= 16.95, f"cornea max y {cornea_max_y:.2f} cm outside trial range"
-        assert 188.1 <= float(v_head[:, 2].max()) <= 188.3, "crown clearance warp missing"
+        assert 180.8 <= float(v_head[:, 2].max()) <= 181.1, "face atom crown unexpectedly drifted"
         assert 16.5 <= chin_y <= 17.6, f"chin y {chin_y:.2f} cm out of Joy/Hila posture range"
         assert 19.1 <= nose_y <= 20.3, f"nose y {nose_y:.2f} cm out of Joy/Hila posture range"
         assert 17.6 <= brow_y <= 18.1, (

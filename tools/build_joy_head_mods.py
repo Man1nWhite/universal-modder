@@ -498,9 +498,6 @@ L4D2_SIDE_SQUEEZE_GATE_X = (7.0, 7.6)  # the face shell ends at 6.68, so only ha
 L4D2_SIDE_SQUEEZE_SOFT_CM = 0.3  # how softly the ceiling bites
 L4D2_SIDE_SMOOTH_PASSES = 1  # extra 5-tap blurs on her silhouette: the ceiling's slope is a shear
 L4D2_SIDE_SQUEEZE_GATE_Z = (161.0, 163.0, 178.0, 180.0)  # the eyewear arm's own band is z 164.5-179.5
-#: D106: edge-relax iterations on the squeeze's displacement field (see
-#: :func:`relax_hair_clearance_creases`); 0 turns the relaxer off.
-L4D2_HAIR_RELAX_ITERATIONS = 16
 
 
 def _l4d2_posture_cos_sin(half_tan: float = L4D2_POSTURE_HALF_TAN) -> tuple[float, float]:
@@ -872,77 +869,6 @@ def fit_l4d2_accessory_clearance(
         + (jt[:, 0, 0] * jt[:, 1, 1] - jt[:, 0, 1] * jt[:, 1, 0]) * n[:, 2]
     normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-8)
     return out.astype(np.float32), normal.astype(np.float32)
-
-
-def relax_hair_clearance_creases(
-    before: np.ndarray, positions: np.ndarray, normals: np.ndarray,
-    tris: np.ndarray, iterations: int = 3, rate: float = 0.6,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Blur the squeeze's lateral displacement field across the hair sheet (D106).
-
-    The side squeeze maps `|x|` through a clamped map whose slope falls to near zero at
-    the ceiling, so neighbouring vertices 2-4 cm apart end up 2-3 mm apart and the
-    triangles between them fold: the D105 pack left 41 inverted and 117 >60 deg
-    triangles at the temples, which the in-game key light reads as creased, plastered
-    hair. The map itself is fine - it is the *slope* that has to be continuous - so this
-    relaxes the per-vertex displacement (not the positions) over the mesh edges first and
-    only then applies it: the silhouette keeps its mean, the folds go away.
-
-    Normals follow: the warp's inverse-transpose normals were built from the unrelaxed
-    slope, so every vertex whose displacement moved by more than 0.2 mm gets its normal
-    blended half way to the relaxed sheet's geometric normal (the authored strand
-    direction still dominates outside the smoothed band).
-    """
-    p = np.asarray(positions, dtype=np.float64)
-    n = np.asarray(normals, dtype=np.float64)
-    b = np.asarray(before, dtype=np.float64)
-    disp = b[:, 0] - p[:, 0]  # positive where the squeeze pulled the vertex inward
-    moved = np.abs(disp) > 1e-4
-    if not moved.any() or iterations <= 0:
-        return positions, normals
-
-    t = np.asarray(tris, dtype=np.int64)
-    edges = np.vstack((t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]))
-    edges = np.unique(np.sort(edges, axis=1), axis=0)
-    nbr_sum = np.zeros(len(p))
-    nbr_cnt = np.zeros(len(p))
-    # Vertices the warp did not move hold the field at zero, which is what keeps the
-    # smoothing from dragging the whole squeezed band inward.
-    np.add.at(nbr_sum, edges[:, 0], disp[edges[:, 1]])
-    np.add.at(nbr_sum, edges[:, 1], disp[edges[:, 0]])
-    np.add.at(nbr_cnt, edges[:, 0], 1.0)
-    np.add.at(nbr_cnt, edges[:, 1], 1.0)
-
-    smoothed = disp.copy()
-    for _ in range(iterations):
-        candidate = (1.0 - rate) * smoothed + rate * nbr_sum / np.maximum(nbr_cnt, 1.0)
-        smoothed = np.where(moved, candidate, smoothed)
-        nbr_sum = np.zeros(len(p))
-        np.add.at(nbr_sum, edges[:, 0], smoothed[edges[:, 1]])
-        np.add.at(nbr_sum, edges[:, 1], smoothed[edges[:, 0]])
-
-    change = smoothed - disp
-    touched = moved & (np.abs(change) > 2e-4)
-    if not touched.any():
-        return positions, normals
-
-    out = p.copy()
-    out[:, 0] = b[:, 0] - smoothed
-
-    # geometric normals of the relaxed sheet, wound the same way as the authored ones
-    a, bb, c = out[t[:, 0]], out[t[:, 1]], out[t[:, 2]]
-    face = np.cross(bb - a, c - a)
-    face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
-    gsum = np.zeros_like(out)
-    for k in range(3):
-        np.add.at(gsum, t[:, k], face)
-    gnorm = gsum / np.maximum(np.linalg.norm(gsum, axis=1, keepdims=True), 1e-12)
-    flip = np.einsum("ij,ij->i", gnorm, n) < 0.0
-    gnorm[flip] *= -1.0
-    mixed = 0.5 * n + 0.5 * gnorm
-    mixed /= np.maximum(np.linalg.norm(mixed, axis=1, keepdims=True), 1e-8)
-    n_out = np.where(touched[:, None], mixed, n)
-    return out.astype(np.float32), n_out.astype(np.float32)
 
 
 def raise_l4d2_head_on_neck(
@@ -1598,21 +1524,28 @@ def _prepare_combined_head_arrays(
     single_atom: bool = False,
     double_side_atom1: bool = False,
     orthonormal_tangents: bool = False,
+    atom2_mesh: dict[str, np.ndarray] | None = None,
 ) -> dict:
-    """Deduplicate and pack Atom 0 and Atom 1 into Diesel Geometry/Topology/ModelData arrays."""
-    v0, n0, uv0, t0 = deduplicate_mesh(
-        atom0_mesh["verts"], atom0_mesh["normals"], atom0_mesh["uvs"], atom0_mesh["tris"]
-    )
-    v1, n1, uv1, t1 = deduplicate_mesh(
-        atom1_mesh["verts"], atom1_mesh["normals"], atom1_mesh["uvs"], atom1_mesh["tris"]
-    )
+    """Deduplicate and pack the head, lash, and optional hair atoms into Diesel arrays."""
+    meshes = [atom0_mesh, atom1_mesh]
+    if atom2_mesh is not None:
+        meshes.append(atom2_mesh)
+    parts = [
+        deduplicate_mesh(m["verts"], m["normals"], m["uvs"], m["tris"])
+        for m in meshes
+    ]
+    verts = [part[0] for part in parts]
+    norms = [part[1] for part in parts]
+    uvs = [part[2] for part in parts]
+    tris = [part[3] for part in parts]
+    offsets = np.cumsum([0] + [len(v) for v in verts[:-1]]).astype(np.int64)
 
-    verts_all = np.vstack([v0, v1])
-    norms_all = np.vstack([n0, n1])
+    verts_all = np.vstack(verts)
+    norms_all = np.vstack(norms)
     n_len = np.linalg.norm(norms_all, axis=1, keepdims=True)
     norms_all = np.where(n_len > 1e-6, norms_all / np.maximum(n_len, 1e-6), np.array([0.0, 1.0, 0.0], dtype=np.float32))
-    uvs_all = np.vstack([uv0, uv1])
-    tris_primary = np.vstack([t0, t1 + len(v0)])
+    uvs_all = np.vstack(uvs)
+    tris_primary = np.vstack([t + off for t, off in zip(tris, offsets)])
 
     pal_idx, pal_w = compute_joy_head_weights(verts_all, bone_offset=bone_offset, jaw_lift=jaw_lift)
     if orthonormal_tangents:
@@ -1623,8 +1556,8 @@ def _prepare_combined_head_arrays(
         uvdir_u, uvdir_v = compute_tangents(verts_all, norms_all, uvs_all, tris_primary)
 
     if double_side_atom1:
-        t1 = np.vstack([t1, t1[:, [0, 2, 1]]])
-    tris_all = np.vstack([t0, t1 + len(v0)])
+        tris[1] = np.vstack([tris[1], tris[1][:, [0, 2, 1]]])
+    tris_all = np.vstack([t + off for t, off in zip(tris, offsets)])
 
     verts_list = [tuple(map(float, row)) for row in verts_all]
     norms_list = [tuple(map(float, row)) for row in norms_all]
@@ -1642,22 +1575,17 @@ def _prepare_combined_head_arrays(
             }
         ]
     else:
-        atoms = [
-            {
-                "base_vertex": 0,
-                "tri_count": int(len(t0)),
-                "base_index": 0,
-                "slice_len": int(len(v0)),
-                "material_id": 0,
-            },
-            {
-                "base_vertex": int(len(v0)),
-                "tri_count": int(len(t1)),
-                "base_index": int(len(t0) * 3),
-                "slice_len": int(len(v1)),
-                "material_id": 1,
-            },
-        ]
+        atoms = []
+        next_index = 0
+        for material_id, (v, t, off) in enumerate(zip(verts, tris, offsets)):
+            atoms.append({
+                "base_vertex": int(off),
+                "tri_count": int(len(t)),
+                "base_index": int(next_index),
+                "slice_len": int(len(v)),
+                "material_id": material_id,
+            })
+            next_index += int(len(t) * 3)
     bmin = tuple(map(float, verts_all.min(axis=0)))
     bmax = tuple(map(float, verts_all.max(axis=0)))
     center = 0.5 * (verts_all.min(axis=0) + verts_all.max(axis=0))
@@ -1685,6 +1613,7 @@ def patch_female_heister_model(
     head_mat_name: str,
     hair_mat_name: str | None,
     packed_head: dict,
+    additional_mat_names: list[str] | None = None,
 ) -> bytes:
     """Patch head drawables and collapse legacy hair drawables in a heister `.model`.
 
@@ -1708,20 +1637,24 @@ def patch_female_heister_model(
         for s in mf.by_type(dm.MATERIAL)
     }
     head_mat_id = mat_by_hash[dm.hash64(head_mat_name)]
-    hair_mat_id: int | None = None
-    inserted_hair_mat_sec: dm.Section | None = None
+    material_names = [head_mat_name]
     if hair_mat_name is not None:
-        hair_hash = dm.hash64(hair_mat_name)
-        if hair_hash in mat_by_hash:
-            hair_mat_id = mat_by_hash[hair_hash]
-        else:
-            hair_mat_id = next_id
+        material_names.append(hair_mat_name)
+    material_names.extend(additional_mat_names or [])
+    wanted_mats: list[int] = []
+    inserted_material_secs: list[dm.Section] = []
+    for material_name in material_names:
+        material_hash = dm.hash64(material_name)
+        material_id = mat_by_hash.get(material_hash)
+        if material_id is None:
+            material_id = next_id
             next_id += 1
             base_mat_dec = dm.decode_material(mf.by_id(head_mat_id).payload)
-            base_mat_dec["name_hash"] = hair_hash
-            inserted_hair_mat_sec = dm.Section(dm.MATERIAL, hair_mat_id, dm.encode_material(base_mat_dec))
-
-    wanted_mats = [head_mat_id] if hair_mat_id is None else [head_mat_id, hair_mat_id]
+            base_mat_dec["name_hash"] = material_hash
+            inserted_material_secs.append(
+                dm.Section(dm.MATERIAL, material_id, dm.encode_material(base_mat_dec))
+            )
+        wanted_mats.append(material_id)
 
     head_hashes = {dm.hash64(n) for n in head_drawables}
     collapse_hashes = {dm.hash64(n) for n in collapse_drawables}
@@ -1869,10 +1802,11 @@ def patch_female_heister_model(
             dec = dm.decode_skinbones(s.payload)
             dec["maps"] = [list(range(len(dec["objects"]))) for _ in range(2)]
             new_sections.append(dm.Section(s.type, s.id, dm.encode_skinbones(dec)))
-        elif s.type == dm.CUSTOM_HASHLIST and inserted_hair_mat_sec is not None:
+        elif s.type == dm.CUSTOM_HASHLIST and inserted_material_secs:
             dec = dm.decode_custom_hashlist(s.payload)
-            if hair_mat_name not in dec["names"]:
-                dec["names"].append(hair_mat_name)
+            for material_name in material_names:
+                if material_name not in dec["names"]:
+                    dec["names"].append(material_name)
             new_sections.append(dm.Section(s.type, s.id, dm.encode_custom_hashlist(dec)))
         elif is_dodb and s.type == dm.GEOMETRY:
             new_sections.append(dm.Section(s.type, s.id, dm.encode_geometry(dm.decode_geometry(s.payload))))
@@ -1880,8 +1814,8 @@ def patch_female_heister_model(
             new_sections.append(s)
             if s.id in inserted_mg_after:
                 new_sections.append(inserted_mg_after[s.id])
-            if s.id == head_mat_id and inserted_hair_mat_sec is not None:
-                new_sections.append(inserted_hair_mat_sec)
+            if s.id == head_mat_id and inserted_material_secs:
+                new_sections.extend(inserted_material_secs)
 
     return dm.ModelFile(new_sections).write()
 
@@ -2063,6 +1997,8 @@ def render_head_portrait(
     *,
     z_center: float | None = None,
     scale: float | None = None,
+    atom2_mesh: dict | None = None,
+    atom2_rgba: np.ndarray | None = None,
 ) -> Image.Image:
     """Render a front portrait of the head for the character icon."""
     W, H = 256, 256
@@ -2081,7 +2017,10 @@ def render_head_portrait(
         if scale is None:
             scale = default_scale
 
-    for m, tex, is_cut in [(atom0_mesh, atlas_rgb, False), (atom1_mesh, atom1_rgba, alpha_cut)]:
+    render_parts = [(atom0_mesh, atlas_rgb, False), (atom1_mesh, atom1_rgba, alpha_cut)]
+    if atom2_mesh is not None and atom2_rgba is not None:
+        render_parts.append((atom2_mesh, atom2_rgba, True))
+    for m, tex, is_cut in render_parts:
         pos = np.asarray(m["verts"], np.float32)
         nrm = np.asarray(m["normals"], np.float32)
         tris = np.asarray(m["tris"], np.int32)
@@ -2227,6 +2166,8 @@ def _emit_hila_packages(
     head_nm_dds: bytes,
     sec_df_dds: bytes,
     sec_op_dds: bytes,
+    hair_df_dds: bytes,
+    hair_op_dds: bytes,
     icon_dds: bytes,
 ) -> None:
     """Package Miranda over Hila (npc_criminals_ecp_female) from references/templates/npc_criminals_ecp_female.7z.
@@ -2245,6 +2186,7 @@ def _emit_hila_packages(
         head_mat_name="mtr_head",
         hair_mat_name="mtr_lashes",
         packed_head=packed_suit_head,
+        additional_mat_names=["mtr_hair"],
     )
     obj = disable_objects_in_xml(
         (hila_root / f"{HILA_UNIT_STEM}.object").read_bytes(), hair_objs
@@ -2271,8 +2213,50 @@ def _emit_hila_packages(
         f"{prefix}/{HILA_UNIT_DIR}/{HILA_UNIT_STEM}_head_nm.texture": head_nm_dds,
         f"{prefix}/{HILA_UNIT_DIR}/{HILA_UNIT_STEM}_lashes_df.texture": sec_df_dds,
         f"{prefix}/{HILA_UNIT_DIR}/{HILA_UNIT_STEM}_lashes_op.texture": sec_op_dds,
+        f"{prefix}/{HILA_UNIT_DIR}/{HILA_UNIT_STEM}_hair_df.texture": hair_df_dds,
+        f"{prefix}/{HILA_UNIT_DIR}/{HILA_UNIT_STEM}_hair_op.texture": hair_op_dds,
     }
     write_deterministic_zip(files, [dist_path(ROOT, f"Miranda_{variant_tag}_over_Hila.zip")])
+
+
+def settle_hair_temple_band(
+    positions: np.ndarray, normals: np.ndarray, *, setback_cm: float = 4.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Ease the source hair shell behind Hila's glasses arms without clamping its silhouette.
+
+    The source mesh is retained intact. A smooth, depth-only offset carries the temple curtain
+    behind the arm band; its x/z falloff leaves the crown and rear lengths in place and avoids
+    the hard lateral squeeze that folded the previous hairstyle.
+    """
+    p = np.asarray(positions, dtype=np.float64).copy()
+    n = np.asarray(normals, dtype=np.float64).copy()
+    x, z = p[:, 0], p[:, 2]
+    absx = np.abs(x)
+    signx = np.where(x >= 0.0, 1.0, -1.0)
+
+    tx = np.clip((9.2 - absx) / (9.2 - 6.8), 0.0, 1.0)
+    wx = tx * tx * (3.0 - 2.0 * tx)
+    dwx = np.where((absx > 6.8) & (absx < 9.2), -6.0 * tx * (1.0 - tx) / (9.2 - 6.8), 0.0) * signx
+
+    tu = np.clip((z - 160.0) / 4.0, 0.0, 1.0)
+    wu = tu * tu * (3.0 - 2.0 * tu)
+    dwu = np.where((z > 160.0) & (z < 164.0), 6.0 * tu * (1.0 - tu) / 4.0, 0.0)
+    td = np.clip((177.0 - z) / 5.0, 0.0, 1.0)
+    wd = td * td * (3.0 - 2.0 * td)
+    dwd = np.where((z > 172.0) & (z < 177.0), -6.0 * td * (1.0 - td) / 5.0, 0.0)
+    wz = wu * wd
+    dwz = dwu * wd + wu * dwd
+    weight = wx * wz
+    p[:, 1] -= setback_cm * weight
+
+    # J = [[1,0,0], [dy/dx,1,dy/dz], [0,0,1]]; apply its inverse transpose.
+    dy_dx = -setback_cm * dwx * wz
+    dy_dz = -setback_cm * wx * dwz
+    nx = n[:, 0] - dy_dx * n[:, 1]
+    nz = n[:, 2] - dy_dz * n[:, 1]
+    n[:, 0], n[:, 2] = nx, nz
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-8)
+    return p.astype(np.float32), n.astype(np.float32)
 
 
 def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
@@ -2334,6 +2318,7 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
     scene = me2_dae.load_dae(dae_path.read_bytes())
     m_me2_face = [m for m in scene.meshes if m.name == "Face"][0]
     m_me2_lashes = [m for m in scene.meshes if m.name == "Eyelashes"][0]
+    m_me2_hair = [m for m in scene.meshes if m.name == "Hair"][0]
     a3 = md_head["atoms"][3]
     pos_l4d_face = np.asarray(geo_head["verts"], dtype=np.float64)[a3["base_vertex"] : a3["base_vertex"] + a3["slice_len"]]
     uv_l4d_face = np.asarray(geo_head["uv0"], dtype=np.float64)[a3["base_vertex"] : a3["base_vertex"] + a3["slice_len"]]
@@ -2355,8 +2340,14 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
     lash_n = (R @ np.asarray(m_me2_lashes.normals, dtype=np.float64).T).T.astype(np.float32)
     lash_uv = np.asarray(m_me2_lashes.uvs, dtype=np.float32)
     lash_tris = np.asarray(m_me2_lashes.triangles, dtype=np.int32)
+    source_hair_p = np.asarray(m_me2_hair.positions, dtype=np.float64)
+    source_hair_n = np.asarray(m_me2_hair.normals, dtype=np.float64)
+    source_hair_uv = np.asarray(m_me2_hair.uvs, dtype=np.float32)
+    source_hair_tris = np.asarray(m_me2_hair.triangles, dtype=np.int32)
+    hair_p_registered = ((scale * (R @ source_hair_p.T)).T + t_vec).astype(np.float32)
+    hair_n_registered = (R @ source_hair_n.T).T.astype(np.float32)
 
-    def build_l4d2_meshes(for_suit: bool) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+    def build_l4d2_meshes(for_suit: bool) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray], dict[str, np.ndarray]]:
         a0_verts, a0_norms, a0_uvs, a0_tris = [], [], [], []
 
         def append_part(target_v, target_n, target_uv, target_t, p, n, uv, t):
@@ -2375,11 +2366,24 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
             uv_s = uvh_img[bv : bv + sl].copy()
             t_s = topo_head[bi // 3 : bi // 3 + tc] - bv
             if mid == 3:
+                # Keep the neck-skin island, but retire the old Source-engine hair shell. The
+                # head pack now carries Miranda's authored ME2 Hair mesh and its own material.
+                is_skin = neck_skin_uv_island_mask(uv_s, t_s)
+                skin_tris = t_s[np.all(is_skin[t_s], axis=1)]
+                if not len(skin_tris):
+                    raise ValueError("L4D2 neck-skin island disappeared while extracting the new hair shell")
+                used = np.unique(skin_tris)
+                remap = np.full(len(p_s), -1, dtype=np.int32)
+                remap[used] = np.arange(len(used), dtype=np.int32)
+                p_s, n_s, uv_s = p_s[used], n_s[used], uv_s[used]
+                t_s = remap[skin_tris]
                 if for_suit:
                     p_raw = p_s.copy()
                     n_raw = n_s.copy()
-                    is_ns_raw = neck_skin_uv_island_mask(uv_s, t_s)
-                    p_s = shape_neck_and_hair_for_suit_collar(p_s, uv_s, z_drop=5.4, y_push=3.0, x_flare=0.28, tris=t_s)
+                    is_ns_raw = np.ones(len(p_s), dtype=bool)
+                    p_s = shape_neck_and_hair_for_suit_collar(
+                        p_s, uv_s, z_drop=5.4, y_push=3.0, x_flare=0.28, tris=t_s
+                    )
                     p_s, n_s, uv_s, t_s = extend_neck_skirt(p_s, n_s, uv_s, t_s)
                     p_s, n_s = blend_l4d2_scalp_and_neck_posture(p_raw, n_raw, p_s, n_s, is_ns_raw)
                 else:
@@ -2393,13 +2397,8 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
                 if for_suit:
                     p_s, n_s = rigid_l4d2_head_posture(p_s, n_s)
             if for_suit:
-                p_before_clearance = p_s.copy()
                 p_s, n_s = fit_l4d2_accessory_clearance(p_s, n_s, fit_envelope=mid in (1, 3))
                 p_s, n_s = raise_l4d2_head_on_neck(p_s, n_s)
-                if mid == 3:
-                    p_s, n_s = relax_hair_clearance_creases(
-                        p_before_clearance, p_s, n_s, t_s,
-                        iterations=L4D2_HAIR_RELAX_ITERATIONS)
             atoms_by_mid.setdefault(mid, []).append((p_s, n_s, uv_s, t_s))
 
         face_p, face_n, face_uv, face_t = atoms_by_mid[1][0]
@@ -2424,6 +2423,22 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
         else:
             lp_out, ln_out = lash_p.copy(), lash_n.copy()
 
+        hair_out, hair_normals = hair_p_registered.copy(), hair_n_registered.copy()
+        if for_suit:
+            hair_out, hair_normals = rigid_l4d2_head_posture(hair_out, hair_normals)
+            # Keep the authored shell intact: only the base setback is shared with the face.
+            # The old front/side envelope clamps crushed this mesh into a helmet at the temples.
+            hair_out, hair_normals = fit_l4d2_accessory_clearance(
+                hair_out, hair_normals, fit_envelope=False
+            )
+            hair_out, hair_normals = raise_l4d2_head_on_neck(hair_out, hair_normals)
+            hair_out[:, 0] *= 0.66
+            hair_normals[:, 0] /= 0.66
+            hair_normals /= np.maximum(np.linalg.norm(hair_normals, axis=1, keepdims=True), 1e-8)
+
+        hair_out, hair_normals = settle_hair_temple_band(hair_out, hair_normals)
+        hair_tris_out = source_hair_tris
+
         return (
             {
                 "verts": np.vstack(a0_verts),
@@ -2437,20 +2452,37 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
                 "uvs": lash_uv.copy(),
                 "tris": lash_tris.copy(),
             },
+            {
+                "verts": hair_out,
+                "normals": hair_normals,
+                "uvs": source_hair_uv.copy(),
+                "tris": hair_tris_out.copy(),
+            },
         )
 
-    atom0_joy, atom1_joy = build_l4d2_meshes(for_suit=False)
-    atom0_suit, atom1_suit = build_l4d2_meshes(for_suit=True)
+    atom0_joy, atom1_joy, atom2_joy = build_l4d2_meshes(for_suit=False)
+    atom0_suit, atom1_suit, atom2_suit = build_l4d2_meshes(for_suit=True)
     packed_suit_head = _prepare_combined_head_arrays(
-        atom0_suit, atom1_suit, bone_offset=1, orthonormal_tangents=True
+        atom0_suit, atom1_suit, bone_offset=1, orthonormal_tangents=True,
+        atom2_mesh=atom2_suit,
     )
 
     lash_rgba, lashes_df_dds, lashes_op_dds = prepare_crisp_eyelash_textures(me2_dir)
     eyes_df_dds = lashes_df_dds
+    hair_rgba = np.asarray(
+        Image.open(me2_dir / "HMF_HED_PROMiranda_Scalp_Diff.png").convert("RGBA")
+    ).copy()
+    hair_rgba[:, :, 3] = 255
+    hair_df_dds = encode_rgba_dds(hair_rgba)
+    hair_op = np.full_like(hair_rgba, 255)
+    hair_op_dds = encode_rgba_dds(hair_op)
 
     head_nm_dds = encode_rgba_dds(atlas_nm)
 
-    portrait = render_head_portrait(atom0_joy, atom1_joy, atlas_df[:, :, :3], lash_rgba, alpha_cut=True)
+    portrait = render_head_portrait(
+        atom0_joy, atom1_joy, atlas_df[:, :, :3], lash_rgba, alpha_cut=True,
+        atom2_mesh=atom2_joy, atom2_rgba=hair_rgba,
+    )
     icon_dds = make_character_icon_dds(portrait)
 
     hila_atlas_df = atlas_df.copy()
@@ -2462,6 +2494,8 @@ def build_l4d2_hila_head(me2_dir: Path, sec_nm_dds: bytes) -> None:
         head_nm_dds=head_nm_dds,
         sec_df_dds=eyes_df_dds,
         sec_op_dds=lashes_op_dds,
+        hair_df_dds=hair_df_dds,
+        hair_op_dds=hair_op_dds,
         icon_dds=icon_dds,
     )
 

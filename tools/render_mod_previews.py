@@ -916,6 +916,12 @@ def _heister_parts_from_pack(
         mbytes = zf.read(f"{prefix}/{model_rel}")
         head_df = np.asarray(Image.open(io.BytesIO(zf.read(f"{prefix}/{head_df_rel}"))).convert("RGBA"))
         sec_df = np.asarray(Image.open(io.BytesIO(zf.read(f"{prefix}/{sec_df_rel}"))).convert("RGBA"))
+        hair_df_rel = head_df_rel.replace("_head_df.texture", "_hair_df.texture")
+        hair_df_path = f"{prefix}/{hair_df_rel}"
+        hair_df = (
+            np.asarray(Image.open(io.BytesIO(zf.read(hair_df_path))).convert("RGBA"))
+            if hair_df_path in zf.namelist() else head_df
+        )
         icon_im = decode_bgra_icon(zf.read(f"{prefix}/{icon_rel}"))
 
     mf = dm.ModelFile.read(mbytes)
@@ -966,6 +972,9 @@ def _heister_parts_from_pack(
         a0, a1 = md_head["atoms"][0], md_head["atoms"][1]
         parts.append((vh, nh, topo_head[a0["base_index"] // 3 : a0["base_index"] // 3 + a0["tri_count"]], uvh, head_df, False, False))
         parts.append((vh, nh, topo_head[a1["base_index"] // 3 : a1["base_index"] // 3 + a1["tri_count"]], uvh, sec_df, True, False))
+        if len(md_head["atoms"]) > 2:
+            a2 = md_head["atoms"][2]
+            parts.append((vh, nh, topo_head[a2["base_index"] // 3 : a2["base_index"] // 3 + a2["tri_count"]], uvh, hair_df, True, False))
     return parts, icon_im
 
 
