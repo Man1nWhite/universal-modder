@@ -22,6 +22,8 @@ _GROUPS = (
     ("Miranda_L4D2_over_Hila", "Miranda"),
     ("Miranda_Lawson_VO", "Miranda"),
     ("OfficeSuite", "Miranda"),
+    ("Miranda_Custom", "Miranda"),
+    ("Geralt_Armor", "Geralt"),
     ("Geralt_", "Geralt"),
     ("Arivus_", "Arivus"),
 )

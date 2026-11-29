@@ -77,7 +77,7 @@ ALLOWED: dict[str, int] = {
     # has not happened. The `test` job builds it before pytest, so CI reports 0 here; a dev
     # checkout that has run `make -sC tools/pd2-las heads` does too. The number is what a checkout
     # without it reports (invariants alone are 22 of them).
-    "the L4D2 outfit is a build intermediate": 78,
+    "the L4D2 outfit is a build intermediate": 80,
 }
 
 #: Maximum number of expected failures (xfail) per test, by node-id prefix.

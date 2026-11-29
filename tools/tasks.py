@@ -46,6 +46,7 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "voices_char_rust": (["{py}", "tools/build_character_stream_mod.py", "--pack", "geralt-rust", "--bank", "char_rust"], "Geralt's takes onto Rust's own bank (refuses until the id map exists)"),
     "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
     "voices_master": (["{py}", "tools/build_vo_master.py"], "the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/"),
+    "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust, Miranda_Custom_over_Hila -> dist/Geralt/, dist/Miranda/"),
     "heads_v2": (["{py}", "tools/build_arivus_v2_mod.py"], "Arivus_over_Hoxton_v2 -> dist/Arivus/"),
     "geralt_v2": (["{py}", "tools/pd2-las/build_geralt_v2_mod.py"], "Geralt over Rust v2.a (long) + v2.b (short) from the No Beard NIF"),
     "inventory": (["{py}", "tools/pd2-las/build_las.py", "--stage", "inventory", "--out", "tools/pd2-las"], "what the source archive contains -> tools/pd2-las/source_inventory.json"),

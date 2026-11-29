@@ -11,6 +11,7 @@ Enforces `docs/renders/README.md`:
 from __future__ import annotations
 
 import ast
+import importlib
 import re
 import shutil
 import subprocess
@@ -110,6 +111,7 @@ def test_unified_render_rules_and_layout():
 
 RENDER_TOOLS = (
     "tools/render_mod_previews.py",
+    "tools/xps_head_preview.py",
     "tools/pd2-las/render_honoka.py",
     "tools/pd2-las/uv_check.py",
     "tools/pd2-las/render_mesh_skeleton.py",
@@ -250,6 +252,16 @@ def test_new_ingame_capture_manifests_match_images():
                     assert image.size == (shot["width"], shot["height"]), fname
 
 
+def _import(name: str):
+    """Import a render tool by name, with `tools/` and `tools/pd2-las/` on the path."""
+    import sys
+
+    for entry in (str(REPO / "tools" / "pd2-las"), str(REPO / "tools")):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
+    return importlib.import_module(name)
+
+
 def _unmapped_model_renders(paths: list[Path], root: Path, mapped: set[str]) -> set[str]:
     renders = set()
     for path in paths:
@@ -286,7 +298,9 @@ def test_every_tracked_model_render_sheet_belongs_to_render_mod_previews():
     assert not (REPO / "tools" / "render_clover_honoko.py").exists()
     paths = _tracked_under("docs/renders")
     assert any(path.relative_to(RENDERS).parts[1:2] == ("model",) for path in paths)
-    unmapped = {path for path in _unmapped_model_renders(paths, RENDERS, set(mapping.values()))
+    # the XPS head fit renders are written by their own tool, which declares its map (D111)
+    mapped = set(mapping.values()) | _import("xps_head_preview").render_paths()
+    unmapped = {path for path in _unmapped_model_renders(paths, RENDERS, mapped)
                 if not path.startswith(ARCHIVED_RENDERS)}
     assert not unmapped, sorted(unmapped)
 

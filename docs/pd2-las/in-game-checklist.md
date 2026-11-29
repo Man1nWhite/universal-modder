@@ -368,6 +368,41 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    down (`co_box` culling), and twist cleanly when aiming, reloading and interacting.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
+## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D111)
+
+Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.zip` → extract the `Geralt Armor over Rust`
+folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head
+(`Geralt_over_Rust*`). Rust only; the Safe House `chill` unit gets the material, not the mesh.
+
+1. **Only the head changed.** The outfit, the body and the first-person arms stay vanilla Rust; what
+   should be Geralt is the head, hair and beard. A body that is also Geralt's means the wrong zip.
+2. **Placement.** The eyes should sit where Rust's do — same height on the neck, same spacing — and
+   the chin should not hang into the collar. The pack fits the eye pair onto the shipped head packs'
+   own landmarks (6.1 cm apart, z 174.9), so a wide-eyed or sunken stare is a fit report.
+3. **Hair and beard cards.** The white hair and the beard are alpha-masked cards on one atlas. Report
+   hard-edged halos, missing strands, or a scalp hole at the crown where the cards meet the face.
+4. **The face.** The avatar's own 2048² atlas carries skin, scar and eyes; the eyes it ships are the
+   scene author's, not a red iris. Report a black head (a `CONTOUR` on this masked material, D107),
+   a flat-shaded face, or the scar and stubble missing.
+5. **Masks.** Any heist mask parented to the head will sit on the head's pivot, not on Geralt's
+   skull — report it only if it is grossly inside or outside.
+
+## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D111)
+
+Pack to install: `dist/Miranda/Miranda_Custom_over_Hila.zip` → extract the `Miranda Custom over Hila`
+folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack. Hila only.
+
+1. **Only the head changed.** OfficeSuite/the vanilla outfit and the arms stay as installed; the hair
+   should now be the long custom-outfit hair rather than a bob.
+2. **Placement.** Eyes at Hila's own height and spacing, chin clear of the collar; the neck tile is
+   this pack's own, so a black or smeared neck is a report.
+3. **Hair over the shoulders.** The long hair is a masked curtain past the collar. Report it cutting
+   into the suit, floating off the shoulder, or the shoulder clipping through it.
+4. **Lashes and brows.** Lashes are masked cards sharing the hair's material; brows and lashes should
+   be drawn, not a bare or black band across the eyes.
+5. **The same accessory check as `Miranda_L4D2_over_Hila`**: glasses, beret and any mask, since those
+   were fitted to Hila's own head envelope (D100).
+
 ## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28, D100 + D105)
 
 Pack to install: `dist/Miranda/Miranda_L4D2_over_Hila.zip` → extract the `Miranda L4D2 over Hila`

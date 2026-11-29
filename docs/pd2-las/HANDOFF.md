@@ -89,6 +89,8 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | `Geralt_over_Rust_v2` (user screenshots; variant/hash unknown) | 2026-11-28, character-menu close-ups show triangular neck/collar faceting and texture patches | **no** — screenshots do not identify the installed ZIP/hash; both corrected variants remove the synthetic neck bridge and still need retest |
 | `Geralt_over_Rust_v2.a` (Long Pony Tail; see [variant/build audit](GERALT_V2.md)) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
 | `Geralt_over_Rust_v2.b` (Short Pony Tail; install instead of v2.a) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
+| `Geralt_Armor_over_Rust` (XPS scene, head only, D111) | no record | — (built 2026-11-29 from `references/characters/Geralt armor set.zip`; the fit renders in [`docs/renders/geralt/model/xps-head/`](../renders/geralt/model/xps-head/README.md) are the preview's z-buffer, not a game render) |
+| `Miranda_Custom_over_Hila` (XPS scene, head only, D111) | no record | — (built 2026-11-29 from `references/characters/Miranda Lawson Custom Outfit.zip`; the hair is one masked atom over `mtr_hair`, rebuilt after the first build bound it to `mtr_lashes` and would have drawn a lash texture as hair) |
 | `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
 | `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100; raised on the neck and squeezed into Hila's silhouette D105; squeeze relaxed so the hair stops folding D106) | 2026-11-28/29, three rounds: the eyewear cutting the brow/cheek with the arm riding the hair; then (D100 bytes) *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*; then (D105 bytes) *"Good now fix hair."* | **no** — the D105 build was replaced the same day by the D106 one (same silhouette and raise, the squeeze relaxed over the mesh edges: 3 inverted triangles instead of 41 at the temples); those bytes still need the in-game check |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |
@@ -119,6 +121,10 @@ installed on 2026-11-15 were identified by the user, not hash-measured from the 
 
 - **The Miranda LAS outfits** are retired (D103 OfficeSuite, D104 L4D2); the checklist's LAS steps in
   `docs/pd2-las/in-game-checklist.md` stay as the record of what was never confirmed in game.
+- **The two XPS heads (D111)** are the first head packs built from an author's `.xps` scene rather than a
+  compiled Source/PD2 model or the owner's Blender file: one reader, one mapper and two plans. Nothing has
+  been seen in game — the checklist's two new sections are what to look at, and the hair/cutout behaviour
+  is the least predictable part, since it depends on `mtr_hair`'s `EXTERNAL_ALPHA_REF` at `alpha_ref 0.05`.
 - **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
   Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
   has no Safe House unit to swap). Her head pack carries the user-supplied `references/textures/EYE_Diff.png`
