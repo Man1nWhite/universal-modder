@@ -429,9 +429,11 @@ LAS flags to be switched **on**, not merely present).
 
 ## Assets
 
-Reference-only in this repo: `2b.rar` (working LAS pack, user-supplied), the
-ME2 Miranda DAE/texture zip. The MOOG template (mod 58492) and the guide's
-render-template zip are external downloads.
+Reference-only in this repo, until 2026-11-29: `2b.rar` (working LAS pack,
+user-supplied, deleted with the retired LAS chain) and the ME2 Miranda
+DAE/texture zip (also deleted). The MOOG template (mod 58492) and the guide's
+render-template zip are external downloads. This page is a record of the
+retired ME2 → PAYDAY 2 port route.
 
 ## Open questions
 
@@ -451,9 +453,10 @@ render-template zip are external downloads.
   own head layout: in `references/templates/Heister - FPS Gloves in TPS 2.zip`,
   `g_head` is 2 atoms on `mtr_head` + `mtr_hair` with `skinbones.maps` one per
   atom plus one (`npc_criminal_bonnie`), or 3 atoms / 4 maps
-  (`npc_criminal_joy_1`). `Geralt_over_Rust` has shipped that shape since D108;
-  whether the game draws its outline is still an in-game question, not an
-  offline one.
+  (`npc_criminal_joy_1`). `Geralt_over_Rust` shipped that shape from D108 until the pack
+  was deleted on 2026-11-29; whether the game drew its outline was never answered — the
+  2026-11-29 in-game frames showed it drawing, on a build that is gone (git history
+  keeps it).
 - Whether the forearm twist bones should carry weight: the 2B reference
   keeps `Left/RightForeArmRoll` in its skin palette, our model keeps the
   bone in the skeleton but binds no weight to it — which is what the guide

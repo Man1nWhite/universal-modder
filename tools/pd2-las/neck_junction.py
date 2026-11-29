@@ -17,8 +17,8 @@ as exposed and the trailing mesh as winning; see ``tools/pd2-las/MODLOG.md``
 (2026-11-07). Do not "fix" a comparison here without reading that entry.
 
     .venv/bin/python tools/pd2-las/neck_junction.py \\
-        --body build/pd2-las/Miranda_LAS.zip \\
-        --head dist/Miranda/Miranda_L4D2_over_Hila.zip
+        --body build/honoko2/officesuite/officesuite.model \\
+        --head dist/Miranda/Miranda_Custom_over_Hila.zip
 
 Reported per head:
 
@@ -42,9 +42,6 @@ import argparse
 import sys
 import zipfile
 from pathlib import Path
-import sys as _dist_sys
-_dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
-from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
 
@@ -55,7 +52,8 @@ sys.path.insert(0, str(HERE.parent / "pd2-port"))
 
 #: The L4D2 outfit build, written on demand (the LAS pack that used to ship it is retired, D104).
 DEFAULT_BODY = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
-HEADS = (dist_path(REPO, "Miranda_L4D2_over_Hila.zip"),)
+#: default heads: the tracked Hila head packs (the L4D2 head the tool was written for is gone)
+HEADS = (REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip",)
 
 THROAT = dict(x=(-6.0, 6.0), z=(149.0, 161.0), step=0.25)
 

@@ -21,33 +21,27 @@ tags: [payday-2, diesel, las, armor-skin, l4d2, source-engine, vpk, mdl, vtf, ou
 
 # LAS armor-skin outfits in PAYDAY 2 from a Source-engine character mod
 
-> **Status:** the standalone LAS pack (internal folder `Miranda_LAS/`) — **retired as a pack on
-> 2026-11-28 (D104)**, its build now the intermediate `build/pd2-las/Miranda_LAS.zip` the over-Hila
-> head pack is baked from — is built and offline-verified
-> end to end — Diesel `.model` authoring (verified codec + divergence-filter
-> retarget onto the 2B skeleton), guide-compliant `material_config`s, textures,
-> and byte-reproducible zip (`make -sC tools/pd2-las test` prints the current suite count).
-> Four verification passes and a structural diff vs the 2B reference are in
-> `docs/audits/2026-10-19-las-guide-compliance.md`. What remains: the user-side
-> in-game checklist (`docs/pd2-las/in-game-checklist.md`). The
-> redistribution-rights gate this note used to name here was dropped on
-> 2026-11-13: the owner says no pack has that restriction. Start-here doc for the
-> next agent: `tools/pd2-las/README.md`; the environment, then every pack rebuilt and compared:
-> `make -sC tools/pd2-las env fresh`.
+> **Status:** the route this note describes is **retired and deleted (2026-11-29)**: the
+> standalone LAS pack (internal folder `Miranda_LAS/`) was retired as a pack on 2026-11-28
+> (D104), and on 2026-11-29 the L4D2 source, the 2B reference pack/templates, the eye
+> texture and the head-pack chain were removed from the tree. The builder
+> (`tools/pd2-las/build_models.py`) is kept but cannot run; the tracked pack is gone. This
+> page is the record of the route and of the LAS registration contract — the contract still
+> applies to any LAS pack — not a build recipe. The current tracked packs are listed by
+> `tools/pd2-las/README.md`.
 
 ## Setup
 
-- Source material: `references/characters/l4d2_miranda_lawson_1.zip` (GameMaps.com "Miranda Lawson"
-  L4D2 addon; a single-file VPK replacing Rochelle: third-person
+- Source material (deleted 2026-11-29; git history keeps it): `references/characters/l4d2_miranda_lawson_1.zip`
+  (GameMaps.com "Miranda Lawson" L4D2 addon; a single-file VPK replacing Rochelle: third-person
   `survivor_producer.{mdl,vvd,phy,dx80/dx90/sw.vtx}`, first-person
   `v_arms_producer_new.*`, 8 VTF + 6 VMT materials). User-supplied private input.
-- Product-contract reference: `references/templates/2b.rar` (2B LAS pack: `LegendaryArmours.twobee`
+- Product-contract reference (deleted 2026-11-29): `references/templates/2b.rar` (2B LAS pack: `LegendaryArmours.twobee`
   hook on `lib/tweak_data/armorskinstweakdata`, unit + fps_unit, hide_mask /
   hide_armor / replace_all / fps flags, BeardLib `main.xml` + `unit_mat`
   registration). Studied as text/binary, not installed.
 - Pipeline: `tools/pd2-las/` (Python 3.11, Pillow/numpy for previews and the
-  icon encoder), tests in `tests/test_pd2_las.py` against the tracked zip.
-  No PAYDAY 2 install in this environment.
+  icon encoder). No PAYDAY 2 install in this environment.
 
 ## Route and why
 
@@ -67,7 +61,7 @@ a broken rig this time — the L4D2 mod is a complete, working character model
 
 ## How the game works (what we had to learn)
 
-- **LAS registration contract** (from `2b.rar` + LAS 4.x sources): a SuperBLT
+- **LAS registration contract** (from `2b.rar`, deleted 2026-11-29, + LAS 4.x sources): a SuperBLT
   hook on `lib/tweak_data/armorskinstweakdata` creates
   `LegendaryArmours.<id>` with `category`, `unit`, `fps_unit` and the boolean
   flags `hide_mask`, `hide_armor`, `replace_all`, `fps_hide_armor`,
@@ -98,28 +92,22 @@ a broken rig this time — the L4D2 mod is a complete, working character model
 ## Build steps
 
 ```sh
-make -sC tools/pd2-las env fresh test   # venv + 2B templates; every pack rebuilt and compared; the suite
-# or, manually:
-python tools/pd2-las/build_models.py   # --templates defaults to build/pd2-las/2b/…, where `make env` unpacks 2b.rar
-python -m pytest -q tests/
+# Retired 2026-11-29: the source and the 2B templates are gone, so this does not run.
+# Kept for the record of what the build did.
+make -sC tools/pd2-las env fresh test
 ```
 
-`build_las.py` (extract / inventory / textures / scaffold stages) feeds the
-pack scaffold; `build_models.py` builds the models and auto-creates the
-scaffold if missing, then zips. Scratch output goes to `build/pd2-las/` (gitignored):
-`miranda.model`, `fps_miranda.model`, `Miranda_LAS/` (installable pack) and
-`Miranda_LAS.zip` (reproducible, fixed timestamps), plus `previews/`,
-`textures/`, `source_inventory.json`; with the default `--out` that is all it writes — the zip is a
-build intermediate now, with no sidecar and nothing tracked (D104). That inventory (what the source archive
-contains: bones, meshes, triangle counts, texture formats) is the same whatever
-stage wrote it, and a copy is tracked as `tools/pd2-las/source_inventory.json`,
-so the source can be looked up without building. Provenance (payload hashes,
-source zip hash, 2B template input hashes) lives in
+`build_las.py` (extract / inventory / textures / scaffold stages) fed the
+pack scaffold; `build_models.py` built the models and auto-created the
+scaffold if missing, then zipped. Scratch output went to `build/pd2-las/` (gitignored);
+its inventory of the source archive (bones, meshes, triangle counts, texture
+formats) went with the route (git history keeps it). Provenance (payload hashes,
+source zip hash, 2B template input hashes) lived in
 `Miranda_LAS/BUILD_INFO.json`.
 
 ## Verification
 
-- Offline tests (`make -sC tools/pd2-las test` prints the current count):
+- Offline tests (retired with the route on 2026-11-29):
   one test per invariant on the tracked packs, readers against the tracked
   source zip, byte-exact Diesel codec round-trips, retarget coherence
   (weights, winding, signed volumes, bind placement), pack/registration

@@ -99,7 +99,7 @@ def test_a_builder_cannot_claim_two_argument_lists():
     with pytest.raises(SystemExit):
         original = dict(packs.PACKS)
         try:
-            packs.PACKS["Probe"] = packs.Pack("Probe", "Miranda", "heads", ("other.py",), "a pack that is not real")
+            packs.PACKS["Probe"] = packs.Pack("Probe", "Miranda", "xps_heads", ("other.py",), "a pack that is not real")
             packs.builders()
         finally:
             packs.PACKS.clear()

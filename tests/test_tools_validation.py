@@ -106,10 +106,10 @@ def test_dist_paths_consistency():
     sys.path.insert(0, str(TOOLS_LAS))
     from dist_paths import dist_path
     # dist_path should give consistent paths for known packs
-    for name in ["Miranda_LAS", "Christie_LAS"]:
+    for name in ["Arivus_over_Hoxton_v2", "OfficeSuite_over_Bunny"]:
         try:
             path = dist_path(REPO, f"{name}.zip")
-            assert path.parent.exists() or path.parent.name in ("Miranda_L4D2", "Christie", "Miranda_Romance", "Honoka", "Geralt", "Arivus", "Hila")
+            assert path.parent.exists() or path.parent.name in ("Miranda", "Geralt", "Arivus")
         except (ValueError, FileNotFoundError):
             # Some packs may not be in mapping, that's ok
             pass
@@ -128,12 +128,12 @@ def test_tools_have_docstrings():
 def test_status_target_mapping():
     sys.path.insert(0, str(TOOLS_LAS))
     from status import target
-    # Every target in TARGETS should be valid make target or heads
+    # Every target in TARGETS should be a valid make target
     assert target("Miranda_Lawson_VO_over_Hila_Stream") == "voices_stream"
-    assert target("random_over_Joy") == "heads"
+    assert target("random_over_Joy") is None
     assert target("OfficeSuite_over_Bunny") == "bunny"
     assert target("OfficeSuite") is None  # retired 2026-11-28 (D103): no pack, no target
-    assert target("NonExistent_xyz") is None or target("NonExistent_xyz") == "heads" or target("NonExistent_xyz") is None
+    assert target("NonExistent_xyz") is None
 
 
 def test_publish_check_handles_symlinked_mod(tmp_path):

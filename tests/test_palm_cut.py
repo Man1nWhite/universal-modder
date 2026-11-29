@@ -41,6 +41,8 @@ PACKS = (
     ("OfficeSuite", "officesuite"),
 )
 def _palm_planes():
+    if not TEMPLATES.exists():
+        pytest.skip(extract_2b.MISSING)
     return bm.palm_planes(bm.load_template(TEMPLATES / "2b.model"))
 
 

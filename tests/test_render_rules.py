@@ -236,7 +236,7 @@ def test_new_ingame_capture_manifests_match_images():
     from PIL import Image
 
     manifests = sorted(RENDERS.rglob("manifest.json"))
-    assert len(manifests) >= 3, manifests
+    assert len(manifests) >= 2, manifests  # the two OfficeSuite in-game batches (2026-11-15, 2026-11-26)
     for manifest_path in manifests:
         directory = manifest_path.parent
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -271,17 +271,10 @@ def _unmapped_model_renders(paths: list[Path], root: Path, mapped: set[str]) -> 
     return renders - mapped
 
 
-#: renders of the packs retired on 2026-11-26 (Christie, Busty, the four overwritten
-#: heisters) plus the 6x2 overview they were on: kept as provenance, not regenerated
-ARCHIVED_RENDERS = (
-    "christie/",
-    "miranda/model/busty/",
-    "miranda/model/over-joy/",
-    "miranda/model/over-clover/",
-    "miranda/model/over-bonnie/",
-    "miranda/model/over-sydney/",
-    "overview/model/all_miranda_mods_sheet.png",
-)
+#: renders kept as provenance that no tool regenerates any more. Every entry here was
+#: deleted with the 2026-11-29 sweep, so the tuple is empty; anything not produced by the
+#: current renderers is an error, not an archive.
+ARCHIVED_RENDERS = ()
 
 
 def test_every_tracked_model_render_sheet_belongs_to_render_mod_previews():
@@ -303,58 +296,6 @@ def test_every_tracked_model_render_sheet_belongs_to_render_mod_previews():
     unmapped = {path for path in _unmapped_model_renders(paths, RENDERS, mapped)
                 if not path.startswith(ARCHIVED_RENDERS)}
     assert not unmapped, sorted(unmapped)
-
-
-def test_hila_mask_attachment_pivot_is_the_head_bone():
-    """The mask-pivot sheet's two points come from the shipped model, not literals."""
-    import sys
-    import zipfile
-
-    import numpy as np
-
-    sys.path[:0] = [str(REPO / "tools"), str(REPO / "tools" / "pd2-las")]
-    import diesel_model as dm
-    import render_mod_previews as previews
-    from dist_paths import dist_path
-
-    with zipfile.ZipFile(dist_path(REPO, "Miranda_L4D2_over_Hila.zip")) as zf:
-        prefix = zf.namelist()[0].split("/")[0]
-        mf = dm.ModelFile.read(zf.read(f"{prefix}/{previews.HILA_MASK_UNIT}npc_criminal_ecp_female.model"))
-
-    pivot = previews._bone_world(mf, "Head")
-    face = previews._frontmost_face_point(mf)
-    assert np.round(pivot, 2).tolist() == [-0.0, 5.33, 166.76]
-    # D105 lifted the head group 1.25 cm on the neck: the bone pivot stays put (the
-    # accessory rides it) while the nose tip moves up with the head.
-    assert np.round(face, 2).tolist() == [-0.01, 19.39, 171.03]
-    assert round(float(np.linalg.norm(face - pivot)), 2) == 14.69
-    assert (RENDERS / "miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png").is_file()
-
-
-def test_hila_glasses_sheet_source_is_the_tracked_archive():
-    """The glasses sheet must come from the tracked `.7z`, not from a loose copy."""
-    import sys
-
-    import py7zr
-
-    sys.path[:0] = [str(REPO / "tools"), str(REPO / "tools" / "pd2-las")]
-    import render_mod_previews as previews
-
-    archive = REPO / previews.GLASSES_ARCHIVE
-    assert archive.is_file()
-    with py7zr.SevenZipFile(archive) as bundle:
-        assert f"Glasses/{previews.GLASSES_EYEWEAR}.model" in set(bundle.getnames())
-    assert (RENDERS / "miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png").is_file()
-
-    # the seat is derived from the eyes, so keep it: the rim plane must sit just in front of them
-    import build_joy_head_mods as heads
-
-    # D105: the illustration's eye points follow the head raise, or the frame sits low again.
-    assert previews.GLASSES_EYES_LIFT == heads.L4D2_HEAD_RAISE_CM
-    eye_y = previews.GLASSES_EYES[0][1]
-    rim_plane = previews.GLASSES_OFFSET[1] + previews.GLASSES_RIM_Z * previews.GLASSES_SCALE
-    assert 0.2 <= rim_plane - eye_y <= 0.8, rim_plane - eye_y
-    assert abs(previews.GLASSES_OFFSET[2] - previews.GLASSES_EYES[0][2]) < 1.0
 
 
 def test_orphan_model_render_is_detected_from_an_absolute_path(tmp_path):

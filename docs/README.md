@@ -7,7 +7,7 @@ Start with [AGENTS.md](../AGENTS.md) if you are new here: it has one command per
 The field notes (how a game was actually modded) live in [`knowledge/`](../knowledge/INDEX.md);
 this directory holds the project's own guides, audits and evidence.
 
-25 documents, plus the [render and capture index](renders/README.md) (27 archived sets).
+24 documents, plus the [render and capture index](renders/README.md) (10 archived sets).
 
 ## Guides
 
@@ -25,10 +25,9 @@ Handoffs, decisions and format notes for the packs in `dist/`.
 |---|---|
 | [Add or retire a distribution pack](pd2-las/ADD-A-PACK.md) | `pd2-las/ADD-A-PACK.md` |
 | [pd2-las — decisions, and why](pd2-las/DECISIONS.md) | `pd2-las/DECISIONS.md` |
-| [Geralt over Rust v2 — separate hairstyle packs](pd2-las/GERALT_V2.md) | `pd2-las/GERALT_V2.md` |
 | [HANDOFF — where the pd2-las packs stand](pd2-las/HANDOFF.md) | `pd2-las/HANDOFF.md` |
 | [Honoka "Secret Report" TMC — decode findings and rigged export (2026-11-14/15)](pd2-las/honoka-tmc-format.md) | `pd2-las/honoka-tmc-format.md` |
-| [Miranda LAS — in-game verification checklist](pd2-las/in-game-checklist.md) | `pd2-las/in-game-checklist.md` |
+| [In-game verification checklist](pd2-las/in-game-checklist.md) | `pd2-las/in-game-checklist.md` |
 
 ## Audits
 

@@ -94,18 +94,22 @@ def test_status_covers_every_tracked_pack_and_agrees_with_the_sidecars():
     if not sidecars:
         pytest.skip("dist/ is absent from this sandbox snapshot")
     short, full = status.collect()["packs"], status.collect(full=True)["packs"]
-    assert sorted(short) == sidecars
+    # `collect()` keeps naming a pair lost from the worktree as `missing` until the commit
+    # that removes it from HEAD drops it, so this asserts coverage — every pack on disk is
+    # listed and agrees with its sidecar — not the inventory's exact size.
+    assert set(short) >= set(sidecars), f"status does not list: {sorted(set(sidecars) - set(short))}"
+    assert set(short) == set(full)
     for name, pack in full.items():
+        if pack["is"] == "missing":
+            continue    # lost from the worktree, pending the commit that removes it from HEAD
         assert pack["make"] == status.target(name), name
         assert pack["make"], f"{name}: no make target rebuilds it"
-        if pack["is"] == "missing":
-            continue    # dist/ can be absent from a sandbox snapshot; test_dist_checksums owns that case
         path = dist_path(REPO, f"{name}.zip")
         assert pack["is"] in {"tracked", "changed", "ok"}, f"{name}: the zip is not its .sha256"
         assert pack["sha256"] == (dist_path(REPO, f"{name}.zip.sha256")).read_text().split()[0], name
         assert short[name]["sha256"] == pack["sha256"][:12] and pack["bytes"] == path.stat().st_size, name
-    one = status.collect(only=["Geralt_over_Rust"])
-    assert list(one["packs"]) == ["Geralt_over_Rust"]
+    one = status.collect(only=["Arivus_over_Hoxton_v2"])
+    assert list(one["packs"]) == ["Arivus_over_Hoxton_v2"]
     # `note` is there while a pack is `changed`; never the environment, which `only` leaves out
     assert list(one)[0] == "packs" and list(one)[-1] == "next" and set(one) <= {"packs", "note", "next"}, list(one)
 
@@ -115,7 +119,7 @@ def status_checkout(tmp_path, monkeypatch):
     status = _load()
     monkeypatch.setattr(status, "REPO", tmp_path)
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
-    pack = dist_path(tmp_path, "Geralt_over_Rust.zip")
+    pack = dist_path(tmp_path, "Arivus_over_Hoxton_v2.zip")
     pack.parent.mkdir(parents=True)
     pack.write_bytes(b"first build")
     write_checksum(pack, root=tmp_path)
@@ -139,12 +143,12 @@ def test_status_tells_a_rebuilt_pack_from_the_tracked_one(status_checkout):
 def test_status_keeps_incomplete_and_deleted_pairs_in_target_inventory(status_checkout):
     status, pack = status_checkout
     sidecar_path(pack).unlink()
-    result = status.collect(only=["heads"])
-    assert result == {"packs": {pack.stem: {"is": "missing", "make": "heads"}}, "next": "git status --short dist"}
+    result = status.collect(only=["heads_v2"])
+    assert result == {"packs": {pack.stem: {"is": "missing", "make": "heads_v2"}}, "next": "git status --short dist"}
     # Even if both deletions have been staged, HEAD still records this pair.
     pack.unlink()
     subprocess.run(["git", "add", "-u"], cwd=status.REPO, check=True)
-    assert status.collect(only=["heads"]) == result
+    assert status.collect(only=["heads_v2"]) == result
     assert status.main([pack.stem]) == 0
 
 
@@ -163,7 +167,7 @@ def test_a_staged_pack_deletion_leaves_the_inventory_at_once(status_checkout):
     subprocess.run(["git", "rm", "-q", str(pack.relative_to(status.REPO)),
                     str(sidecar.relative_to(status.REPO))], cwd=status.REPO, check=True)
     assert pack.stem not in status.pack_names()
-    assert status.collect(only=["heads"])["packs"][pack.stem]["is"] == "missing"
+    assert status.collect(only=["heads_v2"])["packs"][pack.stem]["is"] == "missing"
 
 
 def test_status_does_not_credit_an_untracked_pair_as_a_rebuild(status_checkout):
@@ -228,24 +232,25 @@ def test_status_only_names_inputs_and_targets_that_exist():
     for rel in status.INPUTS:
         assert (REPO / rel).is_file(), rel
     targets = set(re.findall(r"^([a-z0-9_]+):", (HERE / "Makefile").read_text(), flags=re.M))
-    assert set(status.TARGETS.values()) | {status.HEADS} <= targets
+    assert set(status.TARGETS.values()) <= targets
 
 
 @pytest.mark.parametrize("builder", ["build_models"])
-def test_builders_default_to_the_templates_status_reports(builder, tmp_path, monkeypatch):
+def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     """`--templates` is optional: a builder looks where extract_2b.py says the 2B models are.
 
     The path used to be a required argument that every README spelled out, pointing into a
-    /tmp that a fresh session does not have. Now it is one constant, status.py reports
-    whether it is populated, and a builder that finds it empty names the command that
-    restores it instead of dying on a missing file halfway through.
+    /tmp that a fresh session does not have. Now it is one constant, and a builder that
+    finds it empty names where the templates live instead of dying on a missing file
+    halfway through. The 2B templates were removed from the tree on 2026-11-29; the
+    builder cannot run and refuses to start.
     """
     pytest.importorskip("numpy")
     monkeypatch.syspath_prepend(str(HERE))
     import build_models as bm
     import extract_2b
 
-    assert bm.DEFAULT_TEMPLATES == _load().TEMPLATES == extract_2b.TEMPLATES
+    assert bm.DEFAULT_TEMPLATES == extract_2b.TEMPLATES
 
     module = importlib.import_module(builder)
     monkeypatch.setattr(bm, "DEFAULT_TEMPLATES", tmp_path / "no-templates-here")
@@ -254,7 +259,7 @@ def test_builders_default_to_the_templates_status_reports(builder, tmp_path, mon
     with pytest.raises(SystemExit) as stop:
         module.main(argv)
     message = str(stop.value)
-    assert "no-templates-here" in message and "git checkout" in message, message
+    assert "no-templates-here" in message and "git history" in message, message
     assert not (tmp_path / "out").exists(), "the builder started work before checking its inputs"
 
 
@@ -285,18 +290,21 @@ def test_makefile_targets_match_the_readme_and_the_scripts():
              for name, command in re.findall(r"^([a-z0-9_]+):.*\n\t\$\(call BUILD,(.+)\)$", makefile, flags=re.M)}
     assert sorted(built.values()) == sorted(" ".join(argv) for argv in fresh.BUILDERS.values()), built
     status = _load()
-    assert set(built) == set(status.TARGETS.values()) | {status.HEADS}
+    assert set(built) == set(status.TARGETS.values())
 
     make = shutil.which("make")
     if make:
         proc = subprocess.run([make, "-C", str(HERE), "-n", *sorted(targets)],
                               capture_output=True, text=True)
         assert proc.returncode == 0, proc.stderr
-        # the form the README gives has to be pipeable: one JSON object, no make chatter
+        # the form the README gives has to be pipeable: one JSON object, no make chatter.
+        # `collect()` is what `make status` prints; its inventory is package equality with
+        # itself, not with the table, because it also names pairs lost from the worktree as
+        # `missing` until the commit that removes them from HEAD drops them.
         proc = subprocess.run([make, "-sC", "tools/pd2-las", "status"],
                               capture_output=True, text=True, cwd=REPO)
         assert proc.returncode == 0, proc.stderr
-        assert list(json.loads(proc.stdout)["packs"]) == status.pack_names()
+        assert list(json.loads(proc.stdout)["packs"]) == list(status.collect()["packs"])
 
 
 def test_readme_keeps_its_contract():
@@ -310,7 +318,7 @@ def test_readme_keeps_its_contract():
     """
     text = README.read_text()
     headers = re.findall(r"^## (.+)$", text, flags=re.M)
-    assert headers == ["Status", "Commands", "File map", "Invariants", "Do not", "Next",
+    assert headers == ["Status", "Commands", "File map", "Do not", "Next",
                        "Further reading"], headers
     assert len(text.splitlines()) <= 130, "over budget: move detail to docs/ or knowledge/"
 
@@ -339,38 +347,11 @@ def test_readme_file_map_lists_every_module():
     checked in the direction it was written: every row names a file, not every file a row.
     """
     text = README.read_text()
-    section = text.split("## File map")[1].split("## Invariants")[0]
+    section = text.split("## File map")[1].split("## Do not")[0]
     named = set(re.findall(r"`([\w.-]+\.py)`", section))
     modules = {path.name for path in HERE.glob("*.py")}
     assert not modules - named, "tools/pd2-las modules missing from the README file map: " \
         f"{sorted(modules - named)}"
-
-
-def test_readme_invariants_are_the_invariant_tests():
-    """Each row of the README's Invariants table is one test, named after the row.
-
-    The table used to cite authoring tests by name: `test_geometry_sane_and_winding_positive`
-    stood for both "units" and "winding", and none of them ran without the 2B templates, so
-    on a fresh clone and in CI the invariants were a list of names. Now each row has a test
-    of its own in `tests/test_pd2_las_invariants.py` that reads the tracked packs. This
-    keeps the two lists the same list: same tests, same order, the test's name starting
-    with the row's name and its docstring opening with it.
-    """
-    section = README.read_text().split("\n## Invariants\n", 1)[1].split("\n## ", 1)[0]
-    rows = re.findall(r"^\| \*\*([^*:]+):?\*\* .*\| `(test_\w+)` \|$", section, flags=re.M)
-    assert len(rows) == section.count("\n| **"), "a row of the table does not end in one test name"
-    assert len(rows) >= 10, rows
-
-    source = (REPO / "tests" / "test_pd2_las_invariants.py").read_text()
-    defined = re.findall(r"^def (test_\w+)\(", source, flags=re.M)
-    assert [test for _, test in rows] == defined, (
-        "the README's Invariants table and tests/test_pd2_las_invariants.py differ:\n"
-        f"  table: {[test for _, test in rows]}\n  tests: {defined}")
-    for name, test in rows:
-        slug = re.sub(r"\W+", "_", name.strip().lower())
-        assert test.startswith(f"test_{slug}_"), f"{test} is not named after its row, {name!r}"
-        assert re.search(rf'^def {test}\([^)]*\):\n    """\*\*{re.escape(name.strip())}\.\*\* ', source,
-                         flags=re.M), f"the docstring of {test} does not open with **{name.strip()}.**"
 
 
 def test_pd2_las_has_one_entry_point():
@@ -412,61 +393,6 @@ def test_pd2_las_has_one_entry_point():
     assert "Do not write commands, invariants or open work anywhere else" in readme
     assert "HANDOFF.md" not in readme.split("\n## Next\n", 1)[1].split("\n## ", 1)[0], (
         "the README's Next sends the reader to HANDOFF.md for the work queue again")
-
-
-def test_the_2b_templates_have_one_home_inside_the_repo():
-    """`extract_2b.py` is the one place that says where the 2B templates live.
-
-    They used to be unpacked to a fixed directory under /tmp, and that path was written
-    out in thirty files: every builder command, seven test modules, the skip budget.
-    /tmp does not outlive a session and does not exist on Windows. Since 2026-11-27 the
-    two models are tracked in references/templates/2b/ (D92), so a clone has them without
-    an unpacking step; `extract_2b.OUT` still names the build/ cache a hand unpack of the
-    whole 2b.rar can use. Nothing else may spell either path; code imports
-    `extract_2b.TEMPLATES`.
-    """
-    sys.path.insert(0, str(HERE))
-    import extract_2b
-
-    assert extract_2b.TEMPLATES == REPO / "references" / "templates" / "2b"
-    assert extract_2b.OUT == REPO / "build" / "pd2-las" / "2b"
-    assert (extract_2b.OUT / extract_2b.UNIT).relative_to(extract_2b.OUT)
-    assert _load().TEMPLATES == extract_2b.TEMPLATES
-    for name in extract_2b.TEMPLATE_FILES:
-        assert (extract_2b.TEMPLATES / name).is_file(), f"{name} is not tracked in references/templates/2b/"
-
-    git = shutil.which("git")
-    if git and (REPO / ".git").exists():
-        unpacked = (extract_2b.OUT / extract_2b.UNIT / "2b.model").relative_to(REPO)
-        ignored = subprocess.run([git, "check-ignore", "-q", str(unpacked)], cwd=REPO)
-        assert ignored.returncode == 0, "build/pd2-las/2b/ must stay gitignored"
-        tracked = subprocess.run([git, "ls-files", "--error-unmatch",
-                                  (extract_2b.TEMPLATES / "2b.model").relative_to(REPO).as_posix()],
-                                 cwd=REPO, capture_output=True)
-        assert tracked.returncode == 0, "references/templates/2b/2b.model must be tracked"
-
-    for script in ("recover_env.sh",):
-        assert "tools/pd2-las/extract_2b.py" in (HERE / script).read_text(), script
-
-    old = ("2b" + "src", "tmp" + "src", TMP + "/" + "rarx")        # not spelled out: this file is scanned too
-    new = "pd2-las" + "/2b/2B - LAS"
-    code = _code_files()
-    entry_docs = [REPO / rel for rel in (
-        "AGENTS.md", "README.md", "tools/README.md", "tools/pd2-las/README.md",
-        "tools/pd2-port/README.md", "references/README.md")]
-    for path in code + entry_docs:
-        text = path.read_text(encoding="utf-8", errors="replace")
-        for word in old:
-            assert word not in text, f"{path.relative_to(REPO)} still names the old location ({word})"
-    owner = HERE / "extract_2b.py"
-    for path in code:
-        if path == owner or path.suffix != ".py":
-            continue
-        # a usage example in a docstring passes the path to a flag; that is not code
-        code_lines = [line for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
-                      if new in line and not re.search(r'--[a-z-]+ "build/', line)]
-        assert not code_lines, (
-            f"{path.relative_to(REPO)} spells the templates path; import extract_2b.TEMPLATES")
 
 
 def test_no_tool_or_test_depends_on_a_fixed_tmp_path():
@@ -533,12 +459,12 @@ def test_env_scripts_do_not_trust_a_venv_without_pip():
         assert "python3 -m venv --clear .venv" in code, f"{rel} does not start a venv without pip again"
 
 
-def test_the_makefile_has_no_base_target_the_heads_would_wait_for(tmp_path):
-    """`heads` builds the outfit it reads itself (D104), so no rule orders it against a base build.
+def test_the_makefile_has_no_retired_build_target(tmp_path):
+    """The retired builders may not sneak back into `make all`.
 
-    The Makefile used to carry `heads: build`, for two model passes that shared the outfit ZIP.
-    With the outfit a build intermediate the dependency is gone: neither `all` nor a standalone
-    `heads` may fire the outfit builder as a separate target.
+    The Makefile used to carry `heads: build` for two model passes that shared the outfit ZIP.
+    The outfit and the heads targets are gone (2026-11-29): neither `all` nor any target may
+    fire `build_models`, the L4D2 outfit builder.
     """
     scratch = tmp_path / "tools/pd2-las"
     scratch.mkdir(parents=True)
@@ -562,5 +488,3 @@ if Path(sys.argv[0]).stem == 'build_models':
 
     run("all")
     assert not (tmp_path / "base-was-run").exists(), "`all` still runs the retired base target"
-    run("heads")
-    assert not (tmp_path / "base-was-run").exists(), "`heads` fired a separate base build"

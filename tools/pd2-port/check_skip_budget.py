@@ -16,9 +16,9 @@ With `--report` it requires a completed, successful `pytest -q -rsxX tests` repo
 `check_all.py --full` hands it the report of the suite it has just run, so the
 suite runs once there and not twice.
 
-Reasons for fixtures that are present in this checkout (e.g. the extracted 2B
-templates) are listed at count 0 so that their reappearance — a regression to
-a 59-skip state — fails immediately.
+Reasons the tree no longer emits (the retired L4D2 pack, the deleted 2B templates,
+the deleted Honoka source archive) are budgeted at the counts the suite reports
+today, so wording drift shows up as an unbudgeted reason and fails.
 
 The budget must hold in both environments the suite runs in: a dev checkout
 made by `recover_env.sh --extras` (lupa and sourcepp present, so those tests
@@ -44,10 +44,10 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PY = sys.executable
 
-#: Maximum acceptable count per skip reason, measured on HEAD with the
-#: 2B fixture extracted (P1a). Keys are prefixes of the skip reason text.
-#: The 2B reasons are at 0: the fixture is present, so any skip citing them
-#: is a regression.
+#: Maximum acceptable count per skip reason. Keys are prefixes of the skip reason
+#: text. The 2B templates, the L4D2 LAS route, the Honoka source archive and the
+#: ARIVUS VOICE zip were all deleted on 2026-11-29: their skips are permanent and
+#: their budgets are the counts the suite reports.
 ALLOWED: dict[str, int] = {
     # Present-by-design skips (fixtures absent by design, not regressed):
     "needs ffmpeg": 4,
@@ -60,24 +60,32 @@ ALLOWED: dict[str, int] = {
     "lupa (LuaJIT) not installed": 12,
     "Git Bash / MSYS only": 1,
     "declared code path requires x86-64 Linux": 1,
-    # Regression to watch for: the fixture and tracked packs are present, so these
-    # must be 0. Every test that needs the 2B templates skips with
-    # tools/pd2-las/extract_2b.MISSING; any other wording is unbudgeted and fails.
-    "2B templates not extracted": 0,
+    # The 2B templates were deleted on 2026-11-29 with the LAS outfit route. Every test
+    # that needs them skips with tools/pd2-las/extract_2b.MISSING; any other wording fails.
+    "2B template models were removed from": 28,
+    "the 2B reference archive is not in this checkout": 1,
     "Tokoyami Hila reference archive is absent": 1,
+    # The Arivus stream pack was retired on 2026-11-28 (D89) and its source zip was deleted on
+    # 2026-11-29; the arivus arm of test_character_stream_packs.py can never read its sources again.
+    "the arivus-old-hoxton source archive is absent": 1,
+    # The Honoka "Secret Report" outfit source (the Outfit-109 zip) was deleted on
+    # 2026-11-29; test_tmc.py keeps the decoder pinned but can never read the archive again.
+    "Honoka TMC source archive is not present": 4,
+    # A dist/-less snapshot skips the pack-reading tests that run against the six tracked
+    # packs. CI and any clone have dist/; this is the budget for the snapshot case.
+    "dist/ is absent from this sandbox snapshot": 10,
     # The OfficeSuite body stopped being a shipped pack on 2026-11-28 (D103): the LAS pack
     # it lived in is retired, `build_bunny_body_mod.py` builds it into `build/honoko2/dist/`,
-    # and the tests that compare against those bytes skip where only `dist/` is present (a
-    # CI checkout). A dev checkout that has built the bunny pack runs them, so the count there
-    # is 0; this is the CI count, and `fresh.py` checks the bunny bytes in both.
-    "the OfficeSuite body is a build intermediate": 20,
-    # The L4D2 outfit went the same way on the same day (D104): its LAS pack is retired, the
-    # over-Hila head pack builds the outfit into `build/pd2-las/` on demand, and every test that
-    # decodes it — the determinism, geometry, pack and invariant modules — skips where that build
-    # has not happened. The `test` job builds it before pytest, so CI reports 0 here; a dev
-    # checkout that has run `make -sC tools/pd2-las heads` does too. The number is what a checkout
-    # without it reports (invariants alone are 22 of them).
-    "the L4D2 outfit is a build intermediate": 80,
+    # and the tests that compare against those bytes skip where only `dist/` is present.
+    # The `test` job does not build it; the budget is the count such a checkout reports.
+    "the OfficeSuite body is a build intermediate": 7,
+    # The L4D2 outfit went the same way (D104) and its route was deleted on 2026-11-29, so the
+    # budget is what the suite reports now: the outfit cannot be built, and the skips are
+    # permanent. One further L4D2-flavoured skip (the deleted tracked pack in
+    # test_inspect_textures) and the determinism eye-input record are budgeted separately.
+    "the L4D2 outfit is a build intermediate": 24,
+    "tracked L4D2 pack is absent": 1,
+    "the L4D2 LAS route was retired on 2026-11-29": 1,
 }
 
 #: Maximum number of expected failures (xfail) per test, by node-id prefix.

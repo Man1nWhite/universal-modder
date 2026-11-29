@@ -13,7 +13,6 @@ build/*
 # (Miranda_Romance, Christie, Honoka and Hila were retired 2026-11-26; the negations went with them,
 # so a recreated folder of removed packs is not committed by accident.)
 dist/*
-!dist/Miranda_L4D2/
 !dist/Geralt/
 !dist/Arivus/
 !dist/Miranda/

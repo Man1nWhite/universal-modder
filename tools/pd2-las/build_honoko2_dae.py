@@ -81,7 +81,7 @@ DEFAULT_TEMPLATES = extract_2b.TEMPLATES
 DEFAULT_OUT = REPO / "build" / "honoko2" / "dist"
 DEFAULT_WORK = REPO / "build" / "honoko2"
 DAE_PATH = REPO / "references" / "honoka" / "Honoka_DOAXVV_Secret_Reportout.dae"
-SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"
+SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"  # deleted 2026-11-29; restore from git history or pass --source-zip DIR
 TMC_NAME = "Honoka_DOAXVV_Secret_Report.TMC"
 TEX_DIR = REPO / "references" / "honoka"
 

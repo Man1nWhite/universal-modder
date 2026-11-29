@@ -35,12 +35,9 @@ LAS_PACKS = (("Miranda_LAS", "miranda"),)
 #: an eight-vertex box in every first-person model, copied from fps_2b.model as it is
 TEMPLATE_BOX = 777890663
 
-#: The L4D2 outfit build the head packs and this module read (its LAS pack is retired, D104).
+#: The L4D2 outfit build the head packs and this module used to read (its LAS pack is retired, D104).
+#: The L4D2 LAS route itself was retired on 2026-11-29: the outfit can no longer be built.
 OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
-
-pytestmark = pytest.mark.skipif(
-    not OUTFIT.is_file(),
-    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
 
 
 # ------------------------------------------------------------------ rounding
@@ -79,6 +76,8 @@ def test_a_mean_is_rounded_to_the_nearest_and_a_half_goes_up_on_every_machine():
     assert determinism.SHIFT == 2.0 ** -25
 
 
+@pytest.mark.skip(reason="the L4D2 LAS route was retired on 2026-11-29: the eye picture input "
+                          "(references/textures/EYE_Diff.png) was deleted; the test kept for the record")
 def test_the_eye_is_the_same_picture_on_every_machine():
     """The LAS eye is the supplied picture resampled: whole numbers, one Pillow call, no drawn values.
 
@@ -193,6 +192,8 @@ def _geometries(data: bytes):
         yield geometry, dm.decode_geometry(by_id[geometry].payload), face_lists
 
 
+@pytest.mark.skipif(not OUTFIT.is_file(),
+                    reason="the L4D2 outfit is a build intermediate: the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
 def test_tangent_frames_in_the_tracked_models_follow_from_the_file():
     """Every U and V direction of the four tracked Miranda models, bit for bit, from the positions, normals and UVs beside it.
 
@@ -290,4 +291,4 @@ def test_two_traces_are_compared_by_function(tmp_path):
     assert lines[1:] == ["exact: return of a.g#1"]
     assert {Path(path).stem for path in fresh.tracked_zips()} == set(status.pack_names())
     assert list(fresh.BUILDERS) == [
-        "heads", "geralt_v2", "bunny", "voices_stream", "heads_v2", "voices_geralt", "xps_heads"]
+        "bunny", "voices_stream", "heads_v2", "voices_geralt", "xps_heads"]

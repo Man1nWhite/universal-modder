@@ -1629,14 +1629,13 @@ def require_templates(path: Path, names=("2b.model", "fps_2b.model")) -> Path:
     if missing:
         raise SystemExit(
             f"2B templates not found in {extract_2b.shown(Path(path))} "
-            f"(missing: {', '.join(missing)}). They are tracked in "
-            f"{extract_2b.shown(extract_2b.TEMPLATES)}: restore them with `git checkout -- "
-            f"{extract_2b.shown(extract_2b.TEMPLATES)}`, or pass --templates DIR.")
+            f"(missing: {', '.join(missing)}). The 2B templates were removed from the tree on "
+            f"2026-11-29 together with the LAS outfits; git history keeps them. Fetch them from an "
+            f"old revision (git log -- {extract_2b.shown(extract_2b.TEMPLATES)}), or pass --templates DIR.")
     path = Path(path)
     if not extract_2b.ready(path):
         raise SystemExit(f"the 2B template models in {extract_2b.shown(path)} are not the archive's "
-                         f"bytes ({extract_2b.describe(path)}). Restore them: "
-                         f"`git checkout -- {extract_2b.shown(extract_2b.TEMPLATES)}`.")
+                         f"bytes ({extract_2b.describe(path)}). Restore them from git history, or pass --templates DIR.")
     return path
 
 

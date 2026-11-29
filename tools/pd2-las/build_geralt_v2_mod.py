@@ -3,7 +3,8 @@
 
     make -sC tools/pd2-las geralt_v2
 
-The builder never writes or rebuilds ``Geralt_over_Rust.zip``. It verifies the pinned v1
+The builder never writes or rebuilds the protected v1 (``Geralt_over_Rust.zip``, removed 2026-11-29
+with its inputs and siblings). It verifies the pinned v1
 archive, uses the audited ``g_head`` eye fit, and retains the source NIF neck without a synthetic
 extension (the earlier radial skirt caused visible neck faceting in user-supplied game captures).
 It then writes ``Geralt_over_Rust_v2.a.zip`` (Long Pony Tail) and ``Geralt_over_Rust_v2.b.zip``
@@ -46,20 +47,20 @@ import build_joy_head_mods as v1  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from pack_sources import SourceManifestError, parse_source, verify_source  # noqa: E402
 
-BASE_V1 = ROOT / "dist/Geralt/Geralt_over_Rust.zip"
+BASE_V1 = ROOT / "dist" / "Geralt" / "Geralt_over_Rust.zip"
 V1_SHA256 = "37946e66a29e8c80bec221df2c10f2c4759e65c1da6517fafe9238d81fd87032"
 VARIANTS = {
     "a": {
         "label": "v2.a",
         "hair_shape": "Long Pony Tail",
         "omitted_hair_shape": "Short Pony Tail",
-        "output": ROOT / "dist/Geralt/Geralt_over_Rust_v2.a.zip",
+        "output": ROOT / "dist" / "Geralt" / "Geralt_over_Rust_v2.a.zip",
     },
     "b": {
         "label": "v2.b",
         "hair_shape": "Short Pony Tail",
         "omitted_hair_shape": "Long Pony Tail",
-        "output": ROOT / "dist/Geralt/Geralt_over_Rust_v2.b.zip",
+        "output": ROOT / "dist" / "Geralt" / "Geralt_over_Rust_v2.b.zip",
     },
 }
 ATLAS_SIZE = 2048

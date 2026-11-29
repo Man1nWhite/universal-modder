@@ -1,115 +1,13 @@
-# Miranda LAS — in-game verification checklist
+# In-game verification checklist
 
-> **Retired, D104:** the L4D2 LAS pack is gone. The outfit's build is a build intermediate
-> (`build/pd2-las/Miranda_LAS.zip`) the over-Hila head pack is baked from, and nothing installs it as
-> an LAS item any more. **What ships instead is the head over Hila:** install
-> `dist/Miranda/Miranda_L4D2_over_Hila.zip` and check the steps below that concern the face.
-> The install steps kept here are the record of what the pack did.
-
-The pack used to install as `Miranda_L4D2_LAS.zip` → the `Miranda_LAS` folder into
-`PAYDAY 2\assets\mod_overrides\`, with BeardLib + the LegendaryArmours (LAS) framework, exactly like
-the 2B reference pack (`2b.rar`). Its bytes are in git history (`git show <sha>:dist/Miranda_L4D2/`
-was its path) and the same build is written to `build/pd2-las/` today.
+> **2026-11-29:** the retired lines are gone from `dist/` — the L4D2 LAS outfit line (D104), the
+> over-Hila head pack and the Geralt split-head and v2 hairstyle lines, together with the 2B LAS
+> reference (D92). Their install sections were dropped from this page and live in git history,
+> together with the packs. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
+> `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila`, `Arivus_over_Hoxton_v2`, and the two VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
-
-## Ten minutes: the rebuild of 2026-11-11
-
-> `Miranda_L4D2_LAS` and its head packs were built again on 2026-11-12,
-> so that their bytes no longer depend on the CPU that builds them
-> (`docs/audits/2026-11-12-cpu-independence.md`). Nothing that should show changed: the steps are the same, on
-> the packs as they are tracked now. The one place that could look different is how a surface without texture
-> area shades: a few hair cards of Miranda.
-
-`Miranda_L4D2_LAS` and its head packs were rebuilt that day. What changed, and what was measured offline,
-is in `docs/audits/2026-11-11-miranda-mips-and-object.md`. None of it has been
-seen in the game. These five steps are what would settle it. Write down the
-resolution, the FOV setting, the texture quality and the anisotropic filter
-before you start: the offline figures assume 1080p or 2160p, the game's default
-field of view and no anisotropic filter.
-
-Install `Miranda_L4D2_LAS.zip` (`Miranda_LAS/`). For the comparisons, the packs as they were are
-`git show 13538a1:dist/Miranda_LAS.zip` and the same for its head packs.
-
-| Step | What to do | Pass | Fail |
-| --- | --- | --- | --- |
-| A. It loads | Start the game, open the outfits, equip the outfit | The menu comes up, both outfits are listed, the preview shows the body | A crash, a script error, or an outfit that is missing |
-| B. First person | Play any heist alone with the outfit: look at the arms with a weapon out, reload, interact once | The arms are there and move; the heist starts and ends without a crash | No arms, or a crash when the heist loads. This is the step the `.object` change is about |
-| C. The face, close | In the outfit preview, zoom in on the face and turn it under the light | The lash lines are clean, the eyes are blue, the sheen on the skin is even | Sparkling dots of gloss on the cheeks or the forehead (the old pack had its gloss scrambled inside each block; a few such dots at mid distance are a known finding for the neck and the body) |
-| D. The face, a few metres away | Look at the character where the game shows it from a few metres (the lobby, or a friend's view of you at about 4 m and 8 m), while it moves | At about 4 m the eyes read as blue; the face holds still as it moves. At about 8 m an eye is three pixels wide and the offline render shows it grey-blue: that is expected | Grey eyes at 4 m, or a face that crawls and sparkles as it moves. Do the same with the old pack: it had one mip level, so it should crawl where the new one holds still, and its eyes may look bluer at 8 m. If you cannot tell them apart, or you prefer the old one, say so |
-| E. A head pack | Equip the heister whose head pack you use and look at the face in the menu | It looks as it did | A visible change in colour, or gloss dots on the face |
-
-Afterwards read the game's `crash.txt` and `crashlog.txt` (the two files you sent
-for the lawson pack) and the BLT log of that session. Pass: no entry from this
-session, and no line that names `miranda` or `g_head`.
-
-Step D is the one the offline work cannot replace. In a still frame the old
-pack is closer to the ideal picture than the new one at every distance; the mip
-levels are there for motion, and only the game shows motion.
-
-## Install sanity
-
-1. Game reaches the menu without script errors (BeardLib console clean).
-2. The outfit appears under armor skins as **Miranda Lawson** with the
-   face-crop icon.
-
-## Third person (main view)
-
-3. Full body visible in the lobby preview and in-game: head, torso, arms,
-   legs, boots — no missing groups (`g_body`, `g_head` enabled per
-   `miranda.object`; `s_body` handled by the engine).
-4. **Texture orientation** — **pre-verified offline** against the 2B
-   reference: `tools/pd2-las/uv_check.py` renders our UVs and the known-good
-   2B UVs with an identical sampler; the results match (see
-   `docs/renders/pd2-las/diagnostics/uvcheck_*` — face/outfit/eyes land anatomically). The probe
-   reads the tracked ZIP and its textures by default. The stored convention is the p2mt GLTF import
-   `v = 1 − v_src`, same as 2B. Still confirm in game; if it ever reads
-   flipped, it is a single sign flip in `build_models.py`
-   (`transfer_group`, the `g.uvs` append) plus the same flip in
-   `tests/test_build_models.py`.
-5. **Winding** — surfaces opaque from all angles; no inside-out faces
-   (signed volume matches the 2B reference offline, so this should hold).
-6. Skin weights: elbows, knees, shoulders bend smoothly; no candy-wrapper
-   or spiking at joints. Fingers share the hand's similarity fit (rigid
-   with the palm), so expect clean but slightly averaged fingers. The face
-   region shares one frame and should read cleanly.
-7. Face intact at close range: eyes, nose, lips present; slight lip/jaw
-   softness is known/acceptable for v1.
-8. Shadow (`s_body`) renders under the character. Ground contact: offline the
-   lowest vertex of the body is at z = −0.75 cm, so the soles should stand on
-   the floor — check for floor clipping or floating and report if visible.
-
-## First person (arms)
-
-9. Arms visible on weapon viewmodels; correct texture (body material with
-   `DEPTH_SCALING`, mirroring the 2B fps contract).
-10. No shadow mesh clipping into the fps camera.
-
-## Materials
-
-11. Body/face/head/hair use their own `df`/`nm` textures per
-    `miranda.material_config`; eyeballs use `miranda_eyes.texture`.
-12. Hair renders solid (no alpha-tested cards were authored — the source
-    hair is a solid mesh).
-13. No pink/error materials anywhere.
-
-## Animation / framework
-
-14. Outfit follows standard LAS animations (the skeleton retarget is
-    authored on the 2B LAS skeleton — `units/2b/skins/2b` template tree).
-15. `hide_mask` / `hide_armor` / `replace_all` / `fps_hide_armor` /
-    `fps_replace_body` flags behave as with 2B.
-
-## Guide watch items (ModWorkshop LAS/MOOG guide)
-
-16. **Normal-map orientation** — check that bumps and creases light correctly. The builder
-    swizzles the L4D2 Miranda source channels and inverts source Y when encoding PD2's Y+ maps.
-    If the shipped textures look inverted, report the material and lighting; don't edit the
-    textures during a check of the shipped bytes.
-17. **Contour outline** — the four TPP materials support `CONTOUR` but the shipped configs set
-    `contour_opacity=0`. Standing behind a wall alone is not a positive outline test. Only expect
-    an outline when testing a game effect that explicitly turns it on.
 
 ## OfficeSuite — the jewelry diffuse (2026-11-18)
 
@@ -356,7 +254,7 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    anklet, brooch/chain and wrist watch cleanly on both female (Clover/Hila/Joy/Sydney/Bonnie) and male
    heisters with no scrambled UVs or pink materials.
 2. **Neck & head seam.** Because `player_styles.bunny` keeps `head = false`, the equipped heister's
-   own head (or a head replacement such as `Miranda_L4D2_over_Hila`) sits above the OfficeSuite collar;
+   own head (or a head replacement such as `Miranda_Custom_over_Hila`) sits above the OfficeSuite collar;
    turn the character in the lobby and check the base of the neck from front, side and behind. With
    the new Miranda head, also check the pictured beret, tiara and glasses for hair/face intersections;
    the accessory-clearance adjustment is a trial and has not been checked in game.
@@ -375,8 +273,7 @@ scar and eye colour all read correctly, with and without `a_head` sunglasses. Th
 record of what was checked (and of what to re-check if the pack is ever rebuilt).
 
 Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.zip` → extract the `Geralt Armor over Rust`
-folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head
-(`Geralt_over_Rust*`). Rust only; the Safe House `chill` unit gets the material, not the mesh.
+folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head. Rust only; the Safe House `chill` unit gets the material, not the mesh.
 
 1. **Only the head changed.** The outfit, the body and the first-person arms stay vanilla Rust; what
    should be Geralt is the head, hair and beard. A body that is also Geralt's means the wrong zip.
@@ -410,104 +307,5 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila h
    near-black it is authored in (p50 6 -> 30, still black hair). What to look at: strand separation under
    the game's key light rather than one glossy black mass. If it still glares, the remaining levers are the
    strand normal amplitude or a specular slot — report which.
-6. **The same accessory check as `Miranda_L4D2_over_Hila`**: glasses, beret and any mask, since those
-   were fitted to Hila's own head envelope (D100).
-
-## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28/29, D100 + D105 + D106 + D111)
-
-Pack to install: `dist/Miranda/Miranda_L4D2_over_Hila.zip` → extract the `Miranda L4D2 over Hila`
-folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe House unit).
-
-1. **The lenses on the eyes.** With the aviator glasses of the 2026-11-28 reports, the lens centres
-   should sit on the pupils, the top rim should clear the brow, and the bottom edge should sit on the
-   cheekbone instead of hanging past it. The head rose 1.25 cm on the neck for this (D105): the eyes
-   are now on Hila's own 3D-lash height, which is where the eyewear was authored.
-2. **The temple arms.** From the side and 3/4 the arms should run outside the hair, over the temple,
-   with the hair behind them — that is how they sit on vanilla Hila. They should not sink into the
-   hair a centimetre past the hinge (the D100 report) and the metal tip should not glint *through*
-   the jaw curtain. The head is squeezed into Hila's own silhouette for this (D105).
-3. **The neck.** It should read a little longer than before: the chin sits 1.25 cm higher over the
-   same collar, and the suit itself is unchanged (`g_body` is byte-identical to vanilla Hila's). What
-   fails is a visible seam or gap at the collar, or skin stretched thin under the jaw.
-4. **Hair shape.** The bob should still read as the Miranda silhouette — it is up to ~2 cm narrower
-   over the ear and in front of it now, so the temple curtain hugs closer than the 2026-11-27 build
-   did. Report if that reads as clipped or smeared rather than tucked.
-5. **Other hats/masks.** The fit is measured against Hila's own head, not accessory meshes (the repo
-   has none): try the beret/tiara of the other screenshots and any mask, and report any new
-   intersection — each one is another envelope point to measure.
-6. **Hair colour (D111/D112).** The strand art shipped crushed black; D111 lifted it (gamma 0.62,
-   later seen as wet glossy ribbons), D112 now remaps it linearly — texels at or below max-channel 96
-   land in 26..96, everything above untouched. The mouth-interior/teeth art is byte-identical to the
-   D106 bytes, as are the face, the body and the eyes. What to look for: the hair reading as dark brown
-   with strand structure — if it is still a black mass, say so (raise `L4D2_HAIR_LIFT_FLOOR`); if it
-   reads washed-out or light, say so too (lower it) — one number, not a resculpt.
-
-## Geralt over Rust v2 neck and collar correction (retest required)
-
-On 2026-11-28, the user supplied in-game screenshots showing triangular neck faceting and
-texture patches; the installed variant and ZIP hash were not identified. Both variants were
-rebuilt to keep the source NIF neck and remove the synthetic extension. The corrected bytes
-still need an in-game check.
-
-Choose exactly one pack: `dist/Geralt/Geralt_over_Rust_v2.a.zip` is **Long Pony Tail**;
-`dist/Geralt/Geralt_over_Rust_v2.b.zip` is **Short Pony Tail**. Extract the chosen ZIP's
-`Geralt over Rust` folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any existing
-`Geralt over Rust` folder. Do not extract both variants together. v1 remains available separately
-as `Geralt_over_Rust.zip`; it is not modified by this build.
-
-1. **Selection and icon.** Record which ZIP was installed and verify the HUD icon and the Rust
-   head unit load without an error. Check the selected silhouette in the menu and lobby; the
-   unselected ponytail must not appear.
-2. **Face, eyes and cutouts.** Inspect the face, eye placement, lash cards and hair alpha from
-   the front and both sides under the lobby/menu lighting. Look for missing cutout strands,
-   opaque blocks, normal-map inversion, texture bleed into the other hairstyle's atlas cell,
-   or a misplaced/empty portrait.
-3. **Neck and movement.** From front, side and back close-ups, confirm the old triangular patches
-   and texture distortion are gone; check that the neck skin meets the collar without a gap,
-   floating surface or body intersection. Turn the head and check ordinary heist movement for
-   neck pinching, hair clipping and deformation. The corrected packs retain the original NIF neck
-   and add no synthetic neck bridge.
-4. **Evidence.** Record the exact variant filename and its `.sha256` digest, game resolution and
-   graphics settings; include menu/lobby screenshots and the session's crash/BLT logs. The offline
-   topology, UV, normal, texture and render checks do not establish in-game behavior.
-
-## `Geralt_over_Rust` — the split head: outline and beard, one session (2026-11-29, D108 + D109 + D111)
-
-The tracked zip is the two-atom build: the face, teeth and eyes are an opaque `mtr_head` that carries
-vanilla's contour template, the hair/beard/lash cards are a masked `mtr_hair` beside it, and the card
-cutout is 0/255. Two symptoms are on trial together — the missing wall outline and the bright speckled
-beard. Both were reported against earlier bytes, so nothing here is confirmed yet.
-
-0. **The beard's colour moved again (D109 -> D112).** It ships at 0.45 of the tracked diffuse now
-   (was 0.65): the owner's in-game captures of the D109 build still read silver grains against the
-   face. The hair tile moved as well: its levels remap now lands the crests at ~108 (was 156) after
-   the same captures showed the D111 tile near-white under the game's key light, and the strand cards
-   carry the orthonormal tangent frame from D111 (`|U·V|` was max 0.195). If the beard and hair now
-   read as one mass of dark grey with no strand separation in either, that is the single most useful
-   thing to report — the two constants it would move are `HAIR_LEVELS_OUT_HI` and `BEARD_RGB_GAIN`.
-
-1. **The outline.** Whatever you did the first time (behind a wall, outline up), do it again with this
-   zip installed. What to look for: the outline follows the suit up the collar **and onto the head** —
-   the skull, the ears, the jaw. The hair and beard cards will not be in it (vanilla's `mtr_hair` carries
-   no contour either, so the outline hugs the scalp and the strand tips stick out past it). A head-shaped
-   hole in the outline means the shell atom still is not being drawn by the pass.
-2. **The beard, in the same session.** Lobby lighting first, then a heist. The old symptom was a bright
-   speckled mass — pin-holes where filtering ate the strands. What to look for: continuous strands, no
-   white background coming through the cards, the beard reading darker than the face instead of glowing.
-3. **The face, because the split moved it.** It is a different material now, so confirm the face still
-   shades normally (skin, eyes, teeth) and nothing has gone flat or unlit. It is drawn by atom 0 on its
-   own template — if *it* is black, the split is wrong and this is a stop-and-report, not a tweak.
-
-Failure modes worth naming when you report:
-
-- **the whole head black** — D107's failure returning through the shell material; say so explicitly,
-  it changes what gets tried next;
-- **the head lit but still no outline** — the contour is not per-material in the build the game loaded,
-  and the next thing to measure is which drawables the pass covers at all;
-- **the outline present but ragged at the collar** — two atoms means two bounds; the seam is a thing to
-  measure, not a guess.
-
-The sheet that shows the split offline is
-[`docs/renders/geralt/model/over-rust/geralt_contour_sheet.png`](../renders/geralt/model/over-rust/geralt_contour_sheet.png)
-(gold = atoms the outline pass can see, rust = the ones it cannot). It is a material diagram, not a lit
-render: it proves which material each atom is on, not what the game will draw.
+6. **Glasses, beret and any mask.** They were fitted to Hila's own head envelope (D100); try them and
+   report any new intersection — each one is another envelope point to measure.

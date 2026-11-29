@@ -24,7 +24,7 @@ sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 import extract_icon_header as header_tool  # noqa: E402
 
 HEADER = REPO / "references" / "textures" / "icon_header_128x128_bgra8.dds"
-GERALT_PACK = REPO / "dist" / "Geralt" / "Geralt_over_Rust.zip"
+ARMOR_PACK = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip"
 #: a 128x128 uncompressed BGRA8 DDS: 32 bpp, RGB + alpha masks, one level, 65,536 payload bytes
 ICON_PAYLOAD = 128 * 128 * 4
 
@@ -54,10 +54,10 @@ def test_the_header_describes_the_icon_the_packs_ship():
     assert pitch == 128 * 4, "pitch of one 32-bit row"
 
 
-@pytest.mark.skipif(not GERALT_PACK.is_file(), reason="the tracked Geralt pack is missing")
+@pytest.mark.skipif(not ARMOR_PACK.is_file(), reason="the tracked Geralt Armor pack is missing")
 def test_the_shipped_icon_reads_as_the_header_plus_its_own_pixels():
     """A shipped icon is exactly this header and 65,536 bytes of portrait."""
-    with zipfile.ZipFile(GERALT_PACK) as z:
+    with zipfile.ZipFile(ARMOR_PACK) as z:
         name = next(n for n in z.namelist() if n.endswith("icons/characters/wild.texture"))
         icon = z.read(name)
     assert len(icon) == 128 + ICON_PAYLOAD

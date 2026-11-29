@@ -115,11 +115,14 @@ def test_no_document_quotes_what_status_prints():
     """
     status = _status()
     packs = status.collect(full=True)["packs"]
-    if not packs or any(pack["is"] == "missing" for pack in packs.values()):
+    if not packs or all(pack["is"] == "missing" for pack in packs.values()):
+        # only a dist/-less snapshot skips here; a checkout mid-removal still has pairs to check
         pytest.skip("dist/ is absent from this sandbox snapshot")
     for rel in AGENT_DOCS + OTHER_DOCS:
         text = (REPO / rel).read_text()
         for name, pack in packs.items():
+            if pack["is"] == "missing":
+                continue    # retired here, still named by collect() until the removal commits
             for fact in (f"{pack['bytes']:,}", str(pack["bytes"]), pack["sha256"][:12]):
                 assert fact not in text, f"{rel} quotes {fact} of {name}: `status` prints it"
         count = re.search(r"\b\d{2,} (?:tests|passed|skipped)\b|\b\d+ pass, \d+ warn, \d+ fail\b"
@@ -184,8 +187,8 @@ def test_agents_md_answers_each_question_with_one_command():
     status = _status()
     row = next(line for line in agents.splitlines() if "make -sC tools/pd2-las <target>" in line)
     named = set(re.findall(r"`([a-z0-9_]+)`", row.split("<target>`", 1)[1]))
-    assert named == set(status.TARGETS.values()) | {status.HEADS}, (
-        f"AGENTS.md names the build targets {sorted(named)}; status.py has {sorted(set(status.TARGETS.values()) | {status.HEADS})}")
+    assert named == set(status.TARGETS.values()), (
+        f"AGENTS.md names the build targets {sorted(named)}; status.py has {sorted(set(status.TARGETS.values()))}")
     assert named <= _targets()
 
 

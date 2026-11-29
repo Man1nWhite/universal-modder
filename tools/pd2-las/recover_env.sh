@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the environment of a fresh clone, or rebuild it after a sandbox restart:
-# the tracked files the restart deleted, .venv and the 2B template models. Then print
+# the tracked files the restart deleted, and .venv. Then print
 # the state (status.py). Idempotent and safe to re-run. It is the one script that
 # does this: `make -sC tools/pd2-las env` runs it, and so does CI.
 #
@@ -8,15 +8,15 @@
 # build/ and node_modules/, tracked files included. When that happens:
 #   * `git status` lists the packs as deleted,
 #   * `pytest tests` cannot collect (no pytest),
-#   * every test that needs the 2B template models skips,
-#   * the builders and `diagnose_mesh.py --templates` cannot run.
-# This script restores all of it. Under dist/, build/ and node_modules/ it only
-# puts back tracked files that are missing: a file that is there, changed or not,
-# is left as it is. It writes nothing outside the repo: the templates go to
-# build/pd2-las/2b/.
+#   * tests whose inputs are gone skip with the reason that names what is missing.
+# This script restores what can be restored. Under dist/, build/ and node_modules/ it
+# only puts back tracked files that are missing: a file that is there, changed or not,
+# is left as it is. It writes nothing outside the repo. (The 2B template models and
+# their archive were removed on 2026-11-29 with the retired LAS chain; nothing restores
+# them, and the builders that needed them refuse to start.)
 #
 # Usage:
-#   bash tools/pd2-las/recover_env.sh           # venv + templates
+#   bash tools/pd2-las/recover_env.sh           # venv + missing tracked files
 #   bash tools/pd2-las/recover_env.sh --extras  # also lupa and sourcepp: the tests that need them skip without
 #   bash tools/pd2-las/recover_env.sh --verify  # also run the suite and print counts
 set -euo pipefail
@@ -90,14 +90,9 @@ if [ "$EXTRAS" = 1 ]; then
         || echo "   sourcepp unavailable: the tests that cross-check with it skip"
 fi
 
-# ------------------------------------------------------------ 2. the templates
-# references/templates/2b/{2b,fps_2b}.model are tracked since 2026-11-27 (D88): no unpacking
-# step, no node, no npm package between a clone and its first build. extract_2b.py still owns
-# the path and checks the models are the archive's bytes; this reports it and restores nothing.
-echo "== 2B templates"
-"$PY" tools/pd2-las/extract_2b.py --check | sed 's/^/   /'
-
-# ------------------------------------------- 3. optional verification
+# ------------------------------------------------------ 2. optional verification
+# The 2B template models and their archive were removed on 2026-11-29 with the retired LAS
+# chain's inputs; extract_2b.py stays in the tree for the tools that import its constants.
 if [ "$VERIFY" = 1 ]; then
     echo "== suite"
     .venv/bin/python -m pytest tests -q --tb=no 2>&1 | tail -n 2
