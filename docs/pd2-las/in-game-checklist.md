@@ -57,7 +57,7 @@ levels are there for motion, and only the game shows motion.
 4. **Texture orientation** — **pre-verified offline** against the 2B
    reference: `tools/pd2-las/uv_check.py` renders our UVs and the known-good
    2B UVs with an identical sampler; the results match (see
-   `build/pd2-las/previews/uvcheck_*` — face/outfit/eyes land anatomically). The probe
+   `docs/renders/pd2-las/diagnostics/uvcheck_*` — face/outfit/eyes land anatomically). The probe
    reads the tracked ZIP and its textures by default. The stored convention is the p2mt GLTF import
    `v = 1 − v_src`, same as 2B. Still confirm in game; if it ever reads
    flipped, it is a single sign flip in `build_models.py`

@@ -14,4 +14,4 @@
 5. `dist/Miranda/Miranda_L4D2_over_Hila.zip` — Hila head, hair & 3D eyelash replacement (`g_head` + `g_hair_mask_off` + `g_hair_mask_on`) from the L4D2 port (`make -sC tools/pd2-las heads`).
 6. `dist/Arivus/Arivus_over_Hoxton_v2.zip` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu & Safe House models) built from the owner's re-sculpted Blender scene (`make -sC tools/pd2-las heads_v2`, D97/D101; the earlier v1 pack and GLB export were retired in D101).
 
-Regenerate into scratch `build/previews/` via `.venv/bin/python tools/render_mod_previews.py` or update `docs/renders/` via `.venv/bin/python tools/render_mod_previews.py --unified`.
+Regenerate the tracked sheets with `.venv/bin/python tools/render_mod_previews.py` — it writes into `docs/renders/` directly, which is the only render destination (D106).

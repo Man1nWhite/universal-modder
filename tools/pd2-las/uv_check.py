@@ -6,7 +6,7 @@ as 2B under an identical sampler, our stored TEXCOORD0 convention matches the
 reference and textures will not appear flipped in game. If ours is mirrored
 vertically relative to 2B, flip the v sign in build_models.transfer_group.
 
-Outputs textured PNGs into build/pd2-las/previews/uvcheck_* for side-by-side
+Outputs textured PNGs into docs/renders/pd2-las/diagnostics/uvcheck_* for side-by-side
 comparison.
 
 From the repo root after `make -sC tools/pd2-las env`:
@@ -134,7 +134,7 @@ def main(argv=None) -> int:
                     help="a L4D2 Miranda ZIP or a loose miranda.model (default: tracked ZIP)")
     ap.add_argument("--textures", type=Path,
                     help="override our texture directory (otherwise read the ZIP or use the loose model's neighbours)")
-    ap.add_argument("--out", type=Path, default=HERE.parents[1] / "build/pd2-las/previews")
+    ap.add_argument("--out", type=Path, default=HERE.parents[1] / "docs" / "renders" / "pd2-las" / "diagnostics")
     ap.add_argument("--size", type=int, default=640)
     args = ap.parse_args(argv)
     try:

@@ -7,6 +7,10 @@
   ```sh
   .venv/bin/python tools/render_mod_previews.py --unified --only-beard
   ```
+- **Beard, shaded as the game does ([`geralt_beard_shading.png`](geralt_beard_shading.png)):** `g_head` shaded with per-pixel normals from the shipped normal map, the tangent frame its own UV gradients give each triangle, and the cards cut at `alpha_ref 0.05` — the two panels are the map on and off. The lit sheets shade from vertex normals only, which is why the strand relief that dominated the in-game beard never appeared in them. This is the sheet D105's colour decision was made on. Regenerate only it with:
+  ```sh
+  .venv/bin/python tools/render_mod_previews.py --only-beard-shading
+  ```
 - **Wall-outline (contour) pass ([`geralt_contour_sheet.png`](geralt_contour_sheet.png)):** every atom of the shipped pack painted by what the game's outline pass can see of it — gold for atoms whose material template carries `CONTOUR`, rust for the ones it never draws (the `ALPHA_MASKED` hair/beard/lash cards). Whole player at the sheet's camera, then the head at a three-quarter view. This is the sheet that changes when the head's material split changes (D103, D104); the lit sheets above do not. Regenerate only it with:
   ```sh
   .venv/bin/python tools/render_mod_previews.py --unified --only-contour

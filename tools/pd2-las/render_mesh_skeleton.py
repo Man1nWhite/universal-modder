@@ -8,7 +8,7 @@ arm pivots are marked. Usage:
   .venv/bin/python tools/pd2-las/render_mesh_skeleton.py \
       --zip dist/Miranda/OfficeSuite.zip --pack OfficeSuite \
       --item christie --templates "build/pd2-las/2b/2B - LAS/assets/units/2b/skins/2b" \
-      --out build/pd2-las/previews
+      --out docs/renders/pd2-las/diagnostics
 """
 from __future__ import annotations
 
@@ -595,7 +595,7 @@ def main(argv=None) -> int:
     ap.add_argument("--fps", action="store_true",
                     help="render the shipped fps_<item>.model and FPS skeleton")
     ap.add_argument("--templates", type=Path, required=True)
-    ap.add_argument("--out", type=Path, default=REPO / "build/pd2-las/previews")
+    ap.add_argument("--out", type=Path, default=REPO / "docs" / "renders" / "pd2-las" / "diagnostics")
     ap.add_argument("--pose", action="store_true",
                     help="also render a menu-like flexed pose (Arm/ForeArm/Hand "
                          "flexed on the joint axes) with the mesh re-skinned "

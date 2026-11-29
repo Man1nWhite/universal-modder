@@ -22,7 +22,7 @@ Usage (the "before" pack is whatever you last shipped, e.g. from git):
         --pack Miranda_LAS --item miranda \\
         --before build/before.zip --after dist/Miranda_L4D2/Miranda_L4D2_LAS.zip \\
         --templates "<2B>/assets/units/2b/skins/2b" \\
-        --out build/pd2-las/renders
+        --out docs/renders/pd2-las/diagnostics
 
 The pose is the renderer's in-game idle: shoulder (2, 22), elbow on the
 flexion axis (`render_mesh_skeleton.BEND_AXIS`), wrist eased 8 deg.
@@ -171,7 +171,7 @@ def main(argv=None) -> int:
     ap.add_argument("--after", type=Path, required=True)
     ap.add_argument("--templates", type=Path, required=True,
                     help="<2B>/assets/units/2b/skins/2b")
-    ap.add_argument("--out", type=Path, default=REPO / "build/pd2-las/renders")
+    ap.add_argument("--out", type=Path, default=REPO / "docs" / "renders" / "pd2-las" / "diagnostics")
     ap.add_argument("--scratch", type=Path, default=REPO / "build/pd2-las/panels")
     ap.add_argument("--suffix", default=None,
                     help="file-name stem suffix (default: from --item)")

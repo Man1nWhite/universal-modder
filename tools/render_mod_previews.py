@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render high-resolution PNG preview sheets for every PAYDAY 2 mod package in `dist/`.
 
-By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` to emit into
-`docs/renders/<project>/model/...` per `docs/renders/README.md`:
+Writes every sheet into `docs/renders/<project>/model/...` per `docs/renders/README.md`. There is no
+scratch destination: `build/` is not tracked and does not survive a workspace restore, so a render
+that lands there is a render nobody can see (D106). `--unified` still parses, as a no-op.
   - `00_all_dist_mods_overview.png` (grid of every pack in `dist/`)
   - `01_Miranda_LAS.png`
   - `11_Geralt_over_Rust.png`
@@ -17,6 +18,7 @@ By default outputs to `build/previews/` (gitignored scratch). Pass `--unified` t
   - `42_Geralt_contour.png` (the wall-outline pass, read from the shipped materials: which atoms
     carry `CONTOUR` and which — the hair and beard cards — do not)
   - `43_all_renders.png` (contact sheet of every tracked image under `docs/renders/`)
+  - `44_Geralt_beard_shading.png` (the beard shaded with its normal map, as the game does)
 
 The sheets of the retired packs (Joy, Clover, Bonnie, Sydney, Busty, Christie, and the ME2
 Romance line — `Miranda_Romance_LAS`, `Miranda_Romance_over_Hila`, `OfficeSuite_Head`, D83) stay
@@ -1291,6 +1293,165 @@ def render_geralt_contour_sheet(out_path: Path, size: int = 340) -> Image.Image:
     return canvas
 
 
+#: key and rim direction for the card shading sheet: PD2's lobby key comes from the upper left and a
+#: cold rim wraps from the right, which is what makes a white beard blow out there and not in the
+#: flat sheets.
+BEARD_KEY = np.array([-0.35, 0.80, 0.49], np.float32)
+BEARD_RIM = np.array([0.75, 0.45, 0.30], np.float32)
+
+
+def _geralt_head_atom_atlases() -> tuple[list[dict], np.ndarray, np.ndarray]:
+    """`g_head`'s atoms plus the diffuse and normal atlases, straight from the shipped pack."""
+    zp = dist_path(ROOT, "Geralt_over_Rust.zip")
+    wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1"
+    with zipfile.ZipFile(zp) as zf:
+        prefix = zf.namelist()[0].split("/")[0]
+        mf = dm.ModelFile.read(zf.read(f"{prefix}/{wild}/npc_criminal_wild_1.model"))
+        df = np.asarray(Image.open(io.BytesIO(zf.read(f"{prefix}/{wild}/npc_criminal_wild_1_head_df.texture")))
+                        .convert("RGBA"), np.float32) / 255.0
+        nm = np.asarray(Image.open(io.BytesIO(zf.read(f"{prefix}/{wild}/npc_criminal_wild_1_head_nm.texture")))
+                        .convert("RGBA"))
+    atoms = []
+    for sec in mf.by_type(dm.MODEL_DATA):
+        md = dm.decode_model_data(sec.payload)
+        if _drawable_name(mf, md["name_hash"]) != "g_head":
+            continue
+        pg = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
+        geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+        topo = np.array(dm.decode_topology(mf.by_id(pg["topology"]).payload)["indices"], np.int32).reshape(-1, 3)
+        for atom in md["atoms"]:
+            start = atom["base_index"] // 3
+            atoms.append({
+                "material_id": atom["material_id"],
+                "verts": np.asarray(geo["verts"], np.float32),
+                "normals": np.asarray(geo["normals"], np.float32),
+                "uv0": np.asarray(geo["uv0"], np.float32).reshape(-1, 2),
+                "tris": topo[start:start + atom["tri_count"]],
+            })
+    return atoms, df, nm
+
+
+def _shade_head_atoms(atoms, df, nm, W: int, H: int, z_center: float, scale: float, use_nm: bool) -> np.ndarray:
+    """Shade `g_head` the way the game does: alpha-tested cards, per-pixel normals from the map.
+
+    The rasterizer behind the lit sheets shades from the vertex normals only, which is why the beard
+    looked calm there and blown out in game. This one samples the normal map per pixel with the
+    tangent and bitangent its own UV gradients give the triangle — the frame the engine derives — and
+    cuts the cards at the material's `alpha_ref` instead of a fixed threshold.
+    """
+    W2, H2, s2 = W * 2, H * 2, scale * 2
+    R = view_rotation(0.0, 0.0)
+    zbuf = np.full((H2, W2), -1e9, np.float32)
+    out = np.zeros((H2, W2, 3), np.float32)
+    cover = np.zeros((H2, W2), bool)
+    th, tw = df.shape[:2]
+    key, rim = BEARD_KEY / np.linalg.norm(BEARD_KEY), BEARD_RIM / np.linalg.norm(BEARD_RIM)
+
+    for atom in atoms:
+        pr = atom["verts"] @ R.T
+        nr = atom["normals"] @ R.T
+        sx = W2 * 0.5 + pr[:, 0] * s2
+        sy = H2 * 0.5 - (pr[:, 2] - z_center) * s2
+        depth, uv = pr[:, 1], atom["uv0"]
+        cards = atom["material_id"] == 1
+        for a, b, c in atom["tris"]:
+            x0, x1, x2, y0, y1, y2 = sx[a], sx[b], sx[c], sy[a], sy[b], sy[c]
+            xmin = int(max(0, np.floor(min(x0, x1, x2))))
+            xmax = int(min(W2 - 1, np.ceil(max(x0, x1, x2))))
+            ymin = int(max(0, np.floor(min(y0, y1, y2))))
+            ymax = int(min(H2 - 1, np.ceil(max(y0, y1, y2))))
+            if xmax < xmin or ymax < ymin:
+                continue
+            den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+            if abs(den) < 1e-6:
+                continue
+            gx, gy = np.meshgrid(np.arange(xmin, xmax + 1) + 0.5, np.arange(ymin, ymax + 1) + 0.5)
+            w0 = ((y1 - y2) * (gx - x2) + (x2 - x1) * (gy - y2)) / den
+            w1 = ((y2 - y0) * (gx - x2) + (x0 - x2) * (gy - y2)) / den
+            w2 = 1.0 - w0 - w1
+            inside = (w0 >= -0.002) & (w1 >= -0.002) & (w2 >= -0.002)
+            if not inside.any():
+                continue
+            sub_z = zbuf[ymin:ymax + 1, xmin:xmax + 1]
+            zf = w0 * depth[a] + w1 * depth[b] + w2 * depth[c]
+            vis = inside & (zf > sub_z)
+            if not vis.any():
+                continue
+            u = (w0 * uv[a, 0] + w1 * uv[b, 0] + w2 * uv[c, 0]) % 1.0
+            v = (1.0 - (w0 * uv[a, 1] + w1 * uv[b, 1] + w2 * uv[c, 1])) % 1.0
+            tx = np.clip((u * tw).astype(np.int32), 0, tw - 1)
+            ty = np.clip((v * th).astype(np.int32), 0, th - 1)
+            if cards:
+                vis &= df[ty, tx, 3] > 0.05           # mtr_hair: ALPHA_MASKED at alpha_ref 0.05
+                if not vis.any():
+                    continue
+            ng = w0[..., None] * nr[a] + w1[..., None] * nr[b] + w2[..., None] * nr[c]
+            ng /= np.maximum(np.linalg.norm(ng, axis=-1, keepdims=True), 1e-6)
+            if use_nm:
+                e1, e2 = atom["verts"][b] - atom["verts"][a], atom["verts"][c] - atom["verts"][a]
+                d1, d2 = uv[b] - uv[a], uv[c] - uv[a]
+                det = d1[0] * d2[1] - d2[0] * d1[1]
+                if abs(det) < 1e-12:
+                    tan = np.array([1.0, 0.0, 0.0], np.float32)
+                else:
+                    tan = (e1 * d2[1] - e2 * d1[1]) / det
+                nref = nr[a] + nr[b] + nr[c]
+                nref /= max(np.linalg.norm(nref), 1e-6)
+                tan = tan - np.dot(tan, nref) * nref
+                tan /= max(np.linalg.norm(tan), 1e-6)
+                bit = np.cross(nref, tan)
+                nx = nm[ty, tx, 3].astype(np.float32) / 127.5 - 1.0   # X in alpha (DXT5nm layout)
+                ny = nm[ty, tx, 1].astype(np.float32) / 127.5 - 1.0   # Y in green
+                nz = np.sqrt(np.clip(1.0 - nx * nx - ny * ny, 0.0, 1.0))
+                ns = ng * nz[..., None] + tan * nx[..., None] + bit * ny[..., None]
+                ns /= np.maximum(np.linalg.norm(ns, axis=-1, keepdims=True), 1e-6)
+            else:
+                ns = ng
+            lit = np.clip(0.18 + 0.80 * np.clip(ns @ key, 0.0, 1.0) + 0.25 * np.clip(ns @ rim, 0.0, 1.0) ** 2,
+                          0.0, 1.35)
+            sub_z[vis] = zf[vis]
+            out[ymin:ymax + 1, xmin:xmax + 1][vis] = np.clip(df[ty, tx, :3] * lit[..., None], 0, 1)[vis]
+            cover[ymin:ymax + 1, xmin:xmax + 1] |= vis
+
+    img = out.reshape(H, 2, W, 2, 3).mean(axis=(1, 3))
+    c = cover.reshape(H, 2, W, 2).mean(axis=(1, 3))[..., None]
+    bg = np.array([0.07, 0.086, 0.118], np.float32)
+    return np.clip(bg * (1.0 - c) + img * c, 0.0, 1.0)
+
+
+def render_geralt_beard_shading_sheet(out_path: Path, size: int = 520) -> Image.Image:
+    """The beard as the game shades it, with and without the normal map.
+
+    D105 darkened the beard quadrant because it read as frost in game, and the reason it could not be
+    judged from the lit sheets is that they shade from vertex normals only: the beard's per-strand
+    relief never appeared. This sheet shades `g_head` the way the engine does — per-pixel normals from
+    the shipped map, tangent frame from the card UVs, `alpha_ref` cutting the cards — so the strand
+    detail the user saw in game is finally visible offline, and the measured cost of dropping the
+    normal map can be seen rather than argued.
+    """
+    atoms, df, nm = _geralt_head_atom_atlases()
+    H = int(size * 4 / 3)
+    panels = (
+        ("shipped: normal map on", _shade_head_atoms(atoms, df, nm, size, H, 171.8, 34.2, True)),
+        ("normal map ignored", _shade_head_atoms(atoms, df, nm, size, H, 171.8, 34.2, False)),
+    )
+    canvas = Image.new("RGB", (size * len(panels), H + 58 + 30), (18, 22, 30))
+    for i, (label, arr) in enumerate(panels):
+        canvas.paste(Image.fromarray((arr * 255).astype(np.uint8)), (i * size, 58))
+        ImageDraw.Draw(canvas).text((i * size + 14, 58 + H + 6), label,
+                                    fill=(232, 238, 248), font=FONT_REG_11)
+    add_header_and_badges(
+        canvas,
+        "dist/Geralt/Geralt_over_Rust.zip — Beard, Shaded as the Game Does",
+        "per-pixel normals from the shipped map, tangent frame from the card UVs, cards cut at alpha_ref 0.05",
+        None,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
+
+
 def render_all_renders_sheet(out_path: Path, cols: int = 7, cell: int = 300) -> Image.Image:
     """Every image tracked under `docs/renders/`, on one sheet, in path order.
 
@@ -1584,6 +1745,8 @@ UNIFIED_PATHS = {
     "42_Geralt_contour.png": "geralt/model/over-rust/geralt_contour_sheet.png",
     # not in the numbered overview: the contact sheet of the whole render tree
     "43_all_renders.png": "overview/model/all_renders_sheet.png",
+    # not in the numbered overview: the beard shaded with per-pixel normals (the D105 question)
+    "44_Geralt_beard_shading.png": "geralt/model/over-rust/geralt_beard_shading.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # D86 side-profile posture & throat contour comparison for Miranda_L4D2_over_Hila
     "39_Miranda_L4D2_over_Hila_posture.png": "miranda/model/over-hila/miranda_l4d2_over_hila_posture_before-after.png",
@@ -1593,9 +1756,9 @@ UNIFIED_PATHS = {
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=None,
-                    help="output directory (default: build/previews, or docs/renders with --unified)")
+                    help="output root (default: docs/renders, the only render destination — D106)")
     ap.add_argument("--unified", action="store_true",
-                    help="write sheets into <out>/<project>/model/... per docs/renders/README.md")
+                    help="deprecated no-op: the sheets always land under <project>/model/... (D106)")
     ap.add_argument("--only-wrist", action="store_true",
                     help="render only the OfficeSuite wrist junction (the D75 comparison)")
     ap.add_argument("--only-hila-posture", action="store_true",
@@ -1604,6 +1767,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the OfficeSuite LAS sheet, with its FPS arms panel")
     ap.add_argument("--only-beard", action="store_true",
                     help="render only the Geralt beard close-up (the D90 tracked-DDS quadrant)")
+    ap.add_argument("--only-beard-shading", action="store_true",
+                    help="render only the beard shaded with its normal map (per-pixel, as the game does)")
     ap.add_argument("--only-all-renders", action="store_true",
                     help="render only the contact sheet of every tracked image under docs/renders/")
     ap.add_argument("--only-contour", action="store_true",
@@ -1611,19 +1776,22 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     args = ap.parse_args(argv)
-    out_dir = args.out or (ROOT / "docs" / "renders" if args.unified else ROOT / "build" / "previews")
+    out_dir = args.out or ROOT / "docs" / "renders"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def target_for(name: str) -> Path:
-        if args.unified:
-            return out_dir / UNIFIED_PATHS[name]
-        return out_dir / name
+        """Every sheet has one path, in docs/renders, set by UNIFIED_PATHS (D106)."""
+        return out_dir / UNIFIED_PATHS[name]
 
     if args.only_beard:
         render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
 
     if args.only_contour:
         render_geralt_contour_sheet(target_for("42_Geralt_contour.png"))
+        return
+
+    if args.only_beard_shading:
+        render_geralt_beard_shading_sheet(target_for("44_Geralt_beard_shading.png"))
         return
 
     if args.only_all_renders:
@@ -1800,6 +1968,7 @@ def main(argv: list[str] | None = None) -> None:
 
     render_geralt_beard_closeup(target_for("40_Geralt_beard.png"))
     render_geralt_contour_sheet(target_for("42_Geralt_contour.png"))
+    render_geralt_beard_shading_sheet(target_for("44_Geralt_beard_shading.png"))
     th_arivus = render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
 
     # Complete dist/ overview grid: every tracked pack's model sheet
