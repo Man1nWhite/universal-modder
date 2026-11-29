@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env build bunny heads heads_v2 voices_stream voices_geralt voices_tables
+.PHONY: help status env bunny heads heads_v2 geralt_v2 voices_stream voices_geralt voices_tables
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -31,7 +31,7 @@ define BUILD
 endef
 
 help:       ## list the targets
-	@sed -n 's/^\([a-z_]*\):.*## /\1\t/p' $(MAKEFILE_LIST)
+	@sed -n 's/^\([a-z0-9_]*\):.*## /\1\t/p' $(MAKEFILE_LIST)
 
 status:     ## one JSON object: environment, all tracked packs, the next command (needs no venv)
 	@cd "$(ROOT)" && $(SYS_PY) $(HERE)/status.py
@@ -48,6 +48,8 @@ heads:      ## Miranda_L4D2_over_Hila, Geralt_over_Rust -> dist/Miranda/, dist/G
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
 	$(call BUILD,tools/build_arivus_v2_mod.py)
 
+geralt_v2: ## Geralt_over_Rust_v2.a (long ponytail) + v2.b (short ponytail), from the audited No Beard NIF -> dist/Geralt/
+	$(call BUILD,$(HERE)/build_geralt_v2_mod.py)
 
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_hila_stream_mod.py)
@@ -78,7 +80,7 @@ voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines
 # The outfit the head packs read is a build intermediate now (D104): build_joy_head_mods.py
 # writes build/pd2-las/Miranda_LAS.zip itself when it is missing, so nothing here depends on it.
 
-all: bunny heads heads_v2 voices_stream voices_geralt  ## every tracked pack
+all: bunny heads heads_v2 geralt_v2 voices_stream voices_geralt  ## every tracked pack
 
 inventory:  ## what the source archive contains -> tools/pd2-las/source_inventory.json, the tracked record (and stdout)
 	cd "$(ROOT)" && $(PY) $(HERE)/build_las.py --stage inventory --out $(HERE)

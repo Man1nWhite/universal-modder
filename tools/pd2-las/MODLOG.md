@@ -200,6 +200,23 @@ time.
 
 **Held to / open.** No code changed for the report. Full suite after the revert: 1129 passed, 19 skipped.
 
+## 2026-11-28 — Geralt v2 neck/collar correction after user screenshots
+
+The user supplied in-game close-ups of a v2 install (variant and installed hash unknown) showing
+triangular faceting and texture patches from the throat to the collar and nape. The generated
+radial neck extension was the cause visible in the offline sheet too: its 180 added vertices and
+360 stretched faces made a pointed fan, while the importer had only checked the final ring against
+`g_body`. The intermediate surface and its texture behavior were not established by that endpoint
+check.
+
+`build_geralt_v2_mod.py` now preserves the audited NIF `Head002` neck without any synthetic bridge
+(0 added vertices / 0 triangles); the old tuck survives in the import report as a rejected,
+non-emitted diagnostic only. This removes the faceted surface and its extended UV strip. Both
+variants rebuild to v2.a `4b9aea96efe9` (6,003,492 B) and v2.b `dcb7b8ab020b` (5,644,400 B); the
+protected v1 remains `48f4a5bc43aac90c11c1ac6ca1911e7261eed9b3db4afcb8e1275fa8648e3f7b`. The v2
+sheets were re-rendered and show no triangular fan. This is an offline check: the corrected bytes
+still need an in-game retest, recorded in `HANDOFF.md` and `in-game-checklist.md`.
+
 ## 2026-11-28 — Arivus rebuilt with the new `old_hoxton_head_df.dds` upload
 
 **The ask.** *"I want you to use references/textures/old_hoxton_head_df.dds and rebuild it."*

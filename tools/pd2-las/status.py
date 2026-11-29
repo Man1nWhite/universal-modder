@@ -54,6 +54,8 @@ INPUTS = (
     "references/characters/l4d2_miranda_lawson_1.zip",
     "references/characters/PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip",
     "references/characters/Geralt.7z",
+    "references/geralt-v2/No_Beard_Version/No Beard Version-88913-1.zip",
+    "references/geralt-v2/No_Beard_Version/SOURCE.txt",
     "references/textures/geralt_head_df.dds",
     "references/textures/geralt_head_nm.dds",
     "references/textures/geralt_beard_df.dds",

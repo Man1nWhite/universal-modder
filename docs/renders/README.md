@@ -24,10 +24,10 @@ From the repository root, after preparing the environment described in
 The first command renders the tracked packs, comparison views and overview, plus a
 `<name>_fps_sheet.png` for every pack that ships a first-person arms `.model` unit
 (`OfficeSuite_over_Bunny`), the retired outfits' builds as their own sheets (the L4D2 outfit, D104; the
-OfficeSuite body, D103) and
-the D75 wrist junction
+OfficeSuite body, D103) and the D75 wrist junction
 (`--only-wrist`), Geralt's beard close-up (`--only-beard`), the over-Hila mask pivot
-(`--only-mask-attachment`) and the `Glasses.7z` eyewear on the same head (`--only-glasses`); the
+(`--only-mask-attachment`) and the `Glasses.7z` eyewear on the same head (`--only-glasses`); Geralt's
+separate v2 hairstyle sheets and comparison regenerate with `--only-geralt-v2`. The
 second renders Honoka's
 source TMC, DDS and GLB assets. Identical inputs can
 produce byte-identical images, so a fresh render does not necessarily create a Git diff. The archived
