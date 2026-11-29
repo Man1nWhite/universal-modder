@@ -86,10 +86,15 @@ jobs:
           python tools/pd2-port/check_links.py
           python tools/gen_docs_index.py --check
           python tools/build_vo_master.py --check
+      # The L4D2 outfit is a build intermediate since its LAS pack was retired (D104): the
+      # over-Hila head pack and the geometry/determinism tests read it, and it is not in `dist/`
+      # any more. It is built here, like an input, so those tests run instead of skipping (12 s:
+      # without them the suite falls from 61.2 % to 56.8 % against its 61 % floor).
       - name: tests and skip budget
         run: |
           set -o pipefail
           mkdir -p build
+          python tools/pd2-las/build_models.py --no-previews
           python -m pytest -q -rsxX tests --cov --cov-fail-under=61 | tee build/pytest-rsxX.txt
           python tools/pd2-port/check_skip_budget.py --report build/pytest-rsxX.txt
       - run: ./bin/um --help && for g in scan fal comfy sprite render3d video win backup publish kb; do ./bin/um $g --help > /dev/null; done

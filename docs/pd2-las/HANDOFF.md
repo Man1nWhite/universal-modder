@@ -12,8 +12,10 @@ and whether the zip is what git holds; `dist/<character>/<name>.zip.sha256` is t
 
 Rebuildable packs use fixed timestamps and a declared numeric code path.
 
-The DOAXVV "Secret Report" outfit is built from the Collada `.dae` by `build_honoko2_dae.py` into
-**one** pack, `OfficeSuite`. CI rebuilds it and verifies its bytes. Two earlier builds of the same source
+The DOAXVV "Secret Report" outfit is built from the Collada `.dae` by `build_honoko2_dae.py` into the
+body that `build_bunny_body_mod.py` packs as `OfficeSuite_over_Bunny`; the LAS pack it used to ship,
+`OfficeSuite`, was retired on 2026-11-28 (D103), and the body now lands in `build/honoko2/dist/`
+untracked, built on demand. CI rebuilds the bunny pack and verifies its bytes. Two earlier builds of the same source
 were removed at the user's direction and stay reachable through git history: the TMC-only build, dropped
 once the `.dae` pack proved the better one (D40), and `Honoko2`, `Honoko3` and `Honoko4` — the base,
 5%-slim and alternate-suit siblings — dropped so that only `OfficeSuite` is worked on from then on (D57).
@@ -82,17 +84,20 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 
 | Pack | Last seen in game | Were those the tracked bytes? |
 | --- | --- | --- |
-| `Miranda_L4D2_LAS` (eye is the supplied picture since D84) | no record | — |
-| `Geralt_over_Rust` | 2026-11-28, the user's in-game screenshots and report: the head has no wall outline and the beard reads as a bright speckled mass. 2026-11-29: in-game frames of the D108 split-head build — the head, hair, beard, sunglasses and suit all draw, so the split is confirmed; the beard is continuous but read as frost | **partly** — the D108 frames are the tracked bytes of that build (D107, the black-head attempt, never was); the beard's 0.65 colour gain (D109) and every outline claim are still unseen in game |
+| `Miranda_L4D2_LAS` (**retired 2026-11-28, D104; its model is the build the over-Hila head is baked from**) | no record | — (the outfit was never heard back on in game; what still ships is the head pack below) |
+| `Geralt_over_Rust` (split head D108; beard colour D109) | 2026-11-28, the user's in-game screenshots and report: the head has no wall outline and the beard reads as a bright speckled mass. 2026-11-29: in-game frames of the split-head build — face, hair, beard, sunglasses and suit all draw, so the split is confirmed, but the beard read as frost | **partly** — those frames are the tracked bytes of the split build; the beard's 0.65 colour gain (D109) and every outline claim are still unseen in game |
+| `Geralt_over_Rust_v2` (user screenshots; variant/hash unknown) | 2026-11-28, character-menu close-ups show triangular neck/collar faceting and texture patches | **no** — screenshots do not identify the installed ZIP/hash; both corrected variants remove the synthetic neck bridge and still need retest |
+| `Geralt_over_Rust_v2.a` (Long Pony Tail; see [variant/build audit](GERALT_V2.md)) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
+| `Geralt_over_Rust_v2.b` (Short Pony Tail; install instead of v2.a) | no record of the corrected 2026-11-28 bytes | — corrected ZIP needs in-game retest; checksum is in `GERALT_V2.md` |
 | `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
-| `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100) | 2026-11-28, user supplied screenshots and reported head clipping: the eyewear cutting the brow/cheek, the temple arm riding over the hair, the tip glinting through the jaw curtain | **no** — the head was rebuilt the same day against vanilla Hila's own head envelope (D100) to answer all three; the corrected bytes still need the in-game check |
+| `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100; raised on the neck and squeezed into Hila's silhouette D105; squeeze relaxed so the hair stops folding D106) | 2026-11-28/29, three rounds: the eyewear cutting the brow/cheek with the arm riding the hair; then (D100 bytes) *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*; then (D105 bytes) *"Good now fix hair."* | **no** — the D105 build was replaced the same day by the D106 one (same silhouette and raise, the squeeze relaxed over the mesh edges: 3 inverted triangles instead of 41 at the temples); those bytes still need the in-game check |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |
 | `OfficeSuite_Head` (**retired 2026-11-26, D83**) | no record | — (the whole-character pack; the D75 wrist pass and its palettes are still checked on the `OfficeSuite` body it shared) |
 | `Miranda_Romance_LAS` (**retired 2026-11-26, D83**) | no record | — (the ME2 Romance LAS outfit and the port that built it; [`tools/pd2-port/STATUS.md`](../../tools/pd2-port/STATUS.md) is its record) |
 | `Miranda_Romance_over_Hila` (**retired 2026-11-26, D83**) | no record | — (the ME2 Romance head over Hila) |
 | `Honoko2` (removed, D57) | 2026-11-15, outfit-menu preview, user report | yes per the user — the captures are of this pack; installed hashes not measured |
 | `Honoko3`, `Honoko4` (removed, D57) | no record | — (built after the captures; the close-ups that drove D44 were of `Honoko3`) |
-| `OfficeSuite` | 2026-11-15, user-supplied menu/lobby captures; 2026-11-25, user-supplied wrist screenshots of the D60 and D62 builds; 2026-11-26, the same user-supplied wrist captures in first person, with white dress gloves, that drove D75 (a **partial** — the wrist, not the whole outfit) | **no** — captures precede the `Tex_23(L_23)2.dds` jewelry diffuse rebuild, the first-person arms (D53) and every hand build (D55's own hands, D59's palm cut, D60's cut on the plane with no default glove, D62/D63/D65's extensions, D70's reversion to the plane and D75's wrist pass); installed hash not measured |
+| `OfficeSuite` (**retired 2026-11-28, D103; its body ships inside `OfficeSuite_over_Bunny`**) | 2026-11-15, user-supplied menu/lobby captures; 2026-11-25, user-supplied wrist screenshots of the D60 and D62 builds; 2026-11-26, the same user-supplied wrist captures in first person, with white dress gloves, that drove D75 (a **partial** — the wrist, not the whole outfit) | **no** — captures precede the `Tex_23(L_23)2.dds` jewelry diffuse rebuild, the first-person arms (D53) and every hand build (D55's own hands, D59's palm cut, D60's cut on the plane with no default glove, D62/D63/D65's extensions, D70's reversion to the plane and D75's wrist pass); installed hash not measured |
 | `OfficeSuite_over_Bunny` (native override plus SuperBLT forearm companion, D85) | 2026-11-28, user supplied screenshots of the D85 companion build and reported it **good** | **yes** per the user — the forearm companion and the native override are what the screenshots show; installed hashes not measured; see [the checklist](in-game-checklist.md#officesuite-over-bunny--native-hop-to-it-outfit-override-2026-11-27-d85) |
 | `Miranda_Lawson_VO_over_Hila` (audio/BeardLib, **dropped 2026-11-25, D61**) | 2026-11-24, user installed in `mods/` and reported vanilla Hila still playing | **no** — the keying was re-verified against BeardLib's SoundManager and the game Lua (`rb21` in both the player and team-AI paths) and still nothing played, so the pack is out of `dist/` and its builder with it; the reasoning stays in the `install` tab of `voice_lines_vox/vo_master.xlsx` |
 | `Geralt_VO_over_Rust` (audio, BeardLib `<Sounds>` on `prefix="rb16"` + Lua `SoundManager` lifecycle fix, D97) | no record | — (built 2026-11-28 from all 36 `GERALT VOICE (PAYDAY 2).zip` takes; verified in LuaJIT against BeardLib 5.2.0; see [the checklist](in-game-checklist.md)) |
@@ -112,13 +117,13 @@ behaviour, the inner elbow under a rifle, movement, the cuff/glove stack in ever
 remain unchecked — the [checklist](in-game-checklist.md) is still waiting for a person with the game. The builds
 installed on 2026-11-15 were identified by the user, not hash-measured from the captured bytes.
 
-- **The Miranda LAS packs** have the checklist `docs/pd2-las/in-game-checklist.md` waiting for a person with
-  the game. No tracked bytes of either pack have been in game.
+- **The Miranda LAS outfits** are retired (D103 OfficeSuite, D104 L4D2); the checklist's LAS steps in
+  `docs/pd2-las/in-game-checklist.md` stay as the record of what was never confirmed in game.
 - **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
   Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
   has no Safe House unit to swap). Her head pack carries the user-supplied `references/textures/EYE_Diff.png`
-  in the eye quadrant (D41), and since 2026-11-27 so does the `Miranda_L4D2_LAS` outfit's `miranda_eyes`
-  texture (D84) - the head pack's was rebuilt then, because the quadrant it shipped had been made from an
+  in the eye quadrant (D41), and since 2026-11-27 so did the `Miranda_L4D2_LAS` outfit's `miranda_eyes`
+  texture (D84), whose build is still what the head pack is baked from - the head pack's was rebuilt then, because the quadrant it shipped had been made from an
   earlier repaint of that picture and the builder no longer reproduced its own bytes. There is no checklist
   for the head packs. Until someone looks at a throat again the five L4D2 packs are *offline-verified only*.
 

@@ -43,7 +43,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Building and the build environment* — [D5](#d5--our-own-model-codec-byte-exact-no-blender-or-external-tool-in-the-build), [D6](#d6--retarget-by-anatomical-partition-not-per-bone-and-not-by-frame-deltas), [D7](#d7--geometry-conventions-are-the-2b-models), [D8](#d8--install-under-assetsmod_overrides), [D80](#d80--the-over-joy-zips-are-gone-the-assembly-that-wrote-them-is-the-over-hila-builder)
 
-*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D107](#d107--a-contour-on-the-masked-geralt-head-renders-the-head-black-the-build-is-reverted), [D108](#d108--geralts-head-ships-as-vanillas-two-atom-head-pair-contoured-shell-plus-masked-cards), [D109](#d109--geralts-beard-ships-darker-than-the-supplied-art-because-it-read-as-frost-in-game), [D110](#d110--every-render-is-written-into-docsrenders-build-is-not-a-render-destination)
+*Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D104](#d104--the-l4d2-las-pack-is-retired-its-outfit-is-a-build-intermediate-of-the-over-hila-head-pack), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack), [D105](#d105--the-over-hila-head-rises-125-cm-on-the-neck-and-is-squeezed-into-hilas-own-silhouette), [D106](#d106--the-hair-keeps-its-squeezed-silhouette-but-the-squeeze-is-relaxed-before-it-ships), [D107](#d107--a-contour-on-the-masked-geralt-head-renders-the-head-black-the-build-is-reverted), [D108](#d108--geralts-head-ships-as-vanillas-two-atom-head-pair-contoured-shell-plus-masked-cards), [D109](#d109--geralts-beard-ships-darker-than-the-supplied-art-because-it-read-as-frost-in-game), [D110](#d110--every-render-is-written-into-docsrenders-build-is-not-a-render-destination)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -1784,6 +1784,150 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/build_joy_head_mods.py`, `references/templates/npc_criminals_suit_1.7z`.
 - **Status:** holds; awaiting the user's in-game check of the rescaled `Arivus_over_Hoxton_v2.zip`.
 
+### D104 — The L4D2 LAS pack is retired; its outfit is a build intermediate of the over-Hila head pack
+
+- **Decided:** 2026-11-28, by the owner: *"delete LAS version of l4d2 but keep head replacement over
+  Hila."* The same day's D103 retired the other LAS outfit, so both registered outfits are gone and
+  both native head packs stay.
+- **Decision:** `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip` and its `.sha256` are gone with the row in
+  `packs.py`, the `build` make target and `tasks.py` entry, the `fresh.py` builder, the `--out`
+  promotion to `dist/`, the `Miranda_L4D2` folder in `dist_paths.py` (and the `Miranda_LAS.zip`
+  builder alias), and `status.LAS_TARGETS`, which is empty now and deleted. The **outfit is not
+  deleted**: `build_models.py` writes it to `build/pd2-las/Miranda_LAS.zip` (untracked, no sidecar),
+  and `ensure_outfit()` builds it there when it is missing.
+- **Why:** the pack was a BeardLib `LegendaryArmours.miranda` registration — a full-body LAS outfit
+  and its first-person arms — and the owner does not want the LAS route at all. What is still wanted
+  is `Miranda_L4D2_over_Hila.zip`, the head replacement, and that pack never reads the registration:
+  it takes Miranda's face, head and hair out of the outfit's own models. So the outfit has to keep
+  being built, and nothing else about it does.
+- **Proved, not assumed:** from an empty `build/`, `build_models.py --no-previews` wrote
+  `5,944,292 B`, sha256 `14485fcb…` — byte for byte the archive the retired pack carried — in 12 s,
+  and `make -sC tools/pd2-las heads` on top of it rebuilt both head packs byte-identically
+  (`fresh.py check --builders heads`: *same*). Retiring the pack therefore costs no shipped byte; it
+  costs the LAS registration, which is the thing being retired.
+- **What moves with it:** the sheets that depicted the pack (`01_Miranda_LAS`, `31_Miranda_LAS_fps`)
+  stay as provenance and now read the outfit build through `miranda_outfit_zip()`; their captions say
+  so. The overview grid loses the pack's cell (four model packs left). The dev tools whose default
+  input was the pack (`audit_metrics.py --outfit`, `check_mesh_geometry.py`, `diagnose_mesh.py`,
+  `mip_audit.py`, `neck_junction.py`, `uv_check.py`) point at `build/pd2-las/`, and `uv_check.py`
+  builds it when the default is missing. `docs/pd2-las/in-game-checklist.md` marks its LAS install
+  retired and points at the head pack instead.
+- **Tests:** the suite reads the outfit through one `OUTFIT` constant per module and skips with *"the
+  L4D2 outfit is a build intermediate (D104)"* when it is absent — the determinism, geometry, pack
+  and invariant modules included, since all of them decode that outfit. The `test` job of
+  `.github/workflows/test.yml` builds the outfit before pytest (12 s), because those modules carry
+  enough of the coverage floor to matter: without it the suite reports 56.8 % against a 61 % floor,
+  with it 61.2 % locally and more on CI (which also installs ffmpeg). `test_pd2_las`'s tracked-pack
+  test became an "installable and self-consistent, no sidecar" test; `test_dist_layout` and
+  `test_pack_inventory` assert the retired name raises in `dist_paths` and that no pack claims it;
+  `test_one_implementation` compares the writer against the build.
+- **Not this:** keeping the pack as an unmaintained second route (it is the thing being deleted);
+  deleting the outfit build with it (the head pack is baked from it); teaching `heads` to read the
+  L4D2 source archive directly (the outfit's retarget, palm/UV/eye passes are the model the head
+  needs, and re-deriving them inside the head builder would be a second implementation of them).
+- **Source:** `docs/pd2-las/ADD-A-PACK.md` §"Retire a pack"; `tools/pd2-las/{packs,tasks,fresh,status,
+  dist_paths}.py`; `tools/pd2-las/build_models.py` (`ensure_outfit`); `tools/build_joy_head_mods.py`
+  (`find_miranda_las_zip`); `tests/test_pd2_las_invariants.py`.
+- **Status:** holds; the head pack over Hila is unchanged in bytes and is now the only shipped route
+  to anything from the L4D2 port.
+
+### D105 — The over-Hila head rises 1.25 cm on the neck and is squeezed into Hila's own silhouette
+
+- **Decided:** 2026-11-28, after the second in-game report of the day on the same pack: *"Still not
+  quite there yet. Maybe just a bit longer neck. But glasses don't sit right."* Two screenshots
+  (`build/uploads-2026-11-28b/`) showed the aviator lenses centred below the pupils with the top rims
+  cutting the brow, the temple arms vanishing into the hair curtain a centimetre past the hinge, and
+  the chin sitting close to the collar.
+- **Decision:** D100's front-envelope tuck stays exactly as it is. The two side-corridor floors are
+  replaced, and the head group moves on the neck:
+  1. **raise** — `raise_l4d2_head_on_neck` lifts every head-group vertex (face, scalp/neck sheet, hair,
+     eyes, lashes, skirt) by `L4D2_HEAD_RAISE_CM = 1.25`, fading to nothing between z 177 and 184.
+  2. **side squeeze** — in place of the floors, every surface wider than Hila's own measured **head+hair**
+     silhouette (plus 5 mm) is compressed back to it, keeping a seventh of the excess
+     (`L4D2_SIDE_SQUEEZE_KEEP = 0.15`, gate `|x| 7.0..7.6` so the face shell at 6.68 never moves,
+     y `-0.5..15.5`, z `161..180`). The ceiling is floored at 8.6 cm only behind the jaw, where her
+     head really does end (3.7 cm wide) and no curtain can be squeezed into it; in front of the ear
+     her own profile rules.
+- **Why the raise:** the eyewear is vanilla `a_head` on Hila's rig, and its lens centres were authored
+  at her pupil height — her 3D lashes span z 173.53-175.45, Miranda's sat at 172.27-174.24, 1.23 cm
+  lower. A rigid lift puts the pupils back on the lens centres and pulls 1.25 cm of the neck sheet out
+  of the collar, which is the longer neck the owner asked for; the suit is untouched (`g_body` is
+  byte-identical to vanilla Hila's, collar top z 165.66, and the skirt's lower rim still rides at
+  144.23, 21 cm inside the torso). The crown fade keeps the D86 hat clearance where it was validated
+  (crown z 188.18 unchanged) and shortens the skull by the same 1.25 cm, which a face sitting that low
+  needed anyway.
+- **Why the squeeze replaces the floors:** the D100 floors pushed the hair *outward* (9.45 at the
+  temple, 10.6 at the jaw) to keep the arms under the sheets, and the screenshots show what that looks
+  like: hair 11.75 cm wide at z 171 where Hila's own silhouette is 9.11, arms buried, frames reading as
+  floating. Hila's silhouette is what her arms were authored around — the tip crosses open space
+  because her head ends there. Now every cell in the arm band is within 6 mm of hers (temple 9.44 vs
+  9.11, in front of the ear 7.28-7.58 vs 6.68-7.13), so the arms ride outside the hair as they do on
+  her.
+- **Measured, not assumed:** the front profile in the tuck corridor now tracks Hila's within ±0.3 cm
+  from z 170 to 182 (was up to +0.5 clamped and +1.4 above the band); lashes 173.52-175.49 against her
+  173.53-175.45; cornea max y 16.89 (D86's range), crown 188.18, chin->brow 7.45°, throat monotone
+  from 157.25 to 164.75. Rebuild is byte-identical (`d73a8af9…`), `Geralt_over_Rust` unchanged
+  (`48f4a5bc…`).
+- **Not this:** moving or rescaling the eyewear (it is vanilla, and the pack ships no accessory); a
+  uniform head scale (the face would lose its likeness — the lift and the squeeze only move what the
+  accessories touch); deleting the hair in the arm band (the curtain is the hairstyle, the squeeze
+  keeps its layering).
+- **Held to:** `tests/test_miranda_accessory_fit.py` (squeeze + raise unit pins, the numeric-Jacobian
+  normal check extended into the squeeze band), the posture pins (`tests/test_pd2_las.py`, probe
+  windows moved up by `L4D2_HEAD_RAISE_CM`, skirt floor 144.23), the mask-pivot pin
+  (`tests/test_render_rules.py`), and `make -sC tools/pd2-las green`.
+- **Source:** the user's 2026-11-28 in-game screenshots (`build/uploads-2026-11-28b/`); measurement
+  scripts `build/compare_heads.py`, `build/compare_feature_depth.py`, `build/probe_slab.py`.
+- **Status:** holds; awaiting the user's in-game check of the rebuilt bytes.
+
+### D106 — The hair keeps its squeezed silhouette, but the squeeze is relaxed before it ships
+
+- **Decided:** 2026-11-28, on the owner's word for the D105 bytes — *"Good now fix hair."* The four
+  screenshots (`build/uploads-2026-11-29/`, aviators and wayfarers) show the glasses seating correctly
+  and the hair wrong: creased, plastered facets over both temples, a flap standing off the jaw, and a
+  curtain that reads as flat cards pasted on the face.
+- **Decision:** D105's raise and its side squeeze both stay — the silhouette the arms were checked
+  against does not move. What changes is *how* the squeeze is applied:
+  1. **relax the displacement field** — `relax_hair_clearance_creases` (`L4D2_HAIR_RELAX_ITERATIONS =
+     16`, rate 0.6) takes the per-vertex lateral displacement the squeeze computed and averages it over
+     the mesh edges *before* applying it. Vertices the warp did not move hold the field at zero, so the
+     band's mean is preserved and only the jump between neighbours is removed. Normals of every vertex
+     whose displacement moved more than 0.2 mm are blended half way to the relaxed sheet's geometric
+     normal, so the shading follows the surface the warp actually produced instead of the slope of a
+     map that was never rendered.
+  2. **the map itself is unchanged** — `L4D2_SIDE_SQUEEZE_KEEP 0.15`, margin 0.15, gate `|x| 7.0..7.6`,
+     y `-0.5..15.5`, z `161..180`, softness 0.3, one silhouette blur. D105's numbers are the ones the
+     in-game glasses were accepted against, so D106 corrects the mesh, not the fit.
+- **Why:** the clamped map's *slope* collapses to nearly zero at the ceiling, so vertices 2-4 cm apart
+  in x end up 2-3 mm apart and the triangles between them fold. Measured against `d73a8af9…`, the D105
+  pack carried **41 inverted and 117 >60° triangles** in the arm band, 11 triangles crushed below 15 %
+  of their old area, with the first-percentile area ratio at 0.142 — all of it clustered in two patches
+  at x ±7-9, y 6-14, z 162-178, which is exactly the crease and the flap in the screenshots. A
+  parametric sweep (softness, gate, keep, blur) moved that count only between 3 and 40 and never
+  reached a clean mesh at D105's silhouette; the relaxer does it without touching the fit.
+- **Measured, not assumed:** the shipped pack now has **3 inverted and 24 >60° triangles**, a
+  first-percentile area ratio of 0.24 and no triangle below 15 %; the silhouette moves by +0.09 cm in
+  front of the ear (6.55 vs 6.46) and +0.30 cm over it (8.63 vs 8.33), both still inside the corridor
+  D105 was accepted on. Against the seated `Glasses.7z` eyewear the head now stands *less* far outside
+  the arms than the D105 bytes did in every model that has an arm at all (hearts +2.30 -> +1.61,
+  groucho +2.12 -> +1.72, party_01 +1.50 -> +0.76, office +2.11 -> +1.21), so the fix does not spend
+  the fit it was given. Rebuild is byte-identical (`b1af20e4…`), `Geralt_over_Rust` unchanged
+  (`48f4a5bc…`).
+- **Not this:** widening the hair back out for volume (that is the D100 floors again — the arms sit
+  inside Hila's own silhouette, and every centimetre the curtain gains pushes the arm back under it);
+  cutting the curtain out of the arm band (the arm rides on skin there because Hila has no hair there,
+  but a cut bob leaves a hard edge and exposes the ear); a second, wider gate to soften the crease
+  (measured: it trades flips for a wider silhouette, which is the one thing the pack may not spend);
+  smoothing the blur passes instead (with the envelope cache reset per variant, 1/3/5/8 passes move
+  the flop count by one or two triangles).
+- **Held to:** `tests/test_miranda_accessory_fit.py` (the two new relaxer pins: an untouched sheet is
+  byte-identical, and a folded sheet loses 25 % of its displacement jump without moving its mean or its
+  outermost point), the D105 squeeze/raise pins unchanged, and `make -sC tools/pd2-las green`.
+- **Source:** the owner's 2026-11-29 in-game screenshots (`build/uploads-2026-11-29/`); measurement
+  scripts `build/hair_health.py`, `build/hair_sweep.py` and `build/arm_clearance.py` (both untracked
+  build scripts).
+- **Status:** shipped in the D106 bytes; awaiting the owner's in-game check.
+
 ### D107 — A contour on the masked Geralt head renders the head black; the build is reverted
 
 - **Decided:** 2026-11-28, from the user's in-game screenshots of the attempted build: the whole head —
@@ -3241,5 +3385,43 @@ from documents, tests and tools, so they never change; the headings are appendix
   and `make -sC tools/pd2-las green`.
 - **Source:** the user's 2026-11-28 in-game screenshots (`build/uploads-2026-11-28/`); measurement
   scripts in `build/` (`violation_analysis.py`, `measure_envelopes.py`, `armcheck.py`).
-- **Status:** holds; awaiting the user's in-game check of the rebuilt bytes.
+- **Status:** the front-envelope tuck holds (D105 keeps it unchanged); the two side-corridor floors
+  are superseded by D105's side squeeze, and the head-group raise there also moves the eye line the
+  tuck was measured against. Awaiting the user's in-game check of the rebuilt bytes.
 
+### D103 — The OfficeSuite LAS pack is retired; its body is a build intermediate of the bunny pack
+
+- **Decided:** 2026-11-28, by the owner: *"delete LAS version of officesuit, but keep over bunny option."*
+- **Decision:** `dist/Miranda/OfficeSuite.zip` and its `.sha256` are gone with the row in `packs.py`, the
+  `honokodae` make target and `tasks.py` entry, the `fresh.py` builder and the `LAS_TARGETS` pair in
+  `status.py`. The **body is not deleted**: `build_honoko2_dae.py` writes it to
+  `build/honoko2/dist/OfficeSuite.zip` (untracked, no sidecar), and `build_bunny_body_mod.py` builds it
+  through `ensure_body()` when the intermediate is not on disk, instead of reading a shipped pack.
+- **Why:** the two packs were the same outfit by two routes — `OfficeSuite` was the BeardLib
+  `LegendaryArmours.officesuite` LAS registration (`main.xml`, hooks, localization, `own_hands`, the
+  glove adapter), `OfficeSuite_over_Bunny` the native `mod_overrides` replacement of Hop to It that
+  needs no BeardLib and no LAS. The owner keeps the native route, so the LAS route and everything that
+  existed only to ship it go; what the body's passes produce (the 5% slim, the clearance trim, the D70
+  palm cut, the D75 wrist twist) still ships, inside the bunny pack.
+- **Proved, not assumed:** from an empty `build/`, `build_bunny_body_mod.py` built the body
+  (`5,768,993 B`, sha256 `1b34bbea…` — the bytes the retired pack carried) and then wrote
+  `dist/Miranda/OfficeSuite_over_Bunny.zip` **byte-identical** to the tracked one. So retiring the pack
+  costs no shipped byte; it costs the LAS registration, which is the thing being retired.
+- **What moves with it:** three render sheets depicted the pack (`24_OfficeSuite`, `35_OfficeSuite_fps`,
+  `37_OfficeSuite_wrist`). They stay as provenance and now read the body build through
+  `office_body_zip()`; their captions name the OfficeSuite body rather than a pack. The duplicate
+  bunny row in `tools/pd2-las/README.md` folds into one. `docs/pd2-las/in-game-checklist.md` marks its
+  two OfficeSuite install sections retired and points at `OfficeSuite_over_Bunny.zip`.
+- **Tests:** `test_pd2_las.py`, `test_palm_cut.py`, `test_wrist_twist.py` and `test_bunny_body_mod.py`
+  read the body through one `OFFICE_BODY`/`SOURCE` constant and skip when the intermediate is absent;
+  the invariant list (`ITEMS`) keeps `Miranda_LAS` only; the builder lists in `test_tasks`,
+  `test_determinism` and `AGENTS.md` lose `honokodae`; `test_one_implementation` compares the writer
+  only for specs whose zip still ships. The new skip reason is budgeted at 20 in
+  `tools/pd2-port/check_skip_budget.ALLOWED` (the CI count, 0 in a checkout that has built the pack),
+  because the body is a build intermediate and CI only has `dist/`.
+- **Not this:** keeping the pack as an unmaintained second route (it is the thing being deleted);
+  deleting the body with it (the bunny pack is built from it); leaving the LAS hooks in the body
+  builder (nothing would publish them).
+- **Source:** `docs/pd2-las/ADD-A-PACK.md` §"Retire a pack"; `tools/pd2-las/{packs,tasks,fresh,status}.py`;
+  `tools/pd2-las/{build_honoko2_dae,build_bunny_body_mod}.py`; `tests/test_bunny_body_mod.py`.
+- **Status:** holds; the bunny pack is unchanged in bytes and still the only route to the outfit.

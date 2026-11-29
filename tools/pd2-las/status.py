@@ -54,6 +54,8 @@ INPUTS = (
     "references/characters/l4d2_miranda_lawson_1.zip",
     "references/characters/PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip",
     "references/characters/Geralt.7z",
+    "references/geralt-v2/No_Beard_Version/No Beard Version-88913-1.zip",
+    "references/geralt-v2/No_Beard_Version/SOURCE.txt",
     "references/textures/geralt_head_df.dds",
     "references/textures/geralt_head_nm.dds",
     "references/textures/geralt_beard_df.dds",
@@ -84,9 +86,6 @@ INPUTS = (
 
 #: pack -> make target, from the one table (`packs.py`); every other *_over_* pack is a head
 TARGETS = dict(packs.TARGETS)
-#: the LAS outfit packs (both model dialects), i.e. not the native overrides or the VO packs
-LAS_TARGETS = {name: make for name, make in TARGETS.items()
-               if make in ("build", "honokodae")}
 HEADS = "heads"
 
 MAKE = "make -sC tools/pd2-las"

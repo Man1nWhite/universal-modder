@@ -21,8 +21,9 @@ tags: [payday-2, diesel, las, armor-skin, l4d2, source-engine, vpk, mdl, vtf, ou
 
 # LAS armor-skin outfits in PAYDAY 2 from a Source-engine character mod
 
-> **Status:** the standalone LAS pack (`dist/Miranda_L4D2/Miranda_L4D2_LAS.zip`,
-> internal folder `Miranda_LAS/`) is built and offline-verified
+> **Status:** the standalone LAS pack (internal folder `Miranda_LAS/`) — **retired as a pack on
+> 2026-11-28 (D104)**, its build now the intermediate `build/pd2-las/Miranda_LAS.zip` the over-Hila
+> head pack is baked from — is built and offline-verified
 > end to end — Diesel `.model` authoring (verified codec + divergence-filter
 > retarget onto the 2B skeleton), guide-compliant `material_config`s, textures,
 > and byte-reproducible zip (`make -sC tools/pd2-las test` prints the current suite count).
@@ -108,8 +109,8 @@ pack scaffold; `build_models.py` builds the models and auto-creates the
 scaffold if missing, then zips. Scratch output goes to `build/pd2-las/` (gitignored):
 `miranda.model`, `fps_miranda.model`, `Miranda_LAS/` (installable pack) and
 `Miranda_LAS.zip` (reproducible, fixed timestamps), plus `previews/`,
-`textures/`, `source_inventory.json`; with the default `--out`, the built zip
-and sidecar also update tracked `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip`. That inventory (what the source archive
+`textures/`, `source_inventory.json`; with the default `--out` that is all it writes — the zip is a
+build intermediate now, with no sidecar and nothing tracked (D104). That inventory (what the source archive
 contains: bones, meshes, triangle counts, texture formats) is the same whatever
 stage wrote it, and a copy is tracked as `tools/pd2-las/source_inventory.json`,
 so the source can be looked up without building. Provenance (payload hashes,

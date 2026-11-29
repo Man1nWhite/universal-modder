@@ -11,8 +11,16 @@ import audit_metrics  # noqa: E402
 import extract_2b  # noqa: E402
 import uv_check  # noqa: E402
 
+REPO = Path(__file__).resolve().parents[1]
+#: The L4D2 outfit build (the LAS pack that used to ship it is retired, D104).
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+needs_outfit = pytest.mark.skipif(
+    not OUTFIT.is_file(),
+    reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
+
 
 @pytest.mark.skipif(not extract_2b.present(), reason=extract_2b.MISSING)
+@needs_outfit
 def test_default_uv_probe_renders_the_pack_and_its_own_textures(tmp_path):
     assert uv_check.main(["--size", "96", "--out", str(tmp_path)]) == 0
     renders = {p.name for p in tmp_path.glob("*.png")}
@@ -31,6 +39,6 @@ def test_atlas_density_uses_actual_diffuse_width_and_height(tmp_path, monkeypatc
         {"verts": [(0, 0, 0), (1, 0, 0), (0, 1, 0)], "normals": [(0, 0, 1)] * 3},
         {"indices": [0, 1, 2]},
     ))
-    assert audit_metrics.main(["--template", str(template), "--dist", str(tmp_path)]) == 0
+    assert audit_metrics.main(["--template", str(template), "--outfit", str(tmp_path / "outfit.zip")]) == 0
     row = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("2B reference"))
     assert row.removeprefix("2B reference (PD2)").split()[4] == "8.00"

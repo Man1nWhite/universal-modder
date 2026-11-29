@@ -1,7 +1,8 @@
 """The public ZIP names and character folders are independent of the installable roots."""
 from pathlib import Path
 import sys
-import zipfile
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
@@ -9,27 +10,24 @@ from status import pack_names  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 
-def test_character_folders_and_renamed_las_packages():
+def test_character_folders_and_retired_pack_names():
     dist = ROOT / 'dist'
     names = set(pack_names())
     expected_folders = {dist_path(ROOT, f"{name}.zip").parent.name for name in names}
     assert {p.name for p in dist.iterdir() if p.is_dir()} == expected_folders
-    for group, name, internal in (
-        ('Miranda_L4D2', 'Miranda_L4D2_LAS.zip', 'Miranda_LAS/'),
-    ):
-        archive = dist / group / name
-        assert archive.is_file()
-        with zipfile.ZipFile(archive) as z:
-            assert z.namelist() and all(n.startswith(internal) for n in z.namelist())
-        assert archive.with_name(name + '.sha256').is_file()
     assert {path.stem for path in dist.rglob('*.zip')} == names
     # the retired packs have no folder any more: asking dist_path for one is an error
-    import pytest
     with pytest.raises(ValueError):
         dist_path(ROOT, 'Christie_LAS.zip')
-    # a retired variant still has a group, but no file: the group is not the check
-    for gone in ('Miranda_L4D2_Busty_LAS.zip', 'Miranda_L4D2_over_Joy.zip'):
-        assert not dist_path(ROOT, gone).exists()
+    # every name that used to live in dist/Miranda_L4D2/ is unknown now that the group is gone
+    for gone in ('Miranda_L4D2_over_Joy.zip', 'Miranda_L4D2_Busty_LAS.zip'):
+        with pytest.raises(ValueError):
+            dist_path(ROOT, gone)
+    # the L4D2 outfit is a build intermediate, not a pack: no folder, no name (D104)
+    with pytest.raises(ValueError):
+        dist_path(ROOT, 'Miranda_L4D2_LAS.zip')
+    with pytest.raises(ValueError):
+        dist_path(ROOT, 'Miranda_LAS.zip')  # the builder's own name for it, gone too
     assert not list(dist.glob('*.zip'))
 
 

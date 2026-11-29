@@ -30,7 +30,6 @@ sys.path.insert(0, str(HERE))
 
 import diesel_model as dm  # noqa: E402
 import extract_2b  # noqa: E402
-from dist_paths import dist_path  # noqa: E402
 import preview  # noqa: E402
 
 # authored material name -> pack diffuse texture file name
@@ -130,13 +129,18 @@ def main(argv=None) -> int:
     ap.add_argument("--two-b", type=Path, default=extract_2b.TEMPLATES,
                     help="directory with 2b.model and base_df.texture (default: the tracked 2B templates; "
                          "the textures are in the 2b.rar, unpack it if you need those)")
-    ap.add_argument("--ours", type=Path, default=dist_path(HERE.parents[1], "Miranda_L4D2_LAS.zip"),
-                    help="a L4D2 Miranda ZIP or a loose miranda.model (default: tracked ZIP)")
+    ap.add_argument("--ours", type=Path,
+                    help="a L4D2 Miranda ZIP or a loose miranda.model (default: the outfit build, "
+                         "build/pd2-las/Miranda_LAS.zip, written when it is missing)")
     ap.add_argument("--textures", type=Path,
                     help="override our texture directory (otherwise read the ZIP or use the loose model's neighbours)")
     ap.add_argument("--out", type=Path, default=HERE.parents[1] / "docs" / "renders" / "pd2-las" / "diagnostics")
     ap.add_argument("--size", type=int, default=640)
     args = ap.parse_args(argv)
+    if args.ours is None:
+        import build_models
+
+        args.ours = build_models.ensure_outfit()
     try:
         atlas = _tex(template_atlas(args.two_b))
         mf2 = dm.ModelFile.read_path(args.two_b / "2b.model")

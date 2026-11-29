@@ -1,3 +1,222 @@
+## 2026-11-28 — the head over Hila rises on the neck and meets vanilla Hila's silhouette (D105)
+
+**The ask.** *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*
+The third in-game report on the same pack, with two screenshots
+(`build/uploads-2026-11-28b/image-2.png`, `image-3.png`).
+
+**What the screenshots showed, measured.** The eyewear is vanilla `a_head`, so it sits where Hila's
+pupils and her head silhouette are, and the head had to move to it: Miranda's lashes spanned
+z 172.27-174.24 against Hila's 173.53-175.45 (1.23 cm low, lenses centred under the pupils, top rims in
+the brow, chin close to the collar), and her hair curtain reached |x| 11.75 at z 171 against Hila's own
+9.11 (arms buried a centimetre past the hinge, frames reading as floating). D100 had floored the hair
+*outward* to 9.45/10.6 to keep the arms under the sheets, which is what produced the buried look.
+
+**What changed.** `raise_l4d2_head_on_neck` lifts the whole head group 1.25 cm, fading out between
+z 177 and 184 so the D86 crown/hat clearance stays put; the extra 1.25 cm of neck sheet comes out of the
+collar, and the suit does not move (`g_body` is byte-identical to vanilla). The two side-corridor floors
+are replaced by one **side squeeze**: any surface past Hila's measured head+hair profile + 5 mm is
+compressed back to it, keeping a seventh of the excess so the hair keeps its layering; the ceiling is
+floored at 8.6 cm only behind the jaw, where her head really ends. The front-envelope tuck is unchanged
+except that its upper fade moved up with the brow ridge (181.5 -> 183) — otherwise the lifted ridge
+stayed 1.4 cm in front of her forehead and the frame's top bar cut it again.
+
+**Proved.** Front profile inside the tuck corridor tracks Hila's within ±0.3 cm from z 170 to 182;
+lashes 173.52-175.49 against her 173.53-175.45; cornea max y 16.89, crown 188.18, chin->brow 7.45°,
+throat monotone 157.25-164.75; every arm-band silhouette cell within 6 mm of hers (temple 9.44 vs 9.11,
+in front of the ear 7.28-7.58 vs 6.68-7.13). Two builds give `d73a8af9…` both times;
+`Geralt_over_Rust` still `48f4a5bc…`.
+
+**Tests.** `tests/test_miranda_accessory_fit.py` gains the squeeze and raise pins and runs its
+numeric-Jacobian normal check through the squeeze band; the posture pins in `tests/test_pd2_las.py` move
+their chin/nose/brow/throat windows up by `L4D2_HEAD_RAISE_CM` and pin the skirt's lower rim at 144.23;
+the mask-pivot pin in `tests/test_render_rules.py` reads the lifted nose tip.
+
+## 2026-11-28 — the L4D2 LAS pack is retired; the head over Hila builds its own outfit (D104)
+
+**The ask.** *"Delete LAS version of l4d2 but keep head replacement over Hila."* The other LAS outfit
+went the same day (D103); this one is the L4D2 port's, and the head replacement that must survive is
+`Miranda_L4D2_over_Hila.zip`.
+
+**What went.** `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip` and its `.sha256`, and with them an empty
+`dist/Miranda_L4D2/`; the row in `packs.py`; the `build` make target and its `tasks.py` entry (and with
+it `heads: build`, the ordering rule between the two model passes); the `fresh.py` `miranda` builder
+and `BUILDERS["build"]`/`all`; `status.LAS_TARGETS`, which has nothing to select any more; the
+`Miranda_L4D2` folder in `dist_paths.py` and the `Miranda_LAS.zip` legacy alias; the build's promotion
+of its zip and sidecar into `dist/`; `packs.FRESH_NAMES`, which only existed to map `build` to
+`miranda`.
+
+**What did not.** The outfit. `build_models.py` writes it to `build/pd2-las/Miranda_LAS.zip`
+(untracked, no sidecar), and `ensure_outfit()` builds it there when it is missing — which is what
+`tools/build_joy_head_mods.py` calls for Miranda's face, head and hair. The dev tools that defaulted to
+the pack (`audit_metrics.py`, `check_mesh_geometry.py`, `diagnose_mesh.py`, `mip_audit.py`,
+`neck_junction.py`, `uv_check.py`) now default to that build, and `uv_check.py` builds it when its
+default is absent.
+
+**Proved.** From an empty `build/`: the outfit came out at `5,944,292 B`, sha256 `14485fcb…` — the
+bytes the retired pack carried — in about twelve seconds, and `make -sC tools/pd2-las heads` on top of
+it rebuilt `Miranda_L4D2_over_Hila.zip` and `Geralt_over_Rust.zip` byte-identically
+(`fresh.py check --builders heads`: **same**). The surviving head pack is unchanged.
+
+**Renders.** `01_Miranda_LAS` and `31_Miranda_LAS_fps` stay as the outfit's record and read
+`miranda_outfit_zip()`; their captions say the pack is retired. The overview grid loses the cell (four
+model packs left: bunny, Geralt, over-Hila, Arivus v2).
+
+**Tests.** Each module that decodes the outfit carries an `OUTFIT` constant and skips with *"the L4D2
+outfit is a build intermediate (D104)"* when `make -sC tools/pd2-las heads` has not been run; the skip
+budget in `tools/pd2-port/check_skip_budget.py` carries the count (78). CI's `test` job builds the
+outfit before pytest instead of skipping: dropping those tests took the suite from 61.2 % to 56.8 %
+against its 61 % floor. `test_tracked_miranda_las_pack`
+became `test_outfit_build_is_installable_and_self_consistent` (no sidecar on an intermediate), the
+`fresh` ordering test became a check that no base target survives, and `test_dist_layout` /
+`test_pack_inventory` assert the retired name is unknown to `dist_paths` and claimed by no pack.
+
+## 2026-11-28 — the OfficeSuite LAS pack is retired; the bunny pack builds its own body (D103)
+
+**The ask.** *"Delete LAS version of officesuit, but keep over bunny option."* Two packs, one outfit:
+`OfficeSuite` was the BeardLib `LegendaryArmours.officesuite` registration (LAS), `OfficeSuite_over_Bunny`
+the native `mod_overrides` replacement of Hop to It. The LAS one is gone.
+
+**What went.** `dist/Miranda/OfficeSuite.zip` and its `.sha256`; the row in `packs.py`; the `honokodae`
+make target and `tasks.py` entry; the `fresh.py` builder; `status.LAS_TARGETS` is one outfit again
+(`build`); the duplicate bunny row in `tools/pd2-las/README.md`; `honokodae` out of `AGENTS.md`'s
+target row, `test_tasks`, `test_determinism`.
+
+**What did not.** The body. `build_honoko2_dae.py` writes it to `build/honoko2/dist/OfficeSuite.zip`
+(untracked, no sidecar), and `build_bunny_body_mod.py` calls `ensure_body()` to build it when the
+intermediate is missing, so a clean clone still produces the shipped zip from source.
+
+**Proved.** From an empty `build/`: the body came out at `5,768,993 B`, sha256 `1b34bbea…` (the bytes
+the retired pack carried), and `dist/Miranda/OfficeSuite_over_Bunny.zip` was written **byte-identical**
+to the tracked one — `git status dist/` clean. Retiring the pack costs no shipped byte.
+
+**Renders.** The three sheets of the body (`24_OfficeSuite`, `35_OfficeSuite_fps`,
+`37_OfficeSuite_wrist`) stay as provenance and now read `office_body_zip()`; their captions name the
+OfficeSuite body instead of a `dist/` pack. The overview sheet loses the cell that was the pack.
+
+**Tests.** `OFFICE_BODY`/`SOURCE` point at the intermediate and the body-reading tests skip when it is
+absent; `test_pd2_las_invariants.ITEMS` keeps `Miranda_LAS`; `test_one_implementation` compares the
+writer only for specs whose zip still ships. Full suite 1111 passed, 19 skipped.
+
+## 2026-11-28 — the Glasses.7z eyewear on the over-Hila head (render only)
+
+**The ask.** *"Got you glasses, check references/templates/Glasses.7z"* — the user supplied an archive on `main`
+(`47656cb`, with the "No Beard Version" zip); the branch merges it rather than copying anything out of it.
+
+**What is in it.** Ten `mod_overrides` units, each with `.model`/`.object`/`.unit` and a `.material_config`, plus a
+headset texture set (`acc_glasses_headset_tie_*`, textures only). Only a few are wearable eyewear:
+`msk_glasses_tinted_love` (heart sunglasses) and `msk_groucho_glasses` (a mask with the glasses, nose and moustache
+as one mesh); `pta_prop_city_party_glasses_*` are novelty props, `tag_prop_office_glasses` is a window frame,
+`uno_prop_acc_glasses` a single accessory piece, and `trai_int_guardhouse_glasses` a shattered-pane prop. The
+masks' `orientation_object` is identity and no `.unit` carries an attachment node, so the game's per-mask seat
+(the offset in its mask data) is not in the archive.
+
+**How it renders.** `render_hila_glasses_sheet` seats `msk_glasses_tinted_love` on the shipped over-Hila head. The
+prop frame is x-right/y-up/z-depth, so `_glasses_parts` maps it to the head's x-right/y-forward/z-up with
+`rot_x(90)` and a 180° pill about the vertical (`world = (-x, z, y)`; without it the arms pointed at the camera).
+The seat itself is measured, not guessed: the first cut sat the *model origin* on the eye line and stood the lenses
+6–10 cm off the face, because the origin is 4 cm behind the rim. The head atlas' iris texels now place the eye
+surfaces at `(±2.55, 17.30, 173.7)` cm (`build/previews/eyes.py`, confirmed by dot markers in
+`build/previews/markers.png`), a heart's dome runs from local `z 7.7` at the nose side out to `5.2` at the rim, and
+the rim plane sits 0.45 cm in front of the irises at `0.82` scale, which makes the frame 14.5 cm wide — the
+face's own width at eye level, so the rims reach the temples (nearest frame vertex 0.12 cm from the head).
+Pieces are flat-coloured because the materials name game textures the archive does not carry. Views: front, 3/4,
+profile and the full rig; `--only-glasses` renders it alone and `--unified` writes
+`docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png` (`43_...`).
+`tests/test_render_rules.py::test_hila_glasses_sheet_source_is_the_tracked_archive` keeps it reading the tracked
+`.7z`, and `references/README.md` now lists the archive.
+
+**Held to / open.** It is not a fitted accessory: the seat is hand-set, the arms pass through the hair, and a real
+`a_head` check still needs the game. No pack byte changed.
+
+## 2026-11-28 — the mask pivot on the shipped over-Hila head (render only)
+
+**The ask.** *"Show me renders with masks here"*, then *"attachment point, yes"*. The repo tracks
+no heist-mask meshes (the checklist says so), so what is rendered is the point a mask is parented
+to: the `Head` bone origin, walked from the shipped model's `object3D` chain (`parent` is the
+parent's **section ID**, and the stored matrices are row-vector, so the chain composes
+`M = M @ local`) — `(0.00, 5.33, 166.76)` cm — marked together with the frontmost nose vertex
+`(-0.02, 18.82, 171.17)` cm, `14.19` cm apart. The front view shows the pivot projected over the
+mouth because `y` is depth; the profile is the panel that reads it. It is the same point the D86
+menu pose rotates the head about.
+
+**How it ships.** `tools/render_mod_previews.py` gains `_bone_world`, `_frontmost_face_point` and
+`render_hila_mask_attachment_sheet`; `--only-mask-attachment` renders it alone and `--unified`
+writes `docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_mask_attachment.png` (`42_...`).
+The per-pack sheet's body/head assembly moved into `_heister_parts_from_pack`, which the new sheet
+reuses; the tracked Hila sheet re-renders byte-identically after the move. Both numbers are read
+from the model rather than written down, and
+`tests/test_render_rules.py::test_hila_mask_attachment_pivot_is_the_head_bone` pins them against
+the tracked pack.
+
+**Held to / open.** Render-rules and docs tests; a full `--unified` re-render changed no other
+sheet. No pack byte changed; body, hands and arms stay flat stand-ins, and a real mask render
+still needs a mask `.model`/`.unit` (the per-mask offset lives there).
+
+## 2026-11-28 — Miranda over Sydney is withdrawn; the user keeps Hila
+
+**The ask.** *"Delete Sydney, Hila is better."* The pack built earlier today is gone: the
+revert removes `dist/Miranda_L4D2/Miranda_L4D2_over_Sydney.zip` and its sidecar, the `heads` row
+and its builder path, `test_tracked_sydney_head_replacement_pack`, the decision entry and its index link, the
+over-sydney sheet and the overview cell, and the Sydney lines in the checklist, READMEs,
+Makefile/tasks/CI. The builder's Sydney route is not kept as dead code; it is in the history
+(`2835990`, reverted) if the decision ever comes back.
+
+**What stays.** `Miranda_L4D2_over_Hila` is untouched: its sheet, README and checklist section are
+what the branch ships. The over-sydney render folder returns to the state it had before the Sydney entry (the Romance
+sheet, D83) and the dist overview to its six-pack sheet.
+
+**Measured.** Hila's pack rebuilds byte-identically (`8b598ca42bac`), and its model keeps vanilla's
+section table exactly (same types, same IDs, same order) and passes the drawable audit: 37
+drawables, every atom's triangle count equal to its topology length, no index reaching
+`vert_count`, every skinbones map list `atoms + 1` and inside `objects`.
+
+**Held to.** one-pack-table, dist layout/checksum and the full suite after the revert.
+
+## 2026-11-28 — the attached crash is the October `load_packages` / Wwise family
+
+**The report.** The two files arrived with no message: `crash.txt` is the last entry of the
+19-entry `crashlog.txt` (2026-10-17 23:37 -> 2026-11-28 17:39), `Sat Nov 28 17:39:38 2026`, app
+`1.0.0-159542`, *Access violation reading address `0x00000009fdddff08`*, Main thread,
+`load_packages()` `lib/setups/menusetup.lua:76` <- `core/lib/setups/coresetup.lua:322`. The
+callstack is a run of about twenty `AK::WriteBytesCount::WriteBytes` frames with two
+`AK::WriteBytesMem::Count`, ending in `wscanf_s` and `BaseThreadInitThunk`.
+
+**Why it is not a pack from here.** The same address on the same build with the same script line
+is already in the log two days earlier (`Thu Nov 26 22:24:23`, a different install). The older
+family (`1.0.0-159028`, Oct 17 23:37 -> Oct 18 18:10) has eleven entries at `menusetup.lua:72`
+with the same `AK::WriteBytes*` stack, recorded against the retired `lawson_*` packs; five more
+(Oct 18 15:30-18:10) are the *other* class, the menu-armour `set_character_visual_state` spawn
+(see the 2026-10-18 entry), and one (Oct 20) has no script stack. The stack is also not a usable
+trace: twenty repeats of an inline byte-writer is how a corrupted or overflowed stack unwinds,
+not a call path. A fault address that repeats across two launches is a deterministic input, and
+that input has to be named before a pack added in between is blamed.
+
+**Checked anyway.** `Miranda_L4D2_over_Hila` is patched in place by the same code and keeps
+vanilla's section table exactly; it passes the drawable audit above, and its five `.texture`
+headers are the vanilla shape (2048² DXT5/12 mips, 256² 9, the 128² uncompressed icon). It has
+been in the game without this crash. Naming the offending package needs the crashing session's
+`assets/mod_overrides/` and `mods/` listings (plus the BLT log), or a bisect with one pack at a
+time.
+
+**Held to / open.** No code changed for the report. Full suite after the revert: 1129 passed, 19 skipped.
+
+## 2026-11-28 — Geralt v2 neck/collar correction after user screenshots
+
+The user supplied in-game close-ups of a v2 install (variant and installed hash unknown) showing
+triangular faceting and texture patches from the throat to the collar and nape. The generated
+radial neck extension was the cause visible in the offline sheet too: its 180 added vertices and
+360 stretched faces made a pointed fan, while the importer had only checked the final ring against
+`g_body`. The intermediate surface and its texture behavior were not established by that endpoint
+check.
+
+`build_geralt_v2_mod.py` now preserves the audited NIF `Head002` neck without any synthetic bridge
+(0 added vertices / 0 triangles); the old tuck survives in the import report as a rejected,
+non-emitted diagnostic only. This removes the faceted surface and its extended UV strip. Both
+variants rebuild to v2.a `4b9aea96efe9` (6,003,492 B) and v2.b `dcb7b8ab020b` (5,644,400 B); the
+protected v1 remains `48f4a5bc43aac90c11c1ac6ca1911e7261eed9b3db4afcb8e1275fa8648e3f7b`. The v2
+sheets were re-rendered and show no triangular fan. This is an offline check: the corrected bytes
+still need an in-game retest, recorded in `HANDOFF.md` and `in-game-checklist.md`.
+
 ## 2026-11-28 — Arivus rebuilt with the new `old_hoxton_head_df.dds` upload
 
 **The ask.** *"I want you to use references/textures/old_hoxton_head_df.dds and rebuild it."*
@@ -1241,3 +1460,49 @@ reason ("dist/ is absent from this sandbox snapshot") because the two zips it re
 and deleted on 2026-11-28 (D89) — it had been passing silently and skipped only after the
 deletion. It now pins `written=yes` against the pick tables and the Vorbis ids (the same inputs
 the builder writes from), so the tables cannot drift from their sources; no unbudgeted skip.
+## 2026-11-28/29 — D106, the hair stops folding at the temples
+
+**What the owner saw.** D105's glasses were accepted (*"Good now fix hair"*), and the same round of
+screenshots (`build/uploads-2026-11-29/`, aviators and wayfarers) showed the reason: the curtain over
+both temples is creased into flat, plastered facets, with a flap standing off the jaw and a shelf under
+the ear.
+
+**What it was.** The side squeeze maps `|x|` through a clamped map whose *slope* falls to almost zero at
+the ceiling, so neighbouring vertices 2-4 cm apart in x land 2-3 mm apart and the triangles between them
+fold. Against the D105 bytes (`d73a8af9…`) the arm band carried **41 inverted and 117 >60° triangles**,
+11 triangles crushed under 15 % of their old area, first-percentile area ratio `0.142` — all of it in two
+patches at `x ±7-9`, `y 6-14`, `z 162-178`, which is the crease and the flap in the pictures. A sweep of
+the map's own knobs (softness 0.3-3.0, gate `6.4-9.6`, keep 0.10-0.60, silhouette blur 1-8 passes, y/z
+gates) moved the inverted count between 3 and 40 and never reached a clean mesh at D105's silhouette: the
+flips come from the *hard* gate, and any setting soft enough to remove them widens the curtain past the
+fit the owner had just accepted.
+
+**What changed.** `relax_hair_clearance_creases` in `build_joy_head_mods.py`: the per-vertex lateral
+displacement the squeeze computes is averaged over the mesh edges (16 iterations, rate 0.6) before it is
+applied, with unmoved vertices holding the field at zero so the band's mean survives; normals of every
+vertex the relax moved by more than 0.2 mm blend half way to the relaxed sheet's geometric normal. The
+map itself is untouched — `KEEP 0.15`, margin `0.15`, gate `|x| 7.0..7.6`, `y -0.5..15.5`, `z 161..180`,
+softness `0.3`, one silhouette blur — because D105's silhouette is what the glasses were signed off on.
+`L4D2_HAIR_RELAX_ITERATIONS = 16` turns it off at 0. It runs on material 3 (scalp sheet, neck skirt and
+hair) between `fit_l4d2_accessory_clearance` and `repair_skin_and_neck_normals`, and the mesh is
+otherwise the same: same vertex and triangle count, same topology, same UVs.
+
+**Measured.** Inverted triangles 41 -> **3**, >60° 117 -> **24**, first-percentile area ratio 0.142 ->
+**0.24**, no triangle under 15 % of its old area. Silhouette +0.09 cm in front of the ear (6.55 vs 6.46)
+and +0.30 cm over it (8.63 vs 8.33), both still inside the corridor D105 was accepted on. Against the
+seated `Glasses.7z` eyewear the head stands *less* far outside the arms than D105 did wherever a model
+has an arm at all (hearts `+2.30 -> +1.61`, groucho `+2.12 -> +1.72`, party_01 `+1.50 -> +0.76`, office
+`+2.11 -> +1.21`), so the relax did not spend the fit.
+
+**Bytes.** `dist/Miranda/Miranda_L4D2_over_Hila.zip` is 7,285,883 B, sha256 `b1af20e4…`, and
+`fresh.py check --builders heads` rebuilds it and `Geralt_over_Rust` (`48f4a5bc…`, unchanged) as `2 of 2
+tracked zips are the tracked bytes`. Suite 1087 passed / 19 skipped; the two new pins are in
+`tests/test_miranda_accessory_fit.py` (an untouched sheet comes back byte-identical, a folded one loses a
+quarter of its displacement jump without moving its mean or its outermost point). Renders regenerated
+with `--unified`; the D106 entry is in `docs/pd2-las/DECISIONS.md` and the hand-off row in
+`docs/pd2-las/HANDOFF.md` now reads three rounds and points at these bytes.
+
+**Tooling left behind (untracked).** `build/hair_health.py` (triangle-level D106-vs-parent diff),
+`build/hair_sweep.py` (rebuild + measure a parameter variant in ~5 s) and `build/arm_clearance.py` (the
+seated `Glasses.7z` models against the packed head's side surface). They are the instruments the next
+hair round should start from.

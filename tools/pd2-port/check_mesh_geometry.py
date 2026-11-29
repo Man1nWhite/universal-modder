@@ -16,7 +16,8 @@ reported as uncovered. Tangent agreement is a diagnostic, not a pass threshold.
 
 The analysis works on any Diesel model pack zip: it discovers the third-person
 and optional first-person ``.model`` entries inside the archive automatically
-(defaulting to ``dist/Miranda_L4D2/Miranda_L4D2_LAS.zip``).
+(defaulting to ``build/pd2-las/Miranda_LAS.zip``, the L4D2 outfit build; the LAS pack that
+used to ship it is retired, D104).
 """
 from __future__ import annotations
 
@@ -30,7 +31,6 @@ from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
 import diesel_model  # noqa: E402
-from dist_paths import dist_path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -38,7 +38,8 @@ sys.path.insert(0, str(HERE))
 
 from dmodel import DieselModel, hash_str  # noqa: E402
 
-PACK = dist_path(ROOT, "Miranda_L4D2_LAS.zip")
+#: The L4D2 outfit build, written on demand (the LAS pack that used to ship it is retired, D104).
+PACK = ROOT / "build" / "pd2-las" / "Miranda_LAS.zip"
 
 
 # ------------------------------------------------------------------ helpers

@@ -1,10 +1,15 @@
 # Miranda LAS — in-game verification checklist
 
-Pack to install: `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip` → extract the `Miranda_LAS`
-folder into `PAYDAY 2\assets\mod_overrides\`. Requires BeardLib + the LegendaryArmours
-(LAS) framework, exactly like the 2B reference pack (`2b.rar`), which
-installs the same way (its `main.xml` + `hooks/` are loaded by BeardLib's
-AddFramework from `assets/mod_overrides/`).
+> **Retired, D104:** the L4D2 LAS pack is gone. The outfit's build is a build intermediate
+> (`build/pd2-las/Miranda_LAS.zip`) the over-Hila head pack is baked from, and nothing installs it as
+> an LAS item any more. **What ships instead is the head over Hila:** install
+> `dist/Miranda/Miranda_L4D2_over_Hila.zip` and check the steps below that concern the face.
+> The install steps kept here are the record of what the pack did.
+
+The pack used to install as `Miranda_L4D2_LAS.zip` → the `Miranda_LAS` folder into
+`PAYDAY 2\assets\mod_overrides\`, with BeardLib + the LegendaryArmours (LAS) framework, exactly like
+the 2B reference pack (`2b.rar`). Its bytes are in git history (`git show <sha>:dist/Miranda_L4D2/`
+was its path) and the same build is written to `build/pd2-las/` today.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -108,7 +113,10 @@ levels are there for motion, and only the game shows motion.
 
 ## OfficeSuite — the jewelry diffuse (2026-11-18)
 
-Pack to install: `dist/Miranda/OfficeSuite.zip` → drop `OfficeSuite` into `PAYDAY 2\assets\mod_overrides\`.
+**Retired, D103:** the LAS pack is gone. The outfit installs only as
+`dist/Miranda/OfficeSuite_over_Bunny.zip` (extract `OfficeSuite over Bunny/` into
+`PAYDAY 2\assets\mod_overrides\`, plus the bundled `mods/` companion); the checks below
+still describe the body it carries.
 Only the jewelry diffuse changed (`references/honoka/Tex_23(L_23)2.dds`, D50); the geometry, the
 suit and the registration are the same as the build the 2026-11-15 captures show, so a difference
 seen here and nowhere else belongs to `L_23`. The pack also ships a first-person arms unit now
@@ -129,7 +137,7 @@ first-person unit entirely.
 
 ## OfficeSuite — the palms are cut, and no glove is spawned over them (2026-11-25, D60/D70)
 
-Install `dist/Miranda/OfficeSuite.zip` as above. The body has no hands in it: everything from where
+Install `dist/Miranda/OfficeSuite_over_Bunny.zip` as above. The body has no hands in it: everything from where
 the palm begins outwards is gone, and D70 has reverted the D62/D63/D65 extensions, so the cut is back
 **on that line** (`palm_cut` in `BUILD_INFO.json`: `extend_cm` and `clipped_to_cm` both `0.0`,
 `kept_to_cm` -0.76 / -0.79 after the slim) with the rim capped. The plane is D60's: through the PD2
@@ -360,25 +368,57 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    down (`co_box` culling), and twist cleanly when aiming, reloading and interacting.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
-## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28, D100)
+## `Miranda_L4D2_over_Hila` — the measured accessory fit (2026-11-28, D100 + D105)
 
 Pack to install: `dist/Miranda/Miranda_L4D2_over_Hila.zip` → extract the `Miranda L4D2 over Hila`
 folder into `PAYDAY 2\\assets\\mod_overrides\\` (Hila only; she has no Safe House unit).
 
-1. **Eyewear on the face.** With the pictured glasses (the chunky wraparound sport sunglasses of the
-   2026-11-28 report), check the brow, forehead and cheek under the frames from the front and in a
-   close-up: the frames should sit on the face, not cut into it. The brow is now clamped to vanilla
-   Hila's forehead envelope + 5 mm, so it sits where her face sat behind `a_head` accessories.
-2. **Temple arms vs the hair.** From the side and 3/4, the arms should pass under the hair curtain at
-   the temple, not ride over it, and the metal tip should not glint through the jaw curtain. The
-   temple sweep is floored outside the arm's ride and the jaw curtain past the tip (D100).
-3. **Hair shape.** The bob should still read as the 2026-11-27 silhouette: the temple sweep is up to
-   ~1 cm fuller at the arm's crossing and the bangs' edge slightly tucked at the temples (the fit
-   clamps them to Hila's hairline); report if either reads wrong.
-4. **Other hats/masks.** The fit is measured against Hila's own head, not accessory meshes (the repo
+1. **The lenses on the eyes.** With the aviator glasses of the 2026-11-28 reports, the lens centres
+   should sit on the pupils, the top rim should clear the brow, and the bottom edge should sit on the
+   cheekbone instead of hanging past it. The head rose 1.25 cm on the neck for this (D105): the eyes
+   are now on Hila's own 3D-lash height, which is where the eyewear was authored.
+2. **The temple arms.** From the side and 3/4 the arms should run outside the hair, over the temple,
+   with the hair behind them — that is how they sit on vanilla Hila. They should not sink into the
+   hair a centimetre past the hinge (the D100 report) and the metal tip should not glint *through*
+   the jaw curtain. The head is squeezed into Hila's own silhouette for this (D105).
+3. **The neck.** It should read a little longer than before: the chin sits 1.25 cm higher over the
+   same collar, and the suit itself is unchanged (`g_body` is byte-identical to vanilla Hila's). What
+   fails is a visible seam or gap at the collar, or skin stretched thin under the jaw.
+4. **Hair shape.** The bob should still read as the Miranda silhouette — it is up to ~2 cm narrower
+   over the ear and in front of it now, so the temple curtain hugs closer than the 2026-11-27 build
+   did. Report if that reads as clipped or smeared rather than tucked.
+5. **Other hats/masks.** The fit is measured against Hila's own head, not accessory meshes (the repo
    has none): try the beret/tiara of the other screenshots and any mask, and report any new
    intersection — each one is another envelope point to measure.
 
+## Geralt over Rust v2 neck and collar correction (retest required)
+
+On 2026-11-28, the user supplied in-game screenshots showing triangular neck faceting and
+texture patches; the installed variant and ZIP hash were not identified. Both variants were
+rebuilt to keep the source NIF neck and remove the synthetic extension. The corrected bytes
+still need an in-game check.
+
+Choose exactly one pack: `dist/Geralt/Geralt_over_Rust_v2.a.zip` is **Long Pony Tail**;
+`dist/Geralt/Geralt_over_Rust_v2.b.zip` is **Short Pony Tail**. Extract the chosen ZIP's
+`Geralt over Rust` folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any existing
+`Geralt over Rust` folder. Do not extract both variants together. v1 remains available separately
+as `Geralt_over_Rust.zip`; it is not modified by this build.
+
+1. **Selection and icon.** Record which ZIP was installed and verify the HUD icon and the Rust
+   head unit load without an error. Check the selected silhouette in the menu and lobby; the
+   unselected ponytail must not appear.
+2. **Face, eyes and cutouts.** Inspect the face, eye placement, lash cards and hair alpha from
+   the front and both sides under the lobby/menu lighting. Look for missing cutout strands,
+   opaque blocks, normal-map inversion, texture bleed into the other hairstyle's atlas cell,
+   or a misplaced/empty portrait.
+3. **Neck and movement.** From front, side and back close-ups, confirm the old triangular patches
+   and texture distortion are gone; check that the neck skin meets the collar without a gap,
+   floating surface or body intersection. Turn the head and check ordinary heist movement for
+   neck pinching, hair clipping and deformation. The corrected packs retain the original NIF neck
+   and add no synthetic neck bridge.
+4. **Evidence.** Record the exact variant filename and its `.sha256` digest, game resolution and
+   graphics settings; include menu/lobby screenshots and the session's crash/BLT logs. The offline
+   topology, UV, normal, texture and render checks do not establish in-game behavior.
 
 ## `Geralt_over_Rust` — the split head: outline and beard, one session (2026-11-29, D108)
 

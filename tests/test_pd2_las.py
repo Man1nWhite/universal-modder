@@ -19,6 +19,25 @@ from dist_paths import dist_path  # noqa: E402
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
+#: The OfficeSuite body is a build intermediate since 2026-11-28 (D103): the LAS pack it
+#: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
+OFFICE_BODY = REPO / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
+needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
+                                reason="the OfficeSuite body is a build intermediate (D103)")
+#: The L4D2 outfit is a build intermediate since 2026-11-28 (D104): the LAS pack it shipped is
+#: retired and `make -sC tools/pd2-las heads` writes the outfit here for the head packs.
+OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
+
+
+def outfit_zip() -> Path:
+    """The outfit build, or a skip that names the command which writes it."""
+    if not OUTFIT.is_file():
+        pytest.skip(reason_of_outfit())
+    return OUTFIT
+
+
+def reason_of_outfit() -> str:
+    return "the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it"
 SOURCE_ZIP = REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
@@ -823,7 +842,7 @@ class TestLasScaffold:
         import build_las
 
         record = json.loads(build_las.RECORD.read_text())
-        dist_zip = dist_path(REPO, "Miranda_LAS.zip")
+        dist_zip = outfit_zip()
         assert dist_zip.is_file(), f"missing tracked deliverable: {dist_zip}"
         with zipfile.ZipFile(dist_zip) as z:
             embedded = json.loads(z.read("Miranda_LAS/BUILD_INFO.json"))["source_inventory"]
@@ -928,7 +947,8 @@ class TestLasScaffold:
         item = identity.item_id
         unit = f"{pack_name}/assets/{identity.unit_base}"
         models = {}
-        with zipfile.ZipFile(dist_path(REPO, f"{pack_name}.zip")) as tracked:
+        zip_path = outfit_zip() if pack_name == "Miranda_LAS" else dist_path(REPO, f"{pack_name}.zip")
+        with zipfile.ZipFile(zip_path) as tracked:
             for stem in (item, f"fps_{item}"):
                 models[stem] = tmp_path / f"{stem}.model"
                 models[stem].write_bytes(tracked.read(f"{unit}/{stem}.model"))
@@ -1001,15 +1021,11 @@ class TestLasScaffold:
             # 2b.rar is the contract reference; the pipeline must not rewrite it.
             assert zipfile.is_zipfile(ref) is False
 
-    def test_tracked_miranda_las_pack(self):
-        """The built Miranda_L4D2_LAS.zip deliverable is tracked in dist/ and self-consistent."""
-        dist_zip = dist_path(REPO, "Miranda_L4D2_LAS.zip")
-        dist_sha = dist_path(REPO, "Miranda_L4D2_LAS.zip.sha256")
-        for p in (dist_zip, dist_sha):
-            assert p.is_file(), f"missing tracked deliverable: {p}"
-        raw = dist_zip.read_bytes()
-        digest = hashlib.sha256(raw).hexdigest()
-        assert dist_sha.read_text().split()[0] == digest
+    def test_outfit_build_is_installable_and_self_consistent(self):
+        """The L4D2 outfit build is a finished pack — just not a shipped one any more (D104)."""
+        dist_zip = outfit_zip()
+        assert not (dist_zip.parent / (dist_zip.name + ".sha256")).exists(), (
+            "a build intermediate carries no sidecar; only shipped packs do")
         with zipfile.ZipFile(dist_zip) as z:
             info = json.loads(z.read("Miranda_LAS/BUILD_INFO.json"))
             assert info["models_present"] is True
@@ -1145,6 +1161,7 @@ class TestLasScaffold:
                     f"(mean |diff| {off_supplied:.2f} to the supplied diffuse, {off_synth:.2f} to the synthesised eye)")
                 assert set(np.unique(head_df[1024:2048, 1024:2048, 3]).tolist()) <= {4, 8, 10}
 
+    @needs_body
     def test_officesuite_carries_the_alt_suits_and_cuts_the_palms(self):
         """OfficeSuite replaces the suit and jewelry diffuses and cuts the hands at the palms.
 
@@ -1165,7 +1182,7 @@ class TestLasScaffold:
         import dmodel
 
         stem = "officesuite"
-        with zipfile.ZipFile(dist_path(REPO, "OfficeSuite.zip")) as z:
+        with zipfile.ZipFile(OFFICE_BODY) as z:
             info = json.loads(z.read("OfficeSuite/BUILD_INFO.json"))
             model = dmodel.DieselModel.from_bytes(
                 z.read(f"OfficeSuite/assets/units/{stem}/skins/{stem}/{stem}.model"))
@@ -1199,6 +1216,7 @@ class TestLasScaffold:
             assert tex[f"{stem}_{slot}_df"]["source"] == f"references/honoka/{dds}", slot
         assert tex[f"{stem}_suit_nm"]["source"] == "references/honoka/L_8.dds"
 
+    @needs_body
     def test_officesuite_opens_the_layer_gaps_and_trims_the_shadow_caster(self):
         """The shells the in-game flakes came from stand >= 1 mm apart; the shadow caster drops two (D44).
 
@@ -1217,7 +1235,7 @@ class TestLasScaffold:
         slots = ["body", "suit", "panties", "bra", "shoes", "jewelry"]
         rng = np.random.default_rng(7)
         stem = "officesuite"
-        with zipfile.ZipFile(dist_path(REPO, "OfficeSuite.zip")) as z:
+        with zipfile.ZipFile(OFFICE_BODY) as z:
             raw = z.read(f"OfficeSuite/assets/units/{stem}/skins/{stem}/{stem}.model")
         mf = dcm.ModelFile.read(raw)
         mds = [dcm.decode_model_data(s.payload) for s in mf.by_type(dcm.MODEL_DATA)]
@@ -1245,6 +1263,7 @@ class TestLasScaffold:
             d = np.linalg.norm(A[ia][:, None, :] - B[ib][None, :, :], axis=2).min(1)
             assert d.min() >= floor, f"{a}-{b} still {d.min():.2f} cm apart (< {floor})"
 
+    @needs_body
     def test_officesuite_slims_about_the_bones_and_stays_on_the_floor(self):
         """The 5% slim is anchored per bone, so the joints, the height and the soles stay put (D42).
 
@@ -1259,7 +1278,7 @@ class TestLasScaffold:
         import dmodel
 
         stem = "officesuite"
-        with zipfile.ZipFile(dist_path(REPO, "OfficeSuite.zip")) as z:
+        with zipfile.ZipFile(OFFICE_BODY) as z:
             info = json.loads(z.read("OfficeSuite/BUILD_INFO.json"))
             model = dmodel.DieselModel.from_bytes(
                 z.read(f"OfficeSuite/assets/units/{stem}/skins/{stem}/{stem}.model"))
@@ -1298,8 +1317,10 @@ class TestLasScaffold:
         v, f = nj._head_mesh(zp)
         assert len(v) == 4508, f"{len(v)} verts, expected 4508"
         assert len(f) == 7305, f"{len(f)} tris, expected 7305"
-        assert float(np.min(v[:, 2])) == pytest.approx(142.98, abs=0.1), (
-            f"lowest head vertex z {np.min(v[:, 2]):.2f}, expected 142.98 "
+        # D105 lifted the whole head group 1.25 cm on the neck, so the skirt's lower rim rides
+        # at 144.23 cm; the collar rim (z 156-165.66) still covers it with 20 cm to spare.
+        assert float(np.min(v[:, 2])) == pytest.approx(144.23, abs=0.1), (
+            f"lowest head vertex z {np.min(v[:, 2]):.2f}, expected 144.23 "
             f"- a skirt above the collar is a skirt that is not there"
         )
 
@@ -1314,6 +1335,7 @@ class TestLasScaffold:
         import math
         import numpy as np
 
+        import build_joy_head_mods as heads
         import diesel_model as dm
 
         zp = dist_path(REPO, "Miranda_L4D2_over_Hila.zip")
@@ -1363,10 +1385,13 @@ class TestLasScaffold:
             return sub[int(np.argmax(sub[:, 1])), 1:3]
 
         eye_mask = (np.abs(v_head[:, 0]) >= 2.3) & (np.abs(v_head[:, 0]) <= 3.9) & (uv_head[:, 0] >= 0.5) & (uv_head[:, 1] < 0.5)
+        # D105 raised the head 1.25 cm on the neck (the eye line moved onto Hila's lens
+        # centres), so the windows that target chin, nose and brow moved up with it.
+        raise_z = heads.L4D2_HEAD_RAISE_CM
         cornea_max_y = float(v_head[eye_mask, 1].max())
-        chin_y, chin_z = front_yz(163.5, 165.5)
-        nose_y, nose_z = front_yz(169.0, 172.0)
-        brow_y, brow_z = front_yz(175.0, 178.5)
+        chin_y, chin_z = front_yz(163.5 + raise_z, 165.5 + raise_z)
+        nose_y, nose_z = front_yz(169.0 + raise_z, 172.0 + raise_z)
+        brow_y, brow_z = front_yz(175.0 + raise_z, 178.5 + raise_z)
         face_angle_deg = math.degrees(math.atan2(brow_y - chin_y, brow_z - chin_z))
 
         # A small setback from the D86 posture gives the eyewear trial more room.
@@ -1385,14 +1410,14 @@ class TestLasScaffold:
             f"Hila's envelope, so the D86 8-11.5° trial pitch flattens to ~7.5°"
         )
         assert 16.6 <= float(v_lash[:, 1].mean()) <= 17.8, "3D eyelashes did not follow tilted head"
-        assert 172.8 <= float(v_lash[:, 2].mean()) <= 174.4, "3D eyelashes z drifted off eye socket"
+        assert 174.05 <= float(v_lash[:, 2].mean()) <= 175.65, "3D eyelashes z drifted off eye socket"
 
         throat = v_head[
             (np.abs(v_head[:, 0]) < 0.5)
             & (v_head[:, 1] > 8.0)
             & (v_head[:, 1] < 11.5)
-            & (v_head[:, 2] >= 156.0)
-            & (v_head[:, 2] <= 163.5)
+            & (v_head[:, 2] >= 156.0 + raise_z)
+            & (v_head[:, 2] <= 163.5 + raise_z)
         ]
         _, uniq_idx = np.unique(np.round(throat[:, 1:3], 3), axis=0, return_index=True)
         throat_sorted = throat[uniq_idx][np.argsort(throat[uniq_idx, 2])]
@@ -1405,7 +1430,7 @@ class TestLasScaffold:
         """Diffuse alpha carries attenuated specular (< 80) and normal maps use PD2 layout."""
         import numpy as np
 
-        dist_zip = dist_path(REPO, "Miranda_L4D2_LAS.zip")
+        dist_zip = outfit_zip()
         with zipfile.ZipFile(dist_zip) as z:
             for stem in ("miranda_body_df", "miranda_face_df", "miranda_head_df", "miranda_eyes"):
                 raw = z.read(f"Miranda_LAS/assets/units/miranda/skins/miranda/{stem}.texture")
@@ -1433,7 +1458,7 @@ class TestLasScaffold:
         import numpy as np
         from PIL import Image
 
-        with zipfile.ZipFile(dist_path(REPO, "Miranda_LAS.zip")) as z:
+        with zipfile.ZipFile(outfit_zip()) as z:
             face = np.asarray(
                 Image.open(
                     io.BytesIO(
@@ -1602,9 +1627,9 @@ class TestLasScaffold:
         from PIL import Image
 
         for zip_name, tex_suffix, uv_scale in (
-            ("Miranda_LAS.zip", "/miranda_face_df.texture", 1.0),
+            (outfit_zip(), "/miranda_face_df.texture", 1.0),
         ):
-            zp = dist_path(REPO, zip_name)
+            zp = Path(zip_name)
             with zipfile.ZipFile(zp) as z:
                 entry = next(n for n in z.namelist() if n.endswith(tex_suffix))
                 arr = np.asarray(Image.open(io.BytesIO(z.read(entry))).convert("RGBA"))
@@ -1636,13 +1661,12 @@ def test_our_packs_have_an_orthonormal_tangent_basis():
     import diesel_model as dm
 
     specs = [
-        ("Miranda_LAS.zip", "Miranda_LAS",
-         "assets/units/miranda/skins/miranda/miranda.model"),
-        ("Miranda_LAS.zip", "Miranda_LAS",
-         "assets/units/miranda/skins/miranda/fps_miranda.model"),
+        ("Miranda_LAS", "assets/units/miranda/skins/miranda/miranda.model"),
+        ("Miranda_LAS", "assets/units/miranda/skins/miranda/fps_miranda.model"),
     ]
-    for zip_name, prefix, model_rel in specs:
-        zp = dist_path(REPO, zip_name)
+    outfit = outfit_zip()
+    for prefix, model_rel in specs:
+        zp = outfit
         with zipfile.ZipFile(zp) as z:
             mf = dm.ModelFile.read(z.read(f"{prefix}/{model_rel}"))
         for si, sec in enumerate(mf.by_type(dm.GEOMETRY)):
@@ -1650,7 +1674,7 @@ def test_our_packs_have_an_orthonormal_tangent_basis():
             n = np.asarray(geo["normals"], dtype=np.float64)
             u = np.asarray(geo["uvdir_u"], dtype=np.float64)
             v = np.asarray(geo["uvdir_v"], dtype=np.float64)
-            tag = f"{zip_name}:{model_rel}[{si}]"
+            tag = f"{outfit.name}:{model_rel}[{si}]"
             assert np.abs(np.linalg.norm(u, axis=1) - 1.0).max() < 1e-4, \
                 f"{tag}: U not unit"
             assert np.abs(np.linalg.norm(v, axis=1) - 1.0).max() < 1e-4, \

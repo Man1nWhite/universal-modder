@@ -10,8 +10,9 @@ of them.
 ## What this fork adds
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: full-body and body-only Legendary Armour
-Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt), a native
-OfficeSuite + Miranda Romance body-and-head replacement for Hila, and the fork's audio — Miranda
+Skins outfits (Miranda Lawson, Christie, Honoka), head replacements (Miranda, Geralt, plus separate
+Geralt-over-Rust v2.a long-hair and v2.b short-hair packs), a native OfficeSuite + Miranda Romance body-and-head
+replacement for Hila, and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
 (`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
@@ -26,9 +27,13 @@ pack is installed and what the pipelines share.
 ## Packs and previews
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
-  [Miranda L4D2](dist/Miranda_L4D2/), [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/).
-  The Miranda folder holds the whole-family packs: the `OfficeSuite` body, the L4D2 head over
-  Hila and the voice swap.
+  [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the whole-family
+  packs: the OfficeSuite body over the vanilla bunny outfit, the L4D2 head over Hila and the voice
+  swap. Both LAS outfits this repository used to ship are gone as packs: `OfficeSuite.zip` on
+  2026-11-28 (D103) and `Miranda_L4D2_LAS.zip` the same day (D104), their bodies built on demand
+  under `build/` — the OfficeSuite body ships inside `OfficeSuite_over_Bunny.zip`, and the L4D2
+  outfit is the model the over-Hila head pack is baked from. **The head replacement over Hila is
+  untouched and still installs.**
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
   renders stay in [`docs/renders/`](docs/renders/README.md) as the record.

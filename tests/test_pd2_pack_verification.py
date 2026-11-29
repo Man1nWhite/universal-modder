@@ -17,10 +17,12 @@ sys.path[:0] = [str(TOOLS / "pd2-las"), str(TOOLS / "pd2-port")]
 
 import check_all  # noqa: E402
 import check_mesh_geometry as mesh  # noqa: E402
-from dist_paths import dist_path  # noqa: E402
 from pack_checksum import sidecar_path, write_checksum  # noqa: E402
 
-L4D2 = dist_path(ROOT, "Miranda_L4D2_LAS.zip")
+#: The L4D2 outfit build, a build intermediate since its LAS pack was retired (D104).
+L4D2 = ROOT / "build" / "pd2-las" / "Miranda_LAS.zip"
+
+pytestmark = pytest.mark.skipif(not L4D2.is_file(), reason="the L4D2 outfit is a build intermediate (D104): `make -sC tools/pd2-las heads` writes it")
 
 
 def cli(script, *args):
