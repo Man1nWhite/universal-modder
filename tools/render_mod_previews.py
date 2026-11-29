@@ -1477,9 +1477,11 @@ def render_hila_posture_sheet(out_path: Path) -> None:
         m_raw = zf.read("Miranda L4D2 over Hila/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model")
         hdf_raw = zf.read("Miranda L4D2 over Hila/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female_head_df.texture")
         ldf_raw = zf.read("Miranda L4D2 over Hila/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female_lashes_df.texture")
+        hair_df_raw = zf.read("Miranda L4D2 over Hila/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female_hair_df.texture")
     mf_aft = dm.ModelFile.read(m_raw)
     hdf = np.asarray(Image.open(io.BytesIO(hdf_raw)).convert("RGBA"))
     ldf = np.asarray(Image.open(io.BytesIO(ldf_raw)).convert("RGBA"))
+    hair_df = np.asarray(Image.open(io.BytesIO(hair_df_raw)).convert("RGBA"))
 
     md_aft = next(
         dm.decode_model_data(s.payload)
@@ -1492,9 +1494,10 @@ def render_hila_posture_sheet(out_path: Path) -> None:
     v_aft = np.asarray(geo_aft["verts"], dtype=np.float32)
     n_aft = np.asarray(geo_aft["normals"], dtype=np.float32)
     uv_aft = np.asarray(geo_aft["uv0"], dtype=np.float32)
-    a0, a1 = md_aft["atoms"][0], md_aft["atoms"][1]
+    a0, a1, a2 = md_aft["atoms"][0], md_aft["atoms"][1], md_aft["atoms"][2]
     t0_aft = topo_aft[a0["base_index"] // 3 : a0["base_index"] // 3 + a0["tri_count"]]
     t1_aft = topo_aft[a1["base_index"] // 3 : a1["base_index"] // 3 + a1["tri_count"]]
+    t2_aft = topo_aft[a2["base_index"] // 3 : a2["base_index"] // 3 + a2["tri_count"]]
 
     # Reconstruct the pre-D86 upright L4D2 bind head deterministically from Miranda_L4D2_LAS + inverse rigid eyelashes
     c_p, s_p = bj._l4d2_posture_cos_sin()
@@ -1619,11 +1622,13 @@ def render_hila_posture_sheet(out_path: Path) -> None:
         (os_v, os_n, os_topo, os_uv, suit_tex, False, False),
         (v_aft, n_aft, t0_aft, uv_aft, hdf, False, False),
         (v_aft, n_aft, t1_aft, uv_aft, ldf, True, False),
+        (v_aft, n_aft, t2_aft, uv_aft, hair_df, True, False),
     ]
     posed_parts = [
         (os_v, os_n, os_topo, os_uv, suit_tex, False, False),
         (vo_f, no_f, t0_aft, uv_aft, hdf, False, False),
         (vo_f, no_f, t1_aft, uv_aft, ldf, True, False),
+        (vo_f, no_f, t2_aft, uv_aft, hair_df, True, False),
     ]
 
     pw, th, bh = 460, 510, 460
@@ -1671,14 +1676,14 @@ def render_hila_posture_sheet(out_path: Path) -> None:
     drs = ImageDraw.Draw(sheet)
     drs.text(
         (gap + 4, 12),
-        "dist/Miranda/Miranda_L4D2_over_Hila.zip — Forward Heister Posture & Throat Verification (D86)",
+        "dist/Miranda/Miranda_L4D2_over_Hila.zip — Heister Posture & Throat (D86; current D107 hair)",
         fill=(242, 245, 252),
         font=FONT_BOLD_16,
     )
     drs.text(
         (gap + 4, 36),
-        "+10.5° rational pitch, then +1.25 cm on the neck (D105) | Eyeball (12.00, 174.72) -> "
-        "lashes on Hila's 173.53-175.45 (cornea 16.89 cm) | Orthonormal TBN | 0/114 rim edges exposed",
+        "+10.5° rational pitch, then +1.25 cm on the neck (D105) | ME2 source hair in current panels | "
+        "lashes on Hila's 173.53-175.45 (cornea 16.89 cm) | 0/28 neck rim edges exposed",
         fill=(165, 178, 200),
         font=FONT_REG_12,
     )
