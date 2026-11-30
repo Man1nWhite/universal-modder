@@ -51,7 +51,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
-*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
+*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked), [D124](#d124--the-blend-head-is-a-sibling-pack-and-it-splices-rather-than-re-encodes-the-accepted-atlas)
 
 ## Product and routes
 
@@ -4045,3 +4045,52 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not measured:** nothing here has been in game. `runtime_verified` stays `false` (D31).
 - **Status:** holds. Corrects the T8 conclusion recorded in D121's round and refines D122's
   rebuild; the Geralt pack's new bytes are recorded in `tools/pd2-las/MODLOG.md`.
+
+### D124 — The `.blend` head is a sibling pack, and it splices rather than re-encodes the accepted atlas
+
+- **Decided:** 2026-11-30, by the owner: *"I want you to make another head replacement mod. Miranda
+  over Hila."* from `references/characters/Miranda.blend`. Asked how it should land, the owner chose
+  **a new sibling pack**, not a rebuild of `Miranda_Custom_over_Hila`.
+- **Why a sibling.** The accepted XPS pack has been in game (`docs/pd2-las/HANDOFF.md`) and its
+  in-game checklist is closed. Rebuilding it from a second source would reopen a judgement that was
+  already made, on bytes the owner has looked at. A sibling keeps `Miranda_Custom_over_Hila.zip`'s
+  tracked bytes and checksum exactly where they are, installs beside it under its own folder name,
+  and makes the two comparable: same target, same atoms, same atlas, different hair.
+- **What the two sources actually are.** Measured, not assumed. The `.blend`'s corner soup is
+  23,350 vertices / 59,848 triangles over 119,016 corners — the same counts as the accepted pack,
+  and all six tile UV sets match it to **< 1e-6** (eyes 497/497, face 4,315/4,315, hair
+  11,171/11,171, lashes 322/322, neck 777/777, scalp 4,189/4,189). What is genuinely new is the
+  hair's sculpt: neighbours on the skin differ by median 0.0008 cm, but the hair reaches 45.6 cm of
+  displacement and the crown 4 cm wider than the shipped head. There is no second skin to paint.
+- **Decision:**
+  1. **Weights are carried across, not re-derived.** The scene's own armature is a Blender rig; the
+     pack needs Hila's four-bone palette. Weights are copied from the accepted pack per
+     `(tile, rounded UV)`, with a nearest-UV fallback inside the same tile gated at `1e-5` — never
+     nearest in 3-D, because the two eyeballs share one UV island and a position match lands on the
+     wrong eye (5.30 cm off). A dominant-bone filter in 3-D also fails: scene vertex 83662's exact UV
+     counterpart is 3.9 cm away with identical weights, and no same-bone sibling is within 8 cm.
+     Result: every row sums to 1 within 8.76e-6, and the palette divides like the accepted pack's
+     (head 0.9656 vs 0.9654, neck 0.0344 vs 0.0346).
+  2. **The atlas is spliced, not re-encoded.** Re-encoding the accepted atlas through BC3 moves texels
+     by up to **28 levels** at block boundaries even where the source arrays are identical (measured),
+     and up to 102 in the neck tile. That is a silent restyle of art the owner accepted. So every tile
+     but `hair` is copied out of the shipped DDS **block for block**, at every mip, and only the hair
+     tile comes from the rebuild. The albedo ends up byte-identical to the accepted pack — the scene's
+     D118 raven-black hair art and the shipped lashes *are* the accepted art on the same islands —
+     and the normal map differs in the hair tile only (60.5% of it, max 61 levels), which is exactly
+     where the sculpt lives.
+  3. **`dress_cards` mutates the dict it is handed.** It returns a new dict *and* updates the
+     caller's, so composing the hair art in place left the albedo atlas holding pre-dress tiles and
+     `head_atlas` silently shipped the sibling's hair tile back. Caught by a byte-identity check on
+     the atlas, not by looking at a render. The builder passes it a copy.
+  4. **The portrait samples the assembled atlas**, not the two rebuilt tiles, and comes from
+     `joy.render_head_portrait` — `xps_builder._portrait` on cutout tiles yields a black HUD icon.
+- **Bytes:** `dist/Miranda/Miranda_Blend_over_Hila.zip`, nine members under `Miranda Blend over Hila/`
+  — the same nine, at the same paths, as the accepted pack, so the two install alike. The accepted
+  pack's zip is not touched.
+- **Not this:** no retune of D118's hair treatment (gloss 20, normal strength 0.45, orthonormal
+  tangents) — the owner declined it unless measurement forced it, and measurement did not. No change
+  to the target unit, the two atoms, the materials or the object XML.
+- **Not measured:** nothing here has been in game. `runtime_verified` stays `false` (D31).
+- **Status:** holds. Renders at `docs/renders/miranda/model/blend-head/miranda_blend_over_hila_sheet.png`
+  (built on `--only-blend-head`, D110); the round is in `tools/pd2-las/MODLOG.md`.

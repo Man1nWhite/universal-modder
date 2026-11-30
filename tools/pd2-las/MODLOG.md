@@ -1,3 +1,50 @@
+## 2026-11-30 — a second Miranda head, from the owner's `.blend`, as a sibling pack (D124)
+
+**The ask.** *"I want you to make another head replacement mod. Miranda over Hila."* with
+`references/characters/Miranda.blend` linked. Asked how it should land, the owner chose **a new
+sibling pack** over rebuilding `Miranda_Custom_over_Hila`: that pack is in game and its checklist is
+closed, so its bytes stay where they are and the two can be compared side by side.
+
+**What the scene turned out to be.** Not a second skin. `tools/pd2-las/miranda_blend_from_scene.py`
+reads the `.blend` through `bpy` 5.0.1 (the file is zstd-compressed and 5.1-authored; 4.2 refuses it)
+into the tracked digest `references/miranda_blend/head.json`: 23,350 v / 39,672 t corners-to-soup,
+**119,016 corners**, 23,350 v / 59,848 tris once split into the pack's two atoms — the accepted
+pack's own counts. Every unique scene UV matches a sibling UV in the same tile to **< 1e-6** (eyes
+497/497, face 4,315/4,315, hair 11,171/11,171, lashes 322/322, neck 777/777, scalp 4,189/4,189). The
+new thing is the hair sculpt: skin neighbours within 0.0008 cm median, hair up to **45.6 cm**, crown
+4 cm wider, and a fuller, wavier silhouette with separate locks.
+
+**What was built.** `tools/build_miranda_blend_mod.py` (`make blendo`): the scene soup re-packed into
+the accepted pack's atom split (skin 10,275 v / 19,496 t, cards 13,075 v / 40,352 t), weights carried
+across per `(tile, rounded UV)` with a same-tile nearest fallback gated at `1e-5` (rows sum to 1
+within 8.76e-6; palette division head 0.9656 vs 0.9654), the accepted model's materials, object XML
+and HUD icon reused. The atlases are **spliced**: only the `hair` tile's BC3 blocks, at every mip,
+come from the rebuild — the rest is the shipped DDS block for block.
+
+**Why splicing, not re-encoding.** Re-encoding the accepted atlas through BC3 moves texels by up to
+28 levels at block boundaries even when the source arrays are identical, and by 102 in the neck tile.
+That would restyle art the owner accepted, silently. With the splice, `_head_df` is **byte-identical**
+to the accepted pack — the scene's D118 raven-black hair and the shipped lashes are the accepted art
+on the same islands — and `_head_nm` differs in the hair tile alone (60.5% of its texels, max 61
+levels), which is where the sculpt is.
+
+**One real defect caught by the bytes.** `build_xps_head_mods.dress_cards` returns a new dict *and*
+updates the one handed to it. Composing the hair art in place left the atlas holding pre-dress tiles
+and the first assembly shipped the sibling's hair tile straight back — invisible in a render, obvious
+in a byte comparison. The builder now passes a copy.
+
+**Bytes.** `dist/Miranda/Miranda_Blend_over_Hila.zip` — nine members under `Miranda Blend over Hila/`,
+the same nine paths as the accepted pack. `Miranda_Custom_over_Hila.zip` is untouched and still
+verifies against its own checksum. Sheet: `docs/renders/miranda/model/blend-head/miranda_blend_over_hila_sheet.png`
+(`--only-blend-head`). Tests: `tests/test_miranda_blend_pack.py`, 16 cases — digest against the scene
+it names, counts, bounds, the atom split, the private material group, the palette division, the UV
+identity, atlas byte-identity, the normal-map delta confined to hair, the geometry actually moving,
+and the sibling's bytes not moving.
+
+**Not measured.** Nothing here has been in game; `runtime_verified` stays `false`. D118's hair
+treatment was not retuned — the owner's instruction was to keep it unless measurement forced a change,
+and the only measurement that moved was the sculpt's normals.
+
 ## 2026-11-30 — the review round: the VTF fixture was the bug, and four readers get their bounds checks (D123)
 
 **The ask.** *"Check other branches for good code"* — a cross-review of four independent
