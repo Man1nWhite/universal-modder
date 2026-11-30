@@ -13,9 +13,6 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
-import sys as _dist_sys
-_dist_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
-from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
 import pytest
@@ -23,21 +20,15 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
-import build_las  # noqa: E402
 import determinism  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import fresh  # noqa: E402
 import status  # noqa: E402
 import tangents  # noqa: E402
-
-LAS_PACKS = (("Miranda_LAS", "miranda"),)
+from dist_paths import dist_path  # noqa: E402
 
 #: an eight-vertex box in every first-person model, copied from fps_2b.model as it is
 TEMPLATE_BOX = 777890663
-
-#: The L4D2 outfit build the head packs and this module used to read (its LAS pack is retired, D104).
-#: The L4D2 LAS route itself was retired on 2026-11-29: the outfit can no longer be built.
-OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
 
 
 # ------------------------------------------------------------------ rounding
@@ -67,80 +58,10 @@ def test_a_mean_is_rounded_to_the_nearest_and_a_half_goes_up_on_every_machine():
         with pytest.raises(determinism.TooClose):
             determinism.rounded(np.array([1.0, value]), "x")
     assert determinism.rounded(np.array([boundary + 3e-9, boundary - 3e-9]), "x").tolist() == [8.0, 7.0]
-    dark = np.zeros((2, 2, 4), dtype=np.uint8)
-    dark[..., :3] = [[[5, 5, 5], [5, 5, 5]], [[6, 6, 6], [6, 6, 6]]]
-    assert build_las.mip_levels(dark)[1][0, 0].tolist() == [6, 6, 6, 0]
     assert determinism.above(np.array([0.0, 0.5, 1.0]), 0.02, "x").tolist() == [False, True, True]
     with pytest.raises(determinism.TooClose):
         determinism.above(np.array([0.0, 0.02 + 5e-10]), 0.02, "x")
     assert determinism.SHIFT == 2.0 ** -25
-
-
-@pytest.mark.skip(reason="the L4D2 LAS route was retired on 2026-11-29: the eye picture input "
-                          "(references/textures/EYE_Diff.png) was deleted; the test kept for the record")
-def test_the_eye_is_the_same_picture_on_every_machine():
-    """The LAS eye is the supplied picture resampled: whole numbers, one Pillow call, no drawn values.
-
-    It used to be drawn here (`eye_values`/`draw_eye`), and its values sat close
-    enough to a rounding boundary that the bytes depended on the machine's math
-    library. The pack wears `references/textures/EYE_Diff.png` now (2026-11-27):
-    a crop of the picture through one `resize`, into a uint8 array, so there is
-    nothing left to round. What is pinned here is that the sampling is still that
-    picture - the same bytes twice, the picture's own centre, its iris where the
-    gloss says it is - and that the gloss is the three whole values it names.
-    """
-    from PIL import Image
-
-    eye = build_las.supplied_eye_values()
-    assert eye.dtype == np.uint8 and eye.shape == (build_las.EYE_SIZE, build_las.EYE_SIZE, 4)
-    assert sorted(np.unique(eye[..., 3]).tolist()) == sorted(build_las.EYE_GLOSS)
-    assert np.array_equal(build_las.supplied_eye_values(), eye)          # no cache, no randomness
-    # the picture's centre is its pupil, and the eye's centre is that pupil at gloss 4
-    picture = np.asarray(Image.open(build_las.EYE_DIFFUSE).convert("RGB"))
-    assert picture[picture.shape[0] // 2, picture.shape[1] // 2].tolist() == [2, 2, 3]
-    assert eye[256, 256].tolist() == [2, 2, 3, 4]
-    # the gloss bands follow the picture's iris: 10 on the iris, 8 outside it
-    side = build_las.EYE_SIZE
-    centre = (np.arange(side) + 0.5) / side - 0.5
-    radius = np.hypot(centre[None, :], centre[:, None])
-    iris = eye[..., 3][(radius > 0.15) & (radius < 0.19)]
-    sclera = eye[..., 3][radius > 0.30]
-    assert set(np.unique(iris).tolist()) == {10} and set(np.unique(sclera).tolist()) == {8}
-
-
-def _function(path: str, name: str) -> str:
-    text = (REPO / path).read_text(encoding="utf-8")
-    start = text.index(f"\ndef {name}(")
-    return text[start:text.index("\ndef ", start + 1)]
-
-
-def test_what_the_build_draws_is_float64_and_cut_off_with_the_margin():
-    """The paint functions: no float32, no hypot, no power for a square, and every cut through determinism."""
-    drawn = {"tools/pd2-las/build_las.py": {"eye_weights": (), "repaint_face": ("floor8(", "above(")},
-             "tools/build_joy_head_mods.py": {"build_crisp_miranda_eye_texture": ("determinism.floor8(",),
-                                              "shade_nostril_cavities": ("determinism.floor8(",)}}
-    for path, functions in drawn.items():
-        for name, needs in functions.items():
-            source = _function(path, name)
-            for old in ("float32", "np.hypot", "** 2", "** 4"):
-                assert old not in source, f"{name} in {path}: {old} is back"
-            for call in needs:
-                assert call in source, f"{name} in {path} does not round with {call}"
-    # the casts that are left are of whole numbers: gloss chosen by a comparison
-    assert _function("tools/build_joy_head_mods.py", "build_crisp_miranda_eye_texture").count(".astype(np.uint8)") == 1
-    assert _function("tools/build_joy_head_mods.py", "shade_nostril_cavities").count(".astype(np.uint8)") == 1
-    assert ".astype(np.uint8)" not in _function("tools/pd2-las/build_las.py", "repaint_face")
-
-
-def test_the_repaint_paints_the_sockets_and_the_lash_lines_and_nothing_else():
-    flat = np.full((1024, 1024, 4), 200, dtype=np.uint8)
-    flat[..., 3] = 30
-    painted = build_las.repaint_face(flat)
-    moved = (painted[..., :3] != flat[..., :3]).any(axis=2)
-    assert 0.004 < moved.mean() < 0.03, moved.mean()                  # the sockets and the lash lines
-    assert not moved[:200].any() and not moved[600:900].any()         # nowhere else
-    assert int(painted[..., :3][moved].max()) <= 199
-    assert set(np.unique(painted[..., 3]).tolist()) == {2, 4, 30}
 
 
 # ------------------------------------------------------------ tangent frames
@@ -192,35 +113,35 @@ def _geometries(data: bytes):
         yield geometry, dm.decode_geometry(by_id[geometry].payload), face_lists
 
 
-@pytest.mark.skipif(not OUTFIT.is_file(),
-                    reason="the L4D2 outfit is a build intermediate: the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
 def test_tangent_frames_in_the_tracked_models_follow_from_the_file():
-    """Every U and V direction of the four tracked Miranda models, bit for bit, from the positions, normals and UVs beside it.
+    """Every U and V direction of the six tracked OfficeSuite_over_Bunny models, bit for bit, from the positions, normals and UVs beside it.
 
     That is what makes them independent of the machine: this test computes them
     again on whatever CPU runs it. Before 2026-11-12 they came from the float64
     values of the build, and 1,484 of them had a sign that rounding had chosen.
     """
+    bunny = dist_path(REPO, "OfficeSuite_over_Bunny.zip")
+    if not bunny.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
     checked = ruled = 0
-    for pack, unit in LAS_PACKS:
-        with zipfile.ZipFile(OUTFIT if pack == "Miranda_LAS" else dist_path(REPO, f"{pack}.zip")) as z:
-            for name in (f"{unit}.model", f"fps_{unit}.model"):
-                for geometry, geo, face_lists in _geometries(z.read(f"{pack}/assets/units/{unit}/skins/{unit}/{name}")):
-                    if not geo["uvdir_u"]:
-                        continue
-                    if geometry == TEMPLATE_BOX:                  # not made here: byte for byte the 2B template's
-                        assert geo["vert_count"] == 8
-                        continue
-                    stored = [np.asarray(geo[key], np.float32).tobytes() for key in ("uvdir_u", "uvdir_v")]
-                    for faces in face_lists:
-                        u, v, by_rule = tangents.tangent_frames(geo["verts"], geo["normals"], geo["uv0"], faces, details=True)
-                        if [np.asarray(u, np.float32).tobytes(), np.asarray(v, np.float32).tobytes()] == stored:
-                            break
-                    else:
-                        raise AssertionError(f"{pack} {name} geometry {geometry}: the frames do not follow from the file")
-                    checked += 1
-                    ruled += len(by_rule)
-    assert checked == 5 and ruled >= 88, (checked, ruled)  # measured on the Miranda_LAS models 2026-11-26
+    with zipfile.ZipFile(bunny) as z:
+        for member in sorted(n for n in z.namelist() if n.endswith(".model")):
+            for geometry, geo, face_lists in _geometries(z.read(member)):
+                if not geo["uvdir_u"]:
+                    continue
+                if geometry == TEMPLATE_BOX:                  # not made here: byte for byte the 2B template's
+                    assert geo["vert_count"] == 8
+                    continue
+                stored = [np.asarray(geo[key], np.float32).tobytes() for key in ("uvdir_u", "uvdir_v")]
+                for faces in face_lists:
+                    u, v, by_rule = tangents.tangent_frames(geo["verts"], geo["normals"], geo["uv0"], faces, details=True)
+                    if [np.asarray(u, np.float32).tobytes(), np.asarray(v, np.float32).tobytes()] == stored:
+                        break
+                else:
+                    raise AssertionError(f"{member} geometry {geometry}: the frames do not follow from the file")
+                checked += 1
+                ruled += len(by_rule)
+    assert checked == 6 and ruled >= 300, (checked, ruled)
 
 
 # ------------------------------------------------------------- the code path
@@ -231,9 +152,7 @@ def _plain_env(**extra) -> dict:
     return {**env, **extra}
 
 
-# Romance is the DODB pipeline and deliberately has no code-path guard.
-ENTRY_POINTS = list(dict.fromkeys(cmd[0] for tgt, cmd in fresh.BUILDERS.items() if tgt != "lawson"))
-ENTRY_POINTS.append("tools/pd2-las/build_las.py")  # also a standalone scaffold tool
+ENTRY_POINTS = list(dict.fromkeys(cmd[0] for cmd in fresh.BUILDERS.values()))
 
 
 @pytest.mark.parametrize("entry_point", ENTRY_POINTS)

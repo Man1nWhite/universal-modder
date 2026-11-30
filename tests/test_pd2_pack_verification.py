@@ -19,10 +19,10 @@ import check_all  # noqa: E402
 import check_mesh_geometry as mesh  # noqa: E402
 from pack_checksum import sidecar_path, write_checksum  # noqa: E402
 
-#: The L4D2 outfit build, a build intermediate since its LAS pack was retired (D104).
-L4D2 = ROOT / "build" / "pd2-las" / "Miranda_LAS.zip"
-
-pytestmark = pytest.mark.skipif(not L4D2.is_file(), reason="the L4D2 outfit is a build intermediate (D104): the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
+#: Live tracked Diesel `.model` pack with multi-drawable `.object` XML (g_body, g_head, g_hands, s_body).
+MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"
+#: Live tracked soundbank/VO pack without `.model` entries.
+VO_PACK = ROOT / "dist" / "Geralt" / "Geralt_VO_over_Rust.zip"
 
 
 def cli(script, *args):
@@ -32,20 +32,30 @@ def cli(script, *args):
 
 def test_selected_pack_only_gets_its_own_checksum_and_geometry(tmp_path):
     pack = tmp_path / "selected pack.zip"
-    shutil.copyfile(L4D2, pack)
+    shutil.copyfile(MODEL_PACK, pack)
     write_checksum(pack)
     result = cli("check_all.py", "--pack", pack)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "all 2 stages passed" in result.stdout
     assert "not a full outfit audit" in result.stdout
-    assert "19325 triangles" in result.stdout
+    assert "131480 triangles" in result.stdout
     assert "normal-map convention" not in result.stdout and "mutations" not in result.stdout
+
+
+def test_selected_non_model_pack_skips_geometry_cleanly(tmp_path):
+    pack = tmp_path / "selected vo.zip"
+    shutil.copyfile(VO_PACK, pack)
+    write_checksum(pack)
+    result = cli("check_all.py", "--pack", pack)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "all 2 stages passed" in result.stdout
+    assert "no .model entries in archive" in result.stdout
 
 
 @pytest.mark.parametrize("content", [None, b"", b"0" * 64 + b"  not-the-pack.zip\n"])
 def test_selected_pack_with_invalid_sidecar_fails_as_a_check(tmp_path, capsys, content):
     pack = tmp_path / "pack.zip"
-    shutil.copyfile(L4D2, pack)
+    shutil.copyfile(MODEL_PACK, pack)
     if content is not None:
         sidecar_path(pack).write_bytes(content)
     assert check_all.main(["--pack", str(pack)]) == 1
@@ -57,10 +67,10 @@ def test_selected_pack_with_invalid_sidecar_fails_as_a_check(tmp_path, capsys, c
 @pytest.mark.parametrize("changed", ["stale-names", "one-stale-name", "all-disabled"])
 def test_mesh_geometry_rejects_missing_enabled_drawables(tmp_path, capsys, changed):
     pack = tmp_path / "bad-drawables.zip"
-    with zipfile.ZipFile(L4D2) as good, zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as bad:
+    with zipfile.ZipFile(MODEL_PACK) as good, zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as bad:
         for name in good.namelist():
             data = good.read(name)
-            if name.endswith("/miranda.object"):
+            if name.endswith("/npc_criminal_ecp_female.object"):
                 tree = ET.fromstring(data)
                 listed = [e for e in tree.findall(".//graphics//object") if e.get("enabled") == "true"]
                 assert len(listed) > 1  # keep one drawable unchanged for the partial case
@@ -74,16 +84,16 @@ def test_mesh_geometry_rejects_missing_enabled_drawables(tmp_path, capsys, chang
     assert mesh.main([str(pack)]) == 1
     output = capsys.readouterr().out
     if changed != "one-stale-name":
-        assert "no analyzable triangles in third person (miranda)" in output
+        assert "no analyzable triangles in third person (npc_criminal_ecp_female)" in output
     else:
         assert "stale_" in output and "enabled drawables missing geometry" in output
 
 
 def test_mesh_geometry_names_uncovered_drawables(tmp_path, capsys, monkeypatch):
     pack = tmp_path / "no-tangents.zip"
-    with zipfile.ZipFile(L4D2) as good, zipfile.ZipFile(pack, "w") as bad:
+    with zipfile.ZipFile(MODEL_PACK) as good, zipfile.ZipFile(pack, "w") as bad:
         for entry in good.namelist():
-            if entry.endswith(("/miranda.model", "/miranda.object")):
+            if entry.endswith(("/npc_criminal_ecp_female.model", "/npc_criminal_ecp_female.object")):
                 bad.writestr(entry, good.read(entry))
     decode = mesh.Geometry
 

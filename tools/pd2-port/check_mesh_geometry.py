@@ -14,10 +14,8 @@ Drawables without the needed streams (for example legacy shadow meshes) are
 reported as uncovered. Tangent agreement is a diagnostic, not a pass threshold.
     python tools/pd2-port/check_mesh_geometry.py [pack.zip]
 
-The analysis works on any Diesel model pack zip: it discovers the third-person
-and optional first-person ``.model`` entries inside the archive automatically
-(defaulting to ``build/pd2-las/Miranda_LAS.zip``, the L4D2 outfit build; the LAS pack that
-used to ship it is retired, D104).
+The analysis works on Diesel `.model` pack zips with self-contained enabled
+drawables (defaulting to ``dist/Miranda/OfficeSuite_over_Bunny.zip``).
 """
 from __future__ import annotations
 
@@ -38,8 +36,8 @@ sys.path.insert(0, str(HERE))
 
 from dmodel import DieselModel, hash_str  # noqa: E402
 
-#: The L4D2 outfit build, written on demand (the LAS pack that used to ship it is retired, D104).
-PACK = ROOT / "build" / "pd2-las" / "Miranda_LAS.zip"
+#: Default tracked Diesel `.model` pack checked when no path is supplied on the CLI.
+PACK = ROOT / "dist" / "Miranda" / "OfficeSuite_over_Bunny.zip"
 
 
 # ------------------------------------------------------------------ helpers

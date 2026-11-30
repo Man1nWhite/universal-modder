@@ -168,7 +168,7 @@ TWIST_TO_ROLL = 1.0
 #: player picks is bound to `Hand`, and skin bound to it too goes where the glove's cuff goes
 #: instead of lagging behind it in a bent-wrist weapon pose (D73).
 HAND_BLEND_CM = (-3.2, -0.6)
-#: Kept strictly below 0.5: `tests/test_palm_cut.py` and `tests/test_hila_body_override.py`
+#: Kept strictly below 0.5: `tests/test_palm_cut.py` and `tests/test_bunny_body_mod.py`
 #: require that no vertex in the shipped `g_body` is *dominated* by a hand bone, and the
 #: `ForeArmRoll` the ramp gives the same vertices is what keeps it out of the majority.
 HAND_BLEND_MAX = 0.30

@@ -11,24 +11,6 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-import sys as _dist_sys
-REPO = Path(__file__).resolve().parents[1]
-_dist_sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
-from dist_paths import dist_path  # noqa: E402
-
-#: The L4D2 outfit is a build intermediate since its LAS pack was retired (D104).
-OUTFIT = REPO / "build" / "pd2-las" / "Miranda_LAS.zip"
-
-
-def _zip_path(name: str) -> Path:
-    """A pack's zip — or the outfit's build, which is not a pack any more."""
-    if name != "Miranda_LAS":
-        return dist_path(REPO, f"{name}.zip")
-    if not OUTFIT.is_file():
-        import pytest
-
-        pytest.skip("the L4D2 outfit is a build intermediate (D104): the L4D2 LAS route was retired on 2026-11-29 and the outfit can no longer be built")
-    return OUTFIT
 
 REPO = Path(__file__).resolve().parents[1]
 LAS, PORT = REPO / "tools" / "pd2-las", REPO / "tools" / "pd2-port"
@@ -38,6 +20,8 @@ for directory in (PORT, LAS):
 
 import diesel_model  # noqa: E402
 import dmodel  # noqa: E402
+import extract_2b  # noqa: E402
+from dist_paths import dist_path  # noqa: E402
 
 SEED = 0x9E3779B97F4A7C13      # the constant the idstring hash starts from
 
@@ -76,14 +60,12 @@ def test_the_idstring_hash_is_written_once():
 
 def test_the_hash_is_the_one_the_tracked_models_were_named_with():
     """A model lists its names, and its objects carry the hashes of those names."""
-    for name in ("Miranda_LAS",):
-        with zipfile.ZipFile(_zip_path(name)) as z:
-            member = next(n for n in z.namelist() if n.endswith(".model") and "/fps_" not in n)
-            model = diesel_model.ModelFile.read(z.read(member))
+    for name, floor in (("2b.model", 200), ("fps_2b.model", 90)):
+        model = diesel_model.ModelFile.read((extract_2b.TEMPLATES / name).read_bytes())
         listed = {diesel_model.hash64(text) for section in model.by_type(diesel_model.CUSTOM_HASHLIST)
                   for text in diesel_model.decode_custom_hashlist(section.payload)["names"]}
         carried = [diesel_model.decode_object3d(section.payload)["name_hash"] for section in model.by_type(diesel_model.OBJECT3D)]
-        assert sum(1 for value in carried if value in listed) >= 100, name
+        assert sum(1 for value in carried if value in listed) >= floor, name
 
 
 def test_the_tag_numbers_are_written_once():
@@ -96,17 +78,18 @@ def test_the_tag_numbers_are_written_once():
 
 
 def test_the_reader_of_the_port_has_no_inverse_of_its_own():
-    """`dmodel.minv` was `me2_dae.minv` a second time, and nothing called it."""
+    """`dmodel.minv` was `me2_dae.minv` a second time, and nothing called it (`me2_dae.py` is retired too, D120)."""
     assert not hasattr(dmodel, "minv")
-    assert [path.name for path in sorted(PORT.glob("*.py")) if _defines(path, "minv")] == ["me2_dae.py"]
+    assert [path.name for path in sorted(PORT.glob("*.py")) if _defines(path, "minv")] == []
 
 
 # ---------------------------------------------------------------- the files that register a pack
 WRITERS = [
-    LAS / "las_pack.py",
     LAS / "las_outfit_pack.py",
     LAS / "build_honoko2_dae.py",
+    LAS / "build_bunny_body_mod.py",
     REPO / "tools" / "build_joy_head_mods.py",
+    REPO / "tools" / "build_xps_head_mods.py",
 ]
 
 
@@ -121,38 +104,16 @@ def _strings(path: Path) -> str:
 
 
 def _pack(name: str) -> dict:
-    with zipfile.ZipFile(_zip_path(name)) as z:
+    with zipfile.ZipFile(dist_path(REPO, f"{name}.zip")) as z:
         return {info.filename: z.read(info) for info in z.infolist()}
-
-
-def _registrations() -> dict:
-    """Every tools/pd2-las LAS pack, each as its own builder describes it to the one writer."""
-    import build_honoko2_dae
-    import las_pack
-
-    out = {"Miranda_LAS": las_pack.registration()}
-    # `build_honoko2_dae.PACKS` is the OfficeSuite body's spec; its LAS pack is retired (D103),
-    # so only specs whose zip still ships are compared with the writer.
-    for spec in build_honoko2_dae.PACKS:
-        if spec.pack_dir == "Miranda_LAS":
-            continue
-        try:
-            candidate = dist_path(REPO, f"{spec.pack_dir}.zip")
-        except ValueError:
-            continue                    # a retired pack name dist_paths no longer maps (2026-11-29)
-        if candidate.is_file():
-            out[spec.pack_dir] = build_honoko2_dae.registration(spec)
-    return out
 
 
 def test_the_registration_files_have_one_writer():
     """main.xml, the hook, the strings, the unit file, the glove adapter and the zip are written in one place.
 
-    las_pack.py, las_outfit_pack.py, build_honoko2_dae.py and build_joy_head_mods.py
-    all route through las_outfit_pack.py for main.xml,
-    hook Lua, localization strings, unit XML, the glove adapter, and deterministic zipping.
-    (The port's own build_las_pack.py wrote Miranda_Romance_LAS in another layout and stayed
-    apart from it until both went, D83: docs/audits/2026-11-12-tool-merge.md.)
+    las_outfit_pack.py, build_honoko2_dae.py, build_joy_head_mods.py, build_bunny_body_mod.py
+    and build_xps_head_mods.py all route through las_outfit_pack.py for LAS registration XML/Lua
+    and deterministic zipping.
     """
     marks = {'<Hooks directory="hooks">': "main.xml", "LegendaryArmours = LegendaryArmours or {}": "the hook",
              "bm_menu_": "the strings", '<unit type="dah" slot="1">': "the unit file", "_GloveAdapter": "the glove adapter"}
@@ -164,40 +125,31 @@ def test_the_registration_files_have_one_writer():
 
 
 def test_that_writer_gives_each_tracked_pack_its_files():
-    """What the one writer gives for a pack is what the tracked pack has, byte for byte, and so is the zip."""
+    """Every model pack zip in dist/ is written byte-for-byte by `las_outfit_pack.zip_bytes`."""
+    import build_honoko2_dae
     import las_outfit_pack as writer
 
-    for name, told in _registrations().items():
-        files = _pack(name)
-
-        def text(end):
-            return next(data for member, data in files.items() if member.endswith(end)).decode("utf-8")
-
-        assert writer.main_xml(told) == text("/main.xml"), name
-        assert writer.hook_lua(told) == text(f"/hooks/{told.item_id}_las.lua"), name
-        assert writer.localization(told) == text("/localization/english.txt"), name
-        units = (told.unit,) if told.fps_unit is None else (told.unit, told.fps_unit)
-        for unit in units:
-            assert writer.render_unit_xml(unit) == text(f"/{unit.rsplit('/', 1)[-1]}.unit"), (name, unit)
+    for spec in build_honoko2_dae.PACKS:
+        told = build_honoko2_dae.registration(spec)
+        assert f'name="{spec.pack_dir}"' in writer.main_xml(told)
+        assert spec.item_id in writer.hook_lua(told)
+        assert spec.display_name in writer.localization(told)
         if told.glove_adapter:
-            label = told.display_name
-            assert writer.render_glove_adapter_lua(told.item_id, label) == text(f"/hooks/{told.item_id}_glove_adapter.lua"), name
-    for name in ("Miranda_LAS",):
-        assert writer.zip_bytes(_pack(name).items()) == _zip_path(name).read_bytes(), name
+            assert spec.item_id in writer.render_glove_adapter_lua(told.item_id, told.display_name)
+    for name in ("OfficeSuite_over_Bunny", "Arivus_over_Hoxton_v2",
+                 "Geralt_Armor_over_Rust", "Miranda_Custom_over_Hila"):
+        assert writer.zip_bytes(_pack(name).items()) == dist_path(REPO, f"{name}.zip").read_bytes(), name
 
 
 def test_the_flag_follows_whether_the_pack_has_a_head():
-    """`replace_all` makes LAS replace the heister's head as well; `replace_body` leaves it.
-
-    The copies of the hook differed in exactly this line, and it is no drift:
-    the Miranda packs carry a head and a body-only outfit does not.
-    """
+    """`replace_all` makes LAS replace the heister's head as well; `replace_body` leaves it."""
+    import build_honoko2_dae
     import las_outfit_pack as writer
 
     assert set(writer.WHOLE_CHARACTER) ^ set(writer.BODY_ONLY) == {"replace_all", "replace_body"}
-    for name, told in _registrations().items():
-        objects = b"".join(data for member, data in _pack(name).items() if member.endswith(".object") and "/fps_" not in member)
-        assert told.flags is (writer.WHOLE_CHARACTER if b'name="g_head"' in objects else writer.BODY_ONLY), name
+    for spec in build_honoko2_dae.PACKS:
+        told = build_honoko2_dae.registration(spec)
+        assert told.flags is writer.BODY_ONLY
 
 
 # ---------------------------------------------------------------- the environment

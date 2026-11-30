@@ -43,6 +43,13 @@ tags: [payday-2, las, moog, outfit, porting, rigging, materials, render-template
 > (`pose_zoom.py` and `glove_check.py` render with it). The techniques stand.
 > The code is in history: `git show 19ca55a:tools/pd2-las/build_models.py`,
 > and likewise for the others.
+>
+> **2026-11-26 / 2026-11-30 (D83, D120):** the automated ME2 → LAS port in
+> `tools/pd2-port/` (`build_las_pack.py`, `rig_target.py`, `las_model.py`,
+> `me2_dae.py`, `check_guide_compliance.py`) and the LAS-era diagnostic CLIs
+> (`pose_preview.py`, `pose_zoom.py`, `glove_check.py`) were retired and pruned;
+> `tools/pd2-port/` now retains `dmodel.py`, `dds.py`, `check_mesh_geometry.py`,
+> `check_all.py`, `check_links.py`, and `check_skip_budget.py`.
 
 ## Setup
 

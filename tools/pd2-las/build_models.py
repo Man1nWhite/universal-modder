@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Author Diesel .model files for the Miranda LAS outfit from the L4D2 source.
+"""Author PAYDAY 2 Diesel `.model` units onto the 2B player skeleton.
 
-This is the model-authoring stage of tools/pd2-las. It converts the compiled
-Source meshes (MDL/VVD/VTX inside l4d2_miranda_lawson_1.zip) into PAYDAY 2
-Diesel .model units, skinned to the standard player skeleton as embedded in the
-2B reference pack (2b.rar).
+Shared retargeting, mesh-authoring, FPS-arm cutting, palm-plane measurement, and
+`.model` assembly routines used by `tools/pd2-las/build_honoko2_dae.py` (the
+`OfficeSuite` body intermediate behind `OfficeSuite_over_Bunny.zip`) and its
+preview/verification helpers.
 
-Conversion conventions (all mirrored from 2b.model, which is a known-good
-in-game LAS outfit):
+Conversion conventions (all mirrored from `2b.model`, which is a known-good
+in-game outfit template):
 
 - geometry vertices/normals in world-at-bind space (z-up, cm, feet at z=0);
   transfer per influence bone: v' = sum w_j * v_src * inv(S_j) * W_map(j)
-  with S = Source bind world (model units) and W = template bind world (cm).
+  with S = source bind world (model units) and W = template bind world (cm).
 - SkinBones.Rotations[i] = inv(bone world), root = Hips, Global = Hips world;
   drawable objects keep the template's own transform (= inv(Hips world)).
 - BLENDINDICES0 = 4x u16 palette indices (0-based into the skin palette),
   BLENDWEIGHT0 = 3 floats. SKINNED_3WEIGHTS render template matches.
 - UVs follow the payday2-model-tool GLTF import convention: internal
   (u, 1 - v_smd); the codec writes disk (u, -internal_v).
-- triangle winding reversed from the Source (DirectX CW) to Diesel/GLTF CCW.
+- triangle winding reversed from Source (DirectX CW) to Diesel/GLTF CCW.
 
 Matrix conventions (read before touching retarget_maps / transfer_group):
 
@@ -34,27 +34,10 @@ Matrix conventions (read before touching retarget_maps / transfer_group):
   s_core} — an affine with a rank-1 axial stretch along the segment axis v.
   Radial thickness is scaled by s_core, axial length by lam. Do not call it
   a similarity in comments or docs.
-
-Usage (from the repo root):
-  bash tools/pd2-las/recover_env.sh        # once: .venv + the 2B templates
-  .venv/bin/python tools/pd2-las/build_models.py [--templates DIR] [--out DIR]
-
---templates is the directory holding 2b.model and fps_2b.model from
-references/templates/2b.rar. It defaults to DEFAULT_TEMPLATES, the tracked
-references/templates/2b/ that extract_2b.py names.
-
-The finished zip is a **build intermediate**, not a shipped pack: the LAS pack that used to carry it
-was retired on 2026-11-28 (D104), and what still needs the
-outfit is the over-Hila head pack, which takes Miranda's face out of it. `ensure_outfit()` writes it to
-`build/pd2-las/Miranda_LAS.zip` on demand for exactly that caller. Previews are written to
-<out>/previews/.
 """
 
 from __future__ import annotations
 
-import argparse
-import hashlib
-import json
 import math
 import sys
 from dataclasses import dataclass, field
@@ -64,55 +47,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import diesel_model as dm  # noqa: E402
-import determinism  # noqa: E402
 import extract_2b  # noqa: E402
 import tangents  # noqa: E402
-from source_model import ModelData, load_model  # noqa: E402
-from vpk import VpkArchive  # noqa: E402
+from source_model import ModelData  # noqa: E402
 
 REPO = HERE.parents[1]
-SOURCE_ZIP = REPO / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
-#: Where the outfit build lands: gitignored, the intermediate the head packs are baked from.
-DEFAULT_OUT = REPO / "build" / "pd2-las"
-#: The zip `las_outfit_pack.zip_pack` writes there, named after the pack folder.
-OUTFIT_ZIP = "Miranda_LAS.zip"
 #: The default of every builder's --templates: the tracked references/templates/2b/,
 #: where extract_2b.py's two models live. That module is the one place the path is written.
 DEFAULT_TEMPLATES = extract_2b.TEMPLATES
 
-TPP_MDLS = (
-    "models/survivors/survivor_producer.mdl",
-    "models/survivors/survivor_producer.vvd",
-    "models/survivors/survivor_producer.dx90.vtx",
-)
-FPS_MDLS = (
-    "models/weapons/arms/v_arms_producer_new.mdl",
-    "models/weapons/arms/v_arms_producer_new.vvd",
-    "models/weapons/arms/v_arms_producer_new.dx90.vtx",
-)
-
-# output drawable -> source material names (Source material = texture basename)
-TPP_GROUPS = {
-    "body": {"drawables": ["g_body", "g_body_lod1"], "materials": ["miranda_body"],
-             "out_materials": ["mtr_body"]},
-    "head": {"drawables": ["g_head", "g_head_lod1"],
-             "materials": ["miranda_face", "miranda_head", "miranda_hair",
-                           "eyeball_l", "eyeball_r"],
-             "out_materials": ["mtr_face", "mtr_head", "mtr_hair", "mtr_eyes"]},
-    "shadow": {"drawables": ["s_body"],
-               "materials": ["miranda_body", "miranda_face", "miranda_head",
-                             "miranda_hair", "eyeball_l", "eyeball_r"],
-               "out_materials": ["shadow_caster"]},
-}
-FPS_GROUPS = {
-    "arms": {"drawables": ["g_body", "g_body_lod1", "g_head", "g_head_lod1"],
-             "materials": None,  # all non-phy materials
-             "out_materials": ["mtr_body"]},
-    "shadow": {"drawables": ["s_body"], "materials": None,
-               "out_materials": ["shadow_caster"]},
-}
-
-# source material -> slot in the head group's out_materials
+# source material -> slot in a head group's out_materials (used by transfer_group)
 HEAD_MAT_SLOT = {"miranda_face": "mtr_face", "miranda_head": "mtr_head",
                  "miranda_hair": "mtr_hair", "eyeball_l": "mtr_eyes",
                  "eyeball_r": "mtr_eyes"}
@@ -1638,109 +1582,3 @@ def require_templates(path: Path, names=("2b.model", "fps_2b.model")) -> Path:
                          f"bytes ({extract_2b.describe(path)}). Restore them from git history, or pass --templates DIR.")
     return path
 
-
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--templates", type=Path, default=DEFAULT_TEMPLATES,
-                    help="directory containing 2b.model and fps_2b.model "
-                         "(default: the tracked references/templates/2b/)")
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
-                    help="where the pack folder, its zip and previews go "
-                         "(default: build/pd2-las, the build intermediate)")
-    ap.add_argument("--source-zip", type=Path, default=SOURCE_ZIP)
-    ap.add_argument("--no-previews", action="store_true")
-    args = ap.parse_args(argv)
-    determinism.enter(__file__)
-    require_templates(args.templates)
-
-    skel_map = json.loads((HERE / "skeleton_map.json").read_text())
-    tpp_template = load_template(args.templates / "2b.model")
-    fps_template = load_template(args.templates / "fps_2b.model")
-
-    arc = VpkArchive.from_zip(args.source_zip, "miranda_rochelle.vpk")
-    tpp_model = load_model(*(arc.read(p) for p in TPP_MDLS))
-    fps_model = load_model(*(arc.read(p) for p in FPS_MDLS))
-    print(f"source: tpp {len(tpp_model.vertices)} verts / {tpp_model.triangle_count} tris, "
-          f"fps {len(fps_model.vertices)} verts / {fps_model.triangle_count} tris")
-
-    packs = []
-    for label, template, model, group_specs in (
-            ("tpp", tpp_template, tpp_model, TPP_GROUPS),
-            ("fps", fps_template, fps_model, FPS_GROUPS)):
-        groups: dict[str, Group] = {}
-        share: dict[str, str] = {}
-        for gname, spec in group_specs.items():
-            g = transfer_group(model, spec, skel_map, template, gname)
-            print(f"[{label}] group {gname}: {len(g.verts)} verts, "
-                  f"{len(g.faces)} tris, palette {len(g.palette)}")
-            if not g.verts:
-                raise SystemExit(f"group {gname} is empty — check material names")
-            groups[gname] = g
-            for d in spec["drawables"]:
-                share[d] = gname
-        mf = assemble_model(template, groups, share)
-        out_name = "miranda.model" if label == "tpp" else "fps_miranda.model"
-        out_path = args.out / out_name
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_bytes(mf.write())
-        print(f"[{label}] wrote {out_path} ({out_path.stat().st_size} bytes)")
-        packs.append((label, out_path))
-
-        # signed volume sanity (winding orientation)
-        vol = 0.0
-        for (a, b, c) in groups["shadow"].faces:
-            p, q, r = groups["shadow"].verts[a], groups["shadow"].verts[b], groups["shadow"].verts[c]
-            vol += (p[0] * (q[1] * r[2] - q[2] * r[1])
-                    - p[1] * (q[0] * r[2] - q[2] * r[0])
-                    + p[2] * (q[0] * r[1] - q[1] * r[0]))
-        print(f"[{label}] signed volume (shadow group): {vol / 6:.1f}")
-
-        if not args.no_previews:
-            preview_from_model(out_path, args.out / "previews", f"{label}_authored")
-            print(f"[{label}] previews -> {args.out / 'previews'}")
-
-    # update pack scaffold and textures (build_las --stage all)
-    pack_dir = args.out / "Miranda_LAS"
-    unit_dir = pack_dir / "assets" / "units" / "miranda" / "skins" / "miranda"
-    import build_las
-
-    rc = build_las.main(
-        ["--stage", "all", "--source", str(args.source_zip), "--out", str(args.out)]
-    )
-    if rc != 0:
-        raise SystemExit(f"build_las failed with exit code {rc}")
-    if not unit_dir.is_dir():
-        raise SystemExit(f"pack scaffold still missing at {unit_dir}")
-    import las_pack
-
-    # the two models go in, and each unit's .object is rewritten from its model
-    las_pack.install_models(pack_dir, *(out_path for _, out_path in packs))
-    las_pack.refresh_build_info(pack_dir, templates={
-        name: hashlib.sha256((args.templates / name).read_bytes()).hexdigest()
-        for name in ("2b.model", "fps_2b.model")
-    })
-    import las_outfit_pack
-    zip_path = las_outfit_pack.zip_pack(pack_dir)
-    sha = hashlib.sha256(zip_path.read_bytes()).hexdigest()
-    print(f"outfit build: {zip_path} ({zip_path.stat().st_size:,} B, sha256={sha[:16]}…)")
-    return 0
-
-
-def ensure_outfit(source: Path | None = None) -> Path:
-    """The L4D2 outfit zip, built from the tracked inputs when it is not on disk.
-
-    The LAS pack that used to ship this zip was retired on 2026-11-28 (D104), so it is a build
-    intermediate now: `build/pd2-las/Miranda_LAS.zip`, read by `tools/build_joy_head_mods.py` for
-    Miranda's face and by the render tool for the outfit's own sheets.
-    """
-    source = source or DEFAULT_OUT / OUTFIT_ZIP
-    if source.is_file():
-        return source
-    main(["--out", str(source.parent), "--no-previews"])
-    if not source.is_file():
-        raise SystemExit(f"built the L4D2 outfit but {source} is still missing")
-    return source
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

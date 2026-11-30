@@ -117,44 +117,20 @@ show_error_codes = true
 # that deletes tests instead of code cannot pass by shrinking the denominator quietly.
 source = ["um", "tools/pd2-las"]
 branch = false
-# The retired LAS line (D115): the L4D2/2B/LAS builders, the importers and codecs only they
-# used, and the inspection/render CLIs for that route — dropped as one group (owner's call,
-# 2026-11-29) because the inputs they were measured against were deleted with the route. A few
-# of these modules still carry live unit tests for their pure functions; the group is omitted
-# together because the pipeline it implements no longer exists and none of it ships in the six
-# kept packs. The floor itself is unchanged (D116).
+# Full-pipeline builders/codecs whose end-to-end execution runs in `fresh.py check` (`packs` job)
+# rather than inside unit tests, or standalone Source inspection CLIs. Dead retired modules that
+# used to sit here were removed in D120; the coverage floor is unchanged (D116).
 omit = [
-    # the LAS builders: their L4D2 inputs were deleted 2026-11-29 (the 2B skeleton the kept
-    # bunny chain rebuilds onto was restored the same day, D117)
     "tools/pd2-las/build_models.py",
-    "tools/pd2-las/build_las.py",
     "tools/pd2-las/build_honoko2_dae.py",
-    "tools/pd2-las/build_geralt_v2_mod.py",
-    "tools/pd2-las/geralt_import.py",
-    "tools/pd2-las/geralt_archive.py",
     "tools/pd2-las/tmc_las.py",
     "tools/pd2-las/tmc.py",
     "tools/pd2-las/tmc_export.py",
-    "tools/pd2-las/nif.py",
-    "tools/pd2-las/bsa.py",
     "tools/pd2-las/vpk.py",
-    "tools/pd2-las/pack_sources.py",
     "tools/pd2-las/source_model.py",
     "tools/pd2-las/dds_encode.py",
-    "tools/pd2-las/las_pack.py",
     "tools/pd2-las/las_outfit_pack.py",
-    "tools/pd2-las/neck_junction.py",
-    "tools/pd2-las/mip_audit.py",
-    # the inspection/render CLIs only the LAS route used: no test, no caller outside it
-    "tools/pd2-las/diagnose_mesh.py",
-    "tools/pd2-las/elbow_before_after.py",
-    "tools/pd2-las/glove_check.py",
     "tools/pd2-las/inspect_gma.py",
-    "tools/pd2-las/pose_preview.py",
-    "tools/pd2-las/pose_zoom.py",
-    "tools/pd2-las/shellview.py",
-    "tools/pd2-las/uv_check.py",
-    "tools/pd2-las/render_mesh_skeleton.py",
 ]
 
 [tool.coverage.report]

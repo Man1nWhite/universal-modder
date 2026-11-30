@@ -8,8 +8,9 @@ source provenance are in the [render index](../docs/renders/README.md).
 | Folder | Files | Size | What it is |
 |---|---|---|---|
 | `characters/` | 2 | 19 MB | the XPS sources of the two head-only packs (D113) |
-| `textures/` | 3 | 4.2 MB | supplied head/eye texture overrides (`old_hoxton_head_df.dds`, `Miranda_Eyes_Diff.zip`) and the 128-byte character icon header |
-| `honoka/` | 31 | 18 MB | the DOAXVV export, this repo's own glTF of it, and the DDS dump |
+| `templates/` | 8 | 55 MB | the 2B rig donor models, vanilla PD2 unit templates, the Arivus `.blend`, and the Honoka Outfit-109 TMC archive |
+| `textures/` | 3 | 4.1 MB | supplied head/eye texture overrides (`old_hoxton_head_df.dds`, `Miranda_Eyes_Diff.zip`) and the 128-byte character icon header |
+| `honoka/` | 31 | 18 MB | the DOAXVV Collada export, this repo's own glTF of it, and the DDS dump |
 | `voice/` | 4 | 37 MB | the packs the two VO routes copy containers, tables and clips from |
 | `sheets/` | 7 | 2.4 MB | the community voice-line sheets, held as the full exports |
 | `arivus_v2/` | 1 | 1.0 MB | the owner's v2 Arivus head, re-sculpted from the Blender scene |
@@ -19,8 +20,8 @@ repository, and every pack in `dist/` is rebuilt from it, so a file that leaves 
 record. The audit that sorted it — what is read, what was removed on 2026-11-26 and why, and what a
 move costs — is `docs/audits/2026-11-26-references-inventory.md`. Later sweeps removed the retired
 routes' inputs (the L4D2 outfit, the Geralt port and its v2 NIF, the deleted packs' beard/eye textures,
-the 2B LAS reference [D92], the glasses prop set, and the retired ARIVUS/Marine voice packs); the
-six packs and their builders keep exactly what follows.
+the `2b.rar` archive [D92/D117], the glasses prop set, and the retired ARIVUS/Marine voice packs); the
+seven tracked packs and their builders keep exactly what follows.
 
 ## `characters/` — 19 MB
 
@@ -29,10 +30,12 @@ six packs and their builders keep exactly what follows.
 | `Geralt armor set.zip` | The XPS Geralt armour set: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`) | `dist/Geralt/Geralt_Armor_over_Rust.zip` |
 | `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`) | `dist/Miranda/Miranda_Custom_over_Hila.zip` |
 
-## `templates/` — 45 MB
+## `templates/` — 55 MB
 
 | Archive | Purpose | Consumed By |
 |---|---|---|
+| `2b/2b.model`, `2b/fps_2b.model` | Tracked third-person and first-person Diesel `.model` skeleton/container donors extracted from the 2B LAS reference (restored in D117; `2b.rar` itself stays deleted) | `tools/pd2-las/extract_2b.py`, `tools/pd2-las/build_models.py`, `tools/pd2-las/build_honoko2_dae.py` -> `dist/Miranda/OfficeSuite_over_Bunny.zip` |
+| `Outfit for Honoka-109-1-1-1628020933.zip` | Original DOAXVV "Secret Report" TMC/TMCL skinning archive (`Honoka_DOAXVV_Secret_Report.tmc`), restored in D117 | `tools/pd2-las/build_honoko2_dae.py` (`SOURCE_ZIP`) -> `dist/Miranda/OfficeSuite_over_Bunny.zip` |
 | `Heister - FPS Gloves in TPS 2.zip` | Reference heister third-person & Safe House `.model` templates (`npc_criminal_female_1.model`, `npc_criminal_bonnie.model`, `npc_criminal_sydney.model`, `npc_criminal_female_chill.model`, `npc_criminal_bonnie_chill.model`, plus the Joy, Wild and Max units) | `tools/build_xps_head_mods.py` (`xps_heads`) |
 | `npc_criminals_ecp_female.7z` | Reference Hila `mod_overrides` unit (H3H3 collaboration heister, DLC folder `ecp`): `npc_criminal_ecp_female.model` / `_menu.model`, both `.object` files and `mtr_criminal_ecp_female[_cc].material_config`; her hair is `g_hair_mask_off` / `g_hair_mask_on` and her head `g_head` carries two atoms | `tools/build_joy_head_mods.py` (`ensure_hila_extracted`), called by `tools/build_xps_head_mods.py` |
 | `npc_criminals_suit_1.7z` | Vanilla Old Hoxton shared-suit unit folder (user game extract 2026-11-24, DieselBundleViewer): cooked DODB `npc_criminals_suit_1.model`, `npc_criminals_suit_menu_1.model` (byte-identical), `.object`s, `mtr_old_hoxton[_cc].material_config`, per-heister `.unit`s | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`) -> `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
@@ -45,7 +48,7 @@ six packs and their builders keep exactly what follows.
 |---|---|---|
 | `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 97..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) -> `tools/build_xps_head_mods.py` -> `dist/Miranda/Miranda_Custom_over_Hila.zip` (D118) |
 | `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the whole alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
-| `icon_header_128x128_bgra8.dds` | A 128-byte DDS header, no pixels: the header the earlier reference Joy icon carried, which every head pack's 128x128 character icon is written under. Written once by `python tools/extract_icon_header.py` from `Ada Wong over Joy.7z`, which is no longer in the tree (2026-11-27) because this file is all of it the builders read | `tools/build_joy_head_mods.py` (`ICON_HEADER`); `tools/build_xps_head_mods.py`; `tools/extract_icon_header.py` writes it |
+| `icon_header_128x128_bgra8.dds` | A 128-byte DDS header, no pixels: the header the earlier reference Joy icon carried, which every head pack's 128x128 character icon is written under (extracted once from `Ada Wong over Joy.7z` on 2026-11-27, D91; the archive and one-off extractor are gone, D120) | `tools/build_joy_head_mods.py` (`ICON_HEADER`); `tools/build_xps_head_mods.py` |
 
 ## `honoka/` — 18 MB
 
@@ -54,8 +57,8 @@ six packs and their builders keep exactly what follows.
 | File | Size | What it is |
 |---|---|---|
 | `Honoka_DOAXVV_Secret_Reportout.dae` | 3,623 KB | the Collada export `build_honoko2_dae.py` reads: the costume's meshes plus the collar-clip and hand-cut edits the OfficeSuite packs are built from |
-| `Honoka_DOAXVV_Secret_Report.rigged.glb` | 2,926 KB | this repository's own export of the same costume, 171 joints and the skin weights, written by `tools/pd2-las/tmc_export.py`; `render_honoka.py` reads it for the tracked glb renders |
-| `L_0.dds` … `L_26.dds` (27 files) | 9.83 MB | the third-party DDS dump (diffuse/normal pairs). `build_honoko2_dae.MAT_TEXTURE_SOURCES` reads twelve of them — `L_3/4, 7/8, 14/15, 17/18, 20/21, 23/24` — for the garment, face and hair slots; `render_honoka.py` renders all 27 as the tracked contact sheet (`docs/renders/honoka/dds/`) |
+| `Honoka_DOAXVV_Secret_Report.rigged.glb` | 2,926 KB | this repository's own export of the same costume, 171 joints and the skin weights, written by `tools/pd2-las/tmc_export.py` |
+| `L_0.dds` … `L_26.dds` (27 files) | 9.83 MB | the third-party DDS dump (diffuse/normal pairs). `build_honoko2_dae.MAT_TEXTURE_SOURCES` reads twelve of them — `L_3/4, 7/8, 14/15, 17/18, 20/21, 23/24` — for the garment, face and hair slots |
 | `Tex_07(L_7)3.dds` | 1,024 KB | the user's suit diffuse override: black jacket over a light shirt (D44/D45), same UVs as `L_7` |
 | `Tex_23(L_23)2.dds` | 256 KB | the user's jewellery diffuse override, updated 2026-11-18 (D50) |
 

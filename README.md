@@ -19,9 +19,9 @@ Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` 
 (`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
 `install` and `format` tabs), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
-via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D97).
+via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D99).
 The retired lines (the L4D2 LAS outfit, the L4D2 and v2 head packs over Hila and Rust, the Romance
-line) were removed on 2026-11-29; git history keeps them.
+line) and their orphaned builders/diagnostics were removed (D115, D120); git history keeps them.
 Three pipelines under `tools/` build them; [`tools/README.md`](tools/README.md) says which builds what, how a
 pack is installed and what the pipelines share.
 
@@ -36,8 +36,8 @@ pack is installed and what the pipelines share.
   2026-11-29; their builds either live on as build intermediates under `build/` (the OfficeSuite
   body inside `OfficeSuite_over_Bunny.zip`) or are gone entirely. Git history keeps the rest.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
-  Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Their
-  renders stay in [`docs/renders/`](docs/renders/README.md) as the record.
+  Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Active pack
+  and capture renders live in [`docs/renders/`](docs/renders/README.md).
 - See the user-supplied [OfficeSuite](docs/renders/honoka/in-game/officesuite/2026-11-15/README.md) screenshots,
   the [Arivus over Old Hoxton v2](docs/renders/arivus/model/over-hoxton-v2/README.md) sheet, and the
   [render index](docs/renders/README.md). Software renders are not proof of in-game behavior;

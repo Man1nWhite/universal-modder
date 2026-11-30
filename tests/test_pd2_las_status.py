@@ -235,7 +235,7 @@ def test_status_only_names_inputs_and_targets_that_exist():
     assert set(status.TARGETS.values()) <= targets
 
 
-@pytest.mark.parametrize("builder", ["build_models"])
+@pytest.mark.parametrize("builder", ["build_honoko2_dae"])
 def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     """`--templates` is optional: a builder looks where extract_2b.py says the 2B models are.
 
@@ -249,14 +249,16 @@ def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     pytest.importorskip("numpy")
     monkeypatch.syspath_prepend(str(HERE))
     import build_models as bm
+    import determinism
     import extract_2b
 
     assert bm.DEFAULT_TEMPLATES == extract_2b.TEMPLATES
 
     module = importlib.import_module(builder)
-    monkeypatch.setattr(bm, "DEFAULT_TEMPLATES", tmp_path / "no-templates-here")
-    # explicit outputs: if the check ever goes missing, nothing tracked is in the way
-    argv = ["--out", str(tmp_path / "out")]
+    assert module.DEFAULT_TEMPLATES == extract_2b.TEMPLATES
+    monkeypatch.setattr(determinism, "enter", lambda _script: None)
+    # explicit missing templates + explicit output so nothing tracked is touched if check ever regresses
+    argv = ["--templates", str(tmp_path / "no-templates-here"), "--out", str(tmp_path / "out")]
     with pytest.raises(SystemExit) as stop:
         module.main(argv)
     message = str(stop.value)

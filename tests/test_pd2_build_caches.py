@@ -64,30 +64,29 @@ def test_incomplete_extraction_does_not_replace_a_cache(tmp_path):
     assert not archive_cache.current(archive, cache)
 
 
-def test_head_cache_replaces_stale_flattened_textures_and_removed_members(tmp_path, monkeypatch):
+def test_head_cache_replaces_stale_textures_and_removed_members(tmp_path, monkeypatch):
     monkeypatch.setattr(heads, "ROOT", tmp_path)
-    refs = tmp_path / "references" / "characters"
+    refs = tmp_path / "references" / "templates"
     refs.mkdir(parents=True)
-    archive = refs / "PC _ Computer - Mass Effect 2 - Non-Playable Characters - Miranda Lawson (Romance).zip"
+    archive = refs / "npc_criminals_suit_1.zip"
     cache = tmp_path / "cache"
-    dae = "Miranda Lawson (Romance) - Adjusted Version.dae"
-    prefix = "Miranda Lawson (Romance)/"
+    prefix = f"units/payday2/characters/{heads.SUIT_UNIT_STEM}/"
 
     def source(color, old=False):
         with zipfile.ZipFile(archive, "w") as z:
-            z.writestr(prefix + dae, b"model")
-            z.writestr(prefix + "diffuse.png", color)
+            z.writestr(prefix + f"{heads.SUIT_UNIT_STEM}.model", b"model")
+            z.writestr(prefix + "diffuse.texture", color)
             if old:
-                z.writestr(prefix + "old.png", b"removed")
+                z.writestr(prefix + "old.texture", b"removed")
 
     source(b"blue", old=True)
-    assert heads.ensure_me2_extracted(cache) == cache
-    assert (cache / "diffuse.png").read_bytes() == b"blue"
-    assert (cache / "old.png").is_file()
-    (cache / "diffuse.png").write_bytes(b"stale")
-    heads.ensure_me2_extracted(cache)
-    assert (cache / "diffuse.png").read_bytes() == b"blue"
+    unit_dir = heads.ensure_suit_reference(cache)
+    assert (unit_dir / "diffuse.texture").read_bytes() == b"blue"
+    assert (unit_dir / "old.texture").is_file()
+    (unit_dir / "diffuse.texture").write_bytes(b"stale")
+    unit_dir = heads.ensure_suit_reference(cache)
+    assert (unit_dir / "diffuse.texture").read_bytes() == b"blue"
     source(b"red")
-    heads.ensure_me2_extracted(cache)
-    assert (cache / "diffuse.png").read_bytes() == b"red"
-    assert not (cache / "old.png").exists()
+    unit_dir = heads.ensure_suit_reference(cache)
+    assert (unit_dir / "diffuse.texture").read_bytes() == b"red"
+    assert not (unit_dir / "old.texture").exists()

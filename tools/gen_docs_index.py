@@ -10,10 +10,9 @@ with no entry point — an agent landing in the repository had to guess where th
 contract lived (it is the VO workbook, `voice_lines_vox/vo_master.xlsx`, since 2026-11-28).
 
 Every file is listed with its own first heading, so the index says what a document is for rather
-than only what it is called. `docs/renders/` is listed as one entry: it is 130 capture folders
-with its own curated README (`docs/renders/README.md`), and enumerating them here would bury the
-guides. Renders are still counted, so a document that disappears from the index shows up as a
-change in the count.
+than only what it is called. `docs/renders/` is listed as one entry: it has its own curated README
+(`docs/renders/README.md`), and enumerating every capture batch here would bury the guides. Active
+render/capture sets are still counted, so a batch that disappears shows up as a change in the count.
 """
 from __future__ import annotations
 
@@ -61,8 +60,15 @@ def documents() -> list[Path]:
     return [p for p in out if not (set(p.relative_to(DOCS).parts) & SKIP_DIRS)]
 
 
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+
+
 def render_folders() -> int:
-    return sum(1 for p in (DOCS / "renders").rglob("README.md")) if (DOCS / "renders").is_dir() else 0
+    """Count leaf render/capture batch folders under docs/renders/ that actually hold images."""
+    renders = DOCS / "renders"
+    if not renders.is_dir():
+        return 0
+    return len({p.parent for p in renders.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTS})
 
 
 def build() -> str:

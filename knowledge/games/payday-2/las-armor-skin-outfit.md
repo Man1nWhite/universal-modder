@@ -21,14 +21,15 @@ tags: [payday-2, diesel, las, armor-skin, l4d2, source-engine, vpk, mdl, vtf, ou
 
 # LAS armor-skin outfits in PAYDAY 2 from a Source-engine character mod
 
-> **Status:** the route this note describes is **retired and deleted (2026-11-29)**: the
-> standalone LAS pack (internal folder `Miranda_LAS/`) was retired as a pack on 2026-11-28
-> (D104), and on 2026-11-29 the L4D2 source, the 2B reference pack/templates, the eye
-> texture and the head-pack chain were removed from the tree. The builder
-> (`tools/pd2-las/build_models.py`) is kept but cannot run; the tracked pack is gone. This
-> page is the record of the route and of the LAS registration contract — the contract still
-> applies to any LAS pack — not a build recipe. The current tracked packs are listed by
-> `tools/pd2-las/README.md`.
+> **Status:** the route this note describes is **retired and deleted (2026-11-29 / 2026-11-30)**:
+> the standalone LAS pack (internal folder `Miranda_LAS/`) was retired as a pack on 2026-11-28
+> (D104), on 2026-11-29 the L4D2 source, the `2b.rar` archive, the eye texture and the L4D2
+> head-pack chain were removed (D115, with the 2B `.model` donor templates restored for the Bunny
+> outfit chain in D117), and on 2026-11-30 `build_las.py`, `las_pack.py` and the L4D2 CLI of
+> `tools/pd2-las/build_models.py` were pruned (D120; `build_models.py` remains as the 2B retarget
+> and model-authoring library). This page is the record of the route and of the LAS registration
+> contract — the contract still applies to any LAS pack — not a build recipe. The current tracked
+> packs are listed by `tools/pd2-las/README.md`.
 
 ## Setup
 

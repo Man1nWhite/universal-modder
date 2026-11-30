@@ -38,20 +38,21 @@ guessing.
   Model Tool; treat it as a 32-bit-era tool for authoring.
 - **Diesel Bundle Viewer** (legacy) and **Diesel Crate Browser** (64-bit) — browsing/extracting bundles.
 - **SuperBLT** and **BeardLib** — the loader and the mod framework.
-- In this repo, two offline routes to a LAS outfit; neither needs the game or Blender. `tools/pd2-port/`
-  turns a rigged COLLADA character into a reproducible pack (`build_las_pack.py`) and holds the pack contract
-  and the offline checks; it is not tied to one character, and its README lists what a port of another one
-  changes. `tools/pd2-las/` re-authors compiled Source-engine models onto a reference pack's skeleton.
-  `.model` code: `tools/pd2-port/dmodel.py` reads legacy and DODB containers and `las_model.py` writes DODB
-  (PYTHONPATH: `tools/pd2-port`); `tools/pd2-las/diesel_model.py` reads and writes the legacy container,
-  byte for byte. There is no bundle writer here: packs ship loose files, and `.model` authoring goes through
-  these writers or Model Tool.
+- In this repo, offline Python builders and readers under `tools/pd2-las/`, `tools/pd2-port/` and `tools/`
+  author and verify Diesel `.model`, `.texture` (BC3/DXT5) and `.stream` packages without needing the game
+  or Blender: `tools/pd2-las/diesel_model.py` reads and writes the legacy `.model` container byte for byte,
+  `tools/pd2-port/dmodel.py` is an independent reader for legacy and DODB `.model` containers,
+  `tools/pd2-las/build_models.py` retargets meshes onto the 2B skeleton, and `tools/build_xps_head_mods.py` /
+  `tools/build_arivus_v2_mod.py` build native `mod_overrides` head replacements. (Earlier `tools/pd2-port/`
+  and L4D2 LAS builders were retired in D83/D115/D120.) There is no bundle writer here: packs ship loose
+  files under `mod_overrides/` or BeardLib `assets/`.
 
 ## Verification and safety
 
 - Everything is verifiable offline: pack checksums, material↔model hash sets, DDS mip chains, texture names
-  in `material_config`, and a structural diff against a known-good reference pack. `tools/pd2-port/check_all.py`
-  runs such checks for the pack that pipeline ships; make it pass before asking for a game launch.
+  in `material_config`, triangle winding and tangent frames (`tools/pd2-port/check_mesh_geometry.py`), and
+  clean-tree deterministic rebuilds (`tools/pd2-las/fresh.py check`). `tools/pd2-port/check_all.py --full`
+  (`make -sC tools/pd2-las green`) runs the full repository gate; make it pass before asking for a game launch.
 - The game's anti-cheat is server-side: **do not** touch the client, install loaders or change the install to
   test a pack. An outfit or an override is safe to test offline in an offline heist; anything that hooks the
   client is not.
