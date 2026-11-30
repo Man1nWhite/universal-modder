@@ -67,7 +67,7 @@ def test_render_textured_sampler_orientation(tmp_path):
 
     An 8x8 gradient (r grows with u, g grows with v) sampled through a
     triangle with known corner uvs locks both the mapping and the flip
-    orientation used to compare our UVs with the 2B reference (uv_check.py).
+    orientation used when comparing authored UVs with the 2B reference.
     """
     import preview
 

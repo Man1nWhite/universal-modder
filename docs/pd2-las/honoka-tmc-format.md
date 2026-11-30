@@ -1,12 +1,12 @@
 # Honoka "Secret Report" TMC — decode findings and rigged export (2026-11-14/15)
 
-**Status: decode complete; the rigged export is tracked.** This page is the record of the source file.
-`OfficeSuite` ships today from the Collada export tracked in `references/honoka/`, using this TMC only for its
-skin weights and joint world binds (`docs/pd2-las/DECISIONS.md`, D40–D46, D50); the TMC-only pack built here in
-2026-11-15 was deleted the same day. The source zip itself was deleted on 2026-11-29 with the retired LAS chain
-(git history keeps it); the archive is no longer an input a build can read, and the TMC inside it is gone with
-it. The Collada export, the rigged `.glb` and the `.dds` set live in `references/honoka/`. Read the decode
-sections as written; the last section says what the shipped build takes from this file.
+**Status: decode complete; TMC source archive tracked (`D117`).** This page is the record of the source file.
+`OfficeSuite` ships today inside `OfficeSuite_over_Bunny` from the Collada export tracked in `references/honoka/`
+plus the 12 garment DDS textures (`MAT_TEXTURE_SOURCES`) and 2 user diffuse overrides, reading
+`references/templates/Outfit for Honoka-109-1-1-1628020933.zip` for its TMC skin weights and joint world binds
+(`docs/pd2-las/DECISIONS.md`, D40–D46, D50, D117). The standalone `.rigged.glb` preview export (regenerable at
+any time via `tools/pd2-las/tmc_export.py`) and the 15 unused `L_*.dds` maps were trimmed in D120. Read the
+decode sections as written; the last section says what the shipped build takes from this file.
 
 ## Source
 
@@ -14,8 +14,8 @@ sections as written; the last section says what the shipped build takes from thi
 |---|---|
 | `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` (tracked again since D117) | `86fc084c7310e9cd78bfb39cd4bb15486a15295f1c233c754492e1c4f572e154` |
 | `Honoka_DOAXVV_Secret_Report.TMC` (in the zip above) | `12d4f370ee47a183bfc3ba4792b7fda47b4176b13444a87745c89089cefa129b` |
-| `references/honoka/Honoka_DOAXVV_Secret_Report_ALL_EXPORT.OBJ` (3rd-party dump) | `e6e2529018eff64d84721f1468538abc9750564265ca7ea01b2e0bdebe97f4bd` |
-| `references/honoka/Honoka_DOAXVV_Secret_Report.rigged.glb` (this repo's export, regenerated 2026-11-15 with palette-remapped joints and normal-aligned winding) | `ef23c55e738bf857b2b04ace890c4dffa3413f7d1e831bef7dd438e05940c326` |
+| `references/honoka/Honoka_DOAXVV_Secret_Report_ALL_EXPORT.OBJ` (3rd-party dump, historical) | `e6e2529018eff64d84721f1468538abc9750564265ca7ea01b2e0bdebe97f4bd` |
+| `Honoka_DOAXVV_Secret_Report.rigged.glb` (2026-11-15 `tmc_export.py` export with palette-remapped joints; trimmed from git in D120) | `ef23c55e738bf857b2b04ace890c4dffa3413f7d1e831bef7dd438e05940c326` |
 
 ## What the file is
 
@@ -116,8 +116,9 @@ by the reader. Total decoded: 38,550 verts / 54,286 tris.
 
 ## Export
 
-`references/honoka/Honoka_DOAXVV_Secret_Report.rigged.glb` (~2.9 MB,
-glTF 2.0 binary; 171-joint skin, identity scene = bind pose). Recorded export validation:
+`tmc_export.py` writes `Honoka_DOAXVV_Secret_Report.rigged.glb` (~2.9 MB,
+glTF 2.0 binary; 171-joint skin, identity scene = bind pose; trimmed from git in D120 since
+`OfficeSuite_over_Bunny` builds directly from the `.dae` + TMC zip). Recorded export validation:
 container/views in bounds; scene lists only `[Hips_root, mesh nodes]`;
 171/171 joints reachable; `W·IBM ≈ I` ≤ 5e-06 per joint; glTF world
 matrices == TMC GlblMtx ≤ 5e-06; all weight rows sum to 1.0; indices in
@@ -180,9 +181,9 @@ With palette remapping, skinning is anatomically coherent everywhere
 `OPT_Hand_*`/`MOT*Hand`; torso to `MOT02_Chest`; feet to feet). `tools/
 pd2-las/tmc.py` now parses the palettes (`mesh_palettes`, attached per
 `MeshPayload.palette`), and `tmc_export.py` remaps `JOINTS_0` through them:
-the tracked `references/honoka/Honoka_DOAXVV_Secret_Report.rigged.glb` was
+`Honoka_DOAXVV_Secret_Report.rigged.glb` was
 regenerated (sha256 `ef23c55e…`; the previous `b5f51282…` bound vertices to
-raw slot indices and is superseded). The feather mesh has no palette and
+raw slot indices and is superseded; trimmed from git in D120). The feather mesh has no palette and
 keeps raw node indices; it remains excluded from any build.
 
 Consequences for downstream work:

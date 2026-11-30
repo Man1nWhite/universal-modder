@@ -112,10 +112,6 @@ def test_unified_render_rules_and_layout():
 RENDER_TOOLS = (
     "tools/render_mod_previews.py",
     "tools/xps_head_preview.py",
-    "tools/pd2-las/render_honoka.py",
-    "tools/pd2-las/uv_check.py",
-    "tools/pd2-las/render_mesh_skeleton.py",
-    "tools/pd2-las/elbow_before_after.py",
 )
 
 RETIRED_DESTINATIONS = (
@@ -151,10 +147,6 @@ def test_the_sheet_renderers_default_to_the_tracked_tree() -> None:
     for line in build_paths:
         assert any(tree in line for tree in ('"dist"', "build_models", "build_honoko2")), line
     assert "--unified" in previews  # kept, as a no-op, for old invocations
-
-    honoka = (REPO / "tools" / "pd2-las" / "render_honoka.py").read_text(encoding="utf-8")
-    assert 'root = args.out or REPO / "docs" / "renders" / "honoka"' in honoka
-    assert 'REPO / "build"' not in honoka
 
 
 def test_the_policy_is_written_down_and_has_a_home_for_tool_output() -> None:

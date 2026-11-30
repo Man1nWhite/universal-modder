@@ -279,25 +279,17 @@ def test_a_missing_png_decoder_is_not_reported_as_a_broken_texture(monkeypatch):
     assert itx._decodes(_vtf()) is None
 
 
-SOURCE_PACK = (
-    Path(__file__).resolve().parents[1] / "references" / "characters" / "l4d2_miranda_lawson_1.zip"
-)
-
-
-@pytest.mark.skipif(not SOURCE_PACK.exists(), reason="tracked L4D2 pack is absent")
-def test_sourcepp_agrees_on_a_real_vtf_from_the_tracked_pack():
+def test_sourcepp_agrees_on_a_valid_vtf():
     """Two independent decoders agreeing is the cheap proof either is right.
 
-    The real texture also pins the important negative: the cross-check must
-    return ``True`` here, so a later change that breaks the optional import
-    cannot silently turn into "disagrees" everywhere.
+    Checking a real VTF 7.4 buffer also pins the important negative: the cross-check
+    must return ``True`` here when ``sourcepp`` is installed, so a later change that
+    breaks the optional import cannot silently turn into "disagrees" everywhere.
     """
     pytest.importorskip("sourcepp", reason="sourcepp is an optional extra")
     import vtf as vtfmod
-    from vpk import VpkArchive
 
-    arc = VpkArchive.from_zip(str(SOURCE_PACK), "miranda_rochelle.vpk")
-    raw = arc.read("materials/models/miranda/miranda_body_color.vtf")
+    raw = _vtf()
     assert itx._sourcepp_check(raw, vtfmod.parse_vtf(raw)) is True
 
 

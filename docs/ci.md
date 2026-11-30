@@ -8,10 +8,10 @@ then it is advisory.
 
 | Job | Runs | Cost | Blocking? |
 | --- | --- | --- | --- |
-| `test` | every gate that reads the tree: checksums, ruff, mypy, links, docs index, the L4D2 outfit build (a build intermediate, D104), the suite (+ coverage floor), skip budget, `um` CLI, knowledge base, publish check | ~4 min | **yes** |
+| `test` | every gate that reads the tree: checksums, ruff, mypy, links, docs index, VO workbook check, the suite (+ coverage floor), skip budget, `um` CLI, knowledge base, publish check | ~4 min | **yes** |
 | `changes` | pull requests only: did this change touch `dist/`, `tools/` or `references/`? | seconds | no, it feeds `packs` |
 | `smoke` | Windows and macOS: the launchers, the CLI help, the pure quoting/launch tests | ~2 min | not yet (see below) |
-| `packs` | `tools/pd2-las/fresh.py check`: all 9 tracked ZIPs built again from scratch and compared byte for byte | ~15 min | on `main` yes |
+| `packs` | `tools/pd2-las/fresh.py check`: all 7 tracked ZIPs built again from scratch and compared byte for byte | ~15 min | on `main` yes |
 
 `packs` runs on a push to `main`, a tag, the nightly schedule, a manual run with
 `rebuild_packs`, a pull request labelled `rebuild-packs`, and — the 2026-11-26 addition — a
@@ -101,7 +101,7 @@ workflow comment.
 | --- | --- | --- |
 | lint | `python -m ruff check .` | `[tool.ruff]` in `pyproject.toml` (rules, ignores, excluded trees) |
 | types | `python -m mypy` | `[tool.mypy]` — scoped to the byte-critical modules, by file list |
-| tests | `python -m pytest -q -rsxX tests --cov --cov-fail-under=61` | `[tool.pytest.ini_options]`, `[tool.coverage.*]` |
+| tests | `python -m pytest -q -rsxX tests --cov --cov-fail-under=63` | `[tool.pytest.ini_options]`, `[tool.coverage.*]` |
 | skip budget | `tools/pd2-port/check_skip_budget.py --report …` | the budget in that script |
 | links, docs index, VO workbook fresh | `tools/pd2-port/check_links.py`, `tools/gen_docs_index.py --check`, `tools/build_vo_master.py --check` | — |
 | packs | `tools/pd2-las/fresh.py check` | `tools/pd2-las/packs.py` |
@@ -109,7 +109,7 @@ workflow comment.
 `make -sC tools/pd2-las green` runs the same list locally; `tests/test_agent_docs.py` fails if
 the workflow and `check_all.py` ever run different commands.
 
-Third-party actions are pinned to a commit with the release in a comment, and
-`node-unrar-js` is pinned exactly, with `.github/dependabot.yml` moving both weekly
+Third-party GitHub Actions are pinned to an exact 40-character commit SHA with the release tag in
+a comment, with `.github/dependabot.yml` moving actions and pip weekly
 (`tests/test_supply_chain_pins.py` holds the line). The coverage floor is a ratchet: raise it
 when the suite earns more, never lower it to make a change pass.

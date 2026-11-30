@@ -6,14 +6,13 @@ per `docs/renders/README.md`. There is no scratch destination: `build/` is not t
 not survive a workspace restore, so a render that lands there is a render nobody can see (D110).
 `--unified` still parses, as a no-op.
 
-  - `25_OfficeSuite_over_Bunny.png`, `36_OfficeSuite_over_Bunny_fps.png`, `38_OfficeSuite_over_Bunny_posed.png`
+  - `honoka/model/over-bunny/officesuite_over_bunny_{sheet,fps_sheet,posed_sheet}.png`
     (native `mod_overrides` replacement of Hop to It / `bunny`, 6-tile BC3 atlas + FPS arms)
-  - `37_OfficeSuite_wrist.png` (the D75 wrist junction; `--only-wrist`)
-  - `49_all_renders.png` (contact sheet of every tracked image under `docs/renders/`, `--only-all-renders`)
-  - `41_Arivus_over_Hoxton_v2.png` (the solo v2 Arivus head over Old Hoxton: portrait,
-    three-quarter, back three-quarter and crown views)
-  - `51_Geralt_Armor_over_Rust.png`, `52_Miranda_Custom_over_Hila.png` (the two head-only XPS
-    packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
+  - `honoka/model/wrist/officesuite_wrist_ext30_twist.png` (the D75 wrist junction; `--only-wrist`)
+  - `overview/model/all_renders_sheet.png` (contact sheet of every tracked image under `docs/renders/`, `--only-all-renders`)
+  - `arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png` (the solo v2 Arivus head over Old Hoxton)
+  - `geralt/model/xps-head/geralt_armor_over_rust_sheet.png`, `miranda/model/xps-head/miranda_custom_over_hila_sheet.png`
+    (the two head-only XPS packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
 
 The sheets of the retired packs (L4D2 LAS, the L4D2 and v2 Geralt lines, the over-Hila sheets,
 the OfficeSuite LAS build) were removed on 2026-11-29 with those packs; the code that wrote

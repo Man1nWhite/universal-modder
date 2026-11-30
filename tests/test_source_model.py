@@ -1,8 +1,6 @@
 """The VTX walker, byte-for-byte, without needing a model from any game.
 
-`source_model.load_model` is exercised against real archives elsewhere
-(`test_pd2_las.py`, `test_build_models.py`). This file builds the smallest
-possible `.vtx` by hand to pin one rule those archives cannot show: a bodypart
+This file builds the smallest possible `.vtx` by hand to pin one rule: a bodypart
 may carry several *models* (bodygroups — hats, alternate hair, wear variants),
 and the MDL's mesh table only describes the first one, so the VTX walk has to
 read the same one. Reading them all is what made such a model fail with

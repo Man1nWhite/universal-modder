@@ -26,8 +26,7 @@ pack shipped this way rendered NO HANDS in game until the contract was fixed):
 `tests/test_glove_behavior_lua.py` runs the same hook against the real LAS
 loader in LuaJIT. The two outfits below are synthetic stand-ins for packs
 with and without hands, so this contract stays independent of which specific
-outfits are currently distributed. `tests/test_christie_source_pack.py` and
-the tracked-pack invariant suite separately check the real Christie archives.
+outfits are currently distributed.
 """
 
 from __future__ import annotations

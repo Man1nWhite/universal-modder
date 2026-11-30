@@ -56,6 +56,11 @@ BUILDERS = {
     "glb": ["tools/pd2-las/build_glb_pack.py"],
 }
 
+#: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
+BUILDER_DEPS: dict[str, tuple[str, ...]] = {
+    "glb": ("xps_heads",),
+}
+
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"
 #: Numeric code paths for `matrix`: environment variables that numpy, OpenBLAS
 #: and glibc read when they load. "declared" is the build as it runs by itself,
@@ -120,19 +125,31 @@ def verified_checksums(zips: list[str]) -> dict[str, str]:
 
 
 def copy_tree(tree: Path, outputs: list[str]) -> None:
-    """Copy the working tree as git sees it, omitting the outputs we will verify."""
+    """Populate a scratch working tree as git sees it, omitting the outputs we will verify.
+
+    Read-only inputs are hardlinked (`os.link`) when on the same filesystem so populating a
+    200+ MB tree takes milliseconds and zero extra disk blocks, falling back to `shutil.copy2`
+    across devices.
+    """
     if tree.exists():
         shutil.rmtree(tree)
     omit = set(outputs) | {rel + ".sha256" for rel in outputs}
     listing = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                              cwd=REPO, capture_output=True, check=True).stdout
+    created_dirs: set[Path] = set()
     for raw in listing.split(b"\0"):
         rel = os.fsdecode(raw)
         source = REPO / rel
         if raw and rel not in omit and source.is_file():
             target = tree / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
+            parent = target.parent
+            if parent not in created_dirs:
+                parent.mkdir(parents=True, exist_ok=True)
+                created_dirs.add(parent)
+            try:
+                os.link(source, target)
+            except OSError:
+                shutil.copy2(source, target)
     (tree / "build").mkdir(parents=True, exist_ok=True)
 
 
@@ -141,33 +158,77 @@ def require_env(plan: dict[str, list[str]]) -> None:
         raise SystemExit("no .venv: run `make -sC tools/pd2-las env` first")
 
 
-def run_builders(tree: Path, extra: dict, plan: dict[str, list[str]], trace_dir: Path | None = None) -> None:
+def _run_one_builder(
+    name: str, outputs: list[str], tree: Path, env: dict, logs: Path, trace_dir: Path | None
+) -> None:
+    occupied = [rel for zip_rel in outputs for rel in (zip_rel, zip_rel + ".sha256")
+                if (tree / rel).exists() or (tree / rel).is_symlink()]
+    if occupied:
+        raise BuildFailed(name, 1, ["outputs already present before building: " + ", ".join(occupied)])
+    for zip_rel in outputs:
+        (tree / zip_rel).parent.mkdir(parents=True, exist_ok=True)
+    command = [str(PY)]
+    if trace_dir is not None:
+        trace_dir.mkdir(parents=True, exist_ok=True)
+        command += ["tools/pd2-las/trace_run.py", "--out", str(trace_dir / f"{name}.log")]
+    command += BUILDERS[name]
+    with open(logs / f"{name}.log", "w") as log:
+        status = subprocess.run(command, cwd=tree, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
+    if status:
+        tail = (logs / f"{name}.log").read_text(errors="replace").splitlines()[-6:]
+        raise BuildFailed(name, status, tail)
+    missing = [rel for rel in outputs if not (tree / rel).is_file()]
+    if missing:
+        raise BuildFailed(name, 1, ["did not produce: " + ", ".join(missing)])
+    for rel in outputs:
+        try:
+            verify_checksum(tree / rel, tree)
+        except (OSError, ValueError) as error:
+            raise BuildFailed(name, 1, [str(error)]) from error
+
+
+def run_builders(
+    tree: Path,
+    extra: dict,
+    plan: dict[str, list[str]],
+    trace_dir: Path | None = None,
+    jobs: int = 1,
+) -> None:
     logs = tree.parent / "log"
     logs.mkdir(exist_ok=True)
     env = {**os.environ, **extra}
-    for name, outputs in plan.items():
-        occupied = [rel for zip_rel in outputs for rel in (zip_rel, zip_rel + ".sha256")
-                    if (tree / rel).exists() or (tree / rel).is_symlink()]
-        if occupied:
-            raise BuildFailed(name, 1, ["outputs already present before building: " + ", ".join(occupied)])
-        command = [str(PY)]
-        if trace_dir is not None:
-            trace_dir.mkdir(parents=True, exist_ok=True)
-            command += ["tools/pd2-las/trace_run.py", "--out", str(trace_dir / f"{name}.log")]
-        command += BUILDERS[name]
-        with open(logs / f"{name}.log", "w") as log:
-            status = subprocess.run(command, cwd=tree, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
-        if status:
-            tail = (logs / f"{name}.log").read_text(errors="replace").splitlines()[-6:]
-            raise BuildFailed(name, status, tail)
-        missing = [rel for rel in outputs if not (tree / rel).is_file()]
-        if missing:
-            raise BuildFailed(name, 1, ["did not produce: " + ", ".join(missing)])
-        for rel in outputs:
-            try:
-                verify_checksum(tree / rel, tree)
-            except (OSError, ValueError) as error:
-                raise BuildFailed(name, 1, [str(error)]) from error
+    pending = list(plan)
+    done: set[str] = set()
+    workers = max(1, jobs)
+    while pending:
+        ready = [
+            name for name in pending
+            if all(dep not in plan or dep in done for dep in BUILDER_DEPS.get(name, ()))
+        ]
+        if not ready:
+            raise SystemExit(f"cyclic builder dependencies among: {', '.join(pending)}")
+        if workers == 1 or len(ready) == 1:
+            for name in ready:
+                _run_one_builder(name, plan[name], tree, env, logs, trace_dir)
+                done.add(name)
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(ready))) as pool:
+                futs = {
+                    pool.submit(_run_one_builder, name, plan[name], tree, env, logs, trace_dir): name
+                    for name in ready
+                }
+                first_err: BuildFailed | None = None
+                for name in ready:
+                    fut = next(f for f, n in futs.items() if n == name)
+                    try:
+                        fut.result()
+                        done.add(name)
+                    except BuildFailed as err:
+                        if first_err is None:
+                            first_err = err
+                if first_err is not None:
+                    raise first_err
+        pending = [name for name in pending if name not in done]
 
 
 # ------------------------------------------------------------ what differs
@@ -290,7 +351,7 @@ def check(args) -> int:
     note("code path", path)
     copy_tree(tree, zips)
     try:
-        run_builders(tree, {"PD2_CODEPATH": "free"} if args.free else {}, plan)
+        run_builders(tree, {"PD2_CODEPATH": "free"} if args.free else {}, plan, jobs=args.jobs)
     except BuildFailed as failed:
         text = f"{failed.name} did not build (exit {failed.status}): " + " | ".join(failed.tail)
         print(text)
@@ -478,6 +539,8 @@ def main(argv: list[str] | None = None) -> int:
     one = sub.add_parser("check")
     one.add_argument("--builders", default="", help="compare only these builders (comma separated); other ZIPs are inputs only")
     one.add_argument("--free", action="store_true", help="do not hold the builders to the declared code path")
+    one.add_argument("--jobs", type=int, default=max(1, os.cpu_count() or 2),
+                     help="parallel independent builders (default: CPU count)")
     many = sub.add_parser("matrix")
     many.add_argument("--configs", default="declared,as-is,avx2,sse42,threads-1,threads-4,libm-plain")
     many.add_argument("--builders", default="")

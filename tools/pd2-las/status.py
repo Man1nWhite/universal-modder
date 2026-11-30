@@ -14,8 +14,7 @@ used to quote and get wrong:
   present? ``hint`` suggests what to do if not. Use ``fresh`` to prove a rebuild.
 - ``env``:   is there a ``.venv`` with the pinned versions of ``pins.txt``,
   are the source archives there, and how many tracked files are missing from
-  the checkout (a restarted sandbox deletes ``dist/``, ``build/`` and
-  ``node_modules/``).
+  the checkout (a restarted sandbox deletes ``dist/`` and ``build/``).
 - ``packs``: per pack in ``dist/`` its size, its sha256, the make target that
   rebuilds it, and ``is``:
     ``tracked``  the zip is byte for byte what git tracks (``ok`` where there is no git to ask)
@@ -78,7 +77,7 @@ GREEN = f"{MAKE} green"
 #: the packages whose versions decide the bytes of the built zips
 PINNED = ("pillow", "numpy", "imageio-ffmpeg", "py7zr")
 #: tracked directories a restarted sandbox comes back without
-WIPED = ("dist", "node_modules")
+WIPED = ("dist",)
 
 
 def target(name: str) -> str | None:

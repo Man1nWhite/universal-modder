@@ -6,8 +6,8 @@
 
 Without ``--pack`` nothing is verified about one specific pack: the LAS-guide audits that used to
 run here read the ME2 Romance source and the pack built from it, and that whole line was retired on
-2026-11-26 (D83). ``--pack`` still checks any tracked ZIP against its own sidecar and its geometry,
-and never inherits an audit result from an unrelated source or pack.
+2026-11-26 (D83). ``--pack`` checks a Diesel ``.model`` pack ZIP against its own sidecar and its
+geometry, and never inherits an audit result from an unrelated source or pack.
 
 ``--full`` (``green``) runs the lint, types, CLI help, knowledge base, publish check, links, docs
 index, suite and skip budget, and an independent rebuild of every tracked ZIP. Run
@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
@@ -93,8 +94,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  [{'ok  ' if ok else 'FAIL'}] {name:<34}         {detail}")
         results.append((name, ok, detail))
         if pack.is_file():
-            results.append(stage("winding and tangent frame",
-                                  [str(HERE / "check_mesh_geometry.py"), str(pack)]))
+            has_models = True
+            try:
+                with zipfile.ZipFile(pack) as zf:
+                    has_models = any(n.endswith(".model") for n in zf.namelist())
+            except zipfile.BadZipFile:
+                has_models = True
+            if has_models:
+                results.append(stage("winding and tangent frame",
+                                      [str(HERE / "check_mesh_geometry.py"), str(pack)]))
+            else:
+                detail = "no .model entries in archive (VO / reference pack)"
+                print(f"  [ok  ] {'winding and tangent frame':<34}         {detail}")
+                results.append(("winding and tangent frame", True, detail))
     if args.full:
         results.append(stage("original distribution checksums",
                              [str(ROOT / "tools" / "pd2-las" / "pack_checksum.py")]))
@@ -110,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         # reads. Until 2026-11-13 the budget ran the suite a second time, two minutes of the seven.
         with tempfile.TemporaryDirectory() as scratch:
             report = Path(scratch) / "pytest-rsxX.txt"
-            results.append(stage("pytest suite", ["-m", "pytest", "-q", "-rsxX", "tests", "--cov", "--cov-fail-under=61"], keep=report))
+            results.append(stage("pytest suite", ["-m", "pytest", "-q", "-rsxX", "tests", "--cov", "--cov-fail-under=63"], keep=report))
             results.append(stage("skip budget", [str(HERE / "check_skip_budget.py"), "--report", str(report)]))
         RERUN["skip budget"] = ".venv/bin/python tools/pd2-port/check_skip_budget.py"
         results.append(stage("every tracked zip, built again",

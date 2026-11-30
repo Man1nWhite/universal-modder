@@ -3,9 +3,9 @@
 `tools/build_joy_head_mods.py` writes every character icon under one DDS header (128x128
 uncompressed BGRA8), and used to take it from the first 128 bytes of
 `references/templates/Ada Wong over Joy.7z`'s `joy.texture`. That archive left the tree on
-2026-11-27 (D91): `tools/extract_icon_header.py` wrote the header out to
-`references/textures/icon_header_128x128_bgra8.dds`, and this holds the tracked bytes to
-what the builder needs, and to the archive itself while history can still produce it.
+2026-11-27 (D91): the 128-byte header was committed directly as
+`references/textures/icon_header_128x128_bgra8.dds` (the one-off extractor was pruned in D120),
+and these tests hold the tracked bytes to what the builder and shipped packs need.
 """
 from __future__ import annotations
 
@@ -20,8 +20,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
-
-import extract_icon_header as header_tool  # noqa: E402
 
 HEADER = REPO / "references" / "textures" / "icon_header_128x128_bgra8.dds"
 ARMOR_PACK = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip"
@@ -54,7 +52,7 @@ def test_the_header_describes_the_icon_the_packs_ship():
     assert pitch == 128 * 4, "pitch of one 32-bit row"
 
 
-@pytest.mark.skipif(not ARMOR_PACK.is_file(), reason="the tracked Geralt Armor pack is missing")
+@pytest.mark.skipif(not ARMOR_PACK.is_file(), reason="dist/ is absent from this sandbox snapshot")
 def test_the_shipped_icon_reads_as_the_header_plus_its_own_pixels():
     """A shipped icon is exactly this header and 65,536 bytes of portrait."""
     with zipfile.ZipFile(ARMOR_PACK) as z:
@@ -62,12 +60,3 @@ def test_the_shipped_icon_reads_as_the_header_plus_its_own_pixels():
         icon = z.read(name)
     assert len(icon) == 128 + ICON_PAYLOAD
     assert icon[:128] == HEADER.read_bytes(), "the pack's icon header is not the tracked header"
-
-
-@pytest.mark.skipif(header_tool.DEFAULT_ARCHIVE.is_file(),
-                    reason="the reference archive is still in the tree; the header no longer needs it")
-def test_the_tool_still_names_the_archive_it_was_written_from():
-    """With the archive gone, the tool's inputs are still written down, not deleted with it."""
-    source = (REPO / "tools" / "extract_icon_header.py").read_text(encoding="utf-8")
-    assert "references\" / \"templates\" / \"Ada Wong over Joy.7z" in source
-    assert "joy.texture" in source

@@ -51,7 +51,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
-*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope)
+*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation)
 
 ## Product and routes
 
@@ -3666,8 +3666,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Proved, not assumed:** `check_skip_budget.py` exits 0 (85 budgeted skips across 15 reasons, within
   budget); the full suite passes: 927 passed, 85 skipped, 0 failed. `git diff HEAD -- dist/` contains
   only the four deleted pack pairs.
-- **Status:** holds; the six tracked packs are the whole distribution, and the retired bytes are
-  recoverable only from git history.
+- **Status:** pack/input deletion holds; the builder-retention and permanent-skip parts are
+  superseded by D120 (2026-11-30).
 
 ### D116 — The retired LAS chain leaves the coverage denominator; the 61% floor stays
 
@@ -3819,3 +3819,67 @@ from documents, tests and tools, so they never change; the headings are appendix
   two 2048² PNG tiles back out of the file.
 - **Status:** holds. The export changes no game byte: `Miranda_Custom_over_Hila.zip` is untouched by it,
   `runtime_verified` stays false, and the `.glb` proves nothing about the game — the verdict above does.
+
+### D120 — Full prune of retired builders, diagnostics, tests and stale documentation
+
+- **Decided:** 2026-11-30, by the owner ("Full prune") after a repository-wide staleness audit.
+- **Why:** D115 removed the retired LAS, L4D2, Geralt v1/v2, and shared-bank character `.stream`
+  packs and their input archives, while temporarily leaving the orphaned builders, importers,
+  diagnostics, and 38 permanently-skipped tests behind in `tools/`, `tests/`, and `pyproject.toml`'s
+  coverage `omit` list. Keeping dead code whose inputs no longer exist violated D33 ("what is stale is
+  deleted, not kept for later"), left `tools/build_vo_master.py --asr` and `check_mesh_geometry.py`
+  pointing at deleted paths, and let docs, READMEs, and `D<n>` citations drift from the live tree.
+- **Decision:**
+  1. **Deleted 27 dead tool modules and 9 retired test suites** (git history keeps them):
+     - `tools/` (6): `check_pack_sources.py`, `list_pack_sources.py`, `extract_face_textures.py`,
+       `extract_beard_textures.py`, `extract_icon_header.py`, `build_character_stream_mod.py`;
+     - `tools/pd2-las/` (20): `pack_sources.py`, `build_geralt_v2_mod.py`, `geralt_import.py`,
+       `geralt_archive.py`, `nif.py`, `bsa.py`, `build_las.py`, `las_pack.py`, `mip_audit.py`,
+       `render_honoka.py`, `render_mesh_skeleton.py`, `uv_check.py`, `audit_metrics.py`,
+       `diagnose_mesh.py`, `elbow_before_after.py`, `glove_check.py`, `neck_junction.py`,
+       `pose_preview.py`, `pose_zoom.py`, `shellview.py`;
+     - `tools/pd2-port/` (1): `me2_dae.py`;
+     - `tests/` (9): `test_character_stream_packs.py`, `test_geralt_v2.py`,
+       `test_honoka_dds_render.py`, `test_mip_audit.py`, `test_render_mesh_skeleton.py`,
+       `test_pd2_diagnostics.py`, `test_miranda_accessory_fit.py`, `test_miranda_nose_normals.py`,
+       `test_hila_skin_tone.py`.
+  2. **Trimmed two hybrid modules to their live closures:** `tools/pd2-las/build_models.py` retains
+     only the 2B template/retarget/model-authoring library called by `build_honoko2_dae.py` and the
+     test suite (removing the retired L4D2 CLI); `tools/build_joy_head_mods.py` retains only the
+     shared heister head-patching, cutout/icon encoding, and `Arivus_over_Hoxton_v2` helpers called
+     by `build_xps_head_mods.py` and `build_arivus_v2_mod.py` (3,059 -> 1,119 lines).
+  3. **Re-enabled live tests and tightened the skip budget:** retargeted `test_pd2_pack_verification.py`,
+     `test_pd2_build_caches.py`, `test_one_implementation.py`, `test_determinism.py`,
+     `test_icon_header.py`, `test_pd2_las_status.py`, `test_render_rules.py`, and
+     `test_inspect_textures.py` onto the 7 shipped packs and tracked 2B templates, eliminating all 38
+     permanent retired-route skips (`75` -> `37` skips locally) and removing the retired reasons from
+     `tools/pd2-port/check_skip_budget.py` and the deleted modules from `pyproject.toml` `omit`.
+  4. **Repaired tool defaults, VO workbook, CI/Makefile, and docs:** updated `build_vo_master.py`
+     (`VOICE_ARCHIVES`, `SOURCES`, `D97` -> `D99`) and regenerated `voice_lines_vox/vo_master.*`;
+     updated `check_mesh_geometry.py`'s default pack to `dist/Miranda/OfficeSuite_over_Bunny.zip` and
+     taught `check_all.py --pack` to skip mesh checks on non-`.model` packs; fixed `gen_docs_index.py`
+     leaf-render counting, `.PHONY` in `tools/pd2-las/Makefile`, duplicate pins in `.github/workflows/test.yml`,
+     and stale references across READMEs, docs, KB notes, and the Diesel engine skill.
+  5. **Build, checkout, and coverage optimizations ("apply all"):**
+     - `tools/pd2-las/fresh.py`: `copy_tree()` hardlinks read-only inputs (`os.link` with `shutil.copy2`
+       fallback across devices) and `run_builders()` executes independent builders in parallel waves
+       via `BUILDER_DEPS = {"glb": ("xps_heads",)}` (`--jobs`, defaulting to CPU count);
+     - `tools/build_vo_master.py`: `--check` passes `emit_xlsx=False` so CI verifies CSV freshness
+       without spending a second serializing `vo_master.xlsx` into a temporary directory;
+     - Removed the retired Node/RAR5 unpacker toolchain (`node_modules/` — 41 files, `package.json`,
+       `package-lock.json`, `.github/dependabot.yml` `npm` block, `recover_env.sh` / `status.py`
+       `node_modules` handling, and `extract_2b.read_member()`), since all `.rar` archives and callers
+       were retired;
+     - Trimmed 16 unread files (~5.3 MB) from `references/honoka/` (`Honoka_DOAXVV_Secret_Report.rigged.glb`
+       and `L_{0,1,2,5,6,9,10,11,12,13,16,19,22,25,26}.dds`), keeping `Honoka_DOAXVV_Secret_Reportout.dae`,
+       the 12 `MAT_TEXTURE_SOURCES` garment DDS maps, and the 2 user diffuse overrides;
+     - Returned pure-Python codecs (`las_outfit_pack.py`, `tmc_export.py`, `vpk.py`, `source_model.py`,
+       `dds_encode.py`) to `[tool.coverage.run]`'s denominator (omitting only full-pipeline builders,
+       Blender-only `bpy` scripts `arivus_v2_from_blend.py` / `resave_arivus_blend.py`, and standalone
+       plot CLI `wrist_compare.py`) and ratcheted `fail_under` from `61` to `63` (measured `64.47%`).
+- **Not this:** touching any of the 7 shipped pack ZIPs or `.sha256` sidecars in `dist/` (all remain
+  byte-identical), removing live Source codecs/inspectors (`gma.py`, `vpk.py`, `vtf.py`, `smd.py`,
+  `source_model.py`, `inspect_gma.py`, `inspect_textures.py`), or rewriting historical audit logs.
+- **Status:** holds; supersedes the builder-retention and permanent-skip clauses of D115 and updates
+  D116's coverage `omit` list and `fail_under` floor (`61` -> `63`).
+

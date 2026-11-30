@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads glb voices_stream voices_geralt voices_tables
+.PHONY: help status env bunny heads_v2 xps_heads glb voices_stream voices_geralt voices_tables voices_sheets voices_master all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in

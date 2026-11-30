@@ -4,14 +4,14 @@
 # the state (status.py). Idempotent and safe to re-run. It is the one script that
 # does this: `make -sC tools/pd2-las env` runs it, and so does CI.
 #
-# A restarted sandbox comes back without .venv and without anything under dist/,
-# build/ and node_modules/, tracked files included. When that happens:
+# A restarted sandbox comes back without .venv and without anything under dist/
+# or build/, tracked files included. When that happens:
 #   * `git status` lists the packs as deleted,
 #   * `pytest tests` cannot collect (no pytest),
 #   * tests whose inputs are gone skip with the reason that names what is missing.
-# This script restores what can be restored. Under dist/, build/ and node_modules/ it
-# only puts back tracked files that are missing: a file that is there, changed or not,
-# is left as it is. It writes nothing outside the repo. (The 2b.rar archive is gone for
+# This script restores what can be restored. Under dist/ it only puts back
+# tracked files that are missing: a file that is there, changed or not, is left
+# as it is. It writes nothing outside the repo. (The 2b.rar archive is gone for
 # good with the LAS chain; the two 2B template models are tracked again since D117.)
 #
 # Usage:
@@ -49,13 +49,13 @@ if [ -z "$CHECK_PY" ] || ! "$CHECK_PY" -c 'import sys; sys.exit(sys.version_info
 fi
 
 # ------------------------------------------- 0. tracked files that are missing
-# `git checkout -- dist node_modules` would also throw away a pack that was
-# rebuilt and not committed. This names the deleted files and restores only those.
+# `git checkout -- dist` would also throw away a pack that was rebuilt and not
+# committed. This names the deleted files and restores only those.
 if git rev-parse --show-toplevel >/dev/null 2>&1; then
-    MISSING="$(git ls-files --deleted -- dist node_modules | wc -l | tr -d ' ')"
+    MISSING="$(git ls-files --deleted -- dist | wc -l | tr -d ' ')"
     if [ "$MISSING" != 0 ]; then
-        echo "== restoring $MISSING tracked files missing from dist/ and node_modules/"
-        git ls-files -z --deleted -- dist node_modules | xargs -0 git checkout --
+        echo "== restoring $MISSING tracked files missing from dist/"
+        git ls-files -z --deleted -- dist | xargs -0 git checkout --
     fi
 fi
 

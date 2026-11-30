@@ -2,8 +2,7 @@
 
 A mistake here is invisible offline and fatal in game: a unit path without its
 file stem loads nothing, a texture pair named with its `_df` suffix leaves every
-material black, a hook that fills another table registers no outfit. The tracked
-packs are held to the same contract by `tests/test_pd2_las_invariants.py`; these
+material black, a hook that fills another table registers no outfit. These
 tests hold the functions, on a made-up registration, so a change shows here
 before a pack is built.
 

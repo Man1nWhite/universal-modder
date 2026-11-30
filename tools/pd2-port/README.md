@@ -2,21 +2,21 @@
 
 Three things live here, and one that used to.
 
-**The checks that read a built pack.** `check_mesh_geometry.py` decodes the geometry out of any
-tracked ZIP and judges it the way the engine would: triangle winding (an inside-out face is culled,
-so the character renders as holes) and the tangent frame the `uvdir_u`/`uvdir_v` streams carry
-(a frame that disagrees with the UVs mirrors the normal map's lighting). It is also a stage of
-`check_all.py --pack` and of both builders: `build_models.py` runs it on what it just wrote.
+**The checks that read a built pack.** `check_mesh_geometry.py` decodes the geometry out of a
+Diesel `.model` pack ZIP and judges it the way the engine would: triangle winding (an inside-out
+face is culled, so the character renders as holes) and the tangent frame the `uvdir_u`/`uvdir_v`
+streams carry (a frame that disagrees with the UVs mirrors the normal map's lighting). It is also a
+stage of `check_all.py --pack` whenever the archive holds `.model` files.
 
 **The repository gates.** `check_all.py` is the whole verification chain (`make -sC tools/pd2-las
 green` = `check_all.py --full`); `check_links.py` resolves every relative Markdown link;
-`check_skip_budget.py` holds the suite's skips to the budget `tests/conftest.py` declares.
+`check_skip_budget.py` holds the suite's skips to the explicit `ALLOWED` table it declares.
 
-**Two format readers other tools still use.** `dmodel.py` reads legacy and Diesel 3 ("DODB")
+**Two format modules other tools still use.** `dmodel.py` reads legacy and Diesel 3 ("DODB")
 containers without depending on the character inside them — the geometry check and
-`tools/render_mod_previews.py` both run on it. `dds.py` is the DXT5 encoder/decoder; `me2_dae.py`
-is the COLLADA importer, still read by `tools/build_joy_head_mods.py`, which takes the ME2 face
-mesh's UVs to place the L4D2 head's eyelashes.
+`tools/render_mod_previews.py` both run on it. `dds.py` is the DXT5 encoder/decoder used by the
+head builders and preview renderers (the old COLLADA importer me2_dae.py was retired in D120 with
+its last L4D2/ME2 callers).
 
 ```sh
 .venv/bin/python tools/pd2-port/check_all.py --pack dist/Miranda/OfficeSuite_over_Bunny.zip   # checksum + geometry
@@ -47,6 +47,6 @@ question and the guide compliance it built. The port's own test module went with
 
 The LAS contract itself did not go: it is in
 [`knowledge/games/payday-2/las-armor-skin-outfit.md`](../../knowledge/games/payday-2/las-armor-skin-outfit.md),
-and the two LAS outfits that used to ship as packs (`Miranda_L4D2_LAS`, `OfficeSuite`) are still built
-by [tools/pd2-las/](../pd2-las/README.md) — as build intermediates under `build/`, since both packs
-were retired on 2026-11-28 (D103, D104).
+and the `OfficeSuite` body is still built on demand under `build/honoko2/dist/` by
+[tools/pd2-las/](../pd2-las/README.md) as the build intermediate for `OfficeSuite_over_Bunny`
+(D103; the retired L4D2 LAS route was pruned in D115/D120).

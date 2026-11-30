@@ -45,11 +45,11 @@ REPO = HERE.parents[1]
 PY = sys.executable
 
 #: Maximum acceptable count per skip reason. Keys are prefixes of the skip reason
-#: text. The 2B templates, the L4D2 LAS route, the Honoka source archive and the
-#: ARIVUS VOICE zip were all deleted on 2026-11-29: their skips are permanent and
-#: their budgets are the counts the suite reports.
+#: text. Retired L4D2/Skyrim/Arivus-stream test suites were pruned in D120, so
+#: only genuine optional-dependency, platform, snapshot, or build-intermediate
+#: skips remain budgeted here.
 ALLOWED: dict[str, int] = {
-    # Present-by-design skips (fixtures absent by design, not regressed):
+    # Present-by-design skips (optional binaries/extras or platform checks):
     "needs ffmpeg": 4,
     "sourcepp is an optional extra": 2,
     # CI installs neither lupa nor sourcepp. Without lupa, pytest reports 1 module
@@ -62,30 +62,14 @@ ALLOWED: dict[str, int] = {
     "declared code path requires x86-64 Linux": 1,
     "the 2B reference archive is not in this checkout": 1,
     "Tokoyami Hila reference archive is absent": 1,
-    # The Arivus stream pack was retired on 2026-11-28 (D89) and its source zip was deleted on
-    # 2026-11-29; the arivus arm of test_character_stream_packs.py can never read its sources again.
-    "the arivus-old-hoxton source archive is absent": 1,
-    # The Honoka "Secret Report" outfit source (the Outfit-109 zip) is tracked again since
-    # 2026-11-29 (D117), so the TMC decode tests run; no budget any more.
-    # A dist/-less snapshot skips the pack-reading tests that run against the six tracked
+    # A dist/-less snapshot skips the pack-reading tests that run against the seven tracked
     # packs. CI and any clone have dist/; this is the budget for the snapshot case.
-    "dist/ is absent from this sandbox snapshot": 10,
+    "dist/ is absent from this sandbox snapshot": 12,
     # The OfficeSuite body stopped being a shipped pack on 2026-11-28 (D103): the LAS pack
     # it lived in is retired, `build_bunny_body_mod.py` builds it into `build/honoko2/dist/`,
     # and the tests that compare against those bytes skip where only `dist/` is present.
     # The `test` job does not build it; the budget is the count such a checkout reports.
-    # Recounted 2026-11-29 (D117): with the 2B templates tracked again the template-dependent
-    # tests run and reach these skips, so the count moved up from 7.
     "the OfficeSuite body is a build intermediate": 17,
-    # The L4D2 outfit went the same way (D104) and its route was deleted on 2026-11-29, so the
-    # budget is what the suite reports now: the outfit cannot be built, and the skips are
-    # permanent. One further L4D2-flavoured skip (the deleted tracked pack in
-    # test_inspect_textures) and the determinism eye-input record are budgeted separately.
-    # Recounted 2026-11-29 (D117): with the 2B templates tracked again the template-dependent
-    # tests run and reach these skips, so the count moved up from 24.
-    "the L4D2 outfit is a build intermediate": 36,
-    "tracked L4D2 pack is absent": 1,
-    "the L4D2 LAS route was retired on 2026-11-29": 1,
 }
 
 #: Maximum number of expected failures (xfail) per test, by node-id prefix.
