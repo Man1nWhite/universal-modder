@@ -168,11 +168,17 @@ def _run(blocks: np.ndarray, start: np.ndarray):
 
 
 def _candidates(blocks: np.ndarray, previous: np.ndarray) -> np.ndarray:
-    """Start-index candidates per block: (candidates, blocks), from cheap estimates."""
+    """Start-index candidates per block: (candidates, blocks), from cheap estimates.
+
+    `previous` is all zeros for the first sub-block, so it *is* the zero candidate: the
+    list used to carry both, encoding every block twice from the same start. Dropping the
+    duplicate leaves four runs instead of five, and `argmin` keeps the earliest index on a
+    tie, so the chosen candidate — and every output byte — is unchanged.
+    """
     first = np.abs(np.diff(blocks[:, :5], axis=1)).mean(axis=1)
     # the step whose size is closest to the opening slope of the block
     estimate = np.abs(_STEP[:, None] - first[None, :]).argmin(axis=0)
-    options = [np.zeros_like(estimate), previous]
+    options = [previous]
     for shift in (-2, 2):
         options.append(np.clip(estimate + shift, 0, 88))
     options.append(estimate)

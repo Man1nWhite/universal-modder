@@ -206,8 +206,12 @@ MIRANDA_CUSTOM = HeadPlan(
 PLANS: dict[str, HeadPlan] = {plan.name: plan for plan in (GERALT_ARMOR, MIRANDA_CUSTOM)}
 
 
-def build_parts(plan: HeadPlan):
+def build_parts(plan: HeadPlan, scene: xi.XpsScene | None = None):
     """Map a plan's meshes into one merged soup plus the per-tile images it drew.
+
+    `scene` lets a caller that already opened the plan's scene (the builders, so they can
+    read the same scene again for the normal atlas) hand it in instead of paying for a
+    second parse of the whole `.xps`. The scene opened here is closed here.
 
     Returns `(mesh, images, parts, scale, translation)`:
 
@@ -221,35 +225,40 @@ def build_parts(plan: HeadPlan):
     """
     import xps_head_atlas as atlas
 
-    scene = plan.scene_object()
-    scale, translation = plan.fit(scene)
-    parts, images = [], {}
-    for part_plan in plan.parts:
-        meshes = scene.meshes(part_plan.mesh)
-        if not meshes:
-            raise KeyError(f"{plan.name}: no mesh starts with {part_plan.mesh!r}")
-        for mesh in meshes:
-            tile = atlas.HEAD_TILES[part_plan.tile]
-            part = xi.map_part(
-                mesh,
-                xi.HeadAtlasTile(tile.x, tile.y, tile.w, tile.h),
-                scale=scale,
-                translation=translation,
-                tile_name=part_plan.tile,
-                cutout=part_plan.cutout,
-            )
-            if part is None:
-                continue
-            parts.append(part)
-            if part_plan.tile not in images:
-                images[part_plan.tile] = atlas.fit_image(
-                    scene.texture(mesh.texture(0)), (tile.w, tile.h)
+    opened = scene is None
+    scene = plan.scene_object() if scene is None else scene
+    try:
+        scale, translation = plan.fit(scene)
+        parts, images = [], {}
+        for part_plan in plan.parts:
+            meshes = scene.meshes(part_plan.mesh)
+            if not meshes:
+                raise KeyError(f"{plan.name}: no mesh starts with {part_plan.mesh!r}")
+            for mesh in meshes:
+                tile = atlas.HEAD_TILES[part_plan.tile]
+                part = xi.map_part(
+                    mesh,
+                    xi.HeadAtlasTile(tile.x, tile.y, tile.w, tile.h),
+                    scale=scale,
+                    translation=translation,
+                    tile_name=part_plan.tile,
+                    cutout=part_plan.cutout,
                 )
-    for tile_name, (zip_rel, member) in plan.texture_overrides.items():
-        tile = atlas.HEAD_TILES[tile_name]
-        with zipfile.ZipFile(REPO_ROOT / zip_rel) as zf:
-            with Image.open(io.BytesIO(zf.read(member))) as im:
-                images[tile_name] = atlas.fit_image(im, (tile.w, tile.h))
-    if not parts:
-        raise ValueError(f"{plan.name}: nothing mapped")
-    return xi.merge_parts(parts), images, parts, scale, translation
+                if part is None:
+                    continue
+                parts.append(part)
+                if part_plan.tile not in images:
+                    images[part_plan.tile] = atlas.fit_image(
+                        scene.texture(mesh.texture(0)), (tile.w, tile.h)
+                    )
+        for tile_name, (zip_rel, member) in plan.texture_overrides.items():
+            tile = atlas.HEAD_TILES[tile_name]
+            with zipfile.ZipFile(REPO_ROOT / zip_rel) as zf:
+                with Image.open(io.BytesIO(zf.read(member))) as im:
+                    images[tile_name] = atlas.fit_image(im, (tile.w, tile.h))
+        if not parts:
+            raise ValueError(f"{plan.name}: nothing mapped")
+        return xi.merge_parts(parts), images, parts, scale, translation
+    finally:
+        if opened:
+            scene.close()

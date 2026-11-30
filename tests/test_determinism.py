@@ -11,6 +11,7 @@ import platform
 import runpy
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -211,3 +212,41 @@ def test_two_traces_are_compared_by_function(tmp_path):
     assert {Path(path).stem for path in fresh.tracked_zips()} == set(status.pack_names())
     assert list(fresh.BUILDERS) == [
         "bunny", "voices_stream", "heads_v2", "voices_geralt", "xps_heads", "glb"]
+
+
+def test_a_builder_starts_the_moment_its_dependency_finishes(tmp_path, monkeypatch):
+    """`glb` reads the head `xps_heads` writes, and nothing else in the plan.
+
+    The wave loop submitted every ready builder and waited for the whole round, so `glb`
+    sat out the round `bunny` (a three-minute body build) was in. This pins the scheduler
+    to the graph: the dependent starts while the unrelated builder is still running.
+    """
+    events: list[tuple[str, str]] = []
+
+    def fake_run(name, _outputs, _tree, _env, _logs, _trace_dir):
+        events.append(("start", name))
+        time.sleep(0.30 if name == "bunny" else 0.02)
+        events.append(("end", name))
+
+    monkeypatch.setattr(fresh, "_run_one_builder", fake_run)
+    fresh.run_builders(tmp_path / "tree", {}, {"bunny": [], "xps_heads": [], "glb": []}, jobs=3)
+
+    assert {name for _phase, name in events} == {"bunny", "xps_heads", "glb"}
+    assert events.index(("start", "glb")) < events.index(("end", "bunny")), events
+    assert events.index(("end", "xps_heads")) < events.index(("start", "glb")), events
+
+
+def test_a_failed_builder_stops_what_depends_on_it(tmp_path, monkeypatch):
+    """A dependent cannot start on bytes that were never written, and the error is reported."""
+    started: list[str] = []
+
+    def fake_run(name, _outputs, _tree, _env, _logs, _trace_dir):
+        started.append(name)
+        if name == "xps_heads":
+            raise fresh.BuildFailed(name, 1, ["boom"])
+
+    monkeypatch.setattr(fresh, "_run_one_builder", fake_run)
+    plan = {"bunny": [], "xps_heads": [], "glb": []}
+    with pytest.raises(fresh.BuildFailed, match="xps_heads exited with 1"):
+        fresh.run_builders(tmp_path / "tree", {}, plan, jobs=2)
+    assert "glb" not in started

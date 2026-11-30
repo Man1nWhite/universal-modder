@@ -3,7 +3,7 @@
 
     make -sC tools/pd2-las status            # one JSON object on stdout
     python3 tools/pd2-las/status.py          # the same; needs no venv
-    python3 tools/pd2-las/status.py build    # only the packs a make target builds, or the packs named
+    python3 tools/pd2-las/status.py bunny    # only the packs a make target builds, or the packs named
     python3 tools/pd2-las/status.py --sha256 # sha256 in full (default: the first 12 digits)
 
 Read-only and stdlib-only, so it runs before the venv exists. It prints what

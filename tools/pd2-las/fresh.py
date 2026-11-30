@@ -194,41 +194,61 @@ def run_builders(
     trace_dir: Path | None = None,
     jobs: int = 1,
 ) -> None:
+    """Build `plan` in dependency order, starting each builder as soon as it may run.
+
+    This used to run in waves: every builder whose dependencies were met in one round,
+    then wait for all of them. `glb` depends only on `xps_heads`, but it sat out the whole
+    round `bunny` and `voices_stream` were in. Submitting to one pool and reacting to the
+    first completion lets the graph — not the wave boundary — decide what starts next.
+    """
     logs = tree.parent / "log"
     logs.mkdir(exist_ok=True)
     env = {**os.environ, **extra}
-    pending = list(plan)
-    done: set[str] = set()
     workers = max(1, jobs)
-    while pending:
-        ready = [
-            name for name in pending
+    remaining = set(plan)
+    done: set[str] = set()
+    running: dict[concurrent.futures.Future, str] = {}
+
+    def ready() -> list[str]:
+        return sorted(
+            name for name in remaining
             if all(dep not in plan or dep in done for dep in BUILDER_DEPS.get(name, ()))
-        ]
-        if not ready:
-            raise SystemExit(f"cyclic builder dependencies among: {', '.join(pending)}")
-        if workers == 1 or len(ready) == 1:
-            for name in ready:
-                _run_one_builder(name, plan[name], tree, env, logs, trace_dir)
-                done.add(name)
-        else:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(ready))) as pool:
-                futs = {
-                    pool.submit(_run_one_builder, name, plan[name], tree, env, logs, trace_dir): name
-                    for name in ready
-                }
-                first_err: BuildFailed | None = None
-                for name in ready:
-                    fut = next(f for f, n in futs.items() if n == name)
-                    try:
-                        fut.result()
-                        done.add(name)
-                    except BuildFailed as err:
-                        if first_err is None:
-                            first_err = err
-                if first_err is not None:
-                    raise first_err
-        pending = [name for name in pending if name not in done]
+        )
+
+    def raise_first(error: BuildFailed | None) -> None:
+        if error is not None:
+            raise error
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        first_err: BuildFailed | None = None
+        while (remaining or running) and first_err is None:
+            for name in ready():
+                if len(running) >= workers:
+                    break
+                future = pool.submit(_run_one_builder, name, plan[name], tree, env, logs, trace_dir)
+                running[future] = name
+                remaining.discard(name)
+            if not running:
+                raise SystemExit(
+                    f"cyclic builder dependencies among: {', '.join(sorted(remaining))}")
+            finished, _ = concurrent.futures.wait(
+                running, return_when=concurrent.futures.FIRST_COMPLETED)
+            for future in finished:
+                name = running.pop(future)
+                try:
+                    future.result()
+                except BuildFailed as error:
+                    first_err = first_err or error
+                else:
+                    done.add(name)
+        # let the builders that were already running finish before the first failure is
+        # reported, so the log of the whole attempt is on disk
+        for future, _name in list(running.items()):
+            try:
+                future.result()
+            except BuildFailed as error:
+                first_err = first_err or error
+    raise_first(first_err)
 
 
 # ------------------------------------------------------------ what differs

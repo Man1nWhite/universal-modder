@@ -32,7 +32,7 @@ remapped XPS head drops into the same builders (`_prepare_combined_head_arrays`,
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import zipfile
 
@@ -148,19 +148,6 @@ def eyeball_midpoint(eye_positions: np.ndarray) -> np.ndarray:
     return 0.5 * (left + right)
 
 
-def _fold_uvs(uv: np.ndarray, tris: np.ndarray) -> np.ndarray:
-    """Per-corner fold, so a UV seam inside one mesh does not pick up a neighbour's tile."""
-    corners = uv[tris]                                     # (t, 3, 2)
-    tile = np.floor(corners.mean(axis=1, keepdims=True))
-    local = corners - tile
-    if ((local < -1e-3) | (local > 1.0 + 1e-3)).any(axis=(1, 2)).any():
-        raise ValueError("a triangle straddles a UV repeat")
-    flat = np.asarray(tris).ravel()
-    out = np.empty_like(uv)
-    out[flat] = local.reshape(-1, 2)
-    return out
-
-
 def map_part(
     mesh: xps.XpsMesh,
     tile: HeadAtlasTile,
@@ -245,21 +232,40 @@ def merge_parts(parts: list[SourcePart]) -> dict[str, np.ndarray]:
 
 @dataclass
 class XpsScene:
-    """A reference `.zip`/`.xps` opened lazily: the scene and its sibling textures."""
+    """A reference `.zip`/`.xps`: the scene once, and its textures on demand.
+
+    The archive handle stays open for the life of the object. `texture()` used to open
+    the `.zip` again for every lookup — re-reading and re-parsing its central directory
+    each time — and a head build looks several up. `close()` (or `with`) releases it.
+    """
 
     archive: Path | None
     scene: Path
     model: xps.XpsModel
+    _zip: zipfile.ZipFile | None = field(default=None, repr=False, compare=False)
 
     @classmethod
     def open(cls, path: Path | str) -> "XpsScene":
         path = Path(path)
         if path.suffix.lower() == ".zip":
-            with zipfile.ZipFile(path) as zf:
-                member = next(n for n in zf.namelist() if n.lower().endswith(".xps"))
-                model = xps.read_bytes(zf.read(member))
-            return cls(path, path.parent / member, model)
+            zf = zipfile.ZipFile(path)
+            member = next(n for n in zf.namelist() if n.lower().endswith(".xps"))
+            model = xps.read_bytes(zf.read(member))
+            return cls(path, path.parent / member, model, zf)
         return cls(None, path, xps.read(path))
+
+    def close(self) -> None:
+        """Release the archive handle; safe to call twice."""
+        if self._zip is not None:
+            self._zip.close()
+            self._zip = None
+
+    def __enter__(self) -> "XpsScene":
+        return self
+
+    def __exit__(self, *_exc) -> bool:
+        self.close()
+        return False
 
     def mesh(self, prefix: str) -> xps.XpsMesh:
         """The one mesh whose stored name starts with `prefix` (`4_geralt eye`)."""
@@ -277,6 +283,9 @@ class XpsScene:
         import io
 
         if self.archive is not None:
+            if self._zip is not None:
+                member = _find_member(self._zip.namelist(), name)
+                return Image.open(io.BytesIO(self._zip.read(member)))
             with zipfile.ZipFile(self.archive) as zf:
                 member = _find_member(zf.namelist(), name)
                 return Image.open(io.BytesIO(zf.read(member)))

@@ -13,7 +13,7 @@ to be found by hand.
 2. **Add one row to `tools/pd2-las/packs.py`**: name, group, make target, builder argv, one
    line of `what`. Pack two outputs under one target only if one builder writes both.
 3. **Write the builder** under `tools/`, or extend an existing one. It must print nothing that
-   is not part of its log, write the zip deterministically (`las_outfit_pack.write_zip`, fixed
+   is not part of its log, write the zip deterministically (`las_outfit_pack.zip_bytes` / `las_outfit_pack.zip_pack`, fixed
    timestamps, the declared code path of `determinism.py`) and let `pack_checksum` write the
    sidecar.
 4. **Add the make target** in `tools/pd2-las/Makefile` (one `$(call BUILD,...)` line) and the

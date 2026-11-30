@@ -27,9 +27,6 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
-import sys as _dist_sys
-_dist_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
-from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -39,6 +36,7 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 
 import diesel_model as dm  # noqa: E402
+from dist_paths import dist_path  # noqa: E402
 
 FONT_BOLD_16 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
 FONT_BOLD_13 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 12)
@@ -536,9 +534,10 @@ def render_bunny_posed_audit_sheet(
         hpfx = zh.namelist()[0].split("/")[0]
         mf_hila = dm.ModelFile.read(zh.read(f"{hpfx}/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model"))
         h_df = np.asarray(Image.open(io.BytesIO(zh.read(f"{hpfx}/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female_head_df.texture"))).convert("RGBA"))
-        # the kept Miranda Custom over Hila zip has no separate lashes texture; the hair/lashes
-        # atom renders as flat clay so the collar audit compares silhouette only
-        l_df = np.full((32, 32, 4), [128, 118, 112, 255], dtype=np.uint8)
+        # Miranda's hair and lash cards are drawn from the bottom half of the same 2048^2
+        # `_head_df` atlas, so the masked atom renders from the real sheet instead of a grey
+        # clay stand-in (the retired Hila pack is what had no lashes texture of its own)
+        l_df = h_df
     md_h = next(
         dm.decode_model_data(s.payload) for s in mf_hila.by_type(dm.MODEL_DATA)
         if dm.decode_model_data(s.payload)["version"] != 6 and dm.decode_model_data(s.payload)["name_hash"] == dm.hash64("g_head")
@@ -771,27 +770,6 @@ def render_fps_sheet(
     canvas.save(out_path)
     print(f"Saved {out_path}")
     return canvas
-
-
-#: Chest close-up views for the busty sheets: (caption, yaw, pitch, scale, centre).
-#: The wider the yaw, the further the camera has to sit back — at 90° the silhouette is
-#: edge-on, so the 13 px/cm that frames the 0° view crops the cup to a sliver.
-CHEST_VIEWS = (
-    ("0°", 0.0, 0.0, 13.0, (0.0, 20.0, 141.0)),
-    ("30°", 30.0, 0.0, 12.4, (0.0, 16.0, 141.0)),
-    ("45°", 45.0, 0.0, 11.3, (0.0, 12.0, 141.0)),
-    ("60°", 60.0, 0.0, 10.2, (0.0, 8.0, 141.0)),
-    ("90°", 90.0, 0.0, 8.8, (0.0, 5.0, 141.0)),
-)
-
-#: Overhead / underside views: the angles no front sheet can show, and the ones that expose
-#: a sculpt's worst habits (a hem that bows, a cup that does not hang, a sternum pinch).
-CHEST_POLAR_VIEWS = (
-    ("above 58°", 0.0, -58.0),
-    ("above 58°, 30° yaw", 30.0, -58.0),
-    ("below 58°", 0.0, 58.0),
-    ("below 58°, 30° yaw", 30.0, 58.0),
-)
 
 
 def _heister_parts_from_pack(

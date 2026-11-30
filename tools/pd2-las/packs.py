@@ -8,7 +8,7 @@ were missed only failed somewhere else. This is the table they are checked again
 
 A pack is one `<name>.zip` in `dist/<group>/` with a `<name>.zip.sha256` beside it. Its
 `builder` is the argv after the interpreter, run from the repository root; several packs
-may share one builder (the `heads` target writes four, from one Ada/Geralt extraction).
+may share one builder (the `xps_heads` target writes two, from the two XPS head scenes).
 """
 from __future__ import annotations
 

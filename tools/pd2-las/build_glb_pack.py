@@ -82,20 +82,21 @@ def build() -> Path:
     if not source.is_file():
         raise SystemExit(f"{source} is not built; run `make -sC tools/pd2-las xps_heads` first")
 
-    src = model_to_glb.Source(source)
-    matcfg = model_to_glb.read_material_configs(src)
-    keys = model_to_glb.models_in(src, MODEL)
-    if len(keys) != 1:
-        raise SystemExit(f"{source}: expected one .model matching {MODEL!r}, found {keys}")
-    unit = model_to_glb.read_unit(src, keys[0], matcfg)
-
     out = ROOT / "build" / "pd2-las" / "glb"
     out.mkdir(parents=True, exist_ok=True)
     glb = out / f"{GLB_STEM}.glb"
-    report = model_to_glb.export_glb(
-        src, unit, matcfg, glb,
-        only={DRAWABLE}, skin=True, write_dds=False, write_png=False, all_textures=False,
-    )
+    # one `with`: the pack stays open for the reads it holds and is closed before the zip
+    # this builder writes is compared with the tracked one
+    with model_to_glb.Source(source) as src:
+        matcfg = model_to_glb.read_material_configs(src)
+        keys = model_to_glb.models_in(src, MODEL)
+        if len(keys) != 1:
+            raise SystemExit(f"{source}: expected one .model matching {MODEL!r}, found {keys}")
+        unit = model_to_glb.read_unit(src, keys[0], matcfg)
+        report = model_to_glb.export_glb(
+            src, unit, matcfg, glb,
+            only={DRAWABLE}, skin=True, write_dds=False, write_png=False, all_textures=False,
+        )
     if not report["meshes"]:
         raise SystemExit(f"{source}: {DRAWABLE} exported no geometry")
     if report["missing"]:

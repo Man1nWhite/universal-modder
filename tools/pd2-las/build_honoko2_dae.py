@@ -1217,6 +1217,11 @@ def build_pack(
     # The template's own head and its LOD go: a drawable that is present but disabled
     # would still carry someone else's character in the pack.
     tpp_mf = bm.assemble_model(template, groups, share, drop_drawables=("g_head", "g_head_lod1"))
+    # the third-person body is audited too, not only the first-person arms: the same
+    # atom/bounds rules apply, and a broken body used to reach the pack unchallenged
+    tpp_audit = bm.audit_model(tpp_mf)
+    if tpp_audit:
+        raise ValueError(f"{spec.item_id} model fails the audit: {tpp_audit}")
 
     # The first-person unit: the same slimmed, cleared outfit arms as the
     # third-person body (the FPS skeleton shares the PD2 bind pose, so the same
@@ -1235,12 +1240,9 @@ def build_pack(
             {"g_body": "arms", "g_body_lod1": "arms", "s_body": "shadow"},
             drop_drawables=("g_head", "g_head_lod1"),
         )
-        fps = {"arms": arms, "shadow": arm_shadow, "mf": fps_mf}
-        work.mkdir(parents=True, exist_ok=True)
-        work_tmp = work / f".{spec.item_id}_fps_audit_tmp.model"
-        work_tmp.write_bytes(fps_mf.write())
-        fps["audit"] = bm.audit_model(work_tmp)
-        work_tmp.unlink()
+        # `audit_model` reads a ModelFile as it stands: the temporary file this wrote,
+        # read back and unlinked was only ever a path to hand the same object to it
+        fps = {"arms": arms, "shadow": arm_shadow, "mf": fps_mf, "audit": bm.audit_model(fps_mf)}
 
     work.mkdir(parents=True, exist_ok=True)
     tpp_path = work / f"{spec.item_id}.model"
@@ -1423,7 +1425,8 @@ def main(argv=None) -> int:
     ap.add_argument("--templates", type=Path, default=DEFAULT_TEMPLATES,
                     help="directory containing 2b.model (default: the tracked references/templates/2b/)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
-                    help="directory for the OfficeSuite*.zip packs + .sha256 (default: dist/Miranda)")
+                    help="directory for the OfficeSuite*.zip packs + .sha256 "
+                         "(default: build/honoko2/dist; nothing is shipped from here since D103)")
     ap.add_argument("--work-dir", type=Path, default=DEFAULT_WORK,
                     help="working directory for intermediate model/pack tree (default: build/honoko2)")
     ap.add_argument("--dae", type=Path, default=DAE_PATH)

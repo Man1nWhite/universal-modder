@@ -149,6 +149,19 @@ class Source:
             return self._zip.read(key)
         return Path(key).read_bytes()
 
+    def close(self) -> None:
+        """Release the archive handle; safe to call twice, and a directory has none."""
+        if self._zip is not None:
+            self._zip.close()
+            self._zip = None
+
+    def __enter__(self) -> "Source":
+        return self
+
+    def __exit__(self, *_exc) -> bool:
+        self.close()
+        return False
+
     def find(self, asset: str, suffix: str = ".texture") -> str | None:
         """Relative path for a material asset path, a basename, or a bare stem."""
         want = asset.replace("\\", "/").lower()
@@ -725,12 +738,18 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        src = Source(Path(args.source), [Path(p) for p in (args.textures or [])])
-        matcfg = read_material_configs(src)
-        model_keys = models_in(src, args.model)
+        # `with`: the pack's ZipFile is closed here rather than whenever the object is
+        # collected, so a caller can delete or replace the archive right after this returns
+        with Source(Path(args.source), [Path(p) for p in (args.textures or [])]) as src:
+            matcfg = read_material_configs(src)
+            model_keys = models_in(src, args.model)
+            return _export(src, matcfg, model_keys, args)
     except (SourceError, OSError, zipfile.BadZipFile) as exc:
         raise SystemExit(f"model_to_glb: {exc}") from exc
 
+
+def _export(src: "Source", matcfg, model_keys: list[str], args) -> int:
+    """The export half of `main`, given an already-open source."""
     only = set(args.drawable) if args.drawable else None
     json_report = []
     for rel in model_keys:
