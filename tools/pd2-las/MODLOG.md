@@ -1,3 +1,33 @@
+## 2026-11-30 — Miranda's XPS head accepted in game, and shipped as a GLB: D119
+
+**The ask.** *"Mark [Miranda] Lawson Custom as 'done'. And make .glb version of it."* — the owner, with five
+in-game menu frames of the D118 build attached.
+
+**What the frames show.** The two defects the pack was re-cut for are gone in game: the hair is black with
+visible strand separation and no wet-plastic glare under the menu key light, and the lashes draw as strands
+with gaps rather than one solid card. The five views are the upper body three-quarter, a face three-quarter
+close-up, a lit profile, a back-lit profile against the heist backdrop and the back (the hair curtain over
+the jacket). Archived byte-identically in
+`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/` — the uploads carried PNG bytes under a
+`.webp` name, so they are renamed, not re-encoded.
+
+**What changed in the record.** `docs/pd2-las/HANDOFF.md`'s row for `Miranda_Custom_over_Hila` now reads
+**accepted, done** against the tracked D118 bytes (installed hashes were not measured from the screenshots),
+the closing paragraph pairs it with the already-accepted Geralt pack, and `docs/pd2-las/in-game-checklist.md`'s
+section carries the same verdict with the steps kept as what to re-check if the pack is rebuilt.
+
+**The GLB.** New tracked pack `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip` (builder
+`tools/pd2-las/build_glb_pack.py`, make target `glb`, in the one pack table so `status`, `fresh`, `tasks.py`
+and the CI rebuild gate know it): one `g_head` mesh exported by `model_to_glb.py` from the tracked head pack,
+with the four-joint bind-pose skin and both 2048² atlas tiles embedded as PNG, plus a `README.txt`. The menu
+twin is not exported (it differs only in its `SkinBones` bone offset). Nothing in it installs, and the head
+pack's bytes are untouched.
+
+**Proved.** Rebuild is byte-identical (`4,653,446` B, sha256 `6cfaadeb271d…`), twice by hand and once under
+`fresh.py check --builders glb` (`1 of 1 tracked zips are the tracked bytes`). `tests/test_miranda_glb_pack.py`
+decodes the pack's own `g_head` and compares positions, normals, UVs, the two atoms' indices and the skin
+against the `.glb`; D119 in `docs/pd2-las/DECISIONS.md`.
+
 ## 2026-11-29 — Miranda XPS head eye override + matte raven-black hair: D118
 
 **The ask.** Rebuild `dist/Miranda/Miranda_Custom_over_Hila.zip` with `references/textures/Miranda_Eyes_Diff.zip` (uploaded in PR #101) and fix the hair glare and D114 brown colour shift (*"kill the glare and keep natural dark/black hair"*), keeping `Geralt_Armor_over_Rust.zip` and all other accepted packs untouched.

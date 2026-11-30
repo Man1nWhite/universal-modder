@@ -1,0 +1,48 @@
+{
+  "captured": "2026-11-30",
+  "files": [
+    {
+      "archived": "miranda_custom_over_hila_back.png",
+      "bytes": 152577,
+      "height": 374,
+      "sha256": "9e6642f6a8df76d7a496a859f926a0bfb8ad034ee5e5e021d928e112bd1d0e31",
+      "upload": "image-42.webp",
+      "width": 377
+    },
+    {
+      "archived": "miranda_custom_over_hila_face_side.png",
+      "bytes": 159267,
+      "height": 382,
+      "sha256": "d2e63cabebf27d6156877f2e184e726db2c2c67120e20a373e4d8dc2969ab516",
+      "upload": "image-36.webp",
+      "width": 333
+    },
+    {
+      "archived": "miranda_custom_over_hila_face_threequarter.png",
+      "bytes": 98156,
+      "height": 287,
+      "sha256": "3a5d745edbdcc142cfa36c2d011676a5eb5d61cabc0afbab836b610728be06a2",
+      "upload": "image-50.webp",
+      "width": 304
+    },
+    {
+      "archived": "miranda_custom_over_hila_head_side.png",
+      "bytes": 184331,
+      "height": 462,
+      "sha256": "a603a94891ad536a68d1305c7e15567ccc2f02b5b538a3e7b7e9c5f1109252e1",
+      "upload": "image-54.webp",
+      "width": 342
+    },
+    {
+      "archived": "miranda_custom_over_hila_upperbody_threequarter.png",
+      "bytes": 273693,
+      "height": 587,
+      "sha256": "f732343e957834a4fc9f6876780a670ba4636a39f2ed1c4b47e550fa4819d859",
+      "upload": "image-43.webp",
+      "width": 441
+    }
+  ],
+  "note": "archived byte-identically to the uploads (the uploads carry PNG bytes under a .webp name; the files are renamed, not re-encoded); no resizing, recompression or annotation",
+  "pack": "Miranda_Custom_over_Hila",
+  "source": "user uploads (in-game screenshots)"
+}

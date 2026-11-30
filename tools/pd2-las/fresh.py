@@ -52,6 +52,8 @@ BUILDERS = {
     "voices_geralt": ["tools/build_geralt_vo_mod.py"],
     # The two XPS head-only packs; one builder, two argv-selected packs.
     "xps_heads": ["tools/build_xps_head_mods.py"],
+    # Reads the Miranda head pack the builder above writes, so it runs after it.
+    "glb": ["tools/pd2-las/build_glb_pack.py"],
 }
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"

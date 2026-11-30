@@ -5,6 +5,7 @@
 > reference (D92). Their install sections were dropped from this page and live in git history,
 > together with the packs. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
 > `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> The `Miranda_Custom_over_Hila_GLB` interchange pack is not installable and has no section here (D119).
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -288,7 +289,15 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 5. **Masks.** Any heist mask parented to the head will sit on the head's pivot, not on Geralt's
    skull — report it only if it is grossly inside or outside.
 
-## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113 + D114 + D118)
+## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113 + D114 + D118 — **accepted, done**)
+
+**Done:** the owner's five in-game menu frames of 2026-11-30 accepted this build — black hair with
+visible strand separation and no wet-plastic glare, lashes drawn as strands instead of one card, blue
+irises with catchlights, sunglasses and jewellery seated where they belong, the hair curtain over the
+jacket reading as hair. The captures are archived in
+[`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/`](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md);
+the record of the verdict is in [`HANDOFF.md`](HANDOFF.md). The steps below stay as what was checked
+(and what to re-check if the pack is ever rebuilt).
 
 Pack to install: `dist/Miranda/Miranda_Custom_over_Hila.zip` → extract the `Miranda Custom over Hila`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack. Hila only.
