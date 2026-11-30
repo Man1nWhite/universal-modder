@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads glb voices_stream voices_geralt voices_tables voices_sheets voices_master all fresh test green
+.PHONY: help status env bunny heads_v2 xps_heads glb miranda_v2 voices_stream voices_geralt voices_tables voices_sheets voices_master all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -51,6 +51,9 @@ xps_heads:  ## Geralt_Armor_over_Rust, Miranda_Custom_over_Hila: head-only repla
 glb:        ## Miranda_Custom_over_Hila_GLB: that pack's head as a glTF 2.0 interchange .glb (needs xps_heads built first) -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_glb_pack.py)
 
+miranda_v2: ## Miranda_over_Hila_v2: the owner's Blender-sculpted Miranda head from references/miranda_v2/head_v2.json -> dist/Miranda/
+	$(call BUILD,tools/build_miranda_v2_mod.py)
+
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_hila_stream_mod.py)
 
@@ -69,7 +72,7 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | notes)
 voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/
 	@cd "$(ROOT)" && $(PY) tools/build_vo_master.py
 
-all: bunny heads_v2 xps_heads glb voices_stream voices_geralt  ## every tracked pack
+all: bunny heads_v2 xps_heads glb miranda_v2 voices_stream voices_geralt  ## every tracked pack
 
 fresh:      ## every tracked pack built again in a copy of the tree and compared with its tracked sha256, no tolerance
 	cd "$(ROOT)" && $(PY) $(HERE)/fresh.py check

@@ -48,6 +48,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D117](#d117--the-bunny-chains-build-inputs-are-tracked-again-2brar-stays-deleted)
 , [D118](#d118--mirandas-xps-head-wears-miranda_eyes_diffzip-and-matte-raven-black-spec-infused-hair)
 , [D119](#d119--mirandas-xps-head-is-accepted-in-game-and-ships-as-a-glb-interchange-pack)
+, [D124](#d124--miranda_over_hila_v2-ships-the-owners-blender-hair-sculpt-over-hila-keeping-d118-atlases)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4045,3 +4046,41 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not measured:** nothing here has been in game. `runtime_verified` stays `false` (D31).
 - **Status:** holds. Corrects the T8 conclusion recorded in D121's round and refines D122's
   rebuild; the Geralt pack's new bytes are recorded in `tools/pd2-las/MODLOG.md`.
+
+### D124 — `Miranda_over_Hila_v2` ships the owner's Blender hair sculpt over Hila, keeping D118 atlases
+
+- **Decided:** 2026-11-30, by the user ("make another head replacement mod. Miranda over Hila."
+  from `references/characters/Miranda.blend`), choosing a new `Miranda_over_Hila_v2` pack alongside
+  the D119-accepted `Miranda_Custom_over_Hila` and an installable mod zip only (no v2 GLB pack).
+- **Why:** `Miranda_Custom_over_Hila` applied `break_hair_at_collar()` to the raw XPS hair mesh,
+  tucking the lower hair tips inward where they clipped Hila's shirt collar and shoulders. In
+  `references/characters/Miranda.blend`, the owner re-sculpted `mat1` (`mtr_hair` + lashes) outward
+  and backward so the long hair drapes outside Hila's collar and shoulders, while keeping `mat0`
+  (`mtr_head`: face, eyes, scalp, neck) at the exact D118 landmarks and packing the exact D118
+  2048² diffuse and normal atlases (`0` changed diffuse pixels; byte-identical normal PNG).
+- **Decision:**
+  1. **Keep Blender off the build path (`D5`).** `tools/pd2-las/miranda_v2_from_blend.py` (via
+     `tools/bootstrap_bpy.py`) digests `references/characters/Miranda.blend` once into the tracked
+     pure-JSON file `references/miranda_v2/head_v2.json` (`23,350` vertices, averaged per-vertex
+     normals from scene corner normals so welded seams do not split, per-corner UVs in `uv0`
+     convention, `19,496` `mtr_head` + `20,176` `mtr_hair` triangles).
+  2. **Pure-Python builder + D118 atlases.** `tools/build_miranda_v2_mod.py` (`make` target
+     `miranda_v2`, tracked in `tools/pd2-las/packs.py` as `dist/Miranda/Miranda_over_Hila_v2.zip`)
+     reads `references/miranda_v2/head_v2.json` (verifying `blend_sha256`), drops
+     `break_hair_at_collar()`, applies `compute_joy_head_weights(..., bone_offset=1, jaw_lift=7.5)`
+     (re-anchoring the sculpted lower hair below `z = 156 cm` onto `Spine2` so shoulder/back locks
+     do not slice through the torso when turning the head), double-sides `atom1` (`40,352` tris)
+     with orthonormal tangents, reuses `xps_head_plans.MIRANDA_CUSTOM` + `build_xps_head_mods` for
+     the D118 `_head_df`/`_head_nm` atlases and `patch_hila_head_and_hair`, and renders an updated
+     128×128 portrait icon `ecp_female.texture`.
+  3. **Leaves `Miranda_Custom_over_Hila.zip` untouched.** Both packs live under `dist/Miranda/`;
+     the D119-accepted v1 pack is unchanged (`8838a744facb…`).
+- **Not this:** overwriting `Miranda_Custom_over_Hila.zip`, shipping a second `.glb` interchange
+  pack, or putting `bpy` inside `.venv` / CI (`miranda_v2_from_blend.py` is omitted from coverage
+  alongside `arivus_v2_from_blend.py`).
+- **Not measured:** not yet seen in game (`runtime_verified` stays `false`, D31). Offline
+  invariants, D118 atlas properties, GLB exportability, and `--check` reproducibility are pinned in
+  `tests/test_miranda_v2.py` and rendered in
+  `docs/renders/miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png`.
+- **Status:** holds.
+

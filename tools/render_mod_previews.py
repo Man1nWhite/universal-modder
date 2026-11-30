@@ -13,6 +13,7 @@ not survive a workspace restore, so a render that lands there is a render nobody
   - `arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png` (the solo v2 Arivus head over Old Hoxton)
   - `geralt/model/xps-head/geralt_armor_over_rust_sheet.png`, `miranda/model/xps-head/miranda_custom_over_hila_sheet.png`
     (the two head-only XPS packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
+  - `miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png` (the owner's Blender-sculpted Miranda v2 head over Hila, D124)
 
 The sheets of the retired packs (L4D2 LAS, the L4D2 and v2 Geralt lines, the over-Hila sheets,
 the OfficeSuite LAS build) were removed on 2026-11-29 with those packs; the code that wrote
@@ -946,6 +947,25 @@ def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
     return thumbs
 
 
+def render_miranda_v2_sheet(out_path: Path) -> Image.Image:
+    """`Miranda_over_Hila_v2` preview sheet: portrait, 3/4, back collar/hair, full rig + icon."""
+    ecp = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
+    return render_heister_head_sheet(
+        "Miranda_over_Hila_v2.zip",
+        f"{ecp}.model",
+        f"{ecp}_head_df.texture",
+        f"{ecp}_head_df.texture",
+        "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
+        "g_head",
+        (64, 58, 52),
+        (48, 44, 42),
+        "Miranda_over_Hila_v2 — the Blender-sculpted head over Hila (D124)",
+        "Head only: sculpted hair draped outside collar/shoulders, D118 atlases | Flat suit stand-in | Offline render",
+        out_path,
+        portrait=(176.0, 10.6),
+    )
+
+
 def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     """Solo v2 Arivus head sheet: portrait, 3/4, back 3/4, and crown from above.
 
@@ -1100,6 +1120,8 @@ UNIFIED_PATHS = {
     # the two head-only packs from the owners' XPS scenes (D113)
     "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
     "52_Miranda_Custom_over_Hila.png": "miranda/model/xps-head/miranda_custom_over_hila_sheet.png",
+    # the owner's Blender-sculpted Miranda v2 head over Hila (D124)
+    "53_Miranda_over_Hila_v2.png": "miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png",
 }
 
 
@@ -1118,6 +1140,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the two XPS head packs, Geralt Armor over Rust and Miranda Custom over Hila (D113)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
+    ap.add_argument("--only-miranda-v2", action="store_true",
+                    help="render only the solo Miranda v2 sheet")
     args = ap.parse_args(argv)
     out_dir = args.out or ROOT / "docs" / "renders"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1139,6 +1163,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_arivus_v2:
         render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+        return
+
+    if args.only_miranda_v2:
+        render_miranda_v2_sheet(target_for("53_Miranda_over_Hila_v2.png"))
         return
 
     if args.only_wrist:
@@ -1181,6 +1209,7 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+    render_miranda_v2_sheet(target_for("53_Miranda_over_Hila_v2.png"))
     render_xps_head_sheets({
         "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
         "miranda": target_for("52_Miranda_Custom_over_Hila.png"),

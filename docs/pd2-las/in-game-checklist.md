@@ -4,7 +4,7 @@
 > over-Hila head pack and the Geralt split-head and v2 hairstyle lines, together with the 2B LAS
 > reference (D92). Their install sections were dropped from this page and live in git history,
 > together with the packs. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
 > The `Miranda_Custom_over_Hila_GLB` interchange pack is not installable and has no section here (D119).
 
 Nothing here can be verified offline — every item needs the running game.
@@ -303,3 +303,18 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila h
    strand separation and no wet-plastic white glare under lobby or heist key lights.
 6. **Glasses, beret and any mask.** They were fitted to Hila's own head envelope (D100); try them and
    report any new intersection — each one is another envelope point to measure.
+
+## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-11-30, D124)
+
+Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract the `Miranda over Hila v2`
+folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack (`Miranda Custom over Hila`). Hila only.
+
+1. **Hair drape over Hila's collar and shoulders.** Rotate Hila in the character menu and test
+   both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair should drape
+   cleanly outside the collar, jacket lapels, and shoulders on all sides with no collar clipping,
+   and follow `Spine2` smoothly when her head turns.
+2. **Face, eyes, lashes, hair shader, and icon.** Verify the D118 face/eye/lash/hair appearance
+   matches `Miranda_Custom_over_Hila` (blue irises, strand lashes, matte raven-black hair with no
+   wet-plastic glare) and that the BlackMarket portrait icon reflects the wider v2 hair silhouette.
+3. **Accessories.** Check sunglasses, beret, and masks against the wider hair temples and sides.
+

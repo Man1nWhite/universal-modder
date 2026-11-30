@@ -57,6 +57,8 @@ BUILDERS = {
     "xps_heads": ["tools/build_xps_head_mods.py"],
     # Reads the Miranda head pack the builder above writes, so it runs after it.
     "glb": ["tools/pd2-las/build_glb_pack.py"],
+    # Reads the tracked Blender digest and D118 Miranda textures; independent of other builders.
+    "miranda_v2": ["tools/build_miranda_v2_mod.py"],
 }
 
 #: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
