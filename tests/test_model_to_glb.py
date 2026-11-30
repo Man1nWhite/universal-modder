@@ -126,6 +126,13 @@ def build_model(*, blendindices=None, weights=None, objects=(7, 9), root=7,
             {"maps": [[0]], "root": root, "objects": [root],
              "rotations": [_translate_inverse((0.0, 0.0, 150.0))],
              "global": _bone_world((0.0, 0.0, 150.0)), "remaining": b""})),
+        # the bones' own Object3D headers: a joint is named by the uint64 name_hash
+        # here, not by the uint32 section id the skin palette carries
+        *[dm.Section(dm.OBJECT3D, bone_id, dm.encode_object3d(
+            {"name_hash": dm.hash64(bone_name), "anims": [],
+             "matrix": tuple(np.eye(4).flatten().tolist()),
+             "pos": (0.0, 0.0, 0.0), "parent": 0}))
+          for bone_id, bone_name in zip(objects, ("boneA", "boneB"))],
     ]
     return dm.ModelFile(sections).write()
 
@@ -287,6 +294,78 @@ def test_skin_binds_every_joint_to_the_rest_pose(tmp_path):
     assert list(weights[0]) == pytest.approx([0.75, 0.25, 0.0, 0.0], abs=1e-5)
 
 
+def test_joints_are_named_from_the_object3d_hash_not_the_section_id(tmp_path):
+    """A bone's name lives under its Object3D's uint64 name_hash. Looking the uint32
+    section id up in that map never matches, so every joint exported as `bone_0007`."""
+    glb, _ = convert(tmp_path, build_model(), build_texture(tmp_path))
+    js, _ = read_glb(glb)
+    names = [js["nodes"][i]["name"] for i in js["skins"][0]["joints"]]
+    assert names == ["boneA", "boneB"], names
+    assert not any(n.startswith("bone_") for n in names)
+
+
+def test_joint_nodes_stand_at_the_bone_in_unit_scale_metres(tmp_path):
+    """The bind world is conjugated into glTF, not multiplied on one side: a joint
+    sits at its own height (y = +1.5 / +1.6 m), upright and at scale 1. A one-sided
+    `W @ A` leaves it at 0.01 scale and mirrored to y = -1.5 m, underground."""
+    glb, _ = convert(tmp_path, build_model(), build_texture(tmp_path))
+    js, _ = read_glb(glb)
+    for node_index, expected in zip(js["skins"][0]["joints"],
+                                    [(0.0, 1.50, 0.0), (0.0, 1.60, 0.0)]):
+        world = np.array(js["nodes"][node_index]["matrix"], np.float64).reshape(4, 4)
+        assert world[3, :3] == pytest.approx(expected, abs=1e-5), world[3, :3]
+        rot = world[:3, :3]
+        assert np.linalg.det(rot) == pytest.approx(1.0, abs=1e-6)
+        assert np.linalg.norm(rot, axis=0) == pytest.approx([1.0, 1.0, 1.0], abs=1e-6)
+        assert np.abs(rot @ rot.T - np.eye(3)).max() < 1e-6
+
+
+def test_posing_a_joint_pivots_at_the_joint_not_underground(tmp_path):
+    """Rotate joint 0 by 90° about Y: a vertex sitting at that joint must not move.
+    With the old one-sided matrices the same rotation swung it metres away."""
+    glb, _ = convert(tmp_path, build_model(), build_texture(tmp_path))
+    js, blob = read_glb(glb)
+    skin = js["skins"][0]
+    ibm = accessor(js, blob, skin["inverseBindMatrices"]).reshape(-1, 4, 4).astype(np.float64)
+    world = np.array(js["nodes"][skin["joints"][0]]["matrix"], np.float64).reshape(4, 4)
+    ry = np.array([[0.0, 0.0, -1.0, 0.0], [0.0, 1.0, 0.0, 0.0],
+                   [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]])
+    posed = ry @ world
+    v = np.array([[0.0, 1.50, 0.0, 1.0]])              # the joint's own position
+    assert np.linalg.norm(v @ ibm[0] @ posed - v) < 1e-5
+    # and a vertex 10 cm away from the joint moves, so the pose is not a no-op
+    off = np.array([[0.10, 1.50, 0.0, 1.0]])
+    assert np.linalg.norm(off @ ibm[0] @ posed - off) > 0.05
+
+
+def test_the_joints_share_one_identity_root(tmp_path):
+    """glTF requires a skin's joints to have a common root; a validator rejects the file
+    otherwise (`SKIN_NO_COMMON_ROOT`). A Diesel `.model` has no bone parents, so the flat
+    rig hangs off one synthetic root — which must be identity, or it would move every joint."""
+    glb, _ = convert(tmp_path, build_model(), build_texture(tmp_path))
+    js, _ = read_glb(glb)
+    skin = js["skins"][0]
+    root = skin["skeleton"]
+    assert js["nodes"][root]["children"] == skin["joints"]
+    # identity: no matrix, no TRS, so the joints' world transforms are their own matrices
+    assert not {"matrix", "translation", "rotation", "scale"} & set(js["nodes"][root])
+    # the joints are no longer scene roots; the root and the mesh node are
+    assert set(js["scenes"][0]["nodes"]) == {root} | {
+        i for i, node in enumerate(js["nodes"]) if "mesh" in node}
+    assert not set(skin["joints"]) & set(js["scenes"][0]["nodes"])
+
+
+def test_a_rootless_export_is_unchanged_when_there_is_no_skin(tmp_path):
+    """No joints, no synthetic root: an unskinned export keeps exactly its mesh nodes."""
+    unit = build_unit(tmp_path, build_model(), build_texture(tmp_path))
+    out = tmp_path / "out"
+    assert mtg.main([str(unit / "test_unit.model"), "-o", str(out)]) == 0
+    js, _ = read_glb(out / "test_unit.glb")
+    assert "skins" not in js
+    assert [n["name"] for n in js["nodes"]] == ["g_test"]
+    assert js["scenes"][0]["nodes"] == [0]
+
+
 def test_a_palette_one_bone_short_is_repaired_and_reported(tmp_path):
     """A stray BLENDINDICES value exactly one past the palette means the palette lost
     its first bone (the head packs' offset); that bone is the skin root."""
@@ -344,3 +423,41 @@ def test_drawable_filter_exports_only_what_was_asked_for(tmp_path, capsys):
                      "--drawable", "g_other"]) == 0
     assert not (out2 / "test_unit.glb").exists()
     assert "no drawable named g_other" in capsys.readouterr().err
+
+
+def test_a_source_read_after_close_raises_instead_of_reading_the_cwd(tmp_path, monkeypatch):
+    """`read()` branches on the ZIP handle, so closing must not clear it.
+
+    With `self._zip = None` a read after close fell through to
+    `Path(key).read_bytes()`, where `key` is a *ZIP-internal* relative path: it
+    would raise FileNotFoundError at best, and read an unrelated file from the
+    working directory at worst. Keeping the closed ZipFile makes it raise.
+    """
+    import zipfile
+
+    archive = tmp_path / "pack.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("units/test/test_unit.model", b"MODEL")
+    src = mtg.Source(archive)
+    key = src.keys(".model")[0]
+    assert src.read(key) == b"MODEL"
+    src.close()
+    src.close()                                   # idempotent
+
+    # a file of that exact relative path exists in the working directory: the
+    # fall-through would have read it instead of reporting the closed source
+    monkeypatch.chdir(tmp_path)
+    decoy = tmp_path / key
+    decoy.parent.mkdir(parents=True, exist_ok=True)
+    decoy.write_bytes(b"NOT THE PACK")
+    with pytest.raises(ValueError):
+        src.read(key)
+
+
+def test_a_directory_source_needs_no_handle_and_survives_close(tmp_path):
+    """A directory source has no archive: close is a no-op and reads still work."""
+    unit = build_unit(tmp_path, build_model(), build_texture(tmp_path))
+    src = mtg.Source(unit)
+    key = src.keys(".model")[0]
+    src.close()
+    assert src.read(key) == (unit / "test_unit.model").read_bytes()

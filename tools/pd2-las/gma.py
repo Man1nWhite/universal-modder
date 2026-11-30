@@ -79,6 +79,8 @@ def _safe_rel_path(path: str) -> str:
     if path.startswith("/") or ":" in path.split("/", 1)[0]:
         raise GmaError(f"unsafe entry path: {path!r}")
     parts = [p for p in path.split("/") if p not in ("", ".")]
+    if not parts:
+        raise GmaError(f"unsafe entry path: {path!r}")
     if any(p == ".." for p in parts):
         raise GmaError(f"unsafe entry path: {path!r}")
     return "/".join(parts)

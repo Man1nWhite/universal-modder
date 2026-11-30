@@ -223,30 +223,59 @@ def read_bytes(data: bytes) -> XpsModel:
             raise XpsFormatError(f"{name!r} has no UV layer")
         vertex_count, = take("I")
 
-        positions = np.empty((vertex_count, 3), np.float32)
-        normals = np.empty((vertex_count, 3), np.float32)
-        colors = np.empty((vertex_count, 4), np.uint8)
-        uv = np.empty((vertex_count, uv_layers, 2), np.float32)
-        counts = np.zeros(vertex_count, np.uint16)
-        index_columns, weight_columns = [], []
-        for v in range(vertex_count):
-            positions[v] = take("3f")
-            normals[v] = take("3f")
-            colors[v] = take("4B")
-            for layer in range(uv_layers):
-                uv[v, layer] = take("2f")
-            if has_tangents:
-                take(f"{4 * uv_layers}f")
-            if bone_count:
-                if variable_weights:
-                    count, = take("H")
-                    counts[v] = count
-                    index_columns.append(take(f"{count}H"))
-                    weight_columns.append(take(f"{count}f"))
-                else:
-                    counts[v] = FIXED_WEIGHT_COUNT
-                    index_columns.append(take(f"{FIXED_WEIGHT_COUNT}H"))
-                    weight_columns.append(take(f"{FIXED_WEIGHT_COUNT}f"))
+        # The fixed-stride layout (a skeleton, four weights, no per-vertex count,
+        # no tangents — Geralt's v2.15 path) decodes in one structured `frombuffer`
+        # instead of a Python loop per vertex. The values are the same little-endian
+        # floats/ints the loop read, so the arrays are bit-identical; the NaN/zero
+        # normal repair below runs on them in the same order. The general case
+        # (variable weights, tangents, or no skeleton) keeps the loop.
+        if bone_count and not variable_weights and not has_tangents:
+            vertex_dtype = np.dtype([
+                ("position", "<f4", 3),
+                ("normal", "<f4", 3),
+                ("color", "u1", 4),
+                ("uv", "<f4", (uv_layers, 2)),
+                ("bone_index", "<u2", FIXED_WEIGHT_COUNT),
+                ("bone_weight", "<f4", FIXED_WEIGHT_COUNT),
+            ])
+            stride = vertex_dtype.itemsize
+            if offset + vertex_count * stride > len(data):
+                raise XpsFormatError(f"{name!r}: vertex buffer ran past the end of the file")
+            rows = np.frombuffer(data, vertex_dtype, count=vertex_count, offset=offset)
+            offset += vertex_count * stride
+            positions = rows["position"].copy()
+            normals = rows["normal"].copy()
+            colors = rows["color"].copy()
+            uv = rows["uv"].copy()
+            counts = np.full(vertex_count, FIXED_WEIGHT_COUNT, np.uint16)
+            bone_index = rows["bone_index"].copy()
+            bone_weight = rows["bone_weight"].copy()
+            index_columns = None
+        else:
+            positions = np.empty((vertex_count, 3), np.float32)
+            normals = np.empty((vertex_count, 3), np.float32)
+            colors = np.empty((vertex_count, 4), np.uint8)
+            uv = np.empty((vertex_count, uv_layers, 2), np.float32)
+            counts = np.zeros(vertex_count, np.uint16)
+            index_columns, weight_columns = [], []
+            for v in range(vertex_count):
+                positions[v] = take("3f")
+                normals[v] = take("3f")
+                colors[v] = take("4B")
+                for layer in range(uv_layers):
+                    uv[v, layer] = take("2f")
+                if has_tangents:
+                    take(f"{4 * uv_layers}f")
+                if bone_count:
+                    if variable_weights:
+                        count, = take("H")
+                        counts[v] = count
+                        index_columns.append(take(f"{count}H"))
+                        weight_columns.append(take(f"{count}f"))
+                    else:
+                        counts[v] = FIXED_WEIGHT_COUNT
+                        index_columns.append(take(f"{FIXED_WEIGHT_COUNT}H"))
+                        weight_columns.append(take(f"{FIXED_WEIGHT_COUNT}f"))
         # A few authored normals are (NaN, NaN, NaN) — Geralt's hair 03 carries
         # six such vertices. They are repaired once here, at the edge of the file
         # format, so every consumer gets a usable normal: fall back to the vertex's
@@ -275,12 +304,13 @@ def read_bytes(data: bytes) -> XpsModel:
         ).reshape(-1, 3).astype(np.int64).copy()
         offset += 4 * corner_count
 
-        width = max((len(row) for row in index_columns), default=0) if bone_count else 0
-        bone_index = np.zeros((vertex_count, max(width, 1)), np.uint16)
-        bone_weight = np.zeros((vertex_count, max(width, 1)), np.float32)
-        for v, (indices, weights) in enumerate(zip(index_columns, weight_columns)):
-            bone_index[v, : len(indices)] = indices
-            bone_weight[v, : len(weights)] = weights
+        if index_columns is not None:
+            width = max((len(row) for row in index_columns), default=0) if bone_count else 0
+            bone_index = np.zeros((vertex_count, max(width, 1)), np.uint16)
+            bone_weight = np.zeros((vertex_count, max(width, 1)), np.float32)
+            for v, (indices, weights) in enumerate(zip(index_columns, weight_columns)):
+                bone_index[v, : len(indices)] = indices
+                bone_weight[v, : len(weights)] = weights
         if not bone_count:
             counts = np.zeros(vertex_count, np.uint16)
 

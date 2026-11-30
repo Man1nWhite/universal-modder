@@ -131,7 +131,7 @@ heels).
 
 - **Target format:** Legendary Armour Skin (`LAS`, `BODY_ONLY` + `glove_adapter.lua` in `tools/pd2-las/`).
 - Body has **no head geometry** (neck stump) ✓ LAS-compatible; the shipped
-  build cuts the hands at the wrist (`tmc_las.cut_group_at_wrists`).
+  build cuts the hands where the palms begin (`tmc_las.clip_group_at_palm_bases`).
 - Garment selection: the shipped `.dae` build takes the body
   and the buttoned suit submeshes and excludes `WGT_cap2`, `feather` and `sweat_chest`.
 - `*T_body_feather` decodes to long sash-like slivers; excluded from the build.
@@ -228,8 +228,8 @@ heuristic. `runtime_verified` stays `false`.
 
 `OfficeSuite` is built by `tools/pd2-las/build_honoko2_dae.py` from
 `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae`, which carries the six material slots the source binds and
-the buttoned suit; the builder is kept, but its `--source-zip` default (the deleted archive above) means it cannot
-run until the archive is restored from git history or the DAE is supplied directly. The TMC-only pack this page
+the buttoned suit; the TMC source archive is tracked again (D117), so the builder's `--source-zip` default
+resolves and it runs from the `.dae` directly. The TMC-only pack this page
 used to describe — three merged material slots over the raw TMC meshes, the unbuttoned `WGT_cap2` jacket laid over
 the buttoned `WGT_headdress2` suit — was deleted on 2026-11-15 at the owner's direction; its bytes stay in git
 history (`ce1d1c0`, `2e49f14`). See D40–D46, D50.
@@ -241,7 +241,7 @@ What the shipped build still takes from this file:
   171 joint names and retargeted with `tmc_skeleton_map.json`.
 - **Frame and bind pose.** `tmc_las.basis_matrix()` (Y-up cm → Z-up cm, det = +1) and `tmc_las.glbl_to_diesel()`
   for the world bind matrices.
-- **Mesh post-processes.** `tmc_las.cut_group_at_wrists()` for the glove cut and
+- **Mesh post-processes.** `tmc_las.clip_group_at_palm_bases()` for the glove cut and
   `tmc_las.drop_long_thin_triangles()` for the source's strip-break connector slivers.
 
 `runtime_verified` stays `false` in the packs; the outfit-menu and lobby captures of 2026-11-15 (`Honoko2` and

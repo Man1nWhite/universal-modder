@@ -137,6 +137,43 @@ def test_the_head_is_skinned_to_the_packs_own_joints():
         assert {"JOINTS_0", "WEIGHTS_0"} <= set(primitive["attributes"])
 
 
+def test_the_skin_has_the_common_root_gltf_requires():
+    """The Khronos validator rejects a skin whose joints have no common root
+    (`SKIN_NO_COMMON_ROOT`). The rig is flat — a Diesel `.model` stores no parents — so
+    the four joints hang off one identity root, which cannot move them."""
+    _, _, js, _ = _read()
+    skin = js["skins"][0]
+    root = js["nodes"][skin["skeleton"]]
+    assert root["children"] == skin["joints"]
+    assert not {"matrix", "translation", "rotation", "scale"} & set(root)
+    assert not set(skin["joints"]) & set(js["scenes"][0]["nodes"])
+
+
+def test_the_joints_are_named_after_the_rig_bones():
+    """A joint is named by its Object3D's name_hash: the head's four bones are the
+    rig's own Hips/Spine2/Neck/Head, not `bone_0037`-style section-id fallbacks."""
+    _, _, js, _ = _read()
+    names = [js["nodes"][joint]["name"] for joint in js["skins"][0]["joints"]]
+    assert {"Head", "Neck", "Spine2"} <= set(names), names
+    assert not [name for name in names if name.startswith("bone_")], names
+
+
+def test_the_joints_stand_at_the_bones_not_underground():
+    """The bind world is conjugated into unit-scale glTF metres, so the head joint
+    sits at head height (+1.67 m). A one-sided basis multiply put it at -1.67 m
+    with 0.01 scale, which poses the mesh about a pivot under the floor."""
+    _, _, js, _ = _read()
+    nodes = {js["nodes"][joint]["name"]: js["nodes"][joint] for joint in js["skins"][0]["joints"]}
+    head = np.array(nodes["Head"]["matrix"], np.float64).reshape(4, 4)
+    assert head[3, 1] > 1.5, head[3, :3]
+    assert head[3, :3] == pytest.approx([0.0, 1.6676, -0.0533], abs=1e-3)
+    for name, node in nodes.items():
+        world = np.array(node["matrix"], np.float64).reshape(4, 4)
+        rot = world[:3, :3]
+        assert np.linalg.det(rot) == pytest.approx(1.0, abs=1e-6), name
+        assert np.linalg.norm(rot, axis=0) == pytest.approx([1.0, 1.0, 1.0], abs=1e-6), name
+
+
 def test_the_geometry_is_the_packs_geometry():
     """Every vertex, normal and UV in the glb is the pack's, through the measured conversion."""
     _, _, js, binary = _read()

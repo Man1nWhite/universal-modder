@@ -158,7 +158,8 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    the pack, so those ids play vanilla Hila. If one of those sounds like vanilla Hila instead of
    Miranda, that is by design, not a miss. The TTS wording itself has not been verified by ear: if a
    new take says something odd in context, that is the take, not the cut.
-1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99).** Extract
+1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
+   2026-11-30, D121).** Extract
    `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`
    (or `PAYDAY 2\mods\`, never both at once; requires SuperBLT + BeardLib). Play a heist as Rust (or with
    Rust + Hila + Old Hoxton in the squad): verify Geralt speaks on mask-on (`a01x_any` / `p01`), civilian
@@ -166,6 +167,11 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    calling Hila (`f21ab_sin` -> "Hila.") and calling Old Hoxton (`f21d_sin` -> "Hoxton."), that uncovered
    Rust lines stay vanilla Rust, that Hila/Old Hoxton keep their own voices, and that Geralt still plays
    after returning to the main menu and starting a second heist (`Setup:unload_packages` -> `Sound:Open()`).
+   **Do at least three menu -> heist -> menu cycles, not one** (D121): BeardLib wraps
+   `SoundDevice.create_source` and `Unit.sound_source` with no guard of its own, so before the fix each
+   cycle stacked another closure and every bark ran the source hooks again per cycle. Listen for a bark
+   that grows louder, doubled or delayed the longer the session runs, and check `mods/logs/` for the same
+   line repeated per cycle. One transition alone cannot show this.
    (The earlier shared-bank `Geralt_VO_over_Rust_Stream` pack was retired and deleted 2026-11-28, D89.)
 1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
    deleted. Nothing to install for Old Hoxton VO any more; the slot picks stay in

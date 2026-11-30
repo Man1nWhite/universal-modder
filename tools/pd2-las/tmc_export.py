@@ -73,6 +73,10 @@ class Glb:
         return len(self.accessors) - 1
 
     def build(self, json_dict: dict) -> bytes:
+        # Pad the binary chunk to 4 bytes *before* declaring its length: the GLB
+        # header total and buffers[0].byteLength must both describe the padded
+        # buffer, or the file is corrupt whenever the last view is unaligned.
+        self._pad(4)
         gltf = json_dict
         gltf["buffers"] = [{"byteLength": len(self.buf)}]
         gltf["bufferViews"] = self.views
@@ -83,8 +87,6 @@ class Glb:
         total = 12 + 8 + len(js) + 8 + len(self.buf)
         out = struct.pack("<4s2I", b"glTF", 2, total)
         out += struct.pack("<2I", len(js), 0x4E4F534A) + js
-        while len(self.buf) % 4:
-            self.buf.append(0)
         out += struct.pack("<2I", len(self.buf), 0x004E4942) + bytes(self.buf)
         return out
 
@@ -160,7 +162,7 @@ def main() -> int:
     # glTF MAT4 floats are per-matrix column-major runs == flatten-C of the
     # transpose; add_accessor flattens C-contiguous, so hand it the transpose.
     ibm_cm = np.ascontiguousarray(ibm.transpose(0, 2, 1))
-    ibm_acc = g.add_accessor(ibm_cm, FLOAT, "MAT4", None, 171)
+    ibm_acc = g.add_accessor(ibm_cm, FLOAT, "MAT4", None, tm.node_count)
 
     # --- nodes / hierarchy ---------------------------------------------------
     nodes = []
@@ -177,6 +179,8 @@ def main() -> int:
     nodes[0]["name"] = tm.node_names[0] + "_root"
 
     # --- meshes ----------------------------------------------------------------
+    # JOINTS_0 must hold global node indices: uint8 only covers skeletons of <= 256 nodes.
+    jnt_component, jnt_dtype = (USHORT, np.uint16) if tm.node_count > 256 else (UBYTE, np.uint8)
     mesh_entries = []
     for m in meshes:
         pos = m.positions.astype(np.float32) / np.float32(100.0)  # cm -> m for glTF
@@ -195,13 +199,13 @@ def main() -> int:
         w[placeholder] = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
         joints = joints.copy()
         joints[placeholder] = 0
-        joints = joints.astype(np.uint8)
+        joints = joints.astype(jnt_dtype)
 
         pos_acc = g.add_accessor(pos, FLOAT, "VEC3", ARRAY_BUFFER, len(pos))
         nrm_acc = g.add_accessor(nrm, FLOAT, "VEC3", ARRAY_BUFFER, len(nrm))
         uv_acc = g.add_accessor(uv, FLOAT, "VEC2", ARRAY_BUFFER, len(uv))
         tan_acc = g.add_accessor(tan, FLOAT, "VEC4", ARRAY_BUFFER, len(tan)) if tan is not None else None
-        jnt_acc = g.add_accessor(joints, UBYTE, "VEC4", ARRAY_BUFFER, len(joints))
+        jnt_acc = g.add_accessor(joints, jnt_component, "VEC4", ARRAY_BUFFER, len(joints))
         wgt_acc = g.add_accessor(w, FLOAT, "VEC4", ARRAY_BUFFER, len(w))
         max_idx = int(m.indices.max()) if len(m.indices) else 0
         idx_flat = m.indices.reshape(-1)

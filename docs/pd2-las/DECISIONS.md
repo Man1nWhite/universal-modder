@@ -51,7 +51,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
-*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation)
+*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
 ## Product and routes
 
@@ -3883,3 +3883,165 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Status:** holds; supersedes the builder-retention and permanent-skip clauses of D115 and updates
   D116's coverage `omit` list and `fail_under` floor (`61` -> `63`).
 
+### D121 — The GLB export conjugates its bone matrices, and the BeardLib sound fix hooks Open() once
+
+- **Decided:** 2026-11-30, from the implementation roadmap's Wave 3 (`docs/pd2-las/AGENT-ROADMAP.md`,
+  T13/T14), after measuring both defects in the tracked bytes rather than in a viewer.
+- **Why:** two shipped files were wrong in ways no byte comparison could catch, because each was
+  self-consistent and both round-tripped through their own readers.
+  1. `model_to_glb.py` stored `TO_GLTF` transposed relative to the row-vector convention it is
+     applied in: `verts` compensated with `@ TO_GLTF[:3,:3].T`, but `joint_node()` did not, and
+     multiplied on one side only (`W @ A`, `A⁻¹ @ IB`). Every joint node therefore carried the
+     0.01 scale and a mirrored translation — measured on the tracked GLB, `Head` sat at
+     `(0, -1.6676, +0.0533)` m, i.e. 1.67 m *under* the floor, at scale 0.01. The bind product was
+     still the identity, so the mesh looked right until a bone was rotated, and then it swung
+     about that underground pivot. Separately, `joint_node()` looked the palette's `uint32`
+     section id up in `unit.names`, which is keyed by the Object3D's `uint64` `name_hash`: the
+     lookup could never match, so all four joints exported as `bone_10118`, `bone_10121`,
+     `bone_10122`, `bone_10123`.
+  2. `beardlib_sound_fix.lua` re-opens BeardLib's sound manager on every `Setup:init_finalize()`
+     (that is the D99 fix for `Setup:unload_packages` wiping the buffers). BeardLib 5.2.0's
+     `SoundManager:Open()` wraps `SoundDevice.create_source` and `Unit.sound_source` with no
+     idempotency guard of its own, so each `Close() -> Open()` cycle stacked another closure.
+     Measured in LuaJIT against the vendored `SoundManager.lua`: after three transitions one
+     `SoundDevice:create_source("probe")` fired `create_source_hooks` four times, and
+     `set_link_object` with it.
+- **Decision:**
+  1. **One basis matrix, applied as stored.** `TO_GLTF` is the true row-vector matrix
+     (`[x,y,z,1] -> [0.01x, 0.01z, -0.01y, 1]`); positions and normals drop the `.T`. Bone
+     matrices are *conjugated*: node `A⁻¹ @ W @ A`, inverse bind `A⁻¹ @ IB @ A`. A glTF node
+     matrix is column-major, so writing `M.flatten()` row-major encodes `Mᵀ`, and the
+     conjugation is exactly the change of basis that makes that the right glTF transform. The
+     0.01 cancels, so joints are unit-scale metres at their own height (`Head` now
+     `(0, +1.6676, -0.0533)`, det +1), the bind product stays the identity, and rotating a joint
+     pivots at the joint.
+  2. **A joint is named by its Object3D.** `export_glb()` builds one `section id -> name_hash`
+     map over the `OBJECT3D`/`MODEL_DATA` sections and resolves names through it, so the four
+     joints are `Hips`, `Spine2`, `Neck`, `Head`. `obj_hashes.get(bone_id)` keeps a synthetic
+     model with no Object3D sections working (the `bone_%04d` fallback remains for that case).
+  3. **The engine wrapping runs once per Lua state.** `sm:Open()` calls `orig_open(self)` only
+     when `not self._um_open_hooked and XAudio and SoundSource and Unit`, and sets the flag.
+     Buffers, `sound_ids`, `StoreFloat` and `self.Closed = false` still restore on *every*
+     `Open()` — the D99 lifecycle fix is unchanged; only the metatable wrapping is once-only.
+     The flag is deliberately not set when the engine globals are absent, so a later `Open()`
+     can still do the wrapping.
+  4. **Two packs rebuilt, nothing else.** `Miranda_Custom_over_Hila_GLB.zip` and
+     `Geralt_VO_over_Rust.zip` with their `.sha256` sidecars. Inside the GLB only the node
+     names/matrices and the `inverseBindMatrices` accessor moved: positions, normals, UVs,
+     `JOINTS_0`, `WEIGHTS_0`, indices and both embedded 2048² PNG atlases are byte-identical
+     (verified accessor by accessor). Inside the voice pack only
+     `hooks/beardlib_sound_fix.lua` moved; all 36 OGG clips and the other 40 members are
+     byte-identical. **Zero game-mod bytes changed** in the five other packs.
+- **Not this:** a bone hierarchy (a Diesel `.model` stores none, so the skeleton stays flat),
+  re-exporting the head geometry, or touching `Miranda_Custom_over_Hila.zip` — the GLB is an
+  interchange view of that pack, not a second authoring of it (D119).
+- **Not measured:** neither fix has been in game. The GLB assertions are offline (Blender-style
+  posing arithmetic in `tests/test_model_to_glb.py`, joint names and height in
+  `tests/test_miranda_glb_pack.py`); the Lua assertion runs BeardLib 5.2.0's verbatim
+  `SoundManager.lua` under LuaJIT in `tests/test_geralt_vo_pack.py`. `runtime_verified` stays
+  `false` (D31); `docs/pd2-las/in-game-checklist.md` still owns the in-game check.
+- **Status:** holds; both packs rebuilt and `fresh`-verified at the new bytes. Refines D119's
+  GLB interchange export and D99's BeardLib lifecycle fix without superseding either. The flat
+  skeleton gained a common root the same day (D122); the conjugation and the names are unchanged.
+
+### D122 — The GLB skin's joints hang from one identity root, because glTF requires it
+
+- **Decided:** 2026-11-30, after running the Khronos `gltf-validator` over the GLB that D121 left
+  behind. It reported one error, `SKIN_NO_COMMON_ROOT` at `/skins/0/joints`.
+- **Why:** glTF 2.0 requires every joint of a skin to be a descendant of one node, named by
+  `skins[].skeleton`. The exporter put the four joints in `scenes[0].nodes` beside the mesh node,
+  so they had four roots and no `skeleton` at all. The error is **pre-existing, not a D121
+  regression**: the same validator reports it on the GLB built before Wave 3, where the joints
+  were also siblings. Nothing the repo asserts had caught it, because the offline assertions check
+  posing arithmetic and names, not spec conformance — a self-consistent file can still be an
+  invalid one, which is the same failure mode D121 was written about.
+- **Decision:** when a skin is written, append one synthetic node named `skeleton` whose
+  `children` are the joints, set `skins[0].skeleton` to it, and make the scene
+  `[skeleton root] + [nodes that are not joints]`. The root carries **no** `matrix` key, i.e. the
+  identity, so no joint's world transform moves: the bind pose, the mesh, the weights and every
+  other accessor are untouched. `extras.conventions.skin` records why the hierarchy is one level
+  deep ("flat under one identity root: a diesel `.model` stores no bone parents"), so a reader of
+  the file is told the rig has no parentage rather than left to infer it. With no skin, the export
+  is byte-for-byte what it was.
+- **Measured:** the Khronos validator (2.0.0-dev.3.10) goes from one error to **zero errors** on
+  the rebuilt pack. Only `inverseBindMatrices` differs from the pre-fix GLB — positions, normals,
+  UVs, `JOINTS_0`, `WEIGHTS_0`, indices and both embedded atlases are byte-identical, and the BIN
+  chunk keeps its length. Joint heights are still `Hips` 1.0178 m to `Head` 1.6676 m (D121).
+- **Not this:** inventing a bone hierarchy (D121's "not this" stands: the file stores no parents,
+  and a guessed spine would be a claim the bytes do not support), or writing tangents. The two
+  remaining warnings, `MESH_PRIMITIVE_GENERATED_TANGENT_SPACE` on both primitives, are left as
+  they are: the normal-mapped materials ask for a tangent space the Diesel mesh does not carry,
+  and deriving one would add a vertex attribute the game model never had. A warning about what a
+  viewer will compute is not a defect in the export.
+- **Not measured:** still not in game and still not opened in a DCC. Conformance here means the
+  Khronos validator plus `tests/test_model_to_glb.py` and `tests/test_miranda_glb_pack.py`;
+  `runtime_verified` stays `false` (D31).
+- **Status:** holds; refines D121 (the flat skeleton now has a root) and D119 without superseding
+  either. The rebuild is recorded in `tools/pd2-las/MODLOG.md`.
+
+### D123 — The VTF fixture was the defect, and the readers get the bounds checks they lacked
+
+- **Decided:** 2026-11-30, from a cross-review of four independent implementations of the same
+  roadmap (`docs/pd2-las/AGENT-ROADMAP.md`). Every claim taken from another implementation was
+  re-measured here before being adopted; one of them turned out to be half right.
+- **Why:** the round's own T8 conclusion was wrong, and the mistake is instructive. When
+  `sourcepp` returned an empty image for the hand-built VTF, this tree concluded "recent sourcepp
+  dropped uncompressed BGRA8888" and moved the cross-check onto a DXT5 file sourcepp wrote itself.
+  That made the test pass by changing the subject. The fixture was at fault, in **two** ways:
+  1. `numResources` (offset 68) was left at 0. The 7.3+ resource table is a count, then that many
+     entries, then a zero-tag terminator. `vtf.py` scans entries until the zero tag and never reads
+     the count, so it found the image; a strict reader reads the count, finds no resources and
+     returns **zero bytes**.
+  2. The mip chain was written largest-first. VTF stores it smallest-first — `vtf.py` says so and
+     slices accordingly. Measured: with the count fixed but the order still reversed, sourcepp
+     returns 256 bytes and *both* readers agree on a **scrambled** image, row 0's red ramp reading
+     `[155, 186, 217, 0, 31, …]` instead of `[0, 31, 62, …]`. Fixing only the count, as one of the
+     other implementations did, produces a green test that asserts the wrong pixels.
+- **Decision:**
+  1. **Fix the fixture, not the subject.** `_vtf()` writes `numResources = 1`, the IMAGE entry, the
+     zero-tag terminator (header 96) and the mips smallest-first. The cross-check goes back to the
+     hand-built uncompressed BGRA8888 file and asserts the ramp **absolutely** as well as against
+     sourcepp, so two readers agreeing on a wrong file cannot pass. The DXT5 case is kept as a
+     second test, because that is the format the game's textures actually use.
+  2. **A short geometry channel is refused at the channel.** `decode_geometry` reads every channel
+     through one `rows()` closure that bounds-checks before `iter_unpack`. A `memoryview` slice
+     clamps past EOF, so a channel truncated at a whole-record boundary decoded *short* — 3 UVs for
+     4 vertices — and only failed later at the name hash with a `struct.error` about buffer size.
+  3. **Negative counts and variable-length preloads are refused.** A negative VTX `num_verts`,
+     `num_indices` or `num_strips` shrinks the end offset, passes the upper-bound check and then
+     walks an empty range. A VPK `preload_len` reaching past the tree slices successfully because
+     the entry bodies are real bytes; the bound is `_data_start`, not `len(data)`.
+  4. **Closing a source must not turn it into a directory source.** `Source.close()` no longer sets
+     `_zip = None`: `read()` branches on that handle, so a read after close fell through to
+     `Path(key).read_bytes()` with a ZIP-internal relative path. Measured: with a decoy file at that
+     path in the working directory, the old code returned the decoy's bytes. `dress_cards` likewise
+     removes the archives it opened from the caller's dict rather than leaving them there closed.
+  5. **The citation audit loses its filename exemption.** `AGENT-ROADMAP.md` was excluded from
+     `_citers()` because it quotes `CITE.findall("See D99, D999")` as a specification of this repo's
+     own test. Instead `_citable()` drops quoted literals **inside a Markdown code span**: an
+     example being shown is not a claim about an entry. The roadmap stays verbatim and stays
+     audited, a bare `` `D31` `` citation is still checked, and `.py` files have no code spans.
+  6. **`--check` is proved at the writer, not at a mock.** `test_arivus_v2` spies on
+     `bav2.v1.build_arivus_hoxton_mod` and lets the real `bav2.build` run, so the test shows where
+     the rebuild actually writes instead of where a mocked `build` was handed a path.
+- **Bytes:** two packs move, and only their documentation members. `Geralt_VO_over_Rust.zip`'s
+  `README.txt` and `hooks/beardlib_sound_fix.lua` header now describe **four** bugs, the fourth being
+  D121's `Open()` wrap guard; the executable Lua is byte-identical line for line and 39 members,
+  including all 36 OGG clips, are unchanged. `Miranda_Custom_over_Hila_GLB.zip`'s `README.txt` now
+  names the four joints and explains the identity `skeleton` root D122 added, because that file
+  exists to be opened by someone else in a DCC; the `.glb` member is byte-identical. The five game
+  packs do not move.
+- **Not this:** a bone hierarchy, tangents, or any change to what the packs install. The decoder
+  guards reject malformed input; they do not change how well-formed input decodes, which the
+  byte-identical rebuild of all seven packs is the evidence for.
+- **The skip budget is a CI count, and the dev gate cannot see it.** CI installs neither `lupa`
+  nor `sourcepp`, so the new LuaJIT and VTF tests *skip* there while passing in a `--extras`
+  checkout. `check_skip_budget.ALLOWED` therefore moved: `lupa` 12 → 14 (the `Open()` hook-count
+  test added in D121, then run in both SuperBLT boots) and `sourcepp` 2 → 3 (the cross-check now
+  runs on uncompressed BGRA8888 *and* DXT5). PR #106's `test` job caught this; `make green` did
+  not, because its skip-budget stage judges the report of the suite it just ran, which in a dev
+  checkout has none of those skips. The lesson is procedural: a round that adds an
+  optional-dependency test must be judged against a no-extras report too, not only a green one.
+- **Not measured:** nothing here has been in game. `runtime_verified` stays `false` (D31).
+- **Status:** holds. Corrects the T8 conclusion recorded in D121's round and refines D122's
+  rebuild; the Geralt pack's new bytes are recorded in `tools/pd2-las/MODLOG.md`.

@@ -155,31 +155,48 @@ def attenuate_normal_xy(nm_rgba: np.ndarray, strength: float) -> np.ndarray:
     return out
 
 
-def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict]) -> dict[str, np.ndarray]:
-    """Apply the per-tile art fixes a plan asks for (`HeadPlan.card_art`)."""
+def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict],
+                scenes: dict[str, xi.XpsScene] | None = None) -> dict[str, np.ndarray]:
+    """Apply the per-tile art fixes a plan asks for (`HeadPlan.card_art`).
+
+    `scenes` lets a caller hand in already-open archives (keyed by archive name,
+    as in `HeadPlan.archive`), so the spec texture is read from the same scene the
+    rest of the build parsed instead of re-opening the `.xps`. Any archive this
+    call still has to open itself is closed *and removed from `scenes`* before it
+    returns, so the caller's dict holds only the scenes it handed in.
+    """
     out = dict(images)
-    scenes: dict[str, xi.XpsScene] = {}
-    for tile, spec in art.items():
-        if tile not in out:
-            continue
-        if "spec" in spec:
-            arch = spec["spec_archive"]
-            if arch not in scenes:
-                scenes[arch] = xi.XpsScene.open(f"{plans.ROOT_REFERENCES}/{arch}")
-            h, w = out[tile].shape[:2]
-            spec_im = atlas_mod.fit_image(scenes[arch].texture(spec["spec"]), (w, h))
-            out[tile] = infuse_strand_spec(
-                out[tile],
-                spec_im,
-                base=spec["base"],
-                spec_gain=spec["spec_gain"],
-                lum_gain=spec["lum_gain"],
-                rgb=tuple(spec.get("rgb", (1.0, 1.0, 1.0))),
-            )
-        else:
-            out[tile] = lift_crushed_art(
-                out[tile], floor=spec["floor"], pivot=spec["pivot"], tint=spec.get("tint"))
-    return out
+    if scenes is None:
+        scenes = {}
+    opened: list[str] = []
+    try:
+        for tile, spec in art.items():
+            if tile not in out:
+                continue
+            if "spec" in spec:
+                arch = spec["spec_archive"]
+                if arch not in scenes:
+                    scenes[arch] = xi.XpsScene.open(f"{plans.ROOT_REFERENCES}/{arch}")
+                    opened.append(arch)
+                h, w = out[tile].shape[:2]
+                spec_im = atlas_mod.fit_image(scenes[arch].texture(spec["spec"]), (w, h))
+                out[tile] = infuse_strand_spec(
+                    out[tile],
+                    spec_im,
+                    base=spec["base"],
+                    spec_gain=spec["spec_gain"],
+                    lum_gain=spec["lum_gain"],
+                    rgb=tuple(spec.get("rgb", (1.0, 1.0, 1.0))),
+                )
+            else:
+                out[tile] = lift_crushed_art(
+                    out[tile], floor=spec["floor"], pivot=spec["pivot"], tint=spec.get("tint"))
+        return out
+    finally:
+        # remove what this call opened, not just close it: leaving a closed scene in
+        # the caller's dict would make its next reuse read from a closed archive
+        for arch in opened:
+            scenes.pop(arch).close()
 
 
 def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
@@ -258,48 +275,59 @@ def _portrait(plan, atom0, atom1, images) -> Image.Image:
     )
 
 
-def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray]) -> np.ndarray:
+def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
+                  scene: xi.XpsScene | None = None) -> np.ndarray:
     """PD2 normal atlas from each source part's `_n` map, neutral where a part has none.
 
     XPS names its slots `_d01`/`_n01`/`_s01` (Geralt) or `_Diff`/`_Norm` (Miranda);
     only the normal slot is used here, and the conversion is the one every other
     pack ships (`dds.pd2_normal_channels`, invert Y for DirectX-authored
     sources, move X into alpha).
+
+    A caller that already opened the scene passes it in, so the `.xps` is not
+    parsed a second time just to read the normal slots.
     """
-    scene = plan.scene_object()
-    normals: dict[str, np.ndarray] = {}
-    for part_plan in plan.parts:
-        if part_plan.tile in normals:
-            continue
-        meshes = scene.meshes(part_plan.mesh)
-        if not meshes:
-            continue
-        source = None
-        for candidate in meshes[0].textures:
-            stem = candidate[0].rsplit(".", 1)[0].lower()
-            if stem.endswith("_n01") or stem.endswith("_norm"):
-                source = candidate[0]
-                break
-        if source is None:
-            continue
-        tile = atlas_mod.HEAD_TILES[part_plan.tile]
-        image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
-        image = atlas_mod.fit_image(Image.fromarray(image), (tile.w, tile.h))
-        nm_tile = dds.pd2_normal_channels(image, invert_y=True)
-        if part_plan.tile in plan.normal_strength:
-            nm_tile = attenuate_normal_xy(nm_tile, plan.normal_strength[part_plan.tile])
-        normals[part_plan.tile] = nm_tile
-    return atlas_mod.build(
-        atlas_mod.HEAD_TILES, normals, normal=True,
-    )
+    own_scene = scene is None
+    if own_scene:
+        scene = plan.scene_object()
+    try:
+        normals: dict[str, np.ndarray] = {}
+        for part_plan in plan.parts:
+            if part_plan.tile in normals:
+                continue
+            meshes = scene.meshes(part_plan.mesh)
+            if not meshes:
+                continue
+            source = None
+            for candidate in meshes[0].textures:
+                stem = candidate[0].rsplit(".", 1)[0].lower()
+                if stem.endswith("_n01") or stem.endswith("_norm"):
+                    source = candidate[0]
+                    break
+            if source is None:
+                continue
+            tile = atlas_mod.HEAD_TILES[part_plan.tile]
+            image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
+            image = atlas_mod.fit_image(Image.fromarray(image), (tile.w, tile.h))
+            nm_tile = dds.pd2_normal_channels(image, invert_y=True)
+            if part_plan.tile in plan.normal_strength:
+                nm_tile = attenuate_normal_xy(nm_tile, plan.normal_strength[part_plan.tile])
+            normals[part_plan.tile] = nm_tile
+        return atlas_mod.build(
+            atlas_mod.HEAD_TILES, normals, normal=True,
+        )
+    finally:
+        if own_scene:
+            scene.close()
 
 
 def _head_textures(
     plan: plans.HeadPlan,
     images: dict[str, np.ndarray],
+    scene: xi.XpsScene | None = None,
 ) -> tuple[bytes, bytes]:
     df = _diffuse_atlas(plan, images)
-    nm = _normal_atlas(plan, images)
+    nm = _normal_atlas(plan, images, scene=scene)
     if plan.cutout_alpha < 255:
         df_dds = atlas_mod.encode(
             df,
@@ -357,10 +385,12 @@ def build_geralt_armor() -> None:
     import zipfile
 
     plan = plans.GERALT_ARMOR
-    mesh, images, parts, scale, translation = plans.build_parts(plan)
-    print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
-    packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
-    head_df_dds, head_nm_dds = _head_textures(plan, images)
+    # one parse of the .xps for the whole build: parts and the normal atlas share it
+    with plan.scene_object() as scene:
+        mesh, images, parts, scale, translation = plans.build_parts(plan, scene)
+        print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
+        packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
+        head_df_dds, head_nm_dds = _head_textures(plan, images, scene=scene)
 
     portrait = _portrait(plan, atom0, atom1, images)
     icon_dds = joy.make_character_icon_dds(portrait)
@@ -405,12 +435,15 @@ def build_geralt_armor() -> None:
 def build_miranda_custom() -> None:
     """`Miranda_Custom_over_Hila`: the XPS custom-outfit head over Hila."""
     plan = plans.MIRANDA_CUSTOM
-    mesh, images, parts, scale, translation = plans.build_parts(plan)
-    images = dress_cards(images, plan.card_art)
-    print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
-    mesh["verts"] = break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
-    packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
-    head_df_dds, head_nm_dds = _head_textures(plan, images)
+    # one parse of the .xps for the whole build: parts, the hair spec card and the
+    # normal atlas all read the same scene (the spec archive is the plan's own)
+    with plan.scene_object() as scene:
+        mesh, images, parts, scale, translation = plans.build_parts(plan, scene)
+        images = dress_cards(images, plan.card_art, scenes={plan.archive: scene})
+        print(f"{plan.name}: scale {scale:.4f}, {len(mesh['verts']):,} vertices")
+        mesh["verts"] = break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
+        packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
+        head_df_dds, head_nm_dds = _head_textures(plan, images, scene=scene)
 
     portrait = _portrait(plan, atom0, atom1, images)
     icon_dds = joy.make_character_icon_dds(portrait)

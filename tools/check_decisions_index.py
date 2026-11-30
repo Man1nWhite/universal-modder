@@ -56,8 +56,9 @@ KNOWN = ("Decided", "Decision", "Why", "Context", "Measured, not asserted", "Not
 ENTRY = re.compile(r"^(#{2,3}) D(\d+)\b(.*)$")
 SECTION = re.compile(r"^## (?!D\d)(.+)$")
 FIELD = re.compile(r"^- \*\*([^*]+?)\*\*")
-#: `D<n>` inside prose or a comment; not inside a hex digest or an identifier
-CITE = re.compile(r"(?<![A-Za-z0-9])D(\d{1,2})(?![0-9A-Za-z])")
+#: `D<n>` inside prose or a comment; not inside a hex digest or an identifier.
+#: Any digit count: D100+ citations were silently unchecked by a `\d{1,2}` limit.
+CITE = re.compile(r"(?<![A-Za-z0-9])D(\d+)(?![0-9A-Za-z])")
 
 
 def entries() -> list[dict]:
@@ -92,9 +93,20 @@ def sections(found: list[dict]) -> list[dict]:
     return out
 
 
+#: a Markdown inline code span; its quoted literals are data, not references
+_CODE_SPAN = re.compile(r"`[^`\n]*`")
+_QUOTED = re.compile(r"\"[^\"\n]*\"|'[^'\n]*'")
+
+
 def _citable(text: str) -> str:
     """The text minus comments, digests and hex byte runs, so only real citations remain."""
     text = re.sub(r"#[^\n]*", "", text)                 # a Python comment
+    # A quoted literal inside a Markdown code span is an example being shown, not a
+    # claim about an entry: `` `CITE.findall("See D99, D999")` `` is a regex fixture
+    # that names a number which must NOT exist. Only the literals go, so a span that
+    # is itself a citation (`` `D31` ``) is still checked, and `.py` files, which have
+    # no code spans, are untouched.
+    text = _CODE_SPAN.sub(lambda m: _QUOTED.sub("", m.group(0)), text)
     text = re.sub(r"\b[0-9A-Fa-f]{8,}\b", "", text)     # a digest
     # `FA 11 D0` / `0x45ECD0`: a byte pair written like a citation is not one
     text = re.sub(r"\b(?:[0-9A-Fa-f]{2} )+[0-9A-Fa-f]{2}\b", "", text)
@@ -162,7 +174,10 @@ def _citers() -> list[pathlib.Path]:
         elif target.is_dir():
             out.extend(path for path in target.rglob("*")
                        if path.suffix in (".md", ".py") and ".venv" not in path.parts)
-    # the audit's own test names the gaps it forbids; that is not a citation
+    # the audit's own test names the gaps it forbids; that is not a citation. Every
+    # other document is audited, the implementation roadmap included: the numbers it
+    # shows inside a quoted code example are dropped by `_citable`, not by exempting
+    # the file, so a real citation it makes is still checked.
     return [path for path in out if path != DECISIONS
             and path.name != "test_decisions_index.py"]
 

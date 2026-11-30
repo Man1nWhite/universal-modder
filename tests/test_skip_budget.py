@@ -51,8 +51,15 @@ def test_what_has_no_budget_fails():
     _, failures = budget.judge(REPORT + f"SKIPPED [1] tests/test_pd2_las_status.py:114: {reason}\n")
     assert failures == [f"unbudgeted skip reason: {reason!r} (1x)"]
 
-    _, failures = budget.judge(REPORT.replace("SKIPPED [2] tests/test_gma.py", "SKIPPED [3] tests/test_gma.py"))
-    assert failures == ["skip reason over budget: 'sourcepp is an optional extra' (3x, budget 2x)"]
+    # one past whatever the budget currently is, so raising a budget for a legitimate
+    # new optional-dependency test does not silently disarm this case (D123 raised
+    # sourcepp 2 -> 3 and this assertion had the old number written into it)
+    limit = budget.ALLOWED["sourcepp is an optional extra"]
+    over = limit + 1
+    _, failures = budget.judge(
+        REPORT.replace("SKIPPED [2] tests/test_gma.py", f"SKIPPED [{over}] tests/test_gma.py"))
+    assert failures == [
+        f"skip reason over budget: 'sourcepp is an optional extra' ({over}x, budget {limit}x)"]
 
     _, failures = budget.judge(REPORT + "XFAIL tests/test_um.py::test_anything - somebody wanted it out of the way\n")
     assert failures == ["unbudgeted expected failure (xfail): tests/test_um.py::test_anything (1x)"]

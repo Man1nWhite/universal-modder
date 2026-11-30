@@ -461,8 +461,7 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
         slot = row["slot"]
         if slot in removed or slot in slot_file:
             continue
-        piece = pick_piece_for_slot(slot, "", oggs, splits, used)
-        path, idx, a, b, _score = piece
+        (path, idx, a, b), _score = pick_piece_for_slot(slot, "", oggs, splits, used)
         slot_piece[slot] = (path, idx, a, b)
         slot_file[slot] = path
     # one row per slot: the cut table is per voice-line id, and several ids answer
@@ -479,8 +478,10 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
             cut = pk["cut_line"]
         # a spliced pick is as long as its pieces, not as long as the span it covers
         ranges = parse_splits(pk.get("splits", "")) if pk else []
-        heard = sum(e - s_ for s_, e in ranges) if ranges else b - a
-        out.append([slot, cut, Path(path).name, idx, f"{a:.3f}", f"{b:.3f}",
+        # b is None for an unsplit whole-file piece: no measured window, so no duration
+        heard = sum(e - s_ for s_, e in ranges) if ranges else (b - a if b is not None else 0.0)
+        b_str = f"{b:.3f}" if b is not None else ""
+        out.append([slot, cut, Path(path).name, idx, f"{a:.3f}", b_str,
                     f"{heard:.3f}", pk.get("splits", "") if pk else ""])
     return out
 

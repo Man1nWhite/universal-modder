@@ -1217,6 +1217,7 @@ def build_pack(
     # The template's own head and its LOD go: a drawable that is present but disabled
     # would still carry someone else's character in the pack.
     tpp_mf = bm.assemble_model(template, groups, share, drop_drawables=("g_head", "g_head_lod1"))
+    tpp_audit = bm.audit_model(tpp_mf)
 
     # The first-person unit: the same slimmed, cleared outfit arms as the
     # third-person body (the FPS skeleton shares the PD2 bind pose, so the same
@@ -1236,12 +1237,11 @@ def build_pack(
             drop_drawables=("g_head", "g_head_lod1"),
         )
         fps = {"arms": arms, "shadow": arm_shadow, "mf": fps_mf}
-        work.mkdir(parents=True, exist_ok=True)
-        work_tmp = work / f".{spec.item_id}_fps_audit_tmp.model"
-        work_tmp.write_bytes(fps_mf.write())
-        fps["audit"] = bm.audit_model(work_tmp)
-        work_tmp.unlink()
+        # audit_model reads a ModelFile directly; no temp .model round-trip needed
+        fps["audit"] = bm.audit_model(fps_mf)
 
+    if tpp_audit:
+        raise ValueError(f"{spec.item_id} tpp model fails the audit: {tpp_audit}")
     work.mkdir(parents=True, exist_ok=True)
     tpp_path = work / f"{spec.item_id}.model"
     tpp_path.write_bytes(tpp_mf.write())
@@ -1423,7 +1423,7 @@ def main(argv=None) -> int:
     ap.add_argument("--templates", type=Path, default=DEFAULT_TEMPLATES,
                     help="directory containing 2b.model (default: the tracked references/templates/2b/)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
-                    help="directory for the OfficeSuite*.zip packs + .sha256 (default: dist/Miranda)")
+                    help="directory for the OfficeSuite*.zip packs + .sha256 (default: build/honoko2/dist)")
     ap.add_argument("--work-dir", type=Path, default=DEFAULT_WORK,
                     help="working directory for intermediate model/pack tree (default: build/honoko2)")
     ap.add_argument("--dae", type=Path, default=DAE_PATH)

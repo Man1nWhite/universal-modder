@@ -233,7 +233,7 @@ def as_document(scene: dict) -> dict:
             "positions_convention": "Blender y-up metres -> Diesel z-up centimetres, (x, -z, y) * 100",
         },
         "counts": {"vertices": scene["vertices"], "triangles": scene["triangles"]},
-        "bbox_cm": scene["bbox_cm"],  # integer, 1e-4 cm
+        "bbox_cm": scene["bbox_cm"],  # integer, 1e-5 cm
         "alpha_cutoff": scene["alpha_cutoff"],
         "images": scene["images"],
         "uv": [[[int(a) for a in corner] for corner in scene["uvs"][i]]

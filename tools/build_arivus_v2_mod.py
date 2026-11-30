@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -127,9 +128,11 @@ def scene_parts(mesh: dict) -> dict[str, dict]:
     value, so its corners are the triangle soup the `.dff` route starts from: emit one
     vertex per (triangle, corner) and let `deduplicate_mesh` weld it back.
 
-    The normals are the scene's own per-corner normals, not recomputed from the
-    triangles; on a head whose hair is separate cutout cards the two differ, and the
-    scene's are the ones the owner sculpted against.
+    Normals: `read_mesh()` deliberately omits the digest's `corner_normals`, so the
+    `mesh.get("corner_normals")` branch below is never taken and the shipped pack
+    deterministically derives area-weighted `face_normals()` from the triangles.
+    That is what the tracked D101/D102 bytes were built with; passing the scene's
+    per-corner normals through would change them, so this stays as it is.
     """
     import numpy as np
 
@@ -169,32 +172,35 @@ def face_normals(positions, triangles):
     return normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
 
 
-def build() -> Path:
+def build(out_path: Path = PACK) -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
     fitted = dict(mesh, positions=fit_positions_to_old_hoxton(mesh["positions"]))
     v1.build_arivus_hoxton_mod(
         v1.ensure_suit_reference(v1.EXTRACT_DIR / "suit_extract"),
-        [PACK],
+        [out_path],
         parts=scene_parts(fitted),
         prefix=PREFIX,
         # the scene already carries the D79 skirt
         close_neck=False,
     )
-    return PACK
+    return out_path
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
-                    help="rebuild into memory and compare with the tracked bytes, writing nothing")
+                    help="rebuild into a temp dir and compare with the tracked bytes, writing nothing to dist/")
     args = ap.parse_args(argv)
     if not args.check:
         build()
         return 0
     before = PACK.read_bytes()
-    build()
-    after = PACK.read_bytes()
+    # Build beside a throwaway copy of the name, never over PACK or its sidecar:
+    # --check promises to write nothing into dist/.
+    with tempfile.TemporaryDirectory(prefix="arivus_v2_check_") as td:
+        rebuilt = build(Path(td) / PACK.name)
+        after = rebuilt.read_bytes()
     if before != after:
         print(f"{PACK.name}: rebuilt bytes differ from the tracked ones")
         return 1

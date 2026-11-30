@@ -32,7 +32,7 @@ remapped XPS head drops into the same builders (`_prepare_combined_head_arrays`,
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import zipfile
 
@@ -148,19 +148,6 @@ def eyeball_midpoint(eye_positions: np.ndarray) -> np.ndarray:
     return 0.5 * (left + right)
 
 
-def _fold_uvs(uv: np.ndarray, tris: np.ndarray) -> np.ndarray:
-    """Per-corner fold, so a UV seam inside one mesh does not pick up a neighbour's tile."""
-    corners = uv[tris]                                     # (t, 3, 2)
-    tile = np.floor(corners.mean(axis=1, keepdims=True))
-    local = corners - tile
-    if ((local < -1e-3) | (local > 1.0 + 1e-3)).any(axis=(1, 2)).any():
-        raise ValueError("a triangle straddles a UV repeat")
-    flat = np.asarray(tris).ravel()
-    out = np.empty_like(uv)
-    out[flat] = local.reshape(-1, 2)
-    return out
-
-
 def map_part(
     mesh: xps.XpsMesh,
     tile: HeadAtlasTile,
@@ -245,11 +232,17 @@ def merge_parts(parts: list[SourcePart]) -> dict[str, np.ndarray]:
 
 @dataclass
 class XpsScene:
-    """A reference `.zip`/`.xps` opened lazily: the scene and its sibling textures."""
+    """A reference `.zip`/`.xps` opened lazily: the scene and its sibling textures.
+
+    The archive handle is opened once and cached, so `texture()` does not re-read
+    the ZIP central directory on every lookup; use it as a context manager (or
+    call `close()`) to release the handle deterministically.
+    """
 
     archive: Path | None
     scene: Path
     model: xps.XpsModel
+    _zip: zipfile.ZipFile | None = field(default=None, init=False, repr=False, compare=False)
 
     @classmethod
     def open(cls, path: Path | str) -> "XpsScene":
@@ -277,10 +270,29 @@ class XpsScene:
         import io
 
         if self.archive is not None:
-            with zipfile.ZipFile(self.archive) as zf:
-                member = _find_member(zf.namelist(), name)
-                return Image.open(io.BytesIO(zf.read(member)))
+            zf = self._archive_zip()
+            member = _find_member(zf.namelist(), name)
+            # the bytes are copied into BytesIO, so the image does not depend on
+            # the archive handle staying open after this returns
+            return Image.open(io.BytesIO(zf.read(member)))
         return Image.open(self.scene.parent / name)
+
+    def _archive_zip(self) -> zipfile.ZipFile:
+        if self._zip is None:
+            self._zip = zipfile.ZipFile(self.archive)
+        return self._zip
+
+    def close(self) -> None:
+        """Release the cached archive handle, if one was opened."""
+        if self._zip is not None:
+            self._zip.close()
+            self._zip = None
+
+    def __enter__(self) -> "XpsScene":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
 
 
 def _find_member(names: list[str], wanted: str) -> str:

@@ -201,6 +201,12 @@ function SoundDevice:string_to_id(s)
     end
     return self._map[s]
 end
+-- the engine call BeardLib's SoundManager:Open() wraps (SoundManager.lua:342-358)
+function SoundDevice:create_source(name, ...)
+    local ss = SoundSource:new()
+    ss._engine_name = name
+    return ss
+end
 
 VANILLA_POSTED = {}
 SoundSource = class()
@@ -786,3 +792,35 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         assert lua.eval("#VANILLA_POSTED") == 0, f"{ev} fell back to vanilla instead of playing Geralt"
         assert lua.eval("#PLAYED_BUFFERS") == 1, f"{ev} did not play a Geralt OGG buffer"
         assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith(".ogg")
+
+
+@pytest.mark.parametrize("mode", ["modern", "legacy"])
+def test_repeated_open_does_not_stack_the_engine_create_source_hook(mode: str):
+    """BeardLib 5.2.0's `SoundManager:Open()` wraps `SoundDevice.create_source` with no
+    idempotency guard (SoundManager.lua:342-358). This fix re-opens the manager on every
+    `Setup:init_finalize()`, so without a guard three Close()->Open() cycles leave three
+    nested closures and `create_source_hooks` fires three times per source.
+
+    Both SuperBLT boots: on `legacy` the engine globals are absent at first, so the
+    guard flag must stay unset until an `Open()` that can actually do the wrapping —
+    otherwise the hooks would never be installed at all."""
+    lua, _ = _boot_beardlib_sound_vm(mode, with_fix=True)
+    lua.execute(
+        """
+        HOOK_CALLS = 0
+        BeardLib.Managers.Sound:CreateSourceHook("count_test", function(name, source)
+            HOOK_CALLS = HOOK_CALLS + 1
+        end)
+        s = Setup:new()
+        for _ = 1, 3 do
+            s:init_finalize()
+            s:unload_packages()
+        end
+        s:init_finalize()
+        SoundDevice:create_source("probe")
+        """
+    )
+    assert lua.eval("HOOK_CALLS") == 1, "the engine create_source hook stacked across Open() calls"
+    # the manager is still open and its buffers still restored on every cycle
+    assert lua.eval("BeardLib.Managers.Sound.Closed") is False
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") > 0

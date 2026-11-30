@@ -60,8 +60,12 @@ What is in the file
 - Two materials, mtr_head and mtr_hair. The hair and lashes are alpha-masked cards;
   the material keeps the pack's alphaMode MASK and alpha cutoff.
 - Both atlas tiles embedded as PNG, so the .glb needs no sidecar files. They are 2048x2048.
-- Four joints (the Diesel bones the head is weighted to) and skin weights. A Diesel .model
-  stores no bone parent section, so the joints are written flat, in bind pose.
+- Four joints (the Diesel bones the head is weighted to) and skin weights, named Hips,
+  Spine2, Neck and Head after the rig's own bones. A Diesel .model stores no bone parent
+  section, so the rig is flat: the joints are children of one identity node named
+  "skeleton", which glTF requires a skin to have, in bind pose. The root has no transform
+  of its own, so each joint stands at its own height in metres and posing a bone pivots
+  at that bone.
 
 Conventions (measured in tools/pd2-las/model_to_glb.py, not assumed)
 - glTF y-up metres, +Z toward the viewer; Diesel z-up centimetres.
@@ -82,24 +86,24 @@ def build() -> Path:
     if not source.is_file():
         raise SystemExit(f"{source} is not built; run `make -sC tools/pd2-las xps_heads` first")
 
-    src = model_to_glb.Source(source)
-    matcfg = model_to_glb.read_material_configs(src)
-    keys = model_to_glb.models_in(src, MODEL)
-    if len(keys) != 1:
-        raise SystemExit(f"{source}: expected one .model matching {MODEL!r}, found {keys}")
-    unit = model_to_glb.read_unit(src, keys[0], matcfg)
+    with model_to_glb.Source(source) as src:
+        matcfg = model_to_glb.read_material_configs(src)
+        keys = model_to_glb.models_in(src, MODEL)
+        if len(keys) != 1:
+            raise SystemExit(f"{source}: expected one .model matching {MODEL!r}, found {keys}")
+        unit = model_to_glb.read_unit(src, keys[0], matcfg)
 
-    out = ROOT / "build" / "pd2-las" / "glb"
-    out.mkdir(parents=True, exist_ok=True)
-    glb = out / f"{GLB_STEM}.glb"
-    report = model_to_glb.export_glb(
-        src, unit, matcfg, glb,
-        only={DRAWABLE}, skin=True, write_dds=False, write_png=False, all_textures=False,
-    )
-    if not report["meshes"]:
-        raise SystemExit(f"{source}: {DRAWABLE} exported no geometry")
-    if report["missing"]:
-        raise SystemExit(f"{source}: textures missing from the pack: {report['missing']}")
+        out = ROOT / "build" / "pd2-las" / "glb"
+        out.mkdir(parents=True, exist_ok=True)
+        glb = out / f"{GLB_STEM}.glb"
+        report = model_to_glb.export_glb(
+            src, unit, matcfg, glb,
+            only={DRAWABLE}, skin=True, write_dds=False, write_png=False, all_textures=False,
+        )
+        if not report["meshes"]:
+            raise SystemExit(f"{source}: {DRAWABLE} exported no geometry")
+        if report["missing"]:
+            raise SystemExit(f"{source}: textures missing from the pack: {report['missing']}")
 
     files = {
         f"{FOLDER}/README.txt": README.encode("utf-8"),

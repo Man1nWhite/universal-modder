@@ -172,7 +172,14 @@ def _candidates(blocks: np.ndarray, previous: np.ndarray) -> np.ndarray:
     first = np.abs(np.diff(blocks[:, :5], axis=1)).mean(axis=1)
     # the step whose size is closest to the opening slope of the block
     estimate = np.abs(_STEP[:, None] - first[None, :]).argmin(axis=0)
-    options = [np.zeros_like(estimate), previous]
+    zero = np.zeros_like(estimate)
+    options = [zero]
+    # The only caller passes previous=np.zeros(...), which is candidate 0 again:
+    # running it twice encodes every block twice for identical bytes. Keep it only
+    # when it genuinely differs; argmin keeps the earlier candidate on a tie, so
+    # dropping the duplicate leaves the chosen start (and the bytes) unchanged.
+    if not np.array_equal(previous, zero):
+        options.append(previous)
     for shift in (-2, 2):
         options.append(np.clip(estimate + shift, 0, 88))
     options.append(estimate)

@@ -513,3 +513,39 @@ def _enclosed(point: np.ndarray, body: dict) -> bool:
         if hits % 2 == 0:
             return False
     return True
+
+
+def test_check_never_writes_into_dist(tmp_path, monkeypatch):
+    """`--check` must rebuild away from dist/, leaving the tracked pair untouched (T5).
+
+    It used to call build() with the default PACK, overwriting the shipped zip and
+    its sidecar while claiming to write nothing.
+    """
+    from pack_checksum import sidecar_path
+
+    sidecar = sidecar_path(PACK)
+    before = (PACK.read_bytes(), PACK.stat().st_mtime_ns,
+              sidecar.read_bytes(), sidecar.stat().st_mtime_ns)
+    seen: list[Path] = []
+    real_inner = bav2.v1.build_arivus_hoxton_mod
+
+    def spy(reference, out_paths, **kwargs):
+        """Record where the *real* build() asked the v1 writer to write.
+
+        Mocking `bav2.build` itself would only prove main() passes some path to a
+        function called build; it would not prove build() forwards that path
+        rather than writing to its own default. The inner writer is the boundary
+        that actually touches the filesystem, so it is the one to watch. It still
+        runs, so the rebuild is real and the byte comparison still means something.
+        """
+        seen.extend(Path(p) for p in out_paths)
+        return real_inner(reference, out_paths, **kwargs)
+
+    monkeypatch.setattr(bav2.v1, "build_arivus_hoxton_mod", spy)
+    assert bav2.main(["--check"]) == 0
+    assert len(seen) == 1
+    assert seen[0] != PACK and seen[0].parent != PACK.parent
+    assert not seen[0].exists()                   # the temp dir was cleaned up
+    after = (PACK.read_bytes(), PACK.stat().st_mtime_ns,
+             sidecar.read_bytes(), sidecar.stat().st_mtime_ns)
+    assert after == before

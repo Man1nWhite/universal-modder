@@ -4,7 +4,7 @@
     python tools/tasks.py                    # every target and what it does
     python tools/tasks.py status             # one JSON object: environment and every tracked pack
     python tools/tasks.py env                # once per fresh clone: pinned .venv
-    python tools/tasks.py build              # rebuild one pack -> dist/
+    python tools/tasks.py bunny              # rebuild one pack -> dist/
     python tools/tasks.py test green fresh   # the checks, in the order CI runs them
     python tools/tasks.py docs               # regenerate docs/README.md
 

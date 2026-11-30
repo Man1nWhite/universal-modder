@@ -74,3 +74,41 @@ def test_the_check_runs_on_its_own():
                           capture_output=True, text=True, cwd=REPO)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "OK:" in done.stdout
+
+
+def test_citations_of_any_digit_count_are_checked():
+    """D100+ must not slip past a 1-2 digit limit; identifiers and hex stay excluded (T2)."""
+    text = record._citable("See D99, D120, D999, D3D9, 0xD100")
+    assert record.CITE.findall(text) == ["99", "120", "999"]
+
+
+def test_a_quoted_example_inside_a_code_span_is_not_a_citation():
+    """A regex fixture shown in a document names numbers that must NOT exist.
+
+    The roadmap quotes `CITE.findall("See D99, D999")` to specify this very test.
+    Only the quoted literal is dropped, so the file stays audited instead of being
+    exempted by name, and a code span that *is* a citation is still checked.
+    """
+    shown = '`record.CITE.findall("See D99, D120, D999, D3D9, 0xD100")`'
+    assert record.CITE.findall(record._citable(shown)) == []
+    # a bare code-span citation survives, quoted or not
+    assert record.CITE.findall(record._citable("`D31`")) == ["31"]
+    assert record.CITE.findall(record._citable("see `D31` for the rule")) == ["31"]
+    # prose outside a span is untouched, and so is a Python string (no backticks)
+    assert record.CITE.findall(record._citable('msg = "D999"')) == ["999"]
+    assert record.CITE.findall(record._citable("as decided in D120")) == ["120"]
+
+
+def test_the_implementation_roadmap_is_audited_not_exempted():
+    """The work order is a tracked document like any other: it must be in the set.
+
+    It was exempted by filename for one round, which turned off the audit for every
+    real citation it makes. `_citable` now drops the quoted examples instead.
+    """
+    roadmap = REPO / "docs" / "pd2-las" / "AGENT-ROADMAP.md"
+    assert roadmap.is_file()
+    assert roadmap in record._citers()
+    # and its own text passes the citation rule as written, with no edits
+    numbers = record.CITE.findall(record._citable(roadmap.read_text(encoding="utf-8")))
+    known = {entry["num"] for entry in record.entries()}
+    assert {int(n) for n in numbers} <= known

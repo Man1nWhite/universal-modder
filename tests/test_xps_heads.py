@@ -491,3 +491,51 @@ def test_miranda_tangents_are_orthonormal(pack_models):
         assert float(np.abs((n[sl] * u[sl]).sum(axis=1)).max()) <= 0.02
         assert float(np.abs((n[sl] * v[sl]).sum(axis=1)).max()) <= 0.02
 
+
+
+class _StubScene:
+    """The two things `dress_cards` asks of a scene: a texture and a close."""
+
+    def __init__(self):
+        self.closed = 0
+
+    def texture(self, name):
+        from PIL import Image
+        return Image.fromarray(np.full((4, 4, 4), 90, dtype=np.uint8), "RGBA")
+
+    def close(self):
+        self.closed += 1
+
+
+def _one_tile_art():
+    return {"hair": {"spec": "spec.png", "spec_archive": "opened-here.zip",
+                     "base": 20, "spec_gain": 1.0, "lum_gain": 1.0}}
+
+
+def test_dress_cards_removes_the_archive_it_opened_from_the_callers_dict(monkeypatch):
+    """A scene this call opened must not be left behind closed in `scenes`.
+
+    Closing it is not enough: the caller's dict would still hold it, and its next
+    reuse would read from a closed archive (or silently re-open a second handle).
+    """
+    stub = _StubScene()
+    monkeypatch.setattr(xi.XpsScene, "open", classmethod(lambda cls, path: stub))
+    scenes: dict = {}
+    images = {"hair": np.full((4, 4, 4), 10, dtype=np.uint8)}
+    builder.dress_cards(images, _one_tile_art(), scenes)
+    assert stub.closed == 1
+    assert scenes == {}, "a closed scene was left in the caller's dict"
+
+
+def test_dress_cards_keeps_the_scene_the_caller_handed_in(monkeypatch):
+    """The caller owns what it passed: it stays in the dict and stays open."""
+    def _no_open(cls, path):
+        raise AssertionError("re-opened an archive the caller already provided")
+
+    monkeypatch.setattr(xi.XpsScene, "open", classmethod(_no_open))
+    mine = _StubScene()
+    scenes = {"opened-here.zip": mine}
+    images = {"hair": np.full((4, 4, 4), 10, dtype=np.uint8)}
+    builder.dress_cards(images, _one_tile_art(), scenes)
+    assert mine.closed == 0
+    assert scenes == {"opened-here.zip": mine}

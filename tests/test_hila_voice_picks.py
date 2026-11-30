@@ -161,3 +161,29 @@ def test_the_tracked_pieces_manifest_is_what_the_picks_say():
     with (DIR / "hila_slot_pieces.csv").open(newline="", encoding="utf-8") as f:
         tracked = f.read()
     assert buf.getvalue() == tracked, "hila_slot_pieces.csv is stale: run tools/hila_voice_clips.py"
+
+
+def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
+    """The fallback pick is a (piece, score) pair and its window end may be None (T6).
+
+    `manifest_rows` used to unpack five names from that 2-tuple (ValueError on any
+    unpicked slot) and then subtract/format a None end (TypeError). Both forms —
+    a whole-file piece (b=None) and a split phrase — must yield a valid CSV row.
+    """
+    rows = [{"slot": "probe_slot", "cut_line": "probe line"}]
+    oggs = [(100, "me1_probe.ogg", "archive/me1_probe.ogg")]
+    header = ["slot", "cut_line", "source_ogg", "piece", "t_start", "t_end", "duration_s", "splits"]
+
+    # no split entry: expand_pieces yields (path, 0, 0.0, None)
+    out = vo.manifest_rows(rows, {}, oggs, {})
+    assert out[0] == header and len(out) == 2
+    assert out[1][0] == "probe_slot"
+    assert out[1][4] == "0.000"        # t_start
+    assert out[1][5] == ""             # t_end empty when the window end is unknown
+    assert out[1][6] == "0.000"        # heard duration falls back to 0.0
+
+    # a split phrase: a real window end and a measured duration
+    out2 = vo.manifest_rows(rows, {}, oggs, {"me1_probe.ogg": [(0.5, 1.2)]})
+    assert out2[0] == header and len(out2) == 2
+    assert out2[1][5] == "1.200"
+    assert out2[1][6] == "0.700"

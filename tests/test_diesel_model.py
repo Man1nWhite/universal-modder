@@ -177,3 +177,46 @@ class TestSkinSemantics:
                 if checked > 40:
                     return
         assert checked > 0
+
+
+def _two_channel_geometry() -> bytes:
+    """A legacy geometry section: 4 vertices, float positions and float UVs.
+
+    Layout: 8-byte counts, two 8-byte headers, 48 bytes of positions (offset 24),
+    32 bytes of UVs (offset 72), then the 8-byte name hash at 104.
+    """
+    return dm.encode_geometry({
+        "vert_count": 4,
+        "headers": [{"item_size": 3, "enum_type": dm.POSITION0, "disk_type": 1, "fmt": "f32x3"},
+                    {"item_size": 2, "enum_type": dm.TEXCOORD0, "disk_type": 5, "fmt": "f32x2"}],
+        "name_hash": 0x1234,
+        "verts": [(float(i), 0.0, 0.0) for i in range(4)],
+        "uv0": [(0.25 * i, 0.5) for i in range(4)],
+    })
+
+
+@pytest.mark.parametrize("cut", [96, 100], ids=["whole_record", "partial_record"])
+def test_a_truncated_geometry_channel_is_refused_at_the_channel(cut):
+    """A `memoryview` slice clamps past EOF, so a short channel decodes short.
+
+    At 96 bytes the UV channel has 24 bytes left — exactly 3 whole records — so
+    `iter_unpack` is happy and the old code returned 3 UVs for 4 vertices, only
+    failing later at the name hash with a `struct.error` about buffer size. At 100
+    the leftover is a partial record and `iter_unpack` raises. Both are the same
+    defect and must report the same way, at the channel that is actually short.
+    """
+    raw = _two_channel_geometry()
+    assert len(raw) == 112
+    # the clamp really is silent: this is what the unchecked slice produced
+    assert len(list(dm.struct.iter_unpack("<ff", memoryview(raw[:96])[72:72 + 8 * 4]))) == 3
+    with pytest.raises(ValueError, match="geometry channel ran past the end"):
+        dm.decode_geometry(raw[:cut])
+
+
+def test_a_whole_geometry_section_still_decodes_and_round_trips():
+    """The bounds check must not fire on a section that is exactly long enough."""
+    raw = _two_channel_geometry()
+    g = dm.decode_geometry(raw)
+    assert len(g["verts"]) == len(g["uv0"]) == 4
+    assert g["name_hash"] == 0x1234
+    assert dm.encode_geometry(g) == raw

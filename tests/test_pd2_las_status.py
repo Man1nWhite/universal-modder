@@ -235,6 +235,21 @@ def test_status_only_names_inputs_and_targets_that_exist():
     assert set(status.TARGETS.values()) <= targets
 
 
+def test_status_reports_inputs_false_when_a_bunny_template_is_missing(status_checkout):
+    """The 2B template rigs are bunny build inputs: losing one must flip `inputs` (T4, D117).
+
+    `status` used to omit them, so it reported ready while `make bunny` failed.
+    """
+    status, _pack = status_checkout
+    for rel in status.INPUTS:
+        path = status.REPO / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"input")
+    assert status.collect()["env"]["inputs"] is True
+    (status.REPO / "references/templates/2b/2b.model").unlink()
+    assert status.collect()["env"]["inputs"] is False
+
+
 @pytest.mark.parametrize("builder", ["build_honoko2_dae"])
 def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     """`--templates` is optional: a builder looks where extract_2b.py says the 2B models are.
@@ -491,3 +506,26 @@ if Path(sys.argv[0]).stem == 'build_models':
 
     run("all")
     assert not (tmp_path / "base-was-run").exists(), "`all` still runs the retired base target"
+
+
+def test_pinned_versions_are_read_from_hyphenated_and_underscored_dist_info(tmp_path, monkeypatch):
+    """`imageio_ffmpeg-9.0.2.dist-info` must be found as the pin `imageio-ffmpeg`.
+
+    Two easy ways to get this wrong, both silent: splitting the directory name at the
+    *first* hyphen (so a hyphenated distribution reads as version "ffmpeg-9.0.2"), and
+    comparing the underscored dist-info spelling against the hyphenated pin name. Either
+    one makes `pins_ok` false for a correctly installed environment.
+    """
+    status = _load()
+    site = tmp_path / ".venv" / "lib" / "python3.11" / "site-packages"
+    site.mkdir(parents=True)
+    pinned = status.pins()
+    assert "imageio-ffmpeg" in pinned, "the pin this case is about is gone"
+    (site / f"imageio_ffmpeg-{pinned['imageio-ffmpeg']}.dist-info").mkdir()
+    (site / f"numpy-{pinned['numpy']}.dist-info").mkdir()
+    (site / "not_pinned-1.2.3.dist-info").mkdir()
+    monkeypatch.setattr(status, "REPO", tmp_path)
+    found = status.venv_versions()
+    assert found["imageio-ffmpeg"] == pinned["imageio-ffmpeg"]
+    assert found["numpy"] == pinned["numpy"]
+    assert "not-pinned" not in found

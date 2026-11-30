@@ -43,9 +43,12 @@ def test_a_tracked_template_that_is_not_the_archives_bytes_is_refused(tmp_path, 
 
 
 def test_the_tracked_models_are_what_the_archive_holds():
-    """The tracked 2b.model / fps_2b.model hash to the values extract_2b records for them."""
-    if not extract_2b.RAR.is_file():
-        pytest.skip("the 2B reference archive is not in this checkout")
+    """The tracked 2b.model / fps_2b.model hash to the values extract_2b records for them.
+
+    The 2B reference archive (2b.rar) was deleted for good with the LAS chain
+    (D115/D117); the two template models are tracked again, so this verifies them
+    on every run rather than skipping whenever the archive is absent.
+    """
     assert extract_2b.ready(), extract_2b.describe()
     for name, digest in extract_2b.SHA256.items():
         assert extract_2b.sha256_file(extract_2b.TEMPLATES / name) == digest, name

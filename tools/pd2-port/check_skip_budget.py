@@ -51,16 +51,21 @@ PY = sys.executable
 ALLOWED: dict[str, int] = {
     # Present-by-design skips (optional binaries/extras or platform checks):
     "needs ffmpeg": 4,
-    "sourcepp is an optional extra": 2,
+    # 1 in test_gma.py, and 2 in test_inspect_textures.py: the VTF cross-check runs
+    # twice, once on the hand-built uncompressed BGRA8888 fixture and once on a DXT5
+    # file sourcepp wrote itself (D123). Agreement on one format is not agreement on
+    # the block decoder the game's textures actually use.
+    "sourcepp is an optional extra": 3,
     # CI installs neither lupa nor sourcepp. Without lupa, pytest reports 1 module
     # skip in test_glove_behavior_lua.py (module-level importorskip), 5 in
-    # test_las_outfit_pack.py (the shared compile helper) and 6 in
+    # test_las_outfit_pack.py (the shared compile helper) and 8 in
     # test_geralt_vo_pack.py (the BeardLib <Sounds> harness). A dev checkout made
     # with `--extras` reports none; this is the CI count, not the dev count.
-    "lupa (LuaJIT) not installed": 12,
+    # The harness gained the Open() hook-count test in D121 and runs it in both the
+    # `modern` and `legacy` SuperBLT boots from D123 on: 6 -> 7 -> 8.
+    "lupa (LuaJIT) not installed": 14,
     "Git Bash / MSYS only": 1,
     "declared code path requires x86-64 Linux": 1,
-    "the 2B reference archive is not in this checkout": 1,
     "Tokoyami Hila reference archive is absent": 1,
     # A dist/-less snapshot skips the pack-reading tests that run against the seven tracked
     # packs. CI and any clone have dist/; this is the budget for the snapshot case.

@@ -107,12 +107,14 @@ def main() -> None:
     args = ap.parse_args()
 
     plan = next(p for p in plans.PLANS.values() if p.name.lower().startswith(args.plan))
-    mesh, images, parts, scale, translation = plans.build_parts(plan)
-    if plan.card_art:
-        images = builder.dress_cards(images, plan.card_art)
-    if plan.extra.get("long_hair"):
-        mesh["verts"] = builder.break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
-    fit = plan.check_fit(plan.scene_object())
+    # one parse of the .xps: parts, the spec card and the fit check share the scene
+    with plan.scene_object() as scene:
+        mesh, images, parts, scale, translation = plans.build_parts(plan, scene)
+        if plan.card_art:
+            images = builder.dress_cards(images, plan.card_art, scenes={plan.archive: scene})
+        if plan.extra.get("long_hair"):
+            mesh["verts"] = builder.break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
+        fit = plan.check_fit(scene)
     print(f"{plan.name}: scale {scale:.4f}  " + "  ".join(f"{k}={v:.2f}" for k, v in fit.items()))
     atlas = atlas_mod.build(
         atlas_mod.HEAD_TILES,
