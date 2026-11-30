@@ -2,6 +2,11 @@
 
 > **How to use this document:** Hand one **Wave** at a time to an agent (e.g., *"Implement Wave 1 from this spec and run all verification gates"*). Wave 1 and Wave 2 are strictly **`ZERO-BYTE-IMPACT`** (none of the 7 shipped ZIPs in `dist/` may change by a single byte). Wave 3 rebuilds only the two explicitly named ZIPs.
 
+**Implemented, in order.** Wave 1 (`c26dcb0`), Wave 2 (`cd7b47b`) and Wave 3 (`2aac3f1`) are
+in; each ran `green` and `fresh`. Waves 1-2 left `dist/` untouched (`fresh` rebuilt all seven
+tracked zips to the tracked bytes); Wave 3 changed only `Miranda_Custom_over_Hila_GLB.zip` and
+`Geralt_VO_over_Rust.zip` with their sidecars, and their decisions are D121 and D122.
+
 ## Global Agent Guardrails (Read Before Any Edit)
 1. **Environment:** Linux x86-64, Python 3.11+ inside `.venv/`. Always run `make -sC tools/pd2-las status` first.
 2. **Never break meta-tests:**
