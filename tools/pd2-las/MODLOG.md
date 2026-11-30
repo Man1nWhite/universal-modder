@@ -1765,3 +1765,20 @@ hair round should start from.
 **Bytes.** `Geralt_over_Rust.zip` → 8,112,391 B sha `37946e66…`; `Miranda_L4D2_over_Hila.zip` → 7,308,027 B sha `b75f94bc…`. Geralt v2 pin moved `1cc9abac…` → `37946e66…`; v2.a/v2.b rebuild byte-identical; `GERALT_V2.md` names the new pin. Renders regenerated. D112 in `docs/pd2-las/DECISIONS.md`; the two checklist sections name the new constants.
 
 **Open, deliberately.** Whether `generic`'s gloss lobe on the smooth card normals is the residual driver of the wet look (her `g_head` is `mtr_head`, no GSMA); if the owner still sees ribbons, the next lever is the strand NM amplitude or a separate matte hair atom — both larger steps. **These bytes have never been in game; the round that produced the verdict judged the PR #96 build.** The check is the same two checklist sections; the floor and OUT_HI are one-constant adjustments each.
+
+
+## 2026-11-30 — Miranda.blend over Hila (separate pack)
+
+Owner requested another head replacement from `references/characters/Miranda.blend`.
+Added `Miranda_Blend_over_Hila`, leaving the XPS Custom pack untouched. The extractor
+reads evaluated `g_head` only, copies both packed PNG atlases without channel changes,
+and records the source digest. Pure-Python rebuilds use the extracted inputs; retain
+source skinning through the shared weld/pack helper. Reuse the native Hila model and
+material patchers, including disabling the two original hair drawables. No body or VO.
+
+Offline: 36 targeted tests passed (new head, distribution layout/checksums, pack table,
+make/tasks parity). Body geometry/topology and OBJECT3D skeleton sections compare
+byte-identically to the Hila donor. Two builds produced identical ZIP bytes. Software
+front preview inspected: face, eyes and masked hair read correctly. In-game mask,
+animation and outfit checks are pending; no game launch or installation was attempted.
+Extraction/install instructions: `references/miranda_blend/README.md`.

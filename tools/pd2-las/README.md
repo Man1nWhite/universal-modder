@@ -2,12 +2,13 @@
 
 Builds PAYDAY 2 mod_overrides packages and interchange exports as Diesel `.model`/`.texture`/`.material_config`,
 Wwise `.stream`, BeardLib `<Sounds>` Ogg Vorbis, and glTF 2.0 `.glb`. Retired L4D2/Skyrim/Geralt-v2 builders
-and dead diagnostics were pruned (D115, D120); what remains builds and verifies the seven tracked packs below.
+and dead diagnostics were pruned (D115, D120); what remains builds and verifies the tracked packs below.
 After unpacking the inputs, every builder runs in Python; no Source compile step, Blender, or running game is needed.
 
 | Tracked pack (`dist/<character>/<name>.zip`) | Source archive | Builder | `make` target |
 | --- | --- | --- | --- |
 | `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila` — **head-only** replacements from the owners' XPS scenes (D113, D118): Geralt's armoured head over Rust's `g_head`, and Miranda's custom-outfit head over Hila's, each repacked into a 2048² atlas | `references/characters/Geralt armor set.zip`, `references/characters/Miranda Lawson Custom Outfit.zip`, `references/textures/Miranda_Eyes_Diff.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
+| `Miranda_Blend_over_Hila` — separate head-only replacement from the supplied Blender scene, preserving evaluated geometry, skinning and packed atlases | `references/characters/Miranda.blend` via `references/miranda_blend/` | `tools/build_miranda_blend_mod.py` | `miranda_blend` |
 | `Miranda_Custom_over_Hila_GLB` — the same Miranda head as a **glTF 2.0 interchange** `.glb` with its four-joint bind-pose skin and embedded PNG atlas tiles (D119); not installable, needs `xps_heads` built first | `dist/Miranda/Miranda_Custom_over_Hila.zip` | `tools/pd2-las/build_glb_pack.py` | `glb` |
 | `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with the OfficeSuite body and FPS arms (D85; builds the intermediate body into `build/honoko2/dist/`, D103) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — id-keyed Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of `voice_lines_vox/vo_master.xlsx`) | `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Tokoyami Hila.7z` | `tools/build_hila_stream_mod.py` over `wwise_ima.py` | `voices_stream` |
