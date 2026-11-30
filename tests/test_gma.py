@@ -171,6 +171,13 @@ def test_traversal_in_a_file_name_is_refused():
         gma.GmaArchive(build_gma({"../../evil.dll": b"x"}))
 
 
+@pytest.mark.parametrize("path", ["", ".", "/", "./", ".\\"])
+def test_an_empty_or_dot_entry_path_is_refused(path):
+    """A name that normalises to nothing is not a file: it must not become "" (T7)."""
+    with pytest.raises(gma.GmaError, match="unsafe entry path"):
+        gma._safe_rel_path(path)
+
+
 def test_v1_has_no_required_content_list():
     arc = gma.GmaArchive(build_gma(FILES, version=1, required_content=("ignored",)))
     assert arc.title == "Test Addon"

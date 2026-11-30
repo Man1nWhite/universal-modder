@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import re
 import sys
 import zipfile
@@ -567,13 +568,11 @@ def tab_callouts():
 BODHI_FIELDS = ['sheet', 'id', 'what', 'note']
 
 def tab_bodhi():
-    import zipfile
     import openpyxl
     rows = []
+    # read the workbook straight out of the zip into memory: --check then writes nothing
     with zipfile.ZipFile(ROOT / 'references/sheets/Bodhi Voicelines.zip') as z:
-        z.extract('Bodhi Voicelines.xlsx', ROOT / 'build/vo-master/bodhi-extract')
-    wb = openpyxl.load_workbook(ROOT / 'build/vo-master/bodhi-extract/Bodhi Voicelines.xlsx',
-                                data_only=True)
+        wb = openpyxl.load_workbook(io.BytesIO(z.read('Bodhi Voicelines.xlsx')), data_only=True)
     for ws in wb.worksheets:
         if ws.title == 'Blank Sheet':
             continue
@@ -803,7 +802,7 @@ def tab_coverage(data, stats):
 
 TEXT_WRAP_TABS = {'README', 'SOURCES', 'format', 'install', 'coverage'}
 
-def build_all(emit_xlsx=True):
+def build_all(emit_xlsx=True, out_dir: Path = OUT_DIR, out_xlsx: Path = OUT_XLSX):
     hila = load_hila()
     targets = load_targets()
     transcripts, by_id = load_transcripts()
@@ -900,11 +899,11 @@ def build_all(emit_xlsx=True):
     by_name = {n: (f, r) for n, f, r in tabs}
     tabs = [(n, *by_name[n]) for n in order]
 
-    OUT_DIR.mkdir(exist_ok=True)
+    out_dir.mkdir(exist_ok=True)
     for name, fields, rows in tabs:
-        write_csv(OUT_DIR / (name + '.csv'), rows, fields)
+        write_csv(out_dir / (name + '.csv'), rows, fields)
     if emit_xlsx:
-        write_xlsx(OUT_XLSX, tabs)
+        write_xlsx(out_xlsx, tabs)
     for name, fields, rows in tabs:
         print(f"{name}: {len(rows)} rows")
 
@@ -958,16 +957,15 @@ def _col_width(ws, idx, wrap):
 def check():
     import shutil
     import tempfile
-    global OUT_DIR, OUT_XLSX
     tmp = Path(tempfile.mkdtemp(prefix='vo_master_check_'))
-    saved_dir, saved_xlsx = OUT_DIR, OUT_XLSX
+    saved_dir = OUT_DIR
     if not saved_dir.exists() or not any(saved_dir.glob('*.csv')):
         shutil.rmtree(tmp, ignore_errors=True)
         print('voice_lines_vox/vo_master/ is missing — run `python tools/build_vo_master.py` first')
         return 1
-    OUT_DIR, OUT_XLSX = tmp, tmp / 'vo_master.xlsx'
     try:
-        build_all(emit_xlsx=False)
+        # explicit output paths: no module globals are mutated, so --check is pure
+        build_all(emit_xlsx=False, out_dir=tmp, out_xlsx=tmp / 'vo_master.xlsx')
         bad = []
         for f in sorted(saved_dir.glob('*.csv')):
             other = tmp / f.name
@@ -977,7 +975,6 @@ def check():
             if not (saved_dir / f.name).exists():
                 bad.append(f.name + ' (missing in repo)')
     finally:
-        OUT_DIR, OUT_XLSX = saved_dir, saved_xlsx
         shutil.rmtree(tmp, ignore_errors=True)
     if bad:
         print('vo_master CSVs out of date:', ', '.join(bad))

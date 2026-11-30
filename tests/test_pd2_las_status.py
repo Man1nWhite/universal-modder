@@ -235,6 +235,21 @@ def test_status_only_names_inputs_and_targets_that_exist():
     assert set(status.TARGETS.values()) <= targets
 
 
+def test_status_reports_inputs_false_when_a_bunny_template_is_missing(status_checkout):
+    """The 2B template rigs are bunny build inputs: losing one must flip `inputs` (T4, D117).
+
+    `status` used to omit them, so it reported ready while `make bunny` failed.
+    """
+    status, _pack = status_checkout
+    for rel in status.INPUTS:
+        path = status.REPO / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"input")
+    assert status.collect()["env"]["inputs"] is True
+    (status.REPO / "references/templates/2b/2b.model").unlink()
+    assert status.collect()["env"]["inputs"] is False
+
+
 @pytest.mark.parametrize("builder", ["build_honoko2_dae"])
 def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     """`--templates` is optional: a builder looks where extract_2b.py says the 2B models are.

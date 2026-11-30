@@ -226,7 +226,17 @@ local function apply_beardlib_sound_fix()
 \t\t\t\tend
 \t\t\tend
 \t\tend
-\t\treturn orig_open(self)
+\t\t-- BeardLib 5.2.0's SoundManager:Open() wraps SoundDevice.create_source and
+\t\t-- Unit.sound_source with no guard of its own. This fix re-opens the manager on
+\t\t-- every Setup:init_finalize(), so without this flag each Close() -> Open()
+\t\t-- cycle stacks another closure: create_source_hooks and set_link_object would
+\t\t-- fire N times per call after N transitions. Buffers, sound_ids, StoreFloat and
+\t\t-- Closed = false above still restore every time; only the engine metatable
+\t\t-- wrapping runs once per Lua state.
+\t\tif not self._um_open_hooked and XAudio and SoundSource and Unit then
+\t\t\tself._um_open_hooked = true
+\t\t\treturn orig_open(self)
+\t\tend
 \tend
 end
 

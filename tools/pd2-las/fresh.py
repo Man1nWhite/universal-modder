@@ -41,7 +41,10 @@ from pack_checksum import distribution_zips, sha256_file, verify_checksum  # noq
 from status import head_paths, target as make_target  # noqa: E402
 import trace_run  # noqa: E402
 
-#: What builds the tracked packs. The builders share a texture staging directory.
+#: What builds the tracked packs. Each builder writes only its own pack(s) into
+#: the fresh tree and reads references/ (plus, for `glb`, the Miranda head pack
+#: `xps_heads` writes), so the dependency-free ones run in parallel — see
+#: BUILDER_DEPS and run_builders.
 BUILDERS = {
     # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D103)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
@@ -197,38 +200,54 @@ def run_builders(
     logs = tree.parent / "log"
     logs.mkdir(exist_ok=True)
     env = {**os.environ, **extra}
-    pending = list(plan)
     done: set[str] = set()
     workers = max(1, jobs)
-    while pending:
-        ready = [
-            name for name in pending
-            if all(dep not in plan or dep in done for dep in BUILDER_DEPS.get(name, ()))
-        ]
-        if not ready:
-            raise SystemExit(f"cyclic builder dependencies among: {', '.join(pending)}")
-        if workers == 1 or len(ready) == 1:
-            for name in ready:
+
+    def ready() -> list[str]:
+        return [name for name in plan if name not in done
+                and all(dep not in plan or dep in done for dep in BUILDER_DEPS.get(name, ()))]
+
+    if workers == 1:
+        # serial, but still dependency-ordered: a ready builder runs as soon as its deps are done
+        while len(done) < len(plan):
+            batch = ready()
+            if not batch:
+                raise SystemExit(f"cyclic builder dependencies among: {', '.join(sorted(set(plan) - done))}")
+            for name in batch:
                 _run_one_builder(name, plan[name], tree, env, logs, trace_dir)
                 done.add(name)
-        else:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(ready))) as pool:
-                futs = {
-                    pool.submit(_run_one_builder, name, plan[name], tree, env, logs, trace_dir): name
-                    for name in ready
-                }
-                first_err: BuildFailed | None = None
-                for name in ready:
-                    fut = next(f for f, n in futs.items() if n == name)
-                    try:
-                        fut.result()
-                        done.add(name)
-                    except BuildFailed as err:
-                        if first_err is None:
-                            first_err = err
+        return
+
+    # One pool for the whole plan. A builder is submitted the moment its dependencies
+    # finish (FIRST_COMPLETED), so `glb` starts as soon as `xps_heads` is done rather
+    # than waiting for the slower independent builders in its wave.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        running: dict[concurrent.futures.Future, str] = {}
+        submitted: set[str] = set()
+        first_err: BuildFailed | None = None
+        while len(done) < len(plan):
+            for name in ready():
+                if name not in submitted:
+                    running[pool.submit(_run_one_builder, name, plan[name], tree, env, logs, trace_dir)] = name
+                    submitted.add(name)
+            if not running:
                 if first_err is not None:
                     raise first_err
-        pending = [name for name in pending if name not in done]
+                raise SystemExit(f"cyclic builder dependencies among: {', '.join(sorted(set(plan) - done))}")
+            finished, _ = concurrent.futures.wait(running, return_when=concurrent.futures.FIRST_COMPLETED)
+            for fut in finished:
+                name = running.pop(fut)
+                try:
+                    fut.result()
+                    done.add(name)
+                except BuildFailed as err:
+                    if first_err is None:
+                        first_err = err
+            if first_err is not None:
+                # stop launching new work; let the builders already running finish, then report
+                break
+        if first_err is not None:
+            raise first_err
 
 
 # ------------------------------------------------------------ what differs
@@ -545,7 +564,8 @@ def main(argv: list[str] | None = None) -> int:
     many.add_argument("--configs", default="declared,as-is,avx2,sse42,threads-1,threads-4,libm-plain")
     many.add_argument("--builders", default="")
     many.add_argument("--trace", default="", help="`all`, or the configurations to trace (comma separated)")
-    many.add_argument("--jobs", type=int, default=2)
+    many.add_argument("--jobs", type=int, default=max(1, os.cpu_count() or 2),
+                      help="parallel independent builders within each config (default: CPU count)")
     args = ap.parse_args(argv)
     return check(args) if args.command == "check" else matrix(args)
 

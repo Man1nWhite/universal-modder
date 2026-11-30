@@ -74,3 +74,9 @@ def test_the_check_runs_on_its_own():
                           capture_output=True, text=True, cwd=REPO)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "OK:" in done.stdout
+
+
+def test_citations_of_any_digit_count_are_checked():
+    """D100+ must not slip past a 1-2 digit limit; identifiers and hex stay excluded (T2)."""
+    text = record._citable("See D99, D120, D999, D3D9, 0xD100")
+    assert record.CITE.findall(text) == ["99", "120", "999"]

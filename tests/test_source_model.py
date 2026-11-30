@@ -113,3 +113,75 @@ def test_a_vtx_from_another_format_version_is_refused():
     struct.pack_into("<i", bad, 0, 6)
     with pytest.raises(source_model.SourceModelError, match="unsupported VTX version"):
         source_model._read_vtx_meshes(bytes(bad), [])
+
+
+def _first_group(vtx: bytes) -> tuple[int, tuple[int, int, int, int, int, int]]:
+    """Absolute offset of the single strip group and its six header fields."""
+    bodypart_off = struct.unpack_from("<i", vtx, 32)[0]
+    _num_models, model_off = struct.unpack_from("<ii", vtx, bodypart_off)
+    mo = bodypart_off + model_off
+    _num_lods, lod_off = struct.unpack_from("<ii", vtx, mo)
+    lo = mo + lod_off
+    _num_meshes, mesh_off, _switch = struct.unpack_from("<iif", vtx, lo)
+    me = lo + mesh_off
+    _num_groups, group_off, _flags = struct.unpack_from("<iiB", vtx, me)
+    go = me + group_off
+    return go, struct.unpack_from("<iiiiii", vtx, go)
+
+
+def test_a_truncated_vertex_array_at_a_nonzero_group_offset_is_refused():
+    """The bound must include `go`: a relative-only check misses a cut mid-array (T7)."""
+    vtx = build_vtx()
+    go, (num_verts, vert_off, _ni, _io, _ns, _so) = _first_group(vtx)
+    assert go > 0                                   # the group sits deep in the buffer
+    end = go + vert_off + num_verts * source_model.VTX_VERTEX_STRIDE
+    # one byte short of the vertex array end: the old `vert_off + n*stride > len`
+    # check passed here because it ignored `go`; the absolute check must refuse it.
+    truncated = vtx[: end - 1]
+    assert vert_off + num_verts * source_model.VTX_VERTEX_STRIDE <= len(truncated)
+    with pytest.raises(source_model.SourceModelError, match="vertex array out of range"):
+        source_model._read_vtx_meshes(truncated, [])
+
+
+def test_a_truncated_index_array_at_a_nonzero_group_offset_is_refused():
+    vtx = build_vtx()
+    go, (_nv, _vo, num_indices, index_off, _ns, _so) = _first_group(vtx)
+    end = go + index_off + num_indices * 2
+    with pytest.raises(source_model.SourceModelError, match="index array out of range"):
+        source_model._read_vtx_meshes(vtx[: end - 1], [])
+
+
+def test_a_negative_vertex_or_index_offset_is_refused():
+    vtx = bytearray(build_vtx())
+    go, _fields = _first_group(bytes(vtx))
+    struct.pack_into("<i", vtx, go + 4, -1)         # vert_off = -1
+    with pytest.raises(source_model.SourceModelError, match="vertex array out of range"):
+        source_model._read_vtx_meshes(bytes(vtx), [])
+    vtx = bytearray(build_vtx())
+    go, _fields = _first_group(bytes(vtx))
+    struct.pack_into("<i", vtx, go + 12, -1)        # index_off = -1
+    with pytest.raises(source_model.SourceModelError, match="index array out of range"):
+        source_model._read_vtx_meshes(bytes(vtx), [])
+
+
+def test_an_unterminated_cstring_is_refused():
+    assert source_model._cstr(b"head\x00tail", 0) == "head"
+    with pytest.raises(source_model.SourceModelError, match="unterminated string"):
+        source_model._cstr(b"no terminator here", 0)
+    with pytest.raises(source_model.SourceModelError, match="out of range"):
+        source_model._cstr(b"abc\x00", 99)
+
+
+def test_all_models_walks_every_bodygroup_model_and_shares_the_bounds_checks():
+    """`all_models=True` (and the all-models wrapper) visit every variant (T7)."""
+    vtx = build_vtx(models=3)
+    meshes: list = []
+    source_model._read_vtx_meshes(vtx, meshes, all_models=True)
+    assert [tri for _, tri in meshes] == [[(10, 11, 12)], [(20, 21, 22)], [(30, 31, 32)]]
+    # the dedicated wrapper delegates to the same walker
+    assert source_model._read_vtx_meshes_all_models(vtx) == meshes
+    # and it refuses the same truncated input the default walker refuses
+    go, (num_verts, vert_off, *_rest) = _first_group(vtx)
+    end = go + vert_off + num_verts * source_model.VTX_VERTEX_STRIDE
+    with pytest.raises(source_model.SourceModelError, match="vertex array out of range"):
+        source_model._read_vtx_meshes_all_models(vtx[: end - 1])

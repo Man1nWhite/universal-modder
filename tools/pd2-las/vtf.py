@@ -59,7 +59,8 @@ _UNCOMPRESSED = {
 }
 FORMAT_NAMES = {
     0: "RGBA8888", 1: "ABGR8888", 2: "RGB888", 3: "BGR888", 4: "RGB565",
-    5: "I8", 6: "IA88", 7: "P8", 8: "A8", 13: "DXT1", 14: "DXT3", 15: "DXT5",
+    5: "I8", 6: "IA88", 7: "P8", 8: "A8", 12: "BGRA8888",
+    13: "DXT1", 14: "DXT3", 15: "DXT5",
     16: "BGRX8888", 17: "BGR565", 18: "BGRX5551", 19: "BGRA4444",
     20: "DXT1_ONEBITALPHA", 21: "BGRA5551", 25: "RGBA16161616",
 }
@@ -123,6 +124,8 @@ def parse_vtf(data: bytes) -> VtfImage:
     if header_size < 65 or header_size > len(data):
         raise VtfError(f"invalid VTF header size {header_size} for {len(data)} bytes")
     width, height = struct.unpack_from("<HH", data, 16)
+    if width < 1 or height < 1:
+        raise VtfError("invalid VTF dimensions")
     flags, = struct.unpack_from("<I", data, 20)
     frames, _first = struct.unpack_from("<HH", data, 24)
     bumpmap, = struct.unpack_from("<f", data, 48)

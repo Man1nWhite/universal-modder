@@ -60,7 +60,6 @@ ALLOWED: dict[str, int] = {
     "lupa (LuaJIT) not installed": 12,
     "Git Bash / MSYS only": 1,
     "declared code path requires x86-64 Linux": 1,
-    "the 2B reference archive is not in this checkout": 1,
     "Tokoyami Hila reference archive is absent": 1,
     # A dist/-less snapshot skips the pack-reading tests that run against the seven tracked
     # packs. CI and any clone have dist/; this is the budget for the snapshot case.

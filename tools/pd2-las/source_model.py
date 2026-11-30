@@ -47,7 +47,10 @@ class SourceModelError(ValueError):
 def _cstr(buf: bytes, off: int) -> str:
     if off < 0 or off >= len(buf):
         raise SourceModelError(f"string offset out of range: {off}")
-    return buf[off : buf.index(b"\x00", off)].decode("latin1")
+    end = buf.find(b"\x00", off)
+    if end < 0:
+        raise SourceModelError(f"unterminated string at offset {off}")
+    return buf[off:end].decode("latin1")
 
 
 @dataclass(frozen=True)
@@ -169,13 +172,18 @@ def _read_vvd(vvd: bytes, model_numverts: int) -> list[SkinVertex]:
 
 
 def _read_vtx_meshes(
-    vtx: bytes, meshes_out: list[tuple[int, list[tuple[int, int, int]]]]
+    vtx: bytes, meshes_out: list[tuple[int, list[tuple[int, int, int]]]],
+    all_models: bool = False,
 ) -> None:
     """Walk the VTX bodypart/model/lod/mesh tree into per-mesh triangle lists.
 
     Appends ``(mdl_mesh_index, triangles)`` where each triangle is three
     origMeshVertID values (mesh-local; the MDL mesh vertexoffset rebases them
     into model-space VVD indices in :func:`load_model`).
+
+    With ``all_models`` every model of every bodypart is walked (the DOA5
+    body/glasses/bra/head variants); otherwise only model 0, the state the MDL's
+    own mesh table describes. Both paths share the same bounds checks.
     """
     if len(vtx) < 36:
         raise SourceModelError("VTX truncated")
@@ -189,11 +197,12 @@ def _read_vtx_meshes(
     for bi in range(num_bodyparts):
         bp = bodypart_off + bi * 8
         num_models, model_off = struct.unpack_from("<ii", vtx, bp)
-        # Only model 0 of a bodypart: that is the state the MDL's own mesh table
-        # describes, and the default choice in game. Walking the alternates too
-        # is what made a playermodel with a single hat fail with
+        # By default only model 0 of a bodypart: that is the state the MDL's own
+        # mesh table describes, and the default choice in game. Walking the
+        # alternates too is what made a playermodel with a single hat fail with
         # "VTX has N meshes, MDL has M" — the mesh counts could never agree.
-        for mi in range(min(1, num_models)):
+        # all_models=True is the deliberate exception for the DOA5 bodygroup walk.
+        for mi in range(num_models if all_models else min(1, num_models)):
             mo = bp + model_off + mi * 8
             num_lods_m, lod_off = struct.unpack_from("<ii", vtx, mo)
             for li in range(min(1, num_lods_m)):
@@ -209,14 +218,14 @@ def _read_vtx_meshes(
                         num_verts, vert_off, num_indices, index_off, num_strips, strip_off = (
                             struct.unpack_from("<iiiiii", vtx, go)
                         )
-                        if vert_off + num_verts * VTX_VERTEX_STRIDE > len(vtx):
+                        if vert_off < 0 or go + vert_off + num_verts * VTX_VERTEX_STRIDE > len(vtx):
                             raise SourceModelError("VTX vertex array out of range")
                         orig_ids = []
                         for vi in range(num_verts):
                             vbase = go + vert_off + vi * VTX_VERTEX_STRIDE
                             (orig,) = struct.unpack_from("<H", vtx, vbase + 4)
                             orig_ids.append(orig)
-                        if index_off + num_indices * 2 > len(vtx):
+                        if index_off < 0 or go + index_off + num_indices * 2 > len(vtx):
                             raise SourceModelError("VTX index array out of range")
                         indices = struct.unpack_from(f"<{num_indices}H", vtx, go + index_off)
 
@@ -362,66 +371,12 @@ MODEL_STRIDE = 148  # sizeof(mstudiomodel_t) for this MDL 48 build
 def _read_vtx_meshes_all_models(vtx: bytes) -> list[tuple[int, list[tuple[int, int, int]]]]:
     """Like source_model._read_vtx_meshes but walks EVERY model of every
     bodypart (DOA5 ships body/glasses/bra/head variants this way), matching
-    the MDL bodypart->model->mesh order."""
+    the MDL bodypart->model->mesh order.
+
+    Delegates to the shared walker so both paths apply the same truncation,
+    negative-offset and out-of-range bounds checks (T7)."""
     out: list[tuple[int, list[tuple[int, int, int]]]] = []
-    version, = struct.unpack_from("<i", vtx, 0)
-    if version != VTX_VERSION:
-        raise SourceModelError(f"unsupported VTX version {version}")
-    _checksum, _num_lods, _mat_repl_off, num_bodyparts, bodypart_off = (
-        struct.unpack_from("<iiiii", vtx, 16))
-    mesh_index = 0
-    for bi in range(num_bodyparts):
-        bp = bodypart_off + bi * 8
-        num_models, model_off = struct.unpack_from("<ii", vtx, bp)
-        for mi in range(num_models):
-            mo = bp + model_off + mi * 8
-            num_lods_m, lod_off = struct.unpack_from("<ii", vtx, mo)
-            for li in range(min(1, num_lods_m)):
-                lo = mo + lod_off + li * 12
-                num_meshes, mesh_off, _switch = struct.unpack_from("<iif", vtx, lo)
-                for mesh_i in range(num_meshes):
-                    me = lo + mesh_off + mesh_i * 9
-                    num_groups, group_off, _flags = struct.unpack_from("<iiB", vtx, me)
-                    triangles: list[tuple[int, int, int]] = []
-                    seen: set[tuple[int, int, int]] = set()
-                    for gi in range(num_groups):
-                        go = me + group_off + gi * VTX_SGROUP_STRIDE
-                        (num_verts, vert_off, num_indices, index_off,
-                         num_strips, strip_off) = struct.unpack_from("<iiiiii", vtx, go)
-                        orig_ids = []
-                        for vi in range(num_verts):
-                            vbase = go + vert_off + vi * VTX_VERTEX_STRIDE
-                            (orig,) = struct.unpack_from("<H", vtx, vbase + 4)
-                            orig_ids.append(orig)
-                        indices = struct.unpack_from(f"<{num_indices}H", vtx, go + index_off)
-
-                        def add_tri(a, b, c):
-                            key = tuple(sorted((a, b, c)))
-                            if key in seen:
-                                return
-                            seen.add(key)
-                            triangles.append((a, b, c))
-
-                        for si in range(num_strips):
-                            so = go + strip_off + si * VTX_STRIP_STRIDE
-                            s_ni, s_ioff, s_nv, s_voff, _s_nb, s_flags = struct.unpack_from(
-                                "<iiiiHB", vtx, so)
-                            if s_flags & 0x02:
-                                strip_idx = indices[s_ioff:s_ioff + s_ni]
-                                for k in range(2, len(strip_idx)):
-                                    a, b, c = (orig_ids[strip_idx[k - 2]],
-                                               orig_ids[strip_idx[k - 1]],
-                                               orig_ids[strip_idx[k]])
-                                    if k % 2:
-                                        a, b = b, a
-                                    if a != b and b != c and a != c:
-                                        add_tri(a, b, c)
-                            else:
-                                for t in range(0, s_ni, 3):
-                                    add_tri(*(orig_ids[indices[s_ioff + t + k]]
-                                              for k in range(3)))
-                    out.append((mesh_index, triangles))
-                    mesh_index += 1
+    _read_vtx_meshes(vtx, out, all_models=True)
     return out
 
 

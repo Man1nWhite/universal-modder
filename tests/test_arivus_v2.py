@@ -513,3 +513,32 @@ def _enclosed(point: np.ndarray, body: dict) -> bool:
         if hits % 2 == 0:
             return False
     return True
+
+
+def test_check_never_writes_into_dist(tmp_path, monkeypatch):
+    """`--check` must rebuild away from dist/, leaving the tracked pair untouched (T5).
+
+    It used to call build() with the default PACK, overwriting the shipped zip and
+    its sidecar while claiming to write nothing.
+    """
+    from pack_checksum import sidecar_path
+
+    sidecar = sidecar_path(PACK)
+    before = (PACK.read_bytes(), PACK.stat().st_mtime_ns,
+              sidecar.read_bytes(), sidecar.stat().st_mtime_ns)
+    seen: list[Path] = []
+
+    def fake_build(out_path: Path = PACK) -> Path:
+        seen.append(out_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(PACK.read_bytes())   # reproduce the tracked bytes
+        return out_path
+
+    monkeypatch.setattr(bav2, "build", fake_build)
+    assert bav2.main(["--check"]) == 0
+    assert len(seen) == 1
+    assert seen[0] != PACK and seen[0].parent != PACK.parent
+    assert not seen[0].exists()                   # the temp dir was cleaned up
+    after = (PACK.read_bytes(), PACK.stat().st_mtime_ns,
+             sidecar.read_bytes(), sidecar.stat().st_mtime_ns)
+    assert after == before

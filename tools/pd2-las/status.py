@@ -3,7 +3,7 @@
 
     make -sC tools/pd2-las status            # one JSON object on stdout
     python3 tools/pd2-las/status.py          # the same; needs no venv
-    python3 tools/pd2-las/status.py build    # only the packs a make target builds, or the packs named
+    python3 tools/pd2-las/status.py bunny    # only the packs a make target builds, or the packs named
     python3 tools/pd2-las/status.py --sha256 # sha256 in full (default: the first 12 digits)
 
 Read-only and stdlib-only, so it runs before the venv exists. It prints what
@@ -61,6 +61,21 @@ INPUTS = (
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",
     "references/honoka/Tex_07(L_7)3.dds",
     "references/honoka/Tex_23(L_23)2.dds",
+    # bunny chain: the 2B template rigs, the Honoka source archive, and the ten
+    # garment maps OfficeSuite does not override (D117 restored all of these)
+    "references/templates/2b/2b.model",
+    "references/templates/2b/fps_2b.model",
+    "references/templates/Outfit for Honoka-109-1-1-1628020933.zip",
+    "references/honoka/L_3.dds",
+    "references/honoka/L_4.dds",
+    "references/honoka/L_8.dds",
+    "references/honoka/L_14.dds",
+    "references/honoka/L_15.dds",
+    "references/honoka/L_17.dds",
+    "references/honoka/L_18.dds",
+    "references/honoka/L_20.dds",
+    "references/honoka/L_21.dds",
+    "references/honoka/L_24.dds",
     # the stream targets: the container pack, and the clips the two VO routes cut from
     "references/voice/Tokoyami Hila.7z",
     "references/voice/Голос Лоусон.7z",
@@ -124,7 +139,9 @@ def venv_versions() -> dict[str, str]:
     for site in list((REPO / ".venv").glob("lib/python*/site-packages")) + [
             REPO / ".venv" / "Lib" / "site-packages"]:
         for info in site.glob("*.dist-info"):
-            name, _, version = info.name[:-len(".dist-info")].partition("-")
+            # rpartition: a hyphenated distribution name (foo-bar-1.0.dist-info)
+            # must split at the last hyphen, not the first.
+            name, _, version = info.name[:-len(".dist-info")].rpartition("-")
             name = name.lower().replace("_", "-")   # dist-info spells imageio_ffmpeg
             if name in PINNED:
                 found[name] = version

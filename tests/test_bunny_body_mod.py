@@ -378,3 +378,22 @@ def test_tangents_sbody_headers_and_bc3_mip_chain_invariants():
                 else:
                     assert int(arr[..., 3].max()) <= 24
             assert off == len(raw)
+
+
+def test_out_outside_dist_writes_a_portable_sidecar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """`--out build/...zip` (the docstring example) must not crash on repo=None (T1).
+
+    `write_pack_checksum` picks the portable basename-only sidecar itself when the
+    pack is outside ROOT/dist, so main() must hand it ROOT, never None.
+    """
+    import build_bunny_body_mod as bbm
+    import determinism
+
+    monkeypatch.setattr(bbm, "build_members", lambda **kwargs: {"a/test.txt": b"ok"})
+    monkeypatch.setattr(determinism, "enter", lambda *a, **k: None)
+    out = tmp_path / "scratch.zip"
+    assert bbm.main(["--out", str(out)]) == 0
+    sidecar = out.with_name(out.name + ".sha256")
+    assert out.is_file() and sidecar.is_file()
+    assert sidecar.read_text(encoding="utf-8").endswith("  scratch.zip\n")
+    assert verify_checksum(out, ROOT, portable=True) == hashlib.sha256(out.read_bytes()).hexdigest()

@@ -12,7 +12,8 @@ What a ``.model`` carries, and what it does not: geometry, topology, per-atom
 material ids and `SkinBones` (inverse bind matrices + a per-drawable bone
 palette). It carries **no** texture bytes — those come from the unit's own
 ``.texture`` files — and no bone-parent section, so ``--skin`` writes the
-skeleton flat. Names are not in the file either: they are recovered from the
+skeleton flat under one identity root node (glTF requires a skin's joints to
+have a common root). Names are not in the file either: they are recovered from the
 sibling ``.object`` (drawables), the ``.material_config`` files (material names,
 diffuse/normal assets, ``ALPHA_MASKED``, ``alpha_ref``) and the model's own
 custom hashlist when it has one.
@@ -20,10 +21,11 @@ custom hashlist when it has one.
 Conventions, all of them measured on the tracked packs rather than assumed:
 
 * **Units and axes.** Diesel is z-up, centimetres, feet at ``z = 0``. glTF is
-  y-up, metres, +Z toward the viewer, so positions, normals and bone matrices go
-  through ``q = p @ A`` with ``A = [[0.01,0,0,0],[0,0,0.01,0],[0,-0.01,0,0],
-  [0,0,0,1]]`` — a rotation of -90° about X with det > 0, so winding is preserved
-  and no triangle needs flipping.
+  y-up, metres, +Z toward the viewer, so positions and normals go through
+  ``q = p @ A`` with ``A = [[0.01,0,0,0],[0,0,-0.01,0],[0,0.01,0,0],[0,0,0,1]]``
+  — a rotation of -90° about X with det > 0, so winding is preserved and no
+  triangle needs flipping. ``A`` is stored in the same row-vector convention it
+  is applied in: no transpose at the call site.
 * **UVs.** Diesel's decoded ``uv0`` is bottom-up; glTF's image origin is
   top-left, so ``v_gltf = 1 - v``. That is exactly the convention the tracked
   sheets in `docs/renders/` were rasterised with (``v_img = 1 - v_raw`` in
@@ -38,9 +40,14 @@ Conventions, all of them measured on the tracked packs rather than assumed:
 * **Alpha.** ``ALPHA_MASKED`` templates become ``alphaMode: MASK`` with the
   material's own ``alpha_ref`` (0.05 for hair), so cutouts survive; everything
   else stays opaque, because in this engine diffuse alpha is gloss, not opacity.
-* **Skinning.** ``SkinBones.Rotations[i]`` is ``inverse(bone.WorldTransform)``,
-  so the joint node is ``W @ A`` and glTF's inverse bind matrix is ``A⁻¹ @ IB``;
-  their product is the identity, i.e. the mesh stays in its bind pose.
+* **Skinning.** ``SkinBones.Rotations[i]`` is ``inverse(bone.WorldTransform)``
+  in Diesel's row-vector convention. A glTF node matrix is column-major, so
+  writing ``M.flatten()`` row-major encodes ``Mᵀ``; the change of basis that
+  makes that the right glTF transform is the conjugation
+  ``A⁻¹ @ M @ A``. The joint node is therefore ``A⁻¹ @ W @ A`` and the inverse
+  bind matrix ``A⁻¹ @ IB @ A``: unit scale (the 0.01 cancels), the bind
+  translation in metres at the bone's own height, and a product of identity,
+  i.e. the mesh stays in its bind pose and rotating a joint pivots at the joint.
 
 Non-goals: this is a viewer/interchange export. Nothing here is a runtime
 oracle, ``runtime_verified`` stays false. Ad-hoc exports go under ``build/``
@@ -83,10 +90,13 @@ ROOT = HERE.parents[1]
 FLOAT, USHORT, UINT = 5126, 5123, 5125
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
 
-#: diesel (cm, z-up) -> glTF (m, y-up), row-vector convention: q = p @ TO_GLTF
+#: diesel (cm, z-up) -> glTF (m, y-up), row-vector convention: q = p @ TO_GLTF,
+#: i.e. [x, y, z, 1] -> [0.01x, 0.01z, -0.01y, 1]. Stored the way it is applied, so
+#: a vertex transform is `verts @ TO_GLTF[:3, :3]` with no transpose, and a bone
+#: matrix is conjugated `FROM_GLTF @ M @ TO_GLTF` (which cancels the 0.01 scale).
 TO_GLTF = np.array([[0.01, 0.0, 0.0, 0.0],
-                    [0.0, 0.0, 0.01, 0.0],
-                    [0.0, -0.01, 0.0, 0.0],
+                    [0.0, 0.0, -0.01, 0.0],
+                    [0.0, 0.01, 0.0, 0.0],
                     [0.0, 0.0, 0.0, 1.0]], dtype=np.float64)
 FROM_GLTF = np.linalg.inv(TO_GLTF)
 
@@ -130,6 +140,18 @@ class Source:
                 for p in sorted(Path(root).rglob("*")):
                     if p.is_file():
                         self._files.setdefault(p.relative_to(root).as_posix().lower(), str(p))
+
+    def close(self) -> None:
+        """Release the ZIP handle, if this source opened one (a directory needs none)."""
+        if self._zip is not None:
+            self._zip.close()
+            self._zip = None
+
+    def __enter__(self) -> "Source":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
 
     def keys(self, suffix: str) -> list[str]:
         return [k for k in sorted(self._files) if k.endswith(suffix.lower())]
@@ -507,6 +529,13 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
                if (not only or d.name in only) and (enabled is None or d.name in enabled)]
 
     warnings: list[str] = []
+    # A bone is named by its OBJECT3D's uint64 name_hash, not by the uint32 section
+    # id the palette carries; this map is what lets a joint be called "Head".
+    obj_hashes = {
+        s.id: dm.decode_object3d(s.payload)["name_hash"]
+        for s in unit.model.sections
+        if s.type in (dm.OBJECT3D, dm.MODEL_DATA)
+    }
     bone_ibm = _bone_bind_matrices(unit.model) if skin else {}
     bindings: dict[str, SkinBinding] = {}
     if skin:
@@ -534,15 +563,24 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
     joints: dict[int, tuple[int, np.ndarray]] = {}
 
     def joint_node(bone_id: int) -> int:
-        """Node index for a diesel bone; the node transform is its bind world."""
+        """Node index for a diesel bone; the node transform is its bind world.
+
+        Both matrices are conjugated into glTF's unit-scale metres (see the module
+        docstring): a one-sided multiply would leave every joint at 0.01 scale and
+        mirror it underground, so posing a bone would swing the mesh about a pivot
+        1.7 m below the floor instead of about the joint itself.
+        """
         if bone_id in joints:
             return joints[bone_id][0]
         inv_bind = bone_ibm[bone_id]
-        # IB = W^-1, W' = W @ A, IB' = A^-1 @ IB  =>  W' = IB^-1 @ A
-        world = np.linalg.inv(inv_bind) @ TO_GLTF
-        nodes.append({"name": unit.names.get(bone_id, f"bone_{bone_id:04d}"),
-                      "matrix": [float(v) for v in world.flatten()]})
-        joints[bone_id] = (len(nodes) - 1, FROM_GLTF @ inv_bind)
+        # IB = W^-1 in diesel row-vector cm; A^-1 @ M @ A is the glTF column-major form
+        world = FROM_GLTF @ np.linalg.inv(inv_bind) @ TO_GLTF
+        ibm_gltf = FROM_GLTF @ inv_bind @ TO_GLTF
+        name_hash = obj_hashes.get(bone_id)
+        name = (unit.names.get(name_hash, f"bone_{bone_id:04d}")
+                if name_hash is not None else f"bone_{bone_id:04d}")
+        nodes.append({"name": name, "matrix": [float(v) for v in world.flatten()]})
+        joints[bone_id] = (len(nodes) - 1, ibm_gltf)
         return joints[bone_id][0]
 
     def texture_entry(image: int) -> int:
@@ -590,11 +628,11 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
         if not geo["verts"]:
             continue
         positions = (np.asarray(geo["verts"], dtype=np.float64)
-                     @ TO_GLTF[:3, :3].T).astype(np.float32)
+                     @ TO_GLTF[:3, :3]).astype(np.float32)
         attributes = {"POSITION": glb.add_accessor(positions, FLOAT, "VEC3", ARRAY_BUFFER,
                                                    len(positions))}
         if geo["normals"]:
-            nrm = np.asarray(geo["normals"], dtype=np.float64) @ TO_GLTF[:3, :3].T
+            nrm = np.asarray(geo["normals"], dtype=np.float64) @ TO_GLTF[:3, :3]
             nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
             attributes["NORMAL"] = glb.add_accessor(nrm.astype(np.float32), FLOAT, "VEC3",
                                                     ARRAY_BUFFER, len(nrm))
@@ -646,12 +684,22 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
         meshes.append({"name": draw.name, "primitives": primitives})
 
     skins: list[dict] = []
+    scene_nodes = list(range(len(nodes)))
     if joints:
         order = sorted(joints, key=lambda b: joint_slot[b])
         rows = np.stack([np.asarray(joints[b][1], dtype=np.float32).reshape(16) for b in order])
         # a row-vector matrix's glTF (column-major) array is its row-major flattening
         acc = glb.add_accessor(np.ascontiguousarray(rows), FLOAT, "MAT4", None, len(rows))
-        skins.append({"joints": [joints[b][0] for b in order], "inverseBindMatrices": acc})
+        joint_nodes = [joints[b][0] for b in order]
+        # glTF requires a skin's joints to share a common root, and a validator rejects
+        # the file without one (SKIN_NO_COMMON_ROOT). A Diesel `.model` stores no bone
+        # parents, so the rig is flat: one synthetic root carries the joints as children.
+        # It has no matrix, i.e. identity, so no joint's world transform moves and the
+        # bind pose, the mesh and every accessor stay exactly as they were.
+        root = len(nodes)
+        nodes.append({"name": "skeleton", "children": list(joint_nodes)})
+        skins.append({"joints": joint_nodes, "inverseBindMatrices": acc, "skeleton": root})
+        scene_nodes = [root] + [n for n in range(root) if n not in set(joint_nodes)]
         for node_index in mesh_nodes:
             nodes[node_index]["skin"] = 0
 
@@ -659,7 +707,7 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
         "asset": {"version": "2.0",
                   "generator": "universal-modder tools/pd2-las/model_to_glb.py"},
         "scene": 0,
-        "scenes": [{"name": Path(out_path).stem, "nodes": list(range(len(nodes)))}],
+        "scenes": [{"name": Path(out_path).stem, "nodes": scene_nodes}],
         "nodes": nodes,
         "meshes": meshes,
         "materials": materials,
@@ -671,7 +719,8 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
                                    "up": "y-up (-90 deg about X from diesel z-up)",
                                    "uv_origin": "top-left (v = 1 - diesel v)",
                                    "front_face": "CCW (winding preserved)",
-                                   "skin": "flat: a diesel .model stores no bone parents"}},
+                                   "skin": "flat under one identity root: a diesel .model "
+                                           "stores no bone parents"}},
     }
     if skins:
         gltf["skins"] = skins
@@ -725,69 +774,69 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        src = Source(Path(args.source), [Path(p) for p in (args.textures or [])])
-        matcfg = read_material_configs(src)
-        model_keys = models_in(src, args.model)
+        with Source(Path(args.source), [Path(p) for p in (args.textures or [])]) as src:
+            matcfg = read_material_configs(src)
+            model_keys = models_in(src, args.model)
+
+            only = set(args.drawable) if args.drawable else None
+            json_report = []
+            for rel in model_keys:
+                unit = read_unit(src, rel, matcfg)
+                if not unit.drawables:
+                    print(f"skip {unit.rel}: no version-3 model data with render atoms",
+                          file=sys.stderr)
+                    continue
+                if only:
+                    unknown = sorted(only - {d.name for d in unit.drawables})
+                    if unknown:
+                        print(f"warning: {unit.rel}: no drawable named {', '.join(unknown)}",
+                              file=sys.stderr)
+                enabled: set[str] | None = None
+                if args.enabled_only:
+                    enabled = enabled_drawables(src, unit)
+                    if not enabled:
+                        print(f"warning: {unit.rel}: no .object beside this unit, "
+                              f"so --enabled-only exports nothing for it", file=sys.stderr)
+                stem = Path(unit.rel).stem
+                out_dir = Path(args.out) if args.out else ROOT / "build" / "model_glb" / stem
+                report = export_glb(src, unit, matcfg, out_dir / f"{stem}.glb", only=only,
+                                    enabled=enabled, skin=args.skin, write_dds=not args.no_dds,
+                                    write_png=not args.no_png, all_textures=args.all_textures)
+                if not report["meshes"]:
+                    # an empty glTF is not a conversion: leave no file behind to be mistaken for one
+                    Path(report["glb"]).unlink(missing_ok=True)
+                    report["glb"] = None
+                    continue
+                report["source"] = unit.rel
+                json_report.append(report)
+
+            if args.json:
+                print(json.dumps([{**r, "glb": str(r["glb"]),
+                                   "dds": [str(p) for p in r["dds"]],
+                                   "png": [str(p) for p in r["png"]]} for r in json_report], indent=2))
+                return 0
+
+            for r in json_report:
+                unnamed = len([d for d in r["drawables"] if d.startswith("#")])
+                print(f"{r['glb']}  ({r['bytes'] / 1e6:.2f} MB)")
+                print(f"  source     {r['source']}")
+                print(f"  meshes     {r['meshes']} drawables ({unnamed} unnamed), "
+                      f"{r['images']} image(s) embedded")
+                print(f"  materials  {r['materials']}"
+                      + (f", {r['joints']} joints ({r['skins']} skin)" if r["skins"] else ""))
+                if r["dds"]:
+                    print(f"  dds        {len(r['dds'])} file(s) in {r['dds'][0].parent}")
+                if r["missing"]:
+                    print(f"  missing    {len(r['missing'])} texture(s) not in the source:")
+                    for m in r["missing"][:5]:
+                        print(f"             {m}")
+                    if len(r["missing"]) > 5:
+                        print(f"             ... and {len(r['missing']) - 5} more")
+                for w in r["warnings"][:5]:
+                    print(f"  warning    {w}")
+            return 0
     except (SourceError, OSError, zipfile.BadZipFile) as exc:
         raise SystemExit(f"model_to_glb: {exc}") from exc
-
-    only = set(args.drawable) if args.drawable else None
-    json_report = []
-    for rel in model_keys:
-        unit = read_unit(src, rel, matcfg)
-        if not unit.drawables:
-            print(f"skip {unit.rel}: no version-3 model data with render atoms",
-                  file=sys.stderr)
-            continue
-        if only:
-            unknown = sorted(only - {d.name for d in unit.drawables})
-            if unknown:
-                print(f"warning: {unit.rel}: no drawable named {', '.join(unknown)}",
-                      file=sys.stderr)
-        enabled: set[str] | None = None
-        if args.enabled_only:
-            enabled = enabled_drawables(src, unit)
-            if not enabled:
-                print(f"warning: {unit.rel}: no .object beside this unit, "
-                      f"so --enabled-only exports nothing for it", file=sys.stderr)
-        stem = Path(unit.rel).stem
-        out_dir = Path(args.out) if args.out else ROOT / "build" / "model_glb" / stem
-        report = export_glb(src, unit, matcfg, out_dir / f"{stem}.glb", only=only,
-                            enabled=enabled, skin=args.skin, write_dds=not args.no_dds,
-                            write_png=not args.no_png, all_textures=args.all_textures)
-        if not report["meshes"]:
-            # an empty glTF is not a conversion: leave no file behind to be mistaken for one
-            Path(report["glb"]).unlink(missing_ok=True)
-            report["glb"] = None
-            continue
-        report["source"] = unit.rel
-        json_report.append(report)
-
-    if args.json:
-        print(json.dumps([{**r, "glb": str(r["glb"]),
-                           "dds": [str(p) for p in r["dds"]],
-                           "png": [str(p) for p in r["png"]]} for r in json_report], indent=2))
-        return 0
-
-    for r in json_report:
-        unnamed = len([d for d in r["drawables"] if d.startswith("#")])
-        print(f"{r['glb']}  ({r['bytes'] / 1e6:.2f} MB)")
-        print(f"  source     {r['source']}")
-        print(f"  meshes     {r['meshes']} drawables ({unnamed} unnamed), "
-              f"{r['images']} image(s) embedded")
-        print(f"  materials  {r['materials']}"
-              + (f", {r['joints']} joints ({r['skins']} skin)" if r["skins"] else ""))
-        if r["dds"]:
-            print(f"  dds        {len(r['dds'])} file(s) in {r['dds'][0].parent}")
-        if r["missing"]:
-            print(f"  missing    {len(r['missing'])} texture(s) not in the source:")
-            for m in r["missing"][:5]:
-                print(f"             {m}")
-            if len(r["missing"]) > 5:
-                print(f"             ... and {len(r['missing']) - 5} more")
-        for w in r["warnings"][:5]:
-            print(f"  warning    {w}")
-    return 0
 
 
 if __name__ == "__main__":

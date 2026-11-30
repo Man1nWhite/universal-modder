@@ -66,29 +66,32 @@ def test_pins_file_exists_and_valid():
 def test_check_skip_budget_validate_report_handles_ansi():
     sys.path.insert(0, str(TOOLS_PORT))
     from check_skip_budget import validate_report
-    # Report with ANSI codes should still validate
-    # The validate should handle ANSI stripping
-    # Create a minimal valid report
-    report = "test_foo.py::test_bar PASSED\nSKIPPED [2] tests/test_foo.py:1: needs ffmpeg\n2 passed, 2 skipped in 0.10s\n"
-    result = validate_report(report)
-    # May pass or fail depending on whether skips match, but shouldn't crash on ANSI
-    assert result is None or isinstance(result, str)
+    # A colourised report (real ANSI escapes) must validate exactly like the plain
+    # one: the skip detail count matches the summary, so the verdict is None (pass).
+    report = (
+        "test_foo.py::test_bar PASSED\n"
+        "\x1b[33mSKIPPED [2] tests/test_foo.py:1: needs ffmpeg\x1b[0m\n"
+        "\x1b[32m2 passed\x1b[0m, \x1b[33m2 skipped\x1b[0m in 0.10s\n"
+    )
+    assert validate_report(report) is None
 
 
 def test_check_skip_budget_summary_variations():
     sys.path.insert(0, str(TOOLS_PORT))
     from check_skip_budget import validate_report
-    # Different pytest summary formats
+    # A summary with no skips needs no -rs detail lines: it validates (None).
+    assert validate_report("test example\n5 passed in 0.3s\n") is None
+    # Summaries that report skips but carry no `SKIPPED [n]` detail lines must fail
+    # with the -rsxX hint rather than pass vacuously. Both plain and ==-wrapped
+    # summary formats, with and without a warning count, are judged the same way.
+    missing_details = "pytest skip/xfail details do not match the summary (use -rsxX)"
     for summary in [
         "1 passed, 2 skipped in 0.5s",
         "== 1 passed, 2 skipped in 0.5s ==",
         "1 passed, 2 skipped, 1 warning in 0.5s",
-        "5 passed in 0.3s",
     ]:
         report = f"test example\n{summary}\n"
-        result = validate_report(report)
-        # Should handle these without crashing
-        assert result is None or "no completed" not in result or isinstance(result, str)
+        assert validate_report(report) == missing_details
 
 
 def test_extract_2b_ready_check():
@@ -105,14 +108,14 @@ def test_extract_2b_ready_check():
 def test_dist_paths_consistency():
     sys.path.insert(0, str(TOOLS_LAS))
     from dist_paths import dist_path
-    # dist_path should give consistent paths for known packs
+    # Known packs resolve to a real group directory; no try/except swallowing a
+    # regression that drops a pack from the mapping.
     for name in ["Arivus_over_Hoxton_v2", "OfficeSuite_over_Bunny"]:
-        try:
-            path = dist_path(REPO, f"{name}.zip")
-            assert path.parent.exists() or path.parent.name in ("Miranda", "Geralt", "Arivus")
-        except (ValueError, FileNotFoundError):
-            # Some packs may not be in mapping, that's ok
-            pass
+        path = dist_path(REPO, f"{name}.zip")
+        assert path.parent.exists() or path.parent.name in ("Miranda", "Geralt", "Arivus")
+    # An unmapped name must actually fail, not silently pass.
+    with pytest.raises(ValueError):
+        dist_path(REPO, "Nonexistent_Pack_xyz.zip")
 
 
 def test_tools_have_docstrings():

@@ -56,8 +56,9 @@ KNOWN = ("Decided", "Decision", "Why", "Context", "Measured, not asserted", "Not
 ENTRY = re.compile(r"^(#{2,3}) D(\d+)\b(.*)$")
 SECTION = re.compile(r"^## (?!D\d)(.+)$")
 FIELD = re.compile(r"^- \*\*([^*]+?)\*\*")
-#: `D<n>` inside prose or a comment; not inside a hex digest or an identifier
-CITE = re.compile(r"(?<![A-Za-z0-9])D(\d{1,2})(?![0-9A-Za-z])")
+#: `D<n>` inside prose or a comment; not inside a hex digest or an identifier.
+#: Any digit count: D100+ citations were silently unchecked by a `\d{1,2}` limit.
+CITE = re.compile(r"(?<![A-Za-z0-9])D(\d+)(?![0-9A-Za-z])")
 
 
 def entries() -> list[dict]:
@@ -162,9 +163,12 @@ def _citers() -> list[pathlib.Path]:
         elif target.is_dir():
             out.extend(path for path in target.rglob("*")
                        if path.suffix in (".md", ".py") and ".venv" not in path.parts)
-    # the audit's own test names the gaps it forbids; that is not a citation
+    # the audit's own test names the gaps it forbids; that is not a citation.
+    # The implementation roadmap is a work order: it names the entry a later wave
+    # will append (D121) and regex fixtures (D999) as planned numbers, not citations.
     return [path for path in out if path != DECISIONS
-            and path.name != "test_decisions_index.py"]
+            and path.name != "test_decisions_index.py"
+            and path.name != "AGENT-ROADMAP.md"]
 
 
 def main() -> int:

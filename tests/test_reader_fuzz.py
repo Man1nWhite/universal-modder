@@ -149,3 +149,40 @@ def test_model_reader_accepts_every_distributed_model_and_recovered_2b_template(
             dm.ModelFile.read(blob)
         except dm.ModelFormatError as exc:
             raise AssertionError(f"ModelFile.read rejected {label}: {exc}") from exc
+
+
+def _vpk_single(ext: bytes, folder: bytes, stem: bytes, payload: bytes) -> bytes:
+    """A one-entry single-file VPK with the given tree strings."""
+    tree = (ext + b"\0" + folder + b"\0" + stem + b"\0"
+            + struct.pack("<IHHIIH", zlib.crc32(payload), 0, vpk.INLINE_ARCHIVE,
+                          0, len(payload), 0xFFFF)
+            + b"\0\0\0")
+    return struct.pack("<III", vpk.VPK_SIGNATURE, 1, len(tree)) + tree + payload
+
+
+def test_vpk_extensionless_space_extension_is_not_part_of_the_name():
+    """Valve writes a single space for an extensionless file's extension (T7)."""
+    arc = vpk.VpkArchive(_vpk_single(b" ", b" ", b"readme", b"hello"))
+    assert [e.path for e in arc.entries] == ["readme"]
+    assert "readme" in arc
+    assert arc.read("readme") == b"hello"
+    # a real extension still appends normally
+    arc2 = vpk.VpkArchive(_vpk_single(b"txt", b" ", b"readme", b"hello"))
+    assert [e.path for e in arc2.entries] == ["readme.txt"]
+
+
+@pytest.mark.parametrize("path", ["", ".", "/", "./"])
+def test_vpk_empty_or_dot_entry_path_is_refused(path):
+    with pytest.raises(vpk.VpkError, match="unsafe entry path"):
+        vpk._safe_rel_path(path)
+
+
+def test_vtf_bgra8888_format_is_named():
+    assert vtf.FORMAT_NAMES[12] == "BGRA8888"
+
+
+def test_vtf_zero_dimensions_are_refused():
+    with pytest.raises(vtf.VtfError, match="invalid VTF dimensions"):
+        vtf.parse_vtf(_vtf(width=0, height=0))
+    with pytest.raises(vtf.VtfError, match="invalid VTF dimensions"):
+        vtf.parse_vtf(_vtf(width=8, height=0))

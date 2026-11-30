@@ -42,6 +42,8 @@ def _safe_rel_path(path: str) -> str:
     if path.startswith("/") or ":" in path.split("/", 1)[0]:
         raise VpkError(f"unsafe entry path: {path!r}")
     parts = [p for p in path.split("/") if p not in ("", ".")]
+    if not parts:
+        raise VpkError(f"unsafe entry path: {path!r}")
     if any(p == ".." for p in parts):
         raise VpkError(f"unsafe entry path: {path!r}")
     return "/".join(parts)
@@ -87,10 +89,12 @@ class VpkArchive:
     def _parse_tree(self, data: bytes, pos: int) -> None:
         def cstr() -> str:
             nonlocal pos
-            # A tree that runs off the end of the file is a truncated archive,
-            # not a programming error: report it as a VpkError so every caller
-            # (including the CLIs' `except VpkError`) handles it the same way.
-            end = data.find(b"\x00", pos)
+            # A tree that runs off the end of the tree region is a truncated
+            # archive, not a programming error: report it as a VpkError so every
+            # caller (including the CLIs' `except VpkError`) handles it the same
+            # way. The search is bounded by _data_start so a string can never
+            # swallow the file data that follows the tree.
+            end = data.find(b"\x00", pos, self._data_start)
             if end < 0:
                 raise VpkError(f"{self.name}: unterminated string in the VPK tree")
             out = data[pos:end].decode("latin1")
@@ -109,7 +113,7 @@ class VpkArchive:
                     stem = cstr()
                     if not stem:
                         break
-                    if pos + 18 > len(data):
+                    if pos + 18 > self._data_start:
                         raise VpkError(f"{self.name}: truncated tree entry")
                     crc, preload_len, archive_index, entry_offset, entry_length, terminator = (
                         struct.unpack_from("<IHHIIH", data, pos)
@@ -122,7 +126,9 @@ class VpkArchive:
                     if len(preload) != preload_len:
                         raise VpkError(f"{self.name}: truncated preload data")
                     rel = stem if folder == " " else f"{folder}/{stem}"
-                    ext_part = f".{ext}" if ext else ""
+                    # Valve writes a single space for the extension of an
+                    # extensionless file; it is not part of the name.
+                    ext_part = "" if ext in ("", " ") else f".{ext}"
                     path = _safe_rel_path(f"{rel}{ext_part}")
                     self._entries[path] = VpkEntry(
                         path=path,

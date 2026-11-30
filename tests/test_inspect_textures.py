@@ -285,12 +285,35 @@ def test_sourcepp_agrees_on_a_valid_vtf():
     Checking a real VTF 7.4 buffer also pins the important negative: the cross-check
     must return ``True`` here when ``sourcepp`` is installed, so a later change that
     breaks the optional import cannot silently turn into "disagrees" everywhere.
+
+    The fixture is a DXT5 VTF written by sourcepp itself: recent sourcepp builds no
+    longer decode the hand-built uncompressed BGRA8888 layout ``_vtf()`` emits (they
+    return an empty image), so a block-compressed file both readers handle is the
+    honest common ground. Agreement is checked down to the pixels, not just the size.
     """
-    pytest.importorskip("sourcepp", reason="sourcepp is an optional extra")
+    vtfpp = pytest.importorskip("sourcepp", reason="sourcepp is an optional extra").vtfpp
+    import numpy as np
+    from PIL import Image
+    import io
     import vtf as vtfmod
 
-    raw = _vtf()
-    assert itx._sourcepp_check(raw, vtfmod.parse_vtf(raw)) is True
+    w = h = 8
+    rgba = bytearray()
+    for y in range(h):
+        for x in range(w):
+            rgba += bytes([(x * 31) % 256, (y * 31) % 256, 128, 255])
+    writer = vtfpp.VTF.create_blank(vtfpp.ImageFormat.DXT5, w, h)
+    assert writer.set_image(bytes(rgba), vtfpp.ImageFormat.RGBA8888, w, h,
+                            vtfpp.ImageConversion.ResizeFilter.BOX)
+    raw = writer.bake()
+
+    ours = vtfmod.parse_vtf(raw)
+    assert itx._sourcepp_check(raw, ours) is True
+    # pixel-level agreement (DXT5 rounding leaves at most 1 per channel)
+    theirs = np.frombuffer(vtfpp.VTF(raw).get_image_data_as_rgba8888(0, 0, 0, 0),
+                           dtype=np.uint8).reshape(h, w, 4)
+    decoded = np.asarray(Image.open(io.BytesIO(vtfmod.to_png(ours))).convert("RGBA"))
+    assert int(np.abs(theirs.astype(int) - decoded.astype(int)).max()) <= 1
 
 
 def test_sourcepp_cross_check_never_raises():

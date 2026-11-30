@@ -48,7 +48,7 @@ once your human agrees, open a PR (`knowledge/README.md`, `CONTRIBUTING.md`).
 - **What you ship:** game-derived assets and exports may be committed anywhere at the owner's call;
   keep decompiles and secrets out.
 - **Renders:** tracked renders go in `docs/renders/<project>/<ext>/...` (`docs/renders/README.md`);
-  scratch in `build/`.
+  diagnostics in `docs/renders/pd2-las/diagnostics/` (D110).
 - **Processes:** kill by exact PID (`um win kill`), never a name pattern.
 - **Ask first** before: driving mouse/keyboard (and never focus a game with an online mode while the user
   types); installing loaders into game folders or changing the registry; publishing anything, PRs included.
