@@ -803,7 +803,7 @@ def tab_coverage(data, stats):
 
 TEXT_WRAP_TABS = {'README', 'SOURCES', 'format', 'install', 'coverage'}
 
-def build_all():
+def build_all(emit_xlsx=True):
     hila = load_hila()
     targets = load_targets()
     transcripts, by_id = load_transcripts()
@@ -903,7 +903,8 @@ def build_all():
     OUT_DIR.mkdir(exist_ok=True)
     for name, fields, rows in tabs:
         write_csv(OUT_DIR / (name + '.csv'), rows, fields)
-    write_xlsx(OUT_XLSX, tabs)
+    if emit_xlsx:
+        write_xlsx(OUT_XLSX, tabs)
     for name, fields, rows in tabs:
         print(f"{name}: {len(rows)} rows")
 
@@ -955,26 +956,29 @@ def _col_width(ws, idx, wrap):
     return min(max(longest + 2, 9), 62)
 
 def check():
+    import shutil
     import tempfile
     global OUT_DIR, OUT_XLSX
     tmp = Path(tempfile.mkdtemp(prefix='vo_master_check_'))
     saved_dir, saved_xlsx = OUT_DIR, OUT_XLSX
     if not saved_dir.exists() or not any(saved_dir.glob('*.csv')):
+        shutil.rmtree(tmp, ignore_errors=True)
         print('voice_lines_vox/vo_master/ is missing — run `python tools/build_vo_master.py` first')
         return 1
     OUT_DIR, OUT_XLSX = tmp, tmp / 'vo_master.xlsx'
     try:
-        build_all()
+        build_all(emit_xlsx=False)
+        bad = []
+        for f in sorted(saved_dir.glob('*.csv')):
+            other = tmp / f.name
+            if not other.exists() or other.read_bytes() != f.read_bytes():
+                bad.append(f.name)
+        for f in sorted(tmp.glob('*.csv')):
+            if not (saved_dir / f.name).exists():
+                bad.append(f.name + ' (missing in repo)')
     finally:
         OUT_DIR, OUT_XLSX = saved_dir, saved_xlsx
-    bad = []
-    for f in sorted(saved_dir.glob('*.csv')):
-        other = tmp / f.name
-        if not other.exists() or other.read_bytes() != f.read_bytes():
-            bad.append(f.name)
-    for f in sorted(tmp.glob('*.csv')):
-        if not (saved_dir / f.name).exists():
-            bad.append(f.name + ' (missing in repo)')
+        shutil.rmtree(tmp, ignore_errors=True)
     if bad:
         print('vo_master CSVs out of date:', ', '.join(bad))
         return 1

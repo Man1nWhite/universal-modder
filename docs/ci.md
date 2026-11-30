@@ -101,7 +101,7 @@ workflow comment.
 | --- | --- | --- |
 | lint | `python -m ruff check .` | `[tool.ruff]` in `pyproject.toml` (rules, ignores, excluded trees) |
 | types | `python -m mypy` | `[tool.mypy]` — scoped to the byte-critical modules, by file list |
-| tests | `python -m pytest -q -rsxX tests --cov --cov-fail-under=61` | `[tool.pytest.ini_options]`, `[tool.coverage.*]` |
+| tests | `python -m pytest -q -rsxX tests --cov --cov-fail-under=63` | `[tool.pytest.ini_options]`, `[tool.coverage.*]` |
 | skip budget | `tools/pd2-port/check_skip_budget.py --report …` | the budget in that script |
 | links, docs index, VO workbook fresh | `tools/pd2-port/check_links.py`, `tools/gen_docs_index.py --check`, `tools/build_vo_master.py --check` | — |
 | packs | `tools/pd2-las/fresh.py check` | `tools/pd2-las/packs.py` |
@@ -109,7 +109,7 @@ workflow comment.
 `make -sC tools/pd2-las green` runs the same list locally; `tests/test_agent_docs.py` fails if
 the workflow and `check_all.py` ever run different commands.
 
-Third-party actions are pinned to a commit with the release in a comment, and
-`node-unrar-js` is pinned exactly, with `.github/dependabot.yml` moving both weekly
+Third-party GitHub Actions are pinned to an exact 40-character commit SHA with the release tag in
+a comment, with `.github/dependabot.yml` moving actions and pip weekly
 (`tests/test_supply_chain_pins.py` holds the line). The coverage floor is a ratchet: raise it
 when the suite earns more, never lower it to make a change pass.

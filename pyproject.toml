@@ -117,26 +117,25 @@ show_error_codes = true
 # that deletes tests instead of code cannot pass by shrinking the denominator quietly.
 source = ["um", "tools/pd2-las"]
 branch = false
-# Full-pipeline builders/codecs whose end-to-end execution runs in `fresh.py check` (`packs` job)
-# rather than inside unit tests, or standalone Source inspection CLIs. Dead retired modules that
-# used to sit here were removed in D120; the coverage floor is unchanged (D116).
+# Full-pipeline builders whose end-to-end execution runs in `fresh.py check` (`packs` job) rather
+# than inside unit tests, Blender-only `bpy` scripts that cannot run in CI, or standalone CLIs.
+# Pure-Python codecs (`las_outfit_pack`, `tmc_export`, `vpk`, `source_model`, `dds_encode`) were
+# returned to the CI coverage denominator in D120 so regressions in them are caught immediately.
 omit = [
     "tools/pd2-las/build_models.py",
     "tools/pd2-las/build_honoko2_dae.py",
     "tools/pd2-las/tmc_las.py",
     "tools/pd2-las/tmc.py",
-    "tools/pd2-las/tmc_export.py",
-    "tools/pd2-las/vpk.py",
-    "tools/pd2-las/source_model.py",
-    "tools/pd2-las/dds_encode.py",
-    "tools/pd2-las/las_outfit_pack.py",
     "tools/pd2-las/inspect_gma.py",
+    "tools/pd2-las/arivus_v2_from_blend.py",
+    "tools/pd2-las/resave_arivus_blend.py",
+    "tools/pd2-las/wrist_compare.py",
 ]
 
 [tool.coverage.report]
 # The floor is a ratchet, not a target: today's number rounded down by a point, raised
 # when the suite earns it. Excluded lines are the ones that cannot run in CI at all.
-fail_under = 61
+fail_under = 63
 skip_covered = true
 exclude_lines = [
     "pragma: no cover",

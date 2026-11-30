@@ -3860,9 +3860,26 @@ from documents, tests and tools, so they never change; the headings are appendix
      taught `check_all.py --pack` to skip mesh checks on non-`.model` packs; fixed `gen_docs_index.py`
      leaf-render counting, `.PHONY` in `tools/pd2-las/Makefile`, duplicate pins in `.github/workflows/test.yml`,
      and stale references across READMEs, docs, KB notes, and the Diesel engine skill.
+  5. **Build, checkout, and coverage optimizations ("apply all"):**
+     - `tools/pd2-las/fresh.py`: `copy_tree()` hardlinks read-only inputs (`os.link` with `shutil.copy2`
+       fallback across devices) and `run_builders()` executes independent builders in parallel waves
+       via `BUILDER_DEPS = {"glb": ("xps_heads",)}` (`--jobs`, defaulting to CPU count);
+     - `tools/build_vo_master.py`: `--check` passes `emit_xlsx=False` so CI verifies CSV freshness
+       without spending a second serializing `vo_master.xlsx` into a temporary directory;
+     - Removed the retired Node/RAR5 unpacker toolchain (`node_modules/` — 41 files, `package.json`,
+       `package-lock.json`, `.github/dependabot.yml` `npm` block, `recover_env.sh` / `status.py`
+       `node_modules` handling, and `extract_2b.read_member()`), since all `.rar` archives and callers
+       were retired;
+     - Trimmed 16 unread files (~5.3 MB) from `references/honoka/` (`Honoka_DOAXVV_Secret_Report.rigged.glb`
+       and `L_{0,1,2,5,6,9,10,11,12,13,16,19,22,25,26}.dds`), keeping `Honoka_DOAXVV_Secret_Reportout.dae`,
+       the 12 `MAT_TEXTURE_SOURCES` garment DDS maps, and the 2 user diffuse overrides;
+     - Returned pure-Python codecs (`las_outfit_pack.py`, `tmc_export.py`, `vpk.py`, `source_model.py`,
+       `dds_encode.py`) to `[tool.coverage.run]`'s denominator (omitting only full-pipeline builders,
+       Blender-only `bpy` scripts `arivus_v2_from_blend.py` / `resave_arivus_blend.py`, and standalone
+       plot CLI `wrist_compare.py`) and ratcheted `fail_under` from `61` to `63` (measured `64.47%`).
 - **Not this:** touching any of the 7 shipped pack ZIPs or `.sha256` sidecars in `dist/` (all remain
   byte-identical), removing live Source codecs/inspectors (`gma.py`, `vpk.py`, `vtf.py`, `smd.py`,
   `source_model.py`, `inspect_gma.py`, `inspect_textures.py`), or rewriting historical audit logs.
-- **Status:** holds; supersedes the builder-retention and permanent-skip clauses of D115 and trims
-  D116's `omit` list to live modules only.
+- **Status:** holds; supersedes the builder-retention and permanent-skip clauses of D115 and updates
+  D116's coverage `omit` list and `fail_under` floor (`61` -> `63`).
 

@@ -46,8 +46,3 @@ def test_every_plugin_manifest_is_json_and_named_universal_modder():
     for rel in VERSIONED:
         data = _read_json(rel)
         assert data.get("name") == "universal-modder", rel
-
-
-def test_package_json_is_private():
-    """The npm manifest exists only to pin node-unrar-js; it must never be published."""
-    assert _read_json("package.json").get("private") is True
