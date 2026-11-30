@@ -137,6 +137,29 @@ def test_the_head_is_skinned_to_the_packs_own_joints():
         assert {"JOINTS_0", "WEIGHTS_0"} <= set(primitive["attributes"])
 
 
+def test_the_joints_are_the_bones_they_are_named_after():
+    """Four named diesel bones in metres, not four hashed ids a hundred times too small.
+
+    A skin section lists uint32 section ids; the names live on those sections' OBJECT3D
+    entries. The node matrix is the bind world conjugated into glTF (`A⁻¹ @ W @ A`), so
+    the head joint is at head height and a joint's basis carries no 0.01.
+    """
+    _, _, js, binary = _read()
+    skin = js["skins"][0]
+    names = [js["nodes"][joint]["name"] for joint in skin["joints"]]
+    assert names == ["Hips", "Spine2", "Neck", "Head"]     # the pack's palette order
+    assert not [name for name in names if name.startswith("bone_")]
+
+    ibm = _accessor(js, binary, skin["inverseBindMatrices"]).reshape(-1, 4, 4)
+    world = {name: np.array(js["nodes"][joint]["matrix"], np.float64).reshape(4, 4)
+             for name, joint in zip(names, skin["joints"])}
+    assert world["Head"][3, 1] > 1.5                       # head height, not underground
+    for k, name in enumerate(names):
+        basis = world[name][:3, :3]
+        assert np.linalg.det(basis) == pytest.approx(1.0, abs=1e-6), name
+        assert np.allclose(world[name] @ ibm[k].astype(np.float64), np.eye(4), atol=1e-5)
+
+
 def test_the_geometry_is_the_packs_geometry():
     """Every vertex, normal and UV in the glb is the pack's, through the measured conversion."""
     _, _, js, binary = _read()

@@ -20,10 +20,12 @@ custom hashlist when it has one.
 Conventions, all of them measured on the tracked packs rather than assumed:
 
 * **Units and axes.** Diesel is z-up, centimetres, feet at ``z = 0``. glTF is
-  y-up, metres, +Z toward the viewer, so positions, normals and bone matrices go
-  through ``q = p @ A`` with ``A = [[0.01,0,0,0],[0,0,0.01,0],[0,-0.01,0,0],
-  [0,0,0,1]]`` — a rotation of -90° about X with det > 0, so winding is preserved
-  and no triangle needs flipping.
+  y-up, metres, +Z toward the viewer, so positions and normals go through
+  ``q = p @ A`` with ``A = [[0.01,0,0,0],[0,0,-0.01,0],[0,0.01,0,0],[0,0,0,1]]``
+  — a rotation of -90° about X with det > 0, so winding is preserved and no
+  triangle needs flipping. A matrix is not just rotated: it is conjugated,
+  ``A⁻¹ @ M @ A``, or the 0.01 scale never leaves the joint's translation and
+  the skeleton exports a hundred times beyond the mesh.
 * **UVs.** Diesel's decoded ``uv0`` is bottom-up; glTF's image origin is
   top-left, so ``v_gltf = 1 - v``. That is exactly the convention the tracked
   sheets in `docs/renders/` were rasterised with (``v_img = 1 - v_raw`` in
@@ -39,8 +41,9 @@ Conventions, all of them measured on the tracked packs rather than assumed:
   material's own ``alpha_ref`` (0.05 for hair), so cutouts survive; everything
   else stays opaque, because in this engine diffuse alpha is gloss, not opacity.
 * **Skinning.** ``SkinBones.Rotations[i]`` is ``inverse(bone.WorldTransform)``,
-  so the joint node is ``W @ A`` and glTF's inverse bind matrix is ``A⁻¹ @ IB``;
-  their product is the identity, i.e. the mesh stays in its bind pose.
+  so the joint node is ``A⁻¹ @ W @ A`` in metres and glTF's inverse bind matrix
+  is ``A⁻¹ @ IB @ A``; their product is the identity, i.e. the mesh stays in its
+  bind pose, and a joint's translation is where the bone is in the glTF scene.
 
 Non-goals: this is a viewer/interchange export. Nothing here is a runtime
 oracle, ``runtime_verified`` stays false. Ad-hoc exports go under ``build/``
@@ -83,10 +86,13 @@ ROOT = HERE.parents[1]
 FLOAT, USHORT, UINT = 5126, 5123, 5125
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
 
-#: diesel (cm, z-up) -> glTF (m, y-up), row-vector convention: q = p @ TO_GLTF
+#: diesel (cm, z-up) -> glTF (m, y-up), row-vector convention: q = p @ TO_GLTF,
+#: i.e. [x, y, z, 1] -> [x/100, z/100, -y/100, 1]. Every use site applies it as
+#: stored: a point is `p @ TO_GLTF`, and a matrix is conjugated `T⁻¹ @ M @ T`
+#: (both sides), because the same similarity has to reach translations too.
 TO_GLTF = np.array([[0.01, 0.0, 0.0, 0.0],
-                    [0.0, 0.0, 0.01, 0.0],
-                    [0.0, -0.01, 0.0, 0.0],
+                    [0.0, 0.0, -0.01, 0.0],
+                    [0.0, 0.01, 0.0, 0.0],
                     [0.0, 0.0, 0.0, 1.0]], dtype=np.float64)
 FROM_GLTF = np.linalg.inv(TO_GLTF)
 
@@ -538,6 +544,14 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
             if bone >= 0 and bone in bone_ibm:
                 joint_slot.setdefault(bone, len(joint_slot))
 
+    # a joint's name is on its own OBJECT3D section, keyed by that section's
+    # uint64 name_hash; the skin section only lists uint32 section ids
+    obj_hashes: dict[int, int] = {}
+    if skin:
+        for sec in unit.model.sections:
+            if sec.type in (dm.OBJECT3D, dm.MODEL_DATA):
+                obj_hashes[sec.id] = dm.decode_object3d(sec.payload)["name_hash"]
+
     nodes: list[dict] = []
     meshes: list[dict] = []
     materials: list[dict] = []
@@ -551,11 +565,15 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
         if bone_id in joints:
             return joints[bone_id][0]
         inv_bind = bone_ibm[bone_id]
-        # IB = W^-1, W' = W @ A, IB' = A^-1 @ IB  =>  W' = IB^-1 @ A
-        world = np.linalg.inv(inv_bind) @ TO_GLTF
-        nodes.append({"name": unit.names.get(bone_id, f"bone_{bone_id:04d}"),
-                      "matrix": [float(v) for v in world.flatten()]})
-        joints[bone_id] = (len(nodes) - 1, FROM_GLTF @ inv_bind)
+        # row-vector convention: p' = p @ A, so M' = A^-1 @ M @ A and both the
+        # node's world and its inverse bind matrix get the same similarity
+        world = FROM_GLTF @ np.linalg.inv(inv_bind) @ TO_GLTF
+        ibm = FROM_GLTF @ inv_bind @ TO_GLTF
+        name_hash = obj_hashes.get(bone_id)
+        name = (unit.names.get(name_hash, f"bone_{bone_id:04d}")
+                if name_hash is not None else f"bone_{bone_id:04d}")
+        nodes.append({"name": name, "matrix": [float(v) for v in world.flatten()]})
+        joints[bone_id] = (len(nodes) - 1, ibm)
         return joints[bone_id][0]
 
     def texture_entry(image: int) -> int:
@@ -603,11 +621,11 @@ def export_glb(src: Source, unit: Unit, matcfg: dict[str, MaterialInfo], out_pat
         if not geo["verts"]:
             continue
         positions = (np.asarray(geo["verts"], dtype=np.float64)
-                     @ TO_GLTF[:3, :3].T).astype(np.float32)
+                     @ TO_GLTF[:3, :3]).astype(np.float32)
         attributes = {"POSITION": glb.add_accessor(positions, FLOAT, "VEC3", ARRAY_BUFFER,
                                                    len(positions))}
         if geo["normals"]:
-            nrm = np.asarray(geo["normals"], dtype=np.float64) @ TO_GLTF[:3, :3].T
+            nrm = np.asarray(geo["normals"], dtype=np.float64) @ TO_GLTF[:3, :3]
             nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
             attributes["NORMAL"] = glb.add_accessor(nrm.astype(np.float32), FLOAT, "VEC3",
                                                     ARRAY_BUFFER, len(nrm))

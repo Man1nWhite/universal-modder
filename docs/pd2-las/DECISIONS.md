@@ -48,6 +48,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D117](#d117--the-bunny-chains-build-inputs-are-tracked-again-2brar-stays-deleted)
 , [D118](#d118--mirandas-xps-head-wears-miranda_eyes_diffzip-and-matte-raven-black-spec-infused-hair)
 , [D119](#d119--mirandas-xps-head-is-accepted-in-game-and-ships-as-a-glb-interchange-pack)
+, [D121](#d121--the-gltf-export-conjugates-the-basis-and-names-a-joint-from-its-own-object3d)
+, [D122](#d122--the-beardlib-sound-fix-installs-its-engine-wrappers-once-per-lua-state)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -3882,4 +3884,60 @@ from documents, tests and tools, so they never change; the headings are appendix
   `source_model.py`, `inspect_gma.py`, `inspect_textures.py`), or rewriting historical audit logs.
 - **Status:** holds; supersedes the builder-retention and permanent-skip clauses of D115 and updates
   D116's coverage `omit` list and `fail_under` floor (`61` -> `63`).
+
+### D121 — The glTF export conjugates the basis and names a joint from its own OBJECT3D
+
+- **Decided:** 2026-11-30, by the user, from an audit of `tools/pd2-las/model_to_glb.py`.
+- **Decision:** `TO_GLTF` is stored in the row-vector convention every use site applies
+  (`p @ TO_GLTF`), vertices and normals no longer transpose it, and a bone matrix is
+  conjugated `A⁻¹ @ M @ A` on both sides instead of multiplied on one (`W @ A`,
+  `A⁻¹ @ IB`). A joint node's name comes from the `OBJECT3D` section with the skin's
+  uint32 section id, through that section's uint64 `name_hash`; an id with no section
+  keeps the `bone_NNNN` fallback so a synthetic model still exports.
+- **Why:** the two halves of the same conversion disagreed. The mesh landed in metres,
+  y-up, feet at the origin, but every joint node kept the 0.01 and carried it into its
+  translation, so the four joints of `Miranda_Custom_over_Hila_GLB` sat at `(x, -z, +y)/100`
+  — 1.67 m *below* the head they skin — and rotating one in Blender swung the mesh about
+  a pivot underground. Naming went through `uint32` ids as if they were hashes, so all four
+  exported as `bone_0037`…`bone_0042` and a reader could not tell the head joint from the
+  hips. `W @ IB` was still the identity, which is why nothing in the pack or the tests
+  noticed: the bind pose looked right, and only posing or reading the skeleton showed it.
+- **Not this:** re-exporting the game's mod packs — this is the interchange `.glb` only,
+  and `dist/Miranda/Miranda_Custom_over_Hila.zip` and the other five tracked packs keep
+  their bytes. Nor a hierarchy: a Diesel `.model` still stores no bone parents, so the
+  joints stay flat, each with its world bind matrix.
+- **Proved, not assumed:** `tests/test_model_to_glb.py` builds a two-bone unit and pins the
+  names (`boneA`/`boneB`), the metre translations, an orthonormal right-handed basis, and a
+  90° pose about the joint that leaves the joint's own vertex where it is and turns a vertex
+  10 cm out onto the perpendicular; `tests/test_miranda_glb_pack.py` pins the shipped pack's
+  four names (`Hips`, `Spine2`, `Neck`, `Head`), the head joint above 1.5 m, and
+  `W @ IB = I` per joint. Rebuilt: the GLB pack and its `.sha256`, nothing else.
+- **Status:** holds; `D119`'s pack is the same head, correctly placed.
+
+### D122 — The BeardLib sound fix installs its engine wrappers once per Lua state
+
+- **Decided:** 2026-11-30, by the user, from an audit of BeardLib 5.2.0's `SoundManager:Open()`.
+- **Decision:** `hooks/beardlib_sound_fix.lua` calls `orig_open` only the first time it can
+  (when `XAudio`, `SoundSource` and `Unit` exist) and marks the manager `_um_open_hooked`; later
+  `Open()` calls still restore `Closed = false`, the persistent buffer list and the sound ids,
+  but do not re-enter BeardLib's `Open()` and so never install a second wrapper.
+- **Why:** BeardLib 5.2.0's `Open()` wraps `SoundDevice.create_source` and `Unit.sound_source`
+  with no idempotency guard. `Setup:unload_packages` closes the manager and every
+  `init_finalize` opens it again, so a session's cycles nested one wrapper per cycle: each new
+  source then ran every `create_source` hook N times and called `set_link_object`/`set_unit` N
+  times, on sources that are already positioned and linked. Nothing in the pack hit this before
+  because the 36 takes play from `SoundSource:post_event`, which the wrappers are not on the
+  path of — the stacking shows up in other mods' hooks and in unit audio, not in this pack's
+  own barks, which is why the fix is in the shared hook rather than in the sound list.
+- **Not this:** editing BeardLib on disk, or patching `SoundSource` methods instead — the
+  installed library stays byte-identical (`tests/fixtures/` pins its hashes), and the guard is
+  a property of the wrapper this pack installs.
+- **Proved, not assumed:** `tests/test_geralt_vo_pack.py` boots the verbatim 5.2.0 classes in
+  LuaJIT with a `SoundDevice.create_source` and a counting `CreateSourceHook`, runs three
+  `init_finalize`/`unload_packages` cycles and one later `Open()`, and asserts the hook fires
+  once in both SuperBLT modes (four times without the guard — measured by re-running the same
+  VM against the pre-fix Lua). Rebuilt `dist/Geralt/Geralt_VO_over_Rust.zip` and its `.sha256`;
+  the other six packs keep their bytes.
+- **Status:** holds; the pack is still unheard in game (D99), and the checklist now names what
+  the guard is supposed to look like when it is.
 

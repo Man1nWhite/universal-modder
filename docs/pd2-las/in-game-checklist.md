@@ -166,6 +166,8 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    calling Hila (`f21ab_sin` -> "Hila.") and calling Old Hoxton (`f21d_sin` -> "Hoxton."), that uncovered
    Rust lines stay vanilla Rust, that Hila/Old Hoxton keep their own voices, and that Geralt still plays
    after returning to the main menu and starting a second heist (`Setup:unload_packages` -> `Sound:Open()`).
+   The D122 rebuild adds one thing to listen for here: after several menu <-> heist transitions, a new
+   sound source must still be created and positioned once, not once per transition.
    (The earlier shared-bank `Geralt_VO_over_Rust_Stream` pack was retired and deleted 2026-11-28, D89.)
 1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
    deleted. Nothing to install for Old Hoxton VO any more; the slot picks stay in

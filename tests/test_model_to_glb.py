@@ -108,9 +108,19 @@ def build_model(*, blendindices=None, weights=None, objects=(7, 9), root=7,
              "remaining": b""}))
         for i, name in enumerate(materials)
     ]
+    # the skin section lists uint32 *section ids*; a joint's name lives on that id's
+    # own OBJECT3D, keyed by a uint64 hash — the two are not interchangeable
+    obj_sections = [
+        dm.Section(dm.OBJECT3D, bone_id, dm.encode_object3d(
+            {"name_hash": dm.hash64(name), "anims": [],
+             "matrix": tuple(np.eye(4).flatten().tolist()), "pos": (0.0, 0.0, 0.0),
+             "parent": 0}))
+        for bone_id, name in zip(objects, ("boneA", "boneB"))
+    ]
     sections = [
         dm.Section(dm.CUSTOM_HASHLIST, 1, dm.encode_custom_hashlist(
             {"names": ["g_test", "mtr_test", "mtr_plain", "boneA", "boneB"], "remaining": b""})),
+        *obj_sections,
         dm.Section(dm.SKINBONES, 145, dm.encode_skinbones(skin)),
         dm.Section(dm.GEOMETRY, 140, dm.encode_geometry(geom)),
         dm.Section(dm.TOPOLOGY, 141, dm.encode_topology(topo)),
@@ -285,6 +295,54 @@ def test_skin_binds_every_joint_to_the_rest_pose(tmp_path):
     assert joints.max() < len(skin["joints"])
     assert np.allclose(weights.sum(axis=1), 1.0, atol=1e-5)
     assert list(weights[0]) == pytest.approx([0.75, 0.25, 0.0, 0.0], abs=1e-5)
+
+
+def test_joint_nodes_are_named_and_placed_in_metres(tmp_path):
+    """A joint is a bone in the scene: its own name, at its own height, unit scale.
+
+    The name is the OBJECT3D's hash, not the skin's uint32 section id; the node
+    matrix is the bind world conjugated into glTF metres (`A⁻¹ @ W @ A`), so a
+    translation of +150 cm up is +1.5 m up and not 0.015 m the wrong way.
+    """
+    glb, _ = convert(tmp_path, build_model(), build_texture(tmp_path))
+    js, blob = read_glb(glb)
+    skin = js["skins"][0]
+    assert [js["nodes"][n]["name"] for n in skin["joints"]] == ["boneA", "boneB"]
+
+    for k, node_index in enumerate(skin["joints"]):
+        world = np.array(js["nodes"][node_index]["matrix"], np.float64).reshape(4, 4)
+        assert world[3, :3] == pytest.approx([0.0, 1.50 + 0.10 * k, 0.0], abs=1e-9)
+        basis = world[:3, :3]
+        # orthonormal and right-handed: no 0.01 hiding in the joint's basis
+        assert basis @ basis.T == pytest.approx(np.eye(3), abs=1e-12)
+        assert np.linalg.det(basis) == pytest.approx(1.0, abs=1e-12)
+
+
+def test_a_posed_joint_rotates_about_the_bone_not_about_the_origin(tmp_path):
+    """Posing joint 0 by 90° about Y leaves a vertex at that joint where it is.
+
+    With the node matrices conjugated into metres, `v @ IB @ W_posed` is the
+    identity at the joint and a rotation about its own pivot further out; with
+    the old `W @ A` / `A⁻¹ @ IB`, the joint sat underground and the vertex moved.
+    """
+    glb, _ = convert(tmp_path, build_model(), build_texture(tmp_path))
+    js, blob = read_glb(glb)
+    skin = js["skins"][0]
+    ibm = accessor(js, blob, skin["inverseBindMatrices"]).reshape(-1, 4, 4).astype(np.float64)
+    world = np.array(js["nodes"][skin["joints"][0]]["matrix"], np.float64).reshape(4, 4)
+
+    c, s = np.cos(np.pi / 2), np.sin(np.pi / 2)
+    ry = np.array([[c, 0.0, s, 0.0], [0.0, 1.0, 0.0, 0.0],
+                   [-s, 0.0, c, 0.0], [0.0, 0.0, 0.0, 1.0]], np.float64)
+    posed = ry @ world
+    at_joint = np.array([0.0, 1.50, 0.0, 1.0])
+    assert np.linalg.norm(at_joint @ ibm[0] @ posed - at_joint) < 1e-5
+
+    # a vertex 10 cm out along +x swings 90° onto +z in this convention (`p @ R`), and
+    # keeps its height; the joint itself is on the axis, so it is the point that stays
+    beside = np.array([0.10, 1.50, 0.0, 1.0])
+    moved = beside @ ibm[0] @ posed
+    assert np.allclose(moved[:3], [0.0, 1.50, 0.10], atol=1e-5)
 
 
 def test_a_palette_one_bone_short_is_repaired_and_reported(tmp_path):

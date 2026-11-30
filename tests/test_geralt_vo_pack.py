@@ -218,6 +218,12 @@ function SoundSource:post_event(event, clbk, cookie, flags)
     return { vanilla = true, event = event }
 end
 
+-- BeardLib's SoundManager:Open() wraps this one; a host without it is a host where
+-- the wrapper (and its hooks) never run, which is what the guard test asserts on
+function SoundDevice:create_source(name)
+    return SoundSource:new()
+end
+
 Unit = class()
 function Unit:sound_source() return self._ss end
 
@@ -755,6 +761,34 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("interrupted:is_closed()") is True
     assert lua.eval("#PLAYED_BUFFERS") == 0
+
+
+@pytest.mark.parametrize("mode", ["modern", "legacy"])
+def test_create_source_hooks_fire_once_across_repeated_package_cycles(mode: str):
+    """BeardLib's `Sound:Open()` wraps `SoundDevice.create_source` on every call.
+
+    Nothing in 5.2.0 stops it: three `init_finalize()` / `unload_packages()` cycles leave
+    three nested wrappers, and every registered create-source hook runs three times per
+    source. The fix installs the wrappers once per Lua state, so the hook runs once.
+    """
+    lua, _ = _boot_beardlib_sound_vm(mode, with_fix=True)
+    lua.execute(
+        """
+        count_test_fired = 0
+        BeardLib.Managers.Sound:CreateSourceHook("count_test", function(name, source)
+            count_test_fired = count_test_fired + 1
+        end)
+        for i = 1, 3 do
+            s = Setup:new()
+            s:init_finalize()
+            s:unload_packages()
+        end
+        s = Setup:new()
+        s:init_finalize()
+        SoundDevice:create_source("probe")
+        """
+    )
+    assert lua.eval("count_test_fired") == 1
 
 
 def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit():

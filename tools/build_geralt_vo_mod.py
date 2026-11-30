@@ -83,7 +83,8 @@ def render_sound_fix_lua() -> str:
     """Return `hooks/beardlib_sound_fix.lua` fixing BeardLib 5.2.0's <Sounds> lifecycle."""
     return """-- Geralt VO over Rust: BeardLib 5.2.0 <Sounds> lifecycle fix.
 --
--- Fixes three bugs that leave BeardLib <Sounds> silent in PAYDAY 2 heists:
+-- Fixes four bugs that leave BeardLib <Sounds> silent, or make its hooks fire
+-- more often than the code that registered them, in PAYDAY 2 heists:
 --   1. Modern SuperBLT (mods/base/base.lua) defines _G.XAudio = {} before
 --      blt.xaudio.setup() runs, so SoundsModule:init()'s `if not XAudio` check
 --      skips OpenAL initialization and blt.xaudio.issetup() remains false.
@@ -94,6 +95,10 @@ def render_sound_fix_lua() -> str:
 --   3. Hooks/GeneralHooks.lua hooks Setup:unload_packages -> Sound:Close(),
 --      wiping self.buffers = {} and setting self.Closed = true across state
 --      transitions, while Sound:Open() returns early when self.Closed is true.
+--   4. Sound:Open() installs its SoundDevice.create_source / Unit.sound_source
+--      wrappers again on every call, with no idempotency guard, so a session's
+--      Close/Open cycles stack one wrapper per cycle and every create_source
+--      hook fires that many times per source. Wrapped once, here.
 
 local function ensure_xaudio()
 \tif blt and blt.xaudio and blt.xaudio.setup then
@@ -226,7 +231,15 @@ local function apply_beardlib_sound_fix()
 \t\t\t\tend
 \t\t\tend
 \t\tend
-\t\treturn orig_open(self)
+\t\t-- BeardLib 5.2.0's Open() has no idempotency guard: each call nests another
+\t\t-- SoundDevice.create_source / Unit.sound_source wrapper, so N Close/Open
+\t\t-- cycles fire every create_source hook N times per source. The wrappers are
+\t\t-- installed once per Lua state; the buffers, sound ids and Closed = false
+\t\t-- above still restore on every call.
+\t\tif not self._um_open_hooked and XAudio and SoundSource and Unit then
+\t\t\tself._um_open_hooked = true
+\t\t\treturn orig_open(self)
+\t\tend
 \tend
 end
 
@@ -326,14 +339,17 @@ What is covered ({num_clips} clips across {num_slots} bark slots + 2 teammate ca
 
 Why `hooks/beardlib_sound_fix.lua` is included
 ----------------------------------------------
-BeardLib 5.2.0's `<Sounds>` module has three lifecycle bugs with modern SuperBLT:
+BeardLib 5.2.0's `<Sounds>` module has four lifecycle bugs with modern SuperBLT:
   1. SuperBLT pre-defines `_G.XAudio = {{}}` before `blt.xaudio.setup()` runs, causing
      `SoundsModule:init()` (`if not XAudio`) to skip OpenAL initialization.
   2. If `XAudio` was nil when `Core.lua` ran, `BeardLibSoundManager.Closed` starts `true`
      and `MixedSoundSource` is skipped.
   3. `Setup:unload_packages` calls `BeardLib.Managers.Sound:Close()`, wiping `self.buffers`
      and leaving `self.Closed = true` when entering a heist.
-`hooks/beardlib_sound_fix.lua` fixes all three idempotently without modifying BeardLib on disk.
+  4. `Sound:Open()` re-wraps `SoundDevice.create_source` and `Unit.sound_source` on every
+     call with no idempotency guard, so a session's Close/Open cycles stack one wrapper per
+     cycle and a create-source hook runs once per cycle for every new source.
+`hooks/beardlib_sound_fix.lua` fixes all four idempotently without modifying BeardLib on disk.
 
 Uninstall
 ---------

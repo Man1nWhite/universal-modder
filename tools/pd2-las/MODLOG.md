@@ -1,3 +1,58 @@
+## 2026-11-30 — the sound fix wrapped BeardLib's engine hooks once per menu cycle: D122
+
+**The ask.** An audit of `hooks/beardlib_sound_fix.lua` against BeardLib 5.2.0's `SoundManager:Open()`,
+from the owner: the wrappers stack on repeated `Close()` -> `Open()`, make it idempotent, rebuild the pack.
+
+**What the library does.** `SoundManager:Open()` captures `SoundDevice.create_source` and `Unit.sound_source`
+and replaces them, with no guard, so each call nests another layer. `Setup:unload_packages` closes the
+manager and each `init_finalize` opens it, so after three menu <-> heist transitions a new source runs every
+`create_source` hook four times and has `set_link_object`/`set_unit` called four times. The pack's own barks
+never noticed — they go through `SoundSource:post_event`, which is not on the wrapped path — which is exactly
+why it belongs in the shared hook and not in the sound list.
+
+**What changed.** In `render_sound_fix_lua()`'s `sm:Open()`, `orig_open(self)` is entered once, guarded by
+`self._um_open_hooked` and by `XAudio`, `SoundSource` and `Unit` existing (a legacy boot that reaches `Open()`
+before `blt.xaudio.setup()` therefore still hooks on the next call). Buffers, `Closed = false`, `sound_ids`
+and `StoreFloat` still restore on every call. The pack's README, the module docstring and the fixture README
+now say four bugs rather than three.
+
+**Proved.** `tests/test_geralt_vo_pack.py` grew a `SoundDevice.create_source` in its Lua host and a counting
+`CreateSourceHook`: three `init_finalize`/`unload_packages` cycles and one later `Open()`, then one
+`create_source`, and the hook fires once in both SuperBLT modes. Run against the pre-fix Lua in the same VM it
+fires four times, so the test measures the guard and not the harness. Rebuilt
+`dist/Geralt/Geralt_VO_over_Rust.zip` and its `.sha256`; the other six tracked packs keep their bytes.
+D122 in `docs/pd2-las/DECISIONS.md`; the checklist section names the one thing to watch in game.
+
+## 2026-11-30 — the GLB's skeleton was a hundred times too small and its joints were nameless: D121
+
+**The ask.** An audit of `tools/pd2-las/model_to_glb.py` against what a glTF viewer expects, from the
+owner: fix the skinning matrices and the joint names, rebuild the one pack that ships them.
+
+**What the file showed.** One conversion, two conventions. The mesh reached glTF in metres and y-up
+(`(x, z, -y) / 100`, feet at the origin), but each joint node was written `W @ A` and its inverse bind
+matrix `A⁻¹ @ IB` — multiplied on one side instead of conjugated, so the 0.01 stayed inside the joint.
+The four joints of `Miranda_Custom_over_Hila_GLB` therefore sat at `(x, -z, +y) / 100`: 1.67 m *below*
+the head they skin, and posing one in Blender swung the mesh about a pivot underground. `W @ IB` was
+still the identity, which is why the bind pose looked right and nothing caught it. The names were the
+same size of mistake in another place: `unit.names` was looked up with the skin section's uint32 section
+id, not the `OBJECT3D`'s uint64 `name_hash`, so all four exported as `bone_0037`..`bone_0042`.
+
+**What changed.** `TO_GLTF` is stored in the row-vector convention every use site applies, vertices and
+normals no longer transpose it, and a joint is conjugated on both sides (`A⁻¹ @ W @ A` for the node,
+`A⁻¹ @ IB @ A` for its inverse bind matrix). `export_glb()` builds `section id -> name_hash` once from
+the `OBJECT3D`/`MODEL_DATA` sections and names a joint through it, keeping the `bone_NNNN` fallback for
+a model with no such section. The module docstring's matrix literal and its two skinning paragraphs now
+say what the code does.
+
+**Proved.** `tests/test_model_to_glb.py` gained a two-bone fixture with real `OBJECT3D` sections: the
+names come out `boneA`/`boneB`, the translations `(0, 1.50, 0)` and `(0, 1.60, 0)` m with an orthonormal
+right-handed basis, a 90° pose about joint 0 leaves the joint's own vertex fixed and turns a vertex 10 cm
+out onto the perpendicular. `tests/test_miranda_glb_pack.py` pins the shipped pack: the four names
+(`Hips`, `Spine2`, `Neck`, `Head` in palette order), the head joint above 1.5 m, unit determinant per
+joint, and `W @ IB = I`. Rebuilt `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip` and its `.sha256` —
+the only bytes in `dist/` that moved; the head pack it exports from is untouched. D121 in
+`docs/pd2-las/DECISIONS.md`.
+
 ## 2026-11-30 — Miranda's XPS head accepted in game, and shipped as a GLB: D119
 
 **The ask.** *"Mark [Miranda] Lawson Custom as 'done'. And make .glb version of it."* — the owner, with five
