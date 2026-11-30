@@ -12,7 +12,7 @@ a block's own colours as the endpoints and keeps the pair with the least error.
 
 Production material textures should come from `vtf.to_dds()` (the original DXT5
 payloads) and not be re-encoded. Where the build has to change a texture, it
-re-encodes the blocks it changed and keeps the rest (`build_las.py`).
+should re-encode only the blocks it changed and keep the rest.
 
 The layout of a block is Microsoft's ("Block compression (Direct3D 10)", BC3):
 alpha_0, alpha_1 and sixteen 3-bit codes, where code 0 is alpha_0, code 1 is

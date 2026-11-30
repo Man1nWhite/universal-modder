@@ -430,8 +430,8 @@ def load_all_bodygroups(mdl: bytes, vvd: bytes, vtx: bytes) -> ModelData:
 
     DOA5 ships body/glasses/bra/head variants as per-bodypart model variants, so
     ``load_model`` (each bodypart's first model only) cannot parse this triple - its
-    VVD LOD0 count then disagrees. Used by ``render_mesh_skeleton.py --source`` on
-    ``references/Christie.zip``.
+    VVD LOD0 count then disagrees. This reader retains all variants instead of
+    assuming that each bodypart has only one model.
     """
     if mdl[:4] != MDL_MAGIC:
         raise SourceModelError("bad MDL magic")

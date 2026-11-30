@@ -313,8 +313,8 @@ def main():
         fw.writerow(["slot", "cut_line", "uses", "score", "clip_text", "t_start", "t_end",
                      "source_ogg", "full_transcript"])
         n_ok = 0
-        # sorted, so a rebuild after `tools/build_hila_voice_mod.py` (which writes the
-        # same pieces sorted) leaves no reorder-only diff in the tracked CSV
+        # Keep the tracked CSV in stable slot/cut order so rebuilding leaves
+        # no reorder-only diff.
         for slot, cut in sorted(slots):
             if slot in removed:
                 # left vanilla: semantic fit < 8 and no take in either archive; the

@@ -35,9 +35,8 @@ cd "$REPO"
 
 PY="$REPO/.venv/bin/python"
 
-# The pinned NumPy and Pillow builds require Python 3.11+. The general CLI still
-# supports 3.10 with compatible dependency versions; check the actual interpreter
-# used here before restoring files or installing anything.
+# The CLI and pinned build environment both require Python 3.11+. Check the
+# actual interpreter used here before restoring files or installing anything.
 if [ -x "$PY" ]; then
     CHECK_PY="$PY"
 else
