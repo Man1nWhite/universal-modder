@@ -115,3 +115,12 @@ its v2 No Beard NIF, the tracked Glasses and EYE_Diff textures, the beard/head D
 reference (D92), the Outfit-109 zip, the ARIVUS/Marine Rust voice packs and the head packs' inputs the
 XPS scenes replaced. Git history keeps them all.
 
+
+## Miranda Blender alternative (2026-11-30)
+
+`characters/Miranda.blend` is the owner's edited head scene. Its evaluated `g_head`
+and packed textures are extracted by `tools/pd2-las/miranda_from_blend.py` into
+`miranda_blend/` (mesh plus original PNGs), keeping Blender off the normal build path.
+`make -sC tools/pd2-las miranda_blend` builds the separate
+`dist/Miranda/Miranda_Blend_over_Hila.zip`; disable the existing XPS Miranda head
+when using it. Provenance, rebuild and validation: [mod journal](miranda_blend/MODLOG.md).

@@ -52,6 +52,8 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 | `pack_checksum.py`, `archive_cache.py` | the sha256 sidecars of tracked and scratch packs (`python tools/pd2-las/pack_checksum.py`), and content-hashed extraction caches under `build/` |
 | `determinism.py`, `tangents.py`, `fresh.py`, `trace_run.py` | CPU-independent code path and rounding margin, deterministic tangent frames from stored values, clean-copy rebuild verification (`fresh`), and builder checkpoint tracing |
 
+| `miranda_from_blend.py` | One-off Blender extraction for the alternative Miranda head; normal builds read tracked inputs |
+
 ## Do not
 
 - Do not copy the 2B pack's defects (an unregistered `ss.model`, empty
@@ -84,3 +86,12 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 - The tracked bytes, what was seen in game and when, dead ends: `docs/pd2-las/HANDOFF.md`
 - LAS runtime contract and gotchas: `knowledge/games/payday-2/las-armor-skin-outfit.md`
 - Retarget and matrix conventions: the `build_models.py` docstring, `retarget_maps`
+
+### Miranda Blender head alternative
+
+`make -sC tools/pd2-las miranda_blend` (or `python tools/tasks.py miranda_blend`)
+builds `dist/Miranda/Miranda_Blend_over_Hila.zip` from the owner's `Miranda.blend`
+via tracked extracted inputs. It leaves the XPS head pack intact: install only one
+Hila head replacement at a time. Extract into `PAYDAY 2/assets/mod_overrides/`;
+no LAS/BeardLib dependency, no body or voice changes. Offline-validated, not yet
+tested in game. See [journal](../../references/miranda_blend/MODLOG.md).

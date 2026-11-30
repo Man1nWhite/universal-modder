@@ -46,6 +46,7 @@ import trace_run  # noqa: E402
 #: `xps_heads` writes), so the dependency-free ones run in parallel — see
 #: BUILDER_DEPS and run_builders.
 BUILDERS = {
+    "miranda_blend": ["tools/build_miranda_blend_mod.py"],
     # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D103)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
     # One pack per purpose-authored bark set, same id-keyed route as voices_stream.

@@ -100,3 +100,10 @@ docs/renders/
 `tests/test_render_rules.py` enforces this layout on every CI run (no legacy `docs/previews/` or
 `docs/pd2-las/renders/`, no tracked renders in `docs/` outside `docs/renders/`, and valid
 `<project>/<ext>/...` paths for every file in `docs/renders/`).
+
+## Miranda Blender alternative
+
+[Offline portrait](pd2-las/diagnostics/miranda-blend-portrait.png): evaluated `g_head` and the packed
+diffuse from `references/characters/Miranda.blend`, CPU-rendered with
+`build_joy_head_mods.render_head_portrait` (z_center=176, scale=8.2). Not in-game proof.
+Provenance and build command: [journal](../../references/miranda_blend/MODLOG.md).

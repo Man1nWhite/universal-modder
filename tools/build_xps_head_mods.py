@@ -448,6 +448,13 @@ def build_miranda_custom() -> None:
     portrait = _portrait(plan, atom0, atom1, images)
     icon_dds = joy.make_character_icon_dds(portrait)
 
+    write_hila_head_pack(packed, head_df_dds, head_nm_dds, icon_dds,
+                         "Miranda Custom over Hila", "Miranda_Custom_over_Hila.zip")
+
+
+def write_hila_head_pack(packed, head_df_dds, head_nm_dds, icon_dds, prefix, filename,
+                         extra_files=None):
+    """Package a two-atom head without changing Hila's body or skeleton."""
     hila_root = joy.ensure_hila_extracted(joy.EXTRACT_DIR / "ecp_female")
     hair_objs = ["g_hair_mask_off", "g_hair_mask_on"]
     stem = joy.HILA_UNIT_STEM
@@ -467,7 +474,6 @@ def build_miranda_custom() -> None:
     mtr_cc = patch_hila_head_and_hair(
         (hila_root / "mtr_criminal_ecp_female_cc.material_config").read_bytes())
 
-    prefix = "Miranda Custom over Hila"
     files = {
         f"{prefix}/{joy.HILA_ICON_PATH}": icon_dds,
         f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.model": model,
@@ -479,7 +485,8 @@ def build_miranda_custom() -> None:
         f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
         f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
     }
-    joy.write_deterministic_zip(files, [dist_path(ROOT, "Miranda_Custom_over_Hila.zip")])
+    files.update({f"{prefix}/{k}": v for k, v in (extra_files or {}).items()})
+    joy.write_deterministic_zip(files, [dist_path(ROOT, filename)])
 
 
 BUILDERS = {

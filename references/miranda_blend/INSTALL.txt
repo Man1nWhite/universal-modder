@@ -1,0 +1,19 @@
+Miranda Blend over Hila — PAYDAY 2 head-only replacement
+
+Extract the ZIP into PAYDAY 2/assets/mod_overrides/ so that the folder
+Miranda Blend over Hila contains units/ and guis/ directly.
+No LAS or BeardLib dependency. Leaves Hila's body and voice unchanged.
+
+Disable Miranda Custom over Hila and any other Hila head/model/portrait
+replacement before enabling this pack. The two Miranda head packs are
+alternatives, NOT layers. A voice-only replacement can be used separately.
+Remove this folder to uninstall.
+
+Source: references/characters/Miranda.blend (owner-supplied).
+Preserves the evaluated Blender head, UVs and packed texture artwork.
+Retargeted to Hila's native skeleton using the existing three-weight pipeline.
+Includes heist/menu models and standard/CC material configs; hides vanilla hair.
+
+Validation: offline build/codec checks only. Not yet verified in PAYDAY 2.
+Check mask on/off, menu/heist, neck/collar during movement, hair/lash cutouts,
+and lighting on both skin and hair. Report clipping or shading with screenshots.
