@@ -47,6 +47,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D116](#d116--the-retired-las-chain-leaves-the-coverage-denominator-the-61-floor-stays)
 , [D117](#d117--the-bunny-chains-build-inputs-are-tracked-again-2brar-stays-deleted)
 , [D118](#d118--mirandas-xps-head-wears-miranda_eyes_diffzip-and-matte-raven-black-spec-infused-hair)
+, [D119](#d119--mirandas-xps-head-is-accepted-in-game-and-ships-as-a-glb-interchange-pack)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -3778,3 +3779,43 @@ from documents, tests and tools, so they never change; the headings are appendix
   atoms; `Geralt_Armor_over_Rust.zip` remains `9f7f6ad40fd2…`. Pinned in `tests/test_xps_heads.py`.
 - **Status:** offline verified (`make -sC tools/pd2-las green`); awaiting in-game check.
 
+### D119 — Miranda's XPS head is accepted in game, and ships as a GLB interchange pack
+
+- **Decided:** 2026-11-30, when the owner supplied five in-game menu frames of the D118 build and
+  asked for `Miranda_Custom_over_Hila` to be marked *done* and for a `.glb` version of it.
+- **Why:**
+  1. **The verdict.** The frames show the two defects that were reported against the first build and
+     re-cut in D114/D118 gone: the hair is black with visible strand separation and no wet-plastic
+     glare, and the lashes draw as strands with gaps instead of one solid card. Nothing else about the
+     pack changed between D118 and these frames, so the accepted build is the tracked one.
+  2. **The format.** A Diesel pack is readable only by the game. The owner asked for the head as glTF —
+     the standard interchange file Blender, three.js and viewers open — and the same request produced
+     the Arivus GLB pack that was retired in D101. Exporting it from the *tracked pack* answers the
+     drift problem that D101 was right about: the mesh in the `.glb` is the mesh the game draws, so it
+     cannot describe a geometry the game does not have.
+- **Decision:**
+  1. `docs/pd2-las/HANDOFF.md` and `docs/pd2-las/in-game-checklist.md` mark the D118 build **accepted,
+     done**, with the owner's frames archived byte-identically (PNG bytes renamed, not re-encoded) in
+     `docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/` with their manifest.
+  2. A new tracked pack, `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip` (+ `.sha256`), built by
+     `tools/pd2-las/build_glb_pack.py` (make target `glb`, in the pack table and therefore in `status`,
+     `fresh` and the CI rebuild gate). It holds one `.glb` of `g_head` with `--skin` (the pack's four
+     Diesel bones, flat in bind pose) and a `README.txt`; both atlas tiles are embedded as PNG, so no
+     `.dds`/`.png` sidecars are written into the pack and the file is self-contained. The builder reads
+     the tracked head zip, so `fresh` builds `xps_heads` first.
+  3. Only the heist unit's model is exported. The pack's menu twin differs from it in its `SkinBones`
+     bone offset alone, and shipping it would double the geometry for that one number.
+- **Not this:** re-exporting from the XPS scene (`references/characters/Miranda Lawson Custom Outfit.zip`) —
+  a second source that can drift from the shipped bytes; shipping the DDS atlas copies (5.6 MB each,
+  and the GLB already carries PNG copies of both); a game binary or a `mod_overrides` layout in the
+  GLB pack (nothing in it installs anywhere); reviving the retired `glb` name with a second pack it
+  did not cover.
+- **Proved, not assumed:** the pack rebuilds deterministically (`4,653,446` B, sha256 `6cfaadeb271d…`,
+  the same bytes on a second run and under `fresh.py check --builders glb`).
+  `tests/test_miranda_glb_pack.py` decodes the tracked head pack's own `g_head` and compares it against
+  the `.glb` array by array — positions through `(x, z, −y)/100`, normals through the same rotation,
+  `v_gltf = 1 − v_diesel` on the UVs, and the concatenated triangle indices and both atom blocks
+  against the pack's topology — and reads the skin, the four joints, the `MASK` cutoff `0.05` and the
+  two 2048² PNG tiles back out of the file.
+- **Status:** holds. The export changes no game byte: `Miranda_Custom_over_Hila.zip` is untouched by it,
+  `runtime_verified` stays false, and the `.glb` proves nothing about the game — the verdict above does.

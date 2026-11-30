@@ -45,6 +45,8 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
     "voices_master": (["{py}", "tools/build_vo_master.py"], "the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust, Miranda_Custom_over_Hila -> dist/Geralt/, dist/Miranda/"),
+    "glb": (["{py}", "tools/pd2-las/build_glb_pack.py"],
+            "Miranda_Custom_over_Hila_GLB -> dist/Miranda/ (that pack's head as a glTF 2.0 .glb)"),
     "heads_v2": (["{py}", "tools/build_arivus_v2_mod.py"], "Arivus_over_Hoxton_v2 -> dist/Arivus/"),
     "fresh": (["{py}", "tools/pd2-las/fresh.py", "check"], "every tracked pack built again and compared byte for byte"),
     "test": (["{py}", "-m", "pytest", "-q", "tests"], "the whole suite, offline"),
@@ -54,9 +56,9 @@ TASKS: dict[str, tuple[list[str], str]] = {
 }
 
 #: targets that write a pack and are therefore logged to build/pd2-las/<target>.log
-BUILDERS = {"bunny", "xps_heads", "heads_v2", "voices_stream", "voices_geralt"}
+BUILDERS = {"bunny", "xps_heads", "glb", "heads_v2", "voices_stream", "voices_geralt"}
 #: `all` is the Makefile's list of every tracked pack
-ALL = ["bunny", "heads_v2", "xps_heads", "voices_stream", "voices_geralt"]
+ALL = ["bunny", "heads_v2", "xps_heads", "glb", "voices_stream", "voices_geralt"]
 
 def python() -> str:
     """The pinned venv interpreter when the environment exists, else this one."""

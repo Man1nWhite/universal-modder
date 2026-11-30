@@ -90,7 +90,7 @@ pack that has one. The flag does not say whether the tracked bytes were in game.
 | `Geralt_over_Rust_v2.a` (Long Pony Tail; **deleted 2026-11-29**) | no record of the corrected 2026-11-28 bytes | — never in game; the variant/build audit it pointed at is gone with it (git history) |
 | `Geralt_over_Rust_v2.b` (Short Pony Tail; **deleted 2026-11-29**) | no record of the corrected 2026-11-28 bytes | — never in game; the variant/build audit it pointed at is gone with it (git history) |
 | `Geralt_Armor_over_Rust` (XPS scene, head only, D113) | 2026-11-29, the owner's in-game screenshots of the head in heists and the menu, with and without `a_head` sunglasses: the head, its white hair, its beard, the scar and the eye colour all read correctly — **accepted, done** | **yes** — the frames are this pack's tracked bytes (`9f7f6ad4…`), and the owner's verdict on this build is *done* |
-| `Miranda_Custom_over_Hila` (XPS scene, head only, D113; card art and lash cutout re-cut, D114) | 2026-11-29, the same batch of screenshots: the head reads *relatively normal* ("С Лоусон относительно нормально"), with two defects — the hair glares far too much and the lashes are "просто черные крылья", solid black wings | **partly** — those frames are the first build (`2fa69d24…`); the D114 re-cut has not been in game, and the fix was made from the report plus the measured source (the cards are authored near-black, the lash albedo exactly `(0, 0, 0)`) |
+| `Miranda_Custom_over_Hila` (XPS scene, head only, D113; card art and lash cutout re-cut, D114; raven-black matte hair and the supplied eye diffuse, D118) | 2026-11-29, the first build read *relatively normal* ("С Лоусон относительно нормально") with two defects — the hair glared and the lashes drew as "просто черные крылья"; 2026-11-30, the owner's five in-game menu frames of the re-cut build: black hair with visible strand separation and no wet-plastic glare, lashes drawn as strands, blue irises with catchlights, sunglasses seated on the face — **accepted, done** | **yes** — the frames are the D118 build, whose two reported defects are gone and nothing else changed, and the owner's verdict on this build is *done*; installed hashes were not measured from the screenshots. The captures are archived in [the renders tree](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md) |
 | `Arivus_over_Hoxton_v2` (D97 scene + D101 `.model` fixes + D102 `1.17x` Old Hoxton rig rescale) | 2026-11-28, user confirmed the D101 build booted cleanly (fixing the `menusetup.lua:76` crash) and supplied visor & sunglasses screenshots reporting the head was too small | **no** — rebuilt on 2026-11-28 (D102) at `1.17x` aligned onto vanilla `g_head_old_hoxton`'s eyeball/nose/chin/visor/ear envelope with smooth collar tuck; the rescaled bytes await in-game check |
 | `Miranda_L4D2_over_Hila` (eye quadrant D84; tilted posture D86; measured accessory fit D100; raised on the neck and squeezed into Hila's silhouette D105; squeeze relaxed so the hair stops folding D106; strand art lifted D113, linear floor remap D112; **deleted 2026-11-29 with the L4D2 line**) | 2026-11-28/29, three rounds: the eyewear cutting the brow/cheek with the arm riding the hair; then (D100 bytes) *"Still not quite there yet. Maybe just a bit longer neck. But glasses don't sit right."*; then (D105 bytes) *"Good now fix hair."*; then five screenshots — the hair a glossy near-black ribbon helmet, owner's verdict **"Pretty bad"** | **no** — those frames are the PR #96 bytes (the D113/D112 build has never been in game); those bytes are gone from `dist/` as of 2026-11-29; git history keeps them |
 | `OfficeSuite_Miranda_Romance_over_Hila` (**retired 2026-11-26, D82**) | no record | — (native body and head override; retired in favour of `OfficeSuite_Head`, which carried the same body, cut and head as a registered LAS item — and that one went too, D83) |
@@ -122,14 +122,17 @@ installed on 2026-11-15 were identified by the user, not hash-measured from the 
 - **The Miranda LAS outfits** are retired (D103 OfficeSuite, D104 L4D2); the checklist's LAS steps in
   `docs/pd2-las/in-game-checklist.md` stay as the record of what was never confirmed in game.
 - **The two XPS heads (D113)** are the first head packs built from an author's `.xps` scene rather than a
-  compiled Source/PD2 model or the owner's Blender file: one reader, one mapper and two plans. Geralt's
-  pack was accepted in game on its first build and is done. Miranda's was accepted as *relatively normal*
-  with two defects, both of them in her card art rather than in the geometry: the hair glared and the
-  lashes drew as solid black wings (D114). D118 adds the owner's `references/textures/Miranda_Eyes_Diff.zip`
-  eye diffuse override (PR #101), composes raven-black strand diffuse from `HMF_HIR_PROMiranda_Spec.tga`
-  instead of multiplying the brown-skewed `Diff Brown.tga`, drops cutout gloss alpha from `255` to `20`
-  with coverage-preserving mips, orthonormalizes `g_head` tangents, and damps hair normal ridges (`0.45`);
-  the D118 bytes have not yet been seen in game.
+  compiled Source/PD2 model or the owner's Blender file: one reader, one mapper and two plans. Both are
+  **done**: Geralt's was accepted on its first build, and Miranda's was accepted as *relatively normal*
+  with two defects, both of them in her card art rather than in the geometry (the hair glared and the
+  lashes drew as solid black wings, D114). D118 adds the owner's
+  `references/textures/Miranda_Eyes_Diff.zip` eye diffuse override (PR #101), composes raven-black strand
+  diffuse from `HMF_HIR_PROMiranda_Spec.tga` instead of multiplying the brown-skewed `Diff Brown.tga`,
+  drops cutout gloss alpha from `255` to `20` with coverage-preserving mips, orthonormalizes `g_head`
+  tangents, and damps hair normal ridges (`0.45`). The owner's 2026-11-30 frames of that build show both
+  defects gone and accept it (D119).
+- **`Miranda_Custom_over_Hila_GLB`** is not a game pack and has no row above: it is the same head as a
+  glTF 2.0 interchange file for readers the game does not serve, built from the tracked pack (D119).
 - **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
   Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
   has no Safe House unit to swap). The over-Hila head pack carried the user-supplied
