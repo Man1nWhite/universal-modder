@@ -4034,6 +4034,14 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not this:** a bone hierarchy, tangents, or any change to what the packs install. The decoder
   guards reject malformed input; they do not change how well-formed input decodes, which the
   byte-identical rebuild of all seven packs is the evidence for.
+- **The skip budget is a CI count, and the dev gate cannot see it.** CI installs neither `lupa`
+  nor `sourcepp`, so the new LuaJIT and VTF tests *skip* there while passing in a `--extras`
+  checkout. `check_skip_budget.ALLOWED` therefore moved: `lupa` 12 → 14 (the `Open()` hook-count
+  test added in D121, then run in both SuperBLT boots) and `sourcepp` 2 → 3 (the cross-check now
+  runs on uncompressed BGRA8888 *and* DXT5). PR #106's `test` job caught this; `make green` did
+  not, because its skip-budget stage judges the report of the suite it just ran, which in a dev
+  checkout has none of those skips. The lesson is procedural: a round that adds an
+  optional-dependency test must be judged against a no-extras report too, not only a green one.
 - **Not measured:** nothing here has been in game. `runtime_verified` stays `false` (D31).
 - **Status:** holds. Corrects the T8 conclusion recorded in D121's round and refines D122's
   rebuild; the Geralt pack's new bytes are recorded in `tools/pd2-las/MODLOG.md`.

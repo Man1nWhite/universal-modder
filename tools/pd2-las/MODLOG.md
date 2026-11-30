@@ -64,6 +64,19 @@ workers: the old code started the queued third builder after the first had alrea
 is now capped at the worker count and `shutdown(cancel_futures=True)` drops what has not started,
 while a builder already writing into the scratch tree is left to finish.
 
+**What CI caught that `green` could not.** PR #106's `test` job failed on the skip budget, not on a
+test: `lupa` 14x against a budget of 12, `sourcepp` 3x against 2. CI installs neither extra, so the
+new LuaJIT and VTF tests skip there while passing in a `--extras` checkout — and `green`'s budget
+stage judges the report of the suite it just ran, which in a dev checkout has none of those skips.
+The budget is defined as the CI count, so it moved: `lupa` 12 → 14 (D121 added the `Open()` hook-count
+test, D123 runs it in both SuperBLT boots, 6 → 7 → 8 in the BeardLib harness) and `sourcepp` 2 → 3
+(the cross-check now covers uncompressed BGRA8888 and DXT5). Reproduced locally by rebuilding the
+venv *without* `--extras` and running CI's exact command: 1003 passed, 35 skipped, coverage 67.37%
+against a floor of 63, budget OK. A round that adds an optional-dependency test has to be judged
+against a no-extras report as well as a green one. Raising the budget then broke
+`test_what_has_no_budget_fails`, which had `budget 2x` written into its assertion; it now derives the
+limit from `ALLOWED` and goes one past it, so the next legitimate raise cannot disarm the case.
+
 **State.** `make green` and `fresh` pass at the new bytes. Nothing in this round has been in game;
 `runtime_verified` stays `false` (D31). `D123` in `docs/pd2-las/DECISIONS.md`.
 
