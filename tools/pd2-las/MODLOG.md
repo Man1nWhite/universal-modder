@@ -1,3 +1,13 @@
+## 2026-11-29 — Miranda XPS head eye override + matte raven-black hair: D118
+
+**The ask.** Rebuild `dist/Miranda/Miranda_Custom_over_Hila.zip` with `references/textures/Miranda_Eyes_Diff.zip` (uploaded in PR #101) and fix the hair glare and D114 brown colour shift (*"kill the glare and keep natural dark/black hair"*), keeping `Geralt_Armor_over_Rust.zip` and all other accepted packs untouched.
+
+**What the pack inspection showed.** `Miranda_Eyes_Diff.zip` carries `Miranda_Eyes_Diff.png` (256×256 RGB PNG, 3,622 repainted iris/catchlight pixels on `24_MirandaEyes` UVs). On the hair, D114's `lift_crushed_art(floor=26, pivot=96)` scaled `HMF_HIR_PROMiranda_Diff Brown.tga` (`p50 = [6, 4, 3]`, `R:G:B ~ 2.3:1.5:1.0`) ~5x into chestnut brown (`[24, 20, 13]`..`[41, 28, 24]`) against her neutral-black `Scalp_Diff` (`p50 = [8, 8, 8]`, `p95 = [28, 28, 27]`) while ignoring `HMF_HIR_PROMiranda_Spec.tga` (`p5 = 36, p50 = 101, p95 = 180`), where ME2's shader actually painted the strands. Meanwhile `mtr_hair` still carried `diffuse.a = 255` (100% specular gloss), `max|U·V| = 0.9999` un-orthonormalized tangents on `g_head`, and `nm_A_std = 10.67` normal ridges (2x accepted Geralt's `5.31`).
+
+**What changed.** `MIRANDA_CUSTOM` overrides `eyes` from `references/textures/Miranda_Eyes_Diff.zip`, composes `hair` via `infuse_strand_spec` from `HMF_HIR_PROMiranda_Spec.tga` + `Diff` luminance at neutral raven-black (`BC3 mean = [19.0, 18.2, 15.6]`, `p95 = [32, 28, 24]`), lowers `cutout_alpha` to `20` (7.8% gloss, safely above `alpha_ref = 0.05` = `12.75`) with coverage-preserving integer mips (`>= 2/4` parent coverage -> `20`), enables `orthonormal_tangents = True` (`max|U·V| = 0.0000`), and scales `hair` normal XY by `0.45` (`nm_A_std = 4.82`).
+
+**Proved.** `Miranda_Custom_over_Hila.zip` builds deterministically (`8,548,853` B, `8838a744facb…`); `Geralt_Armor_over_Rust.zip` stays byte-identical (`9f7f6ad40fd2…`), as do the other four tracked packs; new unit and pack pins in `tests/test_xps_heads.py` and `tests/test_dist_layout.py`; Miranda and overview sheets refreshed.
+
 ## 2026-11-29 — the kept bunny chain's inputs come back: D117
 
 **The ask.** *"Restore the three inputs (keep six packs)."* — the owner, after the `packs` job on PR #100 failed: `bunny did not build (exit 1): 2B templates not found in references/templates/2b`. The six kept packs include `OfficeSuite_over_Bunny`; its body builds through `build_honoko2_dae.py` (the Honoka "Secret Report" Collada export + the Outfit-109 TMC archive for the skinning weights) and retargets onto the 2B template skeleton — three files the D115 sweep deleted four hours earlier.

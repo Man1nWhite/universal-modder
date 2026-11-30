@@ -47,6 +47,9 @@ from pack_checksum import read_checksum, sha256_file, sidecar_path  # noqa: E402
 
 #: archives and inputs the builders read (repo-relative)
 INPUTS = (
+    "references/characters/Geralt armor set.zip",
+    "references/characters/Miranda Lawson Custom Outfit.zip",
+    "references/textures/Miranda_Eyes_Diff.zip",
     "references/textures/old_hoxton_head_df.dds",
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",

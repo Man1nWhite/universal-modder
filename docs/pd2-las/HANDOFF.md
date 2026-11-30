@@ -125,7 +125,11 @@ installed on 2026-11-15 were identified by the user, not hash-measured from the 
   compiled Source/PD2 model or the owner's Blender file: one reader, one mapper and two plans. Geralt's
   pack was accepted in game on its first build and is done. Miranda's was accepted as *relatively normal*
   with two defects, both of them in her card art rather than in the geometry: the hair glared and the
-  lashes drew as solid black wings (D114).
+  lashes drew as solid black wings (D114). D118 adds the owner's `references/textures/Miranda_Eyes_Diff.zip`
+  eye diffuse override (PR #101), composes raven-black strand diffuse from `HMF_HIR_PROMiranda_Spec.tga`
+  instead of multiplying the brown-skewed `Diff Brown.tga`, drops cutout gloss alpha from `255` to `20`
+  with coverage-preserving mips, orthonormalizes `g_head` tangents, and damps hair normal ridges (`0.45`);
+  the D118 bytes have not yet been seen in game.
 - **Head packs, coverage.** Clover and Bonnie replace the heist, menu *and* Safe House (`*_chill`) models; Joy,
   Sydney and Hila replace the heist + menu models only, so their Safe House units keep the vanilla head (Hila
   has no Safe House unit to swap). The over-Hila head pack carried the user-supplied

@@ -8,6 +8,7 @@ source provenance are in the [render index](../docs/renders/README.md).
 | Folder | Files | Size | What it is |
 |---|---|---|---|
 | `characters/` | 2 | 19 MB | the XPS sources of the two head-only packs (D113) |
+| `textures/` | 3 | 4.2 MB | supplied head/eye texture overrides (`old_hoxton_head_df.dds`, `Miranda_Eyes_Diff.zip`) and the 128-byte character icon header |
 | `honoka/` | 31 | 18 MB | the DOAXVV export, this repo's own glTF of it, and the DDS dump |
 | `voice/` | 4 | 37 MB | the packs the two VO routes copy containers, tables and clips from |
 | `sheets/` | 7 | 2.4 MB | the community voice-line sheets, held as the full exports |
@@ -38,10 +39,11 @@ six packs and their builders keep exactly what follows.
 | `Arivus Head BLEND.7z` | Owner's Blender 4.2 scene (`Arivus Head GLB/Untitled.blend`) re-sculpting the Arivus crown and back of skull, bundled with the archived v1 GLB/DDS baseline (`Arivus Head GLB/arivus_head_over_old_hoxton.glb`) | `tools/pd2-las/arivus_v2_from_blend.py` -> `references/arivus_v2/head_v2.json` -> `tools/build_arivus_v2_mod.py` -> `dist/Arivus/Arivus_over_Hoxton_v2.zip`; `tests/test_arivus_v2.py` |
 | `ccmt_acc_bunny.7z` | Vanilla **Hop to It** (`player_styles.bunny`) outfit folder (`units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/`): the five third-person body `.model`/`.object`/`.unit` variants (`female_average`, `female_fat`, `male_average`, `male_big`, `male_fat`), first-person `ccmt_acc_fps_bunny_male`, `shared_materials/ccmt_acc_bunny[_fps].material_config`, outfit `.dds` textures and `bunny.dds` menu icon | `tools/pd2-las/build_bunny_body_mod.py` -> `dist/Miranda/OfficeSuite_over_Bunny.zip` (D85) |
 
-## `textures/` — 4.1 MB
+## `textures/` — 4.2 MB
 
 | File | Purpose | Consumed By |
 |---|---|---|
+| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 97..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) -> `tools/build_xps_head_mods.py` -> `dist/Miranda/Miranda_Custom_over_Hila.zip` (D118) |
 | `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the whole alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
 | `icon_header_128x128_bgra8.dds` | A 128-byte DDS header, no pixels: the header the earlier reference Joy icon carried, which every head pack's 128x128 character icon is written under. Written once by `python tools/extract_icon_header.py` from `Ada Wong over Joy.7z`, which is no longer in the tree (2026-11-27) because this file is all of it the builders read | `tools/build_joy_head_mods.py` (`ICON_HEADER`); `tools/build_xps_head_mods.py`; `tools/extract_icon_header.py` writes it |
 

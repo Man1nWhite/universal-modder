@@ -403,3 +403,91 @@ def test_the_crushed_card_art_is_lifted_without_stopping_being_black():
     lash = dressed["lashes"]
     colours = np.unique(lash[..., :3][lash[..., 3] > 0].reshape(-1, 3), axis=0)
     assert colours.tolist() == [[16, 12, 8]], colours      # vanilla Hila's own lash albedo
+
+
+def test_miranda_eyes_come_from_supplied_override_zip():
+    """`Miranda_Custom_over_Hila` wears `references/textures/Miranda_Eyes_Diff.zip` (PR #101, D118)."""
+    import io
+    from PIL import Image
+
+    plan = plans.MIRANDA_CUSTOM
+    assert plan.texture_overrides.get("eyes") == (
+        "references/textures/Miranda_Eyes_Diff.zip",
+        "Miranda_Eyes_Diff.png",
+    )
+    _, images, _, _, _ = plans.build_parts(plan)
+    scene = plan.scene_object()
+    scene_eye = atlas.fit_image(
+        scene.texture(scene.mesh("24_MirandaEyes").texture(0)),
+        (atlas.HEAD_TILES["eyes"].w, atlas.HEAD_TILES["eyes"].h),
+    )
+    assert not np.array_equal(images["eyes"][..., :3], scene_eye[..., :3])
+    # The supplied texture paints a bright white catchlight (> 245) absent from the XPS eye.
+    assert int(images["eyes"][..., :3].max()) >= 245
+
+    pack_zip = REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"
+    if not pack_zip.is_file():
+        pytest.skip("Miranda_Custom_over_Hila.zip is not built")
+    with zipfile.ZipFile(pack_zip) as zf:
+        df_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_df.texture")))
+    df_rgba = np.asarray(Image.open(io.BytesIO(df_bytes)).convert("RGBA"))
+    et = atlas.HEAD_TILES["eyes"]
+    eye_tile = df_rgba[et.y:et.y + et.h, et.x:et.x + et.w, :3]
+    assert int(eye_tile.max()) >= 235
+
+
+def test_miranda_hair_stays_raven_black_and_matte_across_mips():
+    """Kill the wet-plastic glare and D114 brown shift on Miranda's hair (D118)."""
+    import dds
+
+    plan = plans.MIRANDA_CUSTOM
+    _, images, _, _, _ = plans.build_parts(plan)
+    dressed = builder.dress_cards(images, plan.card_art)
+    hair = dressed["hair"]
+    covered = hair[..., 3] >= 64
+    rgb = hair[..., :3][covered].astype(np.int32)
+    # Neutral raven-black (matching Scalp_Diff), not D114's 2.3:1.0 chestnut brown:
+    assert int(np.percentile(rgb[:, 0] - rgb[:, 2], 95)) <= 6
+    assert float(rgb.std()) >= 3.5, "strand relief from HMF_HIR_PROMiranda_Spec.tga must survive"
+
+    pack_zip = REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"
+    if not pack_zip.is_file():
+        pytest.skip("Miranda_Custom_over_Hila.zip is not built")
+    with zipfile.ZipFile(pack_zip) as zf:
+        df_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_df.texture")))
+        nm_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_nm.texture")))
+
+    # Check BC3-decoded cutout alpha & coverage across mips 0..4: alpha must stay <= 28
+    # (matte gloss, not 255 mirror plastic) while covered texels stay >= 18 (> alpha_ref 12.75).
+    ht = atlas.HEAD_TILES["hair"]
+    lt = atlas.HEAD_TILES["lashes"]
+    off = 128
+    for lvl in range(5):
+        sz = 2048 >> lvl
+        nbytes = (sz // 4) * (sz // 4) * 16
+        mip = dds.decode_dxt5(df_bytes[off:off + nbytes], sz, sz)
+        off += nbytes
+        h_a = mip[ht.y >> lvl:(ht.y + ht.h) >> lvl, ht.x >> lvl:(ht.x + ht.w) >> lvl, 3]
+        l_a = mip[lt.y >> lvl:(lt.y + lt.h) >> lvl, lt.x >> lvl:(lt.x + lt.w) >> lvl, 3]
+        assert set(np.unique(h_a).tolist()) == {0, 20}, f"mip {lvl} hair alpha: {np.unique(h_a)}"
+        assert set(np.unique(l_a).tolist()) == {0, 20}, f"mip {lvl} lash alpha: {np.unique(l_a)}"
+        assert 0.68 <= float((h_a >= 13).mean()) <= 0.85
+        assert 0.20 <= float((l_a >= 13).mean()) <= 0.38
+
+    nm0 = dds.decode_dxt5(nm_bytes[128:128 + 512 * 512 * 16], 2048, 2048)
+    nm_hair = nm0[ht.y:ht.y + ht.h, ht.x:ht.x + ht.w]
+    assert float(nm_hair[..., 3].std()) <= 6.5
+
+
+def test_miranda_tangents_are_orthonormal(pack_models):
+    """Miranda's hair cards had sheared tangents (`max|U·V| = 0.9999`); D118 orthonormalizes them."""
+    md, gd, _ = pack_models["Miranda_Custom_over_Hila"]
+    n = np.asarray(gd["normals"], np.float64)
+    u = np.asarray(gd["uvdir_u"], np.float64)
+    v = np.asarray(gd["uvdir_v"], np.float64)
+    for atom in md["atoms"]:
+        sl = slice(atom["base_vertex"], atom["base_vertex"] + atom["slice_len"])
+        assert float(np.abs((u[sl] * v[sl]).sum(axis=1)).max()) <= 0.02
+        assert float(np.abs((n[sl] * u[sl]).sum(axis=1)).max()) <= 0.02
+        assert float(np.abs((n[sl] * v[sl]).sum(axis=1)).max()) <= 0.02
+

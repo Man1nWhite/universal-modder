@@ -25,9 +25,11 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "pd2-las"))
 sys.path.insert(0, str(HERE / "pd2-port"))
 
+import build_xps_head_mods as builder  # noqa: E402
 import xps_head_atlas as atlas_mod  # noqa: E402
 import xps_head_plans as plans  # noqa: E402
 
@@ -106,10 +108,19 @@ def main() -> None:
 
     plan = next(p for p in plans.PLANS.values() if p.name.lower().startswith(args.plan))
     mesh, images, parts, scale, translation = plans.build_parts(plan)
+    if plan.card_art:
+        images = builder.dress_cards(images, plan.card_art)
+    if plan.extra.get("long_hair"):
+        mesh["verts"] = builder.break_hair_at_collar(mesh["verts"], z_top=163.0, z_bottom=151.0)
     fit = plan.check_fit(plan.scene_object())
     print(f"{plan.name}: scale {scale:.4f}  " + "  ".join(f"{k}={v:.2f}" for k, v in fit.items()))
     atlas = atlas_mod.build(
-        atlas_mod.HEAD_TILES, images, normal=False, cutout_tiles={"hair", "lashes"},
+        atlas_mod.HEAD_TILES,
+        images,
+        normal=False,
+        cutout_tiles={"hair", "lashes"},
+        cutout_alpha=plan.cutout_alpha,
+        cutout_coverage=plan.cutout_coverage or 0.25,
     )
     if args.out:
         render(mesh, atlas, args.out, side=args.side)

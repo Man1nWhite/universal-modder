@@ -15,12 +15,17 @@ measured (eyes + crown) instead of assumed.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import io
+from pathlib import Path
+import zipfile
 
 import numpy as np
+from PIL import Image
 
 import xps_import as xi
 
-ROOT_REFERENCES = "references/characters"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+ROOT_REFERENCES = str(REPO_ROOT / "references" / "characters")
 
 
 def _to_pd2(positions: np.ndarray) -> np.ndarray:
@@ -55,10 +60,20 @@ class HeadPlan:
     portrait_z: float             # icon render centre
     portrait_scale: float
     #: Per-tile art fix for a source whose cards arrive crushed: `{tile: {"floor": ..,
-    #: "pivot": .., "tint": (r, g, b)}}`, applied by the builder's `dress_cards`.
+    #: "pivot": .., "tint": (r, g, b)}}` or spec-strand composition, applied by `dress_cards`.
     card_art: dict = field(default_factory=dict)
     #: Per-tile cutout threshold; tiles not named here use the builder's 0.25.
     cutout_coverage: dict = field(default_factory=dict)
+    #: Repo-relative diffuse overrides `{tile: (zip_path, member)}` applied in `build_parts`.
+    texture_overrides: dict[str, tuple[str, str]] = field(default_factory=dict)
+    #: Alpha value written to covered cutout texels (255 = full gloss; ~20 = matte hair/lashes
+    #: above `alpha_ref = 0.05` = 12.75, encoded with coverage-preserving mips).
+    cutout_alpha: int = 255
+    #: Rebuild orthonormal Gram-Schmidt tangent frames (`tangents.tangent_frames`) when
+    #: the source scene's UV seams leave T/B sheared (`|U·V| -> 1`).
+    orthonormal_tangents: bool = False
+    #: Per-tile tangent-space normal XY attenuation (`{tile: scale}` in 0..1).
+    normal_strength: dict[str, float] = field(default_factory=dict)
     extra: dict = field(default_factory=dict)
 
     def scene_object(self) -> xi.XpsScene:
@@ -144,25 +159,42 @@ MIRANDA_CUSTOM = HeadPlan(
     crown_z=187.6,
     portrait_z=176.0,
     portrait_scale=8.4,
-    # The custom outfit's cards are authored near-black: the hair diffuse never leaves
-    # 0..36 (p50 6/4/3) and the lash art is *exactly* (0, 0, 0) with the fan in the
-    # alpha. Shaded through a specular lobe, a near-black albedo has nothing to say but
-    # its highlight, which in game read as glossy black ribbons and one solid wing
-    # (the 2026-11-29 report). The lift is deliberately small — it raises the crush
-    # (p50 6 -> 23) so the strand separation exists for the highlight to modulate,
-    # and stops well short of the point at which the hair stops being black: the
-    # owner asked for less glare, not a colour change: p50 6 -> 30, still black hair.
-    # The constants are the ones the over-Hila bob needed for the same symptom
-    # (D111/D112, `L4D2_HAIR_LIFT_FLOOR` / `_PIVOT`), so both Hila heads now respond
-    # to the same lever. The lashes are exactly black, which no multiplicative remap
-    # can move, so they take vanilla's own lash albedo (16, 12, 8) — the darkest
-    # colour the game's own lashes carry.
-    card_art={"hair": {"floor": 26.0, "pivot": 96.0},
-              "lashes": {"floor": 26.0, "pivot": 96.0, "tint": (16, 12, 8)}},
+    # Miranda's source hair diffuse (`HMF_HIR_PROMiranda_Diff Brown.tga`) is a nearly
+    # flat brown-skewed dark base (p50 6/4/3, R:G:B ~ 2.3:1.5:1.0) because Mass Effect 2's
+    # UE3 hair shader carried all per-strand relief in `HMF_HIR_PROMiranda_Spec.tga`
+    # (slot 3 of `25_MirandaHair`, greyscale p5=36..p95=180). Multiplying `Diff Brown`
+    # alone (D114) amplified the 2.3:1.0 brown bias into chestnut brown against her
+    # neutral-black `Scalp_Diff` (p50 8/8/8, p95 28/28/27) while leaving `mtr_hair` at
+    # `diffuse.a = 255` (100% gloss) and un-orthonormalized tangents (`max|U·V| = 0.9999`),
+    # producing wet-plastic specular glare in game. Composing the hair tile from her own
+    # `Spec.tga` strand mask + `Diff` luminance at neutral raven-black (`p50 ~ 19/18/17`,
+    # `p95 ~ 30/28/27`), dropping `cutout_alpha` to 20 (7.8% gloss, matching matte skin
+    # 18 while safely above `alpha_ref = 0.05` = 12.75 with coverage-preserving mips),
+    # rebuilding orthonormal tangents, and damping steep hair normal ridges (`0.45`)
+    # kills the plastic glare while keeping natural dark/black hair with crisp strands.
+    card_art={
+        "hair": {
+            "spec_archive": "Miranda Lawson Custom Outfit.zip",
+            "spec": "HMF_HIR_PROMiranda_Spec.tga",
+            "base": 10.5,
+            "spec_gain": 30.0,
+            "lum_gain": 12.0,
+            "rgb": (1.10, 0.97, 0.94),
+        },
+        "lashes": {"floor": 26.0, "pivot": 96.0, "tint": (16, 12, 8)},
+    },
     # A hair sheet is a broad mass and a lash fan is a spray of thin strands: at 0.25
     # the fan's gaps close up and the lashes read as one card. Cut at 0.5 they measure
     # 0.231 coverage, which is vanilla Hila's own lash diffuse to the thousandth.
     cutout_coverage={"lashes": 0.5},
+    # User-supplied 256x256 eye diffuse override (PR #101): crisp blue iris detail and
+    # upper-left catchlight on the exact `24_MirandaEyes` UV layout.
+    texture_overrides={
+        "eyes": ("references/textures/Miranda_Eyes_Diff.zip", "Miranda_Eyes_Diff.png"),
+    },
+    cutout_alpha=20,
+    orthonormal_tangents=True,
+    normal_strength={"hair": 0.45},
     extra={
         # Miranda's `25_MirandaHair` runs down past the shoulders (z 142 in the
         # source); the mask-off hair cards are collapsed on Hila, so the long
@@ -213,6 +245,11 @@ def build_parts(plan: HeadPlan):
                 images[part_plan.tile] = atlas.fit_image(
                     scene.texture(mesh.texture(0)), (tile.w, tile.h)
                 )
+    for tile_name, (zip_rel, member) in plan.texture_overrides.items():
+        tile = atlas.HEAD_TILES[tile_name]
+        with zipfile.ZipFile(REPO_ROOT / zip_rel) as zf:
+            with Image.open(io.BytesIO(zf.read(member))) as im:
+                images[tile_name] = atlas.fit_image(im, (tile.w, tile.h))
     if not parts:
         raise ValueError(f"{plan.name}: nothing mapped")
     return xi.merge_parts(parts), images, parts, scale, translation

@@ -133,14 +133,64 @@ def build(
     return out
 
 
-def encode(arr: np.ndarray) -> bytes:
+def encode(
+    arr: np.ndarray,
+    *,
+    tiles: dict[str, Tile] | None = None,
+    cutout_tiles: set[str] = frozenset(),
+    cutout_alpha: int = 255,
+    solid_alpha: int = 18,
+) -> bytes:
     """2048² BC3 DDS with a full mip chain.
 
-    The chain is a plain box filter, the same one every other head pack ships:
-    `ALPHA_MASKED` thresholds the cutout half, so the half-covered texels a box
-    filter produces in the hair tiles read as coverage, not as grey haze.
+    When `cutout_tiles` is empty, the chain is the plain `dds.downsample2x2` box
+    filter every 255-alpha head pack and normal map ships. When `cutout_tiles` is
+    provided (for matte cutout tiles with `cutout_alpha < 255`, e.g. 20 above
+    `alpha_ref = 0.05` = 12.75), cutout tiles average RGB over covered texels
+    only and emit `{0, cutout_alpha}` at >= 2/4 parent coverage so mips neither
+    erode below `alpha_ref`, bloat thin lash fans, nor pick up dark transparent
+    fringe, while opaque tiles stay floored at `solid_alpha`.
     """
     arr = np.ascontiguousarray(arr, np.uint8)
     if arr.shape != (SIZE, SIZE, 4):
         raise ValueError(f"expected a {SIZE}x{SIZE} RGBA atlas, got {arr.shape}")
-    return dds.pack_dds(dds.mip_payloads_from_image(arr), SIZE)
+    if not cutout_tiles or tiles is None:
+        return dds.pack_dds(dds.mip_payloads_from_image(arr), SIZE)
+
+    payloads = [dds._level_payload(arr)]
+    cur = arr
+    level = 0
+    while cur.shape[0] > 1 or cur.shape[1] > 1:
+        level += 1
+        nh, nw = cur.shape[0] >> 1, cur.shape[1] >> 1
+        nxt = (
+            (cur.reshape(nh, 2, nw, 2, 4).astype(np.int32).sum(axis=(1, 3)) + 2) // 4
+        ).astype(np.uint8)
+        for name, t in tiles.items():
+            x0, y0 = t.x >> (level - 1), t.y >> (level - 1)
+            tw, th = t.w >> (level - 1), t.h >> (level - 1)
+            nx0, ny0, ntw, nth = x0 >> 1, y0 >> 1, tw >> 1, th >> 1
+            if ntw < 1 or nth < 1:
+                continue
+            if name in cutout_tiles:
+                blk = cur[y0:y0 + th, x0:x0 + tw].reshape(nth, 2, ntw, 2, 4)
+                w_a = (blk[..., 3:4] > 0).astype(np.int32)
+                w_sum = w_a.sum(axis=(1, 3))
+                denom = 2 * np.maximum(w_sum, 1)
+                rgb_sum = (blk[..., :3].astype(np.int32) * w_a).sum(axis=(1, 3))
+                rgb_avg = ((2 * rgb_sum + w_sum) // denom).astype(np.uint8)
+                nxt[ny0:ny0 + nth, nx0:nx0 + ntw, :3] = np.where(
+                    w_sum > 0, rgb_avg, nxt[ny0:ny0 + nth, nx0:nx0 + ntw, :3]
+                )
+                nxt[ny0:ny0 + nth, nx0:nx0 + ntw, 3] = np.where(
+                    w_sum[..., 0] >= 2, cutout_alpha, 0
+                ).astype(np.uint8)
+            else:
+                nxt[ny0:ny0 + nth, nx0:nx0 + ntw, 3] = np.maximum(
+                    nxt[ny0:ny0 + nth, nx0:nx0 + ntw, 3], solid_alpha
+                )
+        if nxt.shape[0] < 4:
+            nxt[..., 3] = np.maximum(nxt[..., 3], solid_alpha)
+        payloads.append(dds._level_payload(nxt))
+        cur = nxt
+    return dds.pack_dds(payloads, SIZE)
