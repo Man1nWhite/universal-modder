@@ -288,24 +288,29 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 5. **Masks.** Any heist mask parented to the head will sit on the head's pivot, not on Geralt's
    skull — report it only if it is grossly inside or outside.
 
-## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113 + D114)
+## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113 + D114 + D118)
 
 Pack to install: `dist/Miranda/Miranda_Custom_over_Hila.zip` → extract the `Miranda Custom over Hila`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack. Hila only.
 
 1. **Only the head changed.** OfficeSuite/the vanilla outfit and the arms stay as installed; the hair
    should now be the long custom-outfit hair rather than a bob.
-2. **Placement.** Eyes at Hila's own height and spacing, chin clear of the collar; the neck tile is
-   this pack's own, so a black or smeared neck is a report.
+2. **Placement and eyes (updated, D118).** Eyes sit at Hila's own height and spacing, now wearing
+   `references/textures/Miranda_Eyes_Diff.zip` (crisp blue iris detail and upper-left catchlights,
+   reflected in the HUD character icon too); chin clear of the collar; the neck tile is this pack's
+   own, so a black or smeared neck is a report.
 3. **Hair over the shoulders.** The long hair is a masked curtain past the collar. Report it cutting
    into the suit, floating off the shoulder, or the shoulder clipping through it.
-4. **Lashes and brows (re-cut, D114).** The first build drew the lashes as solid black wings: at the
-   0.25 cutout threshold the fan's gaps filled in. They are now cut at 0.5, which keeps 0.232 of the tile
-   — vanilla Hila's own lash coverage — and their albedo is vanilla's own `(16, 12, 8)` instead of pure
-   black. What to look at: individual strands with visible gaps, not one card; brows still drawn.
-5. **Hair glare (re-cut, D114).** The first build's hair glared. The card albedo is lifted out of the
-   near-black it is authored in (p50 6 -> 30, still black hair). What to look at: strand separation under
-   the game's key light rather than one glossy black mass. If it still glares, the remaining levers are the
-   strand normal amplitude or a specular slot — report which.
+4. **Lashes and brows (re-cut, D114 + D118).** The first build drew the lashes as solid black wings: at the
+   0.25 cutout threshold the fan's gaps filled in. They are cut at 0.5, which keeps 0.232 of the tile
+   — vanilla Hila's own lash coverage — with vanilla's `(16, 12, 8)` albedo and matte `20/255` cutout
+   alpha across the mip chain. What to look at: individual strands with visible gaps, not one card; brows still drawn.
+5. **Hair glare and raven-black colour (re-cut, D118).** D114 lifted `Diff Brown.tga` ~5x (turning the
+   hair chestnut brown against the neutral-black scalp) while leaving `diffuse.a = 255` gloss and
+   un-orthonormalized tangents. D118 composes neutral raven-black strand diffuse from
+   `HMF_HIR_PROMiranda_Spec.tga` (`BC3 mean ~ 19/18/16`, matching `Scalp_Diff`), lowers cutout gloss
+   alpha to `20` with coverage-preserving mips, orthonormalizes `g_head` tangents, and damps hair
+   normal XY (`0.45`). What to look at: natural dark/black hair matching the hairline with individual
+   strand separation and no wet-plastic white glare under lobby or heist key lights.
 6. **Glasses, beret and any mask.** They were fitted to Hila's own head envelope (D100); try them and
    report any new intersection — each one is another envelope point to measure.

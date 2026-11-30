@@ -43,6 +43,7 @@ import dds  # noqa: E402
 import determinism  # noqa: E402
 import xps_head_atlas as atlas_mod  # noqa: E402
 import xps_head_plans as plans  # noqa: E402
+import xps_import as xi  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 
@@ -109,11 +110,73 @@ def lift_crushed_art(rgba: np.ndarray, *, floor: float, pivot: float,
     return arr.astype(np.uint8)
 
 
-def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict[str, float]]) -> dict[str, np.ndarray]:
-    """Apply the per-tile art fixes a plan asks for (`HeadPlan.extra["card_art"]`)."""
+def infuse_strand_spec(
+    rgba: np.ndarray,
+    spec_rgba: np.ndarray,
+    *,
+    base: float,
+    spec_gain: float,
+    lum_gain: float,
+    rgb: tuple[float, float, float] = (1.0, 1.0, 1.0),
+) -> np.ndarray:
+    """Compose raven-black strand diffuse from a flat dark base + per-strand spec mask.
+
+    UE3/ME2 hair cards store a nearly flat dark base in `_Diff` (whose 2.3:1.0 R:B
+    skew turns chestnut brown if multiplied) while painting individual hair strands in
+    `_Spec`. Mapping the greyscale `_Spec` strand relief plus `_Diff` luminance onto a
+    neutral dark raven-black range preserves natural black hair colour matching
+    `Scalp_Diff` while giving each lock visible strand separation without specular glare.
+    """
+    src = np.asarray(rgba, dtype=np.uint8)
+    out = src.copy()
+    lum = (
+        0.299 * src[..., 0].astype(np.float64)
+        + 0.587 * src[..., 1].astype(np.float64)
+        + 0.114 * src[..., 2].astype(np.float64)
+    ) / 255.0
+    sp = np.asarray(spec_rgba[..., 0], dtype=np.float64) / 255.0
+    curve = 0.45 * sp + 0.55 * (sp * sp)
+    val = base + spec_gain * curve + lum_gain * lum
+    rw, gw, bw = rgb
+    out[..., 0] = determinism.floor8(val * rw, "hair_strand_r")
+    out[..., 1] = determinism.floor8(val * gw, "hair_strand_g")
+    out[..., 2] = determinism.floor8(val * bw, "hair_strand_b")
+    return out
+
+
+def attenuate_normal_xy(nm_rgba: np.ndarray, strength: float) -> np.ndarray:
+    """Scale PD2 normal-map tangent XY channels (G=Y, A=X) toward neutral 128."""
+    out = nm_rgba.copy()
+    num = int(round(strength * 1000.0))
+    for ch in (1, 3):
+        centered = out[..., ch].astype(np.int32) - 128
+        scaled = (centered * num + 128000 + 500) // 1000
+        out[..., ch] = np.clip(scaled, 0, 255).astype(np.uint8)
+    return out
+
+
+def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict]) -> dict[str, np.ndarray]:
+    """Apply the per-tile art fixes a plan asks for (`HeadPlan.card_art`)."""
     out = dict(images)
+    scenes: dict[str, xi.XpsScene] = {}
     for tile, spec in art.items():
-        if tile in out:
+        if tile not in out:
+            continue
+        if "spec" in spec:
+            arch = spec["spec_archive"]
+            if arch not in scenes:
+                scenes[arch] = xi.XpsScene.open(f"{plans.ROOT_REFERENCES}/{arch}")
+            h, w = out[tile].shape[:2]
+            spec_im = atlas_mod.fit_image(scenes[arch].texture(spec["spec"]), (w, h))
+            out[tile] = infuse_strand_spec(
+                out[tile],
+                spec_im,
+                base=spec["base"],
+                spec_gain=spec["spec_gain"],
+                lum_gain=spec["lum_gain"],
+                rgb=tuple(spec.get("rgb", (1.0, 1.0, 1.0))),
+            )
+        else:
             out[tile] = lift_crushed_art(
                 out[tile], floor=spec["floor"], pivot=spec["pivot"], tint=spec.get("tint"))
     return out
@@ -163,6 +226,7 @@ def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
         jaw_lift=7.5,
         single_atom=False,
         double_side_atom1=True,
+        orthonormal_tangents=plan.orthonormal_tangents,
     )
     return packed, atom0, atom1
 
@@ -170,7 +234,11 @@ def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
 def _diffuse_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray]) -> np.ndarray:
     """The pack's `_head_df`: one atlas, the cutouts cut at the thresholds the plan names."""
     return atlas_mod.build(
-        atlas_mod.HEAD_TILES, images, normal=False, cutout_tiles={"hair", "lashes"},
+        atlas_mod.HEAD_TILES,
+        images,
+        normal=False,
+        cutout_tiles={"hair", "lashes"},
+        cutout_alpha=plan.cutout_alpha,
         cutout_coverage=plan.cutout_coverage or 0.25,
     )
 
@@ -217,7 +285,10 @@ def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray]) -> np.nda
         tile = atlas_mod.HEAD_TILES[part_plan.tile]
         image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
         image = atlas_mod.fit_image(Image.fromarray(image), (tile.w, tile.h))
-        normals[part_plan.tile] = dds.pd2_normal_channels(image, invert_y=True)
+        nm_tile = dds.pd2_normal_channels(image, invert_y=True)
+        if part_plan.tile in plan.normal_strength:
+            nm_tile = attenuate_normal_xy(nm_tile, plan.normal_strength[part_plan.tile])
+        normals[part_plan.tile] = nm_tile
     return atlas_mod.build(
         atlas_mod.HEAD_TILES, normals, normal=True,
     )
@@ -229,7 +300,16 @@ def _head_textures(
 ) -> tuple[bytes, bytes]:
     df = _diffuse_atlas(plan, images)
     nm = _normal_atlas(plan, images)
-    return atlas_mod.encode(df), atlas_mod.encode(nm)
+    if plan.cutout_alpha < 255:
+        df_dds = atlas_mod.encode(
+            df,
+            tiles=atlas_mod.HEAD_TILES,
+            cutout_tiles={"hair", "lashes"},
+            cutout_alpha=plan.cutout_alpha,
+        )
+    else:
+        df_dds = atlas_mod.encode(df)
+    return df_dds, atlas_mod.encode(nm)
 
 
 def patch_hila_head_and_hair(xml_bytes: bytes) -> bytes:
