@@ -235,6 +235,26 @@ def test_status_only_names_inputs_and_targets_that_exist():
     assert set(status.TARGETS.values()) <= targets
 
 
+@pytest.mark.parametrize("present", [True, False])
+def test_the_2b_templates_and_garment_maps_are_build_inputs(tmp_path, monkeypatch, present: bool):
+    """`inputs` has to go false when one is gone, or `status` says ready and `make bunny` fails.
+
+    The two 2B template models and the ten garment maps `build_honoko2_dae.py` reads were
+    deleted with the LAS chain and restored the same day (D117). None of them was in
+    `INPUTS`, so a checkout without them still reported `"inputs": true, "ready": true`.
+    """
+    status = _load()
+    checkout = tmp_path / "checkout"
+    for rel in status.INPUTS:
+        if rel == "references/templates/2b/2b.model" and not present:
+            continue
+        target = checkout / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.symlink_to(REPO / rel)
+    monkeypatch.setattr(status, "REPO", checkout)
+    assert status.collect()["env"]["inputs"] is present
+
+
 @pytest.mark.parametrize("builder", ["build_honoko2_dae"])
 def test_builders_default_to_the_templates(builder, tmp_path, monkeypatch):
     """`--templates` is optional: a builder looks where extract_2b.py says the 2B models are.

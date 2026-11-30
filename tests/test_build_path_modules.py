@@ -59,6 +59,25 @@ def test_the_glb_container_is_a_valid_two_chunk_file():
     assert document["buffers"][0]["byteLength"] <= bin_len
 
 
+@pytest.mark.parametrize("payload_len", [1, 2, 3, 4])
+def test_an_unaligned_last_view_gets_a_header_that_matches_the_file(payload_len: int):
+    """`total` was computed before the BIN chunk was padded, so a 1-3 byte tail mis-stated it.
+
+    A GLB whose header length disagrees with its own byte count is rejected by loaders, and
+    `178 == len(data)` only held when the last bufferView happened to end 4-byte aligned.
+    """
+    glb = tmc_export.Glb()
+    glb.add_view(b"x" * payload_len, None)
+    data = glb.build({"asset": {"version": "2.0"}})
+
+    assert struct.unpack_from("<I", data, 8)[0] == len(data)
+    assert len(data) % 4 == 0
+    json_len = struct.unpack_from("<I", data, 12)[0]
+    document = json.loads(data[20:20 + json_len])
+    bin_len = struct.unpack_from("<I", data, 20 + json_len)[0]
+    assert bin_len == document["buffers"][0]["byteLength"], "the BIN chunk length is the buffer length"
+
+
 # ------------------------------------------------------------------- trace_run
 
 def _digest(pair) -> tuple[str, str]:

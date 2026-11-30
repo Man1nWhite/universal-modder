@@ -113,3 +113,31 @@ def test_a_vtx_from_another_format_version_is_refused():
     struct.pack_into("<i", bad, 0, 6)
     with pytest.raises(source_model.SourceModelError, match="unsupported VTX version"):
         source_model._read_vtx_meshes(bytes(bad), [])
+
+
+def test_every_bodygroup_model_is_walked_when_all_models_is_asked_for():
+    """DOA5 ships body/glasses/bra/head variants as bodypart models, and needs all of them."""
+    meshes = source_model._read_vtx_meshes_all_models(build_vtx(models=2, bodyparts=2))
+    assert [m[0] for m in meshes] == [0, 1, 2, 3]
+    assert [tri for _, tri in meshes] == [
+        [(10, 11, 12)], [(20, 21, 22)],     # model 0 and model 1 of bodypart 0
+        [(10, 11, 12)], [(20, 21, 22)],     # ... and of bodypart 1
+    ]
+
+
+def test_a_truncated_vtx_raises_even_when_the_group_starts_late():
+    """The bounds check has to add the group's own offset (`go`), not just the view's.
+
+    `go` is non-zero in any real file — the strip group sits after the mesh header — so
+    checking `vert_off + num_verts * 9` alone compared a short local offset against the
+    file length and passed on a truncated file.
+    """
+    short = build_vtx()[:-40]      # cuts into the strip group's vertex array
+    with pytest.raises(source_model.SourceModelError, match="VTX vertex array out of range"):
+        source_model._read_vtx_meshes(short, [])
+
+
+def test_an_unterminated_string_is_a_corrupt_file_not_an_index_error():
+    assert source_model._cstr(b"xabc\x00", 1) == "abc"
+    with pytest.raises(source_model.SourceModelError, match="unterminated string"):
+        source_model._cstr(b"abc", 0)

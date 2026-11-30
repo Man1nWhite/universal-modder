@@ -628,9 +628,7 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(raw)
     out_resolved = args.out.resolve()
-    sha = write_pack_checksum(
-        out_resolved, None if not out_resolved.is_relative_to(ROOT / "dist") else ROOT
-    )
+    sha = write_pack_checksum(out_resolved, ROOT)
     rel = out_resolved.relative_to(ROOT).as_posix() if out_resolved.is_relative_to(ROOT) else str(args.out)
     print(f"wrote {rel} ({len(raw):,} bytes, {len(files)} files) sha256={sha[:16]}...")
     return 0

@@ -43,9 +43,13 @@ def test_a_tracked_template_that_is_not_the_archives_bytes_is_refused(tmp_path, 
 
 
 def test_the_tracked_models_are_what_the_archive_holds():
-    """The tracked 2b.model / fps_2b.model hash to the values extract_2b records for them."""
-    if not extract_2b.RAR.is_file():
-        pytest.skip("the 2B reference archive is not in this checkout")
+    """The tracked 2b.model / fps_2b.model hash to the values extract_2b records for them.
+
+    This asserted nothing on a checkout without `2b.rar` — and `2b.rar` was deleted for good
+    (D115, D117), so it skipped on every run while claiming to check the tracked models. The
+    body never read the archive: it hashes the two tracked templates against `SHA256`, which
+    is what a checkout can actually verify.
+    """
     assert extract_2b.ready(), extract_2b.describe()
     for name, digest in extract_2b.SHA256.items():
         assert extract_2b.sha256_file(extract_2b.TEMPLATES / name) == digest, name

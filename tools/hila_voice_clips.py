@@ -461,8 +461,10 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
         slot = row["slot"]
         if slot in removed or slot in slot_file:
             continue
-        piece = pick_piece_for_slot(slot, "", oggs, splits, used)
-        path, idx, a, b, _score = piece
+        # `pick_piece_for_slot` returns `((path, idx, a, b), score)`, and `b` is None for a
+        # clip with no phrase split (its window is the whole take). Unpacking it as a 5-tuple
+        # raised `ValueError` on the first slot no pick answers.
+        (path, idx, a, b), _score = pick_piece_for_slot(slot, "", oggs, splits, used)
         slot_piece[slot] = (path, idx, a, b)
         slot_file[slot] = path
     # one row per slot: the cut table is per voice-line id, and several ids answer
@@ -479,8 +481,9 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
             cut = pk["cut_line"]
         # a spliced pick is as long as its pieces, not as long as the span it covers
         ranges = parse_splits(pk.get("splits", "")) if pk else []
-        heard = sum(e - s_ for s_, e in ranges) if ranges else b - a
-        out.append([slot, cut, Path(path).name, idx, f"{a:.3f}", f"{b:.3f}",
+        # no split and no end: the whole take, whose length this table does not know
+        heard = sum(e - s_ for s_, e in ranges) if ranges else (0.0 if b is None else b - a)
+        out.append([slot, cut, Path(path).name, idx, f"{a:.3f}", f"{b:.3f}" if b is not None else "",
                     f"{heard:.3f}", pk.get("splits", "") if pk else ""])
     return out
 

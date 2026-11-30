@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -127,9 +128,11 @@ def scene_parts(mesh: dict) -> dict[str, dict]:
     value, so its corners are the triangle soup the `.dff` route starts from: emit one
     vertex per (triangle, corner) and let `deduplicate_mesh` weld it back.
 
-    The normals are the scene's own per-corner normals, not recomputed from the
-    triangles; on a head whose hair is separate cutout cards the two differ, and the
-    scene's are the ones the owner sculpted against.
+    The normals are ``face_normals()`` — area-weighted vertex normals recomputed from the
+    triangles — not the scene's own per-corner normals. `read_mesh()` does not carry
+    `corner_normals`, so the branch below that would read them never runs: the shipped
+    pack's bytes are the recomputed ones (D101, D102). Passing the scene's normals would be
+    a different, unverified shade, and it moves the tracked bytes; leave it as it is.
     """
     import numpy as np
 
@@ -169,19 +172,19 @@ def face_normals(positions, triangles):
     return normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
 
 
-def build() -> Path:
+def build(out_path: Path = PACK) -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
     fitted = dict(mesh, positions=fit_positions_to_old_hoxton(mesh["positions"]))
     v1.build_arivus_hoxton_mod(
         v1.ensure_suit_reference(v1.EXTRACT_DIR / "suit_extract"),
-        [PACK],
+        [out_path],
         parts=scene_parts(fitted),
         prefix=PREFIX,
         # the scene already carries the D79 skirt
         close_neck=False,
     )
-    return PACK
+    return out_path
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -192,9 +195,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.check:
         build()
         return 0
+    # `--check` writes nothing: the rebuild goes to a temporary directory, so the tracked
+    # zip, its sidecar and their modification times are exactly as they were. It used to
+    # call `build()` and overwrite dist/ with the rebuild it was only supposed to compare.
     before = PACK.read_bytes()
-    build()
-    after = PACK.read_bytes()
+    with tempfile.TemporaryDirectory(prefix="arivus_v2_check_") as td:
+        after = build(Path(td) / PACK.name).read_bytes()
     if before != after:
         print(f"{PACK.name}: rebuilt bytes differ from the tracked ones")
         return 1

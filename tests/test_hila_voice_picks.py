@@ -114,6 +114,31 @@ def test_a_pick_window_is_a_positive_window_inside_its_source():
         assert heard < 6.0, row["slot"]
 
 
+@pytest.mark.parametrize("with_split", [False, True])
+def test_a_slot_no_pick_answers_falls_back_without_crashing(with_split: bool):
+    """`manifest_rows` unpacked the fallback pick as a five-tuple; it returns two.
+
+    `pick_piece_for_slot` returns `((path, idx, a, b), score)`, and `b` is None for a clip
+    with no phrase split, so the first slot without a curated pick raised `ValueError`
+    before `TypeError`. Every slot has a pick today, which is why nothing failed.
+    """
+    oggs = [(1024, "hila_bark_01.ogg", "voice/Голос Лоусон/hila_bark_01.ogg")]
+    splits = {"hila_bark_01.ogg": [(0.25, 1.10)]} if with_split else {}
+    rows = vo.manifest_rows([{"slot": "bark_x", "cut_line": "line"}], {}, oggs, splits)
+
+    header, body = rows[0], rows[1:]
+    assert header[:4] == ["slot", "cut_line", "source_ogg", "piece"]
+    assert len(body) == 1, body
+    slot, cut, source, piece, start, end, duration, split_col = body[0]
+    assert (slot, cut, source, piece) == ("bark_x", "line", "hila_bark_01.ogg", 0)
+    assert len(body[0]) == len(header)
+    if with_split:
+        assert (start, end, duration) == ("0.250", "1.100", "0.850") and split_col == ""
+    else:
+        # no split and no end: the whole take, and a table that does not claim to know how long
+        assert end == "" and duration == "0.000"
+
+
 def test_only_the_stream_pack_ships():
     """D61: the BeardLib `SoundsModule` pack is gone, and nothing builds it back."""
     # D61 retired it; 2026-11-29 retired the last `dist/Hila` content, so dist_paths no longer

@@ -177,6 +177,29 @@ def test_the_pack_is_tracked_and_has_a_builder():
     assert make_target(PACK.stem) == "heads_v2"
 
 
+def test_check_rebuilds_into_a_temporary_directory_and_writes_nothing(monkeypatch):
+    """`--check` compares the tracked bytes; it used to rebuild straight over them.
+
+    It called `build()`, which writes `dist/Arivus/Arivus_over_Hoxton_v2.zip` and its
+    `.sha256` — so the "check" replaced both the pack and the sidecar it was measuring,
+    and a rebuild that did not reproduce the tracked bytes still left the tree modified.
+    """
+    sidecar = PACK.with_name(PACK.name + ".sha256")
+    wrote: list[Path] = []
+
+    def fake_build(_suit_dir, out_paths, *, parts, prefix, close_neck):
+        assert len(out_paths) == 1, out_paths
+        wrote.append(out_paths[0])
+        out_paths[0].write_bytes(PACK.read_bytes())      # a rebuild that reproduces the bytes
+
+    monkeypatch.setattr(bav2.v1, "build_arivus_hoxton_mod", fake_build)
+    before = (PACK.read_bytes(), PACK.stat().st_mtime_ns, sidecar.read_bytes())
+    assert bav2.main(["--check"]) == 0
+    assert wrote and not wrote[0].parent.is_relative_to(ROOT / "dist"), wrote
+    assert (PACK.read_bytes(), PACK.stat().st_mtime_ns, sidecar.read_bytes()) == before
+    assert not wrote[0].exists(), "the temporary rebuild directory is cleaned up"
+
+
 def test_the_digest_is_the_tracked_scene():
     """The builder reads this file, so the file must be the archive it names."""
     document = json.loads(MESH.read_text())

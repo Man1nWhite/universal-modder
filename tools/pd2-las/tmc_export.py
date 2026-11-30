@@ -73,6 +73,11 @@ class Glb:
         return len(self.accessors) - 1
 
     def build(self, json_dict: dict) -> bytes:
+        # Pad the BIN chunk before the header is computed: the header's total length and
+        # `buffers[0].byteLength` must describe the bytes that are actually written, and the
+        # chunk length in front of the chunk has to be a multiple of 4. Padding last (as this
+        # did) wrote a total that was 1-3 bytes short whenever the final bufferView was unaligned.
+        self._pad(4)
         gltf = json_dict
         gltf["buffers"] = [{"byteLength": len(self.buf)}]
         gltf["bufferViews"] = self.views
@@ -83,8 +88,6 @@ class Glb:
         total = 12 + 8 + len(js) + 8 + len(self.buf)
         out = struct.pack("<4s2I", b"glTF", 2, total)
         out += struct.pack("<2I", len(js), 0x4E4F534A) + js
-        while len(self.buf) % 4:
-            self.buf.append(0)
         out += struct.pack("<2I", len(self.buf), 0x004E4942) + bytes(self.buf)
         return out
 
@@ -154,13 +157,17 @@ def main() -> int:
     out_path = Path(args.out_glb) if args.out_glb else Path(args.tmc_path).with_suffix(".rigged.glb")
 
     g = Glb()
+    # JOINTS_0 is unsigned short past 256 nodes: a byte cannot name index 256. The shipped Honoka
+    # HieLay is 171 nodes, so this stayed a byte by luck rather than by check.
+    joints_component, joints_dtype = ((USHORT, np.uint16) if tm.node_count > 256
+                                      else (UBYTE, np.uint8))
 
     # --- skin accessors ------------------------------------------------------
     ibm = np.stack([np.linalg.inv(col_global[i]) for i in range(tm.node_count)]).astype(np.float32)
     # glTF MAT4 floats are per-matrix column-major runs == flatten-C of the
     # transpose; add_accessor flattens C-contiguous, so hand it the transpose.
     ibm_cm = np.ascontiguousarray(ibm.transpose(0, 2, 1))
-    ibm_acc = g.add_accessor(ibm_cm, FLOAT, "MAT4", None, 171)
+    ibm_acc = g.add_accessor(ibm_cm, FLOAT, "MAT4", None, tm.node_count)
 
     # --- nodes / hierarchy ---------------------------------------------------
     nodes = []
@@ -195,13 +202,13 @@ def main() -> int:
         w[placeholder] = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
         joints = joints.copy()
         joints[placeholder] = 0
-        joints = joints.astype(np.uint8)
+        joints = joints.astype(joints_dtype)
 
         pos_acc = g.add_accessor(pos, FLOAT, "VEC3", ARRAY_BUFFER, len(pos))
         nrm_acc = g.add_accessor(nrm, FLOAT, "VEC3", ARRAY_BUFFER, len(nrm))
         uv_acc = g.add_accessor(uv, FLOAT, "VEC2", ARRAY_BUFFER, len(uv))
         tan_acc = g.add_accessor(tan, FLOAT, "VEC4", ARRAY_BUFFER, len(tan)) if tan is not None else None
-        jnt_acc = g.add_accessor(joints, UBYTE, "VEC4", ARRAY_BUFFER, len(joints))
+        jnt_acc = g.add_accessor(joints, joints_component, "VEC4", ARRAY_BUFFER, len(joints))
         wgt_acc = g.add_accessor(w, FLOAT, "VEC4", ARRAY_BUFFER, len(w))
         max_idx = int(m.indices.max()) if len(m.indices) else 0
         idx_flat = m.indices.reshape(-1)

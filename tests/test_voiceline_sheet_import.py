@@ -100,7 +100,7 @@ def test_the_importer_never_writes_a_bank_table_or_dist(tmp_path, monkeypatch):
     assert {p.name for p in tmp_path.iterdir()} == {"regular_vox.csv", "regular_vox_keys.csv"}
 
 
-def test_a_pipe_table_is_read_like_the_export():
+def test_a_pipe_table_is_read_like_the_export(tmp_path):
     """What a page reader returns: the id column is the unlabeled one before `Who`."""
     table = "\n".join([
         "|     |     |     |     |",
@@ -111,12 +111,11 @@ def test_a_pipe_table_is_read_like_the_export():
         "| 71550 | Clover | Woohoo, that Taser just went tits up! |  |",
         "| 413529 | Wolf | Taser! | control phase |",
     ])
-    path = REPO / "tests" / "fixtures" / "_pipe_sheet.csv"
-    try:
-        path.write_text(table + "\n", encoding="utf-8")
-        rows = sheet.normalize(sheet.read_rows(path), "pipe")
-    finally:
-        path.unlink()
+    # `tmp_path`, not tests/fixtures/: the fixture directory is tracked, and a test that
+    # writes there leaves a file behind when it fails between the write and the unlink.
+    path = tmp_path / "_pipe_sheet.csv"
+    path.write_text(table + "\n", encoding="utf-8")
+    rows = sheet.normalize(sheet.read_rows(path), "pipe")
     assert [r["id"] for r in rows] == ["71550", "413529"]
     assert rows[1]["notes"] == "control phase"
     assert rows[1]["who"] == "Wolf"

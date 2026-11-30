@@ -61,6 +61,23 @@ INPUTS = (
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",
     "references/honoka/Tex_07(L_7)3.dds",
     "references/honoka/Tex_23(L_23)2.dds",
+    # `bunny` (OfficeSuite over Hop to It) builds the body from the 2B skeleton template and
+    # reads ten garment maps that the atlas never overrides. They were deleted with the LAS
+    # chain and restored in D117; leaving them out of this tuple made `status` report
+    # "inputs": true while `make bunny` failed on a missing file.
+    "references/templates/2b/2b.model",
+    "references/templates/2b/fps_2b.model",
+    "references/templates/Outfit for Honoka-109-1-1-1628020933.zip",
+    "references/honoka/L_3.dds",
+    "references/honoka/L_4.dds",
+    "references/honoka/L_8.dds",
+    "references/honoka/L_14.dds",
+    "references/honoka/L_15.dds",
+    "references/honoka/L_17.dds",
+    "references/honoka/L_18.dds",
+    "references/honoka/L_20.dds",
+    "references/honoka/L_21.dds",
+    "references/honoka/L_24.dds",
     # the stream targets: the container pack, and the clips the two VO routes cut from
     "references/voice/Tokoyami Hila.7z",
     "references/voice/Голос Лоусон.7z",
@@ -124,7 +141,9 @@ def venv_versions() -> dict[str, str]:
     for site in list((REPO / ".venv").glob("lib/python*/site-packages")) + [
             REPO / ".venv" / "Lib" / "site-packages"]:
         for info in site.glob("*.dist-info"):
-            name, _, version = info.name[:-len(".dist-info")].partition("-")
+            # `rpartition`: `imageio_ffmpeg-0.6.0.dist-info` is fine either way, but a name
+            # that itself holds a hyphen (or a local version tag) splits wrong from the left.
+            name, _, version = info.name[:-len(".dist-info")].rpartition("-")
             name = name.lower().replace("_", "-")   # dist-info spells imageio_ffmpeg
             if name in PINNED:
                 found[name] = version

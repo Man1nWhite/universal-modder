@@ -171,6 +171,57 @@ def test_traversal_in_a_file_name_is_refused():
         gma.GmaArchive(build_gma({"../../evil.dll": b"x"}))
 
 
+def test_a_path_that_normalises_to_nothing_is_refused():
+    """`""` and `"."` normalised to the empty string, which every caller then wrote to."""
+    import vpk
+
+    for bad in ("", ".", "./", "//"):
+        with pytest.raises(gma.GmaError, match="unsafe entry path"):
+            gma._safe_rel_path(bad)
+        with pytest.raises(vpk.VpkError, match="unsafe entry path"):
+            vpk._safe_rel_path(bad)
+
+
+def _vpk_with(ext: str, folder: str, stem: str, payload: bytes) -> bytes:
+    """A single-file VPK v1: one ext/folder/stem entry holding `payload` inline."""
+    import vpk
+
+    tree = (_cstr(ext) + _cstr(folder) + _cstr(stem)
+            + struct.pack("<IHHIIH", zlib.crc32(payload), 0, vpk.INLINE_ARCHIVE,
+                          0, len(payload), 0xFFFF)
+            + b"\x00" * 3)
+    return struct.pack("<III", vpk.VPK_SIGNATURE, 1, len(tree)) + tree + payload
+
+
+def test_a_vpk_entry_with_no_extension_does_not_grow_a_dot():
+    """Valve spells "no extension" as a single space, not an empty string."""
+    import vpk
+
+    assert [e.path for e in vpk.VpkArchive(_vpk_with(" ", "materials", "readme", b"x")).entries] \
+        == ["materials/readme"]
+    assert [e.path for e in vpk.VpkArchive(_vpk_with("txt", "materials", "readme", b"x")).entries] \
+        == ["materials/readme.txt"]
+
+
+def test_a_vpk_tree_string_may_not_run_into_the_entry_data():
+    """The tree is one region; a string inside it ends before the inline entry body.
+
+    The last terminator is dropped on purpose, and the payload starts with a NUL: an
+    unbounded search for the terminator finds that byte, reads the string as empty and
+    accepts a truncated tree instead of reporting it.
+    """
+    import vpk
+
+    payload = b"\x00payload"
+    tree = (_cstr("txt") + _cstr("materials") + _cstr("readme")
+            + struct.pack("<IHHIIH", zlib.crc32(payload), 0, vpk.INLINE_ARCHIVE,
+                          0, len(payload), 0xFFFF)
+            + b"\x00\x00")                     # no final ext-list terminator
+    blob = struct.pack("<III", vpk.VPK_SIGNATURE, 1, len(tree)) + tree + payload
+    with pytest.raises(vpk.VpkError, match="unterminated string in the VPK tree"):
+        vpk.VpkArchive(bytes(blob))
+
+
 def test_v1_has_no_required_content_list():
     arc = gma.GmaArchive(build_gma(FILES, version=1, required_content=("ignored",)))
     assert arc.title == "Test Addon"

@@ -57,7 +57,7 @@ ENTRY = re.compile(r"^(#{2,3}) D(\d+)\b(.*)$")
 SECTION = re.compile(r"^## (?!D\d)(.+)$")
 FIELD = re.compile(r"^- \*\*([^*]+?)\*\*")
 #: `D<n>` inside prose or a comment; not inside a hex digest or an identifier
-CITE = re.compile(r"(?<![A-Za-z0-9])D(\d{1,2})(?![0-9A-Za-z])")
+CITE = re.compile(r"(?<![A-Za-z0-9])D(\d+)(?![0-9A-Za-z])")
 
 
 def entries() -> list[dict]:

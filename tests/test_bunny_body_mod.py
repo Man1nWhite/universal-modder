@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 
+import build_bunny_body_mod as bunny  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import dmodel  # noqa: E402
 import hila_texture_atlas as hta  # noqa: E402
@@ -79,6 +80,22 @@ def _worlds(mf: dm.ModelFile) -> tuple[dict[int, dict], dict[int, np.ndarray]]:
     for sid in objs:
         get(sid)
     return objs, out
+
+
+def test_a_scratch_out_path_writes_a_portable_sidecar(tmp_path: Path, monkeypatch):
+    """`--out build/OfficeSuite_over_Bunny.zip`, the module docstring's own example, must work.
+
+    It used to pass `None` as the sidecar `root`, and `write_checksum` then called
+    `None.resolve()`: an `AttributeError` for every output outside `dist/`.
+    """
+    monkeypatch.setattr(bunny, "build_members", lambda **_kwargs: {"a/test.txt": b"ok"})
+    monkeypatch.setattr(bunny.determinism, "enter", lambda *_args, **_kwargs: None)
+    out = tmp_path / "scratch.zip"
+    assert bunny.main(["--out", str(out)]) == 0
+    sidecar = out.with_name(out.name + ".sha256")
+    assert out.is_file() and sidecar.is_file()
+    assert sidecar.read_text(encoding="utf-8").endswith("  scratch.zip\n")
+    assert verify_checksum(out, ROOT, portable=True) == hashlib.sha256(out.read_bytes()).hexdigest()
 
 
 @needs_body

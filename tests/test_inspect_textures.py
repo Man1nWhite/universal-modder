@@ -123,6 +123,15 @@ def test_a_header_too_short_to_hold_depth_is_a_clean_error():
         vtfmod.parse_vtf(b"VTF\x00" + b"\x07\x00\x00\x00" + b"\x00" * 8)
 
 
+def test_a_zero_sized_vtf_is_refused():
+    """The fixture's own format number: BGRA8888 is 12, and a 0x0 image has no mips."""
+    import vtf as vtfmod
+
+    assert vtfmod.FORMAT_NAMES[12] == "BGRA8888"
+    with pytest.raises(vtfmod.VtfError, match="invalid VTF dimensions"):
+        vtfmod.parse_vtf(_vtf(width=0, height=0))
+
+
 # ------------------------------------------------------------------ VMT text
 
 def test_basetexture_is_found_inside_a_patch_block():

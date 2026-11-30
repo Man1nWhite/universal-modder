@@ -68,6 +68,16 @@ def test_the_record_says_how_it_is_organised():
     assert "never reuse one" in header
 
 
+def test_three_digit_citations_are_read_and_hex_ids_are_not():
+    """`D100`-`D120` are citations like `D9`; `D3D9` and `0xD100` are not.
+
+    `CITE` accepted one or two digits, so every citation from `D100` on was skipped silently —
+    including the broken ones, which is the case a gate exists for.
+    """
+    text = record._citable("See D99, D120, D999, D3D9, 0xD100")
+    assert record.CITE.findall(text) == ["99", "120", "999"]
+
+
 def test_the_check_runs_on_its_own():
     """A failing record must fail a gate, not just print: exit 1 is the contract."""
     done = subprocess.run([sys.executable, str(REPO / "tools" / "check_decisions_index.py")],

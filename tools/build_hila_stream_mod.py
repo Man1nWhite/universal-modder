@@ -222,6 +222,25 @@ def write_zip(out: Path, files: dict[str, bytes]) -> tuple[int, str]:
     return len(data), sha
 
 
+def _extracted_sources(source_dir: Path | None, wanted: set[str], dest: Path) -> dict[str, Path]:
+    """The source clips this build needs, as archive member -> file on disk.
+
+    `--source-dir` names a folder someone already unpacked ("Голос Лоусон"), and it was
+    accepted and ignored. Files found there are matched by name and used as they are; only
+    the members still missing are extracted from the archives, so a build can run with the
+    archives absent when the folder holds everything the picks name.
+    """
+    found: dict[str, Path] = {}
+    if source_dir is not None:
+        if not source_dir.is_dir():
+            raise SystemExit(f"--source-dir {source_dir} is not a directory")
+        by_name = {p.name: p for p in sorted(source_dir.rglob("*")) if p.is_file()}
+        found = {member: by_name[Path(member).name] for member in sorted(wanted)
+                 if Path(member).name in by_name}
+    found.update(vo.extract_selected(wanted - set(found), dest))
+    return found
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -255,62 +274,66 @@ def main(argv=None) -> int:
         raise SystemExit("hila_vorbis_ids.csv names ids that are not in the cuts table: "
                          + ", ".join(unknown))
 
-    work = tempfile.TemporaryDirectory(prefix="hila_stream_")
-    stage = Path(work.name)
     live = {slot: p for slot, p in picks.items() if slot not in remove_slots}
     by_base = {base: path for _size, base, path in vo.list_archive_oggs() + vo.list_mira_files()}
     wanted = {by_base[Path(p["source_ogg"]).name] for p in live.values()
               if Path(p["source_ogg"]).name in by_base}
-    extracted = vo.extract_selected(wanted, stage / "src")
 
-    clip = {}
-    for slot in sorted(set(live)):
-        dest, start, end = cut_clip(slot, picks[slot], by_base, extracted, stage, ff,
-                                    normalize=not args.no_normalize)
-        pcm = pcm_mono(dest, ff)
-        blob = wwise_ima.encode(pcm, 1)
-        channels, rate, data = wwise_ima.read(blob)
-        assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
-        clip[slot] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
-                      pcm.shape[0] // wwise_ima.FRAMES * wwise_ima.FRAMES)
+    # The temporary directory holds the cut clips, and is removed even when a clip fails to
+    # cut: it used to be a bare `TemporaryDirectory(...)` whose cleanup ran at interpreter
+    # exit, so a failed build left gigabytes of wav/ogg behind.
+    with tempfile.TemporaryDirectory(prefix="hila_stream_") as work:
+        stage = Path(work)
+        extracted = _extracted_sources(args.source_dir, wanted, stage / "src")
 
-    install = INSTALL + "/"
-    files = {
-        install + "main.xml": main_xml().encode("utf-8"),
-        install + "mod.txt": mod_txt().encode("utf-8"),
-    }
-    manifest = io.StringIO()
-    w = csv.writer(manifest, lineterminator="\n")
-    w.writerow(["hila_id", "slot", "also_slots", "cut_line", "source_ogg", "t_start", "t_end",
-                "clip_s", "frames", "stream_bytes", "skipped"])
-    seconds = 0.0
-    removed_ids = 0
-    for hila_id, slot, also in ids:
-        if slot in remove_slots:
-            removed_ids += 1
-            skipped = "removed: semantic fit < 8 (no take in LAWSON VOICE (PAYDAY 2).7z)"
-            start, end = 0.0, 0.0
-            clip_s, frames, blob = 0.0, 0, b""
-        elif hila_id in vorbis and not args.include_vorbis_ids:
-            blob, start, end, clip_s, frames = clip[slot]
-            skipped = "vorbis id left vanilla"
-        else:
-            blob, start, end, clip_s, frames = clip[slot]
-            skipped = ""
-        if not skipped:
-            files[f"{install}{BANK}/{hila_id}.stream"] = blob
-            seconds += clip_s
-        src_pick = picks.get(slot) or {}
-        w.writerow([hila_id, slot, also, src_pick.get("cut_line", ""), src_pick.get("source_ogg", ""),
-                    f"{start:.3f}", f"{end:.3f}", f"{clip_s:.3f}", frames, len(blob), skipped])
-    files[install + "hila_stream_map.csv"] = manifest.getvalue().encode("utf-8")
-    n_files = sum(1 for name in files if name.endswith(".stream"))
-    files[install + "README.txt"] = readme(n_files, len(ids), len(vorbis), seconds, removed_ids).encode("utf-8")
+        clip = {}
+        for slot in sorted(set(live)):
+            dest, start, end = cut_clip(slot, picks[slot], by_base, extracted, stage, ff,
+                                        normalize=not args.no_normalize)
+            pcm = pcm_mono(dest, ff)
+            blob = wwise_ima.encode(pcm, 1)
+            channels, rate, data = wwise_ima.read(blob)
+            assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
+            clip[slot] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
+                          pcm.shape[0] // wwise_ima.FRAMES * wwise_ima.FRAMES)
 
-    size, sha = write_zip(args.out, files)
-    print(f"wrote {args.out} ({size} bytes) sha256={sha[:12]}… streams={n_files} "
-          f"ids={len(ids)} slots={len(clip)} removed={removed_ids} audio={seconds:.0f}s")
-    return 0
+        install = INSTALL + "/"
+        files = {
+            install + "main.xml": main_xml().encode("utf-8"),
+            install + "mod.txt": mod_txt().encode("utf-8"),
+        }
+        manifest = io.StringIO()
+        w = csv.writer(manifest, lineterminator="\n")
+        w.writerow(["hila_id", "slot", "also_slots", "cut_line", "source_ogg", "t_start", "t_end",
+                    "clip_s", "frames", "stream_bytes", "skipped"])
+        seconds = 0.0
+        removed_ids = 0
+        for hila_id, slot, also in ids:
+            if slot in remove_slots:
+                removed_ids += 1
+                skipped = "removed: semantic fit < 8 (no take in LAWSON VOICE (PAYDAY 2).7z)"
+                start, end = 0.0, 0.0
+                clip_s, frames, blob = 0.0, 0, b""
+            elif hila_id in vorbis and not args.include_vorbis_ids:
+                blob, start, end, clip_s, frames = clip[slot]
+                skipped = "vorbis id left vanilla"
+            else:
+                blob, start, end, clip_s, frames = clip[slot]
+                skipped = ""
+            if not skipped:
+                files[f"{install}{BANK}/{hila_id}.stream"] = blob
+                seconds += clip_s
+            src_pick = picks.get(slot) or {}
+            w.writerow([hila_id, slot, also, src_pick.get("cut_line", ""), src_pick.get("source_ogg", ""),
+                        f"{start:.3f}", f"{end:.3f}", f"{clip_s:.3f}", frames, len(blob), skipped])
+        files[install + "hila_stream_map.csv"] = manifest.getvalue().encode("utf-8")
+        n_files = sum(1 for name in files if name.endswith(".stream"))
+        files[install + "README.txt"] = readme(n_files, len(ids), len(vorbis), seconds, removed_ids).encode("utf-8")
+
+        size, sha = write_zip(args.out, files)
+        print(f"wrote {args.out} ({size} bytes) sha256={sha[:12]}… streams={n_files} "
+              f"ids={len(ids)} slots={len(clip)} removed={removed_ids} audio={seconds:.0f}s")
+        return 0
 
 
 if __name__ == "__main__":

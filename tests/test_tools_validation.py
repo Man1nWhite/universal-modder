@@ -64,31 +64,31 @@ def test_pins_file_exists_and_valid():
 
 
 def test_check_skip_budget_validate_report_handles_ansi():
+    """A coloured report is the same report: the codes are stripped before it is judged."""
     sys.path.insert(0, str(TOOLS_PORT))
     from check_skip_budget import validate_report
-    # Report with ANSI codes should still validate
-    # The validate should handle ANSI stripping
-    # Create a minimal valid report
-    report = "test_foo.py::test_bar PASSED\nSKIPPED [2] tests/test_foo.py:1: needs ffmpeg\n2 passed, 2 skipped in 0.10s\n"
-    result = validate_report(report)
-    # May pass or fail depending on whether skips match, but shouldn't crash on ANSI
-    assert result is None or isinstance(result, str)
+    report = ("\x1b[33mtest_foo.py::test_bar PASSED\x1b[0m\n"
+              "\x1b[33mSKIPPED [2] tests/test_foo.py:1: needs ffmpeg\x1b[0m\n"
+              "\x1b[33m2 passed, 2 skipped in 0.10s\x1b[0m\n")
+    assert validate_report(report) is None, "a report with colour is still a valid report"
+    # and the same report without the skip details is still rejected
+    assert validate_report("\x1b[33m2 passed, 2 skipped in 0.10s\x1b[0m") == (
+        "pytest skip/xfail details do not match the summary (use -rsxX)")
 
 
 def test_check_skip_budget_summary_variations():
+    """Every summary shape is read; a skip count without its `-rsxX` lines is not accepted."""
     sys.path.insert(0, str(TOOLS_PORT))
     from check_skip_budget import validate_report
-    # Different pytest summary formats
+    expected = "pytest skip/xfail details do not match the summary (use -rsxX)"
     for summary in [
         "1 passed, 2 skipped in 0.5s",
         "== 1 passed, 2 skipped in 0.5s ==",
         "1 passed, 2 skipped, 1 warning in 0.5s",
-        "5 passed in 0.3s",
     ]:
-        report = f"test example\n{summary}\n"
-        result = validate_report(report)
-        # Should handle these without crashing
-        assert result is None or "no completed" not in result or isinstance(result, str)
+        assert validate_report(f"test example\n{summary}\n") == expected, summary
+    # no skips, no xfails: the summary alone is a complete report
+    assert validate_report("test example\n5 passed in 0.3s\n") is None
 
 
 def test_extract_2b_ready_check():
@@ -103,16 +103,15 @@ def test_extract_2b_ready_check():
 
 
 def test_dist_paths_consistency():
+    """A known pack resolves into its group folder; an unknown one raises, it does not guess."""
     sys.path.insert(0, str(TOOLS_LAS))
     from dist_paths import dist_path
-    # dist_path should give consistent paths for known packs
-    for name in ["Arivus_over_Hoxton_v2", "OfficeSuite_over_Bunny"]:
-        try:
-            path = dist_path(REPO, f"{name}.zip")
-            assert path.parent.exists() or path.parent.name in ("Miranda", "Geralt", "Arivus")
-        except (ValueError, FileNotFoundError):
-            # Some packs may not be in mapping, that's ok
-            pass
+    for name, group in [("Arivus_over_Hoxton_v2", "Arivus"), ("OfficeSuite_over_Bunny", "Miranda")]:
+        path = dist_path(REPO, f"{name}.zip")
+        assert path == REPO / "dist" / group / f"{name}.zip", path
+        assert dist_path(REPO, f"{name}.zip.sha256") == path.with_name(f"{name}.zip.sha256")
+    with pytest.raises(ValueError, match="Unknown distribution pack"):
+        dist_path(REPO, "not_a_pack.zip")
 
 
 def test_tools_have_docstrings():
