@@ -527,14 +527,21 @@ def test_check_never_writes_into_dist(tmp_path, monkeypatch):
     before = (PACK.read_bytes(), PACK.stat().st_mtime_ns,
               sidecar.read_bytes(), sidecar.stat().st_mtime_ns)
     seen: list[Path] = []
+    real_inner = bav2.v1.build_arivus_hoxton_mod
 
-    def fake_build(out_path: Path = PACK) -> Path:
-        seen.append(out_path)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_bytes(PACK.read_bytes())   # reproduce the tracked bytes
-        return out_path
+    def spy(reference, out_paths, **kwargs):
+        """Record where the *real* build() asked the v1 writer to write.
 
-    monkeypatch.setattr(bav2, "build", fake_build)
+        Mocking `bav2.build` itself would only prove main() passes some path to a
+        function called build; it would not prove build() forwards that path
+        rather than writing to its own default. The inner writer is the boundary
+        that actually touches the filesystem, so it is the one to watch. It still
+        runs, so the rebuild is real and the byte comparison still means something.
+        """
+        seen.extend(Path(p) for p in out_paths)
+        return real_inner(reference, out_paths, **kwargs)
+
+    monkeypatch.setattr(bav2.v1, "build_arivus_hoxton_mod", spy)
     assert bav2.main(["--check"]) == 0
     assert len(seen) == 1
     assert seen[0] != PACK and seen[0].parent != PACK.parent

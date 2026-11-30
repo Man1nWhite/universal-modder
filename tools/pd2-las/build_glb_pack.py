@@ -60,8 +60,12 @@ What is in the file
 - Two materials, mtr_head and mtr_hair. The hair and lashes are alpha-masked cards;
   the material keeps the pack's alphaMode MASK and alpha cutoff.
 - Both atlas tiles embedded as PNG, so the .glb needs no sidecar files. They are 2048x2048.
-- Four joints (the Diesel bones the head is weighted to) and skin weights. A Diesel .model
-  stores no bone parent section, so the joints are written flat, in bind pose.
+- Four joints (the Diesel bones the head is weighted to) and skin weights, named Hips,
+  Spine2, Neck and Head after the rig's own bones. A Diesel .model stores no bone parent
+  section, so the rig is flat: the joints are children of one identity node named
+  "skeleton", which glTF requires a skin to have, in bind pose. The root has no transform
+  of its own, so each joint stands at its own height in metres and posing a bone pivots
+  at that bone.
 
 Conventions (measured in tools/pd2-las/model_to_glb.py, not assumed)
 - glTF y-up metres, +Z toward the viewer; Diesel z-up centimetres.

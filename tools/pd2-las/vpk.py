@@ -121,6 +121,12 @@ class VpkArchive:
                     pos += 18
                     if terminator != 0xFFFF:
                         raise VpkError(f"{self.name}: bad tree terminator")
+                    # The preload is variable-length, so the fixed-record check above
+                    # does not cover it: a length that runs past the tree eats into the
+                    # entry bodies, and the slice still succeeds because those bytes
+                    # exist. The tree would then be parsed out of file content.
+                    if pos + preload_len > self._data_start:
+                        raise VpkError(f"{self.name}: preload data runs past the tree")
                     preload = data[pos : pos + preload_len]
                     pos += preload_len
                     if len(preload) != preload_len:

@@ -221,12 +221,17 @@ def run_builders(
     # One pool for the whole plan. A builder is submitted the moment its dependencies
     # finish (FIRST_COMPLETED), so `glb` starts as soon as `xps_heads` is done rather
     # than waiting for the slower independent builders in its wave.
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        running: dict[concurrent.futures.Future, str] = {}
-        submitted: set[str] = set()
-        first_err: BuildFailed | None = None
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=workers)
+    running: dict[concurrent.futures.Future, str] = {}
+    submitted: set[str] = set()
+    first_err: BuildFailed | None = None
+    try:
         while len(done) < len(plan):
             for name in ready():
+                # never queue more than the pool can run: a queued builder is work
+                # that has to be cancelled or waited for when another one fails
+                if len(running) >= workers:
+                    break
                 if name not in submitted:
                     running[pool.submit(_run_one_builder, name, plan[name], tree, env, logs, trace_dir)] = name
                     submitted.add(name)
@@ -246,8 +251,13 @@ def run_builders(
             if first_err is not None:
                 # stop launching new work; let the builders already running finish, then report
                 break
-        if first_err is not None:
-            raise first_err
+    finally:
+        # `with pool` would wait for the queued builders too, so a failure in one
+        # builder still paid for every other ready builder in the plan. Cancel what
+        # has not started; what is running finishes because it writes into the tree.
+        pool.shutdown(wait=True, cancel_futures=first_err is not None)
+    if first_err is not None:
+        raise first_err
 
 
 # ------------------------------------------------------------ what differs

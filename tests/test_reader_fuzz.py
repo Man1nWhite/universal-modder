@@ -171,6 +171,31 @@ def test_vpk_extensionless_space_extension_is_not_part_of_the_name():
     assert [e.path for e in arc2.entries] == ["readme.txt"]
 
 
+def test_vpk_preload_that_runs_past_the_tree_is_refused():
+    """The preload is variable-length, so the fixed-record bound does not cover it.
+
+    A `preload_len` reaching into the entry bodies still slices successfully —
+    those bytes exist — and the tree would then be parsed out of file content.
+    The bound is `_data_start`, not `len(data)`.
+    """
+    payload = b"BODY" * 8
+    tree = (b"txt\0" + b" " + b"\0" + b"readme\0"
+            + struct.pack("<IHHIIH", zlib.crc32(b"PRE!" + payload), 4, vpk.INLINE_ARCHIVE,
+                          0, len(payload), 0xFFFF)
+            + b"PRE!"          # exactly the declared 4 preload bytes: valid
+            + b"\0\0\0")
+    good = struct.pack("<III", vpk.VPK_SIGNATURE, 1, len(tree)) + tree + payload
+    arc = vpk.VpkArchive(good)
+    assert arc.read("readme.txt") == b"PRE!" + payload
+
+    # same archive, preload_len widened so it eats into the body region
+    bad = bytearray(good)
+    record = good.index(b"readme\0") + len(b"readme\0")   # already absolute in `good`
+    struct.pack_into("<H", bad, record + 4, 4 + len(payload))
+    with pytest.raises(vpk.VpkError, match="preload data runs past the tree"):
+        vpk.VpkArchive(bytes(bad))
+
+
 @pytest.mark.parametrize("path", ["", ".", "/", "./"])
 def test_vpk_empty_or_dot_entry_path_is_refused(path):
     with pytest.raises(vpk.VpkError, match="unsafe entry path"):

@@ -794,12 +794,17 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith(".ogg")
 
 
-def test_repeated_open_does_not_stack_the_engine_create_source_hook():
+@pytest.mark.parametrize("mode", ["modern", "legacy"])
+def test_repeated_open_does_not_stack_the_engine_create_source_hook(mode: str):
     """BeardLib 5.2.0's `SoundManager:Open()` wraps `SoundDevice.create_source` with no
     idempotency guard (SoundManager.lua:342-358). This fix re-opens the manager on every
     `Setup:init_finalize()`, so without a guard three Close()->Open() cycles leave three
-    nested closures and `create_source_hooks` fires three times per source."""
-    lua, _ = _boot_beardlib_sound_vm("modern", with_fix=True)
+    nested closures and `create_source_hooks` fires three times per source.
+
+    Both SuperBLT boots: on `legacy` the engine globals are absent at first, so the
+    guard flag must stay unset until an `Open()` that can actually do the wrapping —
+    otherwise the hooks would never be installed at all."""
+    lua, _ = _boot_beardlib_sound_vm(mode, with_fix=True)
     lua.execute(
         """
         HOOK_CALLS = 0

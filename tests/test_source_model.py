@@ -164,6 +164,25 @@ def test_a_negative_vertex_or_index_offset_is_refused():
         source_model._read_vtx_meshes(bytes(vtx), [])
 
 
+def test_a_negative_vertex_index_or_strip_count_is_refused():
+    """A negative count shrinks the end offset, so it passes an upper-bound check.
+
+    `range(-1)` is then empty: the mesh would come out with no vertices and no
+    triangles, and the failure would surface later as an IndexError on `orig_ids`
+    or as a silent mesh-count mismatch rather than as a malformed VTX.
+    """
+    for field_offset, label in ((0, "num_verts"), (8, "num_indices"), (16, "num_strips")):
+        vtx = bytearray(build_vtx())
+        go, _fields = _first_group(bytes(vtx))
+        struct.pack_into("<i", vtx, go + field_offset, -1)
+        with pytest.raises(source_model.SourceModelError, match="negative count"):
+            source_model._read_vtx_meshes(bytes(vtx), [])
+        # and the shared all-models walker refuses it too
+        with pytest.raises(source_model.SourceModelError, match="negative count"):
+            source_model._read_vtx_meshes_all_models(bytes(vtx))
+        assert label  # the field under test is named in the failure message
+
+
 def test_an_unterminated_cstring_is_refused():
     assert source_model._cstr(b"head\x00tail", 0) == "head"
     with pytest.raises(source_model.SourceModelError, match="unterminated string"):

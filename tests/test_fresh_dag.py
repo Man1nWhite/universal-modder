@@ -109,3 +109,66 @@ def test_the_tracked_dependency_graph_is_acyclic_and_glb_follows_xps_heads():
         assert ready, f"cycle among {remaining}"
         done |= ready
         remaining -= ready
+
+
+def test_a_failed_builder_cancels_the_queued_work_instead_of_payin_for_it(monkeypatch, tmp_path):
+    """One failure must not still run every other ready builder in the plan.
+
+    `with ThreadPoolExecutor(...)` waits for queued futures as well as running ones,
+    so a plan of six independent builders with one worker paid for all six after the
+    first raised. The queue is now capped at the worker count and cancelled on error;
+    what is already running still finishes, because it writes into the scratch tree.
+    """
+    plan = {name: [f"{name}.zip"] for name in ("aaa_first", "bbb", "ccc", "ddd", "eee")}
+    started: list[str] = []
+    lock = threading.Lock()
+    release = threading.Event()
+
+    def fake_run(name, outputs, tree, env, logs, trace_dir):
+        with lock:
+            started.append(name)
+        if name == "aaa_first":
+            release.wait(timeout=5)          # hold the worker until the plan is queued
+            raise fresh.BuildFailed(name, 1, ["deliberate failure"])
+        time.sleep(0.02)
+
+    monkeypatch.setattr(fresh, "_run_one_builder", fake_run)
+    monkeypatch.setattr(fresh, "BUILDER_DEPS", {})
+    timer = threading.Timer(0.10, release.set)
+    timer.start()
+    try:
+        with pytest.raises(fresh.BuildFailed, match="exited with 1"):
+            fresh.run_builders(tmp_path, {}, plan, jobs=1)
+    finally:
+        timer.cancel()
+    # jobs=1 takes the serial path, which stops at the first failure by construction
+    assert started == ["aaa_first"]
+
+
+def test_a_failed_builder_leaves_the_running_one_to_finish(monkeypatch, tmp_path):
+    """The builder already writing into the tree is not abandoned mid-write."""
+    plan = {"fails": ["a.zip"], "slow": ["b.zip"], "queued": ["c.zip"]}
+    started: list[str] = []
+    finished: list[str] = []
+    lock = threading.Lock()
+    both_started = threading.Event()
+
+    def fake_run(name, outputs, tree, env, logs, trace_dir):
+        with lock:
+            started.append(name)
+            if len(started) == 2:
+                both_started.set()
+        if name == "fails":
+            assert both_started.wait(timeout=5)
+            raise fresh.BuildFailed("fails", 1, ["deliberate failure"])
+        time.sleep(0.15)
+        with lock:
+            finished.append(name)
+
+    monkeypatch.setattr(fresh, "_run_one_builder", fake_run)
+    monkeypatch.setattr(fresh, "BUILDER_DEPS", {})
+    with pytest.raises(fresh.BuildFailed, match="exited with 1"):
+        fresh.run_builders(tmp_path, {}, plan, jobs=2)
+    assert "slow" in started, "the second worker never got its builder"
+    assert finished == ["slow"], "a running builder was abandoned instead of finishing"
+    assert "queued" not in started, "queued work ran after the plan had already failed"

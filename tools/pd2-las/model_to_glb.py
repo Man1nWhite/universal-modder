@@ -142,10 +142,16 @@ class Source:
                         self._files.setdefault(p.relative_to(root).as_posix().lower(), str(p))
 
     def close(self) -> None:
-        """Release the ZIP handle, if this source opened one (a directory needs none)."""
+        """Release the ZIP handle, if this source opened one (a directory needs none).
+
+        The handle is deliberately **not** set to None: `read()` branches on it, and
+        a closed source that fell through to `Path(key).read_bytes()` would try to
+        read a ZIP-internal relative path off the working directory. Keeping the
+        closed `ZipFile` makes a read after close raise, which is what it should do.
+        `ZipFile.close()` is idempotent, so calling this twice is still safe.
+        """
         if self._zip is not None:
             self._zip.close()
-            self._zip = None
 
     def __enter__(self) -> "Source":
         return self

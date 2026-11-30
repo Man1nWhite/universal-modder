@@ -35,11 +35,15 @@ and `Modules/Utils/SoundsModule.lua`
 (SHA-256 `d23fc7572d1953d13c91e0cfafdfbec8321502946ed23a3ca758e54caeefa708`) at
 `simon-wh/PAYDAY-2-BeardLib` commit
 `95eb1c0c84e3f07d36f28a5e69197ec3b5c59046`. Executed unmodified by
-`tests/test_geralt_vo_pack.py` inside LuaJIT 2.1 to reproduce the three
+`tests/test_geralt_vo_pack.py` inside LuaJIT 2.1 to reproduce the four
 BeardLib `<Sounds>` lifecycle bugs (`blt.xaudio.setup()` skipped when SuperBLT
-pre-defines `_G.XAudio`, `Closed`/`MixedSoundSource` boot ordering, and
-`Setup:unload_packages` -> `Close()` wiping `self.buffers`) and verify that
-`Geralt_VO_over_Rust`'s companion `hooks/beardlib_sound_fix.lua` fixes all three.
+pre-defines `_G.XAudio`, `Closed`/`MixedSoundSource` boot ordering,
+`Setup:unload_packages` -> `Close()` wiping `self.buffers`, and `Open()`
+re-wrapping `SoundDevice.create_source` / `Unit.sound_source` on every call) and
+verify that `Geralt_VO_over_Rust`'s companion `hooks/beardlib_sound_fix.lua` fixes
+all four. The fourth is counted, not just observed: `SoundManager.lua`'s
+`CreateSourceHook` registrations are invoked once per source after three
+menu -> heist -> menu cycles, in both the `modern` and `legacy` SuperBLT boots.
 
 ### `playerstyletweakdata.lua`
 

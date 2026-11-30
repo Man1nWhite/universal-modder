@@ -222,6 +222,17 @@ def write_zip(out: Path, files: dict[str, bytes]) -> tuple[int, str]:
     return len(data), sha
 
 
+def available_by_name(source_dir: Path) -> dict[str, Path]:
+    """Already-extracted files under `source_dir`, keyed by basename.
+
+    Sorted, so two files sharing a basename in different subdirectories resolve to
+    the same one on every machine: `rglob` walks in filesystem order, and the last
+    entry wins in the mapping, so an unsorted walk could pick a different clip on
+    two checkouts of the same tree.
+    """
+    return {p.name: p for p in sorted(source_dir.rglob("*")) if p.is_file()}
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -233,6 +244,11 @@ def main(argv=None) -> int:
                    help="optional already-extracted Голос Лоусон folder; "
                         "without it the archive is unpacked into a temporary directory")
     args = p.parse_args(argv)
+    # fail before any decoding work: a typo in --source-dir used to be discovered
+    # only after the picks were resolved, as an empty `available` mapping that
+    # silently fell back to unpacking the archive
+    if args.source_dir is not None and not args.source_dir.is_dir():
+        raise SystemExit(f"--source-dir is not a directory: {args.source_dir}")
     determinism.enter(__file__)
     vo.import_py7zr()
     if not vo.ARCHIVE.is_file():
@@ -268,7 +284,7 @@ def main(argv=None) -> int:
         extracted: dict[str, Path] = {}
         remaining = set(wanted)
         if args.source_dir is not None:
-            available = {p.name: p for p in args.source_dir.rglob("*") if p.is_file()}
+            available = available_by_name(args.source_dir)
             for member in sorted(wanted):
                 local = available.get(Path(member).name)
                 if local is not None:

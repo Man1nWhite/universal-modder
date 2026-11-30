@@ -423,3 +423,41 @@ def test_drawable_filter_exports_only_what_was_asked_for(tmp_path, capsys):
                      "--drawable", "g_other"]) == 0
     assert not (out2 / "test_unit.glb").exists()
     assert "no drawable named g_other" in capsys.readouterr().err
+
+
+def test_a_source_read_after_close_raises_instead_of_reading_the_cwd(tmp_path, monkeypatch):
+    """`read()` branches on the ZIP handle, so closing must not clear it.
+
+    With `self._zip = None` a read after close fell through to
+    `Path(key).read_bytes()`, where `key` is a *ZIP-internal* relative path: it
+    would raise FileNotFoundError at best, and read an unrelated file from the
+    working directory at worst. Keeping the closed ZipFile makes it raise.
+    """
+    import zipfile
+
+    archive = tmp_path / "pack.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("units/test/test_unit.model", b"MODEL")
+    src = mtg.Source(archive)
+    key = src.keys(".model")[0]
+    assert src.read(key) == b"MODEL"
+    src.close()
+    src.close()                                   # idempotent
+
+    # a file of that exact relative path exists in the working directory: the
+    # fall-through would have read it instead of reporting the closed source
+    monkeypatch.chdir(tmp_path)
+    decoy = tmp_path / key
+    decoy.parent.mkdir(parents=True, exist_ok=True)
+    decoy.write_bytes(b"NOT THE PACK")
+    with pytest.raises(ValueError):
+        src.read(key)
+
+
+def test_a_directory_source_needs_no_handle_and_survives_close(tmp_path):
+    """A directory source has no archive: close is a no-op and reads still work."""
+    unit = build_unit(tmp_path, build_model(), build_texture(tmp_path))
+    src = mtg.Source(unit)
+    key = src.keys(".model")[0]
+    src.close()
+    assert src.read(key) == (unit / "test_unit.model").read_bytes()

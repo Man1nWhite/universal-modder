@@ -37,8 +37,23 @@ def _vtf(width=8, height=8, mips=4, fmt=12, depth=1) -> bytes:
     DXT would be more realistic but needs a block encoder; the header layout and
     resource-table position are what the reader is being tested on, and
     uncompressed mips let the expected pixels be stated exactly.
+
+    Two things a strict reader needs that a lenient scan does not, both measured
+    against `sourcepp` rather than assumed:
+
+    * **`numResources` at 0x44.** The 7.3+ resource table is a count, then that
+      many 8-byte entries, then a zero-tag terminator. Writing the IMAGE entry
+      with the count left at 0 makes `sourcepp` read the header, find no
+      resources and hand back **zero bytes**, while this tree's own reader scans
+      entries until the zero tag and never noticed.
+    * **Smallest mip first.** VTF stores the chain from the smallest mip up to
+      the largest (`vtf.py` slices in file order and reverses for DDS). Writing
+      it largest-first still decodes to an 8x8 image in both readers, but a
+      *scrambled* one: row 0's red ramp comes out `[155, 186, 217, 0, 31, ...]`
+      instead of `[0, 31, 62, ...]`. Two readers agreeing on a wrong file is not
+      agreement about the format, so the mip loop below counts up in size.
     """
-    header_size = 88            # 80-byte header + one resource entry (IMAGE)
+    header_size = 96            # 80-byte header + IMAGE entry + zero-tag terminator
     data = bytearray(header_size)
     data[0:4] = b"VTF\x00"
     struct.pack_into("<II", data, 4, 7, 4)          # version 7.4
@@ -52,17 +67,20 @@ def _vtf(width=8, height=8, mips=4, fmt=12, depth=1) -> bytes:
     struct.pack_into("<I", data, 57, 0xFFFFFFFF)    # low-res format: none
     data[61] = data[62] = 0                          # low-res size: none
     struct.pack_into("<H", data, 63, depth)          # depth (7.3+)
-    # resource dictionary: one IMAGE entry (tag 0x30) pointing past the header
+    struct.pack_into("<I", data, 68, 1)             # numResources (7.3+)
+    # resource dictionary: one IMAGE entry (tag 0x30) pointing past the header,
+    # then the zero-tag terminator that closes the table
     data[80:83] = (0x30).to_bytes(3, "little")
     data[83] = 0
     struct.pack_into("<I", data, 84, header_size)
     bpp = _BPP_BYTES[fmt]
-    for _ in range(mips):
-        for _y in range(height):
-            for x in range(width):
+    # smallest mip first: level `mips - 1` is 1x1, level 0 is the full image
+    for level in reversed(range(mips)):
+        w, h = max(1, width >> level), max(1, height >> level)
+        for _y in range(h):
+            for x in range(w):
                 # B, G, R, A - a recognisable ramp in R so a decode is provable
                 data += bytes((0, 0, (x * 31) % 256, 255))[:bpp]
-        width, height = max(1, width // 2), max(1, height // 2)
     return bytes(data)
 
 
@@ -286,10 +304,38 @@ def test_sourcepp_agrees_on_a_valid_vtf():
     must return ``True`` here when ``sourcepp`` is installed, so a later change that
     breaks the optional import cannot silently turn into "disagrees" everywhere.
 
-    The fixture is a DXT5 VTF written by sourcepp itself: recent sourcepp builds no
-    longer decode the hand-built uncompressed BGRA8888 layout ``_vtf()`` emits (they
-    return an empty image), so a block-compressed file both readers handle is the
-    honest common ground. Agreement is checked down to the pixels, not just the size.
+    The fixture is the hand-built uncompressed BGRA8888 ``_vtf()``. It used to return
+    an empty image from sourcepp, which was read as "recent sourcepp dropped BGRA8888";
+    the real cause was the fixture itself leaving ``numResources`` at 0 (see ``_vtf``).
+    With the count, the terminator and the smallest-first mip order written, sourcepp
+    decodes it and agrees down to the pixel. The ramp is asserted absolutely as well as
+    against sourcepp, so two readers agreeing on a scrambled file cannot pass.
+    """
+    vtfpp = pytest.importorskip("sourcepp", reason="sourcepp is an optional extra").vtfpp
+    import numpy as np
+    from PIL import Image
+    import io
+    import vtf as vtfmod
+
+    w = h = 8
+    raw = _vtf(width=w, height=h)
+    ours = vtfmod.parse_vtf(raw)
+    assert itx._sourcepp_check(raw, ours) is True
+    theirs = np.frombuffer(vtfpp.VTF(raw).get_image_data_as_rgba8888(0, 0, 0, 0),
+                           dtype=np.uint8).reshape(h, w, 4)
+    decoded = np.asarray(Image.open(io.BytesIO(vtfmod.to_png(ours))).convert("RGBA"))
+    # uncompressed, so the agreement is exact, and the ramp is the one written
+    ramp = np.array([(x * 31) % 256 for x in range(w)], dtype=np.uint8)
+    assert np.array_equal(decoded[..., 0], np.tile(ramp, (h, 1)))
+    assert np.array_equal(theirs, decoded)
+
+
+def test_sourcepp_agrees_on_a_dxt5_vtf_it_wrote_itself():
+    """The block-compressed half of the same cross-check, on a file sourcepp wrote.
+
+    DXT5 is what the game's own textures use, so agreement there covers the block
+    decoder rather than only the uncompressed path. Rounding leaves at most 1 per
+    channel between two DXT decoders.
     """
     vtfpp = pytest.importorskip("sourcepp", reason="sourcepp is an optional extra").vtfpp
     import numpy as np

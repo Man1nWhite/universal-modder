@@ -218,6 +218,12 @@ def _read_vtx_meshes(
                         num_verts, vert_off, num_indices, index_off, num_strips, strip_off = (
                             struct.unpack_from("<iiiiii", vtx, go)
                         )
+                        # A negative count passes an upper-bound check (it shrinks the
+                        # end offset) and then walks an empty range, so the mesh comes
+                        # out with no vertices and the failure surfaces later as an
+                        # index error or a silent mesh-count mismatch.
+                        if num_verts < 0 or num_indices < 0 or num_strips < 0:
+                            raise SourceModelError("VTX strip group has a negative count")
                         if vert_off < 0 or go + vert_off + num_verts * VTX_VERTEX_STRIDE > len(vtx):
                             raise SourceModelError("VTX vertex array out of range")
                         orig_ids = []

@@ -165,3 +165,40 @@ def test_the_folder_says_what_it_is_to_the_loader_and_to_blt():
     assert "BeardLib" in readme, "the README has to say it needs no BeardLib"
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
+
+
+def test_a_source_dir_that_is_not_a_directory_is_refused_before_any_work(tmp_path):
+    """A typo in `--source-dir` must fail fast, not silently fall back.
+
+    `rglob` on a missing path yields nothing, so the build used to carry on and
+    unpack the archive instead — the flag looked honoured and was not.
+    """
+    missing = tmp_path / "no-such-folder"
+    with pytest.raises(SystemExit, match="not a directory"):
+        pack.main(["--source-dir", str(missing)])
+    a_file = tmp_path / "actually-a-file.txt"
+    a_file.write_text("not a folder", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not a directory"):
+        pack.main(["--source-dir", str(a_file)])
+
+
+def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_path):
+    """Two files of one basename in different subfolders must resolve identically.
+
+    `rglob` walks in filesystem order, which differs between machines and between
+    two checkouts of the same tree; the last one wins in the mapping, so without a
+    sort the clip chosen could depend on the inode order.
+    """
+    for name in ("z-last", "a-first"):
+        sub = tmp_path / name
+        sub.mkdir()
+        (sub / "clip.ogg").write_bytes(name.encode())
+    # created in one order, resolved in path order: the last by name wins, always
+    assert pack.available_by_name(tmp_path)["clip.ogg"].parent.name == "z-last"
+    # and the mapping does not depend on the order the directories were made in
+    other = tmp_path / "reversed"
+    for name in ("a-first", "z-last"):
+        sub = other / name
+        sub.mkdir(parents=True)
+        (sub / "clip.ogg").write_bytes(name.encode())
+    assert pack.available_by_name(other)["clip.ogg"].parent.name == "z-last"

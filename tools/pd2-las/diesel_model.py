@@ -481,6 +481,29 @@ def decode_geometry(payload: bytes) -> dict:
     # `iter_unpack` pass over its slice instead of a Python loop per vertex. The
     # tuples and the cooked-channel maths are unchanged, so the result is identical.
     mv = memoryview(payload)
+
+    def rows(fmt: str, width: int) -> list[tuple]:
+        """`vert_count` records of `fmt` (`width` bytes each), consumed from `off`.
+
+        The bounds check is the point: a `memoryview` slice clamps silently past
+        the end, so a truncated channel whose remaining bytes happen to divide
+        evenly by the record size decodes short and shifts every later channel
+        instead of raising. `struct.iter_unpack` only complains when the leftover
+        is a partial record.
+        """
+        nonlocal off
+        count = vert_count * width
+        if off + count > len(payload):
+            raise ValueError("geometry channel ran past the end of its section")
+        out = list(struct.iter_unpack(fmt, mv[off:off + count]))
+        off += count
+        return out
+
+    def normalized() -> list[tuple]:
+        """A cooked UByte4N channel decoded into the float domain."""
+        return [(b[0] / 127.5 - 1.0, b[1] / 127.5 - 1.0, b[2] / 127.5 - 1.0)
+                for b in rows("<4B", 4)]
+
     for head in headers:
         et = head["enum_type"]
         isz = head["item_size"]
@@ -488,45 +511,27 @@ def decode_geometry(payload: bytes) -> dict:
         if fmt == "?":
             raise ValueError(f"unsupported geometry channel {et} (item size {isz})")
         if et == POSITION0:
-            chan["verts"] = list(struct.iter_unpack("<fff", mv[off:off + 12 * vert_count])); off += 12 * vert_count
+            chan["verts"] = rows("<fff", 12)
         elif et == NORMAL0:
-            if fmt == "f32x3":
-                chan["normals"] = list(struct.iter_unpack("<fff", mv[off:off + 12 * vert_count])); off += 12 * vert_count
-            else:  # cooked UByte4N -> decode into the float domain
-                chan["normals"] = [(b[0] / 127.5 - 1.0, b[1] / 127.5 - 1.0, b[2] / 127.5 - 1.0)
-                                   for b in struct.iter_unpack("<4B", mv[off:off + 4 * vert_count])]
-                off += 4 * vert_count
+            chan["normals"] = rows("<fff", 12) if fmt == "f32x3" else normalized()
         elif et == TEXCOORD0:
-            if fmt == "f32x2":
-                # internal V = -disk V (p2mt)
-                chan["uv0"] = [(u, -v) for u, v in struct.iter_unpack("<ff", mv[off:off + 8 * vert_count])]
-                off += 8 * vert_count
-            else:  # cooked Half2
-                chan["uv0"] = [(u, -v) for u, v in struct.iter_unpack("<ee", mv[off:off + 4 * vert_count])]
-                off += 4 * vert_count
+            # internal V = -disk V (p2mt)
+            chan["uv0"] = [(u, -v) for u, v in rows("<ff" if fmt == "f32x2" else "<ee",
+                                                    8 if fmt == "f32x2" else 4)]
         elif et in (TEXCOORD1, TEXCOORD2):
             # Extra UV sets are not used by this pipeline; keep the decoded
             # values so the section still round-trips byte for byte.
             key = "uv1" if et == TEXCOORD1 else "uv2"
-            if fmt == "f32x2":
-                chan[key] = list(struct.iter_unpack("<ff", mv[off:off + 8 * vert_count])); off += 8 * vert_count
-            else:  # cooked Half2
-                chan[key] = list(struct.iter_unpack("<ee", mv[off:off + 4 * vert_count])); off += 4 * vert_count
+            chan[key] = rows("<ff" if fmt == "f32x2" else "<ee", 8 if fmt == "f32x2" else 4)
         elif et in (UV_DIRECTION_V0, UV_DIRECTION_U0):
             vkey = "uvdir_v" if et == UV_DIRECTION_V0 else "uvdir_u"
-            if fmt == "f32x3":
-                chan[vkey] = list(struct.iter_unpack("<fff", mv[off:off + 12 * vert_count])); off += 12 * vert_count
-            else:  # cooked UByte4N -> decode into the float domain
-                chan[vkey] = [(b[0] / 127.5 - 1.0, b[1] / 127.5 - 1.0, b[2] / 127.5 - 1.0)
-                              for b in struct.iter_unpack("<4B", mv[off:off + 4 * vert_count])]
-                off += 4 * vert_count
+            chan[vkey] = rows("<fff", 12) if fmt == "f32x3" else normalized()
         elif et == BLENDINDICES0:
-            chan["blendindices"] = list(struct.iter_unpack("<4H", mv[off:off + 8 * vert_count])); off += 8 * vert_count
+            chan["blendindices"] = rows("<4H", 8)
         elif et == BLENDWEIGHT0:
             n = {2: 2, 3: 3, 4: 4}[isz]
             chan["blendweights"] = [w + (0.0,) * (3 - n) if n < 3 else w[:3]
-                                    for w in struct.iter_unpack(f"<{n}f", mv[off:off + 4 * n * vert_count])]
-            off += 4 * n * vert_count
+                                    for w in rows(f"<{n}f", 4 * n)]
         else:
             raise ValueError(f"unsupported geometry channel {et} (item size {isz})")
     name_hash, = struct.unpack_from("<Q", payload, off)

@@ -162,12 +162,13 @@ def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict],
     `scenes` lets a caller hand in already-open archives (keyed by archive name,
     as in `HeadPlan.archive`), so the spec texture is read from the same scene the
     rest of the build parsed instead of re-opening the `.xps`. Any archive this
-    call still has to open itself is closed before it returns.
+    call still has to open itself is closed *and removed from `scenes`* before it
+    returns, so the caller's dict holds only the scenes it handed in.
     """
     out = dict(images)
     if scenes is None:
         scenes = {}
-    opened: list[xi.XpsScene] = []
+    opened: list[str] = []
     try:
         for tile, spec in art.items():
             if tile not in out:
@@ -176,7 +177,7 @@ def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict],
                 arch = spec["spec_archive"]
                 if arch not in scenes:
                     scenes[arch] = xi.XpsScene.open(f"{plans.ROOT_REFERENCES}/{arch}")
-                    opened.append(scenes[arch])
+                    opened.append(arch)
                 h, w = out[tile].shape[:2]
                 spec_im = atlas_mod.fit_image(scenes[arch].texture(spec["spec"]), (w, h))
                 out[tile] = infuse_strand_spec(
@@ -192,8 +193,10 @@ def dress_cards(images: dict[str, np.ndarray], art: dict[str, dict],
                     out[tile], floor=spec["floor"], pivot=spec["pivot"], tint=spec.get("tint"))
         return out
     finally:
-        for scene in opened:
-            scene.close()
+        # remove what this call opened, not just close it: leaving a closed scene in
+        # the caller's dict would make its next reuse read from a closed archive
+        for arch in opened:
+            scenes.pop(arch).close()
 
 
 def _pack_atoms(plan: plans.HeadPlan, mesh, parts) -> tuple[dict, dict, dict]:
