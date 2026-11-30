@@ -3,8 +3,8 @@
 The registration contract is the 2B reference's, studied as a spec: a hook on
 `HOOK_SOURCE` that fills `LegendaryArmours.<item id>`, a BeardLib `main.xml`,
 the menu strings, and per unit a `.unit` and an `.object`. What a pack chooses
-is a `Registration`; `las_pack.py` (the Miranda packs) calls them, and so does any
-future body-only LAS pack. The icon and the reproducible zip are here too.
+is a `Registration`; `build_honoko2_dae.py` uses it for the OfficeSuite
+body intermediate. The icon and the reproducible zip are here too.
 
 A unit path ends in the file stem, exactly like `units/2b/skins/2b/2b`: LAS
 looks it up as a unit, so a directory there loads nothing at all. The
@@ -57,8 +57,8 @@ class Registration:
     """What one pack tells BeardLib and LAS about itself: main.xml, the hook, the strings.
 
     Every pack built here is registered by the functions
-    below. What a pack chooses is here, as data: `registration` in las_pack.py
-    says what each family chooses.
+    below. What a pack chooses is here, as data; callers supply a
+    `Registration` for their outfit.
     """
     item_id: str
     display_name: str

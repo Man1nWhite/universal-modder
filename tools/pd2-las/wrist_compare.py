@@ -47,7 +47,7 @@ def rot(axis, deg):
 
 
 def pose_matrices(template, rotations):
-    """Skinning matrices with children following parents (see pose_preview for the convention)."""
+    """Skinning matrices with child transforms composed after their parent transforms."""
     parent = {n: template.id_name.get(template.id_obj[s].get("parent"), "")
               for n, s in template.name_id.items()}
     by_bone: dict[str, list] = {}

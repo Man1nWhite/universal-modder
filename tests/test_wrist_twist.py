@@ -121,8 +121,8 @@ def _info(pack=BODY):
 def test_the_pack_records_the_weight_curve_it_wrote(pack, stem):
     """Every number the pass used is in the pack, and the curve is vanilla Sydney's own.
 
-    The Hila override is a native-path pack with no `BUILD_INFO.json`; it inherits the body
-    drawable from `OfficeSuite.zip` byte for byte, so its copy of the curve is checked there.
+    The OfficeSuite body is now a build intermediate for the Bunny override;
+    its `BUILD_INFO.json` records the curve applied to the body drawable.
     """
     info = _info(BODY) if stem is None else _info(pack)
     wrist = info.get("wrist")

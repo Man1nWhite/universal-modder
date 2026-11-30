@@ -1,6 +1,6 @@
 """A lit software rasteriser for an authored PD2 model, with per-pixel UV sampling.
 
-No command of its own: `glove_check.py` and `pose_zoom.py` render with it, and
+No command of its own: `wrist_compare.py` and `build_honoko2_dae.py` use it. For example:
 
     meshes = material_meshes(MODEL)                       # one mesh per material of the body drawable
     image = render(meshes, {}, "front", size, scale, center, cull=True)

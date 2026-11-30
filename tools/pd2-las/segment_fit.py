@@ -2,13 +2,13 @@
 
 A Diesel character is only as good as the distance between the mesh and the
 bones that drive it. The failure the eye catches first is a limb tube that is
-*parallel to* its bone but offset sideways: in the ``render_mesh_skeleton.py``
-overlays the bone then runs along the edge of the sleeve instead of down the
+*parallel to* its bone but offset sideways: in a mesh/skeleton
+overlay the bone then runs along the edge of the sleeve instead of down the
 middle, the elbow dot sits on the silhouette, and the cuff no longer surrounds
 the ``Hand`` pivot where the in-game glove spawns.
 
 Everything here is measured against the PD2 bind-pose skeleton the pack ships
-with (``2b.model`` from ``references/templates/2b.rar``), in the same units (cm) and the
+with (``references/templates/2b/2b.model``), in the same units (cm) and the
 same space as the built ``g_body`` geometry, so the numbers are directly
 comparable between a pack and the vanilla-fitted 2B reference.
 
