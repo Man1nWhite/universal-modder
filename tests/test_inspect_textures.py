@@ -37,8 +37,14 @@ def _vtf(width=8, height=8, mips=4, fmt=12, depth=1) -> bytes:
     DXT would be more realistic but needs a block encoder; the header layout and
     resource-table position are what the reader is being tested on, and
     uncompressed mips let the expected pixels be stated exactly.
+
+    The 7.3+ resource table is a count and then that many 8-byte entries plus a
+    zero-tag terminator: `numResources` at 0x44, entries from 0x50. Writing the
+    IMAGE entry without either is a file no strict reader can find the image in
+    (sourcepp reads the header, then hands back no pixels), even though this
+    tree's own reader scans entries until a zero tag and never noticed.
     """
-    header_size = 88            # 80-byte header + one resource entry (IMAGE)
+    header_size = 96            # 80-byte header + IMAGE entry + terminator
     data = bytearray(header_size)
     data[0:4] = b"VTF\x00"
     struct.pack_into("<II", data, 4, 7, 4)          # version 7.4
@@ -52,7 +58,8 @@ def _vtf(width=8, height=8, mips=4, fmt=12, depth=1) -> bytes:
     struct.pack_into("<I", data, 57, 0xFFFFFFFF)    # low-res format: none
     data[61] = data[62] = 0                          # low-res size: none
     struct.pack_into("<H", data, 63, depth)          # depth (7.3+)
-    # resource dictionary: one IMAGE entry (tag 0x30) pointing past the header
+    struct.pack_into("<I", data, 68, 1)             # numResources
+    # entry 0: IMAGE (tag 0x30) pointing past the header; entry 1: the terminator
     data[80:83] = (0x30).to_bytes(3, "little")
     data[83] = 0
     struct.pack_into("<I", data, 84, header_size)
