@@ -42,6 +42,10 @@ PACKS: dict[str, Pack] = {
         Pack("Miranda_Custom_over_Hila", "Miranda", "xps_heads",
              ("tools/build_xps_head_mods.py",),
              "Hila's head replaced by the head of the XPS Miranda custom outfit (head only)"),
+        Pack("Miranda_Custom_over_Hila_v2", "Miranda", "miranda_v2",
+             ("tools/build_miranda_v2_mod.py",),
+             "Hila's head replaced by the owner's Miranda Blender scene, whose hair drapes "
+             "over the collar instead of inside it (head only)"),
         Pack("Miranda_Custom_over_Hila_GLB", "Miranda", "glb",
              ("tools/pd2-las/build_glb_pack.py",),
              "the same head as a glTF 2.0 interchange .glb (g_head, bind-pose skeleton, embedded atlas)"),

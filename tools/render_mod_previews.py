@@ -13,6 +13,9 @@ not survive a workspace restore, so a render that lands there is a render nobody
   - `arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png` (the solo v2 Arivus head over Old Hoxton)
   - `geralt/model/xps-head/geralt_armor_over_rust_sheet.png`, `miranda/model/xps-head/miranda_custom_over_hila_sheet.png`
     (the two head-only XPS packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
+  - `miranda/model/blend-v2/miranda_custom_over_hila_v2_sheet.png` and
+    `miranda_custom_over_hila_v2_hair_before-after.png` (the owner's Blender-scene head over Hila,
+    and its hair drape against the XPS build's; `--only-miranda-v2`)
 
 The sheets of the retired packs (L4D2 LAS, the L4D2 and v2 Geralt lines, the over-Hila sheets,
 the OfficeSuite LAS build) were removed on 2026-11-29 with those packs; the code that wrote
@@ -1041,6 +1044,85 @@ def heister_head_parts(zip_name: str) -> list[tuple]:
     return parts
 
 
+
+#: Hila's unit inside every Hila head pack
+ECP_UNIT = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
+ECP_ICON = "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture"
+
+
+def render_miranda_v2_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
+    """`Miranda_Custom_over_Hila_v2`: the pack sheet and the hair drape before/after (D124).
+
+    The head sheet is the same four-view batch the XPS head packs get, so the two Miranda
+    sheets can be held side by side; the before/after puts the accepted XPS build's hair and
+    the owner's scene's above each other from the same camera, which is the whole difference
+    between the packs.
+    """
+    thumbs = {
+        "sheet": render_heister_head_sheet(
+            "Miranda_Custom_over_Hila_v2.zip",
+            f"{ECP_UNIT}.model",
+            f"{ECP_UNIT}_head_df.texture",
+            f"{ECP_UNIT}_head_df.texture",
+            ECP_ICON,
+            "g_head",
+            (64, 58, 52),
+            (48, 44, 42),
+            "Miranda_Custom_over_Hila_v2 — the owner's Blender head over Hila",
+            "Head only: hair drapes over the collar, no 7 cm squeeze | Flat suit stand-in | Offline render",
+            paths["sheet"],
+            portrait=(176.0, 10.6),
+        ),
+    }
+    thumbs["hair"] = render_miranda_v2_hair_sheet(paths["hair"])
+    return thumbs
+
+
+def render_miranda_v2_hair_sheet(out_path: Path) -> Image.Image:
+    """The hair drape, XPS build over the Blender scene's, four views from one camera.
+
+    Same head, same atlas, same skin weights: the panels differ only in where the hair cards
+    sit. The XPS builder pulls the long locks in to a 7 cm radius at the collar
+    (`break_hair_at_collar`); the scene leaves them out over the shoulders. Read with the flat
+    suit stand-in in mind — a head pack carries no coat, so a stand-in cannot show a clip.
+    """
+    rows = (
+        ("Miranda_Custom_over_Hila.zip", "XPS source (D118 build)"),
+        ("Miranda_Custom_over_Hila_v2.zip", "owner's Blender scene (v2)"),
+    )
+    W, H = 330, 400
+    views = ((0.0, "front"), (32.0, "3/4"), (90.0, "side"), (160.0, "back"))
+    header = 62
+    row_gap, row_label = 26, 22
+    canvas = Image.new("RGB", (W * len(views), header + len(rows) * (H + row_label + row_gap)),
+                       (18, 22, 30))
+    for r, (zip_name, row_title) in enumerate(rows):
+        parts, icon_im = _heister_parts_from_pack(
+            zip_name, f"{ECP_UNIT}.model", f"{ECP_UNIT}_head_df.texture",
+            f"{ECP_UNIT}_head_df.texture", ECP_ICON, "g_head", (64, 58, 52), (48, 44, 42)
+        )
+        top = header + r * (H + row_label + row_gap)
+        draw = ImageDraw.Draw(canvas)
+        draw.text((10, top + 2), row_title, fill=(150, 210, 255), font=FONT_BOLD_13)
+        for c, (deg, label) in enumerate(views):
+            image = rasterize_parts(parts, W, H, deg, 176.0, 10.6, z_min_clip=135.0)
+            d = ImageDraw.Draw(image)
+            d.rectangle([8, H - 30, 150, H - 8], fill=(14, 17, 24))
+            d.text((14, H - 26), f"{label} ({deg:.0f}°)", fill=(230, 235, 245), font=FONT_REG_12)
+            canvas.paste(image, (c * W, top + row_label))
+        if r == 0:
+            add_header_and_badges(
+                canvas,
+                "Miranda over Hila — the hair drape: XPS build (top) vs the owner's Blender scene (bottom)",
+                "Same head, same atlas and skin weights; only the hair cards below z 172 cm move | Flat suit stand-in | Offline render, not in-game verification",
+                icon_im,
+            )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    print(f"Saved {out_path}")
+    return canvas
+
+
 def render_all_renders_sheet(out_path: Path, cols: int = 7, cell: int = 300) -> Image.Image:
     """Every image tracked under `docs/renders/`, on one sheet, in path order.
 
@@ -1100,6 +1182,9 @@ UNIFIED_PATHS = {
     # the two head-only packs from the owners' XPS scenes (D113)
     "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
     "52_Miranda_Custom_over_Hila.png": "miranda/model/xps-head/miranda_custom_over_hila_sheet.png",
+    # the owner's Blender-scene head over Hila (D124)
+    "53_Miranda_Custom_over_Hila_v2.png": "miranda/model/blend-v2/miranda_custom_over_hila_v2_sheet.png",
+    "54_Miranda_Custom_over_Hila_v2.png": "miranda/model/blend-v2/miranda_custom_over_hila_v2_hair_before-after.png",
 }
 
 
@@ -1118,6 +1203,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the two XPS head packs, Geralt Armor over Rust and Miranda Custom over Hila (D113)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
+    ap.add_argument("--only-miranda-v2", action="store_true",
+                    help="render only the Blender-scene Miranda head over Hila: its sheet and the hair before/after")
     args = ap.parse_args(argv)
     out_dir = args.out or ROOT / "docs" / "renders"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1139,6 +1226,13 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_arivus_v2:
         render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
+        return
+
+    if args.only_miranda_v2:
+        render_miranda_v2_sheets({
+            "sheet": target_for("53_Miranda_Custom_over_Hila_v2.png"),
+            "hair": target_for("54_Miranda_Custom_over_Hila_v2.png"),
+        })
         return
 
     if args.only_wrist:
@@ -1184,6 +1278,10 @@ def main(argv: list[str] | None = None) -> None:
     render_xps_head_sheets({
         "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
         "miranda": target_for("52_Miranda_Custom_over_Hila.png"),
+    })
+    render_miranda_v2_sheets({
+        "sheet": target_for("53_Miranda_Custom_over_Hila_v2.png"),
+        "hair": target_for("54_Miranda_Custom_over_Hila_v2.png"),
     })
     # last, so it indexes the tree as the other sheets have just left it
     render_all_renders_sheet(target_for("49_all_renders.png"))

@@ -1765,3 +1765,34 @@ hair round should start from.
 **Bytes.** `Geralt_over_Rust.zip` → 8,112,391 B sha `37946e66…`; `Miranda_L4D2_over_Hila.zip` → 7,308,027 B sha `b75f94bc…`. Geralt v2 pin moved `1cc9abac…` → `37946e66…`; v2.a/v2.b rebuild byte-identical; `GERALT_V2.md` names the new pin. Renders regenerated. D112 in `docs/pd2-las/DECISIONS.md`; the two checklist sections name the new constants.
 
 **Open, deliberately.** Whether `generic`'s gloss lobe on the smooth card normals is the residual driver of the wet look (her `g_head` is `mtr_head`, no GSMA); if the owner still sees ribbons, the next lever is the strand NM amplitude or a separate matte hair atom — both larger steps. **These bytes have never been in game; the round that produced the verdict judged the PR #96 build.** The check is the same two checklist sections; the floor and OUT_HI are one-constant adjustments each.
+
+## 2026-11-30 — the owner's Blender scene over Hila (D124)
+
+**The ask.** *"Make another head replacement mod. Miranda over Hila."* with `references/characters/Miranda.blend`
+(Blender 5.1, object `g_head`, armature `Armature`). Rearranged as a **new** pack: the accepted
+`Miranda_Custom_over_Hila` stays exactly as it is, and the scene ships beside it.
+
+**What the scene is.** The accepted D118 head with its hair re-authored by hand — the same atlas, the same
+materials (`mtr_head` opaque, `mtr_hair` masked), the same lashes and eyes, and long locks that were pulled
+into `break_hair_at_collar`'s 7 cm collar radius and are now left out over the shoulders. Measured against the
+XPS plan's own merged mesh: 90th-percentile radius +4.1 cm at `z = 155` cm, +3.1 at 160, +1.8 at 165, +0.5 at
+170, unchanged at 175 and above; the crown, the face and the whole opaque half do not move. The scene's
+diffuse is byte-identical to the shipped `_head_df`; its normal map is green-up and goes through
+`dds.pd2_normal_channels(..., invert_y=True)`.
+
+**How it enters the build.** `tools/pd2-las/head_digest.py` (`um-head-digest/1`) holds the scene quantised to
+`1e-5` cm in `references/miranda_v2/head.json`, re-hashing the `.blend` on read; `miranda_v2_from_blend.py` is
+the only `bpy` step and its `--check` re-derives the file. `tools/build_miranda_v2_mod.py` splits the digest by
+`triangle_material` into the two `SourcePart`s the XPS plan declares and reuses `MIRANDA_CUSTOM`'s dressing,
+`_pack_atoms`, the atlas, the HUD icon and `patch_hila_head_and_hair`; `--check` rebuilds into a temp directory
+and compares bytes, so it never touches `dist/`.
+
+**Bytes.** `dist/Miranda/Miranda_Custom_over_Hila_v2.zip` is 8,536,234 B, sha256 `6ad68b6a…`, 9 members under
+`Miranda Custom over Hila v2/`: two atoms on the accepted material group (19,496 + 40,352 triangles over
+`mtr_head` / `mtr_hair`), 23,350 vertices, three weights summing to one, orthonormal tangents, every atom's
+indices inside its own block. Against `Miranda_Custom_over_Hila.zip` (8,548,853 B): `npc_criminal_ecp_female.model`,
+its menu model and `ecp_female.texture` differ, and both `.object`s, both material configs, `_head_df` and
+`_head_nm` are byte-identical. `make -sC tools/pd2-las miranda_v2` rebuilds it; `tests/test_miranda_v2.py`
+pins the digest, the drape and both packs. Renders: the four-view sheet and the XPS-over-scene hair
+before/after in `docs/renders/miranda/model/blend-v2/`. D124 is in `docs/pd2-las/DECISIONS.md`; the hand-off
+table has the row and says it has not been in game.

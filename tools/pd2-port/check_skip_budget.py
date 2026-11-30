@@ -67,9 +67,11 @@ ALLOWED: dict[str, int] = {
     "Git Bash / MSYS only": 1,
     "declared code path requires x86-64 Linux": 1,
     "Tokoyami Hila reference archive is absent": 1,
-    # A dist/-less snapshot skips the pack-reading tests that run against the seven tracked
+    # A dist/-less snapshot skips the pack-reading tests that run against the tracked
     # packs. CI and any clone have dist/; this is the budget for the snapshot case.
-    "dist/ is absent from this sandbox snapshot": 12,
+    # `tests/test_miranda_v2.py` reads two packs (its own and the XPS Miranda build it
+    # compares against) in five tests.
+    "dist/ is absent from this sandbox snapshot": 17,
     # The OfficeSuite body stopped being a shipped pack on 2026-11-28 (D103): the LAS pack
     # it lived in is retired, `build_bunny_body_mod.py` builds it into `build/honoko2/dist/`,
     # and the tests that compare against those bytes skip where only `dist/` is present.
