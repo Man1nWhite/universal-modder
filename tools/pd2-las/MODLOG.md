@@ -1778,3 +1778,42 @@ The 33 TTS MP3 rows remain unverified. No Whisper model was available in this en
 
 A rebuilt stream pack has the same 699 audio streams byte-for-byte as the prior tracked
 pack; only README paths changed. This was not an in-game test.
+
+## 2026-12-01 — Whisper run over the shipped Hila stream pack
+
+**The ask.** *"Download Whisper and actually check mod files against
+`voice_lines_vox/miranda_lawson/hila_stream_takes.csv`"* — the check the entry above could not do.
+
+**Getting a model from this environment.** Hugging Face and the OpenAI CDN are blocked, as before; so
+are the PyTorch CPU index and GitHub's release/LFS hosts (every `ggml-*.bin` committed on GitHub is an
+LFS pointer served from `media.githubusercontent.com`). What is reachable is PyPI and the npm registry,
+and `@skillninja/shortmovie-telop-model-p0..p3` on npm is Whisper **small** converted to CTranslate2 int8
+in four 64 MiB parts with the config, tokenizer and vocabulary — reassembled into one `model.bin`, its
+published SHA-256 matched. `faster-whisper` and `av` come from PyPI; PyAV decodes the OGG/MP3 sources
+without an ffmpeg binary, and the shipped `.stream` files decode with the pack's own `wwise_ima.py`.
+`tools/whisper_check_takes.py` is the check, cached under `build/whisper_cache/`; it takes the model
+directory and never downloads.
+
+**What it measured** (`voice_lines_vox/miranda_lawson/hila_stream_takes_whisper_check.csv`, 61 rows):
+
+- the 28 full-source transcripts reproduce the table's `source_whisper_transcript` word for word;
+- for every slot the shipped `.stream` transcribes as the table's own cut of the source — the ADPCM
+  encode and the level match change nothing Whisper can hear (five slots differ only in spelling);
+- against `clip_text`, the 28 OGG cuts: 15 match, 6 carry an audible neighbour (`ammo.low` "but I'm
+  out of", `inspire.move` the tail of "Shepard", `loot.secured` "For now, we've stored it in e-",
+  `move.go` the "c-" of "Commander", `tech.drilling` a trailing "the", `call_teammate.hey_you` the
+  onset of "don't"), 2 are the wrong words (`downed.want_fight` is "healed but I need" — the window
+  1.480-2.100 sits before "I need you", which the word timings put at 1.78-2.22; `move.left` is
+  "time-left"), 3 are too short or too quiet to read (`caution.wait`, `mark.captain`, `mark.camera`);
+- against `cut_line`, the 33 TTS takes: 8 match, 25 say something else — the takes were authored with
+  their own wording. Four ship profanity under a `cut_line` that does not (`civ.dontmove`,
+  `civ.killthreat`, `civ.nophone`, `inspire.get_up`); `cop.cuffs` is "Help me with these cuffs!" and
+  `tech.fix` "Cuffs! Now!", which reads like two files swapped. The pocketsphinx drafts in
+  `vo_transcripts.csv` agree wherever they heard anything.
+
+**What changed.** The takes table's `verification` column now carries each result (only that column;
+CRLF kept), `tests/test_miranda_takes.py` checks it against the report, `tests/test_whisper_check_takes.py`
+pins the comparison logic offline, and the `voice_lines_vox/README.md` paragraph that said Whisper was
+not run now says what it found. No clip was re-cut and no pack was rebuilt: whether to tighten the six
+windows, fix the two wrong cuts, or accept the TTS wording is the user's call, by ear. This was not an
+in-game test.

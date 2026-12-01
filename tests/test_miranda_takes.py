@@ -33,6 +33,9 @@ def test_miranda_schema_and_preserved_stream_picks():
 
 
 def test_whisper_provenance_is_full_source_only():
+    """The transcript columns stay what they were at migration: the 28 OGG sources' full-file
+    transcripts, and nothing for the 33 TTS takes. What Whisper heard in the *shipped* clips is
+    the report's business (below), not these columns'."""
     with (ROOT / 'voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv').open(newline='', encoding='utf-8') as f:
         transcripts = {r['filename']: r for r in csv.DictReader(f)}
     picks = vo.load_picks().values()
@@ -42,7 +45,27 @@ def test_whisper_provenance_is_full_source_only():
         if source:
             assert row['source_whisper_transcript'] == source['whisper_transcript']
             assert row['source_corrected_transcript'] == source['corrected_transcript']
-            assert row['verification'] == 'existing Whisper transcript of full source; cut not independently verified'
         else:
             assert not row['source_whisper_transcript'] and not row['source_corrected_transcript']
-            assert row['verification'] == 'not Whisper verified'
+
+
+def test_verification_column_is_the_whisper_check_of_the_shipped_pack():
+    """`verification` is no longer a placeholder: every slot carries what `tools/whisper_check_takes.py`
+    heard in the shipped `.stream` of that slot, and the text is the report's, row for row, so the
+    table and the report cannot drift apart without this failing."""
+    with vo.PICKS.open(newline='', encoding='utf-8') as f:
+        takes = {r['intent_id']: r for r in csv.DictReader(f)}
+    report_path = ROOT / 'voice_lines_vox/miranda_lawson/hila_stream_takes_whisper_check.csv'
+    with report_path.open(newline='', encoding='utf-8') as f:
+        report = {r['intent_id']: r for r in csv.DictReader(f)}
+    assert set(takes) == set(report) and len(takes) == 61
+    for slot, row in takes.items():
+        verification = row['verification']
+        assert verification == report[slot]['verification'], slot
+        assert verification.startswith('Whisper ') and f".stream heard \"{report[slot]['stream_transcript']}\"" in verification
+        assert verification == verification.strip() and 'not Whisper verified' not in verification
+        # every slot of the table ships a clip, so every check heard the pack's own bytes
+        assert report[slot]['stream_ids'] and float(report[slot]['stream_seconds']) > 0
+        # the shipped clip and the source cut are the same audio: whatever differs is Whisper's
+        # spelling of it, never the words (the five that differ at all are 0.85-0.97 alike)
+        assert float(report[slot]['sim_stream_vs_source_cut']) >= 0.8, slot
