@@ -14,6 +14,7 @@ measured (eyes + crown) instead of assumed.
 """
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field
 import io
 from pathlib import Path
@@ -66,6 +67,10 @@ class HeadPlan:
     cutout_coverage: dict = field(default_factory=dict)
     #: Repo-relative diffuse overrides `{tile: (zip_path, member)}` applied in `build_parts`.
     texture_overrides: dict[str, tuple[str, str]] = field(default_factory=dict)
+    #: Repo-relative normal-map overrides `{tile: image_path}` applied in `_normal_atlas`
+    #: after the scene's own `_Norm` slots: a user-supplied authored map replaces the
+    #: source tile's, through the same `fit_image` + `pd2_normal_channels` path.
+    normal_overrides: dict[str, str] = field(default_factory=dict)
     #: Alpha value written to covered cutout texels (255 = full gloss; ~20 = matte hair/lashes
     #: above `alpha_ref = 0.05` = 12.75, encoded with coverage-preserving mips).
     cutout_alpha: int = 255
@@ -203,7 +208,23 @@ MIRANDA_CUSTOM = HeadPlan(
     },
 )
 
-PLANS: dict[str, HeadPlan] = {plan.name: plan for plan in (GERALT_ARMOR, MIRANDA_CUSTOM)}
+# `Miranda_over_Hila_v3` is `Miranda_over_Hila_v2`'s geometry, diffuse atlas and
+# `card_art` with one change: the face tile's normal map is the owner's authored
+# ME2 face normal (`references/textures/HMF_HED_PROMiranda_Face_Norm.png`, a re-save
+# of the ME2 `HMF_HED_PROMiranda_Face_Norm.tga`) instead of the flattened copy inside
+# the XPS archive. The archive's own `HMF_HED_PROMiranda_Face_Norm.png` is the same
+# map with its blue (Z) channel clamped to 255 and R/G re-authored; PD2's shader
+# reads only red (X) and green (Y), so the override swaps the face's bump detail
+# without touching any other tile or any mesh.
+MIRANDA_V3 = dataclasses.replace(
+    MIRANDA_CUSTOM,
+    name="Miranda Lawson Custom Outfit v3",
+    normal_overrides={
+        "face": "references/textures/HMF_HED_PROMiranda_Face_Norm.png",
+    },
+)
+
+PLANS: dict[str, HeadPlan] = {plan.name: plan for plan in (GERALT_ARMOR, MIRANDA_CUSTOM, MIRANDA_V3)}
 
 
 def build_parts(plan: HeadPlan, scene: xi.XpsScene | None = None):

@@ -287,7 +287,9 @@ def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
     XPS names its slots `_d01`/`_n01`/`_s01` (Geralt) or `_Diff`/`_Norm` (Miranda);
     only the normal slot is used here, and the conversion is the one every other
     pack ships (`dds.pd2_normal_channels`, invert Y for DirectX-authored
-    sources, move X into alpha).
+    sources, move X into alpha). A plan's `normal_overrides` (`{tile: image}`)
+    replace a tile's scene map with a user-supplied authored image, through the
+    same `fit_image` + `pd2_normal_channels` path.
 
     A caller that already opened the scene passes it in, so the `.xps` is not
     parsed a second time just to read the normal slots.
@@ -318,6 +320,16 @@ def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
             if part_plan.tile in plan.normal_strength:
                 nm_tile = attenuate_normal_xy(nm_tile, plan.normal_strength[part_plan.tile])
             normals[part_plan.tile] = nm_tile
+        for tile_name, rel in plan.normal_overrides.items():
+            if tile_name not in atlas_mod.HEAD_TILES:
+                raise KeyError(f"{plan.name}: normal override names unknown tile {tile_name!r}")
+            tile = atlas_mod.HEAD_TILES[tile_name]
+            with Image.open(plans.REPO_ROOT / rel) as im:
+                image = atlas_mod.fit_image(im, (tile.w, tile.h))
+            nm_tile = dds.pd2_normal_channels(image, invert_y=True)
+            if tile_name in plan.normal_strength:
+                nm_tile = attenuate_normal_xy(nm_tile, plan.normal_strength[tile_name])
+            normals[tile_name] = nm_tile
         return atlas_mod.build(
             atlas_mod.HEAD_TILES, normals, normal=True,
         )

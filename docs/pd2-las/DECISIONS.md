@@ -53,6 +53,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
+, [D129](#d129--miranda_over_hila_v3-ships-v2s-head-with-the-owners-authored-me2-face-normal)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4206,4 +4207,37 @@ from documents, tests and tools, so they never change; the headings are appendix
   set passes (`44 passed`), lint passes, and `tools/build_arivus_v2_mod.py --check` reproduces the
   tracked ZIP byte for byte.
 - **Status:** shipped in `dist/Arivus/Arivus_over_Hoxton_v2.zip`; awaiting an in-game behind-wall check.
+
+### D129 — `Miranda_over_Hila_v3` ships v2's head with the owner's authored ME2 face normal
+
+- **Decided:** 2026-12-01, by the user (*"Make v3 miranda over hila with
+  `HMF_HED_PROMiranda_Face_Norm.png`"*), after `Miranda_over_Hila_v2` was accepted as done (D126).
+- **Why:** v2's face normal came from the XPS archive's own `HMF_HED_PROMiranda_Face_Norm.png` — the
+  ME2 face map of the same name with its blue (Z) channel clamped to 255 and its red/green channels
+  re-authored. PD2's normal shader reads only red (X, packed into alpha) and green (Y), so the
+  owner's authored re-save of the ME2 `HMF_HED_PROMiranda_Face_Norm.tga`
+  (`references/textures/HMF_HED_PROMiranda_Face_Norm.png`) swaps the face's bump detail with no
+  change to the mesh, the diffuse atlas, the icon or any other tile.
+- **Decision:**
+  1. **A new pack, not a v2 rebuild.** `Miranda_over_Hila_v3` (`dist/Miranda/`, make target
+     `miranda_v3`, builder `tools/build_miranda_v3_mod.py`, registered in `tools/pd2-las/packs.py`)
+     imports v2's whole pipeline — the tracked mesh digest, the collar/neck hair drape, the D118
+     atlas plan, the Honoka skin-tone match, the Hila unit patchers — so the two packs cannot drift;
+     the only difference is the face tile of the `_head_nm` atlas.
+  2. **`HeadPlan.normal_overrides`, applied in `_normal_atlas`.** A plan may now name
+     `{tile: repo-relative image}`; each named tile is read through the same
+     `fit_image` + `dds.pd2_normal_channels(invert_y=True)` path (plus the plan's `normal_strength`)
+     as the scene's own `_Norm` slots, replacing them. `xps_head_plans.MIRANDA_V3` is
+     `dataclasses.replace(MIRANDA_CUSTOM, normal_overrides={"face": "references/textures/HMF_HED_PROMiranda_Face_Norm.png"})`.
+  3. **v2 and the v1 intermediate stay untouched.** No plan of theirs declares an override, so the
+     shared pipeline produces the same bytes for `Miranda_over_Hila_v2`, `Geralt_Armor_over_Rust`
+     and the v1 intermediate; every other tracked pack rebuilds byte-identically.
+- **Not this:** changing the mesh, the diffuse atlas, the icon or the other six normal tiles,
+  overwriting `Miranda_over_Hila_v2`, or a second GLB interchange pack.
+- **Held to:** `tests/test_miranda_v3.py` (the same 9-file Hila layout; model, object XML, material
+  configs, diffuse atlas and icon byte for byte v2's; the face normal tile matches the reference
+  through the builder's own path; the other six tiles are exactly v2's; the two-atom skinned model
+  with orthonormal tangents; GLB export and `--check`), `make -sC tools/pd2-las green` and `fresh`.
+- **Not measured:** not yet seen in game (`runtime_verified` stays `false`, D31).
+- **Status:** holds. Awaiting an in-game look at the face.
 

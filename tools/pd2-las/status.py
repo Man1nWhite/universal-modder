@@ -61,6 +61,8 @@ INPUTS = (
     # Miranda_over_Hila_v2: the owner's Blender scene, and the digest the builder reads
     "references/characters/Miranda.blend",
     "references/miranda_v2/head_v2.json",
+    # Miranda_over_Hila_v3: v2's inputs plus the owner's authored ME2 face normal
+    "references/textures/HMF_HED_PROMiranda_Face_Norm.png",
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",
     "references/honoka/Tex_07(L_7)3.dds",
     "references/honoka/Tex_23(L_23)2.dds",

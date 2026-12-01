@@ -1,3 +1,32 @@
+## 2026-12-01 — `Miranda_over_Hila_v3`: v2's head with the owner's authored ME2 face normal (D129)
+
+**The ask.** *"Make v3 miranda over hila with `HMF_HED_PROMiranda_Face_Norm.png`"* — a v3 of the
+accepted `Miranda_over_Hila_v2` that ships the user-supplied reference face normal
+(`references/textures/HMF_HED_PROMiranda_Face_Norm.png`, a re-save of the ME2
+`HMF_HED_PROMiranda_Face_Norm.tga`) instead of the flattened copy inside the XPS archive.
+
+**What differs from v2, measured on the packs.** Exactly one member moves:
+`npc_criminal_ecp_female_head_nm.texture`. Its face tile is the reference PNG through the builder's
+own normal-tile path (`fit_image` to the 1024² tile + `dds.pd2_normal_channels(invert_y=True)`);
+the archive's own `HMF_HED_PROMiranda_Face_Norm.png` is the same map with its blue (Z) channel
+clamped to 255 and its red/green re-authored, and PD2's shader reads only red (X) and green (Y).
+The model, object XML, material configs, diffuse atlas and icon are byte for byte v2's, and the
+other six normal tiles are exactly v2's — v3 is v2 plus one tile, held to by
+`tests/test_miranda_v3.py` (`test_everything_except_the_normal_atlas_is_v2_bytes` and
+`test_normal_atlas_face_tile_is_the_reference_and_others_are_v2`).
+
+**How it is wired.** `HeadPlan.normal_overrides` (`{tile: repo-relative image}`) is applied in
+`_normal_atlas` alongside the scene's `_Norm` slots; `xps_head_plans.MIRANDA_V3` is
+`dataclasses.replace(MIRANDA_CUSTOM, normal_overrides={"face": ...})`. The builder
+`tools/build_miranda_v3_mod.py` imports v2's pipeline (`build_miranda_v2_mod`) so the mesh, the
+collar/neck hair drape, the skin-tone match and the Hila patchers cannot drift between the packs.
+Registered in `tools/pd2-las/packs.py` (`miranda_v3` target) and in the Makefile, `tasks.py`,
+`fresh.py` and `status.py`'s inputs.
+
+**Verification.** `tests/test_miranda_v3.py` 7 passed; `--check` reproduces the tracked ZIP;
+`make -sC tools/pd2-las green` and `fresh` (all seven tracked zips, v3 included) pass. Not seen in
+game — `runtime_verified` stays `false` (D31); the face awaits the owner's look.
+
 ## 2026-11-30 — the review round: the VTF fixture was the bug, and four readers get their bounds checks (D123)
 
 **The ask.** *"Check other branches for good code"* — a cross-review of four independent
