@@ -46,8 +46,7 @@ SOURCES = (
 
 
 def _pick(slot: str) -> dict:
-    with (DIR / "slot_picks.csv").open(newline="", encoding="utf-8") as f:
-        picks = {r["slot"]: r for r in csv.DictReader(f)}
+    picks = vo.load_picks()
     assert slot in picks, f"{slot} has no curated pick"
     return picks[slot]
 

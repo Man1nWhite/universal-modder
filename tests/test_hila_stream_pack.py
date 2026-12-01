@@ -24,7 +24,7 @@ import build_hila_stream_mod as pack  # noqa: E402
 import wwise_ima  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
-DIR = ROOT / "voice_lines_vox" / "miranda_lawson"
+DIR = ROOT / "voice_lines_vox" / "hila_stream"
 PACK = dist_path(ROOT, "Miranda_Lawson_VO_over_Hila_Stream.zip")
 FOLDER = pack.INSTALL + "/"
 BANK = pack.BANK + "/"

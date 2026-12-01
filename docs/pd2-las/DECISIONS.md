@@ -2351,7 +2351,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Rejected:** keeping three words and trusting the game to play more of it (it does not);
   synthesising a "you" (the pack is one voice, unprocessed); skewing the clip's length (a shorter file
   does not make the game play more of it).
-- **Source:** `voice_lines_vox/miranda_lawson/slot_picks.csv`, `tools/fit_hila_intents.py`,
+- **Source:** `voice_lines_vox/miranda_lawson/hila_stream_takes.csv`, `tools/fit_hila_intents.py`,
   `tools/build_hila_stream_mod.py`.
 - **Status:** holds offline only; heard by the user only after the next in-game pass.
 
@@ -2387,7 +2387,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   deleting the removed slots from the cut table (the table is the authoritative ID → slot map; removal
   is enforced at pick/build time, so a take recorded later can revive a slot); folding D67's one-word
   rule away (unaffected).
-- **Source:** `voice_lines_vox/miranda_lawson/slot_picks.csv`, `removed_slots.csv`,
+- **Source:** `voice_lines_vox/miranda_lawson/hila_stream_takes.csv`, `removed_slots.csv`,
   `hila_semantic_fit.csv`, `tools/build_hila_stream_mod.py`.
 - **Status:** holds offline only; the rebuilt pack has NOT been heard in game — the user's call.
 
@@ -2700,7 +2700,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/build_geralt_vo_mod.py` from `voice_lines_vox/geralt/rust_beardlib_takes.csv` and
   `references/voice/GERALT VOICE (PAYDAY 2).zip`) ships all 36 Geralt takes as trimmed, `-1.0 dBFS`
   level-matched, 44.1 kHz mono Ogg Vorbis clips in `Geralt VO over Rust/voicelines/*.ogg`:
-  - 29 combat/stealth bark slots mapped via `voice_lines_vox/miranda_lawson/slot_event_ids.csv` with
+  - 29 combat/stealth bark slots mapped via `voice_lines_vox/hila_stream/slot_event_ids.csv` with
     `<random>` multi-take rotation on `civ.down` (4 takes), `inspire.faster` (2 takes), and `mask.go`
     (2 takes), mirroring `Marine VO for Rust`'s `<sound>` / `<random>` / `<redirect ... prefix="rb16"/>`
     XML layout (`min_lib_ver="3.38"`).

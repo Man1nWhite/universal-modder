@@ -28,7 +28,7 @@ packs — Geralt_VO_over_Rust_Stream,315 .stream files · 29 slots,RETIRED 2026-
 packs — Arivus_VO_over_Hoxton_Stream,324 .stream files · 19 slots (18 + call_teammate.hey_you),RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout
 machine transcription — engine,pocketsphinx 5.x en-us,whisper models unreachable from this environment (HF/Azure blocked); every draft is unverified and flagged
 machine transcription — coverage,"2,450 files, 1,513 transcribed, 82 Vorbis (not decodable)","Voices transcribed: Tokoyami regular_vox + robbers_mission_gen, Marine char_rust + robbers_mission_gen, Mira/Geralt/Arivus takes, 4 medic_kill takes"
-Miranda source oggs — transcribed,866/866 (whisper + hand corrections),miranda_lawson/miranda_transcripts_corrected.csv; corrected_transcript is the text of record
+Miranda source oggs — transcribed,866/866 (whisper + hand corrections),hila_stream/miranda_transcripts_corrected.csv; corrected_transcript is the text of record
 needs_review — regular_vox rows,29,community flags; plus machine-draft rows everywhere
 needs_review — robbers_mission_gen rows,14,community flags
 needs_review — char_sydney rows,0,complete bank
