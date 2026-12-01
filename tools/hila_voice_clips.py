@@ -2,8 +2,8 @@
 """The clip half of the Miranda-over-Hila voice packs: pick, cut, level-match.
 
 Miranda Lawson's barks live in `references/voice/Голос Лоусон.7z` as ~870 oggs of whole
-scenes. `voice_lines_vox/miranda_lawson/hila_intent_cuts.csv` says which Hila slot
-answers which intent; `slot_picks.csv` is the hand-picked (source ogg, window, phrase
+scenes. `voice_lines_vox/hila_stream/hila_intent_cuts.csv` says which Hila slot
+answers which intent; `hila_stream_takes.csv` is the hand-picked (source ogg, window, phrase
 splits) per slot, and the file-hint column plus the stem heuristic below are only a
 fallback for a slot nobody has picked. This module turns that into cut, level-matched
 clips at `-1.5 dBFS` and nothing else - no packaging.
@@ -27,17 +27,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
-CUTS = ROOT / "voice_lines_vox/miranda_lawson/hila_intent_cuts.csv"
-MAP = ROOT / "voice_lines_vox/miranda_lawson/hila_to_miranda_mapping.csv"
+CUTS = ROOT / "voice_lines_vox/hila_stream/hila_intent_cuts.csv"
+MAP = ROOT / "voice_lines_vox/hila_stream/hila_to_miranda_mapping.csv"
 ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 #: slots deliberately left vanilla: semantic fit < 8 and no take in either archive
-REMOVED = ROOT / "voice_lines_vox/miranda_lawson/removed_slots.csv"
-SPLITS = ROOT / "voice_lines_vox/miranda_lawson/ogg_phrase_splits.csv"
-PIECES = ROOT / "voice_lines_vox/miranda_lawson/hila_slot_pieces.csv"
-PICKS = ROOT / "voice_lines_vox/miranda_lawson/slot_picks.csv"
-EVENTS = ROOT / "voice_lines_vox/miranda_lawson/slot_event_ids.csv"
+REMOVED = ROOT / "voice_lines_vox/hila_stream/removed_slots.csv"
+SPLITS = ROOT / "voice_lines_vox/hila_stream/ogg_phrase_splits.csv"
+PIECES = ROOT / "voice_lines_vox/hila_stream/hila_slot_pieces.csv"
+PICKS = ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv"
+EVENTS = ROOT / "voice_lines_vox/hila_stream/slot_event_ids.csv"
 BARK_MIN = 0.28
 BARK_MAX = 1.35
 HEAD_CUT = 0.95
@@ -227,14 +227,19 @@ def pick_file_for_slot(slot: str, hint: str, oggs, used: set[str]) -> str:
 
 
 def load_picks() -> dict[str, dict]:
-    """Curated slot -> clip overrides (slot_picks.csv); these beat the stem heuristic."""
-    out: dict[str, dict] = {}
-    if not PICKS.is_file():
-        return out
+    """Read the stream takes table into the clip builder's slot-based interface.
+
+    `source_mp3` is the Geralt-compatible column name; Miranda sources include
+    both MP3 and OGG. The extra splits column is needed for spliced stream cuts.
+    """
     with PICKS.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r.get("slot"):
-                out[r["slot"]] = r
+        rows = list(csv.DictReader(f))
+    out = {}
+    for r in rows:
+        slot = r["intent_id"]
+        if r["kind"] != "slot" or r["take_index"] != "1" or not slot or slot in out:
+            raise ValueError(f"invalid or duplicate Miranda take: {slot!r}")
+        out[slot] = {**r, "slot": slot, "source_ogg": r["source_mp3"]}
     return out
 
 
@@ -487,7 +492,7 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
 
 
 def main(argv=None) -> int:
-    """Refresh `voice_lines_vox/miranda_lawson/hila_slot_pieces.csv` (nothing is packaged).
+    """Refresh `voice_lines_vox/hila_stream/hila_slot_pieces.csv` (nothing is packaged).
 
     No ffmpeg and no cutting: this is the plan the builders cut from, and the file
     `fit_hila_intents.py` can also write.

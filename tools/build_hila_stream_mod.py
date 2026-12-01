@@ -7,7 +7,7 @@ writing a file with our audio under Hila's id replaces that one line - no event
 table, no BeardLib, no Lua. ``references/voice/Tokoyami Hila.7z`` is the working pack
 this is modelled on (the ``format`` tab of ``voice_lines_vox/vo_master.xlsx``).
 
-The clips come from ``slot_picks.csv``, which decides each slot's source - an ogg
+The clips come from ``hila_stream_takes.csv``, which decides each slot's source - an ogg
 from ``references/voice/Голос Лоусон.7z`` or a purpose-authored MP3 from
 ``references/voice/LAWSON VOICE (PAYDAY 2).7z`` - and the sub-ranges it keeps; they are
 encoded as IMA ADPCM in Wwise's RIFF container by
@@ -41,9 +41,9 @@ import wwise_ima  # noqa: E402
 import hila_voice_clips as vo  # noqa: E402  (cut, level and archive helpers)
 
 INSTALL = "Miranda Lawson VO over Hila Stream"
-CUTS = ROOT / "voice_lines_vox/miranda_lawson/hila_intent_cuts.csv"
-PICKS = ROOT / "voice_lines_vox/miranda_lawson/slot_picks.csv"
-VORBIS = ROOT / "voice_lines_vox/miranda_lawson/hila_vorbis_ids.csv"
+CUTS = ROOT / "voice_lines_vox/hila_stream/hila_intent_cuts.csv"
+PICKS = ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv"
+VORBIS = ROOT / "voice_lines_vox/hila_stream/hila_vorbis_ids.csv"
 DEFAULT_OUT = ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip"
 BANK = "soundbanks/streamed/regular_vox"
 ZIP_DATE = (2026, 11, 25, 0, 0, 0)
@@ -97,7 +97,7 @@ def cut_clip(slot: str, pick: dict, by_base: dict[str, str], extracted: dict[str
     else:
         start, end = float(pick["t_start"]), float(pick["t_end"])
         if end <= start:
-            raise SystemExit(f"{slot}: slot_picks.csv has no usable range for {path}")
+            raise SystemExit(f"{slot}: hila_stream_takes.csv has no usable range for {path}")
         dest = work / f"{Path(base).stem}_p{start:.2f}-{end:.2f}.ogg"
         vo.cut_ogg(src, start, end, dest, ff)
     if normalize:
@@ -155,7 +155,7 @@ WHAT IS NOT IN HERE
     purpose: an ADPCM file under a Vorbis id is not the audio the bank expects.
     This stream pack leaves those lines vanilla; it does not include a Wwise Vorbis encoder.
   * {n_removed} ids answer slots whose best clip scored below semantic fit 8 with no take
-    in either source archive (`voice_lines_vox/miranda_lawson/removed_slots.csv`).
+    in either source archive (`voice_lines_vox/hila_stream/removed_slots.csv`).
     This pack does not write those ids either, so the vanilla Hila line plays there.
   * The `robbers_mission_gen` bank: those ids are heist-scripted NPC lines with
     their own text, not heister barks.
@@ -172,7 +172,7 @@ CONTENTS
   hila_stream_map.csv                   id -> slot -> source clip (build manifest)
 
 Source archives: references/voice/Голос Лоусон.7z and references/voice/LAWSON VOICE (PAYDAY 2).7z
-Mapping: voice_lines_vox/miranda_lawson/hila_intent_cuts.csv
+Mapping: voice_lines_vox/hila_stream/hila_intent_cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
 """
@@ -265,7 +265,7 @@ def main(argv=None) -> int:
     slots = {slot for _id, slot, _also in ids}
     unpicked = sorted(slots - picks.keys() - remove_slots)
     if unpicked:
-        raise SystemExit("slots without a clip in slot_picks.csv: " + ", ".join(unpicked))
+        raise SystemExit("slots without a clip in hila_stream_takes.csv: " + ", ".join(unpicked))
     unknown = sorted(vorbis.keys() - {hila_id for hila_id, _s, _a in ids})
     if unknown:
         raise SystemExit("hila_vorbis_ids.csv names ids that are not in the cuts table: "

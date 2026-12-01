@@ -26,7 +26,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import hila_voice_clips as vo  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
-DIR = ROOT / "voice_lines_vox" / "miranda_lawson"
+DIR = ROOT / "voice_lines_vox" / "hila_stream"
 #: a Wwise event name: lowercase, no spaces, may carry a `_sin`/`_plu`/`_any` suffix
 EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 NAME_ADDRESS = re.compile(r"\b(shepard|commander|commando)\b", re.I)
@@ -35,6 +35,8 @@ BEARDLIB = "Miranda_Lawson_VO_over_Hila"
 
 
 def _rows(name):
+    if name == "slot_picks.csv":
+        return list(vo.load_picks().values())
     with (DIR / name).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 

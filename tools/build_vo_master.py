@@ -44,7 +44,8 @@ import wwise_ima  # noqa: E402  (the fork's .stream codec: read/decode only)
 V = ROOT / "voice_lines_vox"
 SHEETS = V / "sheets"
 TARGETS = V / "targets"
-ML = V / "miranda_lawson"
+ML = V / "hila_stream"
+import hila_voice_clips as vo  # noqa: E402
 GERALT = V / "geralt"
 ARIVUS = V / "arivus"
 DIST = ROOT / "dist"
@@ -449,7 +450,7 @@ SLOTS_FIELDS = ['slot', 'intent', 'uses', 'hila_category', 'cut_line',
 def tab_slots(data):
     hila, cuts, sem, removed, vorbis = data['hila']
     rust, hoxton, _ = data['targets']
-    m_picks = {r['slot']: r for r in read_csv(ML / 'slot_picks.csv')}
+    m_picks = vo.load_picks()
     g_picks = {r['slot']: r for r in read_csv(GERALT / 'slot_picks.csv')}
     a_picks = {r['slot']: r for r in read_csv(ARIVUS / 'slot_picks.csv')}
     ids_by_slot = {}
@@ -602,7 +603,7 @@ def tab_readme(data, stats):
         ('R2', 'INSTALL ONLY ONE shared-bank .stream pack — today that is Miranda_Lawson_VO_over_Hila_Stream (see packs tab); the Geralt/Arivus shared-bank stream packs were retired and deleted 2026-11-28 (D89). Geralt_VO_over_Rust uses BeardLib <Sounds> event redirects scoped to prefix="rb16" with a companion Lua lifecycle fix (D99), so it coexists cleanly alongside Miranda_Lawson_VO_over_Hila_Stream.'),
         ('R3', 'Uncovered slots stay VANILLA rather than a weak take. 27 ids are Wwise Vorbis (no ADPCM pack can write them) and 17 slots (162 ids) scored below the semantic-fit floor — those play as vanilla Hila.'),
         ('R4', 'Community-sheet wording is community-sourced: wrong, stale and duplicated rows exist; needs_review marks them. Sydney and Bodhi rows are document-sourced, pdf-only ids are unverified.'),
-        ('R5', 'MACHINE TRANSCRIPTS ARE UNVERIFIED DRAFTS. Whisper\'s model hosts are unreachable from this environment, so every transcript column here is pocketsphinx output (see transcripts tab, engine column) — a reading aid to flag for review, never final wording. Miranda\'s 866 source oggs are the exception: those carry whisper transcripts + hand corrections (miranda_lawson/miranda_transcripts_corrected.csv, imported as the miranda_transcripts tab).'),
+        ('R5', 'MACHINE TRANSCRIPTS ARE UNVERIFIED DRAFTS. Whisper\'s model hosts are unreachable from this environment, so every transcript column here is pocketsphinx output (see transcripts tab, engine column) — a reading aid to flag for review, never final wording. Miranda\'s 866 source oggs are the exception: those carry whisper transcripts + hand corrections (hila_stream/miranda_transcripts_corrected.csv, imported as the miranda_transcripts tab).'),
         ('R6', 'The community REGULAR_VOX export is NOT the bank the packs write: 0 of the 885 pack-bank ids appear in it, while the community ROBBERS_MISSION_GEN export DOES match the packs (196/202 tokoyami, 213/220 marine). Treat every id→line pair for the pack bank as UNVERIFIED by that sheet; only Hila\'s own list (hila_regular_vox.csv) and the slot table name those ids\' text. See finding F1.'),
         ('R7', 'char_rust: the 1,046 ids are measured, the lines are not. The re-key (D76) stays blocked until a game extraction names them. Do not fill slots for them.'),
         ('R8', 'slot → bank → id tables the packs are built from live in voice_lines_vox/targets/ (pinned to the zips by tests/test_stream_tables.py); this workbook folds them into the regular_vox and slots tabs.'),
@@ -654,24 +655,24 @@ def tab_sources(data, stats):
         ('references/sheets/Bodhi Voicelines.zip', 'used (bodhi tab)', '1,351 rows / 1,344 distinct ids / 25 tabs', 'Bodhi Voicelines.xlsx — the only Bodhi data in the repository', 'Blank Sheet (6 rows of notes) excluded; robbers_mission_gen tab carries 245 ids, sheet-specific'),
         ('references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv', 'used (heister_callouts tab)', '230 parsed event entries', 'Community callout table: g/p/v general/specials/… event names with meanings; used for manual keybinds and the dropped route', 'Event NAMES, not numeric ids; not the bank the packs write; Heister sheet\'s own caveats apply'),
         ('voice_lines_vox/hila_regular_vox.csv', 'used (hila fields in regular_vox tab)', '887 rows / 885 ids (list has 2 repeated ids)', 'Hila\'s regular_vox line list: id, speech, category — the provenance of the pack bank', 'The 885 ids the stream packs write; NOT in the community export (F1)'),
-        ('voice_lines_vox/miranda_lawson/hila_intent_cuts.csv', 'used (regular_vox, slots)', '885', 'Hila id → speech/category/intent/slot/cut_line — the authoritative cut table for the packs', 'Source of slot and cut_line cells'),
-        ('voice_lines_vox/miranda_lawson/hila_semantic_fit.csv', 'used (slots)', '79 slots', 'Semantic fit 0–10 per slot vs game intention; status kept/replaced_tts/removed', 'Score drives the vanilla-removal rule (<8 → vanilla unless a take exists)'),
-        ('voice_lines_vox/miranda_lawson/removed_slots.csv', 'used (regular_vox, slots)', '17 slots / 162 ids', 'Slots left vanilla by the sub-8 rule, with what they replaced and why', 'Builders refuse to pick for these; pack leaves the ids alone'),
-        ('voice_lines_vox/miranda_lawson/hila_vorbis_ids.csv', 'used (regular_vox, format)', '27 ids', 'The shared ids the vanilla bank streams as Wwise Vorbis (fmt 0xFFFF)', 'No ADPCM pack can write them; vanilla plays; excluded from every pack'),
-        ('voice_lines_vox/miranda_lawson/miranda_transcripts_corrected.csv', 'used (miranda_transcripts tab)', '866', 'Whisper transcripts + hand corrections for the 866 source oggs in Голос Лоусон.7z', 'corrected_transcript wins; whisper_transcript kept for diff'),
-        ('voice_lines_vox/miranda_lawson/slot_picks.csv', 'used (slots)', '62', 'Hand-curated clip per Miranda slot (file + time range)', 'The pack\'s clip list'),
-        ('voice_lines_vox/miranda_lawson/hila_intent_fit.csv', 'not imported', '79', 'Generated fit scores per slot', 'Superseded by hila_semantic_fit.csv for the keep/remove decision; kept for reference'),
-        ('voice_lines_vox/miranda_lawson/hila_slot_pieces.csv', 'not imported', '62', 'Build record of exact cuts', 'Per-slot drill-down; nothing in the workbook needs it (pack manifests hold id→clip)'),
-        ('voice_lines_vox/miranda_lawson/hila_to_miranda_mapping.csv', 'not imported', '885', 'Hila id → heuristic Miranda file hint', 'A suggestion table; the picks table wins'),
-        ('voice_lines_vox/miranda_lawson/ogg_phrase_splits.csv', 'not imported', '866', 'Per-ogg phrase boundaries used when cutting barks', 'Build input; not a line mapping'),
-        ('voice_lines_vox/miranda_lawson/slot_event_ids.csv', 'used (Geralt_VO_over_Rust event redirects)', '79', 'Slot → PAYDAY 2 bark event names (PlayerSound:say)', 'Used by Geralt_VO_over_Rust (<redirect prefix="rb16"/>, D99); Hila stream pack keys on numeric ids instead'),
+        ('voice_lines_vox/hila_stream/hila_intent_cuts.csv', 'used (regular_vox, slots)', '885', 'Hila id → speech/category/intent/slot/cut_line — the authoritative cut table for the packs', 'Source of slot and cut_line cells'),
+        ('voice_lines_vox/hila_stream/hila_semantic_fit.csv', 'used (slots)', '79 slots', 'Semantic fit 0–10 per slot vs game intention; status kept/replaced_tts/removed', 'Score drives the vanilla-removal rule (<8 → vanilla unless a take exists)'),
+        ('voice_lines_vox/hila_stream/removed_slots.csv', 'used (regular_vox, slots)', '17 slots / 162 ids', 'Slots left vanilla by the sub-8 rule, with what they replaced and why', 'Builders refuse to pick for these; pack leaves the ids alone'),
+        ('voice_lines_vox/hila_stream/hila_vorbis_ids.csv', 'used (regular_vox, format)', '27 ids', 'The shared ids the vanilla bank streams as Wwise Vorbis (fmt 0xFFFF)', 'No ADPCM pack can write them; vanilla plays; excluded from every pack'),
+        ('voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv', 'used (miranda_transcripts tab)', '866', 'Whisper transcripts + hand corrections for the 866 source oggs in Голос Лоусон.7z', 'corrected_transcript wins; whisper_transcript kept for diff'),
+        ('voice_lines_vox/miranda_lawson/hila_stream_takes.csv', 'used (slots)', '61', 'Hand-curated clip per Miranda slot (file + time range)', 'The pack\'s clip list'),
+        ('voice_lines_vox/hila_stream/hila_intent_fit.csv', 'not imported', '79', 'Generated fit scores per slot', 'Superseded by hila_semantic_fit.csv for the keep/remove decision; kept for reference'),
+        ('voice_lines_vox/hila_stream/hila_slot_pieces.csv', 'not imported', '62', 'Build record of exact cuts', 'Per-slot drill-down; nothing in the workbook needs it (pack manifests hold id→clip)'),
+        ('voice_lines_vox/hila_stream/hila_to_miranda_mapping.csv', 'not imported', '885', 'Hila id → heuristic Miranda file hint', 'A suggestion table; the picks table wins'),
+        ('voice_lines_vox/hila_stream/ogg_phrase_splits.csv', 'not imported', '866', 'Per-ogg phrase boundaries used when cutting barks', 'Build input; not a line mapping'),
+        ('voice_lines_vox/hila_stream/slot_event_ids.csv', 'used (Geralt_VO_over_Rust event redirects)', '79', 'Slot → PAYDAY 2 bark event names (PlayerSound:say)', 'Used by Geralt_VO_over_Rust (<redirect prefix="rb16"/>, D99); Hila stream pack keys on numeric ids instead'),
         ('voice_lines_vox/geralt/rust_beardlib_takes.csv', 'used (Geralt_VO_over_Rust)', '36', 'All 36 Geralt takes → OGG trim windows, <random> pools, and rb16 bark event redirects', '29 bark slots (civ.down x4, inspire.faster x2, mask.go x2) + 2 summon callouts (f21ab_sin, f21d_sin)'),
         ('voice_lines_vox/targets/rust_shared_regular_vox.csv', 'used (regular_vox written_geralt, packs)', '885', 'Slot → bank → id for Rust on the shared bank; written=315 (Geralt pack)', 'Generated by tools/build_stream_tables.py; pinned by tests/test_stream_tables.py'),
         ('voice_lines_vox/targets/old_hoxton_shared_regular_vox.csv', 'used (regular_vox written_arivus, packs)', '885', 'Same for Old Hoxton; written=324 (Arivus pack)', 'Same generator, same pin'),
         ('voice_lines_vox/targets/rust_dedicated_char_rust.csv', 'used (char_rust tab)', '1,046', 'Measured char_rust ids (Marine VO for Rust pack); slots unknown', 'The re-key table (D76); refuses to fill without a game extraction'),
         ('references/voice/Tokoyami Hila.7z', 'used (transcripts; format evidence)', '887 regular_vox + 202 robbers_mission_gen', 'The reference .stream pack; proof of the id-keyed route', '1,062 files ADPCM; 27 regular_vox are Vorbis (nothing copied into dist/)'),
         ('Marine VO for Rust.7z.001/.002 (removed from references/voice/ 2026-11-29, D115)', 'archived transcripts + char_rust measurement', '1,046 char_rust + 220 robbers_mission_gen', 'The reference Rust pack; the measured char_rust bank', 'g36x_any (prefix rb16) redirected to four rust_med_kill OGGs in its main.xml; archive removed in D115, transcripts and measured ids retained'),
-        ('references/voice/Голос Лоусон.7z', 'used (miranda_transcripts; pack audio)', '866 oggs', 'Miranda Lawson\'s own barks; the clips the Hila pack cuts from', 'Whisper-transcribed + hand-corrected (see miranda_lawson/miranda_transcripts_corrected.csv)'),
+        ('references/voice/Голос Лоусон.7z', 'used (miranda_transcripts; pack audio)', '866 oggs', 'Miranda Lawson\'s own barks; the clips the Hila pack cuts from', 'Whisper-transcribed + hand-corrected (see hila_stream/miranda_transcripts_corrected.csv)'),
         ('references/voice/LAWSON VOICE (PAYDAY 2).7z', 'used (transcripts; pack audio)', '36 mp3s', 'Purpose-authored Mira takes for the slots the real barks do not cover', 'Wording unverified by ear'),
         ('references/voice/GERALT VOICE (PAYDAY 2).zip', 'used (transcripts; pack audio)', '36 mp3s (CP866 names)', 'Purpose-authored Geralt barks: 29 slots (with 5 alternates) + 2 callouts (Hila, Hoxton)', 'TTS; file names decode cp866; all 36 takes ship in Geralt_VO_over_Rust.zip'),
         ('ARIVUS VOICE (PAYDAY 2).zip (removed from references/voice/ 2026-11-29, D115)', 'archived transcripts', '18 mp3s', 'Purpose-authored Arivus barks, 18 slots', 'TTS; unverified by ear; archive removed in D115 with the retired stream pack (D89)'),
@@ -793,7 +794,7 @@ def tab_coverage(data, stats):
         ('packs — Arivus_VO_over_Hoxton_Stream', '324 .stream files · 19 slots (18 + call_teammate.hey_you)', 'RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout'),
         ('machine transcription — engine', 'pocketsphinx 5.x en-us', 'whisper models unreachable from this environment (HF/Azure blocked); every draft is unverified and flagged'),
         ('machine transcription — coverage', f"{stats['transcripts_total']:,} files, {stats['transcripts_done']:,} transcribed, {stats['transcripts_vorbis']} Vorbis (not decodable)", 'Voices transcribed: Tokoyami regular_vox + robbers_mission_gen, Marine char_rust + robbers_mission_gen, Mira/Geralt/Arivus takes, 4 medic_kill takes'),
-        ('Miranda source oggs — transcribed', '866/866 (whisper + hand corrections)', 'miranda_lawson/miranda_transcripts_corrected.csv; corrected_transcript is the text of record'),
+        ('Miranda source oggs — transcribed', '866/866 (whisper + hand corrections)', 'hila_stream/miranda_transcripts_corrected.csv; corrected_transcript is the text of record'),
         ('needs_review — regular_vox rows', str(sum(1 for r in comm if r['needs_review'] == 'yes')), 'community flags; plus machine-draft rows everywhere'),
         ('needs_review — robbers_mission_gen rows', str(sum(1 for r in read_csv(SHEETS / 'robbers_mission_gen.csv') if r['needs_review'] == 'yes')), 'community flags'),
         ('needs_review — char_sydney rows', '0', 'complete bank'),

@@ -44,7 +44,7 @@ from pack_checksum import write_pack_checksum  # noqa: E402
 GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
 TAKES_CSV = ROOT / "voice_lines_vox/geralt/rust_beardlib_takes.csv"
 PICKS_CSV = ROOT / "voice_lines_vox/geralt/slot_picks.csv"
-EVENTS_CSV = ROOT / "voice_lines_vox/miranda_lawson/slot_event_ids.csv"
+EVENTS_CSV = ROOT / "voice_lines_vox/hila_stream/slot_event_ids.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
 MOD_FOLDER = "Geralt VO over Rust"

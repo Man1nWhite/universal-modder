@@ -18,7 +18,7 @@ What it does, in one pass:
   the id column is the unlabeled one before it.
 * **normalizes one file per tab**: `id,who,what,notes,needs_review`, ids as digits.
 * **derives leads** (`--keys`): for each row whose text reads like one of the repo's intent slots
-  (`voice_lines_vox/miranda_lawson/hila_intent_cuts.csv`), writes `slot,id,score,what`. A lead is a
+  (`voice_lines_vox/hila_stream/hila_intent_cuts.csv`), writes `slot,id,score,what`. A lead is a
   similarity, **not** a verified id → slot mapping; nothing in `dist/` is built from a lead.
 
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --tab regular_vox

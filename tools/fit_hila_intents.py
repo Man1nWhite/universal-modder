@@ -11,12 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import hila_voice_clips as vo  # noqa: E402  (the shared removal table)
-CUTS = ROOT / "voice_lines_vox/miranda_lawson/hila_intent_cuts.csv"
-TR = ROOT / "voice_lines_vox/miranda_lawson/miranda_transcripts_corrected.csv"
-SPLITS = ROOT / "voice_lines_vox/miranda_lawson/ogg_phrase_splits.csv"
-OUT = ROOT / "voice_lines_vox/miranda_lawson/hila_slot_pieces.csv"
-FIT = ROOT / "voice_lines_vox/miranda_lawson/hila_intent_fit.csv"
-PICKS = ROOT / "voice_lines_vox/miranda_lawson/slot_picks.csv"
+CUTS = ROOT / "voice_lines_vox/hila_stream/hila_intent_cuts.csv"
+TR = ROOT / "voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv"
+SPLITS = ROOT / "voice_lines_vox/hila_stream/ogg_phrase_splits.csv"
+OUT = ROOT / "voice_lines_vox/hila_stream/hila_slot_pieces.csv"
+FIT = ROOT / "voice_lines_vox/hila_stream/hila_intent_fit.csv"
+PICKS = ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv"
 
 # The player is not Shepard, so no replacement clip may contain a name/rank address.
 NAMES = re.compile(r"\b(shepard|commander|commando)\b", re.I)
@@ -161,16 +161,8 @@ def score_text(slot: str, text: str) -> float:
 
 
 def load_picks() -> dict[str, dict]:
-    """Hand-curated clips (slot_picks.csv) win over the heuristic matcher."""
-    out: dict[str, dict] = {}
-    if not PICKS.is_file():
-        return out
-    with PICKS.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if not r.get("slot"):
-                continue
-            out[r["slot"]] = r
-    return out
+    """Hand-curated stream takes win over the heuristic matcher."""
+    return vo.load_picks()
 
 
 def load_splits():
@@ -278,7 +270,7 @@ def main():
 
     # leftover short combat barks for unmatched slots (still better than silence);
     # the slots themselves are walked in `slots` order below, and every one of them
-    # is pinned in voice_lines_vox/miranda_lawson/slot_picks.csv, so this is a
+    # is pinned in voice_lines_vox/miranda_lawson/hila_stream_takes.csv, so this is a
     # last-resort fill only.
     extras = []
     for r in trans:

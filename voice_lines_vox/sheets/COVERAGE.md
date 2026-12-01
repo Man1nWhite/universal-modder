@@ -10,7 +10,7 @@ earlier page-by-page reads look impossible.
 
 | Link (tab) | Declared by the sheet's own status block | Held here | Imported file |
 | --- | --- | --- | --- |
-| `1c3uXGyH…` `gid=0` — Hila's `regular_vox` line list | 887 rows / 885 ids | **yes, all 885 ids** | `voice_lines_vox/hila_regular_vox.csv` (one level up; it is the source of `miranda_lawson/hila_intent_cuts.csv`) |
+| `1c3uXGyH…` `gid=0` — Hila's `regular_vox` line list | 887 rows / 885 ids | **yes, all 885 ids** | `voice_lines_vox/hila_regular_vox.csv` (one level up; it is the source of `hila_stream/hila_intent_cuts.csv`) |
 | `196bzO0M…` `gid=0` — `regular_vox` | 20,343 (20,293 complete, 50 partial, 0 incomplete, 32 `(?)`) | **the tab: 20,404 rows, 20,403 ids** | `regular_vox.csv` + `regular_vox_keys.csv` |
 | `196bzO0M…` `gid=1280565535` — `robbers_mission_gen` | 4,220 (1,720 complete, 93 partial, 2,407 incomplete, 14 `(?)`) | **the tab: 5,499 rows, 5,499 ids** | `robbers_mission_gen.csv` |
 | `196bzO0M…` `gid=1647606386` — `char_sydney` | 1,037 (100% complete) | **the tab: 1,037 rows, 1,037 ids** | `char_sydney.csv` |

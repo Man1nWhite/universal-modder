@@ -37,7 +37,7 @@ tab's URL); `&sheet=<name>` falls back to the first tab.
 
 | Document | Tab (`gid`) | Rows (status block) | In this repo |
 | --- | --- | --- | --- |
-| `1c3uXGyH5wRb7J1BH…NCv4` | `regular_vox` (`0`) — Hila's line list, `PD2 ID / Speech / Category` | 887 rows, 885 ids | **full**: `voice_lines_vox/hila_regular_vox.csv` (the source of `miranda_lawson/hila_intent_cuts.csv`) |
+| `1c3uXGyH5wRb7J1BH…NCv4` | `regular_vox` (`0`) — Hila's line list, `PD2 ID / Speech / Category` | 887 rows, 885 ids | **full**: `voice_lines_vox/hila_regular_vox.csv` (the source of `hila_stream/hila_intent_cuts.csv`) |
 | `196bzO0M-VAmtjd7V…ZvA` | `regular_vox` (`0`) | 20,293 complete / 50 partial / 32 `(?)` | **full**: `regular_vox.csv` (20,404 rows, 845 KB) + its keys and Hoxton slice |
 | `196bzO0M-VAmtjd7V…ZvA` | `robbers_mission_gen` (`1280565535`) | 1,720 complete / 93 partial / 2,407 incomplete | **full**: `robbers_mission_gen.csv` (5,499 rows) — it names Rust lines by id (`3115131` It's delivered) |
 | `196bzO0M-VAmtjd7V…ZvA` | `char_sydney` (`1647606386`) | 1,037 complete / 0 / 0 | **full**: `char_sydney.csv` — a *dedicated-bank* sheet, the shape a `char_rust` sheet would have |
