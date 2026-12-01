@@ -54,7 +54,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
 
-*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
+*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix) [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -4207,3 +4207,43 @@ from documents, tests and tools, so they never change; the headings are appendix
   tracked ZIP byte for byte.
 - **Status:** shipped in `dist/Arivus/Arivus_over_Hoxton_v2.zip`; awaiting an in-game behind-wall check.
 
+
+### D129 — Whisper clip check: transcribe the shipped Hila clips, record the verdicts, recommend re-cuts
+
+- **Decided:** 2026-12-01, from the user's direction (*"download Whisper and actually
+  check mod files against hila_stream_takes.csv"*). The takes table said `not Whisper
+  verified` (33 Mira takes) and `existing Whisper transcript of full source; cut not
+  independently verified` (28 OGG takes); the workbook claimed Whisper was unreachable
+  from the sandbox (model hosts blocked, pocketsphinx instead).
+- **Decision:**
+  1. **Fetch Whisper small via the one reachable model route and check the pack.**
+     `tools/verify_hila_stream_whisper.py` (new, standalone — no make/`tasks.py` target,
+     since it needs network for the one-time weight fetch and heavy pip packages, so it
+     stays out of the offline `green` chain) decodes every `.stream` in the tracked
+     `Miranda_Lawson_VO_over_Hila_Stream.zip` with `wwise_ima`, de-duplicates the 699
+     files to 61 unique clips, and transcribes each with Whisper small (CTranslate2
+     int8, `faster-whisper`, local CPU). Weights: `@skillninja/shortmovie-telop-model-p0..p3@1.0.0`
+     on `registry.npmjs.org`, joined `model.bin` pinned by SHA-256
+     `ca732cb1…ce73` (`--fetch-model` reproduces; the 237 MB weights are not committed).
+     The 61-row machine report is `voice_lines_vox/hila_stream/whisper_clip_check.csv`.
+  2. **Record the verdicts in the takes table.** `verification` on all 61 rows now holds
+     the clip-check verdict + transcript (audit pointers on the 13 rows needing
+     attention); `clip_text` holds the first transcripts of the 33 Mira takes, and the
+     `move.in` cell is corrected from the full source sentence to the clipped "Let's get
+     in". `tests/test_miranda_takes.py` joins takes ↔ report so the two cannot drift.
+  3. **Recommend, do not apply, the re-cuts.** Eight OGG windows are wrong or bleeding
+     (`downed.want_fight` drops "you", `mark.captain` plays "Anyala", `ammo.low` plays
+     "but I'm out of", `move.left` keeps the "time" tail, `caution.wait` chops "wait",
+     `mark.camera` chops "se-" and keeps "since you", `loot.secured` bleeds both sides,
+     `inspire.move` keeps the "Shepard" tail) and three Mira takes need an owner decision
+     (`tech.fix` says "Cups! Now!", `civ.killthreat` is off-character, `revive.hold`
+     taunts "cry baby"). All findings, word-timing/energy evidence, recommended windows
+     and ear-checks: `docs/audits/2026-12-01-whisper-clip-check.md`. No pack byte changed.
+- **Not this:** re-cutting the takes and rebuilding the pack (a takes-table edit plus a
+  `voices_stream` rebuild plus a tool re-run — left for the owner after the ear checks);
+  re-transcribing the 3,000-file `vo_transcripts.csv` workbook pipeline (still
+  pocketsphinx; out of scope).
+- **Held to:** `tests/test_miranda_takes.py` (takes ↔ report join, Mira `clip_text`,
+  full-source provenance for OGG takes), `tests/test_hila_stream_pack.py` (pack bytes
+  unchanged), and `make -sC tools/pd2-las green`.
+- **Status:** holds.

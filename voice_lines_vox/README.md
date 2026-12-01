@@ -52,12 +52,19 @@ and `prefix` are intentionally empty; `event_ids` are descriptive, not redirects
 is the intended slot wording, not a transcript of what is heard. For a splice, `t_start` and
 `t_end` are zero and `splits` contains the actual source windows in playback order.
 
-The 28 OGG takes carry existing Whisper transcripts of their full source files, not fresh
-transcriptions of the cut clips; they do not independently verify cut boundaries or exact
-clip wording. The 33 MP3 takes have no Whisper transcript and remain unverified. Whisper
-was not run for this migration. Machine transcription itself is not a substitute for
-listening. The supporting Hila mapping, removal, transcript and build datasets are retained
-under `hila_stream/` because the stream and Geralt workflows still need them.
+The 28 OGG takes carry Whisper transcripts of their full source files plus, since
+2026-12-01, a Whisper transcript of each shipped clip: `tools/verify_hila_stream_whisper.py`
+decoded every `.stream` in the tracked pack and transcribed the 61 unique clips with
+Whisper small (weights via pinned npm tarballs — the usual model hosts are unreachable
+from the sandbox; see the tool's docstring). The per-slot report is
+`hila_stream/whisper_clip_check.csv`, each take's `verification` column records its verdict
+and transcript (`tests/test_miranda_takes.py` pins the two together), and the 33 Mira
+`clip_text` cells hold their first transcripts. Eight OGG cuts came back with wrong or
+bleeding boundaries and two Mira takes need an owner decision; all ten point at the audit
+(`docs/audits/2026-12-01-whisper-clip-check.md`), which also lists the recommended
+re-cut windows. Machine transcription itself is not a substitute for listening. The
+supporting Hila mapping, removal, transcript and build datasets are retained under
+`hila_stream/` because the stream and Geralt workflows still need them.
 
 ## The stream tables (Rust, Old Hoxton)
 
