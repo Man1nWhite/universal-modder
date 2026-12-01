@@ -52,6 +52,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D125](#d125--miranda_over_hila_v2-matches-officesuite_over_bunny-skin-and-clears-neckcollar-clipping)
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
+, [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4179,4 +4180,30 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 
 
+
+### D128 — Arivus uses the Geralt two-material split so his head participates in wall contours
+
+- **Decided:** 2026-12-01, from the user's report that Arivus's head does not show an outline when the
+  character is behind a wall, the same defect previously fixed on Geralt.
+- **Cause:** `build_arivus_hoxton_mod` packed face/eyes/teeth and the double-sided cutout hair into one
+  atom on `mtr_head`, then rewrote that material to the non-contoured `ALPHA_MASKED` template. The suit
+  participated in Diesel's contour pass, but no head geometry used a `CONTOUR` material. As D107 showed
+  for Geralt, adding `CONTOUR` to that combined masked template is not valid: it renders the head black.
+- **Decision:** use the Geralt fix. Pack `g_head_old_hoxton` as two atoms in all three models: atom 0 is
+  the opaque head shell on `mtr_head`, atom 1 is the cutout hair on `mtr_hair`. Each Old Hoxton material
+  config now has exactly one of each definition; both retain that config's original `_p_` or non-`_p_`
+  atlas paths. `mtr_head` is vanilla's
+  `generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:SKINNED_3WEIGHTS` with `contour_color` and
+  `contour_opacity`; `mtr_hair` remains the known-working
+  `generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS` with
+  `alpha_ref 0.05`.
+- **Shared-model safety:** the heist/menu head remaps its two atoms onto the existing shared group
+  `[mtr_hair, mtr_head]` as material indices `[1, 0]`, without changing its 16 sibling users. The Safe
+  House model receives a private two-material group. SkinBones now carries one map per atom plus one;
+  geometry, UVs, weights, textures, icon, fit and total `8,692` triangles are unchanged.
+- **Held to:** `tests/test_arivus_v2.py` pins both atom-to-material mappings, unique material definitions,
+  exact attested templates and preserved texture paths across all three configs; the full Arivus test
+  set passes (`44 passed`), lint passes, and `tools/build_arivus_v2_mod.py --check` reproduces the
+  tracked ZIP byte for byte.
+- **Status:** shipped in `dist/Arivus/Arivus_over_Hoxton_v2.zip`; awaiting an in-game behind-wall check.
 
