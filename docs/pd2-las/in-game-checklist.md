@@ -1,10 +1,10 @@
 # In-game verification checklist
 
-> **2026-11-29:** the retired lines are gone from `dist/` — the L4D2 LAS outfit line (D104), the
-> over-Hila head pack and the Geralt split-head and v2 hairstyle lines, together with the 2B LAS
-> reference (D92). Their install sections were dropped from this page and live in git history,
-> together with the packs. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> **2026-12-01:** `Miranda_Custom_over_Hila` (v1) was retired and deleted from `dist/` once
+> `Miranda_over_Hila_v2` was accepted in game (D126); earlier retired lines (the L4D2 LAS outfit,
+> Geralt split-head/v2, 2B LAS reference) were removed on 2026-11-29. What ships now is what this
+> page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`,
+> `Arivus_over_Hoxton_v2`, and the two VO packs.
 > The `Miranda_Custom_over_Hila_GLB` interchange pack is not installable and has no section here (D119).
 
 Nothing here can be verified offline — every item needs the running game.
@@ -269,56 +269,36 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 5. **Masks.** Any heist mask parented to the head will sit on the head's pivot, not on Geralt's
    skull — report it only if it is grossly inside or outside.
 
-## `Miranda_Custom_over_Hila` — the XPS head, head only (2026-11-29, D113 + D114 + D118 — **accepted, done**)
+## `Miranda_Custom_over_Hila` — the XPS head, head only (**accepted 2026-11-30, retired 2026-12-01, D126**)
 
-**Done:** the owner's five in-game menu frames of 2026-11-30 accepted this build — black hair with
-visible strand separation and no wet-plastic glare, lashes drawn as strands instead of one card, blue
-irises with catchlights, sunglasses and jewellery seated where they belong, the hair curtain over the
-jacket reading as hair. The captures are archived in
-[`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/`](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md);
-the record of the verdict is in [`HANDOFF.md`](HANDOFF.md). The steps below stay as what was checked
-(and what to re-check if the pack is ever rebuilt).
+**Retired (D126):** `Miranda_Custom_over_Hila` (v1) was removed from `dist/Miranda/` on 2026-12-01 after
+`Miranda_over_Hila_v2` superseded it in game; the same v1 head remains archived as
+`Miranda_Custom_over_Hila_GLB` and its 2026-11-30 captures stay in
+[`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/`](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md).
+Use `Miranda_over_Hila_v2` below for Hila.
 
-Pack to install: `dist/Miranda/Miranda_Custom_over_Hila.zip` → extract the `Miranda Custom over Hila`
-folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack. Hila only.
+## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-12-01, D124 + D125 — **accepted, done**)
 
-1. **Only the head changed.** OfficeSuite/the vanilla outfit and the arms stay as installed; the hair
-   should now be the long custom-outfit hair rather than a bob.
-2. **Placement and eyes (updated, D118).** Eyes sit at Hila's own height and spacing, now wearing
-   `references/textures/Miranda_Eyes_Diff.zip` (crisp blue iris detail and upper-left catchlights,
-   reflected in the HUD character icon too); chin clear of the collar; the neck tile is this pack's
-   own, so a black or smeared neck is a report.
-3. **Hair over the shoulders.** The long hair is a masked curtain past the collar. Report it cutting
-   into the suit, floating off the shoulder, or the shoulder clipping through it.
-4. **Lashes and brows (re-cut, D114 + D118).** The first build drew the lashes as solid black wings: at the
-   0.25 cutout threshold the fan's gaps filled in. They are cut at 0.5, which keeps 0.232 of the tile
-   — vanilla Hila's own lash coverage — with vanilla's `(16, 12, 8)` albedo and matte `20/255` cutout
-   alpha across the mip chain. What to look at: individual strands with visible gaps, not one card; brows still drawn.
-5. **Hair glare and raven-black colour (re-cut, D118).** D114 lifted `Diff Brown.tga` ~5x (turning the
-   hair chestnut brown against the neutral-black scalp) while leaving `diffuse.a = 255` gloss and
-   un-orthonormalized tangents. D118 composes neutral raven-black strand diffuse from
-   `HMF_HIR_PROMiranda_Spec.tga` (`BC3 mean ~ 19/18/16`, matching `Scalp_Diff`), lowers cutout gloss
-   alpha to `20` with coverage-preserving mips, orthonormalizes `g_head` tangents, and damps hair
-   normal XY (`0.45`). What to look at: natural dark/black hair matching the hairline with individual
-   strand separation and no wet-plastic white glare under lobby or heist key lights.
-6. **Glasses, beret and any mask.** They were fitted to Hila's own head envelope (D100); try them and
-   report any new intersection — each one is another envelope point to measure.
-
-## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-11-30, D124/D125)
+**Done (D126):** the owner's in-game menu frame of 2026-12-01 accepted this build — matched face/neck
+skin tone against `OfficeSuite_over_Bunny`, wavy black hair draping cleanly outside the white shirt
+collar on both sides, blue irises with catchlights, strand lashes, matte black hair. The capture is
+archived in
+[`docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/`](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/README.md);
+the record of the verdict is in [`HANDOFF.md`](HANDOFF.md).
 
 Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract the `Miranda over Hila v2`
-folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack (`Miranda Custom over Hila`). Hila only.
+folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
 
 1. **Hair drape over Hila's collar and shoulders (D124/D125).** Rotate Hila in the character menu and test
-   both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair should drape
-   cleanly outside the neck (including during head-turn idle poses on the left side) and outside the
-   white shirt collar tips, jacket lapels, and shoulders on both sides with no clipping, and follow
+   both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair drapes cleanly
+   outside the neck (including during head-turn idle poses on the left side) and outside the white
+   shirt collar tips, jacket lapels, and shoulders on both sides with no clipping, and follows
    `Spine2` smoothly when her head turns.
-2. **Skin-tone continuity with `OfficeSuite_over_Bunny` (D125).** Check the head, neck, and
-   upper-chest seam under lobby and heist key lights: `face`, `neck`, and `scalp` are skin-masked to
-   Honoka's `L_3.dds` body tone while keeping D118 brows, lips, eyes, lashes, and hair untouched.
-3. **Face, eyes, lashes, hair shader, and icon.** Verify the D118 eye/lash/hair appearance
-   matches `Miranda_Custom_over_Hila` (blue irises, strand lashes, matte raven-black hair with no
-   wet-plastic glare) and that the BlackMarket portrait icon reflects the v2 hair and skin tone.
-4. **Accessories.** Check sunglasses, beret, and masks against the wider hair temples and sides.
+2. **Skin-tone continuity with `OfficeSuite_over_Bunny` (D125).** The head, neck, and upper-chest
+   seam under lobby and heist key lights: `face`, `neck`, and `scalp` are skin-masked to Honoka's
+   `L_3.dds` body tone while keeping D118 brows, lips, eyes, lashes, and hair untouched.
+3. **Face, eyes, lashes, hair shader, and icon.** D118 eye/lash/hair appearance (blue irises, strand
+   lashes, matte raven-black hair with no wet-plastic glare) and BlackMarket portrait icon reflecting
+   the v2 hair and skin tone.
+4. **Accessories.** Sunglasses, beret, and masks against the wider hair temples and sides.
 

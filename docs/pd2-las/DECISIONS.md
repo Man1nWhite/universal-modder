@@ -50,6 +50,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D119](#d119--mirandas-xps-head-is-accepted-in-game-and-ships-as-a-glb-interchange-pack)
 , [D124](#d124--miranda_over_hila_v2-ships-the-owners-blender-hair-sculpt-over-hila-keeping-d118-atlases)
 , [D125](#d125--miranda_over_hila_v2-matches-officesuite_over_bunny-skin-and-clears-neckcollar-clipping)
+, [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4119,6 +4120,38 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/build_miranda_v2_mod.py --check`, and `make -sC tools/pd2-las green`.
 - **Source:** the owner's 2026-11-30 in-game screenshots (`image-51.webp`, `image-55.webp`);
   `references/honoka/L_3.dds`, `dist/Miranda/OfficeSuite_over_Bunny.zip`.
-- **Status:** holds; awaiting the owner's in-game re-check (`runtime_verified` stays `false`, D31).
+- **Status:** accepted in game (D126).
+
+### D126 — Mark `Miranda_over_Hila_v2` done and retire `Miranda_Custom_over_Hila`, preserving its GLB interchange
+
+- **Decided:** 2026-12-01, from the owner's in-game screenshot (`image-38.webp`, archived at
+  `docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/`) showing `Miranda_over_Hila_v2`
+  over Hila in `OfficeSuite_over_Bunny` with matched face/neck/chest skin tone and hair draping
+  cleanly outside the white shirt collar; the owner asked to mark `Miranda_over_Hila_v2` *done*
+  and delete v1 (`Miranda_Custom_over_Hila`).
+- **Decision:**
+  1. **Accept `Miranda_over_Hila_v2` as done.** Archive the owner's in-game frame in
+     `docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/` with `manifest.json`, update
+     `HANDOFF.md` and `in-game-checklist.md`, and switch the posed `OfficeSuite_over_Bunny` audit
+     sheet (`tools/render_mod_previews.py`) to compose against `Miranda_over_Hila_v2.zip`.
+  2. **Delete the v1 tracked pack (`Miranda_Custom_over_Hila.zip`).** Remove
+     `dist/Miranda/Miranda_Custom_over_Hila.zip`, its `.sha256` sidecar, its registry entry in
+     `tools/pd2-las/packs.py`, and its render sheet
+     `docs/renders/miranda/model/xps-head/miranda_custom_over_hila_sheet.png`.
+  3. **Keep `Miranda_Custom_over_Hila_GLB.zip` intact.** `tools/build_xps_head_mods.py` keeps
+     `build_miranda_custom()` / `ensure_miranda_custom()` writing to
+     `build/xps_heads/Miranda_Custom_over_Hila.zip` on demand so `tools/pd2-las/build_glb_pack.py`
+     and the v1/v2 delta tests (`tests/test_miranda_glb_pack.py`, `tests/test_xps_heads.py`,
+     `tests/test_miranda_v2.py`) keep reading the exact v1 intermediate bytes without shipping a
+     tracked v1 mod zip in `dist/Miranda/`.
+- **Not this:** modifying or deleting `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip`
+  (`646a7e399e7c…`), or re-pointing the `.glb` export to `Miranda_over_Hila_v2` (D124 kept v2
+  as a `mod_only` pack without a v2 GLB).
+- **Held to:** `tests/test_dist_layout.py` (pins `Miranda_Custom_over_Hila.zip` as retired),
+  `tests/test_pack_inventory.py`, `tests/test_miranda_glb_pack.py`, `tests/test_miranda_v2.py`,
+  and `make -sC tools/pd2-las green` (all 7 tracked zips rebuilt byte-identically in `fresh`).
+- **Source:** the owner's 2026-12-01 in-game screenshot (`image-38.webp`) and explicit direction.
+- **Status:** holds (`runtime_verified` in `BUILD_INFO.json` stays `false`, D31).
+
 
 

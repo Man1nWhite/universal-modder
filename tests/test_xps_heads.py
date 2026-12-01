@@ -267,16 +267,19 @@ def _model_member(zip_path: Path) -> bytes:
         return zf.read(name)
 
 
+def _miranda_intermediate() -> Path:
+    return builder.ensure_miranda_custom()
+
+
 @pytest.fixture(scope="module")
 def pack_models() -> dict[str, tuple[dict, dict, dm.ModelFile]]:
+    geralt_path = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip"
+    if not geralt_path.is_file():
+        pytest.skip(f"{geralt_path.name} is not built; run make -sC tools/pd2-las xps_heads")
     packs = {
-        name: REPO / "dist" / group / f"{name}.zip"
-        for name, group in (("Geralt_Armor_over_Rust", "Geralt"),
-                            ("Miranda_Custom_over_Hila", "Miranda"))
+        "Geralt_Armor_over_Rust": geralt_path,
+        "Miranda_Custom_over_Hila": _miranda_intermediate(),
     }
-    for path in packs.values():
-        if not path.is_file():
-            pytest.skip(f"{path.name} is not built; run make -sC tools/pd2-las xps_heads")
     return {name: _head(_model_member(path)) for name, path in packs.items()}
 
 
@@ -331,7 +334,7 @@ def test_every_material_the_head_names_is_declared_and_reads_the_atlas(pack_mode
     # the same three files the L4D2-era Rust pack ships.
     expected = {"Geralt_Armor_over_Rust": 3, "Miranda_Custom_over_Hila": 2}
     packs = {"Geralt_Armor_over_Rust": REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip",
-             "Miranda_Custom_over_Hila": REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"}
+             "Miranda_Custom_over_Hila": _miranda_intermediate()}
     for name, (md, gd, mf) in pack_models.items():
         ids = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)["material_ids"]
         wanted = {dm.decode_material(mf.by_id(i).payload)["name_hash"] for i in ids}
@@ -425,9 +428,7 @@ def test_miranda_eyes_come_from_supplied_override_zip():
     # The supplied texture paints a bright white catchlight (> 245) absent from the XPS eye.
     assert int(images["eyes"][..., :3].max()) >= 245
 
-    pack_zip = REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"
-    if not pack_zip.is_file():
-        pytest.skip("Miranda_Custom_over_Hila.zip is not built")
+    pack_zip = _miranda_intermediate()
     with zipfile.ZipFile(pack_zip) as zf:
         df_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_df.texture")))
     df_rgba = np.asarray(Image.open(io.BytesIO(df_bytes)).convert("RGBA"))
@@ -450,9 +451,7 @@ def test_miranda_hair_stays_raven_black_and_matte_across_mips():
     assert int(np.percentile(rgb[:, 0] - rgb[:, 2], 95)) <= 6
     assert float(rgb.std()) >= 3.5, "strand relief from HMF_HIR_PROMiranda_Spec.tga must survive"
 
-    pack_zip = REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"
-    if not pack_zip.is_file():
-        pytest.skip("Miranda_Custom_over_Hila.zip is not built")
+    pack_zip = _miranda_intermediate()
     with zipfile.ZipFile(pack_zip) as zf:
         df_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_df.texture")))
         nm_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_nm.texture")))

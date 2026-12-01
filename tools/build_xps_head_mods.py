@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""The head-only replacement packs taken from XPS scenes.
+"""The head-only replacement pack taken from XPS scenes (`Geralt_Armor_over_Rust`).
 
-    .venv/bin/python tools/build_xps_head_mods.py            # both packs
-    .venv/bin/python tools/build_xps_head_mods.py geralt     # one
+    .venv/bin/python tools/build_xps_head_mods.py            # Geralt_Armor_over_Rust
+    .venv/bin/python tools/build_xps_head_mods.py geralt     # same
 
 Writes, through the same emitters the other head packs use:
 
     dist/Geralt/Geralt_Armor_over_Rust.zip        (npc_criminal_wild_1)
-    dist/Miranda/Miranda_Custom_over_Hila.zip     (npc_criminal_ecp_female)
+
+`Miranda_Custom_over_Hila` (v1) was retired in D126 once `Miranda_over_Hila_v2`
+was accepted; `ensure_miranda_custom()` still builds its Diesel zip into
+`build/xps_heads/Miranda_Custom_over_Hila.zip` on demand as the intermediate for
+`Miranda_Custom_over_Hila_GLB` (`tools/pd2-las/build_glb_pack.py`).
 
 Both are *heads only*: nothing else of the outfit, no body, no first-person
 arms, no voice. What each pack replaces is the target's `g_head` drawable, so
@@ -432,8 +436,14 @@ def build_geralt_armor() -> None:
     joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.zip")])
 
 
-def build_miranda_custom() -> None:
-    """`Miranda_Custom_over_Hila`: the XPS custom-outfit head over Hila."""
+DEFAULT_MIRANDA_INTERMEDIATE = (
+    Path(__file__).resolve().parent.parent / "build" / "xps_heads" / "Miranda_Custom_over_Hila.zip"
+)
+
+
+def build_miranda_custom(out_path: Path | None = None) -> Path:
+    """`Miranda_Custom_over_Hila` (v1): build intermediate for `Miranda_Custom_over_Hila_GLB`."""
+    target = out_path or DEFAULT_MIRANDA_INTERMEDIATE
     plan = plans.MIRANDA_CUSTOM
     # one parse of the .xps for the whole build: parts, the hair spec card and the
     # normal atlas all read the same scene (the spec archive is the plan's own)
@@ -479,12 +489,20 @@ def build_miranda_custom() -> None:
         f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
         f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
     }
-    joy.write_deterministic_zip(files, [dist_path(ROOT, "Miranda_Custom_over_Hila.zip")])
+    target.parent.mkdir(parents=True, exist_ok=True)
+    joy.write_deterministic_zip(files, [target])
+    return target
+
+
+def ensure_miranda_custom(out_path: Path = DEFAULT_MIRANDA_INTERMEDIATE) -> Path:
+    """Return the v1 Miranda intermediate zip, building it on demand if absent."""
+    if out_path.is_file():
+        return out_path
+    return build_miranda_custom(out_path)
 
 
 BUILDERS = {
     "geralt": build_geralt_armor,
-    "miranda": build_miranda_custom,
 }
 
 

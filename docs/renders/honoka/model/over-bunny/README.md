@@ -18,7 +18,7 @@
     top-down views, auto-framed per view — shifted by the `Hips` bind-pose offset into the vanilla
     bunny FPS rig space inside `co_box`.
   - [`officesuite_over_bunny_posed_sheet.png`](officesuite_over_bunny_posed_sheet.png): six-panel
-    verification sheet showing (1) `Miranda_Custom_over_Hila` head + `OfficeSuite_over_Bunny` collar seam,
+    verification sheet showing (1) `Miranda_over_Hila_v2` head + `OfficeSuite_over_Bunny` collar seam,
     (2) posed 3-weight LBS deformation with `40°` `ForeArmRoll` twist, (3) posed `s_body` shadow caster
     under strict `SKINNED_1WEIGHT` (`idx0`), (4) clay relighting with `acc_bunny_nm.texture` +
     `uvdir_u`/`uvdir_v` tangent-space relief, (5) Sydney's real `g_hands` glove paired with the watch

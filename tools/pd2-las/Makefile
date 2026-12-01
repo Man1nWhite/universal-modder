@@ -45,10 +45,10 @@ bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop t
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
 	$(call BUILD,tools/build_arivus_v2_mod.py)
 
-xps_heads:  ## Geralt_Armor_over_Rust, Miranda_Custom_over_Hila: head-only replacements from the XPS scenes -> dist/Geralt/, dist/Miranda/
+xps_heads:  ## Geralt_Armor_over_Rust: head-only replacement from the XPS scene -> dist/Geralt/
 	$(call BUILD,tools/build_xps_head_mods.py)
 
-glb:        ## Miranda_Custom_over_Hila_GLB: that pack's head as a glTF 2.0 interchange .glb (needs xps_heads built first) -> dist/Miranda/
+glb:        ## Miranda_Custom_over_Hila_GLB: v1 Miranda XPS head as a glTF 2.0 interchange .glb -> dist/Miranda/
 	$(call BUILD,$(HERE)/build_glb_pack.py)
 
 miranda_v2: ## Miranda_over_Hila_v2: the owner's Blender-sculpted Miranda head from references/miranda_v2/head_v2.json -> dist/Miranda/

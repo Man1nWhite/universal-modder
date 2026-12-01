@@ -11,9 +11,9 @@ not survive a workspace restore, so a render that lands there is a render nobody
   - `honoka/model/wrist/officesuite_wrist_ext30_twist.png` (the D75 wrist junction; `--only-wrist`)
   - `overview/model/all_renders_sheet.png` (contact sheet of every tracked image under `docs/renders/`, `--only-all-renders`)
   - `arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png` (the solo v2 Arivus head over Old Hoxton)
-  - `geralt/model/xps-head/geralt_armor_over_rust_sheet.png`, `miranda/model/xps-head/miranda_custom_over_hila_sheet.png`
-    (the two head-only XPS packs, D113; their scene-side fit renders are `tools/xps_head_preview.py`'s)
-  - `miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png` (the owner's Blender-sculpted Miranda v2 head over Hila, D124)
+  - `geralt/model/xps-head/geralt_armor_over_rust_sheet.png`
+    (the head-only XPS Geralt pack, D113; scene-side fit renders are `tools/xps_head_preview.py`'s)
+  - `miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png` (the owner's Blender-sculpted Miranda v2 head over Hila, D124/D125)
 
 The sheets of the retired packs (L4D2 LAS, the L4D2 and v2 Geralt lines, the over-Hila sheets,
 the OfficeSuite LAS build) were removed on 2026-11-29 with those packs; the code that wrote
@@ -635,7 +635,7 @@ def render_bunny_posed_audit_sheet(
     cells = [
         # D105 raised the head 1.25 cm on the neck: this cell frames the head, so its centre
         # follows (150 -> 159) and the crown keeps a margin instead of running off the top.
-        (rasterize_parts(comp_hila, W_cell, H_cell, 18.0, 159.0, 7.2, z_min_clip=120.0), "1. Miranda Custom Head + Bunny Override Collar (18°)"),
+        (rasterize_parts(comp_hila, W_cell, H_cell, 18.0, 159.0, 7.2, z_min_clip=120.0), "1. Miranda v2 Head + Bunny Override Collar (18°)"),
         (rasterize_parts([(vp, np_, tp, uvp, df_atlas, False, True)], W_cell, H_cell, 20.0, 82.0, 1.95), "2. Posed LBS Deformation + Wrist Roll 40°"),
         (rasterize_parts([(vs, ns, ts, uvs, shadow_tex, False, True)], W_cell, H_cell, 20.0, 82.0, 1.95), "3. s_body Shadow Caster (SKINNED_1WEIGHT)"),
         (rasterize_parts([(v0, pert_n, topo_b, uv0, clay_tex, False, True)], W_cell, H_cell, -24.0, 128.0, 4.3, z_min_clip=92.0), "4. Clay + acc_bunny_nm Tangent Normal Relief"),
@@ -907,24 +907,13 @@ def render_heister_head_sheet(
 
 
 def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
-    """The two XPS head packs (D113): Geralt over Rust, Miranda over Hila.
-
-    The geometry and the atlas are the shipped zip's own `g_head` — the fit renders under
-    `<plan>/model/xps-head/` show the scene before it is packed; these show the Diesel model after,
-    which is what a report about the shipped bytes is about.
-    """
+    """The XPS head pack (D113): Geralt over Rust (v1 Miranda retired in D126)."""
     wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1"
-    ecp = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
     specs = (
-        # (plan, zip, unit, (dlc, icon file), ...) — the two heads sit in different DLC folders
         ("geralt", "Geralt_Armor_over_Rust.zip", wild, ("wild", "wild"),
          "Geralt_Armor_over_Rust — the XPS head over Rust (D113)",
          "Head only: Rust's body, collar and suit are the game's | Flat suit stand-in | Offline render",
          (186.0, 11.0), (97.5, 2.40)),
-        ("miranda", "Miranda_Custom_over_Hila.zip", ecp, ("ecp", "ecp_female"),
-         "Miranda_Custom_over_Hila — the XPS head over Hila (D113)",
-         "Head only: hair and lashes on one masked atom | Flat suit stand-in | Offline render",
-         (176.0, 10.6), None),
     )
     thumbs = {}
     for key, zip_name, unit, icon, title, subtitle, portrait, full in specs:
@@ -1117,10 +1106,9 @@ UNIFIED_PATHS = {
     "49_all_renders.png": "overview/model/all_renders_sheet.png",
     "38_OfficeSuite_over_Bunny_posed.png": "honoka/model/over-bunny/officesuite_over_bunny_posed_sheet.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
-    # the two head-only packs from the owners' XPS scenes (D113)
+    # the head-only XPS pack from the owner's XPS scene (D113; v1 Miranda retired in D126)
     "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
-    "52_Miranda_Custom_over_Hila.png": "miranda/model/xps-head/miranda_custom_over_hila_sheet.png",
-    # the owner's Blender-sculpted Miranda v2 head over Hila (D124)
+    # the owner's Blender-sculpted Miranda v2 head over Hila (D124/D125)
     "53_Miranda_over_Hila_v2.png": "miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png",
 }
 
@@ -1137,7 +1125,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the contact sheet of every tracked image under docs/renders/")
 
     ap.add_argument("--only-xps-heads", action="store_true",
-                    help="render only the two XPS head packs, Geralt Armor over Rust and Miranda Custom over Hila (D113)")
+                    help="render only the XPS Geralt Armor over Rust sheet (D113)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     ap.add_argument("--only-miranda-v2", action="store_true",
@@ -1153,7 +1141,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.only_xps_heads:
         render_xps_head_sheets({
             "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
-            "miranda": target_for("52_Miranda_Custom_over_Hila.png"),
         })
         return
 
@@ -1201,7 +1188,7 @@ def main(argv: list[str] | None = None) -> None:
     render_bunny_posed_audit_sheet(
         dist_path(ROOT, "OfficeSuite_over_Bunny.zip"),
         office_body_zip(),
-        dist_path(ROOT, "Miranda_Custom_over_Hila.zip"),
+        dist_path(ROOT, "Miranda_over_Hila_v2.zip"),
         tpp_bunny,
         fps_bunny,
         icon_bunny,
@@ -1212,7 +1199,6 @@ def main(argv: list[str] | None = None) -> None:
     render_miranda_v2_sheet(target_for("53_Miranda_over_Hila_v2.png"))
     render_xps_head_sheets({
         "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
-        "miranda": target_for("52_Miranda_Custom_over_Hila.png"),
     })
     # last, so it indexes the tree as the other sheets have just left it
     render_all_renders_sheet(target_for("49_all_renders.png"))

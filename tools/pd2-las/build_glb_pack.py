@@ -28,15 +28,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
 
+import build_xps_head_mods  # noqa: E402
 import determinism  # noqa: E402
 import las_outfit_pack  # noqa: E402
 import model_to_glb  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import write_checksum  # noqa: E402
 
-#: the pack this one is exported from, and the drawable inside it
-SOURCE_PACK = "Miranda_Custom_over_Hila.zip"
+#: the intermediate pack this one is exported from, and the drawable inside it
 PACK_NAME = "Miranda_Custom_over_Hila_GLB.zip"
 DRAWABLE = "g_head"
 #: the pack holds the heist unit and its menu twin; the menu one differs only in its SkinBones
@@ -45,11 +46,11 @@ MODEL = "npc_criminal_ecp_female.model"
 GLB_STEM = "Miranda_Custom_over_Hila"
 FOLDER = "Miranda Custom over Hila (GLB)"
 
-README = """\
+README = f"""\
 Miranda Lawson's XPS head over Hila — glTF 2.0 interchange
 ==========================================================
 
-Miranda_Custom_over_Hila.glb is the head that dist/Miranda/Miranda_Custom_over_Hila.zip
+Miranda_Custom_over_Hila.glb is the head that dist/Miranda/{GLB_STEM}.zip
 puts over Hila's in PAYDAY 2, converted back out of that pack by
 tools/pd2-las/model_to_glb.py (one drawable, g_head, with its bind-pose skeleton).
 It is a viewer/interchange file, not a game mod: nothing here installs anywhere.
@@ -81,10 +82,8 @@ is recorded in docs/pd2-las/HANDOFF.md.
 
 
 def build() -> Path:
-    """Export the tracked pack's head and write the deterministic zip plus its sidecar."""
-    source = dist_path(ROOT, SOURCE_PACK)
-    if not source.is_file():
-        raise SystemExit(f"{source} is not built; run `make -sC tools/pd2-las xps_heads` first")
+    """Export the v1 XPS Miranda head intermediate and write the deterministic zip plus its sidecar."""
+    source = build_xps_head_mods.ensure_miranda_custom()
 
     with model_to_glb.Source(source) as src:
         matcfg = model_to_glb.read_material_configs(src)

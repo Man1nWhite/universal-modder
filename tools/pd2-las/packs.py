@@ -8,7 +8,7 @@ were missed only failed somewhere else. This is the table they are checked again
 
 A pack is one `<name>.zip` in `dist/<group>/` with a `<name>.zip.sha256` beside it. Its
 `builder` is the argv after the interpreter, run from the repository root; several packs
-may share one builder (the `xps_heads` target writes two XPS heads, from one builder).
+may share one builder.
 """
 from __future__ import annotations
 
@@ -39,12 +39,9 @@ PACKS: dict[str, Pack] = {
         Pack("Geralt_Armor_over_Rust", "Geralt", "xps_heads",
              ("tools/build_xps_head_mods.py",),
              "Rust's head replaced by the head of the XPS Geralt armour set (head only)"),
-        Pack("Miranda_Custom_over_Hila", "Miranda", "xps_heads",
-             ("tools/build_xps_head_mods.py",),
-             "Hila's head replaced by the head of the XPS Miranda custom outfit (head only)"),
         Pack("Miranda_Custom_over_Hila_GLB", "Miranda", "glb",
              ("tools/pd2-las/build_glb_pack.py",),
-             "the same head as a glTF 2.0 interchange .glb (g_head, bind-pose skeleton, embedded atlas)"),
+             "the v1 XPS Miranda head as a glTF 2.0 interchange .glb (g_head, bind-pose skeleton, embedded atlas)"),
         Pack("Miranda_over_Hila_v2", "Miranda", "miranda_v2",
              ("tools/build_miranda_v2_mod.py",),
              "the owner's v2 Miranda head, from Miranda.blend, over Hila (sculpted hair draped outside the collar)"),

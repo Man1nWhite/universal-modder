@@ -4,7 +4,7 @@ The pack exists for readers the game does not serve — Blender, three.js, a vie
 thing that can go wrong is a file that loads but is not *this* head: a second export of the
 XPS scene that drifted from the tracked pack, a skeleton-less mesh, UVs the wrong way up, an
 atlas missing from the file. The tests below therefore compare the `.glb` against the pack it
-is built from (`dist/Miranda/Miranda_Custom_over_Hila.zip`), vertex for vertex, instead of
+is built from (`build/xps_heads/Miranda_Custom_over_Hila.zip`), vertex for vertex, instead of
 asserting the numbers the builder prints.
 """
 from __future__ import annotations
@@ -22,10 +22,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
+import build_xps_head_mods as xps_builder  # noqa: E402
 import diesel_model as dm  # noqa: E402
 
 PACK = REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila_GLB.zip"
-SOURCE = REPO / "dist" / "Miranda" / "Miranda_Custom_over_Hila.zip"
 FOLDER = "Miranda Custom over Hila (GLB)"
 GLB = f"{FOLDER}/Miranda_Custom_over_Hila.glb"
 
@@ -62,10 +62,9 @@ def _accessor(js: dict, binary: bytes, index: int) -> np.ndarray:
 
 
 def _source_head() -> dict:
-    """`g_head`'s decoded geometry from the Diesel pack, the mesh the glb must reproduce."""
-    if not SOURCE.is_file():
-        pytest.skip("Miranda_Custom_over_Hila.zip is not built; run make -sC tools/pd2-las xps_heads")
-    with zipfile.ZipFile(SOURCE) as zf:
+    """`g_head`'s decoded geometry from the v1 XPS Miranda intermediate, the mesh the glb reproduces."""
+    source = xps_builder.ensure_miranda_custom()
+    with zipfile.ZipFile(source) as zf:
         model = zf.read(next(n for n in zf.namelist()
                              if n.endswith(".model") and "menu" not in n))
     mf = dm.ModelFile.read(model)

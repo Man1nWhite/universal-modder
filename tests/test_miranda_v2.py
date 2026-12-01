@@ -40,6 +40,7 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 
 import build_miranda_v2_mod as bmv2  # noqa: E402
+import build_xps_head_mods as bxps  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import model_to_glb  # noqa: E402
 import xps_head_atlas as xa  # noqa: E402
@@ -48,7 +49,6 @@ from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
 PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
-V1_PACK = dist_path(ROOT, "Miranda_Custom_over_Hila.zip")
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 BLEND = ROOT / "references/characters/Miranda.blend"
 PREFIX = "Miranda over Hila v2"
@@ -192,7 +192,7 @@ def test_model_atoms_skinning_and_orthonormal_tangents():
 
 
 def test_face_unchanged_and_hair_sculpted_outside_collar_vs_v1():
-    v1 = _g_head(_members(V1_PACK)[f"{HILA_DIR}/{STEM}.model"])
+    v1 = _g_head(_members(bxps.ensure_miranda_custom())[f"{HILA_DIR}/{STEM}.model"])
     v2 = _g_head(_members(PACK)[f"{HILA_DIR}/{STEM}.model"])
 
     # Face/eyes/scalp/neck (atom0) stays at the exact same landmark positions as v1
@@ -250,7 +250,7 @@ def test_model_exports_to_glb_and_check_is_clean():
 
 def test_skin_tone_matches_honoka_body():
     """`face` and `neck` skin pixels match `references/honoka/L_3.dds` while hair/eyes stay D118."""
-    v1_files = _members(V1_PACK)
+    v1_files = _members(bxps.ensure_miranda_custom())
     v2_files = _members(PACK)
     with Image.open(io.BytesIO(v1_files[f"{HILA_DIR}/{STEM}_head_df.texture"])) as im1:
         df1 = np.asarray(im1.convert("RGBA"), np.float32)
