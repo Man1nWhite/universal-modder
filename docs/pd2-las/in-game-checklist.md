@@ -185,7 +185,7 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    longer than the vanilla one. No subtitle changes: those still show Hila's line.
 5. **First person.** Nothing to check — audio only.
 
-## Arivus over Old Hoxton v2 — Blender re-sculpt, `.model` fixes & rig rescale (2026-11-28, D97, D101, D102)
+## Arivus over Old Hoxton v2 — Blender re-sculpt, `.model` fixes, rig rescale & contour (D97, D101, D102, D128)
 
 Pack to install: `dist/Arivus/Arivus_over_Hoxton_v2.zip` → extract the `Arivus over Hoxton v2`
 folder into `PAYDAY 2\assets\mod_overrides\` (remove any older `Arivus over Hoxton` folder first).
@@ -205,14 +205,19 @@ Put Old Hoxton in the menu/lobby, in a heist, and in the Safe House (`npc_crimin
    (`[mtr_hair, mtr_head]`) to `[mtr_head]` invalidated `material_id=1` on 16 sibling head drawables
    and swapped `material_id=0` on `mtr_hair`. Every other shared-suit heister must keep their vanilla
    head and hair materials.
-4. **Crown, face & cutout hair.** On Old Hoxton, check the re-sculpted crown and back of the skull in
+4. **Behind-wall outline (D128).** In a heist, place Old Hoxton behind an opaque wall while the teammate
+   contour is active. The outline must continue from the suit around the face and skull instead of
+   stopping at the neck. D128 splits the former single masked atom into opaque face/eyes/teeth on
+   vanilla's `generic:CONTOUR:...:RL_PLAYERS` `mtr_head` and cutout hair on `mtr_hair`, matching the
+   Geralt fix. Also confirm the head is normally lit rather than solid black.
+5. **Crown, face & cutout hair.** On Old Hoxton, check the re-sculpted crown and back of the skull in
    the turntable preview and under heist lighting: the supplied 2048 BC3 atlas
    (`old_hoxton_head_df.dds`) should read as natural skin (`alpha >= 15`) with clean `ALPHA_MASKED`
    (`alpha_ref 0.05`) hair cards and no haloing, flickering or exposed scalp at the crown.
-5. **Collar & neck skirt.** Turn Old Hoxton from front, three-quarter and behind: the D79 neck skirt
+6. **Collar & neck skirt.** Turn Old Hoxton from front, three-quarter and behind: the D79 neck skirt
    (ending at `z = 148` inside the suit) should leave an unbroken collar line with no gap, stretch or
    pinching when `Neck` and `Head` rotate.
-6. **Safe House (`chill`) skinning.** Enter the Safe House and observe Old Hoxton's idle head turns
+7. **Safe House (`chill`) skinning.** Enter the Safe House and observe Old Hoxton's idle head turns
    (`npc_criminals_suit_chill.model`). Before D101, `chill` used `bone_offset=0` against a 4-bone
    `[Hips, Spine2, Neck, Head]` palette (binding the lower neck to `Hips`); with `bone_offset=1`, the
    head and neck must track `Spine2`, `Neck` and `Head` cleanly with no torso-root tethering.

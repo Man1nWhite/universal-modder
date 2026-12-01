@@ -856,12 +856,13 @@ def patch_wild_material_config(xml_bytes: bytes, alpha_ref: str = "0.05") -> byt
 
 
 def patch_old_hoxton_material_config(xml_bytes: bytes, alpha_ref: str = "0.05") -> bytes:
-    """Upgrade `mtr_head` in Old Hoxton's .material_config to ALPHA_MASKED, keeping its texture paths.
+    """Give Arivus the vanilla two-material head: contoured shell and masked hair.
 
-    The suit-chill config points `mtr_head` at `shared_textures/old_hoxton_head_p_df/_nm`
-    and the heist config at the non-`_p_` pair; the pack overrides all four textures,
-    so only the render template changes: hair cards need ALPHA_MASKED with an external
-    alpha_ref to cut out against the atlas' 0/24 hair alpha.
+    Old Hoxton's heist and Safe House configs use different head texture paths.  Preserve
+    the paths from each config, but put the opaque face/eyes/teeth on vanilla's contoured
+    ``mtr_head`` template and the cutout hair sheet on ``mtr_hair``.  This is the same
+    split that fixed Geralt: adding ``CONTOUR`` to the combined masked material is not a
+    supported Diesel template and renders the entire head black.
     """
     text = xml_bytes.decode("utf-8", errors="ignore")
     block_m = re.search(r'<material\s+[^>]*name="mtr_head"[^>]*>.*?</material>', text, flags=re.DOTALL)
@@ -870,8 +871,23 @@ def patch_old_hoxton_material_config(xml_bytes: bytes, alpha_ref: str = "0.05") 
     nm_m = re.search(r'<bump_normal_texture\s+file="([^"]+)"', block)
     df_rel = df_m.group(1) if df_m else f"{OLD_HOXTON_TEX_DIR}/old_hoxton_head_p_df"
     nm_rel = nm_m.group(1) if nm_m else f"{OLD_HOXTON_TEX_DIR}/old_hoxton_head_p_nm"
+    # Vanilla already defines an unrelated mtr_hair (usually Sokol's) in these shared
+    # configs.  Do not leave two materials with the same name after inserting our pair.
+    text = re.sub(
+        r'<material\s+[^>]*name="mtr_hair"[^>]*>.*?</material>',
+        "",
+        text,
+        flags=re.DOTALL,
+    )
     new_head = (
         '<material name="mtr_head" unique="true" '
+        'render_template="generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:SKINNED_3WEIGHTS" version="2">\n'
+        f'        <diffuse_texture file="{df_rel}"/>\n'
+        f'        <bump_normal_texture file="{nm_rel}"/>\n'
+        '        <variable value="0 0 0" type="vector3" name="contour_color"/>\n'
+        '        <variable value="0" type="scalar" name="contour_opacity"/>\n'
+        "    </material>\n"
+        '    <material name="mtr_hair" unique="true" '
         'render_template="generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS" version="2">\n'
         f'        <diffuse_texture file="{df_rel}"/>\n'
         f'        <bump_normal_texture file="{nm_rel}"/>\n'
@@ -1052,7 +1068,7 @@ def build_arivus_hoxton_mod(
         atom1_mesh,
         bone_offset=0,  # suit_1 / suit_menu_1 SkinBones: [Spine2, Neck, Head]
         jaw_lift=7.5,
-        single_atom=True,
+        single_atom=False,
         double_side_atom1=True,
     )
     packed_chill_head = _prepare_combined_head_arrays(
@@ -1060,7 +1076,7 @@ def build_arivus_hoxton_mod(
         atom1_mesh,
         bone_offset=1,  # suit_chill SkinBones: [Hips, Spine2, Neck, Head]
         jaw_lift=7.5,
-        single_atom=True,
+        single_atom=False,
         double_side_atom1=True,
     )
 
@@ -1083,7 +1099,7 @@ def build_arivus_hoxton_mod(
             head_drawables=["g_head_old_hoxton"],
             collapse_drawables=[],
             head_mat_name="mtr_head",
-            hair_mat_name=None,
+            hair_mat_name="mtr_hair",
             packed_head=packed_head,
         )
 

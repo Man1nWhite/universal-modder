@@ -10,7 +10,7 @@ cover four groups:
 * **Diesel `.model` container, material-group & skinning invariants** — every `GEOMETRY`
   section in the legacy `0xFFFFFFFF` container uses legacy channel headers (preventing the
   `menusetup.lua:76` `load_packages()` crash on `DODB` v1 inputs), shared `MATERIAL_GROUP`
-  `id=29` in `suit_1`/`suit_menu_1` stays intact (`[mtr_hair, mtr_head]`, `material_id=1`),
+  `id=29` in `suit_1`/`suit_menu_1` stays intact (`[mtr_hair, mtr_head]`, atom material IDs `[1, 0]`),
   and Safe House `npc_criminals_suit_chill.model` shifts `blendindices` by `bone_offset=1`
   past `Hips` slot `0`;
 * **what must not move** — the complete 10-file zip inventory, triangle count, uv0, normals,
@@ -153,8 +153,10 @@ def _drawable(model_bytes: bytes, name: str = HEAD) -> dict:
         geo = dm.decode_geometry(mf.by_id(gp["geometry"]).payload)
         topo = dm.decode_topology(mf.by_id(gp["topology"]).payload)
         indices = np.asarray(topo["indices"], np.int64)
-        atom = md["atoms"][0]
-        tris = indices[atom["base_index"]:atom["base_index"] + atom["tri_count"] * 3].reshape(-1, 3)
+        tris = np.vstack([
+            indices[atom["base_index"]:atom["base_index"] + atom["tri_count"] * 3].reshape(-1, 3)
+            for atom in md["atoms"]
+        ])
         skinbones = dm.decode_skinbones(mf.by_id(md["skinbones"]).payload)
         return {
             "model_data": md,
@@ -287,13 +289,45 @@ def test_shared_material_group_is_preserved_for_sibling_drawables(model: str):
             head_md = md
     assert head_md is not None, model
     mg_list = matgroups[head_md["matgroup"]]
-    atom_mid = head_md["atoms"][0]["material_id"]
-    assert materials[mg_list[atom_mid]] == dm.hash64("mtr_head"), model
+    assert len(head_md["atoms"]) == 2, model
+    atom_materials = [materials[mg_list[atom["material_id"]]] for atom in head_md["atoms"]]
+    assert atom_materials == [dm.hash64("mtr_head"), dm.hash64("mtr_hair")], model
     if "suit_chill" in model:
-        assert atom_mid == 0 and len(mg_list) == 1, model
+        # The vanilla chill head group has no hair, so the patcher allocates a private pair.
+        assert len(mg_list) == 2, model
     else:
-        assert head_md["matgroup"] == 29 and mg_list == [30, 31] and atom_mid == 1, model
+        assert head_md["matgroup"] == 29 and mg_list == [30, 31], model
+        assert [atom["material_id"] for atom in head_md["atoms"]] == [1, 0], model
         assert materials[30] == dm.hash64("mtr_hair") and materials[31] == dm.hash64("mtr_head")
+
+
+def test_material_configs_split_the_contoured_shell_from_masked_hair():
+    """The Geralt fix: never combine CONTOUR and ALPHA_MASKED on one head material."""
+    import xml.etree.ElementTree as ET
+
+    for path in NON_MODEL_FILES:
+        if not path.endswith(".material_config"):
+            continue
+        root = ET.fromstring(_members()[path])
+        named = {m.attrib.get("name"): m for m in root.findall("material")}
+        assert list(m.attrib.get("name") for m in root.findall("material")).count("mtr_head") == 1, path
+        assert list(m.attrib.get("name") for m in root.findall("material")).count("mtr_hair") == 1, path
+        head, hair = named["mtr_head"], named["mtr_hair"]
+        assert head.attrib["unique"] == "true", path
+        assert head.attrib["render_template"] == (
+            "generic:CONTOUR:DIFFUSE_TEXTURE:NORMALMAP:RL_PLAYERS:SKINNED_3WEIGHTS"
+        ), path
+        assert hair.attrib["unique"] == "true", path
+        assert hair.attrib["render_template"] == (
+            "generic:ALPHA_MASKED:DIFFUSE_TEXTURE:EXTERNAL_ALPHA_REF:NORMALMAP:SKINNED_3WEIGHTS"
+        ), path
+        assert head.find("diffuse_texture").attrib["file"] == hair.find("diffuse_texture").attrib["file"], path
+        assert head.find("bump_normal_texture").attrib["file"] == hair.find("bump_normal_texture").attrib["file"], path
+        variables = {v.attrib["name"] for v in head.findall("variable")}
+        assert variables == {"contour_color", "contour_opacity"}, path
+        assert hair.find("variable").attrib == {
+            "value": "0.05", "type": "scalar", "name": "alpha_ref"
+        }, path
 
 
 @pytest.mark.parametrize("model", SUIT_MODELS)
@@ -333,7 +367,7 @@ def test_the_geometry_is_v1s_topology_and_uvs():
     v2 = _drawable(_members()[SUIT_MODELS[0]])
     v1 = _archived_v1_drawable()
     assert len(v2["tris"]) == len(v1["tris"]) == 8692, "the hair's back faces are doubled in both"
-    assert v2["model_data"]["atoms"][0]["tri_count"] == 8692
+    assert sum(atom["tri_count"] for atom in v2["model_data"]["atoms"]) == 8692
     near = _nearest(v1["uv0"], v2["uv0"])
     assert near.max() < 3e-3, f"a v2 corner is {near.max():.4f} UV from any v1 corner"
     assert near.mean() < 1e-4, f"the two atlases are laid out differently (mean {near.mean():.5f})"
