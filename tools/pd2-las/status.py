@@ -49,6 +49,7 @@ INPUTS = (
     "references/characters/Geralt armor set.zip",
     "references/characters/Miranda Lawson Custom Outfit.zip",
     "references/textures/Miranda_Eyes_Diff.zip",
+    "references/textures/HMF_HED_PROMiranda_Face_Norm.png",   # Miranda_over_Hila_v3 (PR #113)
     "references/textures/old_hoxton_head_df.dds",
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",

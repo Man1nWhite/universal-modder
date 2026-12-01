@@ -20,6 +20,7 @@ and skinning invariants on the shipped zip.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import sys
@@ -41,6 +42,10 @@ MESH = ROOT / "references/miranda_v2/head_v2.json"
 L3_DDS = ROOT / "references/honoka/L_3.dds"
 PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
 PREFIX = "Miranda over Hila v2"
+#: The plan v2 was accepted on (D126): the scene's own `_Norm` slots, no override. v3
+#: (`build_miranda_v3_mod.py`) passes `dataclasses.replace(MIRANDA_CUSTOM, normal_overrides=...)`
+#: instead; v2 keeps these bytes, so the map-pinning lives here rather than in the plan.
+SCENE_PLAN = dataclasses.replace(plans.MIRANDA_CUSTOM, normal_overrides={})
 
 # Outer radial envelope (cm around XY=(0, 4.5)) of OfficeSuite_over_Bunny's shirt collar
 # + vanilla ecp_female's g_body collar across Z=148..167.5 (14 x 32 angular sectors).
@@ -284,12 +289,11 @@ def match_skin_tone_to_honoka(images: dict, l3_path: Path = L3_DDS) -> dict:
     return out
 
 
-def build(out_path: Path = PACK) -> Path:
+def build(out_path: Path = PACK, *, plan: plans.HeadPlan = SCENE_PLAN) -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
     atom0, atom1 = scene_atoms(mesh)
     atom1 = clear_hair_neck_and_collar(atom0, atom1)
-    plan = plans.MIRANDA_CUSTOM
 
     packed = joy._prepare_combined_head_arrays(
         atom0,

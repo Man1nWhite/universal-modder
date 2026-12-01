@@ -13,7 +13,8 @@ PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSu
 outfit over Hop to It (`OfficeSuite_over_Bunny`), the XPS head pack over Rust
 (`Geralt_Armor_over_Rust`, D113, accepted in game), a Blender-sculpted Miranda v2 head over Hila
 (`Miranda_over_Hila_v2`, D124/D125, accepted in game D126, superseding the v1 XPS head
-`Miranda_Custom_over_Hila`), a head
+`Miranda_Custom_over_Hila`; `Miranda_over_Hila_v3`, the same head with the supplied face normal,
+D129), a head
 replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
 and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
@@ -30,8 +31,8 @@ pack is installed and what the pipelines share.
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
-  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` head over Hila,
-  and the voice swap. The retired
+  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` head over Hila and
+  `Miranda_over_Hila_v3` (the same head with the supplied face normal, D129), and the voice swap. The retired
   lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
   the L4D2 over-Hila head pack, both Geralt v2 hairstyle packs and the split-head Rust pack on
   2026-11-29, and `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on

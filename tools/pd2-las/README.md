@@ -10,6 +10,7 @@ After unpacking the inputs, every builder runs in Python; no Source compile step
 | --- | --- | --- | --- |
 | `Geralt_Armor_over_Rust` — **head-only** replacement from the owner's XPS scene (D113): Geralt's armoured head over Rust's `g_head`, repacked into a 2048² atlas (`Miranda_Custom_over_Hila` was retired in D126 and its `.glb` pack in D127) | `references/characters/Geralt armor set.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
 | `Miranda_over_Hila_v2` — **head-only** Hila replacement from the owner's Blender scene (`Miranda.blend`, D124–D126): keeps `mat0` (`mtr_head`, skin-matched to `OfficeSuite_over_Bunny`) and the D118 atlases while re-sculpting `mat1` (`mtr_hair`) outward/backward so the long hair drapes outside Hila's collar and shoulders | `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json`, plus D118 XPS/eye textures and `references/honoka/L_3.dds` | `tools/build_miranda_v2_mod.py` | `miranda_v2` |
+| `Miranda_over_Hila_v3` — **head-only** Hila replacement that is v2's accepted head with the supplied face normal (`references/textures/HMF_HED_PROMiranda_Face_Norm.png`, PR #113, D129): only the `face` tile of the `_head_nm` atlas differs from v2 | the same inputs as `miranda_v2`, plus the supplied PNG | `tools/build_miranda_v3_mod.py` | `miranda_v3` |
 | `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with the OfficeSuite body and FPS arms (D85; builds the intermediate body into `build/honoko2/dist/`, D103) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — id-keyed Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of `voice_lines_vox/vo_master.xlsx`) | `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Tokoyami Hila.7z` | `tools/build_hila_stream_mod.py` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) from the owner's Blender scene with D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `1.17x` rig rescale (D97, D101, D102) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
@@ -27,7 +28,7 @@ From the repo root, `make -sC tools/pd2-las` with no target lists them.
 ```sh
 make -sC tools/pd2-las env      # fresh clone or restarted sandbox: missing tracked files, pinned .venv; ends with status
 make -sC tools/pd2-las status   # the JSON above; when something is missing, its "hint" is the command to run
-make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v2 | voices_stream | voices_geralt | all
+make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v2 | miranda_v3 | voices_stream | voices_geralt | all
 make -sC tools/pd2-las fresh    # every tracked pack built again in a copy, each zip against its sha256, no tolerance
 make -sC tools/pd2-las test     # the whole suite, offline
 make -sC tools/pd2-las green    # everything the test workflow checks, test and fresh included, one line each

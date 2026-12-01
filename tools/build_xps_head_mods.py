@@ -32,6 +32,7 @@ Neither builder holds a number that a scene could state.
 """
 from __future__ import annotations
 
+import io
 import re
 import sys
 from pathlib import Path
@@ -280,6 +281,31 @@ def _portrait(plan, atom0, atom1, images) -> Image.Image:
     )
 
 
+def _normal_override_image(plan: plans.HeadPlan, tile_name: str) -> np.ndarray | None:
+    """The plan's supplied normal map for one tile, or `None` to use the scene's own slot.
+
+    `HeadPlan.normal_overrides` names a loose image (`member` `None`) or a member inside a
+    `.zip`, repo-relative in both cases. A name that is in the plan but not on disk is an
+    error, not a silent fall back to the scene: a pack that claims a supplied map and ships
+    the source's would look built while carrying the map it was meant to replace.
+    """
+    entry = plan.normal_overrides.get(tile_name)
+    if entry is None:
+        return None
+    rel, member = entry
+    path = ROOT / rel
+    if not path.is_file():
+        raise FileNotFoundError(f"{plan.name}: {tile_name} normal override {rel} is missing")
+    if member is None:
+        with Image.open(path) as im:
+            return np.asarray(im.convert("RGBA"), np.uint8)
+    import zipfile
+
+    with zipfile.ZipFile(path) as zf:
+        with Image.open(io.BytesIO(zf.read(member))) as im:
+            return np.asarray(im.convert("RGBA"), np.uint8)
+
+
 def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
                   scene: xi.XpsScene | None = None) -> np.ndarray:
     """PD2 normal atlas from each source part's `_n` map, neutral where a part has none.
@@ -287,7 +313,8 @@ def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
     XPS names its slots `_d01`/`_n01`/`_s01` (Geralt) or `_Diff`/`_Norm` (Miranda);
     only the normal slot is used here, and the conversion is the one every other
     pack ships (`dds.pd2_normal_channels`, invert Y for DirectX-authored
-    sources, move X into alpha).
+    sources, move X into alpha). A tile named in `plan.normal_overrides` takes the
+    supplied image instead of the scene's slot and runs through the same conversion.
 
     A caller that already opened the scene passes it in, so the `.xps` is not
     parsed a second time just to read the normal slots.
@@ -300,19 +327,21 @@ def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
         for part_plan in plan.parts:
             if part_plan.tile in normals:
                 continue
-            meshes = scene.meshes(part_plan.mesh)
-            if not meshes:
-                continue
-            source = None
-            for candidate in meshes[0].textures:
-                stem = candidate[0].rsplit(".", 1)[0].lower()
-                if stem.endswith("_n01") or stem.endswith("_norm"):
-                    source = candidate[0]
-                    break
-            if source is None:
-                continue
+            image = _normal_override_image(plan, part_plan.tile)
+            if image is None:
+                meshes = scene.meshes(part_plan.mesh)
+                if not meshes:
+                    continue
+                source = None
+                for candidate in meshes[0].textures:
+                    stem = candidate[0].rsplit(".", 1)[0].lower()
+                    if stem.endswith("_n01") or stem.endswith("_norm"):
+                        source = candidate[0]
+                        break
+                if source is None:
+                    continue
+                image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
             tile = atlas_mod.HEAD_TILES[part_plan.tile]
-            image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
             image = atlas_mod.fit_image(Image.fromarray(image), (tile.w, tile.h))
             nm_tile = dds.pd2_normal_channels(image, invert_y=True)
             if part_plan.tile in plan.normal_strength:

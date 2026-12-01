@@ -66,6 +66,10 @@ class HeadPlan:
     cutout_coverage: dict = field(default_factory=dict)
     #: Repo-relative diffuse overrides `{tile: (zip_path, member)}` applied in `build_parts`.
     texture_overrides: dict[str, tuple[str, str]] = field(default_factory=dict)
+    #: Repo-relative normal-map overrides `{tile: (repo_path, member-or-None)}`: a loose image,
+    #: or a member inside a `.zip`. Read by `build_xps_head_mods._normal_atlas` in place of the
+    #: scene's own `_n01`/`_Norm` slot; the rest of the conversion is the same.
+    normal_overrides: dict[str, tuple[str, str | None]] = field(default_factory=dict)
     #: Alpha value written to covered cutout texels (255 = full gloss; ~20 = matte hair/lashes
     #: above `alpha_ref = 0.05` = 12.75, encoded with coverage-preserving mips).
     cutout_alpha: int = 255
@@ -191,6 +195,17 @@ MIRANDA_CUSTOM = HeadPlan(
     # upper-left catchlight on the exact `24_MirandaEyes` UV layout.
     texture_overrides={
         "eyes": ("references/textures/Miranda_Eyes_Diff.zip", "Miranda_Eyes_Diff.png"),
+    },
+    # User-supplied 512x512 face normal map (PR #113, uploaded 2026-12-01): a clean
+    # re-derivation on the exact `24_MirandaFace` UV layout. Brows, eyelids, nostrils, lips and
+    # the two mouth-corner patches are re-drawn, three ~12x8 mm relief bumps beside the left
+    # brow and two beside the nose are gone, and the unused blue channel drops to 206 at its
+    # floor instead of a flat 255. R (X) and G (Y) — the only two channels
+    # `dds.pd2_normal_channels` keeps — are recoordinated (X median 127 -> 125, Y std 13.2 ->
+    # 14.2), so the shipped face relief is not a re-encode of the scene's own map under the
+    # same file name.
+    normal_overrides={
+        "face": ("references/textures/HMF_HED_PROMiranda_Face_Norm.png", None),
     },
     cutout_alpha=20,
     orthonormal_tangents=True,

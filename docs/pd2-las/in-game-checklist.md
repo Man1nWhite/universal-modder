@@ -306,3 +306,20 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
    the v2 hair and skin tone.
 4. **Accessories.** Sunglasses, beret, and masks against the wider hair temples and sides.
 
+## `Miranda_over_Hila_v3` — v2's head with the supplied face normal (2026-12-01, D129 — **awaiting a check**)
+
+Pack to install: `dist/Miranda/Miranda_over_Hila_v3.zip` → extract the `Miranda over Hila v3` folder
+into `PAYDAY 2\assets\mod_overrides\`. Install it **instead of** `Miranda_over_Hila_v2`, not beside
+it: both replace the same Hila `g_head`, and whichever loads last wins. Hila only.
+
+1. **Face relief under heist light (the only thing v3 changes).** Compare against v2 in the character
+   menu and in the Safe House: the supplied normal map re-derives the eyelids, nostrils and lips and
+   removes three relief bumps beside the left brow and two beside the nose. Look for a smooth
+   forehead and cheek beside the nose where v2 showed bumps, and for lids and lips that read
+   cleaner, with no hardened seam where the face tile meets the scalp or neck tiles.
+2. **Everything v2 answered still holds.** The v2 steps above (hair drape, skin-tone continuity,
+   eyes/lashes/hair shader, accessories) are unchanged bytes except the face normal tile; a
+   regression there is a v3 bug, not a v2 one.
+3. **Icon and menu.** The 128×128 BlackMarket icon is v2's (the icon renders the diffuse atlas, which
+   v3 does not change); it should look identical.
+

@@ -938,18 +938,35 @@ def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
 
 def render_miranda_v2_sheet(out_path: Path) -> Image.Image:
     """`Miranda_over_Hila_v2` preview sheet: portrait, 3/4, back collar/hair, full rig + icon."""
-    ecp = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
     return render_heister_head_sheet(
         "Miranda_over_Hila_v2.zip",
-        f"{ecp}.model",
-        f"{ecp}_head_df.texture",
-        f"{ecp}_head_df.texture",
+        f"{_ECP_HEAD}.model",
+        f"{_ECP_HEAD}_head_df.texture",
+        f"{_ECP_HEAD}_head_df.texture",
         "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
         "g_head",
         (64, 58, 52),
         (48, 44, 42),
         "Miranda_over_Hila_v2 — the Blender-sculpted head over Hila (D124/D125)",
         "Head only: Honoka skin match + hair draped outside neck/collar | Flat suit stand-in | Offline render",
+        out_path,
+        portrait=(176.0, 10.6),
+    )
+
+
+def render_miranda_v3_sheet(out_path: Path) -> Image.Image:
+    """`Miranda_over_Hila_v3` sheet: v2's head with the supplied face normal (PR #113)."""
+    return render_heister_head_sheet(
+        "Miranda_over_Hila_v3.zip",
+        f"{_ECP_HEAD}.model",
+        f"{_ECP_HEAD}_head_df.texture",
+        f"{_ECP_HEAD}_head_df.texture",
+        "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture",
+        "g_head",
+        (64, 58, 52),
+        (48, 44, 42),
+        "Miranda_over_Hila_v3 — v2's head + the supplied face normal (D129)",
+        "Head only: PR #113 face relief, Honoka skin match, hair outside neck/collar | Flat suit stand-in | Offline render",
         out_path,
         portrait=(176.0, 10.6),
     )
@@ -1097,6 +1114,9 @@ def render_all_renders_sheet(out_path: Path, cols: int = 7, cell: int = 300) -> 
     return canvas
 
 
+#: Hila's head drawable: the unit v2 and v3 both replace.
+_ECP_HEAD = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
+
 UNIFIED_PATHS = {
     # OfficeSuite over Bunny (the tracked native Hop to It replacement)
     "25_OfficeSuite_over_Bunny.png": "honoka/model/over-bunny/officesuite_over_bunny_sheet.png",
@@ -1110,6 +1130,8 @@ UNIFIED_PATHS = {
     "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
     # the owner's Blender-sculpted Miranda v2 head over Hila (D124/D125)
     "53_Miranda_over_Hila_v2.png": "miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png",
+    # v2's head with the supplied face normal map (PR #113, D129)
+    "54_Miranda_over_Hila_v3.png": "miranda/model/over-hila-v3/miranda_over_hila_v3_sheet.png",
 }
 
 
@@ -1130,6 +1152,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the solo Arivus v2 sheet")
     ap.add_argument("--only-miranda-v2", action="store_true",
                     help="render only the solo Miranda v2 sheet")
+    ap.add_argument("--only-miranda-v3", action="store_true",
+                    help="render only the solo Miranda v3 sheet")
     args = ap.parse_args(argv)
     out_dir = args.out or ROOT / "docs" / "renders"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1154,6 +1178,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_miranda_v2:
         render_miranda_v2_sheet(target_for("53_Miranda_over_Hila_v2.png"))
+        return
+
+    if args.only_miranda_v3:
+        render_miranda_v3_sheet(target_for("54_Miranda_over_Hila_v3.png"))
         return
 
     if args.only_wrist:
@@ -1197,6 +1225,7 @@ def main(argv: list[str] | None = None) -> None:
 
     render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
     render_miranda_v2_sheet(target_for("53_Miranda_over_Hila_v2.png"))
+    render_miranda_v3_sheet(target_for("54_Miranda_over_Hila_v3.png"))
     render_xps_head_sheets({
         "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
     })
