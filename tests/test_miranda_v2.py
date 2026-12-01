@@ -12,7 +12,9 @@ from `references/characters/Miranda.blend`) and reuses the D118 Miranda atlas pi
   three normalized skin weights (`bone_offset=1`, `jaw_lift=7.5`), and orthonormal tangents;
 * **what changed vs `Miranda_Custom_over_Hila`** — `mat0` (face, eyes, scalp, neck) stays
   at the exact D118 landmark envelope while `mat1` hair flares outward/backward outside Hila's
-  collar and shoulders (`x`, `-y`) without `break_hair_at_collar`;
+  collar and shoulders (`x`, `-y`) without `break_hair_at_collar`, and `clear_hair_neck_and_collar`
+  plus `match_skin_tone_to_honoka` (D125) match Miranda's skin to `OfficeSuite_over_Bunny` (`L_3.dds`)
+  and clear both the neck (including under head rotation) and the white shirt collar;
 * **textures, icon & GLB round-trip** — matte cutout gloss (`alpha=20`), `model_to_glb`
   exportability, and `--check` immutability.
 """
@@ -35,10 +37,12 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 
 import build_miranda_v2_mod as bmv2  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import model_to_glb  # noqa: E402
+import xps_head_atlas as xa  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
@@ -242,3 +246,102 @@ def test_model_exports_to_glb_and_check_is_clean():
         text=True,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_skin_tone_matches_honoka_body():
+    """`face` and `neck` skin pixels match `references/honoka/L_3.dds` while hair/eyes stay D118."""
+    v1_files = _members(V1_PACK)
+    v2_files = _members(PACK)
+    with Image.open(io.BytesIO(v1_files[f"{HILA_DIR}/{STEM}_head_df.texture"])) as im1:
+        df1 = np.asarray(im1.convert("RGBA"), np.float32)
+    with Image.open(io.BytesIO(v2_files[f"{HILA_DIR}/{STEM}_head_df.texture"])) as im2:
+        df2 = np.asarray(im2.convert("RGBA"), np.float32)
+
+    with Image.open(ROOT / "references/honoka/L_3.dds") as l3_im:
+        l3 = np.asarray(l3_im.convert("RGBA"), np.uint8)[:, :, :3]
+    bright = (l3[:, :, 0] > 170) & (l3[:, :, 1] > 120) & (l3[:, :, 2] > 90)
+    target = np.percentile(l3[bright], 80, axis=0) * np.array([1.02, 0.99, 1.00])
+
+    for label in ("face", "neck", "scalp"):
+        t = xa.HEAD_TILES[label]
+        tile = df2[t.y : t.y + t.h, t.x : t.x + t.w]
+        r, g, b = tile[:, :, 0], tile[:, :, 1], tile[:, :, 2]
+        sm = (r > 120) & (r - b > 30) & (r > g) & (g > b)
+        med = np.median(tile[sm, :3], axis=0)
+        assert np.all(np.abs(med - target) <= 6.0), f"{label} median {med} too far from {target}"
+
+    for label in ("eyes", "hair", "lashes"):
+        t = xa.HEAD_TILES[label]
+        diff = np.mean(
+            np.abs(
+                df2[t.y : t.y + t.h, t.x : t.x + t.w, :3]
+                - df1[t.y : t.y + t.h, t.x : t.x + t.w, :3]
+            )
+        )
+        assert diff < 1.5, f"{label} shifted by {diff:.2f}"
+
+
+def test_hair_clears_neck_and_officesuite_collar():
+    """`mat1` hair clears both `mat0` neck (bind & rotated) and OfficeSuite's shirt collar."""
+    head = _g_head(_members(PACK)[f"{HILA_DIR}/{STEM}.model"])
+    v0 = head["verts"][:10275]
+    v1 = head["verts"][10275:]
+    uv1 = head["uv0"][10275:]
+    is_hair = uv1[:, 0] < 0.5
+
+    vn = v0[v0[:, 2] < 168.0]
+    hair_low = v1[is_hair & (v1[:, 2] < 167.0)]
+
+    # 1. Bind-pose neck clearance >= 0.35 cm (was 0.18 cm on character-left)
+    d_neck = np.sqrt(((hair_low[:, None, :] - vn[None, :, :]) ** 2).sum(axis=2).min(axis=1))
+    assert float(d_neck.min()) >= 0.35
+
+    # 2. Posed +-15 deg Neck/Head yaw still keeps hair clear of neck
+    def _rot_z(p, origin, deg):
+        th = np.deg2rad(deg)
+        c, s = np.cos(th), np.sin(th)
+        d = p - origin
+        return origin + np.stack([d[:, 0] * c - d[:, 1] * s, d[:, 0] * s + d[:, 1] * c, d[:, 2]], axis=1)
+
+    neck_p = np.array([0.0, 5.0, 158.9])
+    head_p = np.array([0.0, 5.33, 166.76])
+    bi = head["bi"]
+    bw = head["bw"]
+    for deg in (15.0, -15.0):
+        posed = np.zeros_like(head["verts"])
+        for slot in range(3):
+            bidx = bi[:, slot]
+            w = bw[:, slot : slot + 1]
+            p_b = head["verts"].copy()
+            m_n = bidx == 2
+            m_h = bidx == 3
+            p_b[m_n] = _rot_z(p_b[m_n], neck_p, deg)
+            p_b[m_h] = _rot_z(_rot_z(p_b[m_h], head_p, deg), neck_p, deg)
+            posed += w * p_b
+        vn_p = posed[:10275][v0[:, 2] < 167.5]
+        h_p = posed[10275:][is_hair & (v1[:, 2] < 167.5)]
+        d_p = np.sqrt(((h_p[:, None, :] - vn_p[None, :, :]) ** 2).sum(axis=2).min(axis=1))
+        assert float(d_p.min()) >= 0.35
+
+    # 3. OfficeSuite_over_Bunny collar/upper body clearance >= 0.70 cm (was clipping by -2.54 cm)
+    bunny_zip = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
+    with zipfile.ZipFile(bunny_zip) as zf:
+        bmf = dm.ModelFile.read(
+            zf.read(
+                "OfficeSuite over Bunny/units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/"
+                "ccmt_acc_bunny_female_average/ccmt_acc_bunny_female_average.model"
+            )
+        )
+    bv = []
+    for s in bmf.by_type(dm.MODEL_DATA):
+        md = dm.decode_model_data(s.payload)
+        if md.get("version") == 3 and md.get("atoms") and md.get("name_hash") != dm.hash64("s_body"):
+            gp = dm.decode_passthroughgp(bmf.by_id(md["passthroughgp"]).payload)
+            geo = dm.decode_geometry(bmf.by_id(gp["geometry"]).payload)
+            v = np.asarray(geo["verts"], np.float64)
+            if len(v):
+                bv.append(v[v[:, 2] > 148.0])
+    bv_all = np.vstack(bv)
+    d_collar = np.sqrt(((hair_low[:, None, :] - bv_all[None, :, :]) ** 2).sum(axis=2).min(axis=1))
+    assert float(d_collar.min()) >= 0.70
+

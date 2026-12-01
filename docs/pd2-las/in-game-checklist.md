@@ -304,17 +304,21 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila h
 6. **Glasses, beret and any mask.** They were fitted to Hila's own head envelope (D100); try them and
    report any new intersection — each one is another envelope point to measure.
 
-## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-11-30, D124)
+## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-11-30, D124/D125)
 
 Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract the `Miranda over Hila v2`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other over-Hila head pack (`Miranda Custom over Hila`). Hila only.
 
-1. **Hair drape over Hila's collar and shoulders.** Rotate Hila in the character menu and test
+1. **Hair drape over Hila's collar and shoulders (D124/D125).** Rotate Hila in the character menu and test
    both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair should drape
-   cleanly outside the collar, jacket lapels, and shoulders on all sides with no collar clipping,
-   and follow `Spine2` smoothly when her head turns.
-2. **Face, eyes, lashes, hair shader, and icon.** Verify the D118 face/eye/lash/hair appearance
+   cleanly outside the neck (including during head-turn idle poses on the left side) and outside the
+   white shirt collar tips, jacket lapels, and shoulders on both sides with no clipping, and follow
+   `Spine2` smoothly when her head turns.
+2. **Skin-tone continuity with `OfficeSuite_over_Bunny` (D125).** Check the head, neck, and
+   upper-chest seam under lobby and heist key lights: `face`, `neck`, and `scalp` are skin-masked to
+   Honoka's `L_3.dds` body tone while keeping D118 brows, lips, eyes, lashes, and hair untouched.
+3. **Face, eyes, lashes, hair shader, and icon.** Verify the D118 eye/lash/hair appearance
    matches `Miranda_Custom_over_Hila` (blue irises, strand lashes, matte raven-black hair with no
-   wet-plastic glare) and that the BlackMarket portrait icon reflects the wider v2 hair silhouette.
-3. **Accessories.** Check sunglasses, beret, and masks against the wider hair temples and sides.
+   wet-plastic glare) and that the BlackMarket portrait icon reflects the v2 hair and skin tone.
+4. **Accessories.** Check sunglasses, beret, and masks against the wider hair temples and sides.
 

@@ -9,10 +9,11 @@
     own `g_head`, `_head_df.texture`, and `ecp_female.texture` icon over Hila's vanilla stand-in body,
     drawing portrait front (`0°`), collar & head 3/4 (`32°`), back collar & hair (`180°`), and the full
     heister rig (`22°`).
-- **What changed over `Miranda_Custom_over_Hila`:** `mat0` (`mtr_head`: face, eyes, scalp, neck) and
-  the D118 atlases (raven-black spec-infused hair, `0.5`-coverage lashes, `Miranda_Eyes_Diff` blue
-  irises, `cutout_alpha = 20`) are unchanged; `mat1` (`mtr_hair`) keeps the owner's Blender re-sculpt
-  that flares the lower hair outward and backward so it drapes cleanly outside Hila's shirt collar and
-  shoulders instead of tucking inside them via `break_hair_at_collar`.
+- **What changed over `Miranda_Custom_over_Hila`:** `mat0` (`mtr_head`: face, eyes, scalp, neck) stays
+  at the D118 landmarks, while `match_skin_tone_to_honoka` (D125) matches `face`/`neck`/`scalp` skin
+  to `references/honoka/L_3.dds` (`OfficeSuite_over_Bunny`) and keeps D118 eyes, lashes, raven-black
+  hair, and `cutout_alpha = 20`; `mat1` (`mtr_hair`) keeps the owner's Blender re-sculpt plus
+  `clear_hair_neck_and_collar` (D125) so the lower hair clears both the neck under head rotation and
+  `OfficeSuite_over_Bunny` / vanilla Hila shirt collars without `break_hair_at_collar`.
 - **Caveat:** offline software render shades from vertex normals only, without the normal map or
   in-game specular; only the running game settles how it looks.

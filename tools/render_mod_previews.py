@@ -959,8 +959,8 @@ def render_miranda_v2_sheet(out_path: Path) -> Image.Image:
         "g_head",
         (64, 58, 52),
         (48, 44, 42),
-        "Miranda_over_Hila_v2 — the Blender-sculpted head over Hila (D124)",
-        "Head only: sculpted hair draped outside collar/shoulders, D118 atlases | Flat suit stand-in | Offline render",
+        "Miranda_over_Hila_v2 — the Blender-sculpted head over Hila (D124/D125)",
+        "Head only: Honoka skin match + hair draped outside neck/collar | Flat suit stand-in | Offline render",
         out_path,
         portrait=(176.0, 10.6),
     )

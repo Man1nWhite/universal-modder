@@ -49,6 +49,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D118](#d118--mirandas-xps-head-wears-miranda_eyes_diffzip-and-matte-raven-black-spec-infused-hair)
 , [D119](#d119--mirandas-xps-head-is-accepted-in-game-and-ships-as-a-glb-interchange-pack)
 , [D124](#d124--miranda_over_hila_v2-ships-the-owners-blender-hair-sculpt-over-hila-keeping-d118-atlases)
+, [D125](#d125--miranda_over_hila_v2-matches-officesuite_over_bunny-skin-and-clears-neckcollar-clipping)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4082,5 +4083,42 @@ from documents, tests and tools, so they never change; the headings are appendix
   invariants, D118 atlas properties, GLB exportability, and `--check` reproducibility are pinned in
   `tests/test_miranda_v2.py` and rendered in
   `docs/renders/miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png`.
-- **Status:** holds.
+- **Status:** refined in D125 after the owner's in-game captures over `OfficeSuite_over_Bunny`.
+
+### D125 — `Miranda_over_Hila_v2` matches `OfficeSuite_over_Bunny` skin and clears neck/collar clipping
+
+- **Decided:** 2026-11-30, from the user's in-game screenshots wearing `Miranda_over_Hila_v2` with
+  `OfficeSuite_over_Bunny` (`image-51.webp`, `image-55.webp`), showing two defects: (1) Miranda's
+  head/neck diffuse was 14–18 % darker and lower-blue than Honoka's chest skin, and (2) the left
+  hair curtain hugged the side of the neck (`0.18 cm` at `z = 161.33 cm`) and clipped into
+  `OfficeSuite_over_Bunny`'s upturned white shirt collar (`190` hair vertices inside/within `3 mm`
+  of the collar/shoulders, up to `-2.54 cm` on character-left and `-2.27 cm` on character-right).
+- **Decision:**
+  1. **Skin-masked RGB match to `references/honoka/L_3.dds` (`match_skin_tone_to_honoka`).**
+     Measures `p80` of bright skin pixels in `references/honoka/L_3.dds` (`[206, 158, 132]`)
+     scaled slightly (`[1.02, 0.99, 1.00]`, `[210, 156, 132]`) to match the `OfficeSuite`
+     upper-chest UV patch and compensate vertical neck shading, then applies a smooth skin-colour
+     mask (`R > 55` and `R - B > 10`) independently per skin tile (`face`, `neck`, `scalp`) so
+     all three align cleanly to Honoka's skin while `eyes`, `hair`, `lashes`, brows, and gloss
+     alpha (`18`/`20`) stay D118.
+  2. **Smooth radial neck + collar envelope clearance (`clear_hair_neck_and_collar`).**
+     Enforces `>= 1.55 cm * smooth_ramp(z)` clearance from `mat0` neck (`z < 167 cm`) and
+     `>= R_collar(z, angle) + 0.85 cm` outer radial clearance against an inline `14 x 32`
+     bilinear outer envelope of `OfficeSuite_over_Bunny` + vanilla Hila collars (`_COLLAR_Z`,
+     `_COLLAR_ENVELOPE_RAD`, keeping `miranda_v2` independent of `OfficeSuite_over_Bunny.zip` in
+     parallel `fresh` builds), propagated through 22 deterministic Laplacian smoothing iterations on
+     welded hair vertices and blended onto recomputed smooth normals (`mat1` lashes `u >= 0.5` and
+     `mat0` vertices untouched).
+- **Not this:** modifying `Miranda_Custom_over_Hila.zip` (`8838a744facb…`), reading
+  `dist/Miranda/OfficeSuite_over_Bunny.zip` at build time (which would couple `miranda_v2` to
+  `bunny` in `fresh check`), or cutting hair triangles out around the collar (`break_hair_at_collar`
+  was dropped in D124).
+- **Held to:** `tests/test_miranda_v2.py` (`test_skin_tone_matches_honoka_body` and
+  `test_hair_clears_neck_and_officesuite_collar` verifying `>= 0.35 cm` neck clearance in bind
+  pose and `±15°` `Neck`/`Head` yaw plus `>= 0.70 cm` clearance against `OfficeSuite_over_Bunny`),
+  `tools/build_miranda_v2_mod.py --check`, and `make -sC tools/pd2-las green`.
+- **Source:** the owner's 2026-11-30 in-game screenshots (`image-51.webp`, `image-55.webp`);
+  `references/honoka/L_3.dds`, `dist/Miranda/OfficeSuite_over_Bunny.zip`.
+- **Status:** holds; awaiting the owner's in-game re-check (`runtime_verified` stays `false`, D31).
+
 
