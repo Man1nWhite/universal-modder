@@ -3,8 +3,9 @@
 > **2026-12-01:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
 > and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
 > retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
-> 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> 2026-11-29. `Miranda_over_Hila_v3` is a separate face-normal-map build and is still unverified.
+> What ships now is what this page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`,
+> `Miranda_over_Hila_v2`, `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`, and the two VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -306,3 +307,22 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
    the v2 hair and skin tone.
 4. **Accessories.** Sunglasses, beret, and masks against the wider hair temples and sides.
 
+## `Miranda_over_Hila_v3` — supplied face normal map (**D129; not yet verified**)
+
+V3 is a separate build of the accepted v2 head. It changes only the face tile in
+`_head_nm.texture`, using `references/textures/HMF_HED_PROMiranda_Face_Norm.png`; model geometry,
+diffuse atlas, icon, Hila unit files, and every other normal tile are v2-identical. Disable/remove
+the v2 mod folder before installing v3 so two overrides do not compete for Hila's unit.
+
+Pack to install: `dist/Miranda/Miranda_over_Hila_v3.zip` → extract the `Miranda over Hila v3`
+folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only. V2 remains the accepted baseline;
+this build has not been seen in game.
+
+1. **Face normal orientation and strength.** Compare v3 with v2 in the character menu and a heist,
+   under frontal and side lighting: check that brows, eyelids, nostrils, lips, and cheek relief read
+   naturally, without inverted grooves, excessive bumps, or a seam at the face tile boundary.
+2. **Whole-head continuity.** Confirm v2's skin tone, eye colour/catchlights, strand lashes, matte hair,
+   hair drape, collar clearance, accessories, and BlackMarket icon are unchanged; v3 swaps no diffuse
+   or geometry data.
+3. **Report evidence.** Capture the same front and three-quarter views as v2, and say which pack
+   folder was installed. The new normal map should be the only visual difference.

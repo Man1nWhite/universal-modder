@@ -39,6 +39,7 @@ def test_character_archives_live_in_references():
     for name in ('characters/Geralt armor set.zip',
                  'characters/Miranda Lawson Custom Outfit.zip',
                  'textures/Miranda_Eyes_Diff.zip',
+                 'textures/HMF_HED_PROMiranda_Face_Norm.png',
                  'templates/Arivus Head BLEND.7z', 'templates/npc_criminals_suit_1.7z',
                  'templates/ccmt_acc_bunny.7z', 'voice/GERALT VOICE (PAYDAY 2).zip',
                  'voice/Tokoyami Hila.7z'):

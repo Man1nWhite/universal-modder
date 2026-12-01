@@ -1765,3 +1765,22 @@ hair round should start from.
 **Bytes.** `Geralt_over_Rust.zip` → 8,112,391 B sha `37946e66…`; `Miranda_L4D2_over_Hila.zip` → 7,308,027 B sha `b75f94bc…`. Geralt v2 pin moved `1cc9abac…` → `37946e66…`; v2.a/v2.b rebuild byte-identical; `GERALT_V2.md` names the new pin. Renders regenerated. D112 in `docs/pd2-las/DECISIONS.md`; the two checklist sections name the new constants.
 
 **Open, deliberately.** Whether `generic`'s gloss lobe on the smooth card normals is the residual driver of the wet look (her `g_head` is `mtr_head`, no GSMA); if the owner still sees ribbons, the next lever is the strand NM amplitude or a separate matte hair atom — both larger steps. **These bytes have never been in game; the round that produced the verdict judged the PR #96 build.** The check is the same two checklist sections; the floor and OUT_HI are one-constant adjustments each.
+
+## 2026-12-01 — Miranda v3 uses the supplied face normal map (D129)
+
+**The ask.** *"Make v3 miranda over hila with"* the user's `HMF_HED_PROMiranda_Face_Norm.png`.
+
+**What changed.** Added `Miranda_over_Hila_v3` as a separate pack and builder so the accepted v2
+stays untouched. The v3 builder starts with the same Blender-digested head and atlas work as v2, then
+replaces only the `face` tile of `_head_nm.texture` with the supplied PNG. The tile uses the shared
+V-flip/resize and DirectX-to-PAYDAY-2 DXT5nm channel conversion; model, diffuse, icon, Hila unit files,
+and all other normal tiles are v2-identical. `_normal_atlas` now accepts optional per-tile input paths;
+v2 uses the unchanged XPS-source path, and v3 uses the standalone face map.
+
+**Verified offline.** `tests/test_miranda_v3.py` compares the decoded v3 face tile to the supplied map
+through its DXT5nm swizzle, compares every other ZIP member to v2, checks the sidecar and runs the v3
+builder's `--check`. The pack is registered in `packs.py`, `Makefile`, `tasks.py`, `fresh.py`, and
+`status.py`; `make -sC tools/pd2-las green` is the full gate.
+
+**Status.** The new bytes have not been seen in game. D126's acceptance applies to v2 only; the v3
+face-normal and visual continuity check is in `docs/pd2-las/in-game-checklist.md`.

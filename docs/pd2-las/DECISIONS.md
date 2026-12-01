@@ -53,6 +53,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
+, [D129](#d129--miranda_over_hila_v3-uses-the-supplied-face-normal-map-without-changing-accepted-v2)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4206,4 +4207,32 @@ from documents, tests and tools, so they never change; the headings are appendix
   set passes (`44 passed`), lint passes, and `tools/build_arivus_v2_mod.py --check` reproduces the
   tracked ZIP byte for byte.
 - **Status:** shipped in `dist/Arivus/Arivus_over_Hoxton_v2.zip`; awaiting an in-game behind-wall check.
+
+### D129 — `Miranda_over_Hila_v3` uses the supplied face normal map without changing accepted v2
+
+- **Decided:** 2026-12-01, at the user's request: "Make v3 miranda over hila with" the supplied
+  `references/textures/HMF_HED_PROMiranda_Face_Norm.png`.
+- **Why:** The standalone supplied face normal is not pixel-identical to the same-named normal inside
+  `Miranda Lawson Custom Outfit.zip`; its X/Y data therefore needs to be wired as an explicit input,
+  rather than assuming the existing XPS scene already uses the requested image.
+- **Decision:**
+  1. Keep `Miranda_over_Hila_v2` as the accepted in-game baseline. Add a separate
+     `dist/Miranda/Miranda_over_Hila_v3.zip` and `miranda_v3` build target; do not overwrite v2.
+  2. Reuse v2's Blender-digested geometry, face/eye/hair diffuse, skin match, icon, Hila model/object
+     patches and all other normal tiles. Replace only the face tile of `_head_nm.texture` with the
+     supplied PNG, using the existing atlas flip/resize and DirectX-to-PAYDAY-2 DXT5nm conversion
+     (invert green, put X in alpha, Y in green).
+  3. Add a generic per-tile normal-image override to `_normal_atlas`; v2 passes none and retains its
+     archived XPS normal sources. `tools/build_miranda_v3_mod.py` is a thin separate entry point over
+     the shared variant builder.
+- **Not this:** changing the accepted v2 bytes, treating the v2 in-game approval as evidence for v3,
+  or claiming a runtime result from an offline pack check. Do not install v2 and v3 simultaneously:
+  both replace the same Hila unit.
+- **Held to:** `tests/test_miranda_v3.py` verifies the tracked sidecar, that the normal texture is the
+  only differing member vs v2, the supplied image's DXT5nm face tile after decode, and `--check`
+  reproducibility; `tests/test_one_pack_table.py`, `tests/test_tasks.py`, `tests/test_diesel_model.py`,
+  and `make -sC tools/pd2-las green` cover pack registration and the full rebuild.
+- **Source:** the user-supplied face normal map and the v2 baseline in `dist/Miranda/`.
+- **Status:** built and verified offline; not yet seen in game. The in-game test is in
+  `docs/pd2-las/in-game-checklist.md`.
 

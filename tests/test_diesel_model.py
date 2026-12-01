@@ -72,6 +72,11 @@ SHIPPED_MODELS = [
         "Miranda over Hila v2",
         "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model",
     ),
+    (
+        "Miranda_over_Hila_v3.zip",
+        "Miranda over Hila v3",
+        "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model",
+    ),
 ]
 
 
@@ -83,8 +88,8 @@ class TestShippedHeisterModels:
     `ValueError: unsupported geometry channel 8`, so no shipped pack could be
     verified end to end."""
 
-    @pytest.mark.skipif(not (dist_path(REPO, SHIPPED_MODELS[0][0])).exists(), reason="dist packs not built")
-    @pytest.mark.parametrize("zip_name,prefix,model_rel", SHIPPED_MODELS, ids=["miranda-v2-hila"])
+    @pytest.mark.skipif(not all(dist_path(REPO, row[0]).exists() for row in SHIPPED_MODELS), reason="dist packs not built")
+    @pytest.mark.parametrize("zip_name,prefix,model_rel", SHIPPED_MODELS, ids=["miranda-v2-hila", "miranda-v3-hila"])
     def test_every_geometry_section_round_trips(self, zip_name, prefix, model_rel):
         import zipfile
 

@@ -47,6 +47,8 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
     "miranda_v2": (["{py}", "tools/build_miranda_v2_mod.py"],
                    "Miranda_over_Hila_v2 -> dist/Miranda/ (owner's Blender-sculpted Miranda head over Hila)"),
+    "miranda_v3": (["{py}", "tools/build_miranda_v3_mod.py"],
+                   "Miranda_over_Hila_v3 -> dist/Miranda/ (v2 head with supplied face normal map)"),
     "heads_v2": (["{py}", "tools/build_arivus_v2_mod.py"], "Arivus_over_Hoxton_v2 -> dist/Arivus/"),
     "fresh": (["{py}", "tools/pd2-las/fresh.py", "check"], "every tracked pack built again and compared byte for byte"),
     "test": (["{py}", "-m", "pytest", "-q", "tests"], "the whole suite, offline"),
@@ -56,9 +58,9 @@ TASKS: dict[str, tuple[list[str], str]] = {
 }
 
 #: targets that write a pack and are therefore logged to build/pd2-las/<target>.log
-BUILDERS = {"bunny", "xps_heads", "miranda_v2", "heads_v2", "voices_stream", "voices_geralt"}
+BUILDERS = {"bunny", "xps_heads", "miranda_v2", "miranda_v3", "heads_v2", "voices_stream", "voices_geralt"}
 #: `all` is the Makefile's list of every tracked pack
-ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v2", "voices_stream", "voices_geralt"]
+ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v2", "miranda_v3", "voices_stream", "voices_geralt"]
 
 def python() -> str:
     """The pinned venv interpreter when the environment exists, else this one."""

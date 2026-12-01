@@ -40,6 +40,8 @@ from dist_paths import dist_path  # noqa: E402
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 L3_DDS = ROOT / "references/honoka/L_3.dds"
 PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
+PACK_V3 = dist_path(ROOT, "Miranda_over_Hila_v3.zip")
+FACE_NORMAL_V3 = ROOT / "references/textures/HMF_HED_PROMiranda_Face_Norm.png"
 PREFIX = "Miranda over Hila v2"
 
 # Outer radial envelope (cm around XY=(0, 4.5)) of OfficeSuite_over_Bunny's shirt collar
@@ -284,12 +286,18 @@ def match_skin_tone_to_honoka(images: dict, l3_path: Path = L3_DDS) -> dict:
     return out
 
 
-def build(out_path: Path = PACK) -> Path:
-    determinism.enter(__file__)
+def _build_variant(
+    out_path: Path,
+    *,
+    version: int,
+    normal_overrides: dict[str, Path] | None = None,
+) -> Path:
     mesh = read_mesh()
     atom0, atom1 = scene_atoms(mesh)
     atom1 = clear_hair_neck_and_collar(atom0, atom1)
     plan = plans.MIRANDA_CUSTOM
+    prefix = PREFIX if version == 2 else f"Miranda over Hila v{version}"
+    pack_name = f"Miranda_over_Hila_v{version}"
 
     packed = joy._prepare_combined_head_arrays(
         atom0,
@@ -300,14 +308,16 @@ def build(out_path: Path = PACK) -> Path:
         double_side_atom1=True,
         orthonormal_tangents=plan.orthonormal_tangents,
     )
-    print(f"Miranda_over_Hila_v2: atom0 {len(atom0['verts']):,}v/{len(atom0['tris']):,}t, "
+    print(f"{pack_name}: atom0 {len(atom0['verts']):,}v/{len(atom0['tris']):,}t, "
           f"atom1 {len(atom1['verts']):,}v/{len(atom1['tris']):,}t")
 
     with plan.scene_object() as scene:
         _, images, _, _, _ = plans.build_parts(plan, scene)
         images = xps_mods.dress_cards(images, plan.card_art, scenes={plan.archive: scene})
         images = match_skin_tone_to_honoka(images)
-        head_df_dds, head_nm_dds = xps_mods._head_textures(plan, images, scene=scene)
+        head_df_dds, head_nm_dds = xps_mods._head_textures(
+            plan, images, scene=scene, normal_overrides=normal_overrides,
+        )
 
     portrait = xps_mods._portrait(plan, atom0, atom1, images)
     icon_dds = joy.make_character_icon_dds(portrait)
@@ -332,18 +342,33 @@ def build(out_path: Path = PACK) -> Path:
         (hila_root / "mtr_criminal_ecp_female_cc.material_config").read_bytes())
 
     files = {
-        f"{PREFIX}/{joy.HILA_ICON_PATH}": icon_dds,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}.model": model,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_menu.model": model,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}.object": obj,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_menu.object": menu_obj,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female.material_config": mtr,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female_cc.material_config": mtr_cc,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
+        f"{prefix}/{joy.HILA_ICON_PATH}": icon_dds,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.model": model,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_menu.model": model,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.object": obj,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_menu.object": menu_obj,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female.material_config": mtr,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female_cc.material_config": mtr_cc,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
     }
     joy.write_deterministic_zip(files, [out_path])
     return out_path
+
+
+def build(out_path: Path = PACK) -> Path:
+    """Build the accepted v2 pack, retaining its archived XPS normal maps."""
+    determinism.enter(__file__)
+    return _build_variant(out_path, version=2)
+
+
+def build_v3(out_path: Path = PACK_V3) -> Path:
+    """Build v3 with the supplied face normal map, keeping every other v2 asset."""
+    return _build_variant(
+        out_path,
+        version=3,
+        normal_overrides={"face": FACE_NORMAL_V3},
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
