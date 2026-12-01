@@ -129,6 +129,7 @@ omit = [
     "tools/pd2-las/inspect_gma.py",
     "tools/pd2-las/arivus_v2_from_blend.py",
     "tools/pd2-las/resave_arivus_blend.py",
+    "tools/pd2-las/miranda_v2_from_blend.py",
     "tools/pd2-las/wrist_compare.py",
 ]
 

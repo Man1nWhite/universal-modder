@@ -93,10 +93,8 @@ def test_a_dependency_cycle_is_reported_not_hung(monkeypatch, tmp_path):
         fresh.run_builders(tmp_path, {}, plan, jobs=2)
 
 
-def test_the_tracked_dependency_graph_is_acyclic_and_glb_follows_xps_heads():
-    # the real table: glb is the only dependent builder, and it waits on xps_heads
-    assert fresh.BUILDER_DEPS["glb"] == ("xps_heads",)
-    # every dependency names a real builder
+def test_the_tracked_dependency_graph_is_acyclic():
+    # every dependency (when any exist) names a real builder
     for name, deps in fresh.BUILDER_DEPS.items():
         assert name in fresh.BUILDERS
         assert all(dep in fresh.BUILDERS for dep in deps)

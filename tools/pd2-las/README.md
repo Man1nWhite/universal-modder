@@ -1,14 +1,15 @@
 # pd2-las — outfits and head packs for PAYDAY 2
 
-Builds PAYDAY 2 mod_overrides packages and interchange exports as Diesel `.model`/`.texture`/`.material_config`,
-Wwise `.stream`, BeardLib `<Sounds>` Ogg Vorbis, and glTF 2.0 `.glb`. Retired L4D2/Skyrim/Geralt-v2 builders
-and dead diagnostics were pruned (D115, D120); what remains builds and verifies the seven tracked packs below.
+Builds PAYDAY 2 mod_overrides packages as Diesel `.model`/`.texture`/`.material_config`,
+Wwise `.stream`, and BeardLib `<Sounds>` Ogg Vorbis (plus the `model_to_glb.py` glTF 2.0 exporter).
+Retired L4D2/Skyrim/Geralt-v2/GLB builders and dead diagnostics were pruned (D115, D120, D127); what
+remains builds and verifies the tracked packs below.
 After unpacking the inputs, every builder runs in Python; no Source compile step, Blender, or running game is needed.
 
 | Tracked pack (`dist/<character>/<name>.zip`) | Source archive | Builder | `make` target |
 | --- | --- | --- | --- |
-| `Geralt_Armor_over_Rust`, `Miranda_Custom_over_Hila` — **head-only** replacements from the owners' XPS scenes (D113, D118): Geralt's armoured head over Rust's `g_head`, and Miranda's custom-outfit head over Hila's, each repacked into a 2048² atlas | `references/characters/Geralt armor set.zip`, `references/characters/Miranda Lawson Custom Outfit.zip`, `references/textures/Miranda_Eyes_Diff.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
-| `Miranda_Custom_over_Hila_GLB` — the same Miranda head as a **glTF 2.0 interchange** `.glb` with its four-joint bind-pose skin and embedded PNG atlas tiles (D119); not installable, needs `xps_heads` built first | `dist/Miranda/Miranda_Custom_over_Hila.zip` | `tools/pd2-las/build_glb_pack.py` | `glb` |
+| `Geralt_Armor_over_Rust` — **head-only** replacement from the owner's XPS scene (D113): Geralt's armoured head over Rust's `g_head`, repacked into a 2048² atlas (`Miranda_Custom_over_Hila` was retired in D126 and its `.glb` pack in D127) | `references/characters/Geralt armor set.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
+| `Miranda_over_Hila_v2` — **head-only** Hila replacement from the owner's Blender scene (`Miranda.blend`, D124–D126): keeps `mat0` (`mtr_head`, skin-matched to `OfficeSuite_over_Bunny`) and the D118 atlases while re-sculpting `mat1` (`mtr_hair`) outward/backward so the long hair drapes outside Hila's collar and shoulders | `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json`, plus D118 XPS/eye textures and `references/honoka/L_3.dds` | `tools/build_miranda_v2_mod.py` | `miranda_v2` |
 | `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with the OfficeSuite body and FPS arms (D85; builds the intermediate body into `build/honoko2/dist/`, D103) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — id-keyed Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of `voice_lines_vox/vo_master.xlsx`) | `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Tokoyami Hila.7z` | `tools/build_hila_stream_mod.py` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) from the owner's Blender scene with D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `1.17x` rig rescale (D97, D101, D102) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
@@ -26,7 +27,7 @@ From the repo root, `make -sC tools/pd2-las` with no target lists them.
 ```sh
 make -sC tools/pd2-las env      # fresh clone or restarted sandbox: missing tracked files, pinned .venv; ends with status
 make -sC tools/pd2-las status   # the JSON above; when something is missing, its "hint" is the command to run
-make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | glb | voices_stream | voices_geralt | all
+make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v2 | voices_stream | voices_geralt | all
 make -sC tools/pd2-las fresh    # every tracked pack built again in a copy, each zip against its sha256, no tolerance
 make -sC tools/pd2-las test     # the whole suite, offline
 make -sC tools/pd2-las green    # everything the test workflow checks, test and fresh included, one line each
@@ -44,7 +45,7 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 | `build_honoko2_dae.py`, `build_bunny_body_mod.py`, `hila_texture_atlas.py`, `tmc_las.py`, `tmc.py`, `tmc_export.py`, `tmc_skeleton_map.json`, `wrist_compare.py` | `OfficeSuite` intermediate body built from the Collada `.dae` with TMC skinning, the `OfficeSuite_over_Bunny` native outfit replacement and 6-tile BC3 atlas packer, TMC decoder + glTF exporter, MOT → PD2 bone map, and D75 wrist junction comparison |
 | `packs.py`, `dist_paths.py`, `las_outfit_pack.py` | **the one pack table** (name → `dist/` folder, make target, builder); the path map derived from it; shared registration, hook, localization, unit/object XML, deterministic zip, and glove adapter |
 | `xps.py`, `xps_import.py`, `xps_head_atlas.py`, `xps_head_plans.py` | the XPS head packs: reader, mapper into Diesel centimetres (UV repeats folded into an atlas, winding), tile table, head plans |
-| `build_glb_pack.py`, `model_to_glb.py`, `arivus_v2_from_blend.py`, `resave_arivus_blend.py` | `Miranda_Custom_over_Hila_GLB` interchange builder over `model_to_glb.py`'s Diesel `.model` → glTF + DDS exporter, plus the two `bpy` helpers for the owner's Arivus v2 `.blend` scene |
+| `model_to_glb.py`, `arivus_v2_from_blend.py`, `resave_arivus_blend.py`, `miranda_v2_from_blend.py` | Diesel `.model` → glTF + DDS exporter, plus the `bpy` helpers for the owners' Arivus v2 and Miranda v2 `.blend` scenes |
 | `diesel_model.py`, `wwise_ima.py`, `dds_encode.py` | Diesel `.model` codec, Wwise IMA ADPCM `.stream` codec, and BC3/DXT5 encoder |
 | `vpk.py`, `source_model.py`, `vtf.py`, `gma.py`, `smd.py`, `inspect_gma.py`, `inspect_textures.py` | Source-engine readers (VPK, MDL 44–49 + VVD + VTX, VTF, GMA), SMD exporter, and GMod/Source addon geometry & texture inspectors |
 | `segment_fit.py`, `preview.py`, `preview_textured.py` | mesh-vs-skeleton fit measurements and flat/textured software rasterisers; `skeleton_map.json` / `las_target_skeleton.json` hold the Source → PD2 bone map and PD2 rig |
@@ -74,8 +75,8 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 ## Next
 
 1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: the jewelry swap,
-   the OfficeSuite palm cut, `Arivus_over_Hoxton_v2`'s rescaled envelope, and `Geralt_VO_over_Rust`. The two
-   XPS heads are accepted and done (D119); a rebuild of either reopens its checklist.
+   the OfficeSuite palm cut, `Arivus_over_Hoxton_v2`'s rescaled envelope, `Miranda_over_Hila_v2`'s draped hair,
+   and `Geralt_VO_over_Rust`. The two XPS heads are accepted and done (D119); a rebuild of either reopens its checklist.
 
 ## Further reading
 

@@ -6,13 +6,11 @@
   `Miranda Lawson Custom Outfit` in `tools/pd2-las/xps_head_plans.py`, the same plan
   `Miranda_Custom_over_Hila` is built from.
 - **Files:**
-  - [`miranda_custom_over_hila_sheet.png`](miranda_custom_over_hila_sheet.png) — the **shipped pack**:
-    `.venv/bin/python tools/render_mod_previews.py --only-xps-heads` reads
-    `dist/Miranda/Miranda_Custom_over_Hila.zip`'s own `g_head` and atlas and draws the portrait,
-    3/4, back and full-rig views plus the HUD icon. The back view is the long curtain the masked
-    atom draws; the pack ships no other hair.
   - [`miranda_head_front.png`](miranda_head_front.png) — face-on fit, from the scene before it is
-    packed; [`miranda_head_side.png`](miranda_head_side.png) — the same, profile.
+    packed; [`miranda_head_side.png`](miranda_head_side.png) — the same, profile. (The v1
+    `Miranda_Custom_over_Hila` pack sheet was removed with the v1 zip in D126 and its `.glb`
+    pack was removed in D127; the current installable head render is
+    [`../over-hila-v2/miranda_over_hila_v2_sheet.png`](../over-hila-v2/miranda_over_hila_v2_sheet.png).)
 - **What the fit renders show:** the merged head (face, scalp, neck, hair, lashes, eyes) in Diesel centimetres
   after the eye-pair fit and with the pack's own atlas. Hair and lashes are the masked atom, so the
   curtain in the profile view is the geometry that ships over Hila's collar.

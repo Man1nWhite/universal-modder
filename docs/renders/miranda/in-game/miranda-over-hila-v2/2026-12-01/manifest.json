@@ -1,0 +1,16 @@
+{
+  "captured": "2026-12-01",
+  "files": [
+    {
+      "archived": "miranda_over_hila_v2_upperbody_threequarter.png",
+      "bytes": 162776,
+      "height": 359,
+      "sha256": "e2f73036ac141b6c4ed3ce6cf74aed44cf750707a561bb4fa0e8fdff8fdcb19b",
+      "upload": "image-38.webp",
+      "width": 293
+    }
+  ],
+  "note": "archived byte-identically to the upload (the upload carries PNG bytes under a .webp name; the file is renamed, not re-encoded); no resizing, recompression or annotation",
+  "pack": "Miranda_over_Hila_v2",
+  "source": "user uploads (in-game screenshots)"
+}

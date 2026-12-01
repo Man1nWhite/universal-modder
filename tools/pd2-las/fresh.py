@@ -42,9 +42,8 @@ from status import head_paths, target as make_target  # noqa: E402
 import trace_run  # noqa: E402
 
 #: What builds the tracked packs. Each builder writes only its own pack(s) into
-#: the fresh tree and reads references/ (plus, for `glb`, the Miranda head pack
-#: `xps_heads` writes), so the dependency-free ones run in parallel — see
-#: BUILDER_DEPS and run_builders.
+#: the fresh tree and reads references/, so all builders are independent and run
+#: in parallel — see BUILDER_DEPS and run_builders.
 BUILDERS = {
     # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D103)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
@@ -53,16 +52,14 @@ BUILDERS = {
     # Reads the tracked mesh digest, not another pack, so it runs anywhere after `env`.
     "heads_v2": ["tools/build_arivus_v2_mod.py"],
     "voices_geralt": ["tools/build_geralt_vo_mod.py"],
-    # The two XPS head-only packs; one builder, two argv-selected packs.
+    # The XPS head-only pack (Geralt_Armor_over_Rust; Miranda v1 retired in D126).
     "xps_heads": ["tools/build_xps_head_mods.py"],
-    # Reads the Miranda head pack the builder above writes, so it runs after it.
-    "glb": ["tools/pd2-las/build_glb_pack.py"],
+    # Reads the tracked Blender digest and D118 Miranda textures; independent of other builders.
+    "miranda_v2": ["tools/build_miranda_v2_mod.py"],
 }
 
 #: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
-BUILDER_DEPS: dict[str, tuple[str, ...]] = {
-    "glb": ("xps_heads",),
-}
+BUILDER_DEPS: dict[str, tuple[str, ...]] = {}
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"
 #: Numeric code paths for `matrix`: environment variables that numpy, OpenBLAS
