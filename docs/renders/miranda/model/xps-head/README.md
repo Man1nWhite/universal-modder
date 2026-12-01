@@ -8,9 +8,9 @@
 - **Files:**
   - [`miranda_head_front.png`](miranda_head_front.png) — face-on fit, from the scene before it is
     packed; [`miranda_head_side.png`](miranda_head_side.png) — the same, profile. (The v1
-    `Miranda_Custom_over_Hila` pack sheet was removed with the v1 zip in D126; the current
-    installable head render is [`../over-hila-v2/miranda_over_hila_v2_sheet.png`](../over-hila-v2/miranda_over_hila_v2_sheet.png),
-    while the v1 XPS head remains available in `Miranda_Custom_over_Hila_GLB`.)
+    `Miranda_Custom_over_Hila` pack sheet was removed with the v1 zip in D126 and its `.glb`
+    pack was removed in D127; the current installable head render is
+    [`../over-hila-v2/miranda_over_hila_v2_sheet.png`](../over-hila-v2/miranda_over_hila_v2_sheet.png).)
 - **What the fit renders show:** the merged head (face, scalp, neck, hair, lashes, eyes) in Diesel centimetres
   after the eye-pair fit and with the pack's own atlas. Hair and lashes are the masked atom, so the
   curtain in the profile view is the geometry that ships over Hila's collar.

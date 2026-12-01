@@ -8,10 +8,11 @@ Writes, through the same emitters the other head packs use:
 
     dist/Geralt/Geralt_Armor_over_Rust.zip        (npc_criminal_wild_1)
 
-`Miranda_Custom_over_Hila` (v1) was retired in D126 once `Miranda_over_Hila_v2`
-was accepted; `ensure_miranda_custom()` still builds its Diesel zip into
-`build/xps_heads/Miranda_Custom_over_Hila.zip` on demand as the intermediate for
-`Miranda_Custom_over_Hila_GLB` (`tools/pd2-las/build_glb_pack.py`).
+`Miranda_Custom_over_Hila` (v1) was retired in D126 (and its `.glb` pack in
+D127) once `Miranda_over_Hila_v2` was accepted; `ensure_miranda_custom()` still
+builds its Diesel zip into `build/xps_heads/Miranda_Custom_over_Hila.zip` on
+demand as the v1 reference intermediate for `tests/test_xps_heads.py` and
+`tests/test_miranda_v2.py`.
 
 Both are *heads only*: nothing else of the outfit, no body, no first-person
 arms, no voice. What each pack replaces is the target's `g_head` drawable, so
@@ -442,7 +443,7 @@ DEFAULT_MIRANDA_INTERMEDIATE = (
 
 
 def build_miranda_custom(out_path: Path | None = None) -> Path:
-    """`Miranda_Custom_over_Hila` (v1): build intermediate for `Miranda_Custom_over_Hila_GLB`."""
+    """`Miranda_Custom_over_Hila` (v1): build intermediate for v1-vs-v2 regression tests."""
     target = out_path or DEFAULT_MIRANDA_INTERMEDIATE
     plan = plans.MIRANDA_CUSTOM
     # one parse of the .xps for the whole build: parts, the hair spec card and the

@@ -1,11 +1,10 @@
 # In-game verification checklist
 
-> **2026-12-01:** `Miranda_Custom_over_Hila` (v1) was retired and deleted from `dist/` once
-> `Miranda_over_Hila_v2` was accepted in game (D126); earlier retired lines (the L4D2 LAS outfit,
-> Geralt split-head/v2, 2B LAS reference) were removed on 2026-11-29. What ships now is what this
-> page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`,
-> `Arivus_over_Hoxton_v2`, and the two VO packs.
-> The `Miranda_Custom_over_Hila_GLB` interchange pack is not installable and has no section here (D119).
+> **2026-12-01:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
+> and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
+> retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
+> 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
+> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -271,9 +270,9 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 
 ## `Miranda_Custom_over_Hila` — the XPS head, head only (**accepted 2026-11-30, retired 2026-12-01, D126**)
 
-**Retired (D126):** `Miranda_Custom_over_Hila` (v1) was removed from `dist/Miranda/` on 2026-12-01 after
-`Miranda_over_Hila_v2` superseded it in game; the same v1 head remains archived as
-`Miranda_Custom_over_Hila_GLB` and its 2026-11-30 captures stay in
+**Retired (D126, D127):** `Miranda_Custom_over_Hila` (v1) and its `.glb` interchange pack
+`Miranda_Custom_over_Hila_GLB` were removed from `dist/Miranda/` on 2026-12-01 after
+`Miranda_over_Hila_v2` superseded v1 in game; the 2026-11-30 captures stay in
 [`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/`](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md).
 Use `Miranda_over_Hila_v2` below for Hila.
 

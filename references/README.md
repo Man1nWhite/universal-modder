@@ -22,14 +22,14 @@ record. The audit that sorted it — what is read, what was removed on 2026-11-2
 move costs — is `docs/audits/2026-11-26-references-inventory.md`. Later sweeps removed the retired
 routes' inputs (the L4D2 outfit, the Geralt port and its v2 NIF, the deleted packs' beard/eye textures,
 the `2b.rar` archive [D92/D117], the glasses prop set, and the retired ARIVUS/Marine voice packs); the
-seven tracked packs and their builders keep exactly what follows.
+six tracked packs and their builders keep exactly what follows.
 
 ## `characters/` — 19 MB
 
 | Archive | Source Format | Consumed By | Outputs in `dist/` |
 |---|---|---|---|
 | `Geralt armor set.zip` | The XPS Geralt armour set: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`) | `dist/Geralt/Geralt_Armor_over_Rust.zip` |
-| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`build_miranda_custom`), `tools/build_miranda_v2_mod.py` (`miranda_v2`) | `dist/Miranda/Miranda_over_Hila_v2.zip`, `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip` |
+| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_xps_head_mods.py` (`build_miranda_custom`) | `dist/Miranda/Miranda_over_Hila_v2.zip` |
 | `Miranda.blend` | Owner's Blender 5.1 scene of Miranda's `g_head` with re-sculpted lower hair draped outside Hila's collar and shoulders | `tools/pd2-las/miranda_v2_from_blend.py` -> `references/miranda_v2/head_v2.json` -> `tools/build_miranda_v2_mod.py` (`miranda_v2`) | `dist/Miranda/Miranda_over_Hila_v2.zip` |
 
 ## `templates/` — 55 MB
@@ -48,7 +48,7 @@ seven tracked packs and their builders keep exactly what follows.
 
 | File | Purpose | Consumed By |
 |---|---|---|
-| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 97..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) -> `tools/build_xps_head_mods.py`, `tools/build_miranda_v2_mod.py` -> `dist/Miranda/Miranda_over_Hila_v2.zip`, `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip` (D118) |
+| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 97..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) -> `tools/build_miranda_v2_mod.py`, `tools/build_xps_head_mods.py` -> `dist/Miranda/Miranda_over_Hila_v2.zip` (D118) |
 | `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the whole alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
 | `icon_header_128x128_bgra8.dds` | A 128-byte DDS header, no pixels: the header the earlier reference Joy icon carried, which every head pack's 128x128 character icon is written under (extracted once from `Ada Wong over Joy.7z` on 2026-11-27, D91; the archive and one-off extractor are gone, D120) | `tools/build_joy_head_mods.py` (`ICON_HEADER`); `tools/build_xps_head_mods.py` |
 

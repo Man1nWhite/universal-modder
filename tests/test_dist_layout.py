@@ -22,7 +22,7 @@ def test_character_folders_and_retired_pack_names():
     # every name that used to live in dist/Miranda_L4D2/ is unknown now that the group is gone
     for gone in ('Miranda_L4D2_over_Joy.zip', 'Miranda_L4D2_Busty_LAS.zip',
                  'Miranda_L4D2_over_Hila.zip', 'Miranda_Custom_over_Hila.zip',
-                 'Geralt_over_Rust.zip',
+                 'Miranda_Custom_over_Hila_GLB.zip', 'Geralt_over_Rust.zip',
                  'Geralt_over_Rust_v2.a.zip', 'Geralt_over_Rust_v2.b.zip'):
         with pytest.raises(ValueError):
             dist_path(ROOT, gone)

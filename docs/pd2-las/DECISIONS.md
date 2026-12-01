@@ -51,6 +51,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D124](#d124--miranda_over_hila_v2-ships-the-owners-blender-hair-sculpt-over-hila-keeping-d118-atlases)
 , [D125](#d125--miranda_over_hila_v2-matches-officesuite_over_bunny-skin-and-clears-neckcollar-clipping)
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
+, [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix)
 
@@ -4151,7 +4152,31 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tests/test_pack_inventory.py`, `tests/test_miranda_glb_pack.py`, `tests/test_miranda_v2.py`,
   and `make -sC tools/pd2-las green` (all 7 tracked zips rebuilt byte-identically in `fresh`).
 - **Source:** the owner's 2026-12-01 in-game screenshot (`image-38.webp`) and explicit direction.
-- **Status:** holds (`runtime_verified` in `BUILD_INFO.json` stays `false`, D31).
+- **Status:** points 1–2 hold; point 3 superseded by D127 (owner approved deleting the `.glb` pack).
+
+### D127 — Retire and delete `Miranda_Custom_over_Hila_GLB`
+
+- **Decided:** 2026-12-01, by the user (*"You can delete .glb miranda"*), after `Miranda_over_Hila_v2`
+  was accepted as done and the v1 `Miranda_Custom_over_Hila` pack was retired (D126).
+- **Decision:**
+  1. **Delete the tracked `.glb` interchange pack and its single-purpose builder/test.** Remove
+     `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip`, its `.sha256` sidecar,
+     `tools/pd2-las/build_glb_pack.py`, and `tests/test_miranda_glb_pack.py`.
+  2. **Remove the `glb` target and builder dependency.** Drop `Miranda_Custom_over_Hila_GLB` from
+     `tools/pd2-las/packs.py`, drop `glb` from `tools/pd2-las/fresh.py` (`BUILDERS` and
+     `BUILDER_DEPS`), `tools/pd2-las/Makefile`, and `tools/tasks.py`.
+  3. **Keep `tools/pd2-las/model_to_glb.py` and `ensure_miranda_custom()`.** `model_to_glb.py`
+     remains the general Diesel `.model` → glTF 2.0 exporter used by the test suite, and
+     `ensure_miranda_custom()` remains in `tools/build_xps_head_mods.py` for the v1-vs-v2
+     regression checks in `tests/test_xps_heads.py` and `tests/test_miranda_v2.py`.
+- **Not this:** deleting `tools/pd2-las/model_to_glb.py` or removing `tests/test_model_to_glb.py`.
+- **Held to:** `tests/test_dist_layout.py` (pins `Miranda_Custom_over_Hila_GLB.zip` as retired),
+  `tests/test_one_pack_table.py`, `tests/test_pack_inventory.py`, `tests/test_tasks.py`,
+  `tests/test_fresh_dag.py`, and `make -sC tools/pd2-las green` (all 6 remaining tracked zips
+  rebuilt byte-identically in `fresh`).
+- **Source:** the user, 2026-12-01.
+- **Status:** holds.
+
 
 
 
