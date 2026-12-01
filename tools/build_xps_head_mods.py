@@ -281,7 +281,8 @@ def _portrait(plan, atom0, atom1, images) -> Image.Image:
 
 
 def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
-                  scene: xi.XpsScene | None = None) -> np.ndarray:
+                  scene: xi.XpsScene | None = None,
+                  normal_overrides: dict[str, Path] | None = None) -> np.ndarray:
     """PD2 normal atlas from each source part's `_n` map, neutral where a part has none.
 
     XPS names its slots `_d01`/`_n01`/`_s01` (Geralt) or `_Diff`/`_Norm` (Miranda);
@@ -303,16 +304,21 @@ def _normal_atlas(plan: plans.HeadPlan, images: dict[str, np.ndarray],
             meshes = scene.meshes(part_plan.mesh)
             if not meshes:
                 continue
+            override = (normal_overrides or {}).get(part_plan.tile)
             source = None
             for candidate in meshes[0].textures:
                 stem = candidate[0].rsplit(".", 1)[0].lower()
                 if stem.endswith("_n01") or stem.endswith("_norm"):
                     source = candidate[0]
                     break
-            if source is None:
+            if source is None and override is None:
                 continue
             tile = atlas_mod.HEAD_TILES[part_plan.tile]
-            image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
+            if override is not None:
+                with Image.open(override) as im:
+                    image = np.asarray(im.convert("RGBA"), np.uint8)
+            else:
+                image = np.asarray(scene.texture(source).convert("RGBA"), np.uint8)
             image = atlas_mod.fit_image(Image.fromarray(image), (tile.w, tile.h))
             nm_tile = dds.pd2_normal_channels(image, invert_y=True)
             if part_plan.tile in plan.normal_strength:
@@ -330,9 +336,10 @@ def _head_textures(
     plan: plans.HeadPlan,
     images: dict[str, np.ndarray],
     scene: xi.XpsScene | None = None,
+    normal_overrides: dict[str, Path] | None = None,
 ) -> tuple[bytes, bytes]:
     df = _diffuse_atlas(plan, images)
-    nm = _normal_atlas(plan, images, scene=scene)
+    nm = _normal_atlas(plan, images, scene=scene, normal_overrides=normal_overrides)
     if plan.cutout_alpha < 255:
         df_dds = atlas_mod.encode(
             df,

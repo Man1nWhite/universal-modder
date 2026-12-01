@@ -284,7 +284,8 @@ def match_skin_tone_to_honoka(images: dict, l3_path: Path = L3_DDS) -> dict:
     return out
 
 
-def build(out_path: Path = PACK) -> Path:
+def build(out_path: Path = PACK, *, prefix: str = PREFIX,
+          face_normal: Path | None = None) -> Path:
     determinism.enter(__file__)
     mesh = read_mesh()
     atom0, atom1 = scene_atoms(mesh)
@@ -307,7 +308,10 @@ def build(out_path: Path = PACK) -> Path:
         _, images, _, _, _ = plans.build_parts(plan, scene)
         images = xps_mods.dress_cards(images, plan.card_art, scenes={plan.archive: scene})
         images = match_skin_tone_to_honoka(images)
-        head_df_dds, head_nm_dds = xps_mods._head_textures(plan, images, scene=scene)
+        head_df_dds, head_nm_dds = xps_mods._head_textures(
+            plan, images, scene=scene,
+            normal_overrides={"face": face_normal} if face_normal is not None else None,
+        )
 
     portrait = xps_mods._portrait(plan, atom0, atom1, images)
     icon_dds = joy.make_character_icon_dds(portrait)
@@ -332,15 +336,15 @@ def build(out_path: Path = PACK) -> Path:
         (hila_root / "mtr_criminal_ecp_female_cc.material_config").read_bytes())
 
     files = {
-        f"{PREFIX}/{joy.HILA_ICON_PATH}": icon_dds,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}.model": model,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_menu.model": model,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}.object": obj,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_menu.object": menu_obj,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female.material_config": mtr,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female_cc.material_config": mtr_cc,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
-        f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
+        f"{prefix}/{joy.HILA_ICON_PATH}": icon_dds,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.model": model,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_menu.model": model,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}.object": obj,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_menu.object": menu_obj,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female.material_config": mtr,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/mtr_criminal_ecp_female_cc.material_config": mtr_cc,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
+        f"{prefix}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
     }
     joy.write_deterministic_zip(files, [out_path])
     return out_path
