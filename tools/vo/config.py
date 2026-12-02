@@ -1,0 +1,64 @@
+"""One config per VO mod: everything a backend needs, nothing it must guess.
+
+A mod is a voice over a heister: Hila's lines replaced by Miranda (the id-keyed
+Wwise `.stream` route) or Rust's barks replaced by Geralt (the BeardLib `<Sounds>`
+route). A future mod is a new config here plus its takes table and sources — the
+backends take no mod-specific branches.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+
+@dataclass(frozen=True)
+class StreamMod:
+    """A mod on the id-keyed `.stream` route: one Wwise IMA file per voice-line id."""
+
+    name: str                    # the --mod value
+    takes_csv: Path              # the mod's takes table
+    clip_check_csv: Path         # its Whisper clip-check report
+    out_zip: Path                # the tracked pack
+    cuts_csv: Path               # voice-line id -> slot table
+    vorbis_csv: Path             # ids the vanilla bank streams as Wwise Vorbis
+    removed_csv: Path            # slots deliberately left vanilla
+    splits_csv: Path             # source-file phrase windows
+    pieces_csv: Path             # per-take build record (regenerated, not shipped)
+    fit_csv: Path                # per-slot fit record (regenerated, not shipped)
+    transcripts_csv: Path        # corrected full-source transcripts (may not exist)
+    archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
+    install: str                 # mod folder name inside the zip
+    bank: str                    # soundbanks/... folder the ids are written under
+    id_column: str               # the cuts table's voice-line id column
+    manifest_name: str           # the in-pack build manifest
+    zip_date: tuple[int, ...]    # pinned ZipInfo date for byte-stable packs
+    target_peak_dbfs: float      # bark-to-bark level match target
+    removed_note: str            # the manifest's `skipped` cell for removed ids
+    render_readme: Callable      # (n_files, n_ids, n_vorbis, seconds, n_removed) -> str
+    render_mod_txt: Callable     # () -> str
+    render_main_xml: Callable    # () -> str
+    fit_fn: Callable[[], int] | None = None  # the intent-fitting step, if the mod has one
+
+
+@dataclass(frozen=True)
+class BeardlibMod:
+    """A mod on the BeardLib `<Sounds>` route: OGG takes + event redirects."""
+
+    name: str                    # the --mod value
+    takes_csv: Path              # the mod's takes table
+    clip_check_csv: Path         # its Whisper clip-check report
+    out_zip: Path                # the tracked pack
+    picks_csv: Path              # slot -> primary take agreement table
+    source_zip: Path             # the purpose-authored takes archive
+    zip_encoding: str            # the archive's filename encoding (Geralt's is cp866)
+    mod_folder: str              # mod folder name inside the zip
+    mod_name: str                # BeardLib mod name
+    prefix: str                  # the heister's Wwise voice switch (`rb16` = Rust)
+    manifest_name: str           # the in-pack build manifest
+    zip_epoch: tuple[int, ...]   # pinned ZipInfo date for byte-stable packs
+    target_peak_dbfs: float      # take-to-take level match target
+    render_main_xml: Callable    # (takes) -> str
+    render_mod_txt: Callable     # (num_clips, num_intents, num_events) -> str
+    render_readme: Callable      # (num_clips, num_slots, num_events) -> str
+    render_lua: Callable         # () -> the XAudio lifecycle fix hook

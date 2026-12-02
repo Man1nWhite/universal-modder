@@ -15,7 +15,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 
-import dds  # noqa: E402
 import xps_head_atlas as atlas_mod  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 

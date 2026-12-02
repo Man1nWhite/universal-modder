@@ -55,10 +55,10 @@ miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROM
 	$(call BUILD,tools/build_miranda_v3_mod.py)
 
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
-	$(call BUILD,tools/build_hila_stream_mod.py)
+	$(call BUILD,tools/build_vo_mod.py --mod hila)
 
 voices_geralt:  ## Geralt_VO_over_Rust: Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
-	$(call BUILD,tools/build_geralt_vo_mod.py)
+	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
 voices_tables:  ## the Rust and Old Hoxton stream tables (slot -> bank -> id) -> voice_lines_vox/targets/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py

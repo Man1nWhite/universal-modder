@@ -74,7 +74,7 @@ def test_leads_are_similarity_only_and_land_on_one_slot(tmp_path):
     assert run(tmp_path, "--tab", "regular_vox", "--keys") == 0
     leads = rows_of(tmp_path / "regular_vox_keys.csv")
     assert leads
-    assert {r["slot"] for r in leads} <= {r["slot"] for r in sheet.vo.load_cuts()}
+    assert {r["slot"] for r in leads} <= {r["slot"] for r in sheet.hila.load_cuts()}
     top = {r["slot"]: r for r in leads if r["score"] == "1.00"}
     assert top["move.on_me"]["id"] == "236512"        # "On me"
     assert top["mark.taser"]["id"] == "413529"        # "Taser!"

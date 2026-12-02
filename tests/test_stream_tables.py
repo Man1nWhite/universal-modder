@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import build_stream_tables as tables  # noqa: E402
-import build_hila_stream_mod as hila  # noqa: E402
+from vo import hila  # noqa: E402
 
 TARGETS = ROOT / "voice_lines_vox" / "targets"
 
@@ -83,6 +83,25 @@ def test_a_slot_without_a_pick_is_vanilla_and_says_so():
                 assert row["note"], row
             else:
                 assert row["slot"] in picks and row["id"] not in vorbis, row
+
+
+def test_the_tracked_shared_tables_are_well_formed_and_fresh(tmp_path, monkeypatch):
+    """The tracked tables parse with no stray fields and equal what the builder writes.
+
+    The shared tables once carried unquoted commas in 300+ `note` cells each, so a
+    standard parse spilled `D89)` into a stray field and every reader silently saw a
+    truncated note. The builder has always quoted them; the tracked files had drifted.
+    Rebuilding to a scratch dir (tracked CSVs only, no ffmpeg) must reproduce the
+    tracked bytes exactly, so the drift cannot come back.
+    """
+    monkeypatch.setattr(tables, "OUT", tmp_path)
+    for target in tables.TARGETS:
+        tables.write_shared(target)
+    for target in tables.TARGETS:
+        name = f"{target.replace('-', '_')}_shared_{tables.SHARED}.csv"
+        rebuilt = (tmp_path / name).read_bytes()
+        assert rebuilt == (TARGETS / name).read_bytes(), target
+        assert all(None not in row for row in _rows(TARGETS / name)), target
 
 
 def test_the_bank_module_is_not_the_voice_switch():

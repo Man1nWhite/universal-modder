@@ -1,0 +1,259 @@
+"""The id-keyed `.stream` route: one Wwise IMA file per voice-line id.
+
+This is the route the game itself uses: every heister line is a file
+``soundbanks/streamed/<bank>/<id>.stream`` and the game plays it by id, so
+writing a file with our audio under the heister's id replaces that one line —
+no event table, no BeardLib, no Lua.
+
+The clips come from the mod's takes table, which decides each slot's source —
+a member of one of the mod's 7z archives — and the sub-ranges it keeps; they
+are encoded as IMA ADPCM in Wwise's RIFF container by
+``tools/pd2-las/wwise_ima.py``. One file per id, dealt round-robin across a
+slot's takes so a repeated bark varies instead of replaying one clip. Ids the
+vanilla bank streams as Wwise Vorbis are left vanilla (only a Wwise encoder
+could write those), as are the ids of removed slots.
+
+Everything mod-specific arrives in the config: table paths, archives, the bank
+folder, the manifest name, the pack text. This module takes no mod branches.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
+import wwise_ima  # noqa: E402
+
+from . import clips
+from . import takes as takes_mod
+from .config import StreamMod
+
+
+def load_cuts(cfg: StreamMod) -> list[dict]:
+    """The raw voice-line id -> slot rows, in table order."""
+    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
+    """(id, slot, also_slots) per voice-line id, in id order.
+
+    Two ids may answer two slots in the table; a file can only hold one line,
+    so the first row wins and the other slots are recorded in the manifest.
+    """
+    rows = load_cuts(cfg)
+    if not rows:
+        raise SystemExit(f"no rows in {cfg.cuts_csv}")
+    chosen: dict[str, tuple[str, list[str]]] = {}
+    for r in rows:
+        line_id, slot = r[cfg.id_column].strip(), r["slot"].strip()
+        if not line_id.isdigit():
+            raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
+        if not slot:
+            raise SystemExit(f"voice-line id {line_id} names no slot")
+        if line_id in chosen:
+            if slot not in chosen[line_id][1]:
+                chosen[line_id][1].append(slot)
+            continue
+        chosen[line_id] = (slot, [])
+    return [(line_id, slot, "|".join(also)) for line_id, (slot, also) in sorted(chosen.items())]
+
+
+def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
+    """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
+    if not cfg.vorbis_csv.is_file():
+        raise SystemExit(f"missing {cfg.vorbis_csv} (the ids an ADPCM .stream cannot replace)")
+    with cfg.vorbis_csv.open(newline="", encoding="utf-8") as f:
+        return {r[cfg.id_column].strip(): (r.get("note") or "").strip() for r in csv.DictReader(f)}
+
+
+def load_removed(cfg: StreamMod) -> dict[str, dict]:
+    """Slots the pack does not answer, left for the vanilla line (missing file: none)."""
+    out = {}
+    if not cfg.removed_csv.is_file():
+        return out
+    with cfg.removed_csv.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r.get("slot"):
+                out[r["slot"]] = r
+    return out
+
+
+def load_picks(cfg: StreamMod) -> dict[str, list[dict]]:
+    """The mod's takes table as slot -> takes; a callout row cannot key an id."""
+    table = takes_mod.load_takes(cfg.takes_csv)
+    if table.callouts:
+        bad = table.callouts[0]["intent_id"]
+        raise ValueError(f"invalid {cfg.name} take: {bad!r}")
+    return table.by_slot
+
+
+def cut_clip(cfg: StreamMod, slot: str, pick: dict, by_base: dict[str, str],
+             extracted: dict[str, Path], work: Path, ff: str,
+             normalize: bool = True) -> tuple[Path, float, float]:
+    """The slot's clip as an ogg, cut and level-matched from its curated pick."""
+    base = Path(pick["source_ogg"]).name
+    path = by_base.get(base)
+    src = extracted.get(path) if path else None
+    if src is None:
+        raise SystemExit(f"{slot}: {base} is not in the archive")
+    ranges = takes_mod.parse_splits(pick.get("splits", ""))
+    if ranges:
+        dest = work / f"{Path(base).stem}_cut{len(ranges)}.ogg"
+        clips.cut_ogg_ranges(src, ranges, dest, ff)
+        start, end = ranges[0][0], ranges[-1][1]
+    else:
+        start, end = float(pick["t_start"]), float(pick["t_end"])
+        if end <= start:
+            raise SystemExit(f"{slot}: {cfg.takes_csv.name} has no usable range for {path}")
+        dest = work / f"{Path(base).stem}_p{start:.2f}-{end:.2f}.ogg"
+        clips.cut_ogg(src, start, end, dest, ff)
+    if normalize:
+        clips.match_level(dest, ff, target_dbfs=cfg.target_peak_dbfs)
+    return dest, start, end
+
+
+def write_zip(out: Path, files: dict[str, bytes], zip_date: tuple) -> tuple[int, str]:
+    """The pack plus its `.sha256` sidecar: sorted names, one pinned date, level 9."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name in sorted(files):
+            info = zipfile.ZipInfo(name)
+            info.date_time = zip_date
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, files[name])
+    data = buf.getvalue()
+    out.write_bytes(data)
+    sha = hashlib.sha256(data).hexdigest()
+    try:
+        name = out.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        name = out.name
+    out.with_suffix(out.suffix + ".sha256").write_text(sha + "  " + name + "\n", encoding="utf-8")
+    return len(data), sha
+
+
+def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
+          include_vorbis_ids: bool = False, source_dir: Path | None = None) -> dict:
+    """Build the mod's `.stream` pack; returns the pack stats."""
+    # fail before any decoding work: a typo in --source-dir used to be discovered
+    # only after the picks were resolved, as an empty `available` mapping that
+    # silently fell back to unpacking the archive
+    if source_dir is not None and not source_dir.is_dir():
+        raise SystemExit(f"--source-dir is not a directory: {source_dir}")
+    determinism.enter(__file__)
+    clips.import_py7zr()
+    for archive, _suffix in cfg.archives:
+        if not archive.is_file():
+            raise SystemExit(f"missing {archive}")
+    ff = clips.ffmpeg_bin()
+
+    ids = load_ids(cfg)
+    vorbis = load_vorbis_ids(cfg)
+    picks = load_picks(cfg)
+    removed = load_removed(cfg)
+    remove_slots = set(removed)
+    slots = {slot for _id, slot, _also in ids}
+    unpicked = sorted(slots - picks.keys() - remove_slots)
+    if unpicked:
+        raise SystemExit(f"slots without a clip in {cfg.takes_csv.name}: " + ", ".join(unpicked))
+    unknown = sorted(vorbis.keys() - {line_id for line_id, _s, _a in ids})
+    if unknown:
+        raise SystemExit(f"{cfg.vorbis_csv.name} names ids that are not in the cuts table: "
+                         + ", ".join(unknown))
+
+    # The context manager cleans the scratch tree deterministically, even on error;
+    # a bare TemporaryDirectory() leaked it until interpreter shutdown.
+    with tempfile.TemporaryDirectory(prefix=f"{cfg.name}_stream_") as work:
+        stage = Path(work)
+        live = {slot: p for slot, p in picks.items() if slot not in remove_slots}
+        members = []
+        for archive, suffix in cfg.archives:
+            members += clips.list_7z_members(archive, suffix)
+        by_base = {base: path for _size, base, path in members}
+        wanted = {by_base[Path(p["source_ogg"]).name]
+                  for takes in live.values() for p in takes
+                  if Path(p["source_ogg"]).name in by_base}
+        # --source-dir: prefer already-extracted files (matched by basename) and only
+        # unpack the remaining wanted members from the archives.
+        extracted: dict[str, Path] = {}
+        remaining = set(wanted)
+        if source_dir is not None:
+            available = clips.available_by_name(source_dir)
+            for member in sorted(wanted):
+                local = available.get(Path(member).name)
+                if local is not None:
+                    extracted[member] = local
+                    remaining.discard(member)
+        extracted.update(clips.extract_selected(remaining, stage / "src",
+                                                [a for a, _s in cfg.archives]))
+
+        clip = {}
+        for slot in sorted(set(live)):
+            for take_index, take in enumerate(live[slot], 1):
+                dest, start, end = cut_clip(cfg, f"{slot} take {take_index}", take, by_base,
+                                            extracted, stage, ff, normalize=normalize)
+                pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
+                blob = wwise_ima.encode(pcm, 1)
+                channels, rate, data = wwise_ima.read(blob)
+                assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
+                clip[(slot, take_index)] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
+                                            pcm.shape[0] // wwise_ima.FRAMES * wwise_ima.FRAMES)
+
+        install = cfg.install + "/"
+        files = {
+            install + "main.xml": cfg.render_main_xml().encode("utf-8"),
+            install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
+        }
+        manifest = io.StringIO()
+        w = csv.writer(manifest, lineterminator="\n")
+        w.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
+                    "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
+        seconds = 0.0
+        removed_ids = 0
+        # A slot's takes cycle across its ids in id order, so a repeated bark varies
+        # instead of replaying one clip; the ids are sorted, so the deal is stable.
+        dealt: dict[str, int] = {}
+        for line_id, slot, also in ids:
+            takes = live.get(slot) or picks.get(slot) or []
+            take_index = dealt.get(slot, 0) % len(takes) + 1 if takes else ""
+            if takes:
+                dealt[slot] = dealt.get(slot, 0) + 1
+            if slot in remove_slots:
+                removed_ids += 1
+                skipped = cfg.removed_note
+                start, end = 0.0, 0.0
+                clip_s, frames, blob = 0.0, 0, b""
+                take_index = ""
+            elif line_id in vorbis and not include_vorbis_ids:
+                blob, start, end, clip_s, frames = clip[(slot, take_index)]
+                skipped = "vorbis id left vanilla"
+            else:
+                blob, start, end, clip_s, frames = clip[(slot, take_index)]
+                skipped = ""
+            if not skipped:
+                files[f"{install}{cfg.bank}/{line_id}.stream"] = blob
+                seconds += clip_s
+            src_pick = takes[take_index - 1] if takes and take_index else {}
+            w.writerow([line_id, slot, take_index, also, src_pick.get("cut_line", ""),
+                        src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
+                        f"{clip_s:.3f}", frames, len(blob), skipped])
+        files[install + cfg.manifest_name] = manifest.getvalue().encode("utf-8")
+        n_files = sum(1 for name in files if name.endswith(".stream"))
+        files[install + "README.txt"] = cfg.render_readme(
+            n_files, len(ids), len(vorbis), seconds, removed_ids).encode("utf-8")
+
+        out_zip = out or cfg.out_zip
+        size, sha = write_zip(out_zip, files, cfg.zip_date)
+        print(f"wrote {out_zip} ({size} bytes) sha256={sha[:12]}… streams={n_files} "
+              f"ids={len(ids)} takes={len(clip)} removed={removed_ids} audio={seconds:.0f}s")
+        return {"out": out_zip, "bytes": size, "sha": sha, "streams": n_files,
+                "ids": len(ids), "takes": len(clip), "removed": removed_ids, "audio_s": seconds}

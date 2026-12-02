@@ -46,7 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-import hila_voice_clips as vo  # noqa: E402  (the repository's slot -> `cut_line` table)
+from vo import hila  # noqa: E402  (the repository's slot -> `cut_line` table)
 
 OUT = ROOT / "voice_lines_vox" / "sheets"
 HEADER = ["id", "who", "what", "notes", "needs_review"]
@@ -159,7 +159,7 @@ def f1(got: set[str], want: set[str]) -> float:
 
 def key_leads(rows: list[dict], threshold: float = 0.6) -> list[dict]:
     """slot leads: rows whose text reads like a slot's canonical line. A lead, never a mapping."""
-    slots = {r["slot"]: tokens(r["cut_line"]) for r in vo.load_cuts() if r.get("slot")}
+    slots = {r["slot"]: tokens(r["cut_line"]) for r in hila.load_cuts() if r.get("slot")}
     leads = []
     for row in rows:
         got = tokens(row["what"])

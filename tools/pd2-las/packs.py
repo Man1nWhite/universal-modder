@@ -49,10 +49,10 @@ PACKS: dict[str, Pack] = {
              ("tools/build_arivus_v2_mod.py",),
              "the owner's v2 Arivus head, from the tracked Blender scene, over Old Hoxton"),
         Pack("Miranda_Lawson_VO_over_Hila_Stream", "Miranda", "voices_stream",
-             ("tools/build_hila_stream_mod.py",),
+             ("tools/build_vo_mod.py", "--mod", "hila"),
              "Miranda's voice lines as one id-keyed Wwise .stream per Hila slot"),
         Pack("Geralt_VO_over_Rust", "Geralt", "voices_geralt",
-             ("tools/build_geralt_vo_mod.py",),
+             ("tools/build_vo_mod.py", "--mod", "geralt"),
              "Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),
     )
 }
