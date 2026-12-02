@@ -56,6 +56,8 @@ BUILDERS = {
     "xps_heads": ["tools/build_xps_head_mods.py"],
     # Reads the tracked Blender digest and D118 Miranda textures; independent of other builders.
     "miranda_v2": ["tools/build_miranda_v2_mod.py"],
+    # v2's head plus the HMF_HED_PROMiranda_Face_Norm.png face normals; same inputs as miranda_v2.
+    "miranda_v3": ["tools/build_miranda_v3_mod.py"],
 }
 
 #: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
