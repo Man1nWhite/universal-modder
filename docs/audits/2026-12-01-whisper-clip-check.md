@@ -19,10 +19,12 @@ exactly the bytes the game plays. Compared against
   takes notes claiming "silence-verified boundaries" on two of the eight are refuted
   by the energy maps below.
 - **All 33 Mira TTS takes transcribed for the first time.** Most serve their slots;
-  three need an owner decision: `tech.fix` says "Cups! Now!" (wrong audio for the
-  slot), `civ.killthreat` is off-character ("Stop staring at my tits…"), `revive.hold`
-  taunts the downed teammate ("you cry baby"). Four unit-word takes need an ear check
-  (`cloaker`/`dozer` are out-of-vocabulary for Whisper).
+  three needed an owner decision: `tech.fix` said "Cups! Now!" (wrong audio for the
+  slot — replaced in D130), `civ.killthreat` is off-character ("Stop staring at my
+  tits…" — kept by the owner 2026-12-02, §7), `revive.hold` taunts the downed
+  teammate ("you cry baby" — kept by the owner 2026-12-02 under the humorous-at-moments
+  ruling, §7). Four unit-word takes need an ear check (`cloaker`/`dozer` are
+  out-of-vocabulary for Whisper).
 - Nothing was re-cut and no pack byte changed: this audit checks, it does not rebuild.
   Recommended windows are listed so the re-cuts are a takes-table edit plus a rebuild.
 
@@ -133,7 +135,7 @@ Intent = the slot's `cut_line`.
 | `assault.retreat` | They are pulling back. | "They're falling back to regroup!" | fits |
 | `civ.dontmove` | Do not move. | "DON'T FUCKING MOVE!" | apt, profane |
 | `civ.down` | Down. Now. | "Down! Now!" | exact |
-| `civ.killthreat` | Bunker down | "Stop staring at my tits and hit the fucking ground!" | **owner decision: sexualized + profane, off-character for Miranda** |
+| `civ.killthreat` | Bunker down | "Stop staring at my tits and hit the fucking ground!" | **kept by the owner 2026-12-02** (§7): sexualized + profane, off-character for Miranda — ships as transcribed anyway |
 | `civ.nophone` | No calls. | "On the ground! Don't even try to take a fucking selfie with me!" | on-intent, profane, long (4 s) |
 | `cop.cuffs` | Cuffs. Now. | "Help me with these cuffs!" | reads as needing help; acceptable |
 | `cop.drop` | Don't. | "Drop your gun!" | better than the label |
@@ -159,7 +161,7 @@ Intent = the slot's `cut_line`.
 | `nade.smoke` | Smoke. | "Smoke!" | exact |
 | `nade.tear` | Tear gas. | "Tear gas!" | exact |
 | `revive.critical` | Stay with me. | "Pull yourself together! You've been through worse!" | fits |
-| `revive.hold` | I have you. | "Get up and walk it off, you cry baby!" | **owner call: taunts the downed teammate; off-tone for a revive** |
+| `revive.hold` | I have you. | "Get up and walk it off, you cry baby!" | **kept by the owner 2026-12-02** (§7): taunts the downed teammate, but comedic — covered by the humorous-at-moments ruling |
 | `tech.drill_jam` | Drill jammed. | "Great! The drill is jammed!" | fits (sarcastic, very Miranda) |
 | `tech.fix` | Fix it. | "Cups! Now!" (stable across temps) | **wrong audio for the slot**: no drill-repair phrasing sounds like "cups"; the take (a `......Now.` fallback file, not a `Mira-tech.fix` take) should be replaced or the slot left vanilla |
 
@@ -238,3 +240,20 @@ edge faults, fixed with word-timing-guided re-cuts verified through the shipped 
 3.44–4.28, move.go 0.00–0.42, spot.place 0.00–0.55, tech.drilling split2 0.74–0.92).
 Final tally 75 MATCH / 1 PARTIAL (mark.turret TORRENT homophone spelling — audio
 correct, unfixable by cutting).
+
+## 7. 2026-12-02: the two remaining content calls — both kept
+
+With byte-identicality explicitly waived for mistakes, the two D129 items still
+flagged "owner decision" went back to the owner with four options each (keep,
+re-cut, drop to vanilla, supply a new take). The archive holds no alternate takes
+for either slot (37 members, one take per slot), so a re-voice would need new audio
+from outside the tree. The owner kept both:
+
+- **`civ.killthreat`** — "Stop staring at my tits and hit the fucking ground!"
+  ships as transcribed. Sexualized + profane and off-character for Miranda, kept
+  anyway: the mod is edgy at moments, not just humorous ones.
+- **`revive.hold`** — "Get up and walk it off, you cry baby!" ships as transcribed,
+  covered by the humorous-at-moments ruling from §6.
+
+No takes-table edit, no rebuild: the shipped pack already carries exactly these
+bytes. Nothing in this audit is still awaiting a decision.
