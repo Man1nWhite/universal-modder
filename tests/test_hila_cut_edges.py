@@ -142,13 +142,15 @@ def test_the_down_line_is_the_whole_take(decode_source):
 
 
 def test_the_hey_you_line_is_one_shouted_word(decode_source):
-    """`call_teammate.hey_you`: one emphatic "You", gap to gap.
+    """`call_teammate.hey_you`: one emphatic "You", ending in the /d/ closure.
 
     The slot asks a teammate to come to you, so the whole line is the call: the pick is the
     "You" of "You don't know what my father wants for her." - the /j/ onset, the stressed /u/
-    and the decay into the /d/ closure of "don't", which is where the cut ends. The pack has
-    no "hey" anywhere in its 866 transcripts (see `voice_lines_vox/README.md`), and the
-    2026-11-25 report heard the three-word pick as just "you", so one word it is.
+    (peaking 0.06-0.11 s) and the decay into the /d/ closure of "don't" (the -22 dB dip at
+    0.12-0.13 s), which is where the cut ends. The pack has no "hey" anywhere in its 866
+    transcripts (see `voice_lines_vox/README.md`). An earlier revision of this test put the
+    landmarks a word late ("don't" at 0.33 s) and the 0.00-0.30 cut it pinned shipped the
+    whole "don't" (Whisper: "You don't.", D130); the map below is the word-timing truth.
     """
     pick = _pick("call_teammate.hey_you")
     pcm = decode_source(pick["source_ogg"])
@@ -158,16 +160,16 @@ def test_the_hey_you_line_is_one_shouted_word(decode_source):
     # It starts in silence, then the /j/ glide brings the voice in.
     assert start <= 0.010
     assert _level_db(_window(pcm, start, start + 0.015)) < loudest - 15
-    # One stressed word: the vowel peaks within 6 dB of the loudest point ...
-    assert _level_db(_window(pcm, start + 0.15, start + 0.20)) > loudest - 3
-    # ... and the clip is over inside the /d/ closure, before "don't" starts at 0.33 s.
-    assert end <= 0.32, "the cut runs into the next word"
-    assert _level_db(_window(pcm, end - 0.015, end)) < loudest - 15
-    assert _level_db(_window(pcm, 0.33, 0.36)) > loudest - 20, \
-        "the next word is no longer where the cut assumes it is; this diagnosis is stale"
+    # One stressed word: the /u:/ peaks early, within 3 dB of the loudest point ...
+    assert _level_db(_window(pcm, start + 0.06, start + 0.11)) > loudest - 3
+    # ... and the clip is over inside the /d/ closure dip, before the "don't" vowel.
+    assert 0.11 <= end <= 0.13, "the cut misses the /d/ closure dip"
+    assert _level_db(_window(pcm, end - 0.010, end)) < loudest - 10
+    assert _level_db(_window(pcm, 0.14, 0.18)) > loudest - 6, \
+        "the don't vowel is no longer where the cut assumes it is; this diagnosis is stale"
 
-    # A call-out, not a sentence: a third of a second, and nothing else in it.
-    assert 0.20 < end - start < 0.40
+    # A call-out, not a sentence: just over a tenth of a second, and nothing else in it.
+    assert 0.08 < end - start < 0.20
 
 
 def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):

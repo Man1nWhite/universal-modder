@@ -2,7 +2,7 @@ slot,take_index,cut_line,source_ogg,piece,t_start,t_end,duration_s,splits
 ammo.low,1,Low ammo.,norvx_loyalty_01_h_S_INT.023.ogg,0,2.290,2.580,0.290,
 assault.incoming,1,Cops incoming.,Mira-assault.incoming.mp3,0,0.087,2.680,2.593,
 assault.retreat,1,They are pulling back.,Mira-assault.retreat.mp3,0,0.081,1.709,1.628,
-call_teammate.hey_you,1,"Hey, you.",twrvxl_oldfriend_d_S_INT.043.ogg,0,0.000,0.140,0.140,
+call_teammate.hey_you,1,"Hey, you.",twrvxl_oldfriend_d_S_INT.043.ogg,0,0.000,0.130,0.130,
 call_teammate.hey_you,2,"Hey, you.",norvx_relationship_04_h_S_INT.031.ogg,0,0.000,0.740,0.740,
 call_teammate.hey_you,3,"Hey, you.",endgm2_tech_culmination_c_S_INT.082.ogg,0,1.060,1.360,0.300,
 call_teammate.hey_you,4,"Hey, you.",jnkkga_thanoptis_d_S_INT.035.ogg,0,0.000,0.200,0.200,
