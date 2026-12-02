@@ -226,3 +226,8 @@ three most-used slots. All 24 changed/new cuts were Whisper-verified before the 
 - **Checker**: renamed to `tools/verify_vo_whisper.py` with `--pack-type hila|geralt`;
   the Geralt BeardLib OGG proof run transcribed all 36 takes
   (`voice_lines_vox/geralt/whisper_clip_check.csv`).
+
+**Update 2026-12-02:** per the owner's "trust Whisper more", the `caution.wait`
+NO-SPEECH was re-cut instead of ear-checked: 0.55–0.95 held only a breath, the word
+is the loud 1.20–1.60 blob, final window 1.15–1.65 verifies "Wait." (MATCH). Final
+tally 68 MATCH / 5 CONTAINS / 3 PARTIAL, zero DIFFERS, zero NO-SPEECH.

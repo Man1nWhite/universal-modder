@@ -8,7 +8,7 @@ call_teammate.hey_you,3,"Hey, you.",endgm2_tech_culmination_c_S_INT.082.ogg,0,1.
 call_teammate.hey_you,4,"Hey, you.",jnkkga_thanoptis_d_S_INT.035.ogg,0,0.000,0.200,0.200,
 call_teammate.hey_you,5,"Hey, you.",procer_cover_tutorial_a_S_INT.008.ogg,0,2.300,2.600,0.300,
 call_teammate.hey_you,6,"Hey, you.",endgm2_huddle_03b_d_S_INT.042.ogg,0,2.220,2.440,0.220,
-caution.wait,1,Wait.,norvx_relationship_03_h_S_INT.045.ogg,0,0.550,0.950,0.400,
+caution.wait,1,Wait.,norvx_relationship_03_h_S_INT.045.ogg,0,1.150,1.650,0.500,
 caution.watch,1,Careful.,cspcr2_platform_approach_h_S_INT.020.ogg,0,0.000,0.470,0.470,
 civ.dontmove,1,Do not move.,Mira-civ.dontmove.mp3,0,0.084,1.923,1.839,
 civ.down,1,Down. Now.,Mira-civ.down.mp3,0,0.089,1.346,1.257,

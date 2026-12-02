@@ -4289,4 +4289,10 @@ from documents, tests and tools, so they never change; the headings are appendix
   takes ↔ report join), `tests/test_hila_stream_pack.py` (round-robin deal test),
   `tests/test_hila_voice_picks.py` + `tests/test_hila_cut_edges.py` (take lists,
   9-column manifest), and `make -sC tools/pd2-las green`.
+- **Update 2026-12-02:** the owner said to trust Whisper more, so the `caution.wait`
+  NO-SPEECH was treated as a failed cut, not an ear check. Forensics showed the
+  0.55–0.95 window held only a breath (Whisper right to hear nothing); the word is
+  the loud 1.20–1.60 blob, re-cut at 1.15–1.65, verified "Wait." fresh and through
+  the IMA round-trip. Final re-check: 68 MATCH / 5 CONTAINS / 3 PARTIAL, zero
+  DIFFERS, zero NO-SPEECH.
 - **Status:** holds.

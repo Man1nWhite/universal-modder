@@ -65,8 +65,8 @@ bleeding OGG cuts, three Mira takes needing an owner decision) are in the audit
 re-cuts, swapped `tech.fix` to a real Miranda directive ("You'll have to do it."), and
 grew the three most-used slots (`call_teammate.hey_you`, `move.generic`, `civ.down`) to
 six verified takes each — 76 rows / 61 slots, dealt round-robin across each slot's ids
-so repeated barks vary. Machine transcription itself is not a substitute for listening:
-`caution.wait` ("wait,") is too short for Whisper to confirm and needs an ear check. The
+so repeated barks vary. Final re-check: 68 MATCH / 5 CONTAINS / 3 PARTIAL, zero DIFFERS,
+zero NO-SPEECH. The
 same checker also covers the Geralt BeardLib OGG pack (`--pack-type geralt`, report at
 `geralt/whisper_clip_check.csv`). The supporting Hila mapping, removal, transcript and
 build datasets are retained under `hila_stream/` because the stream and Geralt
