@@ -75,6 +75,29 @@ def test_every_slot_the_ids_use_asks_for_a_curated_clip():
     assert not missing, f"slots without a clip in slot_picks.csv: {missing}"
 
 
+@pytest.mark.skipif(not PACK.is_file(), reason="dist/ is absent from this sandbox snapshot")
+def test_a_slot_with_several_takes_deals_them_round_robin_across_its_ids():
+    """The six-take pools vary the repeated barks instead of replaying one clip.
+
+    Each of the pool slots below carries six curated takes (see `load_picks`),
+    and the ids answering the slot must cycle through them in order: every take
+    is dealt, consecutive ids differ, and no id gets a take the slot has not got.
+    """
+    picks = pack.vo.load_picks()
+    pools = {slot: len(takes) for slot, takes in picks.items() if len(takes) > 1}
+    assert pools == {"call_teammate.hey_you": 6, "civ.down": 6, "move.generic": 6}
+    with zipfile.ZipFile(PACK) as z:
+        rows = list(csv.DictReader(z.read(FOLDER + "hila_stream_map.csv").decode("utf-8").splitlines()))
+    live = [r for r in rows if not r["skipped"]]
+    for slot, n_takes in pools.items():
+        dealt = [r["take_index"] for r in live if r["slot"] == slot]
+        assert dealt, f"no live id answers {slot}"
+        assert sorted(set(dealt), key=int) == [str(i) for i in range(1, n_takes + 1)], slot
+        assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
+    for r in live:
+        assert 1 <= int(r["take_index"]) <= len(picks[r["slot"]]), r
+
+
 def test_the_ids_an_adpcm_file_cannot_replace_are_known_and_inside_the_table():
     vorbis = pack.load_vorbis_ids()
     ids = {hila_id for hila_id, _s, _a in pack.load_ids()}

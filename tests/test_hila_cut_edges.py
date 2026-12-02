@@ -48,7 +48,7 @@ SOURCES = (
 def _pick(slot: str) -> dict:
     picks = vo.load_picks()
     assert slot in picks, f"{slot} has no curated pick"
-    return picks[slot]
+    return picks[slot][0]
 
 
 @pytest.fixture(scope="module")

@@ -226,20 +226,31 @@ def pick_file_for_slot(slot: str, hint: str, oggs, used: set[str]) -> str:
     return pool[0][1]
 
 
-def load_picks() -> dict[str, dict]:
+def load_picks() -> dict[str, list[dict]]:
     """Read the stream takes table into the clip builder's slot-based interface.
 
     `source_mp3` is the Geralt-compatible column name; Miranda sources include
     both MP3 and OGG. The extra splits column is needed for spliced stream cuts.
+    A slot may carry several takes (`take_index` 1..N, gapless, in row order);
+    the builder cycles them across the slot's voice-line ids for variety.
     """
     with PICKS.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    out = {}
+    out: dict[str, list[dict]] = {}
     for r in rows:
         slot = r["intent_id"]
-        if r["kind"] != "slot" or r["take_index"] != "1" or not slot or slot in out:
-            raise ValueError(f"invalid or duplicate Miranda take: {slot!r}")
-        out[slot] = {**r, "slot": slot, "source_ogg": r["source_mp3"]}
+        if r["kind"] != "slot" or not slot:
+            raise ValueError(f"invalid Miranda take: {slot!r}")
+        try:
+            take_index = int(r["take_index"])
+        except ValueError:
+            raise ValueError(f"invalid take_index for {slot!r}: {r['take_index']!r}") from None
+        out.setdefault(slot, []).append((take_index, {**r, "slot": slot, "source_ogg": r["source_mp3"]}))
+    for slot, takes in out.items():
+        takes.sort(key=lambda t: t[0])
+        if [t[0] for t in takes] != list(range(1, len(takes) + 1)):
+            raise ValueError(f"take_index gap for {slot!r}: {[t[0] for t in takes]}")
+        out[slot] = [t[1] for t in takes]
     return out
 
 
@@ -435,12 +446,12 @@ def extract_selected(paths: set[str], dest: Path) -> dict[str, Path]:
 
 
 def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
-    """The `hila_slot_pieces.csv` body: one row per slot, the pick it resolves to.
+    """The `hila_slot_pieces.csv` body: one row per take, the pick it resolves to.
 
     Columns match what `fit_hila_intents.py` writes, because that script can also
-    regenerate this file: slot, cut line, source ogg, piece index, window, duration
-    and the phrase splits. A slot without a curated pick falls back to the same
-    heuristic the builders use.
+    regenerate this file: slot, take index, cut line, source ogg, piece index,
+    window, duration and the phrase splits. A slot without a curated pick falls
+    back to the same heuristic the builders use (as take 1).
     """
     slot_piece = {}
     slot_file = {}
@@ -449,36 +460,38 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
     picks = {s: p for s, p in picks.items() if s not in removed}
     by_base = {base: path for _size, base, path in oggs}
     for slot in sorted(picks):
-        pk = picks[slot]
-        base = pk["source_ogg"]
-        path = by_base.get(base)
-        if path is None:
-            print(f"WARN pick source not in archive: {slot} -> {base}")
-            continue
-        ranges = parse_splits(pk.get("splits", ""))
-        if ranges:
-            slot_piece[slot] = (path, 0, ranges[0][0], ranges[-1][1])
-        else:
-            slot_piece[slot] = (path, 0, float(pk["t_start"]), float(pk["t_end"]))
-        slot_file[slot] = path
-        used.add(path)
+        for take_index, pk in enumerate(picks[slot], 1):
+            base = pk["source_ogg"]
+            path = by_base.get(base)
+            if path is None:
+                print(f"WARN pick source not in archive: {slot} take {take_index} -> {base}")
+                continue
+            ranges = parse_splits(pk.get("splits", ""))
+            if ranges:
+                slot_piece[(slot, take_index)] = (path, 0, ranges[0][0], ranges[-1][1])
+            else:
+                slot_piece[(slot, take_index)] = (path, 0, float(pk["t_start"]), float(pk["t_end"]))
+            slot_file[slot] = path
+            used.add(path)
     for row in rows:
         slot = row["slot"]
         if slot in removed or slot in slot_file:
             continue
         (path, idx, a, b), _score = pick_piece_for_slot(slot, "", oggs, splits, used)
-        slot_piece[slot] = (path, idx, a, b)
+        slot_piece[(slot, 1)] = (path, idx, a, b)
         slot_file[slot] = path
-    # one row per slot: the cut table is per voice-line id, and several ids answer
-    # the same slot; the first row's cut line is the one the slot's clip is cut for
+    # one row per take: the cut table is per voice-line id, and several ids answer
+    # the same slot; the first row's cut line is the one the slot's clips are cut for
     cut_line: dict[str, str] = {}
     for row in rows:
         cut_line.setdefault(row["slot"], row["cut_line"])
-    out = [["slot", "cut_line", "source_ogg", "piece", "t_start", "t_end", "duration_s", "splits"]]
-    for slot in sorted(slot_piece):
-        path, idx, a, b = slot_piece[slot]
+    out = [["slot", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
+            "duration_s", "splits"]]
+    for slot, take_index in sorted(slot_piece):
+        path, idx, a, b = slot_piece[(slot, take_index)]
         cut = cut_line.get(slot, "")
-        pk = picks.get(slot)
+        takes = picks.get(slot) or []
+        pk = takes[take_index - 1] if take_index - 1 < len(takes) else None
         if pk and pk.get("cut_line"):
             cut = pk["cut_line"]
         # a spliced pick is as long as its pieces, not as long as the span it covers
@@ -486,7 +499,7 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
         # b is None for an unsplit whole-file piece: no measured window, so no duration
         heard = sum(e - s_ for s_, e in ranges) if ranges else (b - a if b is not None else 0.0)
         b_str = f"{b:.3f}" if b is not None else ""
-        out.append([slot, cut, Path(path).name, idx, f"{a:.3f}", b_str,
+        out.append([slot, take_index, cut, Path(path).name, idx, f"{a:.3f}", b_str,
                     f"{heard:.3f}", pk.get("splits", "") if pk else ""])
     return out
 

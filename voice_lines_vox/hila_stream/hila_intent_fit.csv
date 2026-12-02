@@ -1,79 +1,94 @@
-slot,cut_line,uses,score,clip_text,t_start,t_end,source_ogg,full_transcript
-ammo.low,Low ammo.,16,pinned,I'm out,2.240,2.660,norvx_loyalty_01_h_S_INT.023.ogg,"""I'm out"" cut clean out of ""but I'm out of options"" (silence both sides)"
-assault.incoming,Cops incoming.,11,pinned,(Mira TTS take; text unverified),0.087,2.680,Mira-assault.incoming.mp3,"purpose-authored Mira TTS take for assault.incoming from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-assault.ready,Get ready.,18,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-assault.retreat,They are pulling back.,4,pinned,(Mira TTS take; text unverified),0.081,1.709,Mira-assault.retreat.mp3,"purpose-authored Mira TTS take for assault.retreat from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-call_teammate.hey_you,"Hey, you.",158,pinned,You!,0.000,0.300,twrvxl_oldfriend_d_S_INT.043.ogg,"the word ""You"" alone, shouted: ""You don't know what my father wants for her."" 0.00-0.30 is the /j/ onset at 0.06, the stressed /u/ peaking -9.6 at 0.16-0.20 and decaying into the /d/ closure at 0.29-0.31 (the next word, ""don't"", starts at 0.33). The slot is a call-out, so one emphatic ""You"" is the whole line."
-caution.wait,Wait.,2,pinned,"wait,",0.560,0.780,norvx_relationship_03_h_S_INT.045.ogg,"trimmed ""Shepard,"" + tail"
-caution.watch,Careful.,6,pinned,Look out.,0.000,0.470,cspcr2_platform_approach_h_S_INT.020.ogg,unchanged from previous fit
-civ.dontmove,Do not move.,8,pinned,(Mira TTS take; text unverified),0.084,1.923,Mira-civ.dontmove.mp3,"purpose-authored Mira TTS take for civ.dontmove from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-civ.down,Down. Now.,46,pinned,(Mira TTS take; text unverified),0.089,1.346,Mira-civ.down.mp3,"purpose-authored Mira TTS take for civ.down from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-civ.killthreat,Bunker down,7,pinned,(Mira TTS take; text unverified),0.038,3.439,Mira-civ.killthreat.mp3,"purpose-authored Mira TTS take for civ.killthreat from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-civ.nophone,No calls.,1,pinned,(Mira TTS take; text unverified),0.072,4.033,Mira-civ.nophone.mp3,"purpose-authored Mira TTS take for civ.nophone from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-civ.talk,Talk.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-civ.ties,Tie them.,5,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-cop.cuffs,Cuffs. Now.,8,pinned,(Mira TTS take; text unverified),0.073,1.547,[Mira (Confident Tactical Voice)][call......uffs..mp3,"purpose-authored Mira TTS take for cop.cuffs from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-cop.drop,Don't.,7,pinned,(Mira TTS take; text unverified),0.079,1.362,[Mira (Confident Tactical Voice)][call...... gun_.mp3,"purpose-authored Mira TTS take for cop.drop from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-cop.hands,Stop.,5,pinned,stop,0.090,0.360,norvx_relationship_03_h_S_INT.037.ogg,"the word, not the middle of the next one: ""and stop smiling, dammit."" is /and/ to 0.08, /s/ 0.10-0.17, /t/ closure, /ɑ/ 0.22-0.30, /p/ 0.30-0.33; the old 0.420-0.650 window was the first 0.23 s of ""smiling"""
-cop.kneel,On your knees.,6,pinned,(Mira TTS take; text unverified),0.069,1.182,[Mira (Confident Tactical Voice)][call......nees..mp3,"purpose-authored Mira TTS take for cop.kneel from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-cuffed.pick,Pick these cuffs.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-curse.shit,Damn it.,21,pinned,Damn it.,0.000,0.690,norvx_relationship_04_h_S_INT.030.ogg,unchanged from previous fit
-curse.slow,Too slow.,2,pinned,Hurry!,0.000,0.357,procer_storm_tutorial_a_S_INT.004.ogg,unchanged from previous fit
-downed.need_help,I need help.,8,pinned,(Mira TTS take; text unverified),0.079,1.271,Mira-downed.need_help.mp3,"purpose-authored Mira TTS take for downed.need_help from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-downed.want_fight,I need you,1,pinned,I need you,1.480,2.100,procer_wakeup_a_S_INT.002.ogg,"trimmed to the ask, dropped ""Shepard,"""
-drop.ammo,Ammo here.,8,pinned,Grab some more heavy ammo.,0.000,1.330,endgm1_oculus_hints_a_S_INT.003.ogg,unchanged from previous fit
-drop.body,Bag,4,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-drop.fak,First aid here.,6,pinned,(Mira TTS take; text unverified),0.072,1.180,Mira-drop.fak.mp3,"purpose-authored Mira TTS take for drop.fak from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-drop.medic,Medic bag here.,6,pinned,(Mira TTS take; text unverified),0.108,1.227,Mira-drop.medic.mp3,"purpose-authored Mira TTS take for drop.medic from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-hurt.hit,I am hit.,8,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-hurt.medic,Need a medic bag.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-inspire.faster,Faster.,5,pinned,Hurry!,0.030,0.360,procer_cover_tutorial_a_S_INT.006.ogg,re-cut to the exact word (silence/energy-verified boundaries)
-inspire.get_up,On your feet.,12,pinned,(Mira TTS take; text unverified),0.098,1.923,Mira-inspire.get_up.mp3,"purpose-authored Mira TTS take for inspire.get_up from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-inspire.move,Move.,8,pinned,we need to move!,0.240,1.020,endgm2_biotic_success_c_S_INT.006.ogg,"trimmed ""Shepard,"""
-inspire.run,Run.,4,pinned,(Mira TTS take; text unverified),0.078,0.842,Mira-inspire.run.mp3,"purpose-authored Mira TTS take for inspire.run from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-kill.cloaker,Cloaker down.,11,pinned,(Mira TTS take; text unverified),0.089,1.423,Mira-kill.cloaker.mp3,"purpose-authored Mira TTS take for kill.cloaker from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-kill.dozer,Dozer down.,11,pinned,(Mira TTS take; text unverified),0.074,1.370,Mira-kill.dozer.mp3,"purpose-authored Mira TTS take for kill.dozer from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-kill.medic,Medic down.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-kill.shield,Shield down.,11,pinned,(Mira TTS take; text unverified),0.082,1.469,Mira-kill.shield.mp3,"purpose-authored Mira TTS take for kill.shield from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-kill.sniper,Sniper down.,10,pinned,(Mira TTS take; text unverified),0.074,1.632,Mira-kill.sniper.mp3,"purpose-authored Mira TTS take for kill.sniper from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-kill.taser,Taser down.,10,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-loot.secured,Secured.,4,pinned,we've stored it,3.374,4.550,norgta_debrief_h_S_INT.029.ogg,unchanged from previous fit
-mark.camera,Security has tightened,9,pinned,security has tightened,0.660,1.750,cithub_first_time_d_S_INT.072.ogg,"trimmed ""Obviously"" + ""since you were last here"""
-mark.captain,Captain.,8,pinned,Captain,1.335,1.590,twrvxl_theswitch_h_S_INT.011.ogg,re-cut to the exact word (silence/energy-verified boundaries)
-mark.cloaker,Cloaker.,7,pinned,(Mira TTS take; text unverified),0.093,0.953,Mira-mark.cloaker.mp3,"purpose-authored Mira TTS take for mark.cloaker from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-mark.dozer,Take out the armor,9,pinned,(Mira TTS take; text unverified),0.080,1.124,Mira-mark.dozer.mp3,"purpose-authored Mira TTS take for mark.dozer from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-mark.generic,Mark that.,2,pinned,Acquiring target.,0.000,0.932,endgm2_leaderbarks_a_S_INT.035.ogg,unchanged from previous fit
-mark.guard,Guard.,7,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-mark.medic,Medic.,7,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-mark.shield,Shield.,8,pinned,(Mira TTS take; text unverified),0.091,1.037,Mira-mark.shield.mp3,"purpose-authored Mira TTS take for mark.shield from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-mark.sniper,Sniper.,8,pinned,(Mira TTS take; text unverified),0.028,1.483,Mira-mark.sniper.mp3,"purpose-authored Mira TTS take for mark.sniper from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-mark.taser,Taser.,8,pinned,(Mira TTS take; text unverified),0.076,0.952,[Mira (Confident Tactical Voice)][call......Tazer.mp3,"purpose-authored Mira TTS take for mark.taser from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-mark.turret,Turret.,11,pinned,(Mira TTS take; text unverified),0.075,1.526,Mira-mark.turret.mp3,"purpose-authored Mira TTS take for mark.turret from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-mask.go,Let us begin.,13,pinned,(Mira TTS take; text unverified),0.065,2.254,Mira-mask.go.mp3,"purpose-authored Mira TTS take for mask.go from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-move.follow,"Try to stay close,",10,pinned,"Try to stay close,",0.831,1.530,endgm2_longwalk_a_S_INT.060.ogg,"trimmed ""Commander."""
-move.generic,With me.,43,pinned,(Mira TTS take; text unverified),0.085,1.037,Mira-move.generic.mp3,"purpose-authored Mira TTS take for move.generic from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-move.go,Go.,15,pinned,"Let's go,",0.050,0.550,endgm2_longwalk_a_S_INT.062.ogg,"trimmed ""Commander."""
-move.hold,Hold.,11,pinned,Take cover.,2.670,3.410,procer_cover_tutorial_a_S_INT.017.ogg,unchanged from previous fit
-move.in,Inside.,4,pinned,"Let's get in, do what we need to do and get out fast.",0.000,0.663,krohub_tp_miranda_a_S_INT.001.ogg,unchanged from previous fit
-move.left,Left.,4,pinned,left,1.335,1.665,omggra_attack_c_S_INT.021.ogg,re-cut to the exact word (silence/energy-verified boundaries)
-move.on_me,On me.,4,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-move.right,Right.,9,pinned,Right.,0.000,0.382,twrvxl_aboutaboy_h_S_INT.025.ogg,unchanged from previous fit
-move.this_way,This way.,15,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-move.up,Up.,11,pinned,up,1.880,2.100,endgm2_longwalk_a_S_INT.005.ogg,last word of the line only
-nade.generic,Heads up!,10,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-nade.grenade,Grenade.,6,pinned,(Mira TTS take; text unverified),0.098,0.878,Mira-nade.grenade.mp3,"purpose-authored Mira TTS take for nade.grenade from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-nade.smoke,Smoke.,7,pinned,(Mira TTS take; text unverified),0.056,0.744,Mira-nade.smoke.mp3,"purpose-authored Mira TTS take for nade.smoke from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-nade.tear,Tear gas.,4,pinned,(Mira TTS take; text unverified),0.060,0.897,Mira-nade.tear.mp3,"purpose-authored Mira TTS take for nade.tear from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-pager.clear,Nothing here. All clear.,32,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-pager.cover,False alarm. All clear.,1,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-revive.critical,Stay with me.,4,pinned,(Mira TTS take; text unverified),0.073,2.787,Mira-revive.critical.mp3,"purpose-authored Mira TTS take for revive.critical from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-revive.hold,I have you.,29,pinned,(Mira TTS take; text unverified),0.078,2.487,Mira-revive.hold.mp3,"purpose-authored Mira TTS take for revive.hold from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-revived.thanks,Thank you.,8,pinned,Thanks.,1.205,1.610,norvx_relationship_03_h_S_INT.088.ogg,unchanged from previous fit
-spot.generic,There.,7,pinned,There.,0.000,0.291,cspcr2_bridge_h_S_INT.012.ogg,unchanged from previous fit
-spot.place,This is it.,3,pinned,There it is.,0.000,0.748,endgm1_warship_c_S_INT.037.ogg,unchanged from previous fit
-tech.comp,Activate the console,5,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
-tech.drill_jam,Drill jammed.,6,pinned,(Mira TTS take; text unverified),0.035,2.327,Mira-tech.drill_jam.mp3,"purpose-authored Mira TTS take for tech.drill_jam from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-tech.drilling,We can cut through,6,pinned,we can cut through,0.000,1.150,twrvxl_ambients_h_S_INT.003.ogg,"spliced around the word ""down"""
-tech.fix,Fix it.,6,pinned,(Mira TTS take; text unverified),0.080,1.455,[Mira (Confident Tactical Voice)][call......Now._.mp3,"purpose-authored Mira TTS take for tech.fix from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
-tech.generic,Something is wrong.,15,pinned,Something's wrong.,1.355,2.150,procer_wakeup_c_S_INT.016.ogg,unchanged from previous fit
-win.generic,Clean work.,21,pinned,Excellent.,0.000,0.506,omgpra_end_puzzle_a_S_INT.007.ogg,unchanged from previous fit
+slot,take_index,cut_line,uses,score,clip_text,t_start,t_end,source_ogg,full_transcript
+ammo.low,1,Low ammo.,16,pinned,I'm out,2.320,2.620,norvx_loyalty_01_h_S_INT.023.ogg,"re-cut 2026-12-02: the old 2.24-2.66 window held ""but I'm out of"" (D129); narrowed to ""I'm out"", verified"
+assault.incoming,1,Cops incoming.,11,pinned,"Well, let's show them what we're capable of.",0.087,2.680,Mira-assault.incoming.mp3,"purpose-authored Mira TTS take for assault.incoming from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+assault.ready,,Get ready.,18,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+assault.retreat,1,They are pulling back.,4,pinned,They're falling back to regroup!,0.081,1.709,Mira-assault.retreat.mp3,"purpose-authored Mira TTS take for assault.retreat from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+call_teammate.hey_you,1,"Hey, you.",158,pinned,You!,0.000,0.300,twrvxl_oldfriend_d_S_INT.043.ogg,"the word ""You"" alone, shouted: ""You don't know what my father wants for her."" 0.00-0.30 is the /j/ onset at 0.06, the stressed /u/ peaking -9.6 at 0.16-0.20 and decaying into the /d/ closure at 0.29-0.31 (the next word, ""don't"", starts at 0.33). The slot is a call-out, so one emphatic ""You"" is the whole line."
+call_teammate.hey_you,2,"Hey, you.",158,pinned,You,0.000,0.740,norvx_relationship_04_h_S_INT.031.ogg,"alternate ""You!"" (drawn-out delivery) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+call_teammate.hey_you,3,"Hey, you.",158,pinned,you,1.060,1.360,endgm2_tech_culmination_c_S_INT.082.ogg,"alternate shouted ""you!"" (combat delivery) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+call_teammate.hey_you,4,"Hey, you.",158,pinned,You,0.000,0.200,jnkkga_thanoptis_d_S_INT.035.ogg,"alternate brisk ""You"" for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+call_teammate.hey_you,5,"Hey, you.",158,pinned,you,2.300,2.600,procer_cover_tutorial_a_S_INT.008.ogg,"alternate shouted ""you!"" (tutorial combat) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+call_teammate.hey_you,6,"Hey, you.",158,pinned,You,2.220,2.440,endgm2_huddle_03b_d_S_INT.042.ogg,"alternate firm ""You"" for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+caution.wait,1,Wait.,2,pinned,"wait,",0.550,0.950,norvx_relationship_03_h_S_INT.045.ogg,"re-cut 2026-12-02: the old 0.56-0.78 window chopped ""wait"" (~0.55-0.90, silence both sides); energy-verified, whisper hears no speech on the isolated 0.4 s (D129) — ear-check"
+caution.watch,1,Careful.,6,pinned,Look out.,0.000,0.470,cspcr2_platform_approach_h_S_INT.020.ogg,unchanged from previous fit
+civ.dontmove,1,Do not move.,8,pinned,DON'T FUCKING MOVE!,0.084,1.923,Mira-civ.dontmove.mp3,"purpose-authored Mira TTS take for civ.dontmove from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+civ.down,1,Down. Now.,46,pinned,Down! Now!,0.089,1.346,Mira-civ.down.mp3,"purpose-authored Mira TTS take for civ.down from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+civ.down,2,Down. Now.,46,pinned,Get behind cover now!,2.000,3.240,procer_cover_tutorial_a_S_INT.003.ogg,"alternate cover bark for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+civ.down,3,Down. Now.,46,pinned,Get into cover!,2.720,3.340,procer_cover_tutorial_a_S_INT.008.ogg,"alternate cover bark for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+civ.down,4,Down. Now.,46,pinned,Keep your head down.,0.000,0.780,procer_cover_tutorial_a_S_INT.011.ogg,"alternate cover bark for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+civ.down,5,Down. Now.,46,pinned,Stay in cover.,1.280,2.000,procer_cover_tutorial_a_S_INT.013.ogg,"alternate cover bark (faint ""wh"" onset at the tail) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+civ.down,6,Down. Now.,46,pinned,Find some cover,0.000,0.700,procer_cover_tutorial_a_S_INT.016.ogg,"alternate cover bark for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+civ.killthreat,1,Bunker down,7,pinned,Stop staring at my tits and hit the fucking ground!,0.038,3.439,Mira-civ.killthreat.mp3,"purpose-authored Mira TTS take for civ.killthreat from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+civ.nophone,1,No calls.,1,pinned,On the ground! Don't even try to take a fucking selfie with me!,0.072,4.033,Mira-civ.nophone.mp3,"purpose-authored Mira TTS take for civ.nophone from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+civ.talk,,Talk.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+civ.ties,,Tie them.,5,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+cop.cuffs,1,Cuffs. Now.,8,pinned,Help me with these cuffs!,0.073,1.547,[Mira (Confident Tactical Voice)][call......uffs..mp3,"purpose-authored Mira TTS take for cop.cuffs from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+cop.drop,1,Don't.,7,pinned,Drop your gun!,0.079,1.362,[Mira (Confident Tactical Voice)][call...... gun_.mp3,"purpose-authored Mira TTS take for cop.drop from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+cop.hands,1,Stop.,5,pinned,stop,0.090,0.360,norvx_relationship_03_h_S_INT.037.ogg,"the word, not the middle of the next one: ""and stop smiling, dammit."" is /and/ to 0.08, /s/ 0.10-0.17, /t/ closure, /ɑ/ 0.22-0.30, /p/ 0.30-0.33; the old 0.420-0.650 window was the first 0.23 s of ""smiling"""
+cop.kneel,1,On your knees.,6,pinned,On your knees!,0.069,1.182,[Mira (Confident Tactical Voice)][call......nees..mp3,"purpose-authored Mira TTS take for cop.kneel from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+cuffed.pick,,Pick these cuffs.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+curse.shit,1,Damn it.,21,pinned,Damn it.,0.000,0.690,norvx_relationship_04_h_S_INT.030.ogg,unchanged from previous fit
+curse.slow,1,Too slow.,2,pinned,Hurry!,0.000,0.357,procer_storm_tutorial_a_S_INT.004.ogg,unchanged from previous fit
+downed.need_help,1,I need help.,8,pinned,I need backup!,0.079,1.271,Mira-downed.need_help.mp3,"purpose-authored Mira TTS take for downed.need_help from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+downed.want_fight,1,I need you,1,pinned,I need you,1.760,2.260,procer_wakeup_a_S_INT.002.ogg,"re-cut 2026-12-02: the old 1.48-2.10 window kept ""healed, but I need"" and dropped ""you"" (D129 whisper forensics)"
+drop.ammo,1,Ammo here.,8,pinned,Grab some more heavy ammo.,0.000,1.330,endgm1_oculus_hints_a_S_INT.003.ogg,unchanged from previous fit
+drop.body,,Bag,4,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+drop.fak,1,First aid here.,6,pinned,First aid here!,0.072,1.180,Mira-drop.fak.mp3,"purpose-authored Mira TTS take for drop.fak from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+drop.medic,1,Medic bag here.,6,pinned,Medic bag here!,0.108,1.227,Mira-drop.medic.mp3,"purpose-authored Mira TTS take for drop.medic from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+hurt.hit,,I am hit.,8,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+hurt.medic,,Need a medic bag.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+inspire.faster,1,Faster.,5,pinned,Hurry!,0.030,0.360,procer_cover_tutorial_a_S_INT.006.ogg,re-cut to the exact word (silence/energy-verified boundaries)
+inspire.get_up,1,On your feet.,12,pinned,Don't you fucking dare!,0.098,1.923,Mira-inspire.get_up.mp3,"purpose-authored Mira TTS take for inspire.get_up from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+inspire.move,1,Move.,8,pinned,we need to move!,0.360,1.020,endgm2_biotic_success_c_S_INT.006.ogg,"re-cut 2026-12-02: the old 0.24 start kept the ""Shepard"" tail, heard as ""but"" (D129); verified ""We need to move."""
+inspire.run,1,Run.,4,pinned,Move it!,0.078,0.842,Mira-inspire.run.mp3,"purpose-authored Mira TTS take for inspire.run from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+kill.cloaker,1,Cloaker down.,11,pinned,Cloak Unneutralized,0.089,1.423,Mira-kill.cloaker.mp3,"purpose-authored Mira TTS take for kill.cloaker from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+kill.dozer,1,Dozer down.,11,pinned,Those are neutralized!,0.074,1.370,Mira-kill.dozer.mp3,"purpose-authored Mira TTS take for kill.dozer from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+kill.medic,,Medic down.,9,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+kill.shield,1,Shield down.,11,pinned,SHIELD NEUTRALIZED!,0.082,1.469,Mira-kill.shield.mp3,"purpose-authored Mira TTS take for kill.shield from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+kill.sniper,1,Sniper down.,10,pinned,The Sniper is no more!,0.074,1.632,Mira-kill.sniper.mp3,"purpose-authored Mira TTS take for kill.sniper from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+kill.taser,,Taser down.,10,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+loot.secured,1,Secured.,4,pinned,now we've stored it,3.480,4.300,norgta_debrief_h_S_INT.029.ogg,"re-cut 2026-12-02: ""we've stored it"" has no clean boundaries mid-stream (D129); re-scoped to ""now we've stored it"", verified"
+mark.camera,1,Security has tightened,9,pinned,security has tightened,0.360,1.500,cithub_first_time_d_S_INT.072.ogg,"re-cut 2026-12-02: the old 0.66-1.75 window chopped ""se-"" and kept ""since you"" (D129); verified ""security has tightened."""
+mark.captain,1,Captain.,8,pinned,this Captain,0.840,1.420,twrvxl_theswitch_h_S_INT.011.ogg,"re-cut 2026-12-02: the old 1.335-1.590 window held the tail of ""Anyala"", missing ""Captain"" entirely (D129); new window verified ""this captain."""
+mark.cloaker,1,Cloaker.,7,pinned,It's Cloca!,0.093,0.953,Mira-mark.cloaker.mp3,"purpose-authored Mira TTS take for mark.cloaker from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+mark.dozer,1,Take out the armor,9,pinned,Those are spotted!,0.080,1.124,Mira-mark.dozer.mp3,"purpose-authored Mira TTS take for mark.dozer from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+mark.generic,1,Mark that.,2,pinned,Acquiring target.,0.000,0.932,endgm2_leaderbarks_a_S_INT.035.ogg,unchanged from previous fit
+mark.guard,,Guard.,7,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+mark.medic,,Medic.,7,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+mark.shield,1,Shield.,8,pinned,It's a shield!,0.091,1.037,Mira-mark.shield.mp3,"purpose-authored Mira TTS take for mark.shield from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+mark.sniper,1,Sniper.,8,pinned,Sniper! Be careful!,0.028,1.483,Mira-mark.sniper.mp3,"purpose-authored Mira TTS take for mark.sniper from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+mark.taser,1,Taser.,8,pinned,TASER!,0.076,0.952,[Mira (Confident Tactical Voice)][call......Tazer.mp3,"purpose-authored Mira TTS take for mark.taser from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+mark.turret,1,Turret.,11,pinned,Turret! Dead ahead!,0.075,1.526,Mira-mark.turret.mp3,"purpose-authored Mira TTS take for mark.turret from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+mask.go,1,Let us begin.,13,pinned,Are you ready? Showtime!,0.065,2.254,Mira-mask.go.mp3,"purpose-authored Mira TTS take for mask.go from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+move.follow,1,"Try to stay close,",10,pinned,"Try to stay close,",0.831,1.530,endgm2_longwalk_a_S_INT.060.ogg,"trimmed ""Commander."""
+move.generic,1,With me.,43,pinned,Follow me!,0.085,1.037,Mira-move.generic.mp3,"purpose-authored Mira TTS take for move.generic from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+move.generic,2,With me.,43,pinned,Moving out.,0.000,0.500,endgm2_longwalk_a_S_INT.060.ogg,"alternate ""Moving out."" (same file as move.follow's take, earlier window) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+move.generic,3,With me.,43,pinned,Come on.,0.000,0.320,n7_hench_get_out_S_INT.013.ogg,"alternate ""Come on."" for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+move.generic,4,With me.,43,pinned,Come on.,0.000,0.340,twrvxl_meeting_h_S_INT.012.ogg,"alternate ""Come on."" (measured delivery) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+move.generic,5,With me.,43,pinned,Come on.,0.000,0.320,twrvxl_ambients_h_S_INT.009.ogg,"alternate ""Come on."" (urgent delivery) for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+move.generic,6,With me.,43,pinned,Come on,1.540,2.140,procer_vixen_intro_d_S_INT.043.ogg,"alternate trailing ""Come on."" for the 6-take pool, 2026-12-02; pre-cut whisper verified"
+move.go,1,Go.,15,pinned,"Let's go,",0.050,0.550,endgm2_longwalk_a_S_INT.062.ogg,"trimmed ""Commander."""
+move.hold,1,Hold.,11,pinned,Take cover.,2.670,3.410,procer_cover_tutorial_a_S_INT.017.ogg,unchanged from previous fit
+move.in,1,Inside.,4,pinned,Let's get in,0.000,0.663,krohub_tp_miranda_a_S_INT.001.ogg,unchanged from previous fit
+move.left,1,Left.,4,pinned,left,1.440,1.700,omggra_attack_c_S_INT.021.ogg,"re-cut 2026-12-02: the old 1.335 start kept the ""time"" tail, heard as ""timelapse"" (D129); verified ""left."""
+move.on_me,,On me.,4,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+move.right,1,Right.,9,pinned,Right.,0.000,0.382,twrvxl_aboutaboy_h_S_INT.025.ogg,unchanged from previous fit
+move.this_way,,This way.,15,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+move.up,1,Up.,11,pinned,up,1.880,2.100,endgm2_longwalk_a_S_INT.005.ogg,last word of the line only
+nade.generic,,Heads up!,10,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+nade.grenade,1,Grenade.,6,pinned,Grenade!,0.098,0.878,Mira-nade.grenade.mp3,"purpose-authored Mira TTS take for nade.grenade from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+nade.smoke,1,Smoke.,7,pinned,Smoke!,0.056,0.744,Mira-nade.smoke.mp3,"purpose-authored Mira TTS take for nade.smoke from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+nade.tear,1,Tear gas.,4,pinned,Tear gas!,0.060,0.897,Mira-nade.tear.mp3,"purpose-authored Mira TTS take for nade.tear from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+pager.clear,,Nothing here. All clear.,32,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+pager.cover,,False alarm. All clear.,1,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+revive.critical,1,Stay with me.,4,pinned,Pull yourself together! You've been through worse!,0.073,2.787,Mira-revive.critical.mp3,"purpose-authored Mira TTS take for revive.critical from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+revive.hold,1,I have you.,29,pinned,"Get up and walk it off, you cry baby!",0.078,2.487,Mira-revive.hold.mp3,"purpose-authored Mira TTS take for revive.hold from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+revived.thanks,1,Thank you.,8,pinned,Thanks.,1.205,1.610,norvx_relationship_03_h_S_INT.088.ogg,unchanged from previous fit
+spot.generic,1,There.,7,pinned,There.,0.000,0.291,cspcr2_bridge_h_S_INT.012.ogg,unchanged from previous fit
+spot.place,1,This is it.,3,pinned,There it is.,0.000,0.748,endgm1_warship_c_S_INT.037.ogg,unchanged from previous fit
+tech.comp,,Activate the console,5,removed,,0,0,,"left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"
+tech.drill_jam,1,Drill jammed.,6,pinned,Great! The drill is jammed!,0.035,2.327,Mira-tech.drill_jam.mp3,"purpose-authored Mira TTS take for tech.drill_jam from references/LAWSON VOICE (PAYDAY 2).7z; whole take, silence-trimmed at both edges, 2026-11-25; wording not verified by ear"
+tech.drilling,1,We can cut through,6,pinned,we can cut through,0.000,1.150,twrvxl_ambients_h_S_INT.003.ogg,"spliced around the word ""down"""
+tech.fix,1,Fix it.,6,pinned,You'll have to do it,2.820,3.660,procer_storm_tutorial_a_S_INT.001.ogg,"replaces the [Mira (Confident Tactical Voice)][call......Now._.mp3 take 2026-12-02: it said 'Cups! Now!' (D129), no Mira take serves this slot, and no Miranda line says 'fix it' — 'You'll have to do it' is the closest directive; verified by pre-cut whisper"
+tech.generic,1,Something is wrong.,15,pinned,Something's wrong.,1.355,2.150,procer_wakeup_c_S_INT.016.ogg,unchanged from previous fit
+win.generic,1,Clean work.,21,pinned,Excellent.,0.000,0.506,omgpra_end_puzzle_a_S_INT.007.ogg,unchanged from previous fit

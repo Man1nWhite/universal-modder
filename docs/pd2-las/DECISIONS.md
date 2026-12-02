@@ -4247,3 +4247,46 @@ from documents, tests and tools, so they never change; the headings are appendix
   full-source provenance for OGG takes), `tests/test_hila_stream_pack.py` (pack bytes
   unchanged), and `make -sC tools/pd2-las green`.
 - **Status:** holds.
+
+
+### D130 — Apply the D129 re-cuts, swap `tech.fix`, add 6-take pools, generalize the Whisper checker
+
+- **Decided:** 2026-12-02, from the owner's follow-up (the mod is humorous at moments:
+  keep the comedic lines, fix only genuinely wrong/mis-cut/off-slot audio; `tech.fix`
+  should be a completely different line, marked if no substitute exists; six takes for
+  the three most-used slots — `call_teammate.hey_you`, `move.generic`, `civ.down`).
+- **Decision:**
+  1. **Apply the re-cuts and rebuild the pack.** All eight D129 windows are applied
+     with Whisper-verified boundaries (final: `mark.captain` rescoped to "this captain."
+     from `twrvxl_theswitch_h_S_INT.011.ogg` 0.84–1.42 after the 0.98–1.34 window kept
+     hearing "kept."; `caution.wait` 0.55–0.95 is energy-verified but Whisper-silent on
+     the isolated 0.4 s — flagged for an ear check), a ninth fix widened the new
+     `call_teammate.hey_you` take 2 to 0.00–0.74 after the shipped 0.69 s cut came back
+     NO-SPEECH (IMA round-trip eats the release tail Whisper needs). `tech.fix` drops
+     the Mira "Cups! Now!" for a real Miranda directive: "You'll have to do it."
+     (`procer_storm_tutorial_a_S_INT.001.ogg` 2.82–3.66).
+  2. **Six verified takes for the three most-used slots, dealt round-robin.**
+     `hila_stream_takes.csv` grows 61 → 76 rows (61 slots); `load_picks` returns
+     take lists (`take_index` gapless per slot), the builder cuts every take and cycles
+     them across each slot's ids in id order, and `hila_stream_map.csv`,
+     `hila_slot_pieces.csv`, `hila_intent_fit.csv` gain a `take_index` column. All 24
+     new/changed cuts were Whisper-verified before the build; the rebuilt pack's
+     76-clip re-check scores 67 MATCH / 5 CONTAINS / 3 PARTIAL / 1 NO-SPEECH
+     (`caution.wait`), zero DIFFERS.
+  3. **One checker for every VO pack.** `tools/verify_hila_stream_whisper.py` is
+     renamed to `tools/verify_vo_whisper.py` with `--pack-type hila|geralt`: the Hila
+     route decodes `.stream` with `wwise_ima` and de-duplicates to takes, the Geralt
+     route decodes the BeardLib OGG pack (take pools via `geralt_rust_vo_map.csv`)
+     with `soundfile`. Proof run: all 36 Geralt takes transcribed
+     (`voice_lines_vox/geralt/whisper_clip_check.csv`, 5 TRANSCRIBED-INTENT /
+     31 TRANSCRIBED-NEW — the first transcripts of those TTS takes, recorded as report
+     only, not written back as wording).
+- **Not this:** deleting the comedic lines (`civ.nophone`, `revive.hold`, the profane
+  shouts are intentional); six takes for every slot (only the top three by id count);
+  writing the Geralt transcripts into `rust_beardlib_takes.csv` (no `clip_text` column
+  there, and TRANSCRIBED-NEW wording needs an ear check first).
+- **Held to:** `tests/test_miranda_takes.py` (76 rows / 61 slots, pool shapes,
+  takes ↔ report join), `tests/test_hila_stream_pack.py` (round-robin deal test),
+  `tests/test_hila_voice_picks.py` + `tests/test_hila_cut_edges.py` (take lists,
+  9-column manifest), and `make -sC tools/pd2-las green`.
+- **Status:** holds.

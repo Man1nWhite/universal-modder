@@ -447,6 +447,14 @@ SLOTS_FIELDS = ['slot', 'intent', 'uses', 'hila_category', 'cut_line',
                 'written_miranda_pack', 'removed_vanilla', 'removed_reason',
                 'miranda_take', 'geralt_take', 'arivus_take']
 
+
+def _miranda_take_cell(takes):
+    if not takes:
+        return ''
+    first = takes[0].get('source_ogg', '')
+    return first if len(takes) == 1 else f"{first} (+{len(takes) - 1} takes)"
+
+
 def tab_slots(data):
     hila, cuts, sem, removed, vorbis = data['hila']
     rust, hoxton, _ = data['targets']
@@ -476,7 +484,7 @@ def tab_slots(data):
             'written_miranda_pack': f"{written}/{len(ids)}",
             'removed_vanilla': 'yes' if rem else '',
             'removed_reason': rem['reason'] if rem else '',
-            'miranda_take': (m_picks.get(slot) or {}).get('source_ogg', ''),
+            'miranda_take': _miranda_take_cell(m_picks.get(slot) or []),
             'geralt_take': (g_picks.get(slot) or {}).get('source_ogg', ''),
             'arivus_take': (a_picks.get(slot) or {}).get('source_ogg', ''),
         })
@@ -660,7 +668,7 @@ def tab_sources(data, stats):
         ('voice_lines_vox/hila_stream/removed_slots.csv', 'used (regular_vox, slots)', '17 slots / 162 ids', 'Slots left vanilla by the sub-8 rule, with what they replaced and why', 'Builders refuse to pick for these; pack leaves the ids alone'),
         ('voice_lines_vox/hila_stream/hila_vorbis_ids.csv', 'used (regular_vox, format)', '27 ids', 'The shared ids the vanilla bank streams as Wwise Vorbis (fmt 0xFFFF)', 'No ADPCM pack can write them; vanilla plays; excluded from every pack'),
         ('voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv', 'used (miranda_transcripts tab)', '866', 'Whisper transcripts + hand corrections for the 866 source oggs in Голос Лоусон.7z', 'corrected_transcript wins; whisper_transcript kept for diff'),
-        ('voice_lines_vox/miranda_lawson/hila_stream_takes.csv', 'used (slots)', '61', 'Hand-curated clip per Miranda slot (file + time range)', 'The pack\'s clip list'),
+        ('voice_lines_vox/miranda_lawson/hila_stream_takes.csv', 'used (slots)', '76 rows / 61 slots', 'Hand-curated clip per Miranda slot (file + time range)', 'The pack\'s clip list; 6-take pools for call_teammate.hey_you, move.generic, civ.down'),
         ('voice_lines_vox/hila_stream/hila_intent_fit.csv', 'not imported', '79', 'Generated fit scores per slot', 'Superseded by hila_semantic_fit.csv for the keep/remove decision; kept for reference'),
         ('voice_lines_vox/hila_stream/hila_slot_pieces.csv', 'not imported', '62', 'Build record of exact cuts', 'Per-slot drill-down; nothing in the workbook needs it (pack manifests hold id→clip)'),
         ('voice_lines_vox/hila_stream/hila_to_miranda_mapping.csv', 'not imported', '885', 'Hila id → heuristic Miranda file hint', 'A suggestion table; the picks table wins'),

@@ -301,9 +301,10 @@ def main():
     with OUT.open("w", newline="", encoding="utf-8") as f, FIT.open("w", newline="", encoding="utf-8") as g:
         pw = csv.writer(f)
         fw = csv.writer(g)
-        pw.writerow(["slot", "cut_line", "source_ogg", "piece", "t_start", "t_end", "duration_s", "splits"])
-        fw.writerow(["slot", "cut_line", "uses", "score", "clip_text", "t_start", "t_end",
-                     "source_ogg", "full_transcript"])
+        pw.writerow(["slot", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
+                     "duration_s", "splits"])
+        fw.writerow(["slot", "take_index", "cut_line", "uses", "score", "clip_text", "t_start",
+                     "t_end", "source_ogg", "full_transcript"])
         n_ok = 0
         # Keep the tracked CSV in stable slot/cut order so rebuilding leaves
         # no reorder-only diff.
@@ -311,37 +312,37 @@ def main():
             if slot in removed:
                 # left vanilla: semantic fit < 8 and no take in either archive; the
                 # record of the clip it replaced lives in removed_slots.csv
-                fw.writerow([slot, cut, uses[slot], "removed",
+                fw.writerow([slot, "", cut, uses[slot], "removed",
                              removed[slot].get("clip_text", ""), 0, 0, "",
                              "left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"])
                 print(f"REM  {slot}")
                 continue
             if slot in pinned:
-                pk = pinned[slot]
-                cut = pk["cut_line"] or cut
-                spec = pk.get("splits") or ""
-                ranges = [tuple(float(x) for x in bit.split("-", 1)) for bit in spec.split("|") if "-" in bit]
-                t0, t1 = float(pk["t_start"]), float(pk["t_end"])
-                dur = t1 - t0
-                if ranges:
-                    t0, t1 = ranges[0][0], ranges[-1][1]
-                    dur = sum(b - a for a, b in ranges)
-                pw.writerow([slot, cut, pk["source_ogg"], 0, f"{t0:.3f}", f"{t1:.3f}", f"{dur:.3f}",
-                             spec])
-                fw.writerow([slot, cut, uses[slot], "pinned", pk["clip_text"], f"{t0:.3f}", f"{t1:.3f}",
-                             pk["source_ogg"], pk["note"]])
-                n_ok += 1
-                print(f"PIN  {slot:22} [{t0:.2f}-{t1:.2f}] {pk['clip_text'][:60]}")
+                for take_index, pk in enumerate(pinned[slot], 1):
+                    take_cut = pk["cut_line"] or cut
+                    spec = pk.get("splits") or ""
+                    ranges = [tuple(float(x) for x in bit.split("-", 1)) for bit in spec.split("|") if "-" in bit]
+                    t0, t1 = float(pk["t_start"]), float(pk["t_end"])
+                    dur = t1 - t0
+                    if ranges:
+                        t0, t1 = ranges[0][0], ranges[-1][1]
+                        dur = sum(b - a for a, b in ranges)
+                    pw.writerow([slot, take_index, take_cut, pk["source_ogg"], 0, f"{t0:.3f}",
+                                 f"{t1:.3f}", f"{dur:.3f}", spec])
+                    fw.writerow([slot, take_index, take_cut, uses[slot], "pinned", pk["clip_text"],
+                                 f"{t0:.3f}", f"{t1:.3f}", pk["source_ogg"], pk["note"]])
+                    n_ok += 1
+                    print(f"PIN  {slot:22} take {take_index} [{t0:.2f}-{t1:.2f}] {pk['clip_text'][:60]}")
                 continue
             chosen = picks[slot][1]
             if not chosen:
-                pw.writerow([slot, cut, "", 0, 0, 0, 0, ""])
-                fw.writerow([slot, cut, uses[slot], 0, "", 0, 0, "", ""])
+                pw.writerow([slot, 1, cut, "", 0, 0, 0, 0, ""])
+                fw.writerow([slot, 1, cut, uses[slot], 0, "", 0, 0, "", ""])
                 print("NO MATCH", slot)
                 continue
             sc, nw, fn, sent, t0, t1, full, dur = chosen
-            pw.writerow([slot, cut, fn, 0, f"{t0:.3f}", f"{t1:.3f}", f"{t1-t0:.3f}", ""])
-            fw.writerow([slot, cut, uses[slot], f"{sc:.2f}", sent, f"{t0:.3f}", f"{t1:.3f}", fn, full])
+            pw.writerow([slot, 1, cut, fn, 0, f"{t0:.3f}", f"{t1:.3f}", f"{t1-t0:.3f}", ""])
+            fw.writerow([slot, 1, cut, uses[slot], f"{sc:.2f}", sent, f"{t0:.3f}", f"{t1:.3f}", fn, full])
             n_ok += 1
             print(f"{sc:4.2f} {slot:22} [{t0:.2f}-{t1:.2f}] {sent[:70]}")
     print("matched", n_ok, "/", len(slots), "->", OUT)

@@ -197,3 +197,32 @@ Notes:
 - The pack bytes are unchanged: the eight mis-cut OGG clips and the three Mira
   decisions above are still shipping as found. Re-cutting is a takes-table edit plus
   `voices_stream` rebuild plus a re-run of the tool.
+
+## 6. 2026-12-02 follow-up (D130): re-cuts applied, `tech.fix` swapped, 6-take pools, checker generalized
+
+The owner confirmed the mod is humorous at moments (comedic lines stay), ordered
+`tech.fix` replaced with a completely different line, and picked six takes for the
+three most-used slots. All 24 changed/new cuts were Whisper-verified before the build
+(same small model, same −1.5 dBFS peak norm as the builder), and the pack was rebuilt:
+
+- **Final windows** (take-indexed in `hila_stream_takes.csv`, 76 rows / 61 slots):
+  `downed.want_fight` 1.76–2.26 ("I need you."); `mark.captain`
+  `twrvxl_theswitch_h_S_INT.011.ogg` 0.84–1.42 ("this captain." — the §3 window kept
+  hearing "kept.", rescoped to the earlier phrase); `ammo.low` 2.32–2.62 ("I'm out.");
+  `move.left` 1.44–1.70 ("left."); `caution.wait` 0.55–0.95 (energy-verified, Whisper
+  silent on the isolated 0.4 s — **still needs an ear check**); `mark.camera`
+  0.36–1.50 ("security has tightened."); `loot.secured` 3.48–4.30 ("Now we've stored
+  it."); `inspire.move` 0.36–1.02 ("We need to move."); `call_teammate.hey_you` take 2
+  widened 0.70 → 0.74 after the shipped cut scored NO-SPEECH (the IMA round-trip eats
+  the release tail Whisper needs).
+- **`tech.fix`**: Mira "Cups! Now!" replaced with "You'll have to do it."
+  (`procer_storm_tutorial_a_S_INT.001.ogg` 2.82–3.66), Whisper-verified.
+- **Pools**: `call_teammate.hey_you` (6× "You"), `move.generic` ("Moving out." + 4×
+  "Come on."), `civ.down` ("Down. Now." + five cover/down variants), each take
+  Whisper-verified, dealt round-robin across the slot's ids; the manifests gained a
+  `take_index` column.
+- **Re-check**: 76 unique clips, 67 MATCH / 5 CONTAINS / 3 PARTIAL / 1 NO-SPEECH
+  (`caution.wait`), zero DIFFERS. Verdicts recorded in the takes table.
+- **Checker**: renamed to `tools/verify_vo_whisper.py` with `--pack-type hila|geralt`;
+  the Geralt BeardLib OGG proof run transcribed all 36 takes
+  (`voice_lines_vox/geralt/whisper_clip_check.csv`).

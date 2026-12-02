@@ -36,7 +36,7 @@ BEARDLIB = "Miranda_Lawson_VO_over_Hila"
 
 def _rows(name):
     if name == "slot_picks.csv":
-        return list(vo.load_picks().values())
+        return [take for takes in vo.load_picks().values() for take in takes]
     with (DIR / name).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -85,9 +85,9 @@ def test_every_slot_has_a_curated_pick_or_is_removed_and_neither_names_a_rank():
     assert cuts == set(picks) | set(removed), sorted(cuts ^ (set(picks) | set(removed)))
     assert not (set(picks) & set(removed)), "a slot is both picked and removed"
     # `note` may quote the name that was trimmed; only what is heard has to be clean
-    for slot, row in picks.items():
+    for row in _rows("slot_picks.csv"):
         for column in ("cut_line", "clip_text"):
-            assert not NAME_ADDRESS.search(row.get(column) or ""), (slot, column)
+            assert not NAME_ADDRESS.search(row.get(column) or ""), (row["slot"], column)
     for slot, row in removed.items():
         assert row["reason"], slot
         for column in ("cut_line", "old_clip_text"):
@@ -174,18 +174,20 @@ def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
     """
     rows = [{"slot": "probe_slot", "cut_line": "probe line"}]
     oggs = [(100, "me1_probe.ogg", "archive/me1_probe.ogg")]
-    header = ["slot", "cut_line", "source_ogg", "piece", "t_start", "t_end", "duration_s", "splits"]
+    header = ["slot", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
+              "duration_s", "splits"]
 
     # no split entry: expand_pieces yields (path, 0, 0.0, None)
     out = vo.manifest_rows(rows, {}, oggs, {})
     assert out[0] == header and len(out) == 2
     assert out[1][0] == "probe_slot"
-    assert out[1][4] == "0.000"        # t_start
-    assert out[1][5] == ""             # t_end empty when the window end is unknown
-    assert out[1][6] == "0.000"        # heard duration falls back to 0.0
+    assert out[1][1] == 1             # the fallback heuristic is the slot's take 1
+    assert out[1][5] == "0.000"        # t_start
+    assert out[1][6] == ""             # t_end empty when the window end is unknown
+    assert out[1][7] == "0.000"        # heard duration falls back to 0.0
 
     # a split phrase: a real window end and a measured duration
     out2 = vo.manifest_rows(rows, {}, oggs, {"me1_probe.ogg": [(0.5, 1.2)]})
     assert out2[0] == header and len(out2) == 2
-    assert out2[1][5] == "1.200"
-    assert out2[1][6] == "0.700"
+    assert out2[1][6] == "1.200"
+    assert out2[1][7] == "0.700"

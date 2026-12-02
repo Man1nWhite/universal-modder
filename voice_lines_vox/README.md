@@ -52,19 +52,25 @@ and `prefix` are intentionally empty; `event_ids` are descriptive, not redirects
 is the intended slot wording, not a transcript of what is heard. For a splice, `t_start` and
 `t_end` are zero and `splits` contains the actual source windows in playback order.
 
-The 28 OGG takes carry Whisper transcripts of their full source files plus, since
-2026-12-01, a Whisper transcript of each shipped clip: `tools/verify_hila_stream_whisper.py`
-decoded every `.stream` in the tracked pack and transcribed the 61 unique clips with
+The OGG takes carry Whisper transcripts of their full source files plus, since
+2026-12-01, a Whisper transcript of each shipped clip: `tools/verify_vo_whisper.py`
+decodes every `.stream` in the tracked pack and transcribes the unique clips with
 Whisper small (weights via pinned npm tarballs — the usual model hosts are unreachable
-from the sandbox; see the tool's docstring). The per-slot report is
+from the sandbox; see the tool's docstring). The per-take report is
 `hila_stream/whisper_clip_check.csv`, each take's `verification` column records its verdict
-and transcript (`tests/test_miranda_takes.py` pins the two together), and the 33 Mira
-`clip_text` cells hold their first transcripts. Eight OGG cuts came back with wrong or
-bleeding boundaries and two Mira takes need an owner decision; all ten point at the audit
-(`docs/audits/2026-12-01-whisper-clip-check.md`), which also lists the recommended
-re-cut windows. Machine transcription itself is not a substitute for listening. The
-supporting Hila mapping, removal, transcript and build datasets are retained under
-`hila_stream/` because the stream and Geralt workflows still need them.
+and transcript (`tests/test_miranda_takes.py` pins the two together), and the Mira
+`clip_text` cells hold their first transcripts. The 2026-12-01 findings (eight wrong or
+bleeding OGG cuts, three Mira takes needing an owner decision) are in the audit
+(`docs/audits/2026-12-01-whisper-clip-check.md`); the 2026-12-02 follow-up applied the
+re-cuts, swapped `tech.fix` to a real Miranda directive ("You'll have to do it."), and
+grew the three most-used slots (`call_teammate.hey_you`, `move.generic`, `civ.down`) to
+six verified takes each — 76 rows / 61 slots, dealt round-robin across each slot's ids
+so repeated barks vary. Machine transcription itself is not a substitute for listening:
+`caution.wait` ("wait,") is too short for Whisper to confirm and needs an ear check. The
+same checker also covers the Geralt BeardLib OGG pack (`--pack-type geralt`, report at
+`geralt/whisper_clip_check.csv`). The supporting Hila mapping, removal, transcript and
+build datasets are retained under `hila_stream/` because the stream and Geralt
+workflows still need them.
 
 ## The stream tables (Rust, Old Hoxton)
 
