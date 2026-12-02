@@ -231,3 +231,10 @@ three most-used slots. All 24 changed/new cuts were Whisper-verified before the 
 NO-SPEECH was re-cut instead of ear-checked: 0.55–0.95 held only a breath, the word
 is the loud 1.20–1.60 blob, final window 1.15–1.65 verifies "Wait." (MATCH). Final
 tally 68 MATCH / 5 CONTAINS / 3 PARTIAL, zero DIFFERS, zero NO-SPEECH.
+
+**Update 2026-12-02 (edge bleeds):** the last 5 CONTAINS + 2 PARTIALs were all real
+edge faults, fixed with word-timing-guided re-cuts verified through the shipped path
+(ammo.low 2.29–2.58, hey_you T1 0.00–0.14, caution.watch 0.00–0.42, loot.secured
+3.44–4.28, move.go 0.00–0.42, spot.place 0.00–0.55, tech.drilling split2 0.74–0.92).
+Final tally 75 MATCH / 1 PARTIAL (mark.turret TORRENT homophone spelling — audio
+correct, unfixable by cutting).
