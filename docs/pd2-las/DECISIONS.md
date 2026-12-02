@@ -4298,7 +4298,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Update 2026-12-02 (edge bleeds):** trusting Whisper further, the remaining
   5 CONTAINS + 2 PARTIALs were all real edge faults, fixed with word-timing-guided
   re-cuts verified through the shipped path: `ammo.low` 2.29–2.58 (was chopping the
-  "I"), `hey_you` T1 0.00–0.14 (was including "don't"), `caution.watch` 0.00–0.42
+  "I"), `hey_you` T1 0.00–0.13 (was including "don't"; ends in the /d/ closure dip),
+  `caution.watch` 0.00–0.42
   (the tail flipped "Look" to "Book"), `loot.secured` 3.44–4.28 (was chopping the
   "n"), `move.go` 0.00–0.42 (was chopping "Le" and keeping "Co-"), `spot.place`
   0.00–0.55 (the tail hallucinated "And"), `tech.drilling` split2 0.74–0.92
