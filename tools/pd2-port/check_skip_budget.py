@@ -59,7 +59,7 @@ ALLOWED: dict[str, int] = {
     # CI installs neither lupa nor sourcepp. Without lupa, pytest reports 1 module
     # skip in test_glove_behavior_lua.py (module-level importorskip), 5 in
     # test_las_outfit_pack.py (the shared compile helper) and 8 in
-    # test_geralt_vo_pack.py (the BeardLib <Sounds> harness). A dev checkout made
+    # test_vo_beardlib_pack.py (the BeardLib <Sounds> harness). A dev checkout made
     # with `--extras` reports none; this is the CI count, not the dev count.
     # The harness gained the Open() hook-count test in D121 and runs it in both the
     # `modern` and `legacy` SuperBLT boots from D123 on: 6 -> 7 -> 8.

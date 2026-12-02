@@ -48,10 +48,10 @@ BUILDERS = {
     # builds the OfficeSuite body itself (the LAS pack it shipped is retired, D103)
     "bunny": ["tools/pd2-las/build_bunny_body_mod.py"],
     # One pack per purpose-authored bark set, same id-keyed route as voices_stream.
-    "voices_stream": ["tools/build_hila_stream_mod.py"],
+    "voices_stream": ["tools/build_vo_mod.py", "--mod", "hila"],
     # Reads the tracked mesh digest, not another pack, so it runs anywhere after `env`.
     "heads_v2": ["tools/build_arivus_v2_mod.py"],
-    "voices_geralt": ["tools/build_geralt_vo_mod.py"],
+    "voices_geralt": ["tools/build_vo_mod.py", "--mod", "geralt"],
     # The XPS head-only pack (Geralt_Armor_over_Rust; Miranda v1 retired in D126).
     "xps_heads": ["tools/build_xps_head_mods.py"],
     # Reads the tracked Blender digest and D118 Miranda textures; independent of other builders.

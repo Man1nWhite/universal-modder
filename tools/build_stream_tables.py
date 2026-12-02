@@ -53,7 +53,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-import build_hila_stream_mod as hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
+from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
 
 SHARED = "regular_vox"
 OUT = ROOT / "voice_lines_vox" / "targets"
@@ -161,7 +161,7 @@ def _member_names(archive: Path) -> list[str]:
     if archive.is_dir():
         return [p.relative_to(archive).as_posix() for p in archive.rglob("*") if p.is_file()]
     if re.search(r"\.7z(\.\d{3})?$", archive.name, re.IGNORECASE):
-        import py7zr  # hila_voice_clips.import_py7zr prints the install line when this is missing
+        import py7zr  # vo.clips.import_py7zr prints the install line when this is missing
         volumes = _volumes(archive)
         if len(volumes) == 1:
             with py7zr.SevenZipFile(archive) as z:

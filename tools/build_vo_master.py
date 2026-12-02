@@ -45,7 +45,7 @@ V = ROOT / "voice_lines_vox"
 SHEETS = V / "sheets"
 TARGETS = V / "targets"
 ML = V / "hila_stream"
-import hila_voice_clips as vo  # noqa: E402
+from vo import hila as hila_vo  # noqa: E402  (the takes table behind the slots tab)
 GERALT = V / "geralt"
 ARIVUS = V / "arivus"
 DIST = ROOT / "dist"
@@ -458,7 +458,7 @@ def _miranda_take_cell(takes):
 def tab_slots(data):
     hila, cuts, sem, removed, vorbis = data['hila']
     rust, hoxton, _ = data['targets']
-    m_picks = vo.load_picks()
+    m_picks = hila_vo.load_picks()
     g_picks = {r['slot']: r for r in read_csv(GERALT / 'slot_picks.csv')}
     a_picks = {r['slot']: r for r in read_csv(ARIVUS / 'slot_picks.csv')}
     ids_by_slot = {}

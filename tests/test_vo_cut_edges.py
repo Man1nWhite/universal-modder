@@ -19,7 +19,6 @@ below use.
 """
 from __future__ import annotations
 
-import csv
 import subprocess
 import sys
 from pathlib import Path
@@ -30,7 +29,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-import hila_voice_clips as vo  # noqa: E402
+from vo import clips, hila  # noqa: E402
 
 DIR = ROOT / "voice_lines_vox" / "miranda_lawson"
 RATE = 44100
@@ -46,7 +45,7 @@ SOURCES = (
 
 
 def _pick(slot: str) -> dict:
-    picks = vo.load_picks()
+    picks = hila.load_picks()
     assert slot in picks, f"{slot} has no curated pick"
     return picks[slot][0]
 
@@ -56,8 +55,7 @@ def decode_source(tmp_path_factory):
     """`filename -> mono 44.1 kHz float samples`, unpacked from the tracked archives."""
     import py7zr
 
-    archives = [ROOT / "references" / "voice" / "Голос Лоусон.7z",
-                ROOT / "references" / "voice" / "LAWSON VOICE (PAYDAY 2).7z"]
+    archives = [archive for archive, _suffix in hila.CONFIG.archives]
     for archive in archives:
         if not archive.is_file():
             raise AssertionError(f"{archive.relative_to(ROOT)} is tracked; it is missing here")
@@ -69,8 +67,7 @@ def decode_source(tmp_path_factory):
             if targets:
                 z.extract(path=str(out), targets=targets)
 
-    ff = vo.ffmpeg_bin()
-    assert ff, "imageio-ffmpeg is a pinned build dependency"
+    ff = clips.ffmpeg_bin()  # raises: imageio-ffmpeg is a pinned build dependency
 
     cache: dict[str, np.ndarray] = {}
 

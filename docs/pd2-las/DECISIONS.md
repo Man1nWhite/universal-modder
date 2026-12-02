@@ -54,7 +54,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
 
-*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix) [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts)
+*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -4306,4 +4306,38 @@ from documents, tests and tools, so they never change; the headings are appendix
   (completes "through", drops "the c-"). Final tally: 75 MATCH / 1 PARTIAL
   (`mark.turret`, Whisper spells the homophone TORRENT — the audio is correct,
   no cut can fix a spelling).
+- **Status:** holds.
+
+### D131 — One config-driven VO builder and a parametrized takes suite replace the per-voice tools
+
+- **Decided:** 2026-12-02, from the owner's request: the tools and tests should not be
+  linked to Hila specifically, but to VO mods in general.
+- **Decision:**
+  1. **One builder.** `tools/build_vo_mod.py --mod hila|geralt` builds both packs from
+     `tools/vo/`: `takes.py` (the shared 13-column takes table), `clips.py` (ffmpeg/7z
+     cutting and level matching), `config.py` (one frozen config per mod), `hila.py` /
+     `geralt.py` (takes, heuristics, pack text), `stream.py` / `beardlib.py` (the two
+     pack routes, no mod branches) and `mods.py` (the `--mod` registry). A new voice is
+     a new mod module plus a registry entry.
+  2. **Clean break, no shims.** `tools/build_hila_stream_mod.py`,
+     `tools/build_geralt_vo_mod.py`, `tools/hila_voice_clips.py` and
+     `tools/fit_hila_intents.py` are deleted; make/tasks/fresh/packs, the workbook, the
+     sheet import and the stream tables call the new builder. `--fit` and `--pieces`
+     keep the fitting and pieces steps on the same command.
+  3. **One parametrized suite.** `tests/test_vo_takes.py` runs the takes-table contract
+     over both mods (schema, counts, windows, joins); the route suites
+     (`tests/test_vo_stream_pack.py`, `tests/test_vo_beardlib_pack.py`) run the
+     structural pack contracts per route with per-mod expectation tables, and the
+     forensic tests (cut edges, LuaJIT behaviour) stay the mod's own.
+- **Measured, not asserted:** both packs rebuild byte-identical through the unified
+  pipeline — Geralt matches the tracked `9585c5b3` bytes, and Hila's unified build
+  matches the old builder's `b2dc5251` bytes on the same tree. The tracked Hila zip is
+  refreshed to those bytes: the committed `bbef4bf7` predated D130's `take_index`
+  manifest column, so the pack-reading tests failed against it either way.
+- **Not this:** compatibility shims at the old paths; a third demonstration mod — the
+  owner skipped the third-mod proof for this session, so the proof is the two
+  byte-identical ports, and the registry stays open for the next voice.
+- **Held to:** `tests/test_vo_takes.py`, `tests/test_vo_stream_pack.py`,
+  `tests/test_vo_beardlib_pack.py`, `tests/test_vo_cut_edges.py`, `tests/test_one_pack_table.py`
+  and `make -sC tools/pd2-las green`.
 - **Status:** holds.

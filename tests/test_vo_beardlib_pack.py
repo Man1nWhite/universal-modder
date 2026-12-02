@@ -1,4 +1,4 @@
-"""Contract and LuaJIT behavioural tests for `Geralt_VO_over_Rust` (BeardLib <Sounds>).
+"""Contract and LuaJIT behavioural tests for the BeardLib `<Sounds>` VO packs.
 
 Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, and
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
@@ -31,8 +31,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-import build_geralt_vo_mod as geralt_vo  # noqa: E402
-from dist_paths import dist_path  # noqa: E402
+from vo import clips, geralt, takes  # noqa: E402
+from vo.config import BeardlibMod  # noqa: E402
+from vo.mods import CONFIGS  # noqa: E402
 
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "beardlib_sound"
 FIXTURE_HASHES = {
@@ -41,6 +42,17 @@ FIXTURE_HASHES = {
     "SoundsModule.lua": "d23fc7572d1953d13c91e0cfafdfbec8321502946ed23a3ca758e54caeefa708",
 }
 EVENT_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+
+BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMod))
+
+#: per-mod BeardLib facts the suite pins (shipped clips)
+EXPECT = {
+    "geralt": {"oggs": 36},
+}
+
+CFG = geralt.CONFIG
+MOD = CFG.mod_folder
+FOLDER = MOD + "/"
 
 
 def _lua_runtime():
@@ -409,78 +421,33 @@ def test_vendored_beardlib_sound_fixtures_match_pinned_hashes():
         assert actual == expected, f"{name} drifted from pinned BeardLib commit"
 
 
-def test_takes_csv_covers_all_36_source_mp3s_and_agrees_with_slot_picks():
-    takes = geralt_vo.load_takes()
-    assert len(takes) == 36
-
-    with zipfile.ZipFile(geralt_vo.GERALT_ZIP, "r", metadata_encoding="cp866") as zf:
-        archive_mp3s = set(zf.namelist())
-    assert len(archive_mp3s) == 36
-    assert {r["source_mp3"] for r in takes} == archive_mp3s
-
-    with geralt_vo.PICKS_CSV.open(newline="", encoding="utf-8") as f:
-        picks = {r["slot"]: r for r in csv.DictReader(f)}
-    with geralt_vo.EVENTS_CSV.open(newline="", encoding="utf-8") as f:
-        slot_events = {r["slot"]: r["event_ids"] for r in csv.DictReader(f)}
-
-    slot_rows = [r for r in takes if r["kind"] == "slot"]
-    callout_rows = [r for r in takes if r["kind"] == "callout"]
-    assert {r["intent_id"] for r in slot_rows} == set(picks)
-    assert len(callout_rows) == 2
-
-    by_intent: dict[str, list[dict[str, str]]] = {}
-    for r in takes:
-        by_intent.setdefault(r["intent_id"], []).append(r)
-        assert r["prefix"] == "rb16"
-        assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        evs = [e for e in r["event_ids"].split("|") if e]
-        assert evs
-        for ev in evs:
-            assert EVENT_RE.fullmatch(ev), f"invalid event name {ev!r}"
-            assert not ev.isdigit()
-
-    # Primary take of each of the 29 bark slots matches slot_picks.csv + slot_event_ids.csv
-    for slot, pk in picks.items():
-        primary = by_intent[slot][0]
-        assert primary["source_mp3"] == pk["source_ogg"]
-        assert float(primary["t_start"]) == pytest.approx(float(pk["t_start"]))
-        assert float(primary["t_end"]) == pytest.approx(float(pk["t_end"]))
-        assert primary["event_ids"] == slot_events[slot]
-
-    # Multi-take <random> pools
-    assert len(by_intent["civ.down"]) == 4
-    assert len(by_intent["inspire.faster"]) == 2
-    assert len(by_intent["mask.go"]) == 2
-
-    # Character-specific summon callouts (PlayerStandard voice_type == "come")
-    assert by_intent["call_teammate.hila"][0]["event_ids"] == "f21ab_sin"
-    assert by_intent["call_teammate.hoxton"][0]["event_ids"] == "f21d_sin"
-
-
-def test_shipped_pack_contains_36_mono_44k1_vorbis_oggs_and_zero_streams():
-    pack_path = dist_path(ROOT, "Geralt_VO_over_Rust.zip")
+@pytest.mark.parametrize("mod", BEARDLIB_MODS)
+def test_shipped_pack_contains_trimmed_mono_44k1_vorbis_oggs_and_zero_streams(mod):
+    cfg = CONFIGS[mod]
+    pack_path = cfg.out_zip
     assert pack_path.is_file(), f"missing {pack_path}"
+    folder = cfg.mod_folder + "/"
 
-    ff = geralt_vo.ffmpeg_bin()
+    ff = clips.ffmpeg_bin()
     with zipfile.ZipFile(pack_path) as zf:
         names = set(zf.namelist())
-        assert "Geralt VO over Rust/main.xml" in names
-        assert "Geralt VO over Rust/mod.txt" in names
-        assert "Geralt VO over Rust/README.txt" in names
-        assert "Geralt VO over Rust/geralt_rust_vo_map.csv" in names
-        assert "Geralt VO over Rust/hooks/beardlib_sound_fix.lua" in names
+        assert f"{folder}main.xml" in names
+        assert f"{folder}mod.txt" in names
+        assert f"{folder}README.txt" in names
+        assert f"{folder}{cfg.manifest_name}" in names
+        assert f"{folder}hooks/beardlib_sound_fix.lua" in names
         assert [n for n in names if n.endswith(".stream")] == []
 
         oggs = sorted(n for n in names if n.endswith(".ogg"))
-        assert len(oggs) == 36
+        assert len(oggs) == EXPECT[mod]["oggs"]
 
         manifest = list(
-            csv.DictReader(zf.read("Geralt VO over Rust/geralt_rust_vo_map.csv").decode("utf-8").splitlines())
+            csv.DictReader(zf.read(f"{folder}{cfg.manifest_name}").decode("utf-8").splitlines())
         )
-        assert len(manifest) == 36
+        assert len(manifest) == EXPECT[mod]["oggs"]
 
         for row in manifest:
-            member = f"Geralt VO over Rust/{row['ogg_path']}"
+            member = f"{folder}{row['ogg_path']}"
             assert member in names
             data = zf.read(member)
             assert data[:4] == b"OggS", f"{member} is not an Ogg stream"
@@ -492,15 +459,15 @@ def test_shipped_pack_contains_36_mono_44k1_vorbis_oggs_and_zero_streams():
             assert channels == 1, f"{member} must be mono for OpenAL 3D attenuation"
             assert rate == 44100
 
-        # Spot-decode one clip through ffmpeg to confirm clean PCM roundtrip
-        sample_ogg = zf.read("Geralt VO over Rust/voicelines/call_hila.ogg")
+        # Spot-decode the first manifest clip through ffmpeg to confirm clean PCM roundtrip
+        sample_ogg = zf.read(f"{folder}{manifest[0]['ogg_path']}")
         pcm = subprocess.run(
             [ff, "-v", "error", "-i", "pipe:0", "-f", "s16le", "-ac", "1", "-ar", "44100", "-"],
             input=sample_ogg,
             check=True,
             capture_output=True,
         ).stdout
-        assert len(pcm) > 44100  # ~0.985 s * 2 bytes/sample
+        assert len(pcm) > 4410  # any bark is more than 0.05 s of samples
 
 
 def _boot_beardlib_sound_vm(
@@ -509,10 +476,10 @@ def _boot_beardlib_sound_vm(
     with_fix: bool,
 ) -> tuple[object, str]:
     """Boot LuaJIT with verbatim BeardLib 5.2.0 sound classes and load shipped `main.xml`."""
-    pack_path = dist_path(ROOT, "Geralt_VO_over_Rust.zip")
+    pack_path = CFG.out_zip
     with zipfile.ZipFile(pack_path) as zf:
-        xml_text = zf.read("Geralt VO over Rust/main.xml").decode("utf-8")
-        fix_lua = zf.read("Geralt VO over Rust/hooks/beardlib_sound_fix.lua").decode("utf-8")
+        xml_text = zf.read(f"{FOLDER}main.xml").decode("utf-8")
+        fix_lua = zf.read(f"{FOLDER}hooks/beardlib_sound_fix.lua").decode("utf-8")
         ogg_members = [n for n in zf.namelist() if n.endswith(".ogg")]
 
     lua = _lua_runtime()
@@ -562,8 +529,8 @@ def _boot_beardlib_sound_vm(
     lua.execute(
         f"""
         geralt_mod = {{
-            Name = "Geralt VO over Rust",
-            ModPath = "assets/mod_overrides/Geralt VO over Rust/",
+            Name = "{MOD}",
+            ModPath = "assets/mod_overrides/{FOLDER}",
             GetPath = function(self) return self.ModPath end,
         }}
         SoundsModule:new(geralt_mod, {sounds_lua_tbl})
@@ -777,8 +744,8 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         rust_fp:set_switch("int_ext", "first")
         """
     )
-    takes = geralt_vo.load_takes()
-    all_events = sorted({ev for r in takes for ev in r["event_ids"].split("|") if ev})
+    rows = takes.load_takes(CFG.takes_csv).rows
+    all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
     assert len(all_events) == 45
     for idx, ev in enumerate(all_events, 1):
         lua.execute(

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import build_stream_tables as tables  # noqa: E402
-import build_hila_stream_mod as hila  # noqa: E402
+from vo import hila  # noqa: E402
 
 TARGETS = ROOT / "voice_lines_vox" / "targets"
 
