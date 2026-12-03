@@ -217,13 +217,46 @@ def load_targets():
     rust_ded = [r for r in read_csv(TARGETS / 'rust_dedicated_char_rust.csv')]
     return rust, hoxton, rust_ded
 
+def load_hila_sheet():
+    """Hila's line list exactly as imported: (rows, distinct ids).
+
+    The sheet lists two ids twice; each second row is one id the sheet mistyped. The sheet
+    file stays as imported, and `hila_id_corrections.csv` names the id each such row really
+    is (D132), so one id is one line everywhere else.
+    """
+    rows = read_csv(V / 'hila_regular_vox.csv')
+    return rows, {r['PD2 ID'] for r in rows}
+
+
 def load_hila():
-    hila = {r['PD2 ID']: (r['Speech'], r['Category']) for r in read_csv(V / 'hila_regular_vox.csv')}
+    fixes = {(r['sheet_id'], r['speech'], r['category']): r['corrected_id']
+             for r in read_csv(ML / 'hila_id_corrections.csv')}
+    hila = {}
+    for r in read_csv(V / 'hila_regular_vox.csv'):
+        line_id = fixes.get((r['PD2 ID'], r['Speech'], r['Category']), r['PD2 ID'])
+        if line_id in hila:
+            raise SystemExit(f'hila_regular_vox.csv: {line_id} is listed twice after the corrections')
+        hila[line_id] = (r['Speech'], r['Category'])
     cuts = {r['hila_id']: r for r in read_csv(ML / 'hila_intent_cuts.csv')}
     sem = {r['slot']: r for r in read_csv(ML / 'hila_semantic_fit.csv')}
     removed = {r['slot']: r for r in read_csv(ML / 'removed_slots.csv')}
     vorbis = {r['hila_id'] for r in read_csv(ML / 'hila_vorbis_ids.csv')}
-    return hila, cuts, sem, removed, vorbis
+    vanilla = hila_vo.load_vanilla_ids()
+    if set(hila) != set(cuts):
+        raise SystemExit('hila_regular_vox.csv (after the corrections) and hila_intent_cuts.csv '
+                         'do not hold the same ids')
+    return hila, cuts, sem, removed, vorbis, vanilla
+
+
+def hila_bank(data):
+    """What the Hila stream pack writes and leaves, counted from the tables (no zip is read)."""
+    _hila, cuts, _sem, removed, vorbis, vanilla = data['hila']
+    written = {i for i, cut in cuts.items()
+               if _written_miranda(i, cut['slot'], removed, vorbis, vanilla) == 'yes'}
+    removed_ids = {i for i, cut in cuts.items() if cut['slot'] in removed}
+    return {'ids': len(cuts), 'written': len(written),
+            'written_slots': len({cuts[i]['slot'] for i in written}),
+            'removed_ids': len(removed_ids), 'vorbis': len(vorbis), 'vanilla': len(vanilla)}
 
 def word_overlap_best(a, b):
     return word_overlap(a, b)
@@ -243,12 +276,12 @@ def match_label(transcript, text):
 REGULAR_VOX_FIELDS = ['bank_space', 'id', 'who', 'what', 'notes', 'needs_review',
                       'hila_line', 'hila_speech', 'hila_category', 'intent', 'slot',
                       'cut_line', 'written_miranda', 'written_geralt', 'written_arivus',
-                      'vorbis', 'removed_slot', 'removed_reason',
+                      'vorbis', 'removed_slot', 'removed_reason', 'left_vanilla', 'vanilla_reason',
                       'tokoyami_transcript', 'transcript_match']
 
 def tab_regular_vox(data):
     comm = read_csv(SHEETS / 'regular_vox.csv')
-    hila, cuts, sem, removed, vorbis = data['hila']
+    hila, cuts, sem, removed, vorbis, vanilla = data['hila']
     rust, hoxton, _ = data['targets']
     tok = data['transcripts_by_id']
     rows, seen = [], set()
@@ -267,12 +300,14 @@ def tab_regular_vox(data):
             'needs_review': '', 'hila_line': 'yes',
             'hila_speech': speech, 'hila_category': category,
             'intent': cut.get('intent', ''), 'slot': slot, 'cut_line': cut.get('cut_line', ''),
-            'written_miranda': _written_miranda(id_, slot, removed, vorbis),
+            'written_miranda': _written_miranda(id_, slot, removed, vorbis, vanilla),
             'written_geralt': _target_written(rust, id_),
             'written_arivus': _target_written(hoxton, id_),
             'vorbis': 'yes' if id_ in vorbis else '',
             'removed_slot': 'yes' if slot in removed else '',
             'removed_reason': removed[slot]['reason'] if slot in removed else '',
+            'left_vanilla': 'yes' if id_ in vanilla else '',
+            'vanilla_reason': vanilla.get(id_, ''),
             'tokoyami_transcript': transcript,
             'transcript_match': match_label(transcript, speech),
         })
@@ -280,7 +315,7 @@ def tab_regular_vox(data):
     return REGULAR_VOX_FIELDS, rows
 
 def _regular_row(r, id_, space, data):
-    hila, cuts, sem, removed, vorbis = data['hila']
+    hila, cuts, sem, removed, vorbis, vanilla = data['hila']
     speech, category = hila.get(id_, ('', ''))
     cut = cuts.get(id_, {})
     t = data['transcripts_by_id'].get(('Tokoyami Hila.7z', 'regular_vox', id_))
@@ -293,18 +328,20 @@ def _regular_row(r, id_, space, data):
         'hila_line': 'yes' if id_ in hila else '',
         'hila_speech': speech, 'hila_category': category,
         'intent': cut.get('intent', ''), 'slot': slot, 'cut_line': cut.get('cut_line', ''),
-        'written_miranda': _written_miranda(id_, slot, removed, vorbis),
+        'written_miranda': _written_miranda(id_, slot, removed, vorbis, vanilla),
         'written_geralt': _target_written(rust, id_),
         'written_arivus': _target_written(hoxton, id_),
         'vorbis': 'yes' if id_ in vorbis else '',
         'removed_slot': 'yes' if slot in removed else '',
         'removed_reason': removed[slot]['reason'] if slot in removed else '',
+        'left_vanilla': 'yes' if id_ in vanilla else '',
+        'vanilla_reason': vanilla.get(id_, ''),
         'tokoyami_transcript': transcript,
         'transcript_match': match_label(transcript, speech or r['what']),
     }
 
-def _written_miranda(id_, slot, removed, vorbis):
-    if id_ in vorbis:
+def _written_miranda(id_, slot, removed, vorbis, vanilla):
+    if id_ in vorbis or id_ in vanilla:
         return 'no'
     if slot in removed:
         return 'no'
@@ -444,7 +481,7 @@ def tab_char_rust(data):
 
 SLOTS_FIELDS = ['slot', 'intent', 'uses', 'hila_category', 'cut_line',
                 'semantic_score', 'semantic_status', 'semantic_rationale',
-                'written_miranda_pack', 'removed_vanilla', 'removed_reason',
+                'written_miranda_pack', 'removed_vanilla', 'removed_reason', 'left_vanilla_ids',
                 'miranda_take', 'geralt_take', 'arivus_take']
 
 
@@ -456,7 +493,7 @@ def _miranda_take_cell(takes):
 
 
 def tab_slots(data):
-    hila, cuts, sem, removed, vorbis = data['hila']
+    hila, cuts, sem, removed, vorbis, vanilla = data['hila']
     rust, hoxton, _ = data['targets']
     m_picks = hila_vo.load_picks()
     g_picks = {r['slot']: r for r in read_csv(GERALT / 'slot_picks.csv')}
@@ -470,7 +507,7 @@ def tab_slots(data):
         s = sem.get(slot, {})
         ids = ids_by_slot.get(slot, [])
         written = sum(1 for i in ids
-                      if _written_miranda(i, slot, removed, vorbis) == 'yes')
+                      if _written_miranda(i, slot, removed, vorbis, vanilla) == 'yes')
         rem = removed.get(slot)
         rows.append({
             'slot': slot,
@@ -484,6 +521,7 @@ def tab_slots(data):
             'written_miranda_pack': f"{written}/{len(ids)}",
             'removed_vanilla': 'yes' if rem else '',
             'removed_reason': rem['reason'] if rem else '',
+            'left_vanilla_ids': ', '.join(sorted((i for i in ids if i in vanilla), key=int)),
             'miranda_take': _miranda_take_cell(m_picks.get(slot) or []),
             'geralt_take': (g_picks.get(slot) or {}).get('source_ogg', ''),
             'arivus_take': (a_picks.get(slot) or {}).get('source_ogg', ''),
@@ -500,24 +538,29 @@ PACKS_FIELDS = ['pack', 'zip', 'route', 'target_heister', 'bank', 'model_switch'
                 'source_archive', 'stream_files', 'slots_covered', 'ids_written',
                 'vanilla_left', 'alternative', 'heard_in_game', 'rebuild']
 
+#: What the two deleted stream zips held (D89). They are gone, so their counts are history:
+#: the regenerated targets tables answer today's slot table, which routes a few more ids into
+#: the slots those packs covered (the 2026-12-03 corrections, D132).
+RETIRED_STREAM_PACKS = {
+    'Geralt_VO_over_Rust_Stream': {'files': 315, 'slots': 29, 'table_ids': 885},
+    'Arivus_VO_over_Hoxton_Stream': {'files': 324, 'slots': 19, 'table_ids': 885},
+}
+
+
 def tab_packs(data):
     rust, hoxton, _ = data['targets']
-    hila, cuts, sem, removed, vorbis = data['hila']
-    written_m = sum(1 for id_, cut in cuts.items()
-                    if _written_miranda(id_, cut['slot'], removed, vorbis) == 'yes')
+    bank = hila_bank(data)
+    written_m, m_slots = bank['written'], bank['written_slots']
     written_g = sum(1 for r in rust.values() if r['written'] == 'yes')
     written_a = sum(1 for r in hoxton.values() if r['written'] == 'yes')
-    g_slots = len({r['slot'] for r in rust.values() if r['written'] == 'yes'})
-    a_slots = len({r['slot'] for r in hoxton.values() if r['written'] == 'yes'})
-    m_slots = len({cut['slot'] for id_, cut in cuts.items()
-                   if _written_miranda(id_, cut['slot'], removed, vorbis) == 'yes'})
+    g, a = RETIRED_STREAM_PACKS['Geralt_VO_over_Rust_Stream'], RETIRED_STREAM_PACKS['Arivus_VO_over_Hoxton_Stream']
     rows = [
         dict(pack='Miranda_Lawson_VO_over_Hila_Stream', zip='dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip',
              route='id-keyed .stream (Wwise IMA ADPCM)', target_heister='Hila (ecp_female, switch rb21)',
              bank='regular_vox', model_switch='rb21',
              source_archive='references/voice/Голос Лоусон.7z (clips), references/voice/LAWSON VOICE (PAYDAY 2).7z (takes)',
              stream_files=written_m, slots_covered=m_slots, ids_written=written_m,
-             vanilla_left=885 - written_m, alternative='compatible with Geralt_VO_over_Rust (different route/prefix)',
+             vanilla_left=bank['ids'] - written_m, alternative='compatible with Geralt_VO_over_Rust (different route/prefix)',
              heard_in_game='yes — 2026-11-25, user reported it works',
              rebuild='make -sC tools/pd2-las voices_stream'),
         dict(pack='Geralt_VO_over_Rust', zip='dist/Geralt/Geralt_VO_over_Rust.zip',
@@ -534,16 +577,20 @@ def tab_packs(data):
              route='id-keyed .stream (Wwise IMA ADPCM)', target_heister='Rust (npc_criminal_wild_1, switch rb16)',
              bank='regular_vox', model_switch='rb16',
              source_archive='references/voice/GERALT VOICE (PAYDAY 2).zip',
-             stream_files=written_g, slots_covered=g_slots, ids_written=written_g,
-             vanilla_left=885 - written_g, alternative='retired 2026-11-28; deleted from dist/ (D89)',
+             stream_files=g['files'], slots_covered=g['slots'], ids_written=g['files'],
+             vanilla_left=g['table_ids'] - g['files'],
+             alternative=f"retired 2026-11-28; deleted from dist/ (D89); counts as built — the regenerated "
+                         f"targets table marks {written_g} ids under today's slot table (D132)",
              heard_in_game='no — never heard in game',
              rebuild='— (retired 2026-11-28; the builder remains for the char_rust route)'),
         dict(pack='Arivus_VO_over_Hoxton_Stream', zip='Arivus_VO_over_Hoxton_Stream.zip (deleted from dist/ 2026-11-28, D89)',
              route='id-keyed .stream (Wwise IMA ADPCM)', target_heister='Old Hoxton (npc_criminals_suit_1, switch rb5)',
              bank='regular_vox', model_switch='rb5',
              source_archive='references/voice/ARIVUS VOICE (PAYDAY 2).zip (+ one borrowed file from the GERALT archive)',
-             stream_files=written_a, slots_covered=a_slots, ids_written=written_a,
-             vanilla_left=885 - written_a, alternative='retired 2026-11-28; deleted from dist/ (D89)',
+             stream_files=a['files'], slots_covered=a['slots'], ids_written=a['files'],
+             vanilla_left=a['table_ids'] - a['files'],
+             alternative=f"retired 2026-11-28; deleted from dist/ (D89); counts as built — the regenerated "
+                         f"targets table marks {written_a} ids under today's slot table (D132)",
              heard_in_game='no — never heard in game',
              rebuild='— (retired 2026-11-28; the builder remains for the char_rust route)'),
     ]
@@ -601,24 +648,26 @@ def tab_miranda_transcripts():
 KV_FIELDS = ['key', 'value']
 
 def tab_readme(data, stats):
+    bank = hila_bank(data)
+    removed = data['hila'][3]
     B = [
         ('title', 'PAYDAY 2 VO mods — the single source of truth'),
-        ('built', "2026-11-28 by tools/build_vo_master.py (make -sC tools/pd2-las voices_master). Do not hand-edit this workbook or the CSVs beside it; change the tool or the sources and rebuild."),
-        ('what_this_is', 'One row per voice-line id from every source the repository holds — the community sheets (imported in full), Hila\'s 885-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md.'),
+        ('built', "2026-12-03 by tools/build_vo_master.py (make -sC tools/pd2-las voices_master); first built 2026-11-28. Do not hand-edit this workbook or the CSVs beside it; change the tool or the sources and rebuild."),
+        ('what_this_is', f'One row per voice-line id from every source the repository holds — the community sheets (imported in full), Hila\'s {bank["ids"]}-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md.'),
         ('', ''),
         ('RULES', ''),
         ('R1', 'THE ID IS THE HANDLE. Wwise strips every name; a line is a file soundbanks/streamed/<bank>/<id>.stream. Line text is evidence, never an override.'),
         ('R2', 'INSTALL ONLY ONE shared-bank .stream pack — today that is Miranda_Lawson_VO_over_Hila_Stream (see packs tab); the Geralt/Arivus shared-bank stream packs were retired and deleted 2026-11-28 (D89). Geralt_VO_over_Rust uses BeardLib <Sounds> event redirects scoped to prefix="rb16" with a companion Lua lifecycle fix (D99), so it coexists cleanly alongside Miranda_Lawson_VO_over_Hila_Stream.'),
-        ('R3', 'Uncovered slots stay VANILLA rather than a weak take. 27 ids are Wwise Vorbis (no ADPCM pack can write them) and 17 slots (162 ids) scored below the semantic-fit floor — those play as vanilla Hila.'),
+        ('R3', f'Uncovered slots stay VANILLA rather than a weak take. {bank["vorbis"]} ids are Wwise Vorbis (no ADPCM pack can write them), {len(removed)} slots ({bank["removed_ids"]} ids) scored below the semantic-fit floor, and {bank["vanilla"]} further ids are left vanilla on purpose because their own line means something else than the clip their slot plays (hila_vanilla_ids.csv) — those play as vanilla Hila.'),
         ('R4', 'Community-sheet wording is community-sourced: wrong, stale and duplicated rows exist; needs_review marks them. Sydney and Bodhi rows are document-sourced, pdf-only ids are unverified.'),
-        ('R5', 'MACHINE TRANSCRIPTS ARE UNVERIFIED DRAFTS. Whisper\'s model hosts are unreachable from this environment, so every transcript column here is pocketsphinx output (see transcripts tab, engine column) — a reading aid to flag for review, never final wording. Miranda\'s 866 source oggs are the exception: those carry whisper transcripts + hand corrections (hila_stream/miranda_transcripts_corrected.csv, imported as the miranda_transcripts tab).'),
-        ('R6', 'The community REGULAR_VOX export is NOT the bank the packs write: 0 of the 885 pack-bank ids appear in it, while the community ROBBERS_MISSION_GEN export DOES match the packs (196/202 tokoyami, 213/220 marine). Treat every id→line pair for the pack bank as UNVERIFIED by that sheet; only Hila\'s own list (hila_regular_vox.csv) and the slot table name those ids\' text. See finding F1.'),
+        ('R5', 'MACHINE TRANSCRIPTS ARE UNVERIFIED DRAFTS. The usual Whisper model hosts are unreachable from this environment, so this table\'s transcript columns are pocketsphinx output (see transcripts tab, engine column) — a reading aid to flag for review, never final wording. (Whisper small itself is reachable as pinned npm weights since D129 and checks the pack clips; it did not re-transcribe this table.) Miranda\'s 866 source oggs are the exception: those carry whisper transcripts + hand corrections (hila_stream/miranda_transcripts_corrected.csv, imported as the miranda_transcripts tab). The reference packs\' audio is not the vanilla lines either: `Tokoyami Hila.7z` is Tokoyami Towa\'s voice over Hila (measured 2026-12-03: Whisper small hears Japanese in many of its clips, and only 55 of its 296 voiced clips share a word with the sheet\'s line), so a draft that does not match the sheet says nothing about the sheet. For a vanilla id, the sheet and the owner\'s review are the evidence for what it says.'),
+        ('R6', f'The community REGULAR_VOX export is NOT the bank the packs write: 0 of the {bank["ids"]} pack-bank ids appear in it, while the community ROBBERS_MISSION_GEN export DOES match the packs (196/202 tokoyami, 213/220 marine). Treat every id→line pair for the pack bank as UNVERIFIED by that sheet; only Hila\'s own list (hila_regular_vox.csv) and the slot table name those ids\' text. See finding F1.'),
         ('R7', 'char_rust: the 1,046 ids are measured, the lines are not. The re-key (D76) stays blocked until a game extraction names them. Do not fill slots for them.'),
         ('R8', 'slot → bank → id tables the packs are built from live in voice_lines_vox/targets/ (pinned to the zips by tests/test_stream_tables.py); this workbook folds them into the regular_vox and slots tabs.'),
         ('', ''),
         ('FINDINGS', ''),
-        ('F1', 'ID-SPACE MISMATCH (measured 2026-11-27): 0 of 885 pack-bank ids are in the community regular_vox export (20,404 rows, 20,403 ids). The robbers_mission_gen export matches the packs (196/202 and 213/220) — so the ids are real, the regular_vox tab simply covers a different bank than the one the packs write. The 20,404-row table is kept here because it is the only id→line evidence for ITS bank; it cannot verify the pack bank.'),
-        ('F2', 'The reference pack writes 887 regular_vox files: the 885 ids in Hila\'s list plus 124616049 and 134711817, which appear in NO tracked table (noted, unused).'),
+        ('F1', f'ID-SPACE MISMATCH (measured 2026-11-27): 0 of {bank["ids"]} pack-bank ids are in the community regular_vox export (20,404 rows, 20,403 ids). The robbers_mission_gen export matches the packs (196/202 and 213/220) — so the ids are real, the regular_vox tab simply covers a different bank than the one the packs write. The 20,404-row table is kept here because it is the only id→line evidence for ITS bank; it cannot verify the pack bank.'),
+        ('F2', f'The reference pack writes {stats["tokoyami_regular"]} regular_vox files, and they are Hila\'s {bank["ids"]} ids. The sheet (hila_regular_vox.csv) lists 124587299 and 134605380 twice each: its 887 rows are 885 ids as imported, and the two ids the pack has and the sheet lacks — 124616049 and 134711817 — are the ids those two rows really are (hila_id_corrections.csv, D132). The cut table and every table keyed on it carry the corrected ids.'),
         ('F3', 'Marine VO for Rust carries 1 id that also sits in the community robbers_mission_gen export; char_rust and regular_vox (community) share 0. Rust\'s own bank question (D71) stays open; the pack writes the shared bank.'),
         ('F4', 'Miranda pack heard in game and works (2026-11-25, user report). Geralt and Arivus packs have NOT been heard. Evidence vs assumption: the spreadsheet marks every row measured vs derived; nothing here is in-game-verified beyond the Hila pack.'),
         ('F5', 'The Marine reference pack also carries 55 Wwise Vorbis files in char_rust (fmt tag 0xFFFF), on top of Tokoyami’s 27 — none of them decodable with the ADPCM codec. Any dedicated-bank pack must filter Vorbis out the same way (measurement, 2026-11-28).'),
@@ -628,7 +677,7 @@ def tab_readme(data, stats):
         ('robbers_mission_gen', 'the objective-callout bank: community text for 1,722 ids, plus Sydney’s .docx mission-chatter table (224 rows; 145 backfill audio-only community rows, 1 new id), plus machine transcripts from the two reference packs (202 + 220 files)'),
         ('char_sydney', 'Sydney, complete as a bank in three sources: community CSV (1,037), the .docx’s char_sydney table (1,077) and its .pdf print; union, one row each with in_csv/in_docx/in_pdf flags. The .docx’s second table is Sydney-voiced mission chatter — her robbers_mission_gen lines — and lives in that tab, not here'),
         ('char_rust', 'the measured char_rust bank (1,046 ids from Marine VO for Rust), with machine transcripts — slots unknown, see R7'),
-        ('slots', 'Hila intent slots: uses, semantic-fit score/status, vanilla-removed reason, per-pack take file; the pack coverage view'),
+        ('slots', 'Hila intent slots: uses, semantic-fit score/status, vanilla-removed reason, the ids left vanilla on purpose, per-pack take file; the pack coverage view'),
         ('packs', 'the packs as they stand: route, bank, source, file counts, who heard them, rebuild commands — and which two were retired and deleted 2026-11-28 (D89)'),
         ('format', 'the .stream file format contract (container, IMA ADPCM block, byte-rate rule, Vorbis exception, variants, codec pointer) — moved here from the deleted analysis doc'),
         ('install', 'how to install and check a pack, and what was tried before (the dropped BeardLib route, D61) — moved here from the deleted install doc'),
@@ -651,8 +700,13 @@ def tab_readme(data, stats):
 SOURCES_FIELDS = ['source', 'role', 'rows', 'what_it_is', 'notes']
 
 def tab_sources(data, stats):
+    bank = hila_bank(data)
+    removed = data['hila'][3]
+    rust, hoxton, _ = data['targets']
+    written_g = sum(1 for r in rust.values() if r['written'] == 'yes')
+    written_a = sum(1 for r in hoxton.values() if r['written'] == 'yes')
     S = [
-        ('references/sheets/PAYDAY 2 Sound files - regular_vox.csv', 'community export (used via sheets/regular_vox.csv)', '20,404', 'The community regular_vox tab, status block intact; imported in full 2026-11-26 (D81)', 'NOT the bank the packs write (0/885 id overlap — finding F1); kept as the id→line evidence for its own bank'),
+        ('references/sheets/PAYDAY 2 Sound files - regular_vox.csv', 'community export (used via sheets/regular_vox.csv)', '20,404', 'The community regular_vox tab, status block intact; imported in full 2026-11-26 (D81)', f"NOT the bank the packs write (0/{bank['ids']} id overlap — finding F1); kept as the id→line evidence for its own bank"),
         ('voice_lines_vox/sheets/regular_vox.csv', 'used (regular_vox tab)', '20,404 (20,403 ids + 1 dup id 1052460785, kept not merged)', 'Normalized community table: id,who,what,notes,needs_review; 29 needs_review; 22 speakers (Cop (static) 3,159 · Cop 2,291 · Chains 1,911)', 'Generated by tools/import_voiceline_sheet.py; status block re-checked FULL at import'),
         ('references/sheets/PAYDAY 2 Sound files - robbers_mission_gen.csv', 'community export (used via sheets/robbers_mission_gen.csv)', '5,499', 'Community robbers_mission_gen tab (measured): 1,811 rows carry a `who` (1,720 with a line), 1,722 carry a line, 3,686 carry neither', 'Matches the pack banks (196/202 tokoyami, 213/220 marine share ids)'),
         ('voice_lines_vox/sheets/robbers_mission_gen.csv', 'used (robbers_mission_gen tab)', '5,499', 'Normalized: id,who,what,notes,needs_review', 'The usable part is the 1,722 text rows; the rest wait for text (Sydney .docx covers 145 of them)'),
@@ -662,21 +716,23 @@ def tab_sources(data, stats):
         ('references/sheets/Syndey Voicelines.pdf', 'used (char_sydney tab; flags)', '68 pages, 1,301 ids', 'The same document printed; id set = both .docx tables together', 'Line text is not re-parsed from the print; flags only'),
         ('references/sheets/Bodhi Voicelines.zip', 'used (bodhi tab)', '1,351 rows / 1,344 distinct ids / 25 tabs', 'Bodhi Voicelines.xlsx — the only Bodhi data in the repository', 'Blank Sheet (6 rows of notes) excluded; robbers_mission_gen tab carries 245 ids, sheet-specific'),
         ('references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv', 'used (heister_callouts tab)', '230 parsed event entries', 'Community callout table: g/p/v general/specials/… event names with meanings; used for manual keybinds and the dropped route', 'Event NAMES, not numeric ids; not the bank the packs write; Heister sheet\'s own caveats apply'),
-        ('voice_lines_vox/hila_regular_vox.csv', 'used (hila fields in regular_vox tab)', '887 rows / 885 ids (list has 2 repeated ids)', 'Hila\'s regular_vox line list: id, speech, category — the provenance of the pack bank', 'The 885 ids the stream packs write; NOT in the community export (F1)'),
-        ('voice_lines_vox/hila_stream/hila_intent_cuts.csv', 'used (regular_vox, slots)', '885', 'Hila id → speech/category/intent/slot/cut_line — the authoritative cut table for the packs', 'Source of slot and cut_line cells'),
-        ('voice_lines_vox/hila_stream/hila_semantic_fit.csv', 'used (slots)', '79 slots', 'Semantic fit 0–10 per slot vs game intention; status kept/replaced_tts/removed', 'Score drives the vanilla-removal rule (<8 → vanilla unless a take exists)'),
-        ('voice_lines_vox/hila_stream/removed_slots.csv', 'used (regular_vox, slots)', '17 slots / 162 ids', 'Slots left vanilla by the sub-8 rule, with what they replaced and why', 'Builders refuse to pick for these; pack leaves the ids alone'),
+        ('voice_lines_vox/hila_regular_vox.csv', 'used (hila fields in regular_vox tab)', f"{stats['hila_sheet_rows']} rows / {stats['hila_sheet_ids']} ids as imported; {bank['ids']} after the 2 corrections (hila_id_corrections.csv)", 'Hila\'s regular_vox line list: id, speech, category — the provenance of the pack bank', f"The {bank['ids']} ids the stream pack keys on; NOT in the community export (F1)"),
+        ('voice_lines_vox/hila_stream/hila_id_corrections.csv', 'used (regular_vox)', '2 rows', 'The two sheet rows that repeat an id, and the id each really is, with the evidence', 'The sheet file stays as imported; the cut table and the tables keyed on it carry the corrected ids (D132)'),
+        ('voice_lines_vox/hila_stream/hila_intent_cuts.csv', 'used (regular_vox, slots)', f"{bank['ids']}", 'Hila id → speech/category/intent/slot/cut_line — the authoritative cut table for the packs', 'Source of slot and cut_line cells'),
+        ('voice_lines_vox/hila_stream/hila_semantic_fit.csv', 'used (slots)', f"{len(read_csv(ML / 'hila_semantic_fit.csv'))} slots", 'Semantic fit 0–10 per slot vs game intention; status kept/replaced_tts/removed', 'Score drives the vanilla-removal rule (<8 → vanilla unless a take exists)'),
+        ('voice_lines_vox/hila_stream/removed_slots.csv', 'used (regular_vox, slots)', f"{len(removed)} slots / {bank['removed_ids']} ids", 'Slots left vanilla by the sub-8 rule, with what they replaced and why', 'Builders refuse to pick for these; pack leaves the ids alone'),
+        ('voice_lines_vox/hila_stream/hila_vanilla_ids.csv', 'used (regular_vox, slots, packs)', f"{bank['vanilla']} ids", 'Ids the pack leaves vanilla although their slot ships: the id, its line, its slot and the reason', 'A slot answers every id routed to it with one clip, so an id whose own line means something else would play a wrong line; the builder refuses to write these and the manifest records why (D132)'),
         ('voice_lines_vox/hila_stream/hila_vorbis_ids.csv', 'used (regular_vox, format)', '27 ids', 'The shared ids the vanilla bank streams as Wwise Vorbis (fmt 0xFFFF)', 'No ADPCM pack can write them; vanilla plays; excluded from every pack'),
         ('voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv', 'used (miranda_transcripts tab)', '866', 'Whisper transcripts + hand corrections for the 866 source oggs in Голос Лоусон.7z', 'corrected_transcript wins; whisper_transcript kept for diff'),
         ('voice_lines_vox/miranda_lawson/hila_stream_takes.csv', 'used (slots)', '76 rows / 61 slots', 'Hand-curated clip per Miranda slot (file + time range)', 'The pack\'s clip list; 6-take pools for call_teammate.hey_you, move.generic, civ.down'),
-        ('voice_lines_vox/hila_stream/hila_intent_fit.csv', 'not imported', '79', 'Generated fit scores per slot', 'Superseded by hila_semantic_fit.csv for the keep/remove decision; kept for reference'),
-        ('voice_lines_vox/hila_stream/hila_slot_pieces.csv', 'not imported', '62', 'Build record of exact cuts', 'Per-slot drill-down; nothing in the workbook needs it (pack manifests hold id→clip)'),
-        ('voice_lines_vox/hila_stream/hila_to_miranda_mapping.csv', 'not imported', '885', 'Hila id → heuristic Miranda file hint', 'A suggestion table; the picks table wins'),
+        ('voice_lines_vox/hila_stream/hila_intent_fit.csv', 'not imported', f"{len(read_csv(ML / 'hila_intent_fit.csv'))}", 'Generated fit scores per slot', 'Superseded by hila_semantic_fit.csv for the keep/remove decision; kept for reference'),
+        ('voice_lines_vox/hila_stream/hila_slot_pieces.csv', 'not imported', f"{len(read_csv(ML / 'hila_slot_pieces.csv'))}", 'Build record of exact cuts', 'Per-slot drill-down; nothing in the workbook needs it (pack manifests hold id→clip)'),
+        ('voice_lines_vox/hila_stream/hila_to_miranda_mapping.csv', 'not imported', f"{bank['ids']}", 'Hila id → heuristic Miranda file hint', 'A suggestion table; the picks table wins'),
         ('voice_lines_vox/hila_stream/ogg_phrase_splits.csv', 'not imported', '866', 'Per-ogg phrase boundaries used when cutting barks', 'Build input; not a line mapping'),
-        ('voice_lines_vox/hila_stream/slot_event_ids.csv', 'used (Geralt_VO_over_Rust event redirects)', '79', 'Slot → PAYDAY 2 bark event names (PlayerSound:say)', 'Used by Geralt_VO_over_Rust (<redirect prefix="rb16"/>, D99); Hila stream pack keys on numeric ids instead'),
+        ('voice_lines_vox/hila_stream/slot_event_ids.csv', 'used (Geralt_VO_over_Rust event redirects)', f"{len(read_csv(ML / 'slot_event_ids.csv'))}", 'Slot → PAYDAY 2 bark event names (PlayerSound:say)', 'Used by Geralt_VO_over_Rust (<redirect prefix="rb16"/>, D99); Hila stream pack keys on numeric ids instead'),
         ('voice_lines_vox/geralt/rust_beardlib_takes.csv', 'used (Geralt_VO_over_Rust)', '36', 'All 36 Geralt takes → OGG trim windows, <random> pools, and rb16 bark event redirects', '29 bark slots (civ.down x4, inspire.faster x2, mask.go x2) + 2 summon callouts (f21ab_sin, f21d_sin)'),
-        ('voice_lines_vox/targets/rust_shared_regular_vox.csv', 'used (regular_vox written_geralt, packs)', '885', 'Slot → bank → id for Rust on the shared bank; written=315 (Geralt pack)', 'Generated by tools/build_stream_tables.py; pinned by tests/test_stream_tables.py'),
-        ('voice_lines_vox/targets/old_hoxton_shared_regular_vox.csv', 'used (regular_vox written_arivus, packs)', '885', 'Same for Old Hoxton; written=324 (Arivus pack)', 'Same generator, same pin'),
+        ('voice_lines_vox/targets/rust_shared_regular_vox.csv', 'used (regular_vox written_geralt, packs)', f"{len(rust)}", f'Slot → bank → id for Rust on the shared bank; written={written_g} under the current slot table (the deleted Geralt stream zip held 315)', 'Generated by tools/build_stream_tables.py; pinned by tests/test_stream_tables.py'),
+        ('voice_lines_vox/targets/old_hoxton_shared_regular_vox.csv', 'used (regular_vox written_arivus, packs)', f"{len(hoxton)}", f'Same for Old Hoxton; written={written_a} under the current slot table (the deleted Arivus stream zip held 324)', 'Same generator, same pin'),
         ('voice_lines_vox/targets/rust_dedicated_char_rust.csv', 'used (char_rust tab)', '1,046', 'Measured char_rust ids (Marine VO for Rust pack); slots unknown', 'The re-key table (D76); refuses to fill without a game extraction'),
         ('references/voice/Tokoyami Hila.7z', 'used (transcripts; format evidence)', '887 regular_vox + 202 robbers_mission_gen', 'The reference .stream pack; proof of the id-keyed route', '1,062 files ADPCM; 27 regular_vox are Vorbis (nothing copied into dist/)'),
         ('Marine VO for Rust.7z.001/.002 (removed from references/voice/ 2026-11-29, D115)', 'archived transcripts + char_rust measurement', '1,046 char_rust + 220 robbers_mission_gen', 'The reference Rust pack; the measured char_rust bank', 'g36x_any (prefix rb16) redirected to four rust_med_kill OGGs in its main.xml; archive removed in D115, transcripts and measured ids retained'),
@@ -685,7 +741,7 @@ def tab_sources(data, stats):
         ('references/voice/GERALT VOICE (PAYDAY 2).zip', 'used (transcripts; pack audio)', '36 mp3s (CP866 names)', 'Purpose-authored Geralt barks: 29 slots (with 5 alternates) + 2 callouts (Hila, Hoxton)', 'TTS; file names decode cp866; all 36 takes ship in Geralt_VO_over_Rust.zip'),
         ('ARIVUS VOICE (PAYDAY 2).zip (removed from references/voice/ 2026-11-29, D115)', 'archived transcripts', '18 mp3s', 'Purpose-authored Arivus barks, 18 slots', 'TTS; unverified by ear; archive removed in D115 with the retired stream pack (D89)'),
         ('voice_lines_vox/vo_transcripts.csv', 'used (transcripts tab; every transcript column)', str(stats['transcripts_total']) + ' rows', 'Machine transcription of every audio file above (pocketsphinx, 2026-11-27)', 'Unverified drafts; the engine column says so on every row; 27 Vorbis rows are untranscribable here'),
-        ('dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip', 'pack (packs tab)', '699 .stream files', 'The shipped Hila pack (manifest: hila_stream_map.csv, 885 rows)', 'Heard in game 2026-11-25 (user): works'),
+        ('dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip', 'pack (packs tab)', f"{bank['written']} .stream files", f"The shipped Hila pack (manifest: hila_stream_map.csv, {bank['ids']} rows)", 'Heard in game 2026-11-25 (user): works'),
         ('dist/Geralt/Geralt_VO_over_Rust.zip', 'pack (packs tab)', '36 .ogg files + hooks/beardlib_sound_fix.lua', 'The shipped Geralt-over-Rust BeardLib <Sounds> pack (manifest: geralt_rust_vo_map.csv, 36 rows)', 'Mirrors Marine VO for Rust <redirect prefix="rb16"/> + fixes BeardLib 5.2.0 SoundManager lifecycle bugs (D99)'),
         ('Geralt_VO_over_Rust_Stream.zip (deleted from dist/ 2026-11-28, D89)', 'pack (packs tab)', '315 .stream files', 'The Geralt pack, retired and deleted from dist/ 2026-11-28 (D89); manifest: geralt_rust_stream_map.csv', 'Never heard in game; kept visible for the record, not installable'),
         ('Arivus_VO_over_Hoxton_Stream.zip (deleted from dist/ 2026-11-28, D89)', 'pack (packs tab)', '324 .stream files', 'The Arivus pack, retired and deleted from dist/ 2026-11-28 (D89); manifest: arivus_hoxton_stream_map.csv', 'Never heard in game; carried the borrowed Geralt \'Hoxton.\' callout; not installable'),
@@ -694,6 +750,7 @@ def tab_sources(data, stats):
     return SOURCES_FIELDS, [dict(source=s, role=r, rows=n, what_it_is=w, notes=nn) for s, r, n, w, nn in S]
 
 def tab_format(data):
+    bank = hila_bank(data)
     vorbis_ids = [r['hila_id'] for r in read_csv(ML / 'hila_vorbis_ids.csv')]
     B = [
         ('what_this_tab_is', 'The .stream file format the stream packs write, and WHY the game plays them. Moved here verbatim-in-substance from docs/tokoyami-hila-voice-mod-analysis.md (deleted 2026-11-28); the dissection of Tokoyami Hila.7z is the evidence.'),
@@ -701,7 +758,7 @@ def tab_format(data):
         ('bank_folders', 'regular_vox = the shared bank (original crew; every pack here writes it) · robbers_mission_gen = heist-scripted mission chatter · char_<module> = dedicated heister banks (char_rust, char_sydney, char_joy…) · safehouse_vo = safe house. The packs write regular_vox; the re-key (char_rust) is blocked on the id map (D76).'),
         ('bank_modules', 'NEVER MIX THE BANKS. Rust is switch rb16 (dedicated bank char_rust); Old Hoxton is switch rb5 and his lines are the shared bank — no documented char_hoxton folder exists and none is tracked. A file written to a folder the heister does not stream from is inert, and it replaces the wrong heister’s line if that other heister streams from it. The packs write the shared bank; whether Rust barks from it is the open question O1 (one in-game install decides it).'),
         ('reference_pack', 'Tokoyami Hila.7z (“Tokoyami Towa Voice for Hila”, the evidence this format comes from): main.xml with one <Hooks> node → hooks/localization.lua renaming Hila → “Towa” (cosmetic; audio works without it); 1,089 .stream files — regular_vox 887, robbers_mission_gen 202; 1,062 IMA ADPCM + 27 Wwise Vorbis; two DDS-wrapped ecp_female.texture icons. No <Sounds>, no BeardLib module, no OGG — the soundbanks are the entire mod.'),
-        ('reference_pack_ids', 'the 887 regular_vox files are the 885 hila_regular_vox ids plus 124616049 and 134711817, which appear in NO tracked table (noted, unused — do not adopt them). The 202 robbers files: 196 ids sit in the community robbers_mission_gen export; 6 do not.'),
+        ('reference_pack_ids', f'the 887 regular_vox files are Hila\'s {bank["ids"]} ids. The sheet lists 124587299 and 134605380 twice each, and the two ids the pack has and the sheet lacks are the ids those rows really are: the pack writes one and the same clip under 124587299 as under the three other "Hang on." ids, one and the same clip under 124616049 as under the two medic-bag ids and 401122076 ("I dropped an ammo bag."), and the shared 25 ms stub under 134605380 and 134711817. Its audio is Tokoyami Towa\'s replacement voice, not Hila\'s, so what it shows is which ids its author treated as the same line — and it cannot say which of the two stub ids is "Hey, Hoxton." and which is "Out.": the sheet\'s own row order is the evidence there, and it puts 134711817 at "Out." (hila_id_corrections.csv, D132). The 202 robbers files: 196 ids sit in the community robbers_mission_gen export; 6 do not.'),
         ('', ''),
         ('CONTAINER (RIFF, 64-byte header, both variants)', ''),
         ('mono_layout', '0000 RIFF size=filesize-8 WAVE · 000c "fmt " payload 24 · 0014 wFormatTag 2 (IMA ADPCM) channels 1 · 0018 sample rate 44100 · 001c byte rate 24804 · 0020 block align 36, 4 bits/sample, cbSize 6 · 0028 six-byte Wwise tail 00 00 04 00 00 00 · 002e "JUNK" 4 zeros · 003a "data" <size> · 0040 audio'),
@@ -726,7 +783,9 @@ def tab_format(data):
     ]
     return KV_FIELDS, [dict(key=k, value=v) for k, v in B]
 
-def tab_install():
+def tab_install(data):
+    bank = hila_bank(data)
+    removed = data['hila'][3]
     B = [
         ('what_this_tab_is', 'How to install, check and uninstall the VO pack — and what was already tried. Moved here from docs/pd2-voice-mod-install.md (deleted 2026-11-28). The decision to keep only the id-keyed route is D61 in docs/pd2-las/DECISIONS.md.'),
         ('prerequisites', 'Any BLT / SuperBLT build. No BeardLib, no Lua, no XAudio API, nothing to enable in the mod list beyond the mod itself.'),
@@ -735,7 +794,7 @@ def tab_install():
         ('layout', 'PAYDAY 2/\n └─ mods/\n     └─ <Mod Folder>/            ← folder name is free-form, one folder deep\n         ├─ main.xml              ← <mod name="…"> and nothing else; BLT serves the files\n         ├─ mod.txt               ← makes the folder appear in the main-menu mod list\n         ├─ README.txt\n         ├─ <pack>_stream_map.csv     ← build manifest: id → slot → clip\n         └─ soundbanks/streamed/regular_vox/<id>.stream   ← one file per written voice-line id'),
         ('steps', '1. Unzip the pack into PAYDAY 2/mods/ so that mods/<Mod Folder>/main.xml exists (one folder deep — double nesting is the classic failure).\n2. Start the game.\n3. Play a heist as the pack\'s heister (or with them as AI teammate).\n4. Nothing in mods/logs/ is expected: the pack has no Lua and no loader API to fail.'),
         ('uninstall', 'Remove the folder, or toggle the mod off in the main-menu list. Nothing is written anywhere else; removal is complete.'),
-        ('if_a_line_still_sounds_vanilla', 'It is one of: (a) the 27 Vorbis ids (format tab) — no pack can fix those; (b) a slot left vanilla by rule (removed_slots; slots with no take); (c) another pack installed after this one writing the same ids — last wins; (d) Rust barks from char_rust, not regular_vox — the shared bank pack then changes everyone else, not Rust (open question O1; docs/pd2-las/in-game-checklist.md 1e).'),
+        ('if_a_line_still_sounds_vanilla', f'It is one of: (a) the {bank["vorbis"]} Vorbis ids (format tab) — no pack can fix those; (b) a slot left vanilla by rule (removed_slots; slots with no take); (c) one of the {bank["vanilla"]} ids left vanilla on purpose because its own line means something else than its slot\'s clip (hila_vanilla_ids.csv — the manifest\'s skipped column says so per id); (d) another pack installed after this one writing the same ids — last wins; (e) Rust barks from char_rust, not regular_vox — the shared bank pack then changes everyone else, not Rust (open question O1; docs/pd2-las/in-game-checklist.md 1e).'),
         ('verify_offline', 'make -sC tools/pd2-las voices_stream   # rebuild + print state (is: tracked)\nunzip -p <pack>.zip "<folder>/soundbanks/streamed/regular_vox/712675.stream" > 712675.stream\npython tools/pd2-las/wwise_ima.py 712675.stream --wav 712675.wav   # header, duration, audio'),
         ('', ''),
         ('TROUBLESHOOTING THE INSTALL (from the dropped-route post-mortem, still applies to the .stream route)', ''),
@@ -752,7 +811,7 @@ def tab_install():
         ('xp', 'If you ever rebuild a BeardLib/OGG pack: prerequisites were SuperBLT (blt.xaudio — vanilla BLT/BLT4 errors "Sounds module requires the XAudio API!") and BeardLib 5.x; SoundsModule resolves paths relative to the mod folder, substitutes <id>.ogg for missing <path>, and CheckSoundID intercepts every posted sound comparing (id, prefixes). The pack shipped 78 clips over 176 bark events with mod.txt present. It still did not play. Do not resurrect it without a new reason.'),
         ('', ''),
         ('PACK NOTES', ''),
-        ('hila_pack', 'Miranda over Hila: 699 .stream files (661 s), all of Hila\'s 885 ids minus 27 Vorbis and the 162 below-fit ids of the 17 removed slots. Manifest hila_stream_map.csv. Heard in game (user, 2026-11-25): works; two clips were re-cut after that report (civ.down, call_teammate.hey_you), so the tracked bytes are newer than what was heard.'),
+        ('hila_pack', f'Miranda over Hila: {bank["written"]} .stream files — all of Hila\'s {bank["ids"]} ids minus {bank["vorbis"]} Vorbis, the {bank["removed_ids"]} below-fit ids of the {len(removed)} removed slots, and the {bank["vanilla"]} ids left vanilla on purpose. Manifest hila_stream_map.csv: one row per id, and the skipped column says why an id is not written. Heard in game (user, 2026-11-25): works; clips were re-cut after that report (2026-12-01/02) and the slot routing was corrected on 2026-12-03 (D132), so the tracked bytes are newer than what was heard.'),
         ('geralt_vo_rust', 'Geralt_VO_over_Rust (D99): 36 mono 44.1 kHz Ogg Vorbis takes across 29 bark slots (<random> on civ.down x4, inspire.faster x2, mask.go x2) + 2 summon shouts (f21ab_sin Hila, f21d_sin Old Hoxton) = 45 bark events on prefix="rb16", mirroring Marine VO for Rust\'s <Sounds> layout plus hooks/beardlib_sound_fix.lua so BeardLib 5.2.0 keeps XAudio buffers alive across Setup:unload_packages into heists. Extract into PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/ (or mods/). Uncovered Rust lines stay vanilla.'),
         ('geralt_pack', 'Geralt_VO_over_Rust_Stream (historical): 315 .stream files for the 29 slots the set carries (alternate takes civ.down (2..4), mask.go (2), inspire.faster (2) left unused). Retired and deleted from dist/ 2026-11-28 (D89); superseded by Geralt_VO_over_Rust (D99).'),
         ('arivus_pack', 'Arivus over Old Hoxton: 324 .stream files — 18 slots the set carries plus call_teammate.hey_you, which plays the GERALT \'Hoxton.\' callout (borrowed per the user\'s 2026-11-25 decision); that slot is Geralt\'s voice. The pack otherwise is Arivus\'s. Hog: Old Hoxton is on the shared bank, so the pack replaces the line for every heister on regular_vox, not for Hoxton alone. Retired and deleted from dist/ 2026-11-28 (D89); never heard in game.'),
@@ -763,6 +822,8 @@ def tab_install():
 COV_FIELDS = ['metric', 'value', 'notes']
 
 def tab_coverage(data, stats):
+    bank = hila_bank(data)
+    removed = data['hila'][3]
     t = data['transcripts']
     def cnt(pred):
         return sum(1 for r in t if pred(r))
@@ -776,12 +837,13 @@ def tab_coverage(data, stats):
         ('regular_vox — community export declares', '20,343 rows (20,293 complete · 50 partial · 0 incomplete · 32 marked (?))', 'status block of the export; the block is stale — rows were added after it was written'),
         ('regular_vox — rows held / distinct ids', f"{stats['regular_rows']:,} / {stats['regular_distinct']:,}", 'one repeated id (1052460785) kept, not merged; 29 rows carry needs_review'),
         ('regular_vox — speakers (top 3)', top, '22 speakers in the export'),
-        ('regular_vox ∩ Hila pack bank (885)', '0', 'MEASURED: the pack bank\'s 885 ids appear nowhere in the community export — the export is a different bank than the one the packs write (finding F1)'),
-        ('Hila pack bank — in this workbook', f"{stats['hila_rows']} rows, all 885 ids", 'two of the list\'s 887 rows repeat ids; all 885 appear as hila-dlc-bank rows'),
-        ('Tokoyami regular_vox transcription', f"{stats['tokoyami_regular']} of 887 files, {stats['tokoyami_nonempty']} non-empty drafts", 'pocketsphinx; cross-checked against hila_regular_vox speech text — see match columns'),
+        (f'regular_vox ∩ Hila pack bank ({bank["ids"]})', '0', f'MEASURED: the pack bank\'s {bank["ids"]} ids appear nowhere in the community export — the export is a different bank than the one the packs write (finding F1)'),
+        ('Hila pack bank — in this workbook', f"{stats['hila_rows']} rows, all {bank['ids']} ids", f"the list's {stats['hila_sheet_rows']} rows are {stats['hila_sheet_ids']} ids as imported (two rows repeat an id); the two corrections make it {bank['ids']} ids, all of them hila-dlc-bank rows"),
+        ('Hila pack bank — written / left vanilla', f"{bank['written']} written · {bank['vorbis']} Vorbis · {bank['removed_ids']} removed-slot ({len(removed)} slots) · {bank['vanilla']} left vanilla on purpose", 'the pack writes one .stream per written id; every other id plays the vanilla Hila line (R3); the manifest names the reason per id'),
+        ('Tokoyami regular_vox transcription', f"{stats['tokoyami_regular']} of 887 files, {stats['tokoyami_nonempty']} non-empty drafts", 'pocketsphinx; compared with hila_regular_vox speech text — see match columns; the pack is Tokoyami Towa\'s replacement voice, not vanilla Hila (R5), so a low match is expected and does not question the sheet'),
         ('…high match (≥0.6 word overlap)', str(match['high']), 'text and draft agree'),
         ('…partial match (0.35–0.6)', str(match['partial']), 'directionally right, needs review'),
-        ('…low / no match', str(match['low'] + match['no-text']), 'draft does not corroborate the line text'),
+        ('…low / no match', str(match['low'] + match['no-text']), 'the draft is another voice\'s line for that id (R5), so it cannot corroborate the sheet text'),
         ('robbers_mission_gen — declares', '4,220 rows (1,720 complete · 93 partial · 2,407 incomplete · 14 marked (?))', 'status block of the export; stale the same way'),
         ('robbers_mission_gen — rows held / distinct ids', f"{stats['rob_rows']:,} / {stats['rob_distinct']:,}", '5,499 community rows (+13 pack-only, +1 Sydney .docx-only = 5,513 in this tab); 1,868 rows carry a line after the Sydney .docx backfill, 3,645 carry none (measured)'),
         ('robbers_mission_gen — packs present', f"Tokoyami {stats['rob_tok']} files ({stats['rob_tok_in_sheet']} ids in the community tab) · Marine {stats['rob_mar']} files ({stats['rob_mar_in_sheet']} in it)", 'every pack file transcribed; 6 (Tokoyami) and 7 (Marine) ids appear in no community row'),
@@ -796,11 +858,11 @@ def tab_coverage(data, stats):
         ('char_sydney — pdf-only ids (no line text anywhere)', str(stats['sydney_pdf_only']), 'the print adds no id beyond the .docx; flags only'),
         ('robbers_mission_gen — Sydney .docx lines', f"{stats['sydney_rob_docx']} rows ({stats['sydney_rob_backfilled']} backfilled community audio-only rows, {stats['sydney_rob_new']} new id)", 'Sydney-voiced mission chatter from the same .docx; 223 of the 224 sit in the community export (9 word-identical, 75 sharing ≥1 word; wording is Sydney’s own)'),
         ('Bodhi — rows / distinct ids', f"{stats['bodhi_rows']:,} / {stats['bodhi_distinct']:,}", '25 tabs; the only Bodhi data in the tree; blank tab excluded'),
-        ('packs — Miranda_Lawson_VO_over_Hila_Stream', '699 .stream files · 62 slots · 885 ids mapped', 'heard in game 2026-11-25 (user): works'),
+        ('packs — Miranda_Lawson_VO_over_Hila_Stream', f"{bank['written']} .stream files · {bank['written_slots']} slots · {bank['ids']} ids mapped", 'heard in game 2026-11-25 (user): works; rebuilt 2026-12-03 with the corrected slot routing (D132), so the tracked bytes are newer than what was heard'),
         ('packs — Geralt_VO_over_Rust', '36 .ogg files · 29 slots + 2 callouts · 45 bark events on rb16', 'BeardLib <Sounds> + Lua XAudio lifecycle fix (D99); uncovered Rust lines stay vanilla'),
         ('packs — Geralt_VO_over_Rust_Stream', '315 .stream files · 29 slots', 'RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game'),
         ('packs — Arivus_VO_over_Hoxton_Stream', '324 .stream files · 19 slots (18 + call_teammate.hey_you)', 'RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout'),
-        ('machine transcription — engine', 'pocketsphinx 5.x en-us', 'whisper models unreachable from this environment (HF/Azure blocked); every draft is unverified and flagged'),
+        ('machine transcription — engine', 'pocketsphinx 5.x en-us', 'the usual whisper model hosts are unreachable from this environment (HF/Azure blocked); Whisper small ships as pinned npm weights and checks the pack clips only (D129); every draft here is unverified and flagged'),
         ('machine transcription — coverage', f"{stats['transcripts_total']:,} files, {stats['transcripts_done']:,} transcribed, {stats['transcripts_vorbis']} Vorbis (not decodable)", 'Voices transcribed: Tokoyami regular_vox + robbers_mission_gen, Marine char_rust + robbers_mission_gen, Mira/Geralt/Arivus takes, 4 medic_kill takes'),
         ('Miranda source oggs — transcribed', '866/866 (whisper + hand corrections)', 'hila_stream/miranda_transcripts_corrected.csv; corrected_transcript is the text of record'),
         ('needs_review — regular_vox rows', str(sum(1 for r in comm if r['needs_review'] == 'yes')), 'community flags; plus machine-draft rows everywhere'),
@@ -815,7 +877,9 @@ def build_all(emit_xlsx=True, out_dir: Path = OUT_DIR, out_xlsx: Path = OUT_XLSX
     hila = load_hila()
     targets = load_targets()
     transcripts, by_id = load_transcripts()
-    stats = {'transcripts_total': len(transcripts),
+    sheet_rows, sheet_ids = load_hila_sheet()
+    stats = {'hila_sheet_rows': len(sheet_rows), 'hila_sheet_ids': len(sheet_ids),
+             'transcripts_total': len(transcripts),
              'transcripts_done': sum(1 for t in transcripts if t['transcript']),
              'transcripts_vorbis': sum(1 for t in transcripts if t['fmt'] == 'vorbis'),
              'char_rust_rob_overlap': sorted({r['id'] for r in read_csv(TARGETS / 'rust_dedicated_char_rust.csv')}
@@ -886,7 +950,7 @@ def build_all(emit_xlsx=True, out_dir: Path = OUT_DIR, out_xlsx: Path = OUT_XLSX
     add('packs', pack_fields, pack_rows)
     fmt_fields, fmt_rows = tab_format(data)
     add('format', fmt_fields, fmt_rows)
-    add('install', KV_FIELDS, tab_install()[1])
+    add('install', KV_FIELDS, tab_install(data)[1])
     call_fields, call_rows = tab_callouts()
     add('heister_callouts', call_fields, call_rows)
     bod_fields, bod_rows = tab_bodhi()

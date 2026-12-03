@@ -23,6 +23,7 @@ class StreamMod:
     cuts_csv: Path               # voice-line id -> slot table
     vorbis_csv: Path             # ids the vanilla bank streams as Wwise Vorbis
     removed_csv: Path            # slots deliberately left vanilla
+    vanilla_csv: Path            # ids left vanilla although their slot ships
     splits_csv: Path             # source-file phrase windows
     pieces_csv: Path             # per-take build record (regenerated, not shipped)
     fit_csv: Path                # per-slot fit record (regenerated, not shipped)
@@ -35,7 +36,8 @@ class StreamMod:
     zip_date: tuple[int, ...]    # pinned ZipInfo date for byte-stable packs
     target_peak_dbfs: float      # bark-to-bark level match target
     removed_note: str            # the manifest's `skipped` cell for removed ids
-    render_readme: Callable      # (n_files, n_ids, n_vorbis, seconds, n_removed) -> str
+    vanilla_note: str            # the manifest's `skipped` cell prefix for vanilla ids
+    render_readme: Callable      # (n_files, n_ids, n_vorbis, seconds, n_removed, n_vanilla) -> str
     render_mod_txt: Callable     # () -> str
     render_main_xml: Callable    # () -> str
     fit_fn: Callable[[], int] | None = None  # the intent-fitting step, if the mod has one

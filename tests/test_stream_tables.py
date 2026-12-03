@@ -60,7 +60,10 @@ def test_the_written_column_is_the_picks_coverage_minus_the_vorbis_ids():
 
     The two packs that wrote these tables were retired and deleted from `dist/` on 2026-11-28
     (D89), so the coverage is pinned against the pick tables instead of a zip that no longer
-    exists — the tables stay as the record of what the packs carried.
+    exists. The column is derived — the ids whose slot the target's picks name, minus the Vorbis
+    ids — so it answers today's cut table, not the file count of the deleted zips (315 and 324,
+    recorded in the workbook's `packs` tab): the 2026-12-03 slot corrections (D132) moved six ids
+    into slots those picks cover.
     """
     vorbis = set(hila.load_vorbis_ids())
     for target, cfg in tables.TARGETS.items():

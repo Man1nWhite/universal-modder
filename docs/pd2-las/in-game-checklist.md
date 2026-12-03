@@ -115,9 +115,10 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
 The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. 699 `.stream` files named after Hila's voice-line ids, 189 ids left vanilla — 27 Vorbis in
-the vanilla bank, and 162 ids of slots below the semantic-fit floor with no take in either source
-archive (2026-11-25 rebuild; those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
+expect. 692 `.stream` files named after Hila's voice-line ids, 195 ids left vanilla — 27 Vorbis in
+the vanilla bank, 157 ids of slots below the semantic-fit floor with no take in either source
+archive, and 14 ids left vanilla on purpose because their own line means something else than their
+slot's clip (2026-12-03 rebuild, D132; those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
 user installed the previous build and reported it works — the rebuilt pack is NOT yet heard in game.**
 That report also named two clips cut inside a word, which are re-cut below; the rebuilt pack also
 swapped 33 slots to purpose-authored takes from `LAWSON VOICE (PAYDAY 2).7z` and silenced nothing —

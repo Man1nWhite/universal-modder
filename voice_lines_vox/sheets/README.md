@@ -46,7 +46,8 @@ tab's URL); `&sheet=<name>` falls back to the first tab.
 one of `regular_vox`, i.e. the name does not exist. So the re-key's map (D76) is still unfilled.
 
 Which bank a document covers is worth checking before assuming: the `1c3uXGyH…` tab titled
-`regular_vox` is *Hila's* 885-line list, and those are exactly the 885 ids in
+`regular_vox` is *Hila's* line list (887 rows, 885 ids as the sheet has it), and after the two id
+corrections (D132) those are exactly the 887 ids in
 `targets/rust_shared_regular_vox.csv` and `targets/old_hoxton_shared_regular_vox.csv` — the same id
 set for every heister, which is what "shared bank" means (D73) and why a pack that writes it
 replaces the line for everyone.

@@ -9,9 +9,10 @@ The clips come from the mod's takes table, which decides each slot's source —
 a member of one of the mod's 7z archives — and the sub-ranges it keeps; they
 are encoded as IMA ADPCM in Wwise's RIFF container by
 ``tools/pd2-las/wwise_ima.py``. One file per id, dealt round-robin across a
-slot's takes so a repeated bark varies instead of replaying one clip. Ids the
-vanilla bank streams as Wwise Vorbis are left vanilla (only a Wwise encoder
-could write those), as are the ids of removed slots.
+slot's takes so a repeated bark varies instead of replaying one clip. Three
+kinds of id are left vanilla: the ones the vanilla bank streams as Wwise Vorbis
+(only a Wwise encoder could write those), the ids of removed slots, and the ids
+whose own line means something else than their slot's clip.
 
 Everything mod-specific arrives in the config: table paths, archives, the bank
 folder, the manifest name, the pack text. This module takes no mod branches.
@@ -83,6 +84,25 @@ def load_removed(cfg: StreamMod) -> dict[str, dict]:
         for r in csv.DictReader(f):
             if r.get("slot"):
                 out[r["slot"]] = r
+    return out
+
+
+def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
+    """Ids the pack leaves vanilla although their slot ships: id -> the reason.
+
+    A slot answers every id routed to it with one clip, so an id whose own line
+    means something else than that clip (a keyword collision, say) would play a
+    wrong line; the table names those ids and the vanilla line plays instead.
+    """
+    out = {}
+    if not cfg.vanilla_csv.is_file():
+        return out
+    with cfg.vanilla_csv.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            line_id = r[cfg.id_column].strip()
+            if line_id in out:
+                raise SystemExit(f"{cfg.vanilla_csv.name} names {line_id} twice")
+            out[line_id] = (r.get("reason") or "").strip()
     return out
 
 
@@ -160,6 +180,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     vorbis = load_vorbis_ids(cfg)
     picks = load_picks(cfg)
     removed = load_removed(cfg)
+    vanilla = load_vanilla_ids(cfg)
     remove_slots = set(removed)
     slots = {slot for _id, slot, _also in ids}
     unpicked = sorted(slots - picks.keys() - remove_slots)
@@ -169,6 +190,21 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     if unknown:
         raise SystemExit(f"{cfg.vorbis_csv.name} names ids that are not in the cuts table: "
                          + ", ".join(unknown))
+    slot_of = {line_id: slot for line_id, slot, _also in ids}
+    unknown_vanilla = sorted(vanilla.keys() - slot_of.keys())
+    if unknown_vanilla:
+        raise SystemExit(f"{cfg.vanilla_csv.name} names ids that are not in the cuts table: "
+                         + ", ".join(unknown_vanilla))
+    # a vanilla id under a removed slot, or a Vorbis id, is already vanilla: the table would
+    # claim a decision the pack makes anyway
+    redundant = sorted(line_id for line_id in vanilla
+                       if line_id in vorbis or slot_of[line_id] in remove_slots)
+    if redundant:
+        raise SystemExit(f"{cfg.vanilla_csv.name} names ids the pack already leaves vanilla: "
+                         + ", ".join(redundant))
+    silent = sorted(line_id for line_id, reason in vanilla.items() if not reason)
+    if silent:
+        raise SystemExit(f"{cfg.vanilla_csv.name} leaves ids without a reason: " + ", ".join(silent))
 
     # The context manager cleans the scratch tree deterministically, even on error;
     # a bare TemporaryDirectory() leaked it until interpreter shutdown.
@@ -219,20 +255,27 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                     "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
         seconds = 0.0
         removed_ids = 0
+        vanilla_ids = 0
         # A slot's takes cycle across its ids in id order, so a repeated bark varies
         # instead of replaying one clip; the ids are sorted, so the deal is stable.
+        # An id that is not written takes no take: only a written id consumes one.
         dealt: dict[str, int] = {}
         for line_id, slot, also in ids:
             takes = live.get(slot) or picks.get(slot) or []
-            take_index = dealt.get(slot, 0) % len(takes) + 1 if takes else ""
-            if takes:
+            written = slot not in remove_slots and line_id not in vanilla
+            take_index = dealt.get(slot, 0) % len(takes) + 1 if takes and written else ""
+            if takes and written:
                 dealt[slot] = dealt.get(slot, 0) + 1
             if slot in remove_slots:
                 removed_ids += 1
                 skipped = cfg.removed_note
                 start, end = 0.0, 0.0
                 clip_s, frames, blob = 0.0, 0, b""
-                take_index = ""
+            elif line_id in vanilla:
+                vanilla_ids += 1
+                skipped = f"{cfg.vanilla_note}: {vanilla[line_id]}"
+                start, end = 0.0, 0.0
+                clip_s, frames, blob = 0.0, 0, b""
             elif line_id in vorbis and not include_vorbis_ids:
                 blob, start, end, clip_s, frames = clip[(slot, take_index)]
                 skipped = "vorbis id left vanilla"
@@ -249,11 +292,13 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         files[install + cfg.manifest_name] = manifest.getvalue().encode("utf-8")
         n_files = sum(1 for name in files if name.endswith(".stream"))
         files[install + "README.txt"] = cfg.render_readme(
-            n_files, len(ids), len(vorbis), seconds, removed_ids).encode("utf-8")
+            n_files, len(ids), len(vorbis), seconds, removed_ids, vanilla_ids).encode("utf-8")
 
         out_zip = out or cfg.out_zip
         size, sha = write_zip(out_zip, files, cfg.zip_date)
         print(f"wrote {out_zip} ({size} bytes) sha256={sha[:12]}… streams={n_files} "
-              f"ids={len(ids)} takes={len(clip)} removed={removed_ids} audio={seconds:.0f}s")
+              f"ids={len(ids)} takes={len(clip)} removed={removed_ids} vanilla={vanilla_ids} "
+              f"audio={seconds:.0f}s")
         return {"out": out_zip, "bytes": size, "sha": sha, "streams": n_files,
-                "ids": len(ids), "takes": len(clip), "removed": removed_ids, "audio_s": seconds}
+                "ids": len(ids), "takes": len(clip), "removed": removed_ids,
+                "vanilla": vanilla_ids, "audio_s": seconds}

@@ -1,0 +1,15 @@
+hila_id,hila_speech,hila_category,slot,cut_line,reason,date
+14916926,Down the stairs.,Direction,move.up,Up.,"the line sends the crew down and the slot's clip says ""Up.""; there is no down slot and no take to route it to",2026-12-03
+135346911,This the wrong way.,Direction,move.generic,With me.,"the line says the way is wrong and the slot's clips say ""Follow me!"" / ""Moving out."" / ""Come on.""",2026-12-03
+153349992,Down the stairs.,Direction,move.up,Up.,"the line sends the crew down and the slot's clip says ""Up.""; there is no down slot and no take to route it to",2026-12-03
+174322045,Be right there.,Coming,move.right,Right.,"keyword collision on ""right"": the line answers a call and the slot's clip says ""Right.""",2026-12-03
+180206718,"Hurry up, guys.",Direction,move.up,Up.,"keyword collision on ""up"": the line asks the crew to hurry and the slot's clip says ""Up.""",2026-12-03
+253300849,Be right there.,Coming,move.right,Right.,"keyword collision on ""right"": the line answers a call and the slot's clip says ""Right.""",2026-12-03
+257706439,Stay put!,Stay,move.generic,With me.,"the line orders the crew to stay put and the slot's clips say ""Follow me!"" / ""Moving out."" / ""Come on.""",2026-12-03
+378357184,Don't move.,Coming,move.generic,With me.,"the line orders the crew not to move and the slot's clips say ""Follow me!"" / ""Moving out."" / ""Come on.""",2026-12-03
+380599965,Right on!,Direction,move.right,Right.,"keyword collision on ""right"": ""Right on"" is an acknowledgement, not a direction",2026-12-03
+405739105,This the wrong way.,Direction,move.generic,With me.,"the line says the way is wrong and the slot's clips say ""Follow me!"" / ""Moving out."" / ""Come on.""",2026-12-03
+439425193,Right on.,Direction,move.right,Right.,"keyword collision on ""right"": ""Right on"" is an acknowledgement, not a direction",2026-12-03
+495631288,This the wrong way!,Direction,move.generic,With me.,"the line says the way is wrong and the slot's clips say ""Follow me!"" / ""Moving out."" / ""Come on.""",2026-12-03
+545177398,Wrong way.,Direction,move.generic,With me.,"the line says the way is wrong and the slot's clips say ""Follow me!"" / ""Moving out."" / ""Come on.""",2026-12-03
+809728410,Be right there!,Coming,move.right,Right.,"keyword collision on ""right"": the line answers a call and the slot's clip says ""Right.""",2026-12-03

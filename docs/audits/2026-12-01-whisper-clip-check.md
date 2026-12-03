@@ -4,6 +4,13 @@ Date: 2026-12-01. Pack under test: `dist/Miranda/Miranda_Lawson_VO_over_Hila_Str
 (`bbef4bf7…e23637`, 699 `.stream` files → 61 unique clips, one per slot).
 Base commit: `9e56970`. D129.
 
+> Names since: D131 replaced the per-voice tools with one config-driven builder. The checker is now
+> `tools/verify_vo_whisper.py` (`--pack-type hila`), and the takes ↔ report join is
+> `tests/test_vo_takes.py`. The findings below are the 2026-12-01 state; D130 records what was re-cut.
+> The tracked report is the checker's output for the pack as it stands: re-run on the 2026-12-03
+> rebuild (D132) it gave the same 76 clips, transcripts and verdicts (75 MATCH / 1 PARTIAL) and only
+> the per-take id counts moved with the corrected routing.
+
 ## Summary
 
 Downloaded Whisper (small, CTranslate2 int8, run locally — see Method) and transcribed
