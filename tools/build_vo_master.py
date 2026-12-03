@@ -512,7 +512,9 @@ def tab_slots(data):
         rows.append({
             'slot': slot,
             'intent': _first(cut['intent'] for cut in cuts.values() if cut['slot'] == slot) or '',
-            'uses': s.get('uses', ''),
+            # counted from the cut table, not copied from hila_semantic_fit.csv: a re-slot
+            # (D132) moves ids between slots, and a copied column drifts without a sound
+            'uses': len(ids),
             'hila_category': _first(cut['hila_category'] for cut in cuts.values() if cut['slot'] == slot) or '',
             'cut_line': _first(cut['cut_line'] for cut in cuts.values() if cut['slot'] == slot) or s.get('cut_line', ''),
             'semantic_score': s.get('score', ''),

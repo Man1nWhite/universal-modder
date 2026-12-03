@@ -4372,7 +4372,10 @@ from documents, tests and tools, so they never change; the headings are appendix
      stream builder (first row per id) and the workbook (last row per id) no longer disagree.
   4. **Regenerate everything keyed on the id.** The two targets tables (887 rows), the pack, the
      pieces table and the workbook; the numbers the workbook states are computed from the tables
-     instead of written down, so they cannot drift again.
+     instead of written down, so they cannot drift again. The `uses` column of
+     `hila_semantic_fit.csv` and of `removed_slots.csv` follows the cut table (the four slots the
+     re-routing changed, and `nade.generic` at 5), and the workbook's slots tab counts the ids
+     itself.
 - **Measured, not asserted:** the reference pack writes one and the same clip under `124587299`
   as under the three other "Hang on." ids, and one and the same clip under `124616049` as under
   the two medic-bag ids and `401122076` ("I dropped an ammo bag.") — its author grouped ids by

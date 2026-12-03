@@ -1778,3 +1778,16 @@ The 33 TTS MP3 rows remain unverified. No Whisper model was available in this en
 
 A rebuilt stream pack has the same 699 audio streams byte-for-byte as the prior tracked
 pack; only README paths changed. This was not an in-game test.
+
+## 2026-12-03 — the Hila slot routing round (D132)
+
+The owner's review of the workbook and the Hila tables listed ids that played the wrong line in
+game. Eight ids moved to the slot their own line belongs to (`tech.generic` → `tech.drilling`
+x3, the removed `nade.generic` → `nade.grenade` x5); the 14 ids whose own line means something
+else than their slot's clip are left vanilla by table (`hila_vanilla_ids.csv`, the manifest's
+`skipped` column says why per id); the sheet's two mistyped ids were re-keyed to the ids the
+reference pack has (`hila_id_corrections.csv`). The pack was rebuilt (692 `.stream` files,
+620 s), the two targets tables, the pieces table and the workbook regenerated, and the Whisper
+clip check re-run on the rebuilt pack (the same 76 clips, 75 MATCH / 1 PARTIAL). The reference
+pack's audio turned out to be a replacement voice, so it cannot corroborate what a vanilla id
+says. This was not an in-game test.
