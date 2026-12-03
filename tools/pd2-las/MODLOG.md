@@ -1791,3 +1791,16 @@ reference pack has (`hila_id_corrections.csv`). The pack was rebuilt (692 `.stre
 clip check re-run on the rebuilt pack (the same 76 clips, 75 MATCH / 1 PARTIAL). The reference
 pack's audio turned out to be a replacement voice, so it cannot corroborate what a vanilla id
 says. This was not an in-game test.
+
+## 2026-12-03 — take variety for six more Hila slots (D133)
+
+The owner's next upgrade path after D132. 25 takes were added to
+`voice_lines_vox/miranda_lawson/hila_stream_takes.csv` (76 → 101 rows, still 61 slots):
+`revive.hold`, `curse.shit`, `win.generic` and `move.go` to six takes, `ammo.low` to four,
+`tech.generic` to three, dealt round-robin across each slot's ids. Every window was probed
+before the build; the rebuilt pack (the same 692 `.stream` files, 101 takes, 603 s, sha
+`22609b7d9f18…`) was re-checked through the shipped path: 100 MATCH / 1 PARTIAL. An energy
+audit of both edges of every shipped clip came with the round: the new takes are clean (one
+window moved, `curse.shit` take 3), and 25 older clips have an edge within 20 dB of their
+peak — listed in `docs/audits/2026-12-01-whisper-clip-check.md` §8, not re-cut. `ammo.low`
+takes 2–4 are reload directives, not low-ammo lines. This was not an in-game test.

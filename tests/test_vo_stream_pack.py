@@ -41,7 +41,9 @@ EXPECT = {
         "removed_ids": 157,
         "vanilla_ids": 14,
         "streams": 692,
-        "pools": {"call_teammate.hey_you": 6, "civ.down": 6, "move.generic": 6},
+        "pools": {"ammo.low": 4, "call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
+                  "move.generic": 6, "move.go": 6, "revive.hold": 6, "tech.generic": 3,
+                  "win.generic": 6},
     },
 }
 

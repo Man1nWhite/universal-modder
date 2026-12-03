@@ -71,9 +71,13 @@ bleeding OGG cuts, three Mira takes needing an owner decision) are in the audit
 (`docs/audits/2026-12-01-whisper-clip-check.md`); the 2026-12-02 follow-up applied the
 re-cuts, swapped `tech.fix` to a real Miranda directive ("You'll have to do it."), and
 grew the three most-used slots (`call_teammate.hey_you`, `move.generic`, `civ.down`) to
-six verified takes each — 76 rows / 61 slots, dealt round-robin across each slot's ids
-so repeated barks vary. Final re-check: 75 MATCH / 1 PARTIAL (Whisper spells
-"Turret" as TORRENT — the audio is correct), zero DIFFERS, zero NO-SPEECH. The
+six verified takes each. The 2026-12-03 follow-up (D133) grew six more slots the same way —
+`revive.hold`, `curse.shit`, `win.generic` and `move.go` to six takes, `ammo.low` to four,
+`tech.generic` to three — so the table is 101 rows / 61 slots, dealt round-robin across
+each slot's ids so repeated barks vary. `ammo.low` takes 2–4 are reload directives ("Load up
+a thermal clip!", …): the archive has no second low-ammo line. Final re-check of all 101
+clips: 100 MATCH / 1 PARTIAL (Whisper spells "Turret" as TORRENT — the audio is correct),
+zero DIFFERS, zero NO-SPEECH. The
 same checker also covers the Geralt BeardLib OGG pack (`--pack-type geralt`, report at
 `geralt/whisper_clip_check.csv`). The supporting Hila mapping, removal, transcript and
 build datasets are retained under `hila_stream/` because the stream and Geralt

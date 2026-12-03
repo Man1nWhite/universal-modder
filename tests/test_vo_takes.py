@@ -28,8 +28,10 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 76, "slots": 61,
-             "pools": {"call_teammate.hey_you": 6, "move.generic": 6, "civ.down": 6}},
+    "hila": {"rows": 101, "slots": 61,
+             "pools": {"ammo.low": 4, "call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
+                       "move.generic": 6, "move.go": 6, "revive.hold": 6, "tech.generic": 3,
+                       "win.generic": 6}},
     "geralt": {"rows": 36, "slots": 29,
                "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
 }
@@ -182,7 +184,7 @@ def test_hila_whisper_report_is_recorded_per_take():
         transcripts = {r["filename"]: r for r in csv.DictReader(f)}
     with hila.CONFIG.clip_check_csv.open(newline="", encoding="utf-8") as f:
         report = {(r["slot"], r["take_index"]): r for r in csv.DictReader(f)}
-    assert len(report) == 76
+    assert len(report) == 101
     picks = hila.load_picks()
     assert {(slot, str(ti)) for slot, takes_ in picks.items()
             for ti in range(1, len(takes_) + 1)} == set(report)
