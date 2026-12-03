@@ -54,7 +54,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
 
-*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools)
+*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--route-the-mis-slotted-hila-ids-by-what-the-line-says-and-let-a-slot-go-empty)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -4340,4 +4340,54 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Held to:** `tests/test_vo_takes.py`, `tests/test_vo_stream_pack.py`,
   `tests/test_vo_beardlib_pack.py`, `tests/test_vo_cut_edges.py`, `tests/test_one_pack_table.py`
   and `make -sC tools/pd2-las green`.
+- **Status:** holds.
+
+### D132 — Route the mis-slotted Hila ids by what the line says, and let a slot go empty
+- **Decided:** 2026-12-03, from the owner's list of improvement opportunities for the VO
+  packs: the immediate slot-mapping bugs first (`move.up` answering "Down the stairs.",
+  `move.right` answering "Be right there."/"Right on!", `tech.generic` answering
+  "We're drilling!", `move.generic` answering "wrong way", `nade.generic` left vanilla while
+  five clear grenade lines existed, and the two duplicate ids), the larger paths named as
+  later work.
+- **Decision:**
+  1. **Fifty-five ids move to the slot their own line belongs to,** each reviewed by id —
+     nothing is re-derived by keyword, and every moved id adopts its new slot's `intent` and
+     `cut_line`, so a slot still answers one line. The groups: `move.up` keeps the seven ids
+     that say "Up." and gives "Down the stairs." (x2), "Hurry up, guys." and "Go up." to
+     `move.generic`, the slot that already holds "Down.", "Upstairs." and "Straight ahead.";
+     `move.right` keeps "Right."/"To the right."/"Turn right." and gives the three
+     "Be right there." and the two "Right on!" to `move.hold` ("Hold."), which is what the
+     old Miranda core put on them; `tech.generic` gives "We're drilling." (x3) to
+     `tech.drilling` and the six "It's stuck."/"It's jammed." to `tech.drill_jam`;
+     the fifteen `Cops arriving` ids sitting in the removed `assault.ready` move to
+     `assault.incoming` ("Cops incoming.") and "The pigs are retreating!" to
+     `assault.retreat`; the five `Hack paused` ids in `tech.comp` move to `tech.generic`;
+     the five `Grenade` ids and "Wait till it clears!" leave the take-less `nade.generic`
+     for `nade.grenade`/`nade.smoke`; the two `Follow` "Come on!" ids move to `move.follow`
+     and the three `Let's go` ids to `move.go`; `Tie yourself up.` moves to `cop.cuffs` and
+     the two "Stick 'em up!" ids to `cop.hands`, each to the bark its slot answers with.
+  2. **The two duplicate ids keep the row the pack plays today** (`124587299` → `move.hold`
+     "Hang on!", `134605380` → `call_teammate.hey_you` "Hey, Hoxton.") and the second row is
+     deleted, so the table is one row per id again (887 → 885 rows, 885 ids) and the
+     `also_slots` column is empty for every id. The builder and the workbook read that pair
+     differently today (first row wins vs last row wins); neither reading was wrong, and the
+     game only ever heard the first.
+  3. **A slot may now answer no id.** `tech.comp` loses its last five ids and stays in
+     `removed_slots.csv` (its row now says so) but leaves the cut table; `slot_event_ids.csv`
+     keeps every slot, because the Geralt redirects read that table and not the Hila one.
+     `nade.generic` keeps its four `Flashbanged` ids — "I can't see!" is the flashbang bark
+     and has no other slot — so it is *not* emptied and stays as it was.
+  4. **The pack is rebuilt and every derived table follows.** 730 `.stream` files (was 699):
+     885 ids − 27 Vorbis − 128 removed ids, two of them counted once. `removed_slots.csv`
+     still holds 17 slots and now leaves 130 ids vanilla instead of 159;
+     `voice_lines_vox/targets/*_shared_regular_vox.csv` are regenerated, and the workbook's
+     counts (699/162/315/324/62 slots) are computed from the tables instead of written by
+     hand, so this kind of drift cannot survive a rebuild again.
+- **Not this:** the other 210 weak/`overlap < 0.30` rows — they are wording grades, not
+  routing bugs, and moving them would trade one wrong line for another; the 16 other removed
+  slots (130 ids) and the 27 Wwise Vorbis ids; multi-take pools beyond the three the D130
+  deal already pins; `robbers_mission_gen` mission chatter; the Geralt/`char_rust` re-key.
+- **Held to:** `tests/test_vo_stream_pack.py` (885 ids, no `also_slots`, 730 streams,
+  130 removed ids, every cut-table slot picked or removed, the event table a superset),
+  `tests/test_stream_tables.py`, `tests/test_vo_takes.py` and `make -sC tools/pd2-las green`.
 - **Status:** holds.

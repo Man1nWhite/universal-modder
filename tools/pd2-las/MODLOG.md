@@ -1777,4 +1777,62 @@ existing full-source Whisper transcripts; the cut clips were not freshly transcr
 The 33 TTS MP3 rows remain unverified. No Whisper model was available in this environment.
 
 A rebuilt stream pack has the same 699 audio streams byte-for-byte as the prior tracked
-pack; only README paths changed. This was not an in-game test.
+pack; only README paths changed. This was not an in-game test.## 2026-12-03 — the mis-slotted Hila ids are routed by what the line says (D132)
+
+**The ask.** The owner listed the improvement opportunities for the VO packs and named the
+immediate ones: `move.up` answering "Down the stairs." and "Hurry up, guys.", `move.right`
+answering "Be right there." and "Right on!", `tech.generic` answering "We're drilling!",
+`move.generic` answering "wrong way", `nade.generic` left vanilla while five clear grenade
+lines existed, and the two ids that answered two slots each. The rest of the list (the other
+16 removed slots, the 27 Wwise Vorbis ids, pools beyond three slots, `robbers_mission_gen`,
+the Geralt/`char_rust` re-key) was named as later work and is not this round.
+
+**What was wrong.** The cut table routes an id to a slot by a keyword step that runs after the
+sheet's own `Category`, and the collisions are all in that step: "right" in "Be right there."
+and "Right on!", the word "up" inside "Down the stairs.", "drilling" landing on the slot whose
+clip says "Something is wrong.". `assault.ready` (no take) held fifteen `Cops arriving` ids,
+`tech.comp` (no take) held five `Hack paused` ids, and `nade.generic` (no take) held every
+`Grenade` and `Smoke` id that was not already in a named grenade slot — so those lines played
+vanilla Hila inside a pack that replaces everything else.
+
+**What changed.** `voice_lines_vox/hila_stream/hila_intent_cuts.csv`: 55 ids move to the slot
+their own line belongs to, reviewed one by one (no keyword re-derivation), each adopting its
+new slot's `intent` and `cut_line` so a slot still answers one line. `move.up` keeps the seven
+ids that say "Up." and hands "Down the stairs." (x2), "Hurry up, guys." and "Go up." to
+`move.generic` — the slot that already holds "Down.", "Upstairs." and "Straight ahead.";
+`move.right` keeps "Right."/"To the right."/"Turn right." and hands the three "Be right there."
+and the two "Right on!" to `move.hold` ("Hold."), which is what the old Miranda core put on
+them; `tech.generic` hands "We're drilling." (x3) to `tech.drilling` and the six "It's
+stuck."/"It's jammed." to `tech.drill_jam`; the fifteen `Cops arriving` ids move to
+`assault.incoming` and "The pigs are retreating!" to `assault.retreat`; the five `Hack paused`
+ids move to `tech.generic`; the five `Grenade` ids and "Wait till it clears!" move to
+`nade.grenade`/`nade.smoke`; the two `Follow` "Come on!" ids move to `move.follow` and the
+three `Let's go` ids to `move.go`; "Tie yourself up." moves to `cop.cuffs` and the two "Stick
+'em up!" ids to `cop.hands`. The two duplicate ids keep the row the pack has always played
+(`124587299` → `move.hold`, `134605380` → `call_teammate.hey_you`) and the second row is
+deleted: 887 rows → 885, one row per id, `also_slots` empty everywhere. The builder takes the
+first row and the workbook took the last, so the pair was read two ways; the game only heard
+the first. `tech.comp` loses its last id and answers nothing (its `removed_slots.csv` row says
+so); `nade.generic` keeps its four `Flashbanged` ids, because "I can't see!" is the flashbang
+bark and has no other slot. `slot_event_ids.csv` keeps every slot — the Geralt redirects read
+that table, not the Hila one.
+
+**Bytes.** `Miranda_Lawson_VO_over_Hila_Stream.zip` → 14,913,371 B sha `94827c18eeda…`: 730
+`.stream` files (was 699), 885 ids − 27 Vorbis − 128 removed ids (two of them counted once),
+61 slots, 885 manifest rows. `removed_slots.csv` still lists 17 slots and now leaves 130 ids
+vanilla instead of 159. `voice_lines_vox/targets/{rust,old_hoxton}_shared_regular_vox.csv`
+regenerated (written 315 → 344 and 324 → 330).
+
+**Drift that could not come back.** `tools/build_vo_master.py` wrote 699 / 162 / 315 / 324 /
+"62 slots" by hand in five tabs; they are computed from the tables now (`_removed_id_count`,
+`_written_miranda_count`, `_written`), so a routing change cannot leave the workbook quoting an
+old pack. The README's `slot_picks.csv` references (that file is the Geralt/Arivus one; the Hila
+picks live in `miranda_lawson/hila_stream_takes.csv`) and the checklist's `699 / 189 / 162`
+figures are corrected. `voice_lines_vox/sheets/regular_vox_keys.csv` — the community-sheet slot
+leads, derived from the cut table — is regenerated: two `Go up` rows moved from `move.up` to
+`move.go`, the same four ids the cut table moved, and nothing else changed in 3,994 leads.
+
+**State.** Suite green; `tests/test_vo_stream_pack.py` re-pinned to 885 ids / 0 `also_slots` /
+730 streams / 130 removed ids, and its two structural tests now read the event table and the
+pick+removed union as supersets, because a slot may answer no id. Not heard in game: the
+2026-11-25 report judged the 699-file build. D132 in `docs/pd2-las/DECISIONS.md`.

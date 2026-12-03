@@ -115,9 +115,9 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
 The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. 699 `.stream` files named after Hila's voice-line ids, 189 ids left vanilla — 27 Vorbis in
-the vanilla bank, and 162 ids of slots below the semantic-fit floor with no take in either source
-archive (2026-11-25 rebuild; those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
+expect. 730 `.stream` files named after Hila's voice-line ids, 155 ids left vanilla — 27 Vorbis in
+the vanilla bank, and 130 ids of slots below the semantic-fit floor with no take in either source
+archive (2026-12-03 rebuild; those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
 user installed the previous build and reported it works — the rebuilt pack is NOT yet heard in game.**
 That report also named two clips cut inside a word, which are re-cut below; the rebuilt pack also
 swapped 33 slots to purpose-authored takes from `LAWSON VOICE (PAYDAY 2).7z` and silenced nothing —
@@ -127,7 +127,8 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    installed: the movement and interaction barks are Miranda. Passed 2026-11-25 — this is the check
    the BeardLib pack failed on 2026-11-24, so the id-keyed route is the one that works.
 1a. **The two clips the 2026-11-25 report named.** Both were cut inside a word and re-cut by
-   measurement (`slot_picks.csv`, `tests/test_hila_cut_edges.py`):
+   measurement (`voice_lines_vox/miranda_lawson/hila_stream_takes.csv`,
+   `tests/test_vo_cut_edges.py`):
    - `civ.down` (46 ids) should say **"Keep your head down,"** and stop there — no fragment of
      "Shepard" after "down". It used to end 0.2 s inside that name and played as "keep you head down,
      Shep".

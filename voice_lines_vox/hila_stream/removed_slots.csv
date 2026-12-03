@@ -15,4 +15,4 @@ move.this_way,15,7,This way.,procer_vixen_intro_d_S_INT.043.ogg,1.884,2.270,Come
 nade.generic,10,7,Heads up!,omggra_2nd_intermission_d_S_INT.035.ogg,0.000,0.360,Heads up!,semantic fit < 8 and no take in references/LAWSON VOICE (PAYDAY 2).7z; left vanilla,2026-11-25
 pager.clear,32,6,Nothing here. All clear.,endgm1_huddle_01c_d_S_INT.046.ogg,0.000,0.500,"Understood,",semantic fit < 8 and no take in references/LAWSON VOICE (PAYDAY 2).7z; left vanilla,2026-11-25
 pager.cover,1,5,False alarm. All clear.,profre_shuttle_d_S_INT.014.ogg,0.000,0.860,"Understood,",semantic fit < 8 and no take in references/LAWSON VOICE (PAYDAY 2).7z; left vanilla,2026-11-25
-tech.comp,5,6,Activate the console,procer_storm_tutorial_a_S_INT.002.ogg,0.180,1.500,Activate the console,semantic fit < 8 and no take in references/LAWSON VOICE (PAYDAY 2).7z; left vanilla,2026-11-25
+tech.comp,5,6,Activate the console,procer_storm_tutorial_a_S_INT.002.ogg,0.180,1.500,Activate the console,semantic fit < 8 and no take in references/LAWSON VOICE (PAYDAY 2).7z; left vanilla; 2026-12-03: no id answers this slot any more — its five `Hack paused` ids moved to tech.generic (Something is wrong.),2026-11-25

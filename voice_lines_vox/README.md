@@ -155,16 +155,16 @@ the shipped stream builder.
 ## Rules the tools enforce
 
 - **No names.** No replacement clip may say "Shepard", "Commander" or "Commando" —
-  the `--fit` step (`tools/vo/hila.py`) filters those transcripts out and every `slot_picks.csv`
-  window is trimmed before the name.
+  the `--fit` step (`tools/vo/hila.py`) filters those transcripts out and every take window in
+  `miranda_lawson/hila_stream_takes.csv` is trimmed before the name.
 - **Level matching.** Clips target -1.5 dBFS peak, with at most +12 dB boost or -9 dB cut and no gain
   change under 0.5 dB. The bounds explain the shipped -1.9..0.0 dBFS spread.
 - **Reproducible builds.** Every ffmpeg encode runs with `-fflags +bitexact`, so the same picks
   produce the same clip bytes and distribution checksum.
 - **Cuts land on silence.** Windows come from `silencedetect` breakpoints plus syllable-rate
-  estimates, so a trim takes the pause around a dropped word. `splits` in `slot_picks.csv` splices
-  two ranges when an unwanted word sits mid-phrase (for example, `tech.drilling` drops "down" from
-  "we can cut down through").
+  estimates, so a trim takes the pause around a dropped word. `splits` in
+  `miranda_lawson/hila_stream_takes.csv` splices two ranges when an unwanted word sits mid-phrase
+  (for example, `tech.drilling` drops "down" from "we can cut down through").
 
 ## Known gaps in the source pack
 
@@ -173,9 +173,23 @@ against game intention. Every slot with a take in `references/voice/LAWSON VOICE
 take, whole (30 ms of the file's own leading silence and 50 ms of its trailing silence kept), at the
 usual −1.5 dBFS peak — 33 slots, including the `cop.*` / `civ.*` / `tech.fix` call-tags the archive
 carries (`cop.cuffs`, `cop.kneel`, `cop.drop`, `mark.taser`, `tech.fix`). The 17 slots below 8 with no
-take are removed from the pack entirely: their ~162 ids are left to vanilla Hila, and `removed_slots.csv`
-records what they replaced and why. The pack therefore ships 699 `.stream` files
-(885 ids − 27 Vorbis − 159 removed ids, the three Vorbis∩removed counted once) at 661 s of audio.
+take are removed from the pack entirely: their ids are left to vanilla Hila, and `removed_slots.csv`
+records what they replaced and why. The pack therefore ships 730 `.stream` files
+(885 ids − 27 Vorbis − 130 removed ids, two of them also Vorbis and counted once).
+
+**2026-12-03 — the mis-slotted ids are routed by what the line says (D132).** Fifty-five ids moved
+to the slot their own line belongs to, each reviewed by id: `move.up` keeps the seven ids that say
+"Up." and hands "Down the stairs.", "Hurry up, guys." and "Go up." to `move.generic`; `move.right`
+keeps "Right."/"To the right."/"Turn right." and hands "Be right there." and "Right on!" to
+`move.hold`; `tech.generic` hands "We're drilling." to `tech.drilling` and the six "It's stuck."
+and "It's jammed." to `tech.drill_jam`; the `Cops arriving` ids leave the removed `assault.ready` for
+`assault.incoming`/`assault.retreat`; the `Hack paused` ids leave `tech.comp` for `tech.generic`;
+the `Grenade`/`Smoke` ids leave `nade.generic` for `nade.grenade`/`nade.smoke`; the `Follow`
+"Come on!" and `Let's go` ids leave the take-less `move.this_way`; and "Tie yourself up."/"Stick
+'em up!" land on the barks their slots answer with. The two ids that answered two slots each keep
+the row the pack has always played and lose the second, so the table is 885 rows for 885 ids.
+`tech.comp` now answers no id; `nade.generic` keeps its four `Flashbanged` ids ("I can't see!" is
+the flashbang bark and has no other slot).
 
 Miranda still has no line for these PD2 barks; they are vanilla, not a weak take (all 17,
 see `removed_slots.csv` for the clip each replaced):
@@ -191,10 +205,13 @@ Closest-available takes that remain by explicit decision (≥8 or the best left)
 
 - `cop.hands` ("Hands up") — still "Stop", cut from "and stop smiling, dammit."; the `cop.drop`
   slot now uses the archive's own take instead. The `cop.hands` first pick ended in
-  "smi-" and was heard as a chopped "smi" in game; the current cut is documented in `slot_picks.csv`.
+  "smi-" and was heard as a chopped "smi" in game; the current cut is documented in
+  `miranda_lawson/hila_stream_takes.csv`.
 - `call_teammate.hey_you` ("Hey, you") — no "hey" anywhere in the 866 transcripts. The slot uses
   the emphatic word "You!", cut from `twrvxl_oldfriend_d_S_INT.043.ogg` ("You don't know what my
   father wants for her.").
-- `tech.drilling` — the splice cut (`we can cut … through`), splits in `slot_picks.csv`.
+- `tech.drilling` — the splice cut (`we can cut … through`), splits in
+  `miranda_lawson/hila_stream_takes.csv`.
 
-Re-cut or restore those slots (`slot_picks.csv` / `removed_slots.csv`) if a matching take is ever recorded.
+Re-cut or restore those slots (`hila_stream_takes.csv` / `removed_slots.csv`) if a matching take is
+ever recorded.

@@ -3151,7 +3151,9 @@ move.go,137342723,0.67,Now go,Cop (static)
 move.go,312030448,0.67,Now go,Cop
 move.go,322680927,0.67,"Now, go",Cop
 move.go,417674304,0.67,"Now, go",Cop (static)
+move.go,474595150,0.67,Go up,Chains
 move.go,488512938,0.67,Now go,Cop (static)
+move.go,560373189,0.67,Go up,Chains
 move.go,587013893,0.67,Now go!,Cop
 move.go,712191558,0.67,Now go,Cop (static)
 move.go,729403071,0.67,Now go,Cop
@@ -3527,9 +3529,7 @@ move.up,94093610,1.00,Up,Chains
 move.up,1065850189,0.67,Get up,Chains
 move.up,125270736,0.67,Get up,Wick
 move.up,446018402,0.67,Get up,Wolf
-move.up,474595150,0.67,Go up,Chains
 move.up,534948106,0.67,Get up,Chains
-move.up,560373189,0.67,Go up,Chains
 move.up,610558084,0.67,Get up,Cop (static)
 move.up,773508768,0.67,"Up, now",Clover
 move.up,811519009,0.67,Get up,Hoxton

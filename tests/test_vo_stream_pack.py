@@ -36,10 +36,10 @@ STREAM_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, StreamMod))
 EXPECT = {
     "hila": {
         "ids": 885,
-        "two_slot": 2,
+        "two_slot": 0,
         "vorbis": 27,
-        "removed_ids": 162,
-        "streams": 699,
+        "removed_ids": 130,
+        "streams": 730,
         "pools": {"call_teammate.hey_you": 6, "civ.down": 6, "move.generic": 6},
     },
 }
@@ -87,11 +87,17 @@ def test_every_voice_line_id_is_numeric_and_answers_exactly_one_slot(mod):
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
 def test_every_slot_in_the_cut_table_is_answered_by_an_event_and_nothing_is_answered_twice(mod):
+    """The event table covers the cut table; the reverse only if the slot still has an id.
+
+    A slot whose ids all moved elsewhere (D132) stays in `slot_event_ids.csv` — the Geralt
+    redirects read that table, not the Hila cut table — but it answers no Hila id, so it is
+    the cut table that is the subset here.
+    """
     cfg = CONFIGS[mod]
     with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
         cuts = {r["slot"] for r in csv.DictReader(f)}
     events = set(takes.load_slot_events())
-    assert cuts and cuts == events, (sorted(cuts - events), sorted(events - cuts))
+    assert cuts and cuts <= events, sorted(cuts - events)
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -106,7 +112,9 @@ def test_every_slot_has_a_curated_pick_or_is_removed(mod):
     removed = stream.load_removed(cfg)
     with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
         cuts = {r["slot"] for r in csv.DictReader(f)}
-    assert cuts == set(picks) | set(removed), sorted(cuts ^ (set(picks) | set(removed)))
+    # A removed slot that answers no id any more (D132) is not in the cut table, so the
+    # cut table is the subset and every cut-table slot is picked or removed.
+    assert cuts <= set(picks) | set(removed), sorted(cuts - (set(picks) | set(removed)))
     assert not (set(picks) & set(removed)), "a slot is both picked and removed"
     for slot, row in removed.items():
         assert row["reason"], slot
@@ -325,7 +333,7 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(699, 885, 27, 505, 162)
+    readme = hila.readme(730, 885, 27, 505, 130)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
