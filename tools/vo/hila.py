@@ -24,18 +24,15 @@ from .config import StreamMod
 from .takes import parse_splits
 
 CUTS = ROOT / "voice_lines_vox/hila_stream/hila_intent_cuts.csv"
-MAP = ROOT / "voice_lines_vox/hila_stream/hila_to_miranda_mapping.csv"
 ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
-#: slots deliberately left vanilla: semantic fit < 8 and no take in either archive
-REMOVED = ROOT / "voice_lines_vox/hila_stream/removed_slots.csv"
-#: ids deliberately left vanilla: their own line means something else than their slot's clip
-VANILLA = ROOT / "voice_lines_vox/hila_stream/hila_vanilla_ids.csv"
+#: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
+SLOTS = ROOT / "voice_lines_vox/hila_stream/hila_slots.csv"
 SPLITS = ROOT / "voice_lines_vox/hila_stream/ogg_phrase_splits.csv"
-PIECES = ROOT / "voice_lines_vox/hila_stream/hila_slot_pieces.csv"
+PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 PICKS = ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv"
-FIT = ROOT / "voice_lines_vox/hila_stream/hila_intent_fit.csv"
+FIT = ROOT / "build/vo/hila_intent_fit.csv"
 TR = ROOT / "voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv"
 BARK_MIN = 0.28
 BARK_MAX = 1.35
@@ -138,14 +135,6 @@ def load_cuts():
         return list(csv.DictReader(f))
 
 
-def load_hints():
-    hints = {}
-    with MAP.open(newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            hints[row["hila_id"]] = row.get("miranda_file_hint") or ""
-    return hints
-
-
 def load_picks() -> dict[str, list[dict]]:
     """Hila's takes table as slot -> takes; every row is a slot take, no callouts."""
     table = takes_mod.load_takes(PICKS)
@@ -158,16 +147,16 @@ def load_picks() -> dict[str, list[dict]]:
 def load_removed():
     """slots the pack does not answer: semantic fit < 8, no take in either archive.
 
-    Kept in `removed_slots.csv` (with the clip they replaced); the builders refuse
+    Stored as `status == "removed"` in `hila_slots.csv`; the builders refuse
     to write those ids and leave them for the vanilla Hila line.
     """
     out = {}
-    if not REMOVED.is_file():
+    if not SLOTS.is_file():
         return out
-    with REMOVED.open(newline="", encoding="utf-8") as f:
+    with SLOTS.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r.get("slot"):
-                out[r["slot"]] = r
+            if r.get("slot") and (r.get("status") or "").strip() == "removed":
+                out[r["slot"]] = {**r, "reason": r.get("removed_reason", ""), "date": r.get("removed_date", "")}
     return out
 
 
@@ -177,15 +166,13 @@ def load_vanilla_ids() -> dict[str, str]:
     The mirror of `vo.stream.load_vanilla_ids` for direct use (the workbook reads
     the table through this); the suite pins the two as equal.
     """
-    out = {}
-    if not VANILLA.is_file():
-        return out
-    with VANILLA.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
+    out: dict[str, str] = {}
+    for r in load_cuts():
+        if (r.get("left_vanilla") or "").strip().lower() == "yes":
             hila_id = r["hila_id"].strip()
             if hila_id in out:
-                raise SystemExit(f"{VANILLA.name} names {hila_id} twice")
-            out[hila_id] = (r.get("reason") or "").strip()
+                raise SystemExit(f"{CUTS.name} names {hila_id} as left_vanilla twice")
+            out[hila_id] = (r.get("vanilla_reason") or "").strip()
     return out
 
 
@@ -230,15 +217,13 @@ def load_ids() -> list[tuple[str, str, str]]:
     return [(hila_id, slot, "|".join(also)) for hila_id, (slot, also) in sorted(chosen.items())]
 
 
-VORBIS = ROOT / "voice_lines_vox/hila_stream/hila_vorbis_ids.csv"
-
-
 def load_vorbis_ids() -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
-    if not VORBIS.is_file():
-        raise SystemExit(f"missing {VORBIS} (the ids an ADPCM .stream cannot replace)")
-    with VORBIS.open(newline="", encoding="utf-8") as f:
-        return {r["hila_id"].strip(): (r.get("note") or "").strip() for r in csv.DictReader(f)}
+    return {
+        r["hila_id"].strip(): (r.get("vorbis_note") or "").strip()
+        for r in load_cuts()
+        if (r.get("vorbis") or "").strip().lower() == "yes"
+    }
 
 
 def tokens_from_hint(hint: str):
@@ -782,6 +767,8 @@ def fit() -> int:
 
     pinned = load_picks()
     # write pieces + fit
+    PIECES.parent.mkdir(parents=True, exist_ok=True)
+    FIT.parent.mkdir(parents=True, exist_ok=True)
     with PIECES.open("w", newline="", encoding="utf-8") as f, FIT.open("w", newline="", encoding="utf-8") as g:
         pw = csv.writer(f)
         fw = csv.writer(g)
@@ -859,9 +846,7 @@ CONFIG = StreamMod(
     clip_check_csv=ROOT / "voice_lines_vox/hila_stream/whisper_clip_check.csv",
     out_zip=DEFAULT_OUT,
     cuts_csv=CUTS,
-    vorbis_csv=VORBIS,
-    removed_csv=REMOVED,
-    vanilla_csv=VANILLA,
+    slots_csv=SLOTS,
     splits_csv=SPLITS,
     pieces_csv=PIECES,
     fit_csv=FIT,

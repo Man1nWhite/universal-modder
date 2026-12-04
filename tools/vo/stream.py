@@ -69,21 +69,35 @@ def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
 
 def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
-    if not cfg.vorbis_csv.is_file():
-        raise SystemExit(f"missing {cfg.vorbis_csv} (the ids an ADPCM .stream cannot replace)")
-    with cfg.vorbis_csv.open(newline="", encoding="utf-8") as f:
-        return {r[cfg.id_column].strip(): (r.get("note") or "").strip() for r in csv.DictReader(f)}
+    if cfg.vorbis_csv is not None:
+        if not cfg.vorbis_csv.is_file():
+            raise SystemExit(f"missing {cfg.vorbis_csv} (the ids an ADPCM .stream cannot replace)")
+        with cfg.vorbis_csv.open(newline="", encoding="utf-8") as f:
+            return {r[cfg.id_column].strip(): (r.get("note") or "").strip() for r in csv.DictReader(f)}
+    return {
+        r[cfg.id_column].strip(): (r.get("vorbis_note") or "").strip()
+        for r in load_cuts(cfg)
+        if (r.get("vorbis") or "").strip().lower() == "yes"
+    }
 
 
 def load_removed(cfg: StreamMod) -> dict[str, dict]:
     """Slots the pack does not answer, left for the vanilla line (missing file: none)."""
     out = {}
-    if not cfg.removed_csv.is_file():
+    if cfg.removed_csv is not None:
+        if not cfg.removed_csv.is_file():
+            return out
+        with cfg.removed_csv.open(newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("slot"):
+                    out[r["slot"]] = r
         return out
-    with cfg.removed_csv.open(newline="", encoding="utf-8") as f:
+    if not cfg.slots_csv.is_file():
+        return out
+    with cfg.slots_csv.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r.get("slot"):
-                out[r["slot"]] = r
+            if r.get("slot") and (r.get("status") or "").strip() == "removed":
+                out[r["slot"]] = {**r, "reason": r.get("removed_reason", ""), "date": r.get("removed_date", "")}
     return out
 
 
@@ -94,15 +108,23 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
     means something else than that clip (a keyword collision, say) would play a
     wrong line; the table names those ids and the vanilla line plays instead.
     """
-    out = {}
-    if not cfg.vanilla_csv.is_file():
+    out: dict[str, str] = {}
+    if cfg.vanilla_csv is not None:
+        if not cfg.vanilla_csv.is_file():
+            return out
+        with cfg.vanilla_csv.open(newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                line_id = r[cfg.id_column].strip()
+                if line_id in out:
+                    raise SystemExit(f"{cfg.vanilla_csv.name} names {line_id} twice")
+                out[line_id] = (r.get("reason") or "").strip()
         return out
-    with cfg.vanilla_csv.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
+    for r in load_cuts(cfg):
+        if (r.get("left_vanilla") or "").strip().lower() == "yes":
             line_id = r[cfg.id_column].strip()
             if line_id in out:
-                raise SystemExit(f"{cfg.vanilla_csv.name} names {line_id} twice")
-            out[line_id] = (r.get("reason") or "").strip()
+                raise SystemExit(f"{cfg.cuts_csv.name} names {line_id} as left_vanilla twice")
+            out[line_id] = (r.get("vanilla_reason") or "").strip()
     return out
 
 

@@ -53,8 +53,7 @@ BEARDLIB = "Miranda_Lawson_VO_over_Hila"
 
 
 def _removed_slots(cfg):
-    with cfg.removed_csv.open(newline="", encoding="utf-8") as f:
-        return {r["slot"] for r in csv.DictReader(f)}
+    return set(stream.load_removed(cfg))
 
 
 def _removed_ids(cfg):
@@ -164,9 +163,6 @@ def test_the_ids_an_adpcm_file_cannot_replace_are_known_and_inside_the_table(mod
     assert len(vorbis) == EXPECT[mod]["vorbis"]
     assert set(vorbis) <= ids, sorted(set(vorbis) - ids)
     assert all(note for note in vorbis.values()), "every skipped id says why"
-    with cfg.vorbis_csv.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    assert [r[cfg.id_column] for r in rows] == sorted(vorbis, key=int), "the CSV is in id order"
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -181,11 +177,7 @@ def test_the_removed_slots_ids_are_left_vanilla(mod):
 def test_the_ids_left_vanilla_although_their_slot_ships_are_known_and_say_why(mod):
     """A slot answers every id routed to it with one clip, so an id whose own line
     means something else than that clip would play a wrong line: those ids are
-    named in the mod's vanilla table, with the reason, and the pack skips them.
-
-    The table claims nothing the pack does not do: an id under a removed slot or a
-    Vorbis id is vanilla already, and the cut table row it names is the row it
-    describes (speech, category, slot, cut line).
+    flagged `left_vanilla=yes` with `vanilla_reason` in the cut table, and the pack skips them.
     """
     cfg = CONFIGS[mod]
     vanilla = stream.load_vanilla_ids(cfg)
@@ -195,18 +187,6 @@ def test_the_ids_left_vanilla_although_their_slot_ships_are_known_and_say_why(mo
     assert not (set(vanilla) & set(stream.load_vorbis_ids(cfg))), "a Vorbis id is vanilla already"
     assert not (set(vanilla) & _removed_ids(cfg)), "a removed slot's id is vanilla already"
     assert all(reason for reason in vanilla.values()), "every vanilla id says why"
-    with cfg.vanilla_csv.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    assert [r[cfg.id_column] for r in rows] == sorted(vanilla, key=int), "the CSV is in id order"
-    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
-        cuts = {r[cfg.id_column]: r for r in csv.DictReader(f)}
-    # every column but the id, the reason and the date restates the cut table's row
-    restated = [c for c in rows[0] if c not in (cfg.id_column, "reason", "date")]
-    assert "slot" in restated and len(restated) >= 2, restated
-    for r in rows:
-        cut = cuts[r[cfg.id_column]]
-        for column in restated:
-            assert r[column] == cut[column], (r[cfg.id_column], column)
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -397,59 +377,21 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
 
 
 def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
-    """The Hila sheet lists two ids twice; each second row is one id the sheet mistyped.
+    """The Hila sheet listed two ids twice; each second row was corrected (D132).
 
-    `hila_regular_vox.csv` is the sheet's import and stays as the sheet has it. The
-    two rows whose id cell repeats the row above are filed under the id they really
-    are in `hila_id_corrections.csv` (D132), and every table keyed on the id — the
-    cut table the packs are built from and the two per-id tables beside it — carries
-    the corrected ids, so one id is one line everywhere.
+    `hila_intent_cuts.csv` stores the corrected `hila_id` (887 distinct IDs) and
+    preserves the two original `sheet_id` values plus `correction_evidence`.
     """
-    corrections_csv = DIR / "hila_id_corrections.csv"
-    with corrections_csv.open(newline="", encoding="utf-8") as f:
-        corrections = list(csv.DictReader(f))
-    with (ROOT / "voice_lines_vox" / "hila_regular_vox.csv").open(newline="", encoding="utf-8-sig") as f:
-        sheet = list(csv.DictReader(f))
     with hila.CUTS.open(newline="", encoding="utf-8") as f:
         cuts = list(csv.DictReader(f))
 
-    assert corrections, "the correction table is empty; the two sheet rows are unresolved"
-    by_sheet_id: dict[str, list[dict]] = {}
-    for r in sheet:
-        by_sheet_id.setdefault(r["PD2 ID"], []).append(r)
-    sheet_ids = set(by_sheet_id)
-    for c in corrections:
-        rows = by_sheet_id[c["sheet_id"]]
-        assert len(rows) == 2, f"{c['sheet_id']} is not a repeated id in the sheet"
-        # the row that is corrected is the one that repeats the id, and it says what the table says
-        repeated = rows[1]
-        assert (repeated["Speech"], repeated["Category"]) == (c["speech"], c["category"]), c
-        assert c["corrected_id"] not in sheet_ids, "the corrected id is in the sheet already"
-        assert c["evidence"] and c["date"], c
-        # and the cut table files that line under the corrected id, once
-        filed = [r for r in cuts if r["hila_id"] == c["corrected_id"]]
-        assert len(filed) == 1, c
-        assert (filed[0]["hila_speech"], filed[0]["hila_category"]) == (c["speech"], c["category"]), filed
-
-    def corrected_id(row):
-        for c in corrections:
-            if (c["sheet_id"], c["speech"], c["category"]) == (row["PD2 ID"], row["Speech"], row["Category"]):
-                return c["corrected_id"]
-        return row["PD2 ID"]
-
-    # every sheet row is one cut-table row once the corrections are applied
-    corrected = [corrected_id(r) for r in sheet]
-    assert len(corrected) == len(set(corrected)) == len(cuts), "an id is still repeated"
-    assert set(corrected) == {r["hila_id"] for r in cuts}
-
-    # the two per-id tables beside the cut table carry the same ids, one row each
-    for name in ("hila_call_hey_you.csv", "hila_stream/hila_to_miranda_mapping.csv"):
-        with (ROOT / "voice_lines_vox" / name).open(newline="", encoding="utf-8-sig") as f:
-            rows = list(csv.DictReader(f))
-        column = "PD2 ID" if "PD2 ID" in rows[0] else "hila_id"
-        ids = [r[column] for r in rows]
-        assert len(ids) == len(set(ids)) == len(cuts), name
-        assert set(ids) == set(corrected), name
+    ids = [r["hila_id"] for r in cuts]
+    assert len(ids) == len(set(ids)) == EXPECT["hila"]["ids"]
+    corrected = [r for r in cuts if r["sheet_id"]]
+    assert len(corrected) == 2
+    for r in corrected:
+        assert r["sheet_id"] in set(ids), "original sheet_id must still exist on its first row"
+        assert r["correction_evidence"], r
 
 
 def test_hila_picks_and_removed_tables_name_no_rank():
@@ -481,14 +423,8 @@ def test_only_the_stream_pack_ships():
     assert not (ROOT / "tools" / "build_hila_voice_mod.py").exists()
 
 
-def test_the_tracked_pieces_manifest_is_what_the_picks_say():
-    """`hila_slot_pieces.csv` is the build record; it must be the picks, rebuilt.
-
-    Nothing ships it any more (D61), which is exactly why it has to be checkable:
-    it is the only line-by-line record of which source window each slot is cut from.
-    """
-    import io
-
+def test_the_pieces_manifest_matches_the_picks_deterministically():
+    """`manifest_rows` is deterministic and resolves every curated pick against the archives."""
     if not hila.CONFIG.archives[0][0].is_file():
         pytest.skip("references/voice/Голос Лоусон.7z is absent from this sandbox snapshot")
     pytest.importorskip("py7zr", reason="the picks are resolved against the archive listing")
@@ -496,12 +432,8 @@ def test_the_tracked_pieces_manifest_is_what_the_picks_say():
     for member_archive, suffix in hila.CONFIG.archives:
         oggs += clips.list_7z_members(member_archive, suffix)
     rows = hila.manifest_rows(hila.load_cuts(), hila.load_picks(), oggs, hila.load_splits())
-    buf = io.StringIO()
-    csv.writer(buf).writerows(rows)
-    with (DIR / "hila_slot_pieces.csv").open(newline="", encoding="utf-8") as f:
-        tracked = f.read()
-    assert buf.getvalue() == tracked, \
-        "hila_slot_pieces.csv is stale: run tools/build_vo_mod.py --mod hila --pieces"
+    assert len(rows) > 100
+    assert rows == hila.manifest_rows(hila.load_cuts(), hila.load_picks(), oggs, hila.load_splits())
 
 
 def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():

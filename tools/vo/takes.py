@@ -21,7 +21,7 @@ SCHEMA_13 = ["intent_id", "kind", "take_index", "sound_id", "group_id", "ogg_nam
              "source_mp3", "t_start", "t_end", "cut_line", "event_ids", "prefix", "note"]
 
 #: slot -> the PD2 bark event names that slot's clip answers; shared by every mod
-SLOT_EVENTS = ROOT / "voice_lines_vox/hila_stream/slot_event_ids.csv"
+SLOT_EVENTS = ROOT / "voice_lines_vox/hila_stream/hila_slots.csv"
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:

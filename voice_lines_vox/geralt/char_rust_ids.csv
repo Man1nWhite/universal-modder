@@ -7,7 +7,7 @@
 # A row is: slot,id,named_by - the third column says where the pairing came from, e.g.
 #   kill.taser,1003861248,game extract: char_rust/1003861248 decodes to Rust's taser-kill line
 #
-# Then: python tools/build_character_stream_mod.py --pack geralt-rust --bank char_rust
-# The build refuses while a picked slot has no row, and refuses an id that is not in the measured
-# bank. Slots the Geralt set has a take for: voice_lines_vox/geralt/slot_picks.csv (29 slots).
+# Dedicated-bank `.stream` re-keying stays blocked until this table names every id from a game
+# extraction (D76); Rust currently ships via BeardLib `<Sounds>` redirects (`Geralt_VO_over_Rust`,
+# D99). Slots the Geralt set has a take for: voice_lines_vox/geralt/rust_beardlib_takes.csv (29 slots).
 slot,id,named_by

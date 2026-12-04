@@ -20,13 +20,11 @@ class StreamMod:
     takes_csv: Path              # the mod's takes table
     clip_check_csv: Path         # its Whisper clip-check report
     out_zip: Path                # the tracked pack
-    cuts_csv: Path               # voice-line id -> slot table
-    vorbis_csv: Path             # ids the vanilla bank streams as Wwise Vorbis
-    removed_csv: Path            # slots deliberately left vanilla
-    vanilla_csv: Path            # ids left vanilla although their slot ships
+    cuts_csv: Path               # voice-line id -> slot table (also carries vorbis/vanilla flags)
+    slots_csv: Path              # slot metadata (semantic fit, removed slots, event_ids)
     splits_csv: Path             # source-file phrase windows
-    pieces_csv: Path             # per-take build record (regenerated, not shipped)
-    fit_csv: Path                # per-slot fit record (regenerated, not shipped)
+    pieces_csv: Path             # per-take build record (scratch/on-demand, not tracked)
+    fit_csv: Path                # per-slot fit record (scratch/on-demand, not tracked)
     transcripts_csv: Path        # corrected full-source transcripts (may not exist)
     archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
     install: str                 # mod folder name inside the zip
@@ -41,6 +39,9 @@ class StreamMod:
     render_mod_txt: Callable     # () -> str
     render_main_xml: Callable    # () -> str
     fit_fn: Callable[[], int] | None = None  # the intent-fitting step, if the mod has one
+    vorbis_csv: Path | None = None   # optional legacy sidecar; else read from cuts_csv
+    removed_csv: Path | None = None  # optional legacy sidecar; else read from slots_csv
+    vanilla_csv: Path | None = None  # optional legacy sidecar; else read from cuts_csv
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,6 @@ class BeardlibMod:
     takes_csv: Path              # the mod's takes table
     clip_check_csv: Path         # its Whisper clip-check report
     out_zip: Path                # the tracked pack
-    picks_csv: Path              # slot -> primary take agreement table
     source_zip: Path             # the purpose-authored takes archive
     zip_encoding: str            # the archive's filename encoding (Geralt's is cp866)
     mod_folder: str              # mod folder name inside the zip

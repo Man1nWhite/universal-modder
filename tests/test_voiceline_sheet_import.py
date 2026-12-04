@@ -138,15 +138,22 @@ def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
     assert tracked.read_bytes() == (tmp_path / f"{tab}.csv").read_bytes()
 
 
-def test_the_tracked_leads_are_what_the_importer_writes(tmp_path):
-    """The `--keys` output is reproducible too, and it is the file a lead is read out of."""
+def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
+    """`--keys` is reproducible on demand from the tracked export without tracking a derived copy."""
     export = EXPORTS / "PAYDAY 2 Sound files - regular_vox.csv"
     assert export.is_file()
+    out1 = tmp_path / "run1"
+    out2 = tmp_path / "run2"
+    out1.mkdir()
+    out2.mkdir()
     assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
-                       "--out", str(tmp_path), "--keys"]) == 0
-    for name in ("regular_vox.csv", "regular_vox_keys.csv"):
-        tracked = REPO / "voice_lines_vox" / "sheets" / name
-        assert tracked.read_bytes() == (tmp_path / name).read_bytes(), name
+                       "--out", str(out1), "--keys"]) == 0
+    assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
+                       "--out", str(out2), "--keys"]) == 0
+    tracked = REPO / "voice_lines_vox" / "sheets" / "regular_vox.csv"
+    assert tracked.read_bytes() == (out1 / "regular_vox.csv").read_bytes()
+    assert (out1 / "regular_vox_keys.csv").read_bytes() == (out2 / "regular_vox_keys.csv").read_bytes()
+    assert rows_of(out1 / "regular_vox_keys.csv")
 
 
 def test_the_declared_coverage_is_read_from_the_status_block(tmp_path):

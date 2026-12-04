@@ -125,7 +125,7 @@ def test_hila_rows_carry_no_beardlib_routing_and_join_the_event_table():
     assert sum(len(v) for v in picks.values()) == len(rows)
 
 
-def test_geralt_takes_cover_the_source_archive_and_agree_with_slot_picks():
+def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv)
     assert len(table.rows) == 36
@@ -137,12 +137,10 @@ def test_geralt_takes_cover_the_source_archive_and_agree_with_slot_picks():
     assert len(archive_mp3s) == 36
     assert {r["source_mp3"] for r in table.rows} == archive_mp3s
 
-    with cfg.picks_csv.open(newline="", encoding="utf-8") as f:
-        picks = {r["slot"]: r for r in csv.DictReader(f)}
     slot_events = takes.load_slot_events()
 
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert {r["intent_id"] for r in slot_rows} == set(picks)
+    assert len({r["intent_id"] for r in slot_rows}) == 29
     assert len(table.callouts) == 2
 
     by_intent: dict[str, list[dict]] = {}
@@ -155,12 +153,9 @@ def test_geralt_takes_cover_the_source_archive_and_agree_with_slot_picks():
             assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
             assert not ev.isdigit()
 
-    # Primary take of each of the 29 bark slots matches slot_picks.csv + the event table
-    for slot, pk in picks.items():
+    for slot in {r["intent_id"] for r in slot_rows}:
         primary = by_intent[slot][0]
-        assert primary["source_mp3"] == pk["source_ogg"]
-        assert float(primary["t_start"]) == pytest.approx(float(pk["t_start"]))
-        assert float(primary["t_end"]) == pytest.approx(float(pk["t_end"]))
+        assert primary["take_index"] == "1"
         assert primary["event_ids"] == "|".join(slot_events[slot])
 
     # Character-specific summon callouts (PlayerStandard voice_type == "come")

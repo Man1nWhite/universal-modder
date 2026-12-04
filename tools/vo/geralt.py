@@ -17,7 +17,6 @@ from .config import BeardlibMod  # noqa: E402
 
 GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
 TAKES_CSV = ROOT / "voice_lines_vox/geralt/rust_beardlib_takes.csv"
-PICKS_CSV = ROOT / "voice_lines_vox/geralt/slot_picks.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
 MOD_FOLDER = "Geralt VO over Rust"
@@ -308,7 +307,6 @@ CONFIG = BeardlibMod(
     takes_csv=TAKES_CSV,
     clip_check_csv=ROOT / "voice_lines_vox/geralt/whisper_clip_check.csv",
     out_zip=DEFAULT_OUT,
-    picks_csv=PICKS_CSV,
     source_zip=GERALT_ZIP,
     zip_encoding="cp866",
     mod_folder=MOD_FOLDER,
