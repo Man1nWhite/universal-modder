@@ -4,6 +4,13 @@ Date: 2026-12-01. Pack under test: `dist/Miranda/Miranda_Lawson_VO_over_Hila_Str
 (`bbef4bf7…e23637`, 699 `.stream` files → 61 unique clips, one per slot).
 Base commit: `9e56970`. D129.
 
+> Names since: D131 replaced the per-voice tools with one config-driven builder. The checker is now
+> `tools/verify_vo_whisper.py` (`--pack-type hila`), and the takes ↔ report join is
+> `tests/test_vo_takes.py`. The findings below are the 2026-12-01 state; D130 records what was re-cut.
+> The tracked report is the checker's output for the pack as it stands: re-run on the 2026-12-03
+> rebuild (D132) it gave the same 76 clips, transcripts and verdicts (75 MATCH / 1 PARTIAL) and only
+> the per-take id counts moved with the corrected routing.
+
 ## Summary
 
 Downloaded Whisper (small, CTranslate2 int8, run locally — see Method) and transcribed
@@ -257,3 +264,74 @@ from outside the tree. The owner kept both:
 
 No takes-table edit, no rebuild: the shipped pack already carries exactly these
 bytes. Nothing in this audit is still awaiting a decision.
+
+## 8. 2026-12-03 follow-up (D133): 25 more takes, and an energy audit of every cut's two edges
+
+The owner chose take variety as the next upgrade path after D132. Three slots had pools;
+six high-frequency slots answered every one of their ids with a single clip. 25 takes were
+added (`voice_lines_vox/miranda_lawson/hila_stream_takes.csv`, 76 → 101 rows, still 61 slots):
+
+| slot | event | ids | takes | added |
+|---|---|---|---|---|
+| `revive.hold` | `r02a_sin` | 29 | 6 | "Wake up." · "Do you hear me?" · "We're here to help you." · "I'm the one who put you back together." · "Don't die." |
+| `curse.shit` | `g29\|g60` | 21 | 6 | five more "Damn it!" |
+| `win.generic` | `g24\|v08` | 21 | 6 | "Nice work." · "Perfect." · "Excellent choice." · "Not bad." · "Coast is clear." |
+| `move.go` | `g13\|g17` | 15 | 6 | "Let's go!" · "We need to move fast." · "Get to the door! Run!" · "We should go." · "Hurry!" |
+| `ammo.low` | `g81x_plu` | 16 | 4 | "Load up a thermal clip!" · "Lock in another thermal clip." · "Find a thermal clip and get moving!" |
+| `tech.generic` | `d05` | 12 | 3 | "That can't be right." · "There. On the monitor." |
+
+**How they were picked.** Wording that fits each slot was mined from the 866 corrected
+transcripts (42 candidates, 8 already in use); a first window came from Whisper word
+timestamps, the two edges were put in the source's quietest 10 ms frames, and every window
+was probed before it was added (cut the way the builder cuts, level-matched, transcribed,
+edge envelopes printed). Rejected: "Hang on" (`twrvxl_uptospeed_h_S_INT.036.ogg` — the
+source runs straight on, all four end variants hear "Hang on a-"), "Are you all right?"
+(`omghub_shepard_sick_d_S_INT.024.ogg` — 0.400 s is mid-speech), "It's okay"
+(`twrvxl_aboutaboy_h_S_INT.030.ogg` — runs into "Shepard") and "Hurry, Shepard!"
+(no pause after "Hurry").
+
+**Verification.** The shipped-path clip check on the rebuilt pack: 101 clips, **100 MATCH /
+1 PARTIAL** (the same `mark.turret` TORRENT spelling), zero DIFFERS, zero NO-SPEECH. All 25
+new takes are MATCH; `curse.shit` take 3 is written down as "Dammit" because the cut is
+heard as one word (the line is "Damn it."). Their `verification` cells carry the 2026-12-03
+verdicts and `tests/test_vo_takes.py` pins them to the report.
+
+**Edge audit (new in D133).** Whisper scores the words, not the cut, so every shipped clip
+was also measured: decode the `.stream`, take 10 ms RMS frames, and compare the first and
+last frame with the clip's loudest frame (and, in the source, with the frame just outside
+each edge). The shipped audio starts exactly at the window (cross-correlation lag 0.0 ms on
+the eleven takes measured) and is 11–20 ms shorter than it, because the cut stops at a Vorbis
+block boundary. For the 25 new takes the last 10 ms frame is 22–66 dB below the clip's peak,
+and the first frame is a file start or a dip, with one exception: `revive.hold` take 5 ends
+17 dB below its peak, on the decay of "together" 10 ms before the source's only dip (there is
+no pause before "remember", so there is no cleaner end to cut to). One window was changed by
+the audit: `curse.shit` take 3 ended at 0.360 s, where the next word starts, and now ends at
+0.350 s.
+
+**What the audit says about the older takes — measured, not changed.** 25 of the 76 older
+clips have an edge within 20 dB of their own peak: the six one-word `call_teammate.hey_you`
+barks cut at a closure, the five `civ.down` OGG takes, four `move.generic` takes and ten
+single takes. For the ones below the level is flat or rising into the cut, which is where an
+abrupt ending would be heard:
+
+| clip | last 8 frames, dB re the clip's peak | reading |
+|---|---|---|
+| `ammo.low` t1 | −0 −1 −1 −1 −2 −2 −1 −1 | "I'm out": the vowel ends on an unreleased /t/ (extending the window to 2.70 s makes Whisper hear "I'm out of.") |
+| `call_teammate.hey_you` t3 | −5 −4 −2 −1 −1 −1 −3 −5 | "You" cut where the source goes on at the same level |
+| `call_teammate.hey_you` t4 | −2 −1 −1 −2 −3 −2 −2 −2 | same |
+| `civ.down` t2 | −4 −6 −5 −6 −6 −6 −5 −5 | "Get behind cover now!" — flat to the cut |
+| `downed.want_fight` t1 | −7 −8 −10 −10 −13 −13 −6 −3 | "I need you" — the level rises back into the cut |
+| `spot.place` t1 | −7 −12 −13 −11 −9 −6 −3 −2 | "There it is." — the level rises back into the cut |
+| `civ.down` t3 | −0 −1 −3 −12 −15 −18 −14 −8 | "Get into cover!" — falls to −18, then rises back to −8 at the cut |
+| `civ.down` t6 | −18 −16 −14 −10 −6 −6 −6 −9 | "Find some cover" — rises to −6 and stops at −9 |
+| `tech.drilling` t1 | −20 −14 −12 −10 −9 −7 −6 −8 | "we can cut through" (splice; second window 0.74–0.92 s) — rises to −6 and stops at −8 |
+
+Whisper scores all of them MATCH, and several were re-cut in D130's edge-bleed pass in
+answer to the owner's in-game reports, so none was touched in D133 (the scope was take
+variety). Whether they sound abrupt is an ear question — they are the first thing to listen
+for in game, and a re-cut pass over them would be the next step.
+
+**Not yet heard in game.** The D133 pack has not been played. `ammo.low` takes 2–4 are
+reload directives rather than low-ammo lines (the archive has no second low-ammo line), so
+that slot now answers with "I'm out" and three "load / lock in / find a thermal clip"
+orders — an owner call whether that reads right in play.

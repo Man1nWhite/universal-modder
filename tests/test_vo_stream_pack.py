@@ -32,15 +32,18 @@ from vo.mods import CONFIGS, MODULES  # noqa: E402
 
 STREAM_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, StreamMod))
 
-#: per-mod `.stream` facts the suite pins (ids / vorbis / removed / shipped files / pools)
+#: per-mod `.stream` facts the suite pins (ids / vorbis / removed / vanilla / shipped files / pools)
 EXPECT = {
     "hila": {
-        "ids": 885,
-        "two_slot": 2,
+        "ids": 887,
+        "two_slot": 0,
         "vorbis": 27,
-        "removed_ids": 162,
-        "streams": 699,
-        "pools": {"call_teammate.hey_you": 6, "civ.down": 6, "move.generic": 6},
+        "removed_ids": 157,
+        "vanilla_ids": 14,
+        "streams": 692,
+        "pools": {"ammo.low": 4, "call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
+                  "move.generic": 6, "move.go": 6, "revive.hold": 6, "tech.generic": 3,
+                  "win.generic": 6},
     },
 }
 
@@ -65,6 +68,11 @@ def _removed_ids(cfg):
     return {line_id for line_id, slot in chosen.items() if slot in removed}
 
 
+def _vanilla_ids(cfg):
+    """ids the pack leaves vanilla although their slot ships."""
+    return set(stream.load_vanilla_ids(cfg))
+
+
 def _pack_rows(cfg, name):
     with zipfile.ZipFile(cfg.out_zip) as z:
         return list(csv.DictReader(
@@ -78,8 +86,9 @@ def test_every_voice_line_id_is_numeric_and_answers_exactly_one_slot(mod):
     assert len(ids) == EXPECT[mod]["ids"]
     assert all(line_id.isdigit() for line_id, _slot, _also in ids)
     assert len({line_id for line_id, _s, _a in ids}) == len(ids), "an id appears twice"
-    # Some ids answer two slots each; the file can only hold one line and the other
-    # slot is recorded, not silently dropped.
+    # An id that answers two slots in the table can only hold one line: the first row
+    # wins and the other slot is recorded, not silently dropped. The sheet's two
+    # repeated ids were corrected to the ids they really are (D132), so none is left.
     two_slots = [row for row in ids if row[2]]
     assert len(two_slots) == EXPECT[mod]["two_slot"], two_slots
     assert all(not row[2].startswith("|") and "|" not in row[2] for row in two_slots)
@@ -169,20 +178,54 @@ def test_the_removed_slots_ids_are_left_vanilla(mod):
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
-def test_the_pack_holds_one_stream_per_id_except_the_vorbis_ids(mod):
+def test_the_ids_left_vanilla_although_their_slot_ships_are_known_and_say_why(mod):
+    """A slot answers every id routed to it with one clip, so an id whose own line
+    means something else than that clip would play a wrong line: those ids are
+    named in the mod's vanilla table, with the reason, and the pack skips them.
+
+    The table claims nothing the pack does not do: an id under a removed slot or a
+    Vorbis id is vanilla already, and the cut table row it names is the row it
+    describes (speech, category, slot, cut line).
+    """
+    cfg = CONFIGS[mod]
+    vanilla = stream.load_vanilla_ids(cfg)
+    assert len(vanilla) == EXPECT[mod]["vanilla_ids"]
+    ids = {line_id for line_id, _s, _a in stream.load_ids(cfg)}
+    assert set(vanilla) <= ids, sorted(set(vanilla) - ids)
+    assert not (set(vanilla) & set(stream.load_vorbis_ids(cfg))), "a Vorbis id is vanilla already"
+    assert not (set(vanilla) & _removed_ids(cfg)), "a removed slot's id is vanilla already"
+    assert all(reason for reason in vanilla.values()), "every vanilla id says why"
+    with cfg.vanilla_csv.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert [r[cfg.id_column] for r in rows] == sorted(vanilla, key=int), "the CSV is in id order"
+    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
+        cuts = {r[cfg.id_column]: r for r in csv.DictReader(f)}
+    # every column but the id, the reason and the date restates the cut table's row
+    restated = [c for c in rows[0] if c not in (cfg.id_column, "reason", "date")]
+    assert "slot" in restated and len(restated) >= 2, restated
+    for r in rows:
+        cut = cuts[r[cfg.id_column]]
+        for column in restated:
+            assert r[column] == cut[column], (r[cfg.id_column], column)
+
+
+@pytest.mark.parametrize("mod", STREAM_MODS)
+def test_the_pack_holds_one_stream_per_id_except_the_vorbis_removed_and_vanilla_ids(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     ids = {line_id for line_id, _s, _a in stream.load_ids(cfg)}
     vorbis = set(stream.load_vorbis_ids(cfg))
     removed_ids = _removed_ids(cfg)
+    vanilla_ids = _vanilla_ids(cfg)
     with zipfile.ZipFile(cfg.out_zip) as z:
         names = z.namelist()
     folder = f"{cfg.install}/{cfg.bank}"
     streams = [n for n in names if n.startswith(folder)]
-    assert {Path(n).stem for n in streams} == ids - vorbis - removed_ids
+    assert {Path(n).stem for n in streams} == ids - vorbis - removed_ids - vanilla_ids
     assert all(n.endswith(".stream") for n in streams), "the bank holds nothing else"
-    assert len(streams) == len(ids) - len(vorbis) - len(removed_ids - vorbis)
+    skipped = vorbis | removed_ids | vanilla_ids
+    assert len(streams) == len(ids) - len(skipped)
     assert len(streams) == EXPECT[mod]["streams"]
 
 
@@ -198,6 +241,22 @@ def test_the_removed_ids_are_recorded_in_the_manifest_with_the_reason(mod):
     for r in removed_rows:
         assert r["skipped"] == cfg.removed_note, r
         assert r["stream_bytes"] == "0" and r["frames"] == "0", r
+
+
+@pytest.mark.parametrize("mod", STREAM_MODS)
+def test_the_vanilla_ids_are_recorded_in_the_manifest_with_the_reason(mod):
+    cfg = CONFIGS[mod]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    vanilla = stream.load_vanilla_ids(cfg)
+    rows = _pack_rows(cfg, cfg.manifest_name)
+    vanilla_rows = [r for r in rows if r[cfg.id_column] in vanilla]
+    assert len(vanilla_rows) == len(vanilla), "every vanilla id reaches the manifest"
+    for r in vanilla_rows:
+        assert r["skipped"] == f"{cfg.vanilla_note}: {vanilla[r[cfg.id_column]]}", r
+        assert r["stream_bytes"] == "0" and r["frames"] == "0", r
+        # the id takes no take: the slot's round-robin only counts the ids it writes
+        assert r["take_index"] == "" and r["source_ogg"] == "", r
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -298,6 +357,7 @@ def test_the_mod_loaders_agree_with_the_backend_loaders(mod):
     assert module.load_ids() == stream.load_ids(cfg)
     assert module.load_vorbis_ids() == stream.load_vorbis_ids(cfg)
     assert module.load_removed() == stream.load_removed(cfg)
+    assert module.load_vanilla_ids() == stream.load_vanilla_ids(cfg)
     assert module.load_picks() == stream.load_picks(cfg)
 
 
@@ -325,12 +385,71 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(699, 885, 27, 505, 162)
+    readme = hila.readme(692, 887, 27, 505, 157, 14)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
     # ... and it says that the removed slots are not written by this pack either
     assert "semantic fit 8" in readme
+    # ... and that the ids left vanilla on purpose are not either
+    assert "14 ids are left vanilla on purpose" in readme
+    assert "hila_vanilla_ids.csv" in readme
+
+
+def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
+    """The Hila sheet lists two ids twice; each second row is one id the sheet mistyped.
+
+    `hila_regular_vox.csv` is the sheet's import and stays as the sheet has it. The
+    two rows whose id cell repeats the row above are filed under the id they really
+    are in `hila_id_corrections.csv` (D132), and every table keyed on the id — the
+    cut table the packs are built from and the two per-id tables beside it — carries
+    the corrected ids, so one id is one line everywhere.
+    """
+    corrections_csv = DIR / "hila_id_corrections.csv"
+    with corrections_csv.open(newline="", encoding="utf-8") as f:
+        corrections = list(csv.DictReader(f))
+    with (ROOT / "voice_lines_vox" / "hila_regular_vox.csv").open(newline="", encoding="utf-8-sig") as f:
+        sheet = list(csv.DictReader(f))
+    with hila.CUTS.open(newline="", encoding="utf-8") as f:
+        cuts = list(csv.DictReader(f))
+
+    assert corrections, "the correction table is empty; the two sheet rows are unresolved"
+    by_sheet_id: dict[str, list[dict]] = {}
+    for r in sheet:
+        by_sheet_id.setdefault(r["PD2 ID"], []).append(r)
+    sheet_ids = set(by_sheet_id)
+    for c in corrections:
+        rows = by_sheet_id[c["sheet_id"]]
+        assert len(rows) == 2, f"{c['sheet_id']} is not a repeated id in the sheet"
+        # the row that is corrected is the one that repeats the id, and it says what the table says
+        repeated = rows[1]
+        assert (repeated["Speech"], repeated["Category"]) == (c["speech"], c["category"]), c
+        assert c["corrected_id"] not in sheet_ids, "the corrected id is in the sheet already"
+        assert c["evidence"] and c["date"], c
+        # and the cut table files that line under the corrected id, once
+        filed = [r for r in cuts if r["hila_id"] == c["corrected_id"]]
+        assert len(filed) == 1, c
+        assert (filed[0]["hila_speech"], filed[0]["hila_category"]) == (c["speech"], c["category"]), filed
+
+    def corrected_id(row):
+        for c in corrections:
+            if (c["sheet_id"], c["speech"], c["category"]) == (row["PD2 ID"], row["Speech"], row["Category"]):
+                return c["corrected_id"]
+        return row["PD2 ID"]
+
+    # every sheet row is one cut-table row once the corrections are applied
+    corrected = [corrected_id(r) for r in sheet]
+    assert len(corrected) == len(set(corrected)) == len(cuts), "an id is still repeated"
+    assert set(corrected) == {r["hila_id"] for r in cuts}
+
+    # the two per-id tables beside the cut table carry the same ids, one row each
+    for name in ("hila_call_hey_you.csv", "hila_stream/hila_to_miranda_mapping.csv"):
+        with (ROOT / "voice_lines_vox" / name).open(newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        column = "PD2 ID" if "PD2 ID" in rows[0] else "hila_id"
+        ids = [r[column] for r in rows]
+        assert len(ids) == len(set(ids)) == len(cuts), name
+        assert set(ids) == set(corrected), name
 
 
 def test_hila_picks_and_removed_tables_name_no_rank():

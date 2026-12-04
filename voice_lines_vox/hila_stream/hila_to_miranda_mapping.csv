@@ -254,7 +254,7 @@ hila_id,hila_speech,hila_category,miranda_suggested_text,miranda_file_hint,match
 123908190,"Hey, Sokol.",Call Sokol,"Hey, Sokol! — Oriana. She is as smart as I am... (personal call, Miranda only calls Oriana/Shepard by name: Shepard. It is so good to finally see you.)",twrvxl_aboutaboy_h / twrvxl_uptospeed_h,tone: calling ally
 124521265,It's a dozer!,Mark dozer,It is a dozer! — Reaper forces incoming!,endgm2_longwalk_a / cspcr2_bodies_h,tone: heavy
 124587299,Hang on!,Coming,Be right there. Coming! On my way! — I will be there in 5 minutes. I settle for nothing but the best.,endgm2_longwalk_a / cithub_tp_miranda_a,tone: en-route promise
-124587299,I dropped an ammo bag.,Deploy ammo bag,I dropped an ammo bag! — Cerberus has kept her safe. (supply=protection),pronor / norvx,tone: support drop
+124616049,I dropped an ammo bag.,Deploy ammo bag,I dropped an ammo bag! — Cerberus has kept her safe. (supply=protection),pronor / norvx,tone: support drop
 125866102,Jimmy.,Call Jimmy,Jimmy! — Shepard,norvx,
 125973272,I got the drill working.,Place drill,"We are drilling! — This should be easy. Okay, lets do this.",procer_vixen_intro_d / norvx_starter_h,tone: mission start
 126299091,Watch the shield.,Mark shield,Watch the shield! — I will destroy you! generic mark,cspcr2_platform_approach_h / twrvxl_uptospeed_h,tone: enemy callout
@@ -265,7 +265,7 @@ hila_id,hila_speech,hila_category,miranda_suggested_text,miranda_file_hint,match
 130859193,It's a cloaker.,Mark cloaker,Watch the cloaker! — We are not alone here.,cithub_first_time_d / n7,tone: stealth
 132551829,"Hey, Sangres.",Call Sangres,Sangres. — krohub/kroprl,krohub,
 134605380,"Hey, Hoxton.",Call Hoxton,"Hey, Hoxton. — Jacob. / Shepard.",pronor / norvx,tone: male teammate
-134605380,Out.,Direction,Come with me. Follow me. This way. — Normandy escort,pronor_ / procer_cover_tutorial_a / norvx_starter_h,semantic: direct match
+134711817,Out.,Direction,Come with me. Follow me. This way. — Normandy escort,pronor_ / procer_cover_tutorial_a / norvx_starter_h,semantic: direct match
 135239856,I'm low on ammo.,Low ammo,Almost out of ammo. Who has an ammo bag? — Miranda tactical resource,cspcr2_bodies / profre_veetor_door_d,tone: resource call
 135278368,"Down, down.",Direction,Come with me. Follow me. This way. — Normandy escort,pronor_ / procer_cover_tutorial_a / norvx_starter_h,semantic: direct match
 135346911,This the wrong way.,Direction,Come with me. Follow me. This way. — Normandy escort,pronor_ / procer_cover_tutorial_a / norvx_starter_h,semantic: direct match

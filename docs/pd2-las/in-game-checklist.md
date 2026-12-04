@@ -115,9 +115,10 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
 The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. 699 `.stream` files named after Hila's voice-line ids, 189 ids left vanilla — 27 Vorbis in
-the vanilla bank, and 162 ids of slots below the semantic-fit floor with no take in either source
-archive (2026-11-25 rebuild; those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
+expect. 692 `.stream` files named after Hila's voice-line ids, 195 ids left vanilla — 27 Vorbis in
+the vanilla bank, 157 ids of slots below the semantic-fit floor with no take in either source
+archive, and 14 ids left vanilla on purpose because their own line means something else than their
+slot's clip (2026-12-03 rebuild, D132; those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
 user installed the previous build and reported it works — the rebuilt pack is NOT yet heard in game.**
 That report also named two clips cut inside a word, which are re-cut below; the rebuilt pack also
 swapped 33 slots to purpose-authored takes from `LAWSON VOICE (PAYDAY 2).7z` and silenced nothing —
@@ -172,6 +173,24 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    that grows louder, doubled or delayed the longer the session runs, and check `mods/logs/` for the same
    line repeated per cycle. One transition alone cannot show this.
    (The earlier shared-bank `Geralt_VO_over_Rust_Stream` pack was retired and deleted 2026-11-28, D89.)
+1g. **Take variety (D133, 2026-12-03 rebuild, not yet heard in game).** Nine slots now rotate their
+   takes round-robin across their ids, so the same bark triggered repeatedly plays a different clip
+   each time: `call_teammate.hey_you` (6 x "You"), `move.generic` ("Follow me!" / "Moving out." /
+   4 x "Come on."), `civ.down` ("Down! Now!" / "Get behind cover now!" / "Get into cover!" / "Keep
+   your head down." / "Stay in cover." / "Find some cover"), and the new pools — `revive.hold`
+   ("Get up and walk it off, you cry baby!" / "Wake up." / "Do you hear me?" / "We're here to help
+   you." / "I'm the one who put you back together." / "Don't die."), `curse.shit` (6 x "Damn it!"),
+   `win.generic` ("Excellent." / "Nice work." / "Perfect." / "Excellent choice." / "Not bad." /
+   "Coast is clear."), `move.go` ("Let's go," / "Let's go!" / "We need to move fast." / "Get to the
+   door! Run!" / "We should go." / "Hurry!"), `ammo.low` ("I'm out" / "Load up a thermal clip!" /
+   "Lock in another thermal clip." / "Find a thermal clip and get moving!") and `tech.generic`
+   ("Something's wrong." / "That can't be right." / "There. On the monitor."). To hear the rotation,
+   trigger one bark several times in a row (calling a teammate is the easiest). Three things to
+   judge by ear: **`ammo.low` takes 2–4 are reload orders, not low-ammo lines** (the archive has no
+   second low-ammo line); `revive.hold` take 5 stops on the decay of "together" because the source
+   has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
+   `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
+   `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
 1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
    deleted. Nothing to install for Old Hoxton VO any more; the slot picks stay in
    `voice_lines_vox/arivus/slot_picks.csv` as the record of what the set carried.

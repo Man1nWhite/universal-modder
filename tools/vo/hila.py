@@ -30,6 +30,8 @@ ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 #: slots deliberately left vanilla: semantic fit < 8 and no take in either archive
 REMOVED = ROOT / "voice_lines_vox/hila_stream/removed_slots.csv"
+#: ids deliberately left vanilla: their own line means something else than their slot's clip
+VANILLA = ROOT / "voice_lines_vox/hila_stream/hila_vanilla_ids.csv"
 SPLITS = ROOT / "voice_lines_vox/hila_stream/ogg_phrase_splits.csv"
 PIECES = ROOT / "voice_lines_vox/hila_stream/hila_slot_pieces.csv"
 PICKS = ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv"
@@ -166,6 +168,24 @@ def load_removed():
         for r in csv.DictReader(f):
             if r.get("slot"):
                 out[r["slot"]] = r
+    return out
+
+
+def load_vanilla_ids() -> dict[str, str]:
+    """ids the pack leaves vanilla although their slot ships: id -> the reason.
+
+    The mirror of `vo.stream.load_vanilla_ids` for direct use (the workbook reads
+    the table through this); the suite pins the two as equal.
+    """
+    out = {}
+    if not VANILLA.is_file():
+        return out
+    with VANILLA.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            hila_id = r["hila_id"].strip()
+            if hila_id in out:
+                raise SystemExit(f"{VANILLA.name} names {hila_id} twice")
+            out[hila_id] = (r.get("reason") or "").strip()
     return out
 
 
@@ -392,7 +412,8 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
     return out
 
 
-def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: int) -> str:
+def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: int,
+           n_vanilla: int) -> str:
     return f"""{INSTALL}
 
 WHAT IT IS
@@ -434,6 +455,10 @@ WHAT IS NOT IN HERE
   * {n_removed} ids answer slots whose best clip scored below semantic fit 8 with no take
     in either source archive (`voice_lines_vox/hila_stream/removed_slots.csv`).
     This pack does not write those ids either, so the vanilla Hila line plays there.
+  * {n_vanilla} ids are left vanilla on purpose: their own line means something else than
+    the clip their slot plays (a keyword collision, for example "Be right there." routed
+    to the slot that says "Right."), so the vanilla Hila line is the right one there
+    (`voice_lines_vox/hila_stream/hila_vanilla_ids.csv`).
   * The `robbers_mission_gen` bank: those ids are heist-scripted NPC lines with
     their own text, not heister barks.
 
@@ -836,6 +861,7 @@ CONFIG = StreamMod(
     cuts_csv=CUTS,
     vorbis_csv=VORBIS,
     removed_csv=REMOVED,
+    vanilla_csv=VANILLA,
     splits_csv=SPLITS,
     pieces_csv=PIECES,
     fit_csv=FIT,
@@ -848,6 +874,7 @@ CONFIG = StreamMod(
     zip_date=ZIP_DATE,
     target_peak_dbfs=-1.5,
     removed_note="removed: semantic fit < 8 (no take in LAWSON VOICE (PAYDAY 2).7z)",
+    vanilla_note="left vanilla",
     render_readme=readme,
     render_mod_txt=mod_txt,
     render_main_xml=main_xml,
