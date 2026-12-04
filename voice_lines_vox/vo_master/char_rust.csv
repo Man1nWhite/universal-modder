@@ -1,4 +1,4 @@
-row,id,bank,fmt,rate_hz,channels,seconds,transcript,slot,engine,note
+row,id,bank,fmt,rate_hz,channels,duration_s,transcript,slot,engine,note
 1,88797,char_rust,adpcm,44100,2,3.053,when the u k n,,"pocketsphinx 5.x en-us (whisper models unreachable: model hosts blocked); unverified draft, needs review",measured in Marine VO for Rust.7z.001; the line each id answers is unknown — a game extraction must name it (D76)
 2,846408,char_rust,adpcm,44100,1,0.025,,,"pocketsphinx 5.x en-us (whisper models unreachable: model hosts blocked); unverified draft, needs review",measured in Marine VO for Rust.7z.001; the line each id answers is unknown — a game extraction must name it (D76)
 3,1416006,char_rust,adpcm,44100,2,1.596,how did it had,,"pocketsphinx 5.x en-us (whisper models unreachable: model hosts blocked); unverified draft, needs review",measured in Marine VO for Rust.7z.001; the line each id answers is unknown — a game extraction must name it (D76)

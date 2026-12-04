@@ -1,11 +1,11 @@
-metric,value,notes
+metric,value,note
 regular_vox — community export declares,"20,343 rows (20,293 complete · 50 partial · 0 incomplete · 32 marked (?))",status block of the export; the block is stale — rows were added after it was written
 regular_vox — rows held / distinct ids,"21,291 / 21,290","one repeated id (1052460785) kept, not merged; 29 rows carry needs_review"
 regular_vox — speakers (top 3),"Cop (static) 3,159 · Cop 2,291 · Chains 1,911",22 speakers in the export
 regular_vox ∩ Hila pack bank (887),0,MEASURED: the pack bank's 887 ids appear nowhere in the community export — the export is a different bank than the one the packs write (finding F1)
-Hila pack bank — in this workbook,"887 rows, all 887 ids","the list's 887 rows are 885 ids as imported (two rows repeat an id); the two corrections make it 887 ids, all of them hila-dlc-bank rows"
+Hila pack bank — in this workbook,"887 rows, all 887 ids","the original sheet's 887 rows had 885 ids (two rows repeated an id); the two corrections in shared/cuts.csv make it 887 distinct ids, all hila-dlc-bank rows"
 Hila pack bank — written / left vanilla,692 written · 27 Vorbis · 157 removed-slot (17 slots) · 14 left vanilla on purpose,the pack writes one .stream per written id; every other id plays the vanilla Hila line (R3); the manifest names the reason per id
-Tokoyami regular_vox transcription,"887 of 887 files, 548 non-empty drafts","pocketsphinx; compared with hila_regular_vox speech text — see match columns; the pack is Tokoyami Towa's replacement voice, not vanilla Hila (R5), so a low match is expected and does not question the sheet"
+Tokoyami regular_vox transcription,"887 of 887 files, 548 non-empty drafts","pocketsphinx; compared with shared/cuts.csv speech text — see match columns; the pack is Tokoyami Towa's replacement voice, not vanilla Hila (R5), so a low match is expected and does not question the sheet"
 …high match (≥0.6 word overlap),0,text and draft agree
 …partial match (0.35–0.6),0,"directionally right, needs review"
 …low / no match,548,"the draft is another voice's line for that id (R5), so it cannot corroborate the sheet text"
@@ -15,7 +15,7 @@ robbers_mission_gen — packs present,Tokoyami 202 files (196 ids in the communi
 robbers_mission_gen — machine drafts,Tokoyami 116 non-empty · Marine 127 non-empty,pocketsphinx; unverified; the community text wins where it exists
 char_rust — measured bank,"1,046 ids",Marine VO for Rust.7z.001; 0 shared with community regular_vox; 1 shared with community robbers_mission_gen (200445677)
 char_rust — machine drafts,"627 of 1,046 non-empty (364 files produced no draft)",line↔id mapping impossible from the pack; needs a game extraction (D76)
-char_rust — Vorbis files in the reference pack,55,"MEASURED: Marine char_rust carries this many Wwise Vorbis files (fmt tag 0xFFFF), not decodable with the ADPCM codec — the Tokoyami pack has its own 27 (the hila_vorbis_ids list); a dedicated-bank pack must filter both the same way"
+char_rust — Vorbis files in the reference pack,55,"MEASURED: Marine char_rust carries this many Wwise Vorbis files (fmt tag 0xFFFF), not decodable with the ADPCM codec — the Tokoyami pack has its own 27 (vorbis=true in shared/cuts.csv); a dedicated-bank pack must filter both the same way"
 char_sydney — CSV,"1,037 ids (0 needs_review)",the complete written-up dedicated bank
 char_sydney — .docx,"1,077 ids (a fuller sheet, not a duplicate; table 0 only — table 1 is mission chatter, in the robbers tab)","41 ids beyond the CSV; overlap with CSV is 1,036; 1 CSV-only id"
 char_sydney — .pdf,"1,077 ids",printed edition of the .docx (both tables); the char_sydney tab holds the char_sydney share; text not re-parsed
@@ -29,7 +29,7 @@ packs — Geralt_VO_over_Rust_Stream,315 .stream files · 29 slots,RETIRED 2026-
 packs — Arivus_VO_over_Hoxton_Stream,324 .stream files · 19 slots (18 + call_teammate.hey_you),RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout
 machine transcription — engine,pocketsphinx 5.x en-us,the usual whisper model hosts are unreachable from this environment (HF/Azure blocked); Whisper small ships as pinned npm weights and checks the pack clips only (D129); every draft here is unverified and flagged
 machine transcription — coverage,"2,450 files, 1,513 transcribed, 82 Vorbis (not decodable)","Voices transcribed: Tokoyami regular_vox + robbers_mission_gen, Marine char_rust + robbers_mission_gen, Mira/Geralt/Arivus takes, 4 medic_kill takes"
-Miranda source oggs — transcribed,866/866 (whisper + hand corrections),hila_stream/miranda_transcripts_corrected.csv; corrected_transcript is the text of record
+Miranda source oggs — transcribed,866/866 (whisper + hand corrections),packs/hila_miranda/source_transcripts.csv; corrected_transcript is the text of record
 needs_review — regular_vox rows,29,community flags; plus machine-draft rows everywhere
 needs_review — robbers_mission_gen rows,14,community flags
 needs_review — char_sydney rows,0,complete bank

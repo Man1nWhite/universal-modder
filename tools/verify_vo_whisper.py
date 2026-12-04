@@ -11,9 +11,9 @@ Two pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked against
-  ``voice_lines_vox/miranda_lawson/hila_stream_takes.csv``.
+  ``voice_lines_vox/packs/hila_miranda/takes.csv``.
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
-  ``<random>`` pools), checked against ``voice_lines_vox/geralt/rust_beardlib_takes.csv``.
+  ``<random>`` pools), checked against ``voice_lines_vox/packs/rust_geralt/takes.csv``.
 
 The model is OpenAI Whisper **small** in CTranslate2 int8 format, run locally via
 ``faster-whisper`` — no API, no Hugging Face, no Azure. The weights ship split over
@@ -58,13 +58,13 @@ MODEL_FILES = ("config.json", "tokenizer.json", "vocabulary.json", "preprocessor
 PACKS = {
     "hila": {
         "pack": ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip",
-        "takes": ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv",
-        "out": ROOT / "voice_lines_vox/hila_stream/whisper_clip_check.csv",
+        "takes": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
+        "out": ROOT / "voice_lines_vox/packs/hila_miranda/whisper_check.csv",
     },
     "geralt": {
         "pack": ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip",
-        "takes": ROOT / "voice_lines_vox/geralt/rust_beardlib_takes.csv",
-        "out": ROOT / "voice_lines_vox/geralt/whisper_clip_check.csv",
+        "takes": ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv",
+        "out": ROOT / "voice_lines_vox/packs/rust_geralt/whisper_check.csv",
     },
 }
 
@@ -100,7 +100,7 @@ def fetch_model(dest: Path) -> Path:
 
 def load_takes(path: Path) -> dict[tuple[str, str], dict]:
     with path.open(newline="", encoding="utf-8") as f:
-        return {(r["intent_id"], r["take_index"]): r for r in csv.DictReader(f)}
+        return {(r["slot"], r["take_index"]): r for r in csv.DictReader(f)}
 
 
 def _to_16k_mono(rate: int, pcm):
@@ -251,7 +251,7 @@ def main(argv=None) -> int:
     results = transcribe(args.model_dir, clips, args.beam_size, args.language)
 
     fields = ["slot", "take_index", "n_ids", "example_id", "cut_line", "clip_text_expected",
-              "source", "t_start", "t_end", "splits", "clip_s", "whisper_transcript", "avg_logprob",
+              "source_file", "t_start", "t_end", "splits", "duration_s", "whisper_transcript", "avg_logprob",
               "no_speech_prob", "verdict", "note"]
     report = []
     for key, rows, _audio in clips:
@@ -262,20 +262,20 @@ def main(argv=None) -> int:
         first = rows[0]
         example = first.get("hila_id") or Path(first.get("ogg_path", "")).name
         clip_s = float(first.get("clip_s") or first.get("duration_s") or 0)
-        source = first.get("source_ogg") or take.get("source_mp3", "")
+        source = first.get("source_ogg") or take.get("source_file", "")
         r = results[key]
         verdict, note = verdict_for(take, r["transcript"], clip_s)
         report.append({
             "slot": slot, "take_index": take_index, "n_ids": len(rows), "example_id": example,
             "cut_line": take.get("cut_line", ""), "clip_text_expected": take.get("clip_text", "") or "",
-            "source": source, "t_start": take.get("t_start", ""), "t_end": take.get("t_end", ""),
-            "splits": take.get("splits", "") or "", "clip_s": first.get("clip_s") or first.get("duration_s") or "",
+            "source_file": source, "t_start": take.get("t_start", ""), "t_end": take.get("t_end", ""),
+            "splits": take.get("splits", "") or "", "duration_s": first.get("clip_s") or first.get("duration_s") or "",
             "whisper_transcript": r["transcript"], "avg_logprob": f"{r['avg_logprob']:.3f}",
             "no_speech_prob": f"{r['no_speech_prob']:.3f}", "verdict": verdict, "note": note,
         })
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(report)
     from collections import Counter

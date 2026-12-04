@@ -29,11 +29,10 @@ tracked CSVs, so it does not enter the numeric code path `determinism.enter` gua
     python tools/build_stream_tables.py --target rust --bank dedicated \\
         --dedicated path/to/reference-mod.zip                     # an extracted folder, .zip or .7z
 
-Output (tracked, so a table can be read without building anything):
+Output (dedicated bank table is tracked; shared-bank table writes on demand under build/vo/):
 
-    voice_lines_vox/targets/rust_shared_regular_vox.csv
-    voice_lines_vox/targets/old_hoxton_shared_regular_vox.csv
-    voice_lines_vox/targets/<target>_dedicated_char_<heister>.csv   (only with --bank dedicated)
+    build/vo/rust_shared_regular_vox.csv
+    voice_lines_vox/shared/char_<heister>_dedicated.csv   (only with --bank dedicated)
 
 A dedicated row carries the id and the bank it was measured in; its ``slot`` stays empty until
 the reference pack's own accounting names it, and the row is useful as-is (that id is that
@@ -56,32 +55,22 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
 
 SHARED = "regular_vox"
-OUT = ROOT / "voice_lines_vox" / "targets"
+OUT = ROOT / "voice_lines_vox" / "shared"
+SHARED_OUT = ROOT / "build" / "vo"
 
-#: The heisters the fork ships a VO pack for. `voice` is the Wwise `robber` switch value (the
-#: speaker switch, not a file name — see the `format` tab of voice_lines_vox/vo_master.xlsx); `model` is the unit the
-#: head packs already target; `bank` is the dedicated folder for the heisters that have one.
+#: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the
+#: speaker switch, not a file name — see the `format` tab of voice_lines_vox/vo_master.xlsx);
+#: `model` is the unit the head packs target; `bank` is the dedicated folder (`char_rust`).
 TARGETS = {
     "rust": {
         "heister": "Rust",
         "model": "npc_criminal_wild_1",
         "voice": "rb16",
         "bank": "char_rust",
-        "pack": "Geralt_VO_over_Rust_Stream.zip",
-        "picks": "voice_lines_vox/geralt/slot_picks.csv",
+        "pack": "Geralt_VO_over_Rust.zip",
+        "picks": "voice_lines_vox/packs/rust_geralt/takes.csv",
         "dedicated": "a reference Rust VO mod ships `char_rust` (1046 ids), but whether his heister "
                      "barks stream from it or from the shared bank is not documented anywhere",
-    },
-    "old-hoxton": {
-        "heister": "Old Hoxton",
-        "model": "npc_criminals_suit_1",
-        "voice": "rb5",
-        "bank": "char_hoxton",
-        "pack": "Arivus_VO_over_Hoxton_Stream.zip",
-        "picks": "voice_lines_vox/arivus/slot_picks.csv",
-        "dedicated": "no dedicated bank is listed for Old Hoxton in the community Wwise bank dump, "
-                     "and the shared bank is what his packs replace; the folder name is a "
-                     "hypothesis for a measurement, not a known bank",
     },
 }
 
@@ -92,9 +81,12 @@ HEADER = ["slot", "bank", "id", "vanilla_kind", "written", "target", "model",
 def load_picks(rel: str) -> set[str]:
     path = ROOT / rel
     if not path.is_file():
-        raise SystemExit(f"missing {path} (the target's slot_picks.csv)")
+        raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:
-        return {r["slot"].strip() for r in csv.DictReader(f) if r.get("slot")}
+        rows = list(csv.DictReader(f))
+    if rows and "slot" in rows[0]:
+        return {r["slot"].strip() for r in rows if r.get("slot") and r.get("kind", "slot") == "slot"}
+    return {r["intent_id"].strip() for r in rows if r.get("intent_id") and r.get("kind", "slot") == "slot"}
 
 
 def write_shared(target: str) -> Path:
@@ -105,13 +97,13 @@ def write_shared(target: str) -> Path:
     for hila_id, slot, also in hila.load_ids():
         if hila_id in vorbis:
             note = "the vanilla bank streams this id as Wwise Vorbis; an ADPCM pack cannot write it"
-            written = "no"
+            written = "false"
         elif slot in picks:
             note = f"covered by the {cfg['heister']} takes (pack retired 2026-11-28, D89)"
-            written = "yes"
+            written = "true"
         else:
             note = f"no take for this slot in the {cfg['heister']} set; left vanilla"
-            written = "no"
+            written = "false"
         if also:
             note += f"; the id also answers {also}"
         rows.append({
@@ -125,7 +117,7 @@ def write_shared(target: str) -> Path:
             "dedicated_bank": cfg["bank"],
             "note": note,
         })
-    path = OUT / f"{target.replace('-', '_')}_shared_{SHARED}.csv"
+    path = SHARED_OUT / f"{target.replace('-', '_')}_shared_{SHARED}.csv"
     _write(path, rows)
     return path
 
@@ -152,7 +144,7 @@ def write_dedicated(target: str, archive: Path) -> Path:
         "note": f"dedicated-bank id measured in {archive.name}; the slot it answers is unknown, "
                 f"so keep the file name as it is",
     } for i in ids]
-    path = OUT / f"{target.replace('-', '_')}_dedicated_{bank}.csv"
+    path = OUT / f"{bank}_dedicated.csv"
     _write(path, rows)
     return path
 

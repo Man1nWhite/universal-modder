@@ -41,7 +41,7 @@ TASKS: dict[str, tuple[list[str], str]] = {
               "OfficeSuite_over_Bunny -> dist/Miranda/ (builds the OfficeSuite body itself)"),
     "voices_stream": (["{py}", "tools/build_vo_mod.py", "--mod", "hila"], "Miranda_Lawson_VO_over_Hila_Stream -> dist/Miranda/"),
     "voices_geralt": (["{py}", "tools/build_vo_mod.py", "--mod", "geralt"], "Geralt_VO_over_Rust -> dist/Geralt/"),
-    "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust and Old Hoxton stream tables -> voice_lines_vox/targets/"),
+    "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/ and voice_lines_vox/shared/"),
     "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
     "voices_master": (["{py}", "tools/build_vo_master.py"], "the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
