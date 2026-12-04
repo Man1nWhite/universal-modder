@@ -30,7 +30,7 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 86, "slots": 61,
+    "hila": {"rows": 87, "slots": 62,
              "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
                        "curse.shit": 6, "move.go": 6, "revive.hold": 6,
                        "tech.generic": 2, "win.generic": 4}},
@@ -194,6 +194,7 @@ def test_hila_whisper_report_is_recorded_per_take():
                 homophones = {
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
+                    ("cop.cuffs", "1"): "Cuffs! Now!",
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key
 

@@ -38,9 +38,9 @@ EXPECT = {
         "ids": 887,
         "two_slot": 0,
         "vorbis": 27,
-        "removed_ids": 165,
+        "removed_ids": 156,
         "vanilla_ids": 14,
-        "streams": 684,
+        "streams": 693,
         "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
                   "curse.shit": 6, "move.go": 6, "revive.hold": 6,
                   "tech.generic": 2, "win.generic": 4},
@@ -366,7 +366,7 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(684, 887, 27, 614, 165, 14)
+    readme = hila.readme(693, 887, 27, 634, 156, 14)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme

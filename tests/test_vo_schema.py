@@ -253,7 +253,7 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
         assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 80
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 86
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 87
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
         bad_takes = conn.execute(
             "SELECT slot, clip_text FROM hila_miranda_takes "
