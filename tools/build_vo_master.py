@@ -626,7 +626,7 @@ def tab_bodhi():
     rows.sort(key=lambda r: (str(r['sheet']), int(r['id'])))
     return BODHI_FIELDS, rows
 
-MIRANDA_FIELDS = ['source_file', 'duration_s', 'whisper_transcript', 'corrected_transcript', 'changed']
+MIRANDA_FIELDS = ['source_file', 'duration_s', 'n_phrases', 'phrases', 'whisper_transcript', 'corrected_transcript', 'changed']
 
 def tab_miranda_transcripts():
     return MIRANDA_FIELDS, read_csv(HILA_PACK / 'source_transcripts.csv')
@@ -638,7 +638,7 @@ def tab_readme(data, stats):
     removed = data['hila'][3]
     B = [
         ('title', 'PAYDAY 2 VO mods — the single source of truth'),
-        ('built', "2026-12-03 by tools/build_vo_master.py (make -sC tools/pd2-las voices_master); first built 2026-11-28. Do not hand-edit this workbook or the CSVs beside it; change the tool or the sources and rebuild."),
+        ('built', "2026-12-04 by tools/build_vo_master.py (make -sC tools/pd2-las voices_master); first built 2026-11-28. Do not hand-edit this workbook or the CSVs beside it; change the tool or the sources and rebuild."),
         ('what_this_is', f'One row per voice-line id from every source the repository holds — the community sheets (imported in full), Hila\'s {bank["ids"]}-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md.'),
         ('', ''),
         ('RULES', ''),
@@ -707,11 +707,10 @@ def tab_sources(data, stats):
         ('references/sheets/Bodhi Voicelines.zip', 'used (bodhi tab)', '1,351 rows / 1,344 distinct ids / 25 tabs', 'Bodhi Voicelines.xlsx — the only Bodhi data in the repository', 'Blank Sheet (6 rows of notes) excluded; robbers_mission_gen tab carries 245 ids, sheet-specific'),
         ('references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv', 'used (heister_callouts tab)', '230 parsed event entries', 'Community callout table: g/p/v general/specials/… event names with meanings; used for manual keybinds and the dropped route', 'Event NAMES, not numeric ids; not the bank the packs write; Heister sheet\'s own caveats apply'),
         ('voice_lines_vox/shared/cuts.csv', 'used (regular_vox, slots, format)', f"{bank['ids']} ids ({bank['vorbis']} vorbis, {bank['vanilla']} left_vanilla, 2 sheet_id corrections)", 'Unified Hila id table: id, sheet_id corrections, speech/category, intent/slot/cut_line, vorbis flags, left_vanilla flags', 'Replaces separate hila_regular_vox, hila_id_corrections, hila_vorbis_ids, hila_vanilla_ids tables'),
-        ('voice_lines_vox/shared/slots.csv', 'used (regular_vox, slots, Geralt_VO_over_Rust)', f"{len(read_csv(SHARED / 'slots.csv'))} slots ({len(removed)} removed / {bank['removed_ids']} ids)", 'Unified 78-slot table: semantic fit 0–10 + status, removed-slot archive provenance, and PD2 bark event_ids', 'Replaces separate hila_semantic_fit, removed_slots, and slot_event_ids tables'),
-        ('voice_lines_vox/packs/hila_miranda/source_transcripts.csv', 'used (miranda_transcripts tab)', '866', 'Whisper transcripts + hand corrections for the 866 source oggs in Голос Лоусон.7z', 'corrected_transcript wins; whisper_transcript kept for diff'),
-        ('voice_lines_vox/packs/hila_miranda/takes.csv', 'used (slots)', f"{len(takes_rows)} rows / {len(takes_by_slot)} slots", 'Hand-curated clip per Miranda slot (file + time range)', f"The pack's clip list; take pools: {takes_pools}"),
-        ('voice_lines_vox/packs/hila_miranda/phrase_splits.csv', 'not imported', '866', 'Per-ogg phrase boundaries used when cutting barks', 'Build input; not a line mapping'),
-        ('voice_lines_vox/packs/rust_geralt/takes.csv', 'used (slots, Geralt_VO_over_Rust)', '36', 'All 36 Geralt takes → OGG trim windows, <random> pools, and rb16 bark event redirects', '29 bark slots (civ.down x4, inspire.faster x2, mask.go x2) + 2 summon callouts (f21ab_sin, f21d_sin)'),
+        ('voice_lines_vox/shared/slots.csv', 'used (regular_vox, slots, Geralt_VO_over_Rust)', f"{len(read_csv(SHARED / 'slots.csv'))} slots ({len(removed)} removed / {bank['removed_ids']} ids)", f"Unified {len(read_csv(SHARED / 'slots.csv'))}-slot table: semantic fit 0–10 + status, removed-slot archive provenance, and PD2 bark event_ids", 'Replaces separate hila_semantic_fit, removed_slots, and slot_event_ids tables'),
+        ('voice_lines_vox/packs/hila_miranda/source_transcripts.csv', 'used (miranda_transcripts tab; bark cutter)', '866', 'Whisper transcripts + hand corrections + silencedetect phrase windows for the 866 source oggs in Голос Лоусон.7z', 'corrected_transcript wins; absorbs phrase_splits.csv'),
+        ('voice_lines_vox/packs/hila_miranda/takes.csv', 'used (slots)', f"{len(takes_rows)} rows / {len(takes_by_slot)} slots", 'Hand-curated clip per Miranda slot + Whisper small verification report', f"The pack's clip list (absorbs whisper_check.csv); take pools: {takes_pools}"),
+        ('voice_lines_vox/packs/rust_geralt/takes.csv', 'used (slots, Geralt_VO_over_Rust)', '36', 'All 36 Geralt takes → OGG trim windows, Whisper verification, <random> pools, and rb16 bark event redirects', '29 bark slots (civ.down x4, inspire.faster x2, mask.go x2) + 2 summon callouts (f21ab_sin, f21d_sin); absorbs whisper_check.csv'),
         ('voice_lines_vox/shared/char_rust_dedicated.csv', 'used (char_rust tab)', '1,046', 'Measured char_rust ids (Marine VO for Rust pack); slots unknown', 'The re-key table (D76); refuses to fill without a game extraction'),
         ('references/voice/Tokoyami Hila.7z', 'used (transcripts; format evidence)', '887 regular_vox + 202 robbers_mission_gen', 'The reference .stream pack; proof of the id-keyed route', '1,062 files ADPCM; 27 regular_vox are Vorbis (nothing copied into dist/)'),
         ('Marine VO for Rust.7z.001/.002 (removed from references/voice/ 2026-11-29, D115)', 'archived transcripts + char_rust measurement', '1,046 char_rust + 220 robbers_mission_gen', 'The reference Rust pack; the measured char_rust bank', 'g36x_any (prefix rb16) redirected to four rust_med_kill OGGs in its main.xml; archive removed in D115, transcripts and measured ids retained'),
@@ -984,7 +983,6 @@ def write_sqlite(path: Path, tabs) -> Path:
                 hila_category TEXT NOT NULL,
                 event_ids TEXT NOT NULL,
                 event_note TEXT NOT NULL,
-                event TEXT NOT NULL,
                 clip_text TEXT NOT NULL,
                 score REAL,
                 rationale TEXT NOT NULL,
@@ -1012,6 +1010,15 @@ def write_sqlite(path: Path, tabs) -> Path:
                 vanilla_reason TEXT NOT NULL,
                 correction_evidence TEXT NOT NULL
             );
+            CREATE TABLE hila_miranda_source_transcripts (
+                source_file TEXT PRIMARY KEY,
+                duration_s REAL NOT NULL,
+                n_phrases INTEGER NOT NULL,
+                phrases TEXT NOT NULL,
+                whisper_transcript TEXT NOT NULL,
+                corrected_transcript TEXT NOT NULL,
+                changed TEXT NOT NULL CHECK (changed IN ('true', 'false'))
+            );
             CREATE TABLE hila_miranda_takes (
                 slot TEXT NOT NULL REFERENCES slots(slot),
                 kind TEXT NOT NULL,
@@ -1023,6 +1030,14 @@ def write_sqlite(path: Path, tabs) -> Path:
                 cut_line TEXT NOT NULL,
                 clip_text TEXT NOT NULL,
                 note TEXT NOT NULL,
+                n_ids INTEGER NOT NULL,
+                example_id TEXT NOT NULL,
+                duration_s REAL NOT NULL,
+                whisper_transcript TEXT NOT NULL,
+                avg_logprob REAL NOT NULL,
+                no_speech_prob REAL NOT NULL,
+                verdict TEXT NOT NULL,
+                whisper_note TEXT NOT NULL,
                 PRIMARY KEY (slot, take_index)
             );
             CREATE TABLE rust_geralt_takes (
@@ -1036,6 +1051,14 @@ def write_sqlite(path: Path, tabs) -> Path:
                 cut_line TEXT NOT NULL,
                 clip_text TEXT NOT NULL,
                 note TEXT NOT NULL,
+                n_ids INTEGER NOT NULL,
+                example_id TEXT NOT NULL,
+                duration_s REAL NOT NULL,
+                whisper_transcript TEXT NOT NULL,
+                avg_logprob REAL NOT NULL,
+                no_speech_prob REAL NOT NULL,
+                verdict TEXT NOT NULL,
+                whisper_note TEXT NOT NULL,
                 prefix TEXT NOT NULL,
                 sound_id TEXT NOT NULL,
                 group_id TEXT NOT NULL,
@@ -1052,11 +1075,11 @@ def write_sqlite(path: Path, tabs) -> Path:
 
         slots_rows = read_csv(SHARED / "slots.csv")
         conn.executemany(
-            "INSERT INTO slots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO slots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [
                 (
                     r["slot"], int(r["uses"]), r["cut_line"], r["hila_category"],
-                    r["event_ids"], r["event_note"], r["event"], r["clip_text"],
+                    r["event_ids"], r["event_note"], r["clip_text"],
                     _num(r["score"], float), r["rationale"], r["status"],
                     r["old_source_file"], _num(r["old_t_start"], float),
                     _num(r["old_t_end"], float), r["old_clip_text"],
@@ -1079,26 +1102,44 @@ def write_sqlite(path: Path, tabs) -> Path:
                 for r in cuts_rows
             ],
         )
+        src_tr = read_csv(HILA_PACK / "source_transcripts.csv")
+        conn.executemany(
+            "INSERT INTO hila_miranda_source_transcripts VALUES (?,?,?,?,?,?,?)",
+            [
+                (
+                    r["source_file"], float(r["duration_s"]), int(r["n_phrases"]),
+                    r["phrases"], r["whisper_transcript"], r["corrected_transcript"],
+                    r["changed"],
+                )
+                for r in src_tr
+            ],
+        )
         hila_takes = read_csv(HILA_PACK / "takes.csv")
         conn.executemany(
-            "INSERT INTO hila_miranda_takes VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO hila_miranda_takes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [
                 (
                     r["slot"], r["kind"], int(r["take_index"]), r["source_file"],
                     _num(r["t_start"], float), _num(r["t_end"], float),
                     r["splits"], r["cut_line"], r["clip_text"], r["note"],
+                    int(r["n_ids"]), r["example_id"], float(r["duration_s"]),
+                    r["whisper_transcript"], float(r["avg_logprob"]),
+                    float(r["no_speech_prob"]), r["verdict"], r["whisper_note"],
                 )
                 for r in hila_takes
             ],
         )
         geralt_takes = read_csv(GERALT_PACK / "takes.csv")
         conn.executemany(
-            "INSERT INTO rust_geralt_takes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO rust_geralt_takes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [
                 (
                     r["slot"], r["kind"], int(r["take_index"]), r["source_file"],
                     _num(r["t_start"], float), _num(r["t_end"], float),
                     r["splits"], r["cut_line"], r["clip_text"], r["note"],
+                    int(r["n_ids"]), r["example_id"], float(r["duration_s"]),
+                    r["whisper_transcript"], float(r["avg_logprob"]),
+                    float(r["no_speech_prob"]), r["verdict"], r["whisper_note"],
                     r["prefix"], r["sound_id"], r["group_id"], r["ogg_name"],
                     r["event_ids"],
                 )

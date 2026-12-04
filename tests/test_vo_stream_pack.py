@@ -38,12 +38,12 @@ EXPECT = {
         "ids": 887,
         "two_slot": 0,
         "vorbis": 27,
-        "removed_ids": 157,
+        "removed_ids": 165,
         "vanilla_ids": 14,
-        "streams": 692,
-        "pools": {"call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
-                  "move.generic": 6, "move.go": 6, "revive.hold": 6, "tech.generic": 3,
-                  "win.generic": 6},
+        "streams": 684,
+        "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
+                  "curse.shit": 6, "move.go": 6, "revive.hold": 6,
+                  "tech.generic": 2, "win.generic": 4},
     },
 }
 
@@ -366,7 +366,7 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(692, 887, 27, 505, 157, 14)
+    readme = hila.readme(684, 887, 27, 614, 165, 14)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
@@ -374,7 +374,7 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "semantic fit 8" in readme
     # ... and that the ids left vanilla on purpose are not either
     assert "14 ids are left vanilla on purpose" in readme
-    assert "hila_vanilla_ids.csv" in readme
+    assert "shared/cuts.csv" in readme
 
 
 def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
@@ -411,8 +411,8 @@ def test_hila_picks_and_removed_tables_name_no_rank():
 def test_hila_rejects_forbidden_phrases_in_takes(tmp_path, monkeypatch):
     bad_takes = tmp_path / "takes.csv"
     bad_takes.write_text(
-        "slot,kind,take_index,source_file,t_start,t_end,splits,cut_line,clip_text,note\n"
-        "ammo.low,slot,1,fake.ogg,0.000,1.000,,Low ammo.,Load up a thermal clip!,test\n",
+        ",".join(takes.CORE_SCHEMA) + "\n"
+        "ammo.low,slot,1,fake.ogg,0.000,1.000,,Low ammo.,Load up a thermal clip!,test,1,1,1.000,x,-0.2,0.01,MATCH,ok\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(hila, "PICKS", bad_takes)

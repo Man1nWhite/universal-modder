@@ -1,13 +1,13 @@
-"""The takes table every VO mod is built from: one row per take, grouped by slot.
+"""The standardized VO table schemas and takes-table loader.
 
-Every mod's takes table starts with the same 10 core columns — `slot`, `kind`,
-`take_index`, `source_file`, `t_start`, `t_end`, `splits`, `cut_line`,
-`clip_text`, `note` — followed by route-specific columns when needed (BeardLib
-packs add `prefix`, `sound_id`, `group_id`, `ogg_name`, `event_ids`). A slot may
-carry several takes (`take_index` 1..N, gapless, in row order); the builders
-cycle them for variety (round-robin across ids on the stream route, `<random>`
-on the BeardLib route). Rows whose `kind` is not `slot` (Geralt's two summon
-callouts) are carried through as callouts instead of takes.
+Every mod's takes table starts with the same 18 core columns — 10 authoring
+columns (`AUTHORING_SCHEMA`) plus 8 shipped-clip Whisper verification columns
+(`WHISPER_SCHEMA`) — followed by route-specific columns when needed (BeardLib
+packs append the 5 routing columns in `BEARDLIB_COLS`). A slot may carry
+several takes (`take_index` 1..N, gapless, in row order); the builders cycle
+them for variety (round-robin across ids on the stream route, `<random>` on the
+BeardLib route). Rows whose `kind` is not `slot` (Geralt's two summon callouts)
+are carried through as callouts instead of takes.
 """
 from __future__ import annotations
 
@@ -16,13 +16,33 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-#: the 10 core columns every mod's takes table starts with, in order
-CORE_SCHEMA = [
+#: the 10 authoring columns every mod's takes table opens with
+AUTHORING_SCHEMA = [
     "slot", "kind", "take_index", "source_file", "t_start", "t_end",
     "splits", "cut_line", "clip_text", "note",
 ]
+#: the 8 shipped-clip Whisper verification columns merged into every takes table
+WHISPER_SCHEMA = [
+    "n_ids", "example_id", "duration_s", "whisper_transcript",
+    "avg_logprob", "no_speech_prob", "verdict", "whisper_note",
+]
+#: the 18 core columns every mod's takes table starts with, in order
+CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 #: the 5 BeardLib routing columns appended on BeardLib `<Sounds>` packs
-BEARDLIB_SCHEMA = CORE_SCHEMA + ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
+BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
+BEARDLIB_SCHEMA = CORE_SCHEMA + BEARDLIB_COLS
+
+#: standardized schema for `voice_lines_vox/shared/slots.csv`
+SLOTS_SCHEMA = [
+    "slot", "uses", "cut_line", "hila_category", "event_ids", "event_note",
+    "clip_text", "score", "rationale", "status", "old_source_file", "old_t_start",
+    "old_t_end", "old_clip_text", "removed_reason", "removed_date",
+]
+#: standardized schema for `voice_lines_vox/packs/hila_miranda/source_transcripts.csv`
+SOURCE_TRANSCRIPTS_SCHEMA = [
+    "source_file", "duration_s", "n_phrases", "phrases",
+    "whisper_transcript", "corrected_transcript", "changed",
+]
 
 #: slot -> the PD2 bark event names that slot's clip answers; shared by every mod
 SLOT_EVENTS = ROOT / "voice_lines_vox/shared/slots.csv"
@@ -73,7 +93,7 @@ class TakesTable:
 
 
 def load_takes(path: Path, *, beardlib: bool = False) -> TakesTable:
-    """Read a takes table: the 10-column core schema (or 15-column BeardLib schema)."""
+    """Read a takes table: the 18-column core schema (or 23-column BeardLib schema)."""
     if not path.is_file():
         raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:

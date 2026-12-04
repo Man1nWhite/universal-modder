@@ -17,15 +17,13 @@ class StreamMod:
     """A mod on the id-keyed `.stream` route: one Wwise IMA file per voice-line id."""
 
     name: str                    # the --mod value
-    takes_csv: Path              # the mod's takes table
-    clip_check_csv: Path         # its Whisper clip-check report
+    takes_csv: Path              # the mod's takes table (includes Whisper verification columns)
     out_zip: Path                # the tracked pack
     cuts_csv: Path               # voice-line id -> slot table (also carries vorbis/vanilla flags)
     slots_csv: Path              # slot metadata (semantic fit, removed slots, event_ids)
-    splits_csv: Path             # source-file phrase windows
     pieces_csv: Path             # per-take build record (scratch/on-demand, not tracked)
     fit_csv: Path                # per-slot fit record (scratch/on-demand, not tracked)
-    transcripts_csv: Path        # corrected full-source transcripts (may not exist)
+    transcripts_csv: Path        # corrected full-source transcripts + silencedetect phrase windows
     archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
     install: str                 # mod folder name inside the zip
     bank: str                    # soundbanks/... folder the ids are written under
@@ -50,8 +48,7 @@ class BeardlibMod:
     """A mod on the BeardLib `<Sounds>` route: OGG takes + event redirects."""
 
     name: str                    # the --mod value
-    takes_csv: Path              # the mod's takes table
-    clip_check_csv: Path         # its Whisper clip-check report
+    takes_csv: Path              # the mod's takes table (includes Whisper verification columns)
     out_zip: Path                # the tracked pack
     source_zip: Path             # the purpose-authored takes archive
     zip_encoding: str            # the archive's filename encoding (Geralt's is cp866)
