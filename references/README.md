@@ -67,7 +67,7 @@ six tracked packs and their builders keep exactly what follows.
 
 | Archive | What it is | Consumed By |
 |---|---|---|
-| `Tokoyami Hila.7z` | Reference **voice pack** ("Tokoyami Towa Voice for Hila"): `main.xml` with one `<Hooks>` node, `hooks/localization.lua` renaming Hila, 1,089 `.stream` files under `soundbanks/streamed/regular_vox/` (887) and `robbers_mission_gen/` (202), two DDS-wrapped `ecp_female.texture` icons. 1,062 are Wwise IMA ADPCM RIFF (mono/stereo, 44.1/22.05 kHz), 27 are Wwise Vorbis (`fmt` tag `0xFFFF`) | The only working example of the id-keyed `.stream` route: `tools/build_vo_mod.py --mod hila` and `tools/pd2-las/wwise_ima.py` reproduce its container and block layout, and `voice_lines_vox/hila_stream/hila_intent_cuts.csv` (`vorbis=yes`) records the 27 ids it keeps as Vorbis. Dissected in the `format` tab of `voice_lines_vox/vo_master.xlsx`. Nothing is copied out of it into `dist/` |
+| `Tokoyami Hila.7z` | Reference **voice pack** ("Tokoyami Towa Voice for Hila"): `main.xml` with one `<Hooks>` node, `hooks/localization.lua` renaming Hila, 1,089 `.stream` files under `soundbanks/streamed/regular_vox/` (887) and `robbers_mission_gen/` (202), two DDS-wrapped `ecp_female.texture` icons. 1,062 are Wwise IMA ADPCM RIFF (mono/stereo, 44.1/22.05 kHz), 27 are Wwise Vorbis (`fmt` tag `0xFFFF`) | The only working example of the id-keyed `.stream` route: `tools/build_vo_mod.py --mod hila` and `tools/pd2-las/wwise_ima.py` reproduce its container and block layout, and `voice_lines_vox/shared/cuts.csv` (`vorbis=true`) records the 27 ids it keeps as Vorbis. Dissected in the `format` tab of `voice_lines_vox/vo_master.xlsx`. Nothing is copied out of it into `dist/` |
 | `Голос Лоусон.7z` | Miranda Lawson's own barks as ~870 whole-line oggs, the clips every Miranda VO route cuts from | `tools/vo/` (cuts, levels, packs) via `tools/build_vo_mod.py --mod hila`; the audio of `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` |
 | `LAWSON VOICE (PAYDAY 2).7z` | Purpose-authored Miranda takes for the slots the real barks do not cover (the ones below the fit floor) | `tools/vo/hila.py` (`MIRA_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `GERALT VOICE (PAYDAY 2).zip` | Geralt's barks (names read as cp866) for the 29 slots the set covers | `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
@@ -75,8 +75,8 @@ six tracked packs and their builders keep exactly what follows.
 ## `sheets/` — 2.4 MB
 
 The community voice-line sheets, downloaded rather than paged through (the API only serves them a
-page at a time), and imported in full on 2026-11-26 (D81): `voice_lines_vox/sheets/` holds the
-normalized tables and `voice_lines_vox/sheets/README.md` says what each tab declares against what
+page at a time), and imported in full on 2026-11-26 (D81): `voice_lines_vox/shared/sheets/` holds the
+normalized tables and `voice_lines_vox/shared/sheets/README.md` says what each tab declares against what
 it holds. `make -sC tools/pd2-las voices_sheets SHEET="references/sheets/<file>.csv" TAB=<tab>`
 imports one again. The exports are inputs, not leftovers: they are what makes the import reproducible
 offline.

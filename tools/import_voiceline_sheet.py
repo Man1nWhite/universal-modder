@@ -4,7 +4,7 @@
 The sheets people keep for PAYDAY 2 (`regular_vox`, per-heister tabs, …) are the only public
 place where a *numeric stream id* is paired with the *spoken text*. Wwise keeps no name for a
 streamed file, so a sheet like this is what turns "1,046 measured ids" into "these ids say these
-words" — the input `voice_lines_vox/geralt/char_rust_ids.csv` waits for (D76).
+words" — the input `voice_lines_vox/packs/rust_geralt/char_rust_ids.csv` waits for (D76).
 
 What it does, in one pass:
 
@@ -16,16 +16,16 @@ What it does, in one pass:
 * **skips the sheet's preamble.** The `regular_vox` sheet starts with a status block
   (`99.88% | 20293 | complete`, …, `Who | What | Notes`); the data header is the `Who`/`What` row and
   the id column is the unlabeled one before it.
-* **normalizes one file per tab**: `id,who,what,notes,needs_review`, ids as digits.
+* **normalizes one file per tab**: `id,who,what,note,needs_review`, ids as digits.
 * **derives leads** (`--keys`): for each row whose text reads like one of the repo's intent slots
-  (`voice_lines_vox/hila_stream/hila_intent_cuts.csv`), writes `slot,id,score,what`. A lead is a
+  (`voice_lines_vox/shared/cuts.csv`), writes `slot,id,score,what`. A lead is a
   similarity, **not** a verified id → slot mapping; nothing in `dist/` is built from a lead.
 
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --tab regular_vox
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --who Rust
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --keys --who Rust
 
-Outputs land in `voice_lines_vox/sheets/`: `<tab>.csv` (whole tab), `<tab>_<who>.csv` (one
+Outputs land in `voice_lines_vox/shared/sheets/`: `<tab>.csv` (whole tab), `<tab>_<who>.csv` (one
 speaker), `<tab>_<who>_keys.csv` (the leads). The tool never writes into `dist/` and never into a
 bank table: a lead has to be checked against the line before it becomes a mapping.
 
@@ -48,8 +48,8 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import hila  # noqa: E402  (the repository's slot -> `cut_line` table)
 
-OUT = ROOT / "voice_lines_vox" / "sheets"
-HEADER = ["id", "who", "what", "notes", "needs_review"]
+OUT = ROOT / "voice_lines_vox" / "shared" / "sheets"
+HEADER = ["id", "who", "what", "note", "needs_review"]
 #: words too common to say two lines are about the same thing
 STOP = {"the", "a", "an", "to", "of", "and", "you", "your", "me", "my", "is", "it", "in", "on",
         "for", "that", "this", "with", "get", "got", "now", "up", "go", "we", "i", "im", "s",
@@ -127,8 +127,8 @@ def normalize(rows: list[list[str]], tab: str) -> list[dict]:
             "id": clean if clean.isdigit() else raw_id,
             "who": who,
             "what": what,
-            "notes": notes,
-            "needs_review": "yes" if unsure else "",
+            "note": notes,
+            "needs_review": "true" if unsure else "false",
         })
     if not out:
         raise SystemExit(f"{tab}: no data rows after the header")
@@ -213,7 +213,7 @@ def main(argv=None) -> int:
         if not rows:
             who = sorted({r["who"] for r in normalize(read_rows(args.sheet), tab)})
             raise SystemExit(f"--who {args.who!r} is not in the sheet; it names: " + ", ".join(who))
-    reviewed = sum(1 for r in rows if r["needs_review"])
+    reviewed = sum(1 for r in rows if r["needs_review"] == "true")
     suffix = f"_{args.who.strip().lower()}" if args.who else ""
     path = write(out_dir / f"{tab}{suffix}.csv", rows, HEADER)
     dupes = len(rows) - len({r["id"] for r in rows})

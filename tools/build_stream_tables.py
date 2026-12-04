@@ -32,7 +32,7 @@ tracked CSVs, so it does not enter the numeric code path `determinism.enter` gua
 Output (dedicated bank table is tracked; shared-bank table writes on demand under build/vo/):
 
     build/vo/rust_shared_regular_vox.csv
-    voice_lines_vox/targets/<target>_dedicated_char_<heister>.csv   (only with --bank dedicated)
+    voice_lines_vox/shared/char_<heister>_dedicated.csv   (only with --bank dedicated)
 
 A dedicated row carries the id and the bank it was measured in; its ``slot`` stays empty until
 the reference pack's own accounting names it, and the row is useful as-is (that id is that
@@ -55,7 +55,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
 
 SHARED = "regular_vox"
-OUT = ROOT / "voice_lines_vox" / "targets"
+OUT = ROOT / "voice_lines_vox" / "shared"
 SHARED_OUT = ROOT / "build" / "vo"
 
 #: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the
@@ -68,7 +68,7 @@ TARGETS = {
         "voice": "rb16",
         "bank": "char_rust",
         "pack": "Geralt_VO_over_Rust.zip",
-        "picks": "voice_lines_vox/geralt/rust_beardlib_takes.csv",
+        "picks": "voice_lines_vox/packs/rust_geralt/takes.csv",
         "dedicated": "a reference Rust VO mod ships `char_rust` (1046 ids), but whether his heister "
                      "barks stream from it or from the shared bank is not documented anywhere",
     },
@@ -84,9 +84,9 @@ def load_picks(rel: str) -> set[str]:
         raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    if rows and "intent_id" in rows[0]:
-        return {r["intent_id"].strip() for r in rows if r.get("intent_id") and r.get("kind", "slot") == "slot"}
-    return {r["slot"].strip() for r in rows if r.get("slot")}
+    if rows and "slot" in rows[0]:
+        return {r["slot"].strip() for r in rows if r.get("slot") and r.get("kind", "slot") == "slot"}
+    return {r["intent_id"].strip() for r in rows if r.get("intent_id") and r.get("kind", "slot") == "slot"}
 
 
 def write_shared(target: str) -> Path:
@@ -97,13 +97,13 @@ def write_shared(target: str) -> Path:
     for hila_id, slot, also in hila.load_ids():
         if hila_id in vorbis:
             note = "the vanilla bank streams this id as Wwise Vorbis; an ADPCM pack cannot write it"
-            written = "no"
+            written = "false"
         elif slot in picks:
             note = f"covered by the {cfg['heister']} takes (pack retired 2026-11-28, D89)"
-            written = "yes"
+            written = "true"
         else:
             note = f"no take for this slot in the {cfg['heister']} set; left vanilla"
-            written = "no"
+            written = "false"
         if also:
             note += f"; the id also answers {also}"
         rows.append({
@@ -144,7 +144,7 @@ def write_dedicated(target: str, archive: Path) -> Path:
         "note": f"dedicated-bank id measured in {archive.name}; the slot it answers is unknown, "
                 f"so keep the file name as it is",
     } for i in ids]
-    path = OUT / f"{target.replace('-', '_')}_dedicated_{bank}.csv"
+    path = OUT / f"{bank}_dedicated.csv"
     _write(path, rows)
     return path
 

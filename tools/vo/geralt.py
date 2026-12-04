@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from .config import BeardlibMod  # noqa: E402
 
 GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
-TAKES_CSV = ROOT / "voice_lines_vox/geralt/rust_beardlib_takes.csv"
+TAKES_CSV = ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
 MOD_FOLDER = "Geralt VO over Rust"
@@ -305,7 +305,7 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
 CONFIG = BeardlibMod(
     name="geralt",
     takes_csv=TAKES_CSV,
-    clip_check_csv=ROOT / "voice_lines_vox/geralt/whisper_clip_check.csv",
+    clip_check_csv=ROOT / "voice_lines_vox/packs/rust_geralt/whisper_check.csv",
     out_zip=DEFAULT_OUT,
     source_zip=GERALT_ZIP,
     zip_encoding="cp866",

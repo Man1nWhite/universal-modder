@@ -37,7 +37,7 @@ def test_the_status_block_is_not_data(tmp_path):
     assert not [r for r in rows if r["id"] in {"99.88%", "50", "0", "32"}]
     assert rows[0] == {"id": "71550", "who": "Clover",
                        "what": "Woohoo, that Taser just went tits up!",
-                       "notes": "", "needs_review": ""}
+                       "note": "", "needs_review": "false"}
 
 
 def test_every_row_survives_in_order(tmp_path):
@@ -54,9 +54,9 @@ def test_notes_are_kept_and_the_review_mark_is_carried(tmp_path):
     """A `(?)` in the line is the sheet's own `need review` flag; notes stay as written."""
     run(tmp_path, "--tab", "regular_vox")
     by_id = {r["id"]: r for r in rows_of(tmp_path / "regular_vox.csv")}
-    assert by_id["413529"]["notes"] == "control phase"
-    assert by_id["1255800"]["notes"] == "Houston callout"
-    assert by_id["1808883"]["needs_review"] == "yes"       # "Speaking swedish (?)"
+    assert by_id["413529"]["note"] == "control phase"
+    assert by_id["1255800"]["note"] == "Houston callout"
+    assert by_id["1808883"]["needs_review"] == "true"       # "Speaking swedish (?)"
     assert by_id["1808883"]["what"] == "Speaking swedish (?)"
 
 
@@ -92,10 +92,10 @@ def test_a_line_of_small_words_still_scores(tmp_path):
 def test_the_importer_never_writes_a_bank_table_or_dist(tmp_path, monkeypatch):
     """The output directory is all it touches: no target table, no `dist/` member."""
     before = {p: p.stat().st_mtime for p in
-              (REPO / "voice_lines_vox" / "targets").glob("*.csv")}
+              (REPO / "voice_lines_vox" / "shared").glob("*.csv")}
     run(tmp_path, "--tab", "regular_vox", "--keys")
     after = {p: p.stat().st_mtime for p in
-             (REPO / "voice_lines_vox" / "targets").glob("*.csv")}
+             (REPO / "voice_lines_vox" / "shared").glob("*.csv")}
     assert before == after
     assert {p.name for p in tmp_path.iterdir()} == {"regular_vox.csv", "regular_vox_keys.csv"}
 
@@ -116,7 +116,7 @@ def test_a_pipe_table_is_read_like_the_export(tmp_path):
     path.write_text(table + "\n", encoding="utf-8")
     rows = sheet.normalize(sheet.read_rows(path), "pipe")
     assert [r["id"] for r in rows] == ["71550", "413529"]
-    assert rows[1]["notes"] == "control phase"
+    assert rows[1]["note"] == "control phase"
     assert rows[1]["who"] == "Wolf"
 
 
@@ -125,7 +125,7 @@ EXPORTS = REPO / "references" / "sheets"
 
 @pytest.mark.parametrize("tab", ["regular_vox", "robbers_mission_gen", "char_sydney"])
 def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
-    """`voice_lines_vox/sheets/` is reproducible from the tracked export: same command, same bytes.
+    """`voice_lines_vox/shared/sheets/` is reproducible from the tracked export: same command, same bytes.
 
     The export is the input (D81): importing it again from `references/sheets/` must reproduce the
     tracked table byte for byte, which is the only claim that makes a 20k-row CSV reviewable.
@@ -133,7 +133,7 @@ def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
     export = EXPORTS / f"PAYDAY 2 Sound files - {tab}.csv"
     assert export.is_file(), f"{export.relative_to(REPO)} is the tab's export; it is tracked"
     assert sheet.main(["--sheet", str(export), "--tab", tab, "--out", str(tmp_path)]) == 0
-    tracked = REPO / "voice_lines_vox" / "sheets" / f"{tab}.csv"
+    tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / f"{tab}.csv"
     assert tracked.is_file(), f"missing {tab}.csv; re-run make voices_sheets"
     assert tracked.read_bytes() == (tmp_path / f"{tab}.csv").read_bytes()
 
@@ -150,7 +150,7 @@ def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
                        "--out", str(out1), "--keys"]) == 0
     assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
                        "--out", str(out2), "--keys"]) == 0
-    tracked = REPO / "voice_lines_vox" / "sheets" / "regular_vox.csv"
+    tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / "regular_vox.csv"
     assert tracked.read_bytes() == (out1 / "regular_vox.csv").read_bytes()
     assert (out1 / "regular_vox_keys.csv").read_bytes() == (out2 / "regular_vox_keys.csv").read_bytes()
     assert rows_of(out1 / "regular_vox_keys.csv")

@@ -23,23 +23,26 @@ from . import takes as takes_mod
 from .config import StreamMod
 from .takes import parse_splits
 
-CUTS = ROOT / "voice_lines_vox/hila_stream/hila_intent_cuts.csv"
+CUTS = ROOT / "voice_lines_vox/shared/cuts.csv"
 ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 #: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
-SLOTS = ROOT / "voice_lines_vox/hila_stream/hila_slots.csv"
-SPLITS = ROOT / "voice_lines_vox/hila_stream/ogg_phrase_splits.csv"
+SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
+SPLITS = ROOT / "voice_lines_vox/packs/hila_miranda/phrase_splits.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
-PICKS = ROOT / "voice_lines_vox/miranda_lawson/hila_stream_takes.csv"
+PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv"
 FIT = ROOT / "build/vo/hila_intent_fit.csv"
-TR = ROOT / "voice_lines_vox/hila_stream/miranda_transcripts_corrected.csv"
+TR = ROOT / "voice_lines_vox/packs/hila_miranda/source_transcripts.csv"
 BARK_MIN = 0.28
 BARK_MAX = 1.35
 HEAD_CUT = 0.95
 
-#: The player is not Shepard, so no replacement clip may contain a name/rank address.
+#: The player is not Shepard and PAYDAY 2 does not use Mass Effect's thermal clips,
+#: so no replacement clip may contain a name/rank address or "thermal clip(s)".
 NAMES = re.compile(r"\b(shepard|commander|commando)\b", re.I)
+LORE_TERMS = re.compile(r"\bthermal clips?\b", re.I)
+FORBIDDEN = re.compile(r"\b(?:shepard|commander|commando|thermal clips?)\b", re.I)
 
 INSTALL = "Miranda Lawson VO over Hila Stream"
 BANK = "soundbanks/streamed/regular_vox"
@@ -141,13 +144,20 @@ def load_picks() -> dict[str, list[dict]]:
     if table.callouts:
         bad = table.callouts[0]["intent_id"]
         raise ValueError(f"invalid Miranda take: {bad!r}")
+    for slot, take_list in table.by_slot.items():
+        for row in take_list:
+            for col in ("cut_line", "clip_text"):
+                if FORBIDDEN.search(row.get(col) or ""):
+                    raise ValueError(
+                        f"forbidden phrase in Miranda take {slot!r} ({col}): {row.get(col)!r}"
+                    )
     return table.by_slot
 
 
 def load_removed():
     """slots the pack does not answer: semantic fit < 8, no take in either archive.
 
-    Stored as `status == "removed"` in `hila_slots.csv`; the builders refuse
+    Stored as `status == "removed"` in `shared/slots.csv`; the builders refuse
     to write those ids and leave them for the vanilla Hila line.
     """
     out = {}
@@ -168,8 +178,8 @@ def load_vanilla_ids() -> dict[str, str]:
     """
     out: dict[str, str] = {}
     for r in load_cuts():
-        if (r.get("left_vanilla") or "").strip().lower() == "yes":
-            hila_id = r["hila_id"].strip()
+        if (r.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1"):
+            hila_id = r["id"].strip()
             if hila_id in out:
                 raise SystemExit(f"{CUTS.name} names {hila_id} as left_vanilla twice")
             out[hila_id] = (r.get("vanilla_reason") or "").strip()
@@ -177,7 +187,7 @@ def load_vanilla_ids() -> dict[str, str]:
 
 
 def load_splits():
-    """file -> list of (start, end) phrases. Missing files treated as one piece."""
+    """source_file -> list of (start, end) phrases. Missing files treated as one piece."""
     out = {}
     if not SPLITS.is_file():
         return out
@@ -189,7 +199,7 @@ def load_splits():
                     continue
                 a, b = bit.split("-", 1)
                 phrases.append((float(a), float(b)))
-            out[row["file"]] = phrases or [(0.0, float(row["duration_s"] or 0))]
+            out[row["source_file"]] = phrases or [(0.0, float(row["duration_s"] or 0))]
     return out
 
 
@@ -204,7 +214,7 @@ def load_ids() -> list[tuple[str, str, str]]:
         raise SystemExit(f"no rows in {CUTS}")
     chosen: dict[str, tuple[str, list[str]]] = {}
     for r in rows:
-        hila_id, slot = r["hila_id"].strip(), r["slot"].strip()
+        hila_id, slot = r["id"].strip(), r["slot"].strip()
         if not hila_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {hila_id!r}")
         if not slot:
@@ -220,9 +230,9 @@ def load_ids() -> list[tuple[str, str, str]]:
 def load_vorbis_ids() -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
     return {
-        r["hila_id"].strip(): (r.get("vorbis_note") or "").strip()
+        r["id"].strip(): (r.get("vorbis_note") or "").strip()
         for r in load_cuts()
-        if (r.get("vorbis") or "").strip().lower() == "yes"
+        if (r.get("vorbis") or "").strip().lower() in ("true", "yes", "1")
     }
 
 
@@ -494,7 +504,7 @@ def main_xml() -> str:
 
 
 PATTERNS: dict[str, list[tuple[str, float]]] = {
-    "ammo.low": [r"\b(ammo|thermal clip|out of (ammo|clips))\b"],
+    "ammo.low": [r"\b(ammo|out of ammo)\b"],
     "assault.incoming": [
         r"\b(enemies incoming|incoming!?|here they come|got company|they're coming)\b",
         r"\blook out\b",
@@ -638,7 +648,7 @@ def load_split_durations():
                 if "-" in bit:
                     a, b = bit.split("-", 1)
                     ph.append((float(a), float(b)))
-            out[r["file"]] = (float(r["duration_s"] or 0), ph)
+            out[r["source_file"]] = (float(r["duration_s"] or 0), ph)
     return out
 
 
@@ -709,11 +719,11 @@ def fit() -> int:
         full = (r["corrected_transcript"] or "").strip()
         if not full:
             continue
-        fn = r["filename"]
+        fn = r["source_file"]
         dur, ph = splits.get(fn, (float(r["duration_s"] or 0), []))
         for sent in fit_sentences(full) + ([full] if full not in fit_sentences(full) else []):
             for slot, _cut in slots:
-                if NAMES.search(sent):
+                if FORBIDDEN.search(sent):
                     continue
                 sc = score_text(slot, sent)
                 if sc <= 0:
@@ -739,14 +749,14 @@ def fit() -> int:
 
     # leftover short combat barks for unmatched slots (still better than silence);
     # the slots themselves are walked in `slots` order below, and every one of them
-    # is pinned in voice_lines_vox/miranda_lawson/hila_stream_takes.csv, so this is a
+    # is pinned in voice_lines_vox/packs/hila_miranda/takes.csv, so this is a
     # last-resort fill only.
     extras = []
     for r in trans:
         full = (r["corrected_transcript"] or "").strip()
-        if (1 <= len(full.split()) <= 5 and not NAMES.search(full)
+        if (1 <= len(full.split()) <= 5 and not FORBIDDEN.search(full)
                 and not re.search(r"\b(oriana|niket|father|cerberus|illusive)\b", full, re.I)):
-            fn = r["filename"]
+            fn = r["source_file"]
             dur, ph = splits.get(fn, (float(r["duration_s"] or 0), []))
             t0, t1 = (ph[0] if ph else (0.0, min(dur, 1.4)))
             extras.append((fn, full, t0, t1, full, dur))
@@ -843,7 +853,7 @@ def refresh_pieces(out: Path | None = None) -> int:
 CONFIG = StreamMod(
     name="hila",
     takes_csv=PICKS,
-    clip_check_csv=ROOT / "voice_lines_vox/hila_stream/whisper_clip_check.csv",
+    clip_check_csv=ROOT / "voice_lines_vox/packs/hila_miranda/whisper_check.csv",
     out_zip=DEFAULT_OUT,
     cuts_csv=CUTS,
     slots_csv=SLOTS,

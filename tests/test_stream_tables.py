@@ -28,7 +28,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import build_stream_tables as tables  # noqa: E402
 from vo import hila  # noqa: E402
 
-TARGETS = ROOT / "voice_lines_vox" / "targets"
+SHARED = ROOT / "voice_lines_vox" / "shared"
 
 
 def _rows(path: Path) -> list[dict]:
@@ -52,26 +52,26 @@ def test_shared_table_is_generated_with_the_shared_ids(tmp_path, monkeypatch):
 
 
 def test_the_written_column_is_the_picks_coverage_minus_the_vorbis_ids(tmp_path, monkeypatch):
-    """`written=yes` is exactly the non-Vorbis ids whose slot the picks name."""
+    """`written=true` is exactly the non-Vorbis ids whose slot the picks name."""
     monkeypatch.setattr(tables, "SHARED_OUT", tmp_path)
     vorbis = set(hila.load_vorbis_ids())
     for target, cfg in tables.TARGETS.items():
         rows = _rows(tables.write_shared(target))
         picks = _picks(cfg["picks"])
-        written = {r["id"] for r in rows if r["written"] == "yes"}
+        written = {r["id"] for r in rows if r["written"] == "true"}
         assert not written & vorbis, f"{target} claims to write a Vorbis id"
         expected = {r["id"] for r in rows if r["slot"] in picks and r["id"] not in vorbis}
         assert written == expected, target
 
 
 def test_a_slot_without_a_pick_is_vanilla_and_says_so(tmp_path, monkeypatch):
-    """The shared table may not invent coverage: every `no` row is a vorbis id or an unpicked slot."""
+    """The shared table may not invent coverage: every `false` row is a vorbis id or an unpicked slot."""
     monkeypatch.setattr(tables, "SHARED_OUT", tmp_path)
     vorbis = set(hila.load_vorbis_ids())
     for target, cfg in tables.TARGETS.items():
         picks = _picks(cfg["picks"])
         for row in _rows(tables.write_shared(target)):
-            if row["written"] == "no":
+            if row["written"] == "false":
                 assert row["id"] in vorbis or row["slot"] not in picks, row
                 assert row["note"], row
             else:
@@ -103,7 +103,7 @@ def test_a_dedicated_table_is_measured_not_generated():
     of Rust's own bank, which share nothing with the shared `regular_vox` ids: that 0 is the
     measurement that keeps the two banks from being confused for one another.
     """
-    paths = sorted(TARGETS.glob("*_dedicated_*.csv"))
+    paths = sorted(SHARED.glob("*_dedicated.csv"))
     assert paths, "the measured char_rust table is tracked"
     shared = {hila_id for hila_id, _slot, _also in hila.load_ids()}
     for path in paths:
@@ -117,11 +117,11 @@ def test_a_dedicated_table_is_measured_not_generated():
 def test_the_workbook_names_the_tables_and_the_open_question():
     """The source of truth an agent reads before a Rust VO build names the dedicated table and the gap."""
     base = ROOT / "voice_lines_vox" / "vo_master"
-    sources = (base / "SOURCES.csv").read_text(encoding="utf-8")
+    sources = (base / "sources.csv").read_text(encoding="utf-8")
     fmt = (base / "format.csv").read_text(encoding="utf-8")
-    readme = (base / "README.csv").read_text(encoding="utf-8")
+    readme = (base / "readme.csv").read_text(encoding="utf-8")
     both = sources + fmt + readme
-    assert "rust_dedicated_char_rust.csv" in sources
+    assert "char_rust_dedicated.csv" in sources
     for target, cfg in tables.TARGETS.items():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target

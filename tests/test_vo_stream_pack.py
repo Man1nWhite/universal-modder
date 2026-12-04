@@ -41,14 +41,15 @@ EXPECT = {
         "removed_ids": 157,
         "vanilla_ids": 14,
         "streams": 692,
-        "pools": {"ammo.low": 4, "call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
+        "pools": {"call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
                   "move.generic": 6, "move.go": 6, "revive.hold": 6, "tech.generic": 3,
                   "win.generic": 6},
     },
 }
 
-DIR = ROOT / "voice_lines_vox" / "hila_stream"
+DIR = ROOT / "voice_lines_vox" / "shared"
 NAME_ADDRESS = re.compile(r"\b(shepard|commander|commando)\b", re.I)
+LORE_TERMS = re.compile(r"\bthermal clips?\b", re.I)
 BEARDLIB = "Miranda_Lawson_VO_over_Hila"
 
 
@@ -63,7 +64,7 @@ def _removed_ids(cfg):
         rows = list(csv.DictReader(f))
     chosen: dict[str, str] = {}
     for r in rows:
-        chosen.setdefault(r[cfg.id_column].strip(), r["slot"])
+        chosen.setdefault(r[cfg.csv_id_column].strip(), r["slot"])
     return {line_id for line_id, slot in chosen.items() if slot in removed}
 
 
@@ -379,13 +380,13 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
 def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
     """The Hila sheet listed two ids twice; each second row was corrected (D132).
 
-    `hila_intent_cuts.csv` stores the corrected `hila_id` (887 distinct IDs) and
+    `shared/cuts.csv` stores the corrected `id` (887 distinct IDs) and
     preserves the two original `sheet_id` values plus `correction_evidence`.
     """
     with hila.CUTS.open(newline="", encoding="utf-8") as f:
         cuts = list(csv.DictReader(f))
 
-    ids = [r["hila_id"] for r in cuts]
+    ids = [r["id"] for r in cuts]
     assert len(ids) == len(set(ids)) == EXPECT["hila"]["ids"]
     corrected = [r for r in cuts if r["sheet_id"]]
     assert len(corrected) == 2
@@ -400,9 +401,23 @@ def test_hila_picks_and_removed_tables_name_no_rank():
         for row in take_list:
             for column in ("cut_line", "clip_text"):
                 assert not NAME_ADDRESS.search(row.get(column) or ""), (row["slot"], column)
+                assert not LORE_TERMS.search(row.get(column) or ""), (row["slot"], column)
     for slot, row in hila.load_removed().items():
         for column in ("cut_line", "old_clip_text"):
             assert not NAME_ADDRESS.search(row.get(column) or ""), (slot, column)
+            assert not LORE_TERMS.search(row.get(column) or ""), (slot, column)
+
+
+def test_hila_rejects_forbidden_phrases_in_takes(tmp_path, monkeypatch):
+    bad_takes = tmp_path / "takes.csv"
+    bad_takes.write_text(
+        "slot,kind,take_index,source_file,t_start,t_end,splits,cut_line,clip_text,note\n"
+        "ammo.low,slot,1,fake.ogg,0.000,1.000,,Low ammo.,Load up a thermal clip!,test\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(hila, "PICKS", bad_takes)
+    with pytest.raises(ValueError, match="forbidden phrase"):
+        hila.load_picks()
 
 
 def test_only_the_stream_pack_ships():
@@ -432,7 +447,7 @@ def test_the_pieces_manifest_matches_the_picks_deterministically():
     for member_archive, suffix in hila.CONFIG.archives:
         oggs += clips.list_7z_members(member_archive, suffix)
     rows = hila.manifest_rows(hila.load_cuts(), hila.load_picks(), oggs, hila.load_splits())
-    assert len(rows) > 100
+    assert len(rows) == 1 + sum(len(v) for v in hila.load_picks().values())
     assert rows == hila.manifest_rows(hila.load_cuts(), hila.load_picks(), oggs, hila.load_splits())
 
 

@@ -60,11 +60,11 @@ voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwi
 voices_geralt:  ## Geralt_VO_over_Rust: Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
-voices_tables:  ## the Rust and Old Hoxton stream tables (slot -> bank -> id) -> voice_lines_vox/targets/
+voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/ and voice_lines_vox/shared/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
 # Not a BUILD target either: an import is an input, not a pack, so `fresh`/`status` do not own it.
-voices_sheets:  ## import a community voice-line sheet (id | who | what | notes) -> voice_lines_vox/sheets/ ; SHEET=references/sheets/<file>.csv WANT=Rust
+voices_sheets:  ## import a community voice-line sheet (id | who | what | note) -> voice_lines_vox/shared/sheets/ ; SHEET=references/sheets/<file>.csv WANT=Rust
 	@cd "$(ROOT)" && test -n "$(SHEET)" || { echo "usage: make -sC tools/pd2-las voices_sheets SHEET=references/sheets/<file>.csv [WANT=Rust]"; exit 1; }
 	@cd "$(ROOT)" && $(PY) tools/import_voiceline_sheet.py --sheet "$(SHEET)" $(if $(TAB),--tab "$(TAB)") $(if $(WANT),--who "$(WANT)") $(if $(LEADS),--keys)
 

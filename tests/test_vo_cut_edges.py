@@ -31,7 +31,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import clips, hila  # noqa: E402
 
-DIR = ROOT / "voice_lines_vox" / "miranda_lawson"
+DIR = ROOT / "voice_lines_vox" / "packs" / "hila_miranda"
 RATE = 44100
 #: below 4 kHz is voice, above it is a fricative: "sh" is 65-85% high, "n" is 0%
 HF_BAND = (4000, 9000)

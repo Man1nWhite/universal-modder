@@ -1,13 +1,13 @@
 """The takes table every VO mod is built from: one row per take, grouped by slot.
 
-A takes table starts with the same 13 columns in every mod — intent, kind, take
-index, BeardLib routing, source file + trim window, wording, bark events, prefix —
-followed by whatever the mod needs after them (Miranda's table adds `clip_text`,
-`splits`, transcripts and `verification`). A slot may carry several takes
-(`take_index` 1..N, gapless, in row order); the builders cycle them for variety
-(round-robin across ids on the stream route, `<random>` on the BeardLib route).
-Rows whose `kind` is not `slot` (Geralt's two summon callouts) are carried through
-as callouts instead of takes.
+Every mod's takes table starts with the same 10 core columns — `slot`, `kind`,
+`take_index`, `source_file`, `t_start`, `t_end`, `splits`, `cut_line`,
+`clip_text`, `note` — followed by route-specific columns when needed (BeardLib
+packs add `prefix`, `sound_id`, `group_id`, `ogg_name`, `event_ids`). A slot may
+carry several takes (`take_index` 1..N, gapless, in row order); the builders
+cycle them for variety (round-robin across ids on the stream route, `<random>`
+on the BeardLib route). Rows whose `kind` is not `slot` (Geralt's two summon
+callouts) are carried through as callouts instead of takes.
 """
 from __future__ import annotations
 
@@ -16,12 +16,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-#: the 13 columns every mod's takes table starts with, in order
-SCHEMA_13 = ["intent_id", "kind", "take_index", "sound_id", "group_id", "ogg_name",
-             "source_mp3", "t_start", "t_end", "cut_line", "event_ids", "prefix", "note"]
+#: the 10 core columns every mod's takes table starts with, in order
+CORE_SCHEMA = [
+    "slot", "kind", "take_index", "source_file", "t_start", "t_end",
+    "splits", "cut_line", "clip_text", "note",
+]
+#: the 5 BeardLib routing columns appended on BeardLib `<Sounds>` packs
+BEARDLIB_SCHEMA = CORE_SCHEMA + ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
 
 #: slot -> the PD2 bark event names that slot's clip answers; shared by every mod
-SLOT_EVENTS = ROOT / "voice_lines_vox/hila_stream/hila_slots.csv"
+SLOT_EVENTS = ROOT / "voice_lines_vox/shared/slots.csv"
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:
@@ -43,13 +47,18 @@ class TakesTable:
         self.by_slot: dict[str, list[dict]] = {}
         self.callouts: list[dict] = []
         for r in rows:
-            slot = r["intent_id"]
-            take = {**r, "slot": slot, "source_ogg": r["source_mp3"]}
+            slot = r["slot"]
+            take = {
+                **r,
+                "intent_id": slot,
+                "source_ogg": r["source_file"],
+                "source_mp3": r["source_file"],
+            }
             if r["kind"] != "slot":
                 self.callouts.append(take)
                 continue
             if not slot:
-                raise ValueError(f"{path.name}: a slot take names no intent")
+                raise ValueError(f"{path.name}: a slot take names no slot")
             try:
                 take_index = int(r["take_index"])
             except ValueError:
@@ -63,16 +72,17 @@ class TakesTable:
             self.by_slot[slot] = [t[1] for t in takes]
 
 
-def load_takes(path: Path) -> TakesTable:
-    """Read a takes table: the 13-column schema, then grouped takes + callouts."""
+def load_takes(path: Path, *, beardlib: bool = False) -> TakesTable:
+    """Read a takes table: the 10-column core schema (or 15-column BeardLib schema)."""
     if not path.is_file():
         raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         columns = reader.fieldnames or []
-        rows = [r for r in reader if r.get("intent_id")]
-    if columns[:len(SCHEMA_13)] != SCHEMA_13:
-        raise SystemExit(f"{path.name} does not start with the 13-column takes schema")
+        rows = [r for r in reader if r.get("slot")]
+    expected = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
+    if columns[:len(expected)] != expected:
+        raise SystemExit(f"{path.name} does not start with the expected takes schema {expected}")
     if not rows:
         raise SystemExit(f"{path} has no rows")
     return TakesTable(path, rows)

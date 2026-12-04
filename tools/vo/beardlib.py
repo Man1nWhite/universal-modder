@@ -43,7 +43,7 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     if not cfg.source_zip.is_file():
         raise SystemExit(f"missing source archive {cfg.source_zip}")
     ff = clips.ffmpeg_bin()
-    takes = takes_mod.load_takes(cfg.takes_csv).rows
+    takes = takes_mod.load_takes(cfg.takes_csv, beardlib=True).rows
 
     files_to_pack: dict[str, bytes] = {}
     manifest_rows: list[list[str]] = [
@@ -70,7 +70,7 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         tmp = Path(td)
         available = set(zsrc.namelist())
         for idx, row in enumerate(takes):
-            mp3_name = row["source_mp3"]
+            mp3_name = row["source_file"]
             if mp3_name not in available:
                 raise SystemExit(f"source MP3 {mp3_name!r} missing from {cfg.source_zip}")
             mp3_path = tmp / f"src_{idx:02d}.mp3"
@@ -90,7 +90,7 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
 
             manifest_rows.append(
                 [
-                    row["intent_id"],
+                    row["slot"],
                     row["kind"],
                     row["take_index"],
                     row["sound_id"],
@@ -109,8 +109,8 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
 
     main_xml = cfg.render_main_xml(takes)
     num_clips = len(takes)
-    num_slots = len({r["intent_id"] for r in takes if r["kind"] == "slot"})
-    num_intents = len({r["intent_id"] for r in takes})
+    num_slots = len({r["slot"] for r in takes if r["kind"] == "slot"})
+    num_intents = len({r["slot"] for r in takes})
     num_events = len({ev for r in takes for ev in r["event_ids"].split("|") if ev})
 
     csv_buf = io.StringIO()

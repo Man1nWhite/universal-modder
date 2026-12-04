@@ -29,7 +29,7 @@ class StreamMod:
     archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
     install: str                 # mod folder name inside the zip
     bank: str                    # soundbanks/... folder the ids are written under
-    id_column: str               # the cuts table's voice-line id column
+    id_column: str               # the shipped manifest's voice-line id column
     manifest_name: str           # the in-pack build manifest
     zip_date: tuple[int, ...]    # pinned ZipInfo date for byte-stable packs
     target_peak_dbfs: float      # bark-to-bark level match target
@@ -39,6 +39,7 @@ class StreamMod:
     render_mod_txt: Callable     # () -> str
     render_main_xml: Callable    # () -> str
     fit_fn: Callable[[], int] | None = None  # the intent-fitting step, if the mod has one
+    csv_id_column: str = "id"        # standardized id column in the working cuts_csv
     vorbis_csv: Path | None = None   # optional legacy sidecar; else read from cuts_csv
     removed_csv: Path | None = None  # optional legacy sidecar; else read from slots_csv
     vanilla_csv: Path | None = None  # optional legacy sidecar; else read from cuts_csv
