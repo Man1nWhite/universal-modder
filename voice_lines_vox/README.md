@@ -1,6 +1,18 @@
 # voice_lines_vox
 
-Working data for PAYDAY 2 voice-line packs:
+Working data for PAYDAY 2 voice-line packs.
+
+**Primary character audio references:** the Rust, Sydney, Hila and Houston archives under
+`references/voice/` are the source of truth for the supplied reference audio and its member IDs.
+See [reference analysis](REFERENCE_ANALYSIS.md), the [member inventory](shared/reference_audio_inventory.csv),
+and the [row audit](ROW_AUDIT.md).
+**Secondary source of truth:** `vo_master.xlsx` is the consolidated reference for VO working data,
+secondary to those primary recordings. It is generated from the tracked inputs, and its CSV mirrors
+represent the same data. Neither the workbook nor the tables override the primary recordings. Their existing conclusions predate these archives; do not treat an ID match alone as
+proof of a transcript, a game bank path, or an event mapping. Builders still use their specified
+Miranda/Geralt source clips and existing routing until independently validated.
+
+Current packs:
 
 - **`Miranda_Lawson_VO_over_Hila_Stream`** (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`, `tools/build_vo_mod.py --mod hila`, `make -sC tools/pd2-las voices_stream`): replaces Hila (`rb21`) via numeric `.stream` files under `soundbanks/streamed/regular_vox/`, cutting from `references/voice/Голос Лоусон.7z` and `references/voice/LAWSON VOICE (PAYDAY 2).7z`.
 - **`Geralt_VO_over_Rust`** (`dist/Geralt/Geralt_VO_over_Rust.zip`, `tools/build_vo_mod.py --mod geralt`, `make -sC tools/pd2-las voices_geralt`): ships 36 Ogg Vorbis takes from `references/voice/GERALT VOICE (PAYDAY 2).zip` over Rust (`rb16`) via BeardLib `<Sounds>` + Lua `SoundManager` lifecycle fix (D99).
@@ -16,12 +28,12 @@ The install/format contract lives in [`vo_master.xlsx`](vo_master.xlsx) (`instal
 
 | File | Role |
 | --- | --- |
-| `vo_master.xlsx` | Single workbook source of truth (15 tabs), built by `tools/build_vo_master.py` (`make -sC tools/pd2-las voices_master`; `--sqlite` writes `build/vo/vo_master.sqlite`); do not hand-edit. |
+| `vo_master.xlsx` | Secondary source-of-truth workbook (15 tabs; its data predates the primary reference archives), built by `tools/build_vo_master.py` (`make -sC tools/pd2-las voices_master`; `--sqlite` writes `build/vo/vo_master.sqlite`); do not hand-edit. |
 | `vo_master/` | Per-tab CSV mirrors (`*.csv`, lowercase) of `vo_master.xlsx` for `--check` and diffs (excluding `transcripts` and `miranda_transcripts`, which already live under `shared/` and `packs/hila_miranda/`). |
 | `shared/cuts.csv` | Unified `887`-ID Hila table: `id`, `sheet_id` corrections (D132), `hila_speech`, `hila_category`, `intent`, `slot`, `cut_line`, `vorbis` (`27`), `left_vanilla` (`14`), `correction_evidence`. |
 | `shared/slots.csv` | Unified `80`-slot metadata table (16 columns): `uses`, PD2 bark `event_ids`/`event_note`, active `clip_text` synced to `takes.csv`, semantic fit `score`/`status` (`62` active slots + `18` `removed` slots / `156` IDs), and removed-slot provenance. |
 | `shared/char_rust_dedicated.csv` | Measured `1,046` `char_rust` file IDs (`Marine VO for Rust.7z.001`). |
-| `shared/transcripts.csv` | Pocketsphinx drafts of every audio file in the reference archives (unverified reading aid). |
+| `shared/transcripts.csv` | Pocketsphinx drafts from older replacement-pack archives (unverified reading aid; not transcripts of the four primary audio references). |
 | [`shared/sheets/`](shared/sheets/README.md) | Normalized community exports (`regular_vox.csv`, `robbers_mission_gen.csv`, `char_sydney.csv`) built by `tools/import_voiceline_sheet.py`. |
 | `packs/hila_miranda/takes.csv` | Authoritative Miranda/Hila takes + Whisper small verification (`87` rows across `62` slots, 18-column `CORE_SCHEMA`: `84 MATCH`, `3 PARTIAL`, round-robin pools; all `36/36` `LAWSON VOICE (PAYDAY 2).7z` MP3s used). |
 | `packs/hila_miranda/source_transcripts.csv` | Unified source metadata (`866` rows, 7 columns): `silencedetect` `duration_s` + `n_phrases`/`phrases` windows, Whisper transcripts, and hand-corrected transcripts for all `866` Miranda source OGGs. |

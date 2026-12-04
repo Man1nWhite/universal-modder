@@ -117,3 +117,15 @@ its v2 No Beard NIF, the tracked Glasses and EYE_Diff textures, the beard/head D
 reference (D92), the Outfit-109 zip, the ARIVUS/Marine Rust voice packs and the head packs' inputs the
 XPS scenes replaced. Git history keeps them all.
 
+
+## Primary character voice references (2026-12-04)
+
+The user-designated primary **audio** references for Rust, Sydney, Hila and Houston are the
+corresponding archives in `references/voice/`: `Rust-20261204T164847Z-1-001.7z.001`–`.003`,
+`sydney-20261204T164843Z-1-001.7z.001`–`.003`,
+`Hila-20261204T164856Z-1-001.7z.001`–`.002`, and `Houston.7z.001`. Keep all parts together.
+The generated `voice_lines_vox/vo_master.xlsx` is the secondary source of truth for consolidated
+VO working data, subordinate to these recordings; individual rows remain subject to verification.
+Their member inventory, comparisons, limitations, and precedence over older derived data are in
+[`voice_lines_vox/REFERENCE_ANALYSIS.md`](../voice_lines_vox/REFERENCE_ANALYSIS.md). They are
+reference audio, **not** replacements for the separate Miranda/Geralt clip sources used by builders.
