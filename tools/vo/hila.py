@@ -29,7 +29,6 @@ ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 #: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
 SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
-SPLITS = ROOT / "voice_lines_vox/packs/hila_miranda/phrase_splits.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv"
 FIT = ROOT / "build/vo/hila_intent_fit.csv"
@@ -189,9 +188,9 @@ def load_vanilla_ids() -> dict[str, str]:
 def load_splits():
     """source_file -> list of (start, end) phrases. Missing files treated as one piece."""
     out = {}
-    if not SPLITS.is_file():
+    if not TR.is_file():
         return out
-    with SPLITS.open(newline="", encoding="utf-8") as f:
+    with TR.open(newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             phrases = []
             for bit in (row.get("phrases") or "").split("|"):
@@ -447,13 +446,13 @@ WHAT IS NOT IN HERE
     Vorbis, and only the Wwise encoder can write that. Those ids are left out on
     purpose: an ADPCM file under a Vorbis id is not the audio the bank expects.
     This stream pack leaves those lines vanilla; it does not include a Wwise Vorbis encoder.
-  * {n_removed} ids answer slots whose best clip scored below semantic fit 8 with no take
-    in either source archive (`voice_lines_vox/hila_stream/removed_slots.csv`).
+  * {n_removed} ids answer slots whose best clip scored below semantic fit 8 or was removed
+    with no take in either source archive (`voice_lines_vox/shared/slots.csv`).
     This pack does not write those ids either, so the vanilla Hila line plays there.
   * {n_vanilla} ids are left vanilla on purpose: their own line means something else than
     the clip their slot plays (a keyword collision, for example "Be right there." routed
     to the slot that says "Right."), so the vanilla Hila line is the right one there
-    (`voice_lines_vox/hila_stream/hila_vanilla_ids.csv`).
+    (`voice_lines_vox/shared/cuts.csv`).
   * The `robbers_mission_gen` bank: those ids are heist-scripted NPC lines with
     their own text, not heister barks.
 
@@ -469,7 +468,7 @@ CONTENTS
   hila_stream_map.csv                   id -> slot -> source clip (build manifest)
 
 Source archives: references/voice/Голос Лоусон.7z and references/voice/LAWSON VOICE (PAYDAY 2).7z
-Mapping: voice_lines_vox/hila_stream/hila_intent_cuts.csv
+Mapping: voice_lines_vox/shared/cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
 """
@@ -512,9 +511,12 @@ PATTERNS: dict[str, list[tuple[str, float]]] = {
     "assault.ready": [r"\b(get ready|i'?m ready|let'?s finish|ready,? commander)\b"],
     "assault.retreat": [r"\b(pulling (out|back)|retreat|falling back)\b"],
     # Call (rb21 CH_Name) = summon a teammate by name, so the line is a generic
-    # "Hey, you." bark. "On me." belongs to move.on_me (rb21 Follow) instead.
+    # "Hey, you." bark except for modded crewmates with dedicated takes (Hoxton/Rust).
+    # "On me." belongs to move.on_me (rb21 Follow) instead.
     "call_teammate.hey_you": [r"^(hey|hi)[,.! ]*(you|there)?[.!]?$", r"\b(hey|hello|you there)\b",
                               r"^(shepard|commander)[.!]?$"],
+    "call_teammate.hoxton": [r"\b(hoxton|arivus|white boy)\b"],
+    "call_teammate.rust": [r"\b(rust|geralt)\b"],
     "caution.wait": [r"^(wait|hold on|hang on)[.!]?$", r"\b(wait here|hold on,? i)\b"],
     "caution.watch": [r"\b(look out|watch (out|it|what)|careful|don'?t take any chances)\b"],
     "civ.dontmove": [r"\b(don'?t move|hold still|stay where)\b"],
@@ -641,7 +643,7 @@ def score_text(slot: str, text: str) -> float:
 
 def load_split_durations():
     out = {}
-    with SPLITS.open(newline="", encoding="utf-8") as f:
+    with TR.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             ph = []
             for bit in (r.get("phrases") or "").split("|"):
@@ -853,11 +855,9 @@ def refresh_pieces(out: Path | None = None) -> int:
 CONFIG = StreamMod(
     name="hila",
     takes_csv=PICKS,
-    clip_check_csv=ROOT / "voice_lines_vox/packs/hila_miranda/whisper_check.csv",
     out_zip=DEFAULT_OUT,
     cuts_csv=CUTS,
     slots_csv=SLOTS,
-    splits_csv=SPLITS,
     pieces_csv=PIECES,
     fit_csv=FIT,
     transcripts_csv=TR,

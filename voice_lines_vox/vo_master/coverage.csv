@@ -4,7 +4,7 @@ regular_vox — rows held / distinct ids,"21,291 / 21,290","one repeated id (105
 regular_vox — speakers (top 3),"Cop (static) 3,159 · Cop 2,291 · Chains 1,911",22 speakers in the export
 regular_vox ∩ Hila pack bank (887),0,MEASURED: the pack bank's 887 ids appear nowhere in the community export — the export is a different bank than the one the packs write (finding F1)
 Hila pack bank — in this workbook,"887 rows, all 887 ids","the original sheet's 887 rows had 885 ids (two rows repeated an id); the two corrections in shared/cuts.csv make it 887 distinct ids, all hila-dlc-bank rows"
-Hila pack bank — written / left vanilla,692 written · 27 Vorbis · 157 removed-slot (17 slots) · 14 left vanilla on purpose,the pack writes one .stream per written id; every other id plays the vanilla Hila line (R3); the manifest names the reason per id
+Hila pack bank — written / left vanilla,693 written · 27 Vorbis · 156 removed-slot (18 slots) · 14 left vanilla on purpose,the pack writes one .stream per written id; every other id plays the vanilla Hila line (R3); the manifest names the reason per id
 Tokoyami regular_vox transcription,"887 of 887 files, 548 non-empty drafts","pocketsphinx; compared with shared/cuts.csv speech text — see match columns; the pack is Tokoyami Towa's replacement voice, not vanilla Hila (R5), so a low match is expected and does not question the sheet"
 …high match (≥0.6 word overlap),0,text and draft agree
 …partial match (0.35–0.6),0,"directionally right, needs review"
@@ -23,7 +23,7 @@ char_sydney — union in this workbook,"1,078 ids",what the char_sydney tab hold
 char_sydney — pdf-only ids (no line text anywhere),0,the print adds no id beyond the .docx; flags only
 robbers_mission_gen — Sydney .docx lines,"224 rows (145 backfilled community audio-only rows, 1 new id)","Sydney-voiced mission chatter from the same .docx; 223 of the 224 sit in the community export (9 word-identical, 75 sharing ≥1 word; wording is Sydney’s own)"
 Bodhi — rows / distinct ids,"1,351 / 1,344",25 tabs; the only Bodhi data in the tree; blank tab excluded
-packs — Miranda_Lawson_VO_over_Hila_Stream,692 .stream files · 61 slots · 887 ids mapped,"heard in game 2026-11-25 (user): works; rebuilt 2026-12-03 with the corrected slot routing (D132), so the tracked bytes are newer than what was heard"
+packs — Miranda_Lawson_VO_over_Hila_Stream,693 .stream files · 62 slots · 887 ids mapped,"heard in game 2026-11-25 (user): works; rebuilt 2026-12-03 with the corrected slot routing (D132), so the tracked bytes are newer than what was heard"
 packs — Geralt_VO_over_Rust,36 .ogg files · 29 slots + 2 callouts · 45 bark events on rb16,BeardLib <Sounds> + Lua XAudio lifecycle fix (D99); uncovered Rust lines stay vanilla
 packs — Geralt_VO_over_Rust_Stream,315 .stream files · 29 slots,RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game
 packs — Arivus_VO_over_Hoxton_Stream,324 .stream files · 19 slots (18 + call_teammate.hey_you),RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout

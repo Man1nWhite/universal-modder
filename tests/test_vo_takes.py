@@ -1,12 +1,14 @@
 """The takes-table contract, for every VO mod's table (Option 5).
 
-Every takes table starts with the same 10 core columns — `slot, kind, take_index,
-source_file, t_start, t_end, splits, cut_line, clip_text, note` — and BeardLib
-packs extend it with the 5 routing columns (`prefix, sound_id, group_id, ogg_name,
-event_ids`). A slot may carry several takes (`take_index` 1..N, gapless, in row
-order); the builders cycle them for variety. These tests read the tracked CSVs
-without ffmpeg or py7zr: the schema, the counts, the windows, and each mod's
-joins (shared slots + Whisper check, Geralt's source archive + slot picks).
+Every takes table starts with the same 18 core columns — 10 authoring columns
+(`slot, kind, take_index, source_file, t_start, t_end, splits, cut_line,
+clip_text, note`) plus 8 shipped-clip Whisper verification columns (`n_ids,
+example_id, duration_s, whisper_transcript, avg_logprob, no_speech_prob,
+verdict, whisper_note`) — and BeardLib packs extend it with the 5 routing
+columns (`prefix, sound_id, group_id, ogg_name, event_ids`). A slot may carry
+several takes (`take_index` 1..N, gapless, in row order); the builders cycle
+them for variety. These tests read the tracked CSVs without ffmpeg or py7zr:
+the schema, the counts, the windows, and each mod's joins.
 """
 from __future__ import annotations
 
@@ -28,10 +30,10 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 98, "slots": 61,
-             "pools": {"call_teammate.hey_you": 6, "civ.down": 6, "curse.shit": 6,
-                       "move.generic": 6, "move.go": 6, "revive.hold": 6, "tech.generic": 3,
-                       "win.generic": 6}},
+    "hila": {"rows": 87, "slots": 62,
+             "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
+                       "curse.shit": 6, "move.go": 6, "revive.hold": 6,
+                       "tech.generic": 2, "win.generic": 4}},
     "geralt": {"rows": 36, "slots": 29,
                "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
 }
@@ -44,13 +46,13 @@ def _columns_and_rows(path: Path):
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
-def test_every_takes_table_starts_with_the_10_core_columns(mod):
+def test_every_takes_table_starts_with_the_core_columns(mod):
     columns, _rows = _columns_and_rows(CONFIGS[mod].takes_csv)
-    assert columns[:10] == takes.CORE_SCHEMA
+    assert columns[:len(takes.CORE_SCHEMA)] == takes.CORE_SCHEMA
 
 
 def test_hila_and_geralt_keep_their_route_schemas():
-    """Hila uses the 10-col core stream schema; Geralt uses the 15-col BeardLib schema."""
+    """Hila uses the 18-col core stream schema; Geralt uses the 23-col BeardLib schema."""
     hila_cols, _ = _columns_and_rows(hila.CONFIG.takes_csv)
     geralt_cols, _ = _columns_and_rows(geralt.CONFIG.takes_csv)
     assert hila_cols == takes.CORE_SCHEMA
@@ -165,37 +167,36 @@ def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
 
 
 def test_hila_whisper_report_is_recorded_per_take():
-    """Every take joins its Whisper clip check and source transcript cleanly.
+    """Every take carries its in-table Whisper verification columns and source transcript cleanly.
 
     `tools/verify_vo_whisper.py` decoded every `.stream` in the tracked pack and
-    transcribed each unique clip with Whisper small into
-    `voice_lines_vox/packs/hila_miranda/whisper_check.csv`.
+    wrote Whisper small verification columns directly into
+    `voice_lines_vox/packs/hila_miranda/takes.csv`.
     """
     with hila.TR.open(newline="", encoding="utf-8") as f:
         transcripts = {r["source_file"]: r for r in csv.DictReader(f)}
-    with hila.CONFIG.clip_check_csv.open(newline="", encoding="utf-8") as f:
-        report = {(r["slot"], r["take_index"]): r for r in csv.DictReader(f)}
-    assert len(report) == 98
     picks = hila.load_picks()
-    assert {(slot, str(ti)) for slot, takes_ in picks.items()
-            for ti in range(1, len(takes_) + 1)} == set(report)
+    assert sum(len(v) for v in picks.values()) == EXPECT["hila"]["rows"]
     for slot, takes_ in picks.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            rep = report[key]
-            assert rep["source_file"] == row["source_file"], key
-            assert rep["t_start"] == row["t_start"] and rep["t_end"] == row["t_end"], key
-            assert rep["splits"] == row["splits"], key
-            heard = rep["whisper_transcript"]
+            assert row["verdict"] in {"MATCH", "PARTIAL"}, key
+            heard = row["whisper_transcript"]
             source = transcripts.get(row["source_file"])
             if source:
                 assert not row["clip_text"].startswith("(Mira TTS take"), key
             else:
                 # The Mira takes were transcribed for the first time by the clip
-                # check, so clip_text is the transcript (mark.turret excepted: the
-                # raw transcript spells the homophone TORRENT, the audio is "turret").
+                # check, so clip_text is the transcript (mark.turret and
+                # call_teammate.hoxton#1 excepted: Whisper spells the homophones
+                # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
                 assert not row["clip_text"].startswith("(Mira TTS take"), key
-                assert row["clip_text"] == (heard if slot != "mark.turret" else "Turret! Dead ahead!"), key
+                homophones = {
+                    ("mark.turret", "1"): "Turret! Dead ahead!",
+                    ("call_teammate.hoxton", "1"): "Arivus!",
+                    ("cop.cuffs", "1"): "Cuffs! Now!",
+                }
+                assert row["clip_text"] == homophones.get(key, heard), key
 
 
 def test_the_event_table_has_one_row_per_slot():

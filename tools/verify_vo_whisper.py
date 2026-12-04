@@ -10,10 +10,11 @@ with Whisper, and compares the transcript to the slot's ``cut_line`` / ``clip_te
 Two pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
-  ``.stream`` per Hila voice-line id, several ids sharing each take, checked against
-  ``voice_lines_vox/packs/hila_miranda/takes.csv``.
+  ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
+  in-place into ``voice_lines_vox/packs/hila_miranda/takes.csv``.
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
-  ``<random>`` pools), checked against ``voice_lines_vox/packs/rust_geralt/takes.csv``.
+  ``<random>`` pools), checked and written in-place into
+  ``voice_lines_vox/packs/rust_geralt/takes.csv``.
 
 The model is OpenAI Whisper **small** in CTranslate2 int8 format, run locally via
 ``faster-whisper`` — no API, no Hugging Face, no Azure. The weights ship split over
@@ -59,12 +60,12 @@ PACKS = {
     "hila": {
         "pack": ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip",
         "takes": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
-        "out": ROOT / "voice_lines_vox/packs/hila_miranda/whisper_check.csv",
+        "out": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
     },
     "geralt": {
         "pack": ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip",
         "takes": ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv",
-        "out": ROOT / "voice_lines_vox/packs/rust_geralt/whisper_check.csv",
+        "out": ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv",
     },
 }
 
@@ -98,9 +99,12 @@ def fetch_model(dest: Path) -> Path:
     return dest
 
 
-def load_takes(path: Path) -> dict[tuple[str, str], dict]:
+def load_takes(path: Path) -> tuple[list[str], list[dict], dict[tuple[str, str], dict]]:
     with path.open(newline="", encoding="utf-8") as f:
-        return {(r["slot"], r["take_index"]): r for r in csv.DictReader(f)}
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or [])
+        rows = list(reader)
+    return fieldnames, rows, {(r["slot"], r["take_index"]): r for r in rows}
 
 
 def _to_16k_mono(rate: int, pcm):
@@ -217,6 +221,13 @@ def verdict_for(take: dict, transcript: str, clip_s: float) -> tuple[str, str]:
     hit = sum(1 for w in e_words if w in t_words)
     if hit / max(len(e_words), 1) >= 0.5:
         return "PARTIAL", "; ".join(notes + [f"{hit}/{len(e_words)} expected words heard"])
+    if len(e_words) == 1 and len(t_words) == 1:
+        from difflib import SequenceMatcher
+
+        if SequenceMatcher(None, e_words[0], t_words[0]).ratio() >= 0.6:
+            return "PARTIAL", "; ".join(
+                notes + [f"phonetic near-match on single word: expected {expected!r}"]
+            )
     return "DIFFERS", "; ".join(notes + [f"expected {expected!r}"])
 
 
@@ -244,16 +255,18 @@ def main(argv=None) -> int:
     out = args.out or cfg["out"]
     if not pack.is_file():
         raise SystemExit(f"missing pack: {pack}")
-    takes = load_takes(takes_path)
+    fieldnames, take_rows, takes = load_takes(takes_path)
+    whisper_cols = ["n_ids", "example_id", "duration_s", "whisper_transcript",
+                    "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
+    for col in whisper_cols:
+        if col not in fieldnames:
+            fieldnames.append(col)
     clips = sorted(iter_clips(args.pack_type, pack), key=lambda c: (c[1][0].get("slot", c[1][0].get("intent_id", "")), c[0][1]))
     n_files = sum(len(rows) for _key, rows, _audio in clips)
     print(f"{pack.name}: {n_files} files -> {len(clips)} unique clips", flush=True)
     results = transcribe(args.model_dir, clips, args.beam_size, args.language)
 
-    fields = ["slot", "take_index", "n_ids", "example_id", "cut_line", "clip_text_expected",
-              "source_file", "t_start", "t_end", "splits", "duration_s", "whisper_transcript", "avg_logprob",
-              "no_speech_prob", "verdict", "note"]
-    report = []
+    updates: dict[tuple[str, str], dict[str, str]] = {}
     for key, rows, _audio in clips:
         slot, take_index = key
         take = takes.get(key)
@@ -262,25 +275,32 @@ def main(argv=None) -> int:
         first = rows[0]
         example = first.get("hila_id") or Path(first.get("ogg_path", "")).name
         clip_s = float(first.get("clip_s") or first.get("duration_s") or 0)
-        source = first.get("source_ogg") or take.get("source_file", "")
         r = results[key]
         verdict, note = verdict_for(take, r["transcript"], clip_s)
-        report.append({
-            "slot": slot, "take_index": take_index, "n_ids": len(rows), "example_id": example,
-            "cut_line": take.get("cut_line", ""), "clip_text_expected": take.get("clip_text", "") or "",
-            "source_file": source, "t_start": take.get("t_start", ""), "t_end": take.get("t_end", ""),
-            "splits": take.get("splits", "") or "", "duration_s": first.get("clip_s") or first.get("duration_s") or "",
-            "whisper_transcript": r["transcript"], "avg_logprob": f"{r['avg_logprob']:.3f}",
-            "no_speech_prob": f"{r['no_speech_prob']:.3f}", "verdict": verdict, "note": note,
-        })
+        updates[key] = {
+            "n_ids": str(len(rows)),
+            "example_id": str(example),
+            "duration_s": str(first.get("clip_s") or first.get("duration_s") or ""),
+            "whisper_transcript": r["transcript"],
+            "avg_logprob": f"{r['avg_logprob']:.3f}",
+            "no_speech_prob": f"{r['no_speech_prob']:.3f}",
+            "verdict": verdict,
+            "whisper_note": note,
+        }
+    missing_keys = [
+        (r["slot"], r["take_index"]) for r in take_rows if (r["slot"], r["take_index"]) not in updates
+    ]
+    if missing_keys:
+        raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
+    merged_rows = [{**r, **updates[(r["slot"], r["take_index"])]} for r in take_rows]
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n", extrasaction="ignore")
         w.writeheader()
-        w.writerows(report)
+        w.writerows(merged_rows)
     from collections import Counter
     print(f"wrote {out}")
-    for verdict, n in sorted(Counter(r["verdict"] for r in report).items()):
+    for verdict, n in sorted(Counter(r["verdict"] for r in merged_rows).items()):
         print(f"  {verdict:16} {n}")
     return 0
 

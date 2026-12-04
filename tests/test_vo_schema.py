@@ -23,6 +23,7 @@ import build_vo_master as master  # noqa: E402
 from vo import takes  # noqa: E402
 
 BOOLS = {"true", "false"}
+VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
 
 EXPECTED_CSVS = {
     "shared/char_rust_dedicated.csv",
@@ -32,13 +33,10 @@ EXPECTED_CSVS = {
     "shared/sheets/robbers_mission_gen.csv",
     "shared/slots.csv",
     "shared/transcripts.csv",
-    "packs/hila_miranda/phrase_splits.csv",
     "packs/hila_miranda/source_transcripts.csv",
     "packs/hila_miranda/takes.csv",
-    "packs/hila_miranda/whisper_check.csv",
     "packs/rust_geralt/char_rust_ids.csv",
     "packs/rust_geralt/takes.csv",
-    "packs/rust_geralt/whisper_check.csv",
     "vo_master/bodhi.csv",
     "vo_master/char_rust.csv",
     "vo_master/char_sydney.csv",
@@ -54,12 +52,6 @@ EXPECTED_CSVS = {
     "vo_master/sources.csv",
 }
 
-WHISPER_CHECK_SCHEMA = [
-    "slot", "take_index", "n_ids", "example_id", "cut_line", "clip_text_expected",
-    "source_file", "t_start", "t_end", "splits", "duration_s", "whisper_transcript",
-    "avg_logprob", "no_speech_prob", "verdict", "note",
-]
-
 
 def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with path.open(newline="", encoding="utf-8") as f:
@@ -67,6 +59,17 @@ def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
         fields = list(reader.fieldnames or [])
         rows = list(reader)
     return fields, rows
+
+
+def _assert_whisper_columns(row: dict[str, str], label: str) -> None:
+    assert int(row["n_ids"]) >= 1, label
+    assert row["example_id"], label
+    assert float(row["duration_s"]) > 0.0, label
+    assert row["whisper_transcript"], label
+    assert float(row["avg_logprob"]) <= 0.0, label
+    assert 0.0 <= float(row["no_speech_prob"]) <= 1.0, label
+    assert row["verdict"] in VERDICTS, f"{label}: unexpected verdict {row['verdict']!r}"
+    assert row["whisper_note"], label
 
 
 def test_expected_csv_layout():
@@ -86,6 +89,7 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
     assert not first_line.startswith("#"), f"{rel} has non-CSV comment header"
     fields, rows = _read_csv(path)
     assert fields and all(f and not f.startswith(" ") for f in fields), rel
+    assert len(fields) == len(set(fields)), f"{rel} has duplicate column names"
     for i, row in enumerate(rows, 2):
         assert None not in row, f"{rel}:{i} has extra columns"
         assert all(v is not None for v in row.values()), f"{rel}:{i} has missing columns"
@@ -93,11 +97,7 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
 
 def test_shared_slots_and_cuts_schema_and_fk():
     s_fields, s_rows = _read_csv(VOX / "shared/slots.csv")
-    assert s_fields == [
-        "slot", "uses", "cut_line", "hila_category", "event_ids", "event_note", "event",
-        "clip_text", "score", "rationale", "status", "old_source_file", "old_t_start",
-        "old_t_end", "old_clip_text", "removed_reason", "removed_date",
-    ]
+    assert s_fields == takes.SLOTS_SCHEMA
     slots: dict[str, dict[str, str]] = {}
     for r in s_rows:
         slot = r["slot"]
@@ -107,8 +107,12 @@ def test_shared_slots_and_cuts_schema_and_fk():
         assert r["status"] in {"kept", "removed", "replaced_tts"}, r
         if r["score"]:
             assert 0.0 <= float(r["score"]) <= 10.0
-        if r["old_t_start"] or r["old_t_end"]:
-            assert 0.0 <= float(r["old_t_start"]) < float(r["old_t_end"])
+        if r["status"] == "removed":
+            assert r["old_source_file"] and r["removed_reason"] and r["removed_date"], slot
+            assert 0.0 <= float(r["old_t_start"]) < float(r["old_t_end"]), slot
+            assert r["clip_text"] == r["old_clip_text"], slot
+        else:
+            assert not r["old_source_file"] and not r["removed_reason"], slot
 
     c_fields, c_rows = _read_csv(VOX / "shared/cuts.csv")
     assert c_fields == [
@@ -169,43 +173,44 @@ def test_pack_hila_miranda_tables_and_fks():
     slots = {r["slot"]: r for r in s_rows}
 
     st_fields, st_rows = _read_csv(VOX / "packs/hila_miranda/source_transcripts.csv")
-    assert st_fields == ["source_file", "duration_s", "whisper_transcript", "corrected_transcript", "changed"]
+    assert st_fields == takes.SOURCE_TRANSCRIPTS_SCHEMA
     st_by_file = {r["source_file"]: r for r in st_rows}
     assert len(st_by_file) == len(st_rows) == 866
     for r in st_rows:
-        assert float(r["duration_s"]) >= 0.0
+        dur = float(r["duration_s"])
+        assert dur > 0.0, r["source_file"]
+        n_ph = int(r["n_phrases"])
+        ph = takes.parse_splits(r["phrases"])
+        assert n_ph >= 1 and len(ph) == n_ph, r["source_file"]
+        assert all(0.0 <= a < b for a, b in ph), r["source_file"]
+        assert ph == sorted(ph), r["source_file"]
         assert r["changed"] in BOOLS
-
-    ps_fields, ps_rows = _read_csv(VOX / "packs/hila_miranda/phrase_splits.csv")
-    assert ps_fields == ["source_file", "duration_s", "n_phrases", "phrases"]
-    ps_by_file = {r["source_file"]: r for r in ps_rows}
-    assert set(ps_by_file) == set(st_by_file)
-    for r in ps_rows:
-        assert float(r["duration_s"]) >= 0.0
-        assert int(r["n_phrases"]) >= 0
 
     tk_fields, tk_rows = _read_csv(VOX / "packs/hila_miranda/takes.csv")
     assert tk_fields == takes.CORE_SCHEMA
     tk_keys: set[tuple[str, str]] = set()
+    t1_by_slot: dict[str, dict[str, str]] = {}
     for r in tk_rows:
         key = (r["slot"], r["take_index"])
         assert key not in tk_keys, key
         tk_keys.add(key)
+        if r["take_index"] == "1":
+            t1_by_slot[r["slot"]] = r
         assert r["slot"] in slots, f"hila take FK missing slot {r['slot']!r}"
         assert slots[r["slot"]]["status"] != "removed", f"take targets removed slot {r['slot']!r}"
         if r["source_file"].endswith(".ogg"):
             assert r["source_file"] in st_by_file, r["source_file"]
-            assert r["source_file"] in ps_by_file, r["source_file"]
         if r["splits"]:
             assert not r["t_start"] and not r["t_end"]
             assert len(takes.parse_splits(r["splits"])) >= 2
         else:
             assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
+        _assert_whisper_columns(r, f"hila:{r['slot']}#{r['take_index']}")
 
-    wc_fields, wc_rows = _read_csv(VOX / "packs/hila_miranda/whisper_check.csv")
-    assert wc_fields == WHISPER_CHECK_SCHEMA
-    wc_keys = {(r["slot"], r["take_index"]) for r in wc_rows}
-    assert wc_keys == tk_keys and len(wc_rows) == len(tk_rows)
+    for slot, s_row in slots.items():
+        if s_row["status"] != "removed":
+            assert slot in t1_by_slot, f"active slot {slot} has no take 1"
+            assert s_row["clip_text"] == t1_by_slot[slot]["clip_text"], f"slots.clip_text drift on {slot}"
 
 
 def test_pack_rust_geralt_tables_and_fks():
@@ -229,11 +234,7 @@ def test_pack_rust_geralt_tables_and_fks():
         sound_ids.add(r["sound_id"])
         ogg_names.add(r["ogg_name"])
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-
-    wc_fields, wc_rows = _read_csv(VOX / "packs/rust_geralt/whisper_check.csv")
-    assert wc_fields == WHISPER_CHECK_SCHEMA
-    wc_keys = {(r["slot"], r["take_index"]) for r in wc_rows}
-    assert wc_keys == tk_keys and len(wc_rows) == len(tk_rows)
+        _assert_whisper_columns(r, f"geralt:{r['slot']}#{r['take_index']}")
 
     id_fields, id_rows = _read_csv(VOX / "packs/rust_geralt/char_rust_ids.csv")
     assert id_fields == ["slot", "id", "named_by"]
@@ -250,8 +251,9 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         fk_errors = conn.execute("PRAGMA foreign_key_check").fetchall()
         assert fk_errors == []
         assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
-        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 78
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 98
+        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 80
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 87
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
         bad_takes = conn.execute(
             "SELECT slot, clip_text FROM hila_miranda_takes "

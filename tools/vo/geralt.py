@@ -305,7 +305,6 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
 CONFIG = BeardlibMod(
     name="geralt",
     takes_csv=TAKES_CSV,
-    clip_check_csv=ROOT / "voice_lines_vox/packs/rust_geralt/whisper_check.csv",
     out_zip=DEFAULT_OUT,
     source_zip=GERALT_ZIP,
     zip_encoding="cp866",

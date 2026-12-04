@@ -41,6 +41,9 @@ SOURCES = (
     "twrvxl_oldfriend_d_S_INT.043.ogg",        # call_teammate.hey_you
     "norvx_relationship_03_h_S_INT.037.ogg",   # cop.hands
     "Mira-civ.nophone.mp3",                    # civ.nophone
+    "Mira-Hoxton.mp3",                         # call_teammate.hoxton take 1
+    "Mira-Hoxton (2).mp3",                     # call_teammate.hoxton take 2
+    "Mira-Rust.mp3",                           # call_teammate.rust take 1
 )
 
 
@@ -219,3 +222,19 @@ def test_the_no_calls_line_is_the_whole_take(decode_source):
     assert _level_db(_window(pcm, end, len(pcm) / RATE)) < -45
     # A hostage-intimidation line, and a full one: several seconds of speech.
     assert 3.0 < end - start < 4.2
+
+
+def test_the_modded_crew_callout_takes_keep_silence_margins_at_both_edges(decode_source):
+    """`call_teammate.hoxton` (2 takes) and `call_teammate.rust`: whole takes, silence-trimmed."""
+    picks = hila.load_picks()
+    for slot in ("call_teammate.hoxton", "call_teammate.rust"):
+        for pick in picks[slot]:
+            pcm = decode_source(pick["source_ogg"])
+            start, end = float(pick["t_start"]), float(pick["t_end"])
+            loudest = _loudest_db(pcm, start, end)
+            assert _window(pcm, 0.0, start).size == 0 or _level_db(_window(pcm, 0.0, start)) < -45
+            assert _level_db(_window(pcm, start, start + 0.080)) > loudest - 25
+            assert _level_db(_window(pcm, end - 0.015, end)) < loudest - 20
+            assert _level_db(_window(pcm, end, len(pcm) / RATE)) < -45
+            assert 0.5 < end - start < 1.3
+
