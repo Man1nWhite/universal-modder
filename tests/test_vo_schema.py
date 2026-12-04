@@ -28,6 +28,7 @@ VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-N
 EXPECTED_CSVS = {
     "shared/char_rust_dedicated.csv",
     "shared/cuts.csv",
+    "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",
     "shared/sheets/regular_vox.csv",
     "shared/sheets/robbers_mission_gen.csv",
@@ -262,3 +263,14 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert bad_takes == []
     finally:
         conn.close()
+
+
+def test_reference_audio_inventory_keys():
+    fields, rows = _read_csv(VOX / "shared/reference_audio_inventory.csv")
+    assert fields == ["character", "archive", "archive_folder", "id", "member_path", "uncompressed_bytes"]
+    keys = [(r["character"], r["archive"], r["archive_folder"], r["id"]) for r in rows]
+    assert len(keys) == len(set(keys)) == 4087
+    assert all(r["id"].isdigit() and int(r["uncompressed_bytes"]) > 0 for r in rows)
+    assert Counter(r["character"] for r in rows) == {
+        "Rust": 1315, "Sydney": 1310, "Hila": 1089, "Houston": 373,
+    }

@@ -1,7 +1,9 @@
 key,value
-title,PAYDAY 2 VO mods — the single source of truth
+title,PAYDAY 2 VO mods — secondary source of truth
+source_precedence,"Primary audio references: the Rust, Sydney, Hila and Houston archives in references/voice/. This workbook is the secondary source of truth for consolidated VO working data; when it conflicts with verified primary audio, the audio takes precedence. The workbook predates those archives and does not yet ingest their inventory. See voice_lines_vox/REFERENCE_ANALYSIS.md and ROW_AUDIT.md."
+verification,"Secondary status does not make every row verified. Community text, machine transcripts, ID joins, bank paths and event mappings require independent verification. Do not change builders based on unverified comparisons; edit generator inputs and rebuild rather than hand-editing this workbook or its CSV mirrors."
 built,2026-12-04 by tools/build_vo_master.py (make -sC tools/pd2-las voices_master); first built 2026-11-28. Do not hand-edit this workbook or the CSVs beside it; change the tool or the sources and rebuild.
-what_this_is,"One row per voice-line id from every source the repository holds — the community sheets (imported in full), Hila's 887-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md."
+what_this_is,"Working views of earlier voice-line sources — the community sheets (imported in full), Hila's 887-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md."
 ,
 RULES,
 R1,"THE ID IS THE HANDLE. Wwise strips every name; a line is a file soundbanks/streamed/<bank>/<id>.stream. Line text is evidence, never an override."

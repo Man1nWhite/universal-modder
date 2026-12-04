@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build `voice_lines_vox/vo_master.xlsx`: the single source of truth for PD2 VO mods.
+"""Build `voice_lines_vox/vo_master.xlsx`: the secondary source of truth for PD2 VO working data.
 
     python tools/build_vo_master.py            # rebuild the workbook + the per-tab CSVs
     python tools/build_vo_master.py --asr      # also re-transcribe every audio source (pocketsphinx)
     python tools/build_vo_master.py --check    # exit 1 if the tracked outputs are out of date
 
-The workbook joins every voice-line source the repository holds onto one row per id: the
+The workbook joins the earlier voice-line sources onto rows by id: the
 community sheets (imported by ``tools/import_voiceline_sheet.py`` into ``voice_lines_vox/shared/sheets/``),
 the measured ``char_rust`` ids (``voice_lines_vox/shared/char_rust_dedicated.csv``), Hila's unified
 cut/slot tables (``shared/cuts.csv``, ``shared/slots.csv``, and ``packs/hila_miranda/takes.csv``),
@@ -637,9 +637,11 @@ def tab_readme(data, stats):
     bank = hila_bank(data)
     removed = data['hila'][3]
     B = [
-        ('title', 'PAYDAY 2 VO mods — the single source of truth'),
+        ('title', 'PAYDAY 2 VO mods — secondary source of truth'),
+        ('source_precedence', 'Primary audio references: the Rust, Sydney, Hila and Houston archives in references/voice/. This workbook is the secondary source of truth for consolidated VO working data; when it conflicts with verified primary audio, the audio takes precedence. The workbook predates those archives and does not yet ingest their inventory. See voice_lines_vox/REFERENCE_ANALYSIS.md and ROW_AUDIT.md.'),
+        ('verification', 'Secondary status does not make every row verified. Community text, machine transcripts, ID joins, bank paths and event mappings require independent verification. Do not change builders based on unverified comparisons; edit generator inputs and rebuild rather than hand-editing this workbook or its CSV mirrors.'),
         ('built', "2026-12-04 by tools/build_vo_master.py (make -sC tools/pd2-las voices_master); first built 2026-11-28. Do not hand-edit this workbook or the CSVs beside it; change the tool or the sources and rebuild."),
-        ('what_this_is', f'One row per voice-line id from every source the repository holds — the community sheets (imported in full), Hila\'s {bank["ids"]}-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md.'),
+        ('what_this_is', f'Working views of earlier voice-line sources — the community sheets (imported in full), Hila\'s {bank["ids"]}-line bank, the shipped .stream pack, the Sydney and Bodhi documents, the event-name callout table — joined on the id, with machine transcripts of every audio file the reference packs carry. It replaces docs/pd2-voice-mod-install.md, docs/pd2-voice-stream-tables.md and docs/tokoyami-hila-voice-mod-analysis.md, which were deleted on 2026-11-28. The decisions live on in docs/pd2-las/DECISIONS.md.'),
         ('', ''),
         ('RULES', ''),
         ('R1', 'THE ID IS THE HANDLE. Wwise strips every name; a line is a file soundbanks/streamed/<bank>/<id>.stream. Line text is evidence, never an override.'),
@@ -1189,7 +1191,7 @@ def write_xlsx(path, tabs):
                 for cell in row:
                     cell.alignment = Alignment(wrap_text=True, vertical='top')
         ws.sheet_view.showGridLines = False
-    wb.properties.title = 'PAYDAY 2 VO mods — source of truth'
+    wb.properties.title = 'PAYDAY 2 VO mods — secondary source of truth'
     wb.properties.creator = 'universal-modder (tools/build_vo_master.py)'
     wb.properties.created = datetime.datetime(2026, 11, 27)
     wb.properties.modified = datetime.datetime(2026, 11, 27)
