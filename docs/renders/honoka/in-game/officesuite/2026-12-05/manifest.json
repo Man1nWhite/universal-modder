@@ -1,0 +1,16 @@
+{
+  "captured": "2026-12-05",
+  "files": [
+    {
+      "archived": "officesuite_fps_shoulder_01.png",
+      "bytes": 2042042,
+      "height": 881,
+      "sha256": "9ef71d329e16f0742f02b2be3fb6d7648aef62f1a5e887dc63a41a5ca30431fd",
+      "upload": "image.png",
+      "width": 1570
+    }
+  ],
+  "note": "archived byte-identically to the upload; the red arrows are the user's own annotation",
+  "pack": "OfficeSuite_over_Bunny",
+  "source": "user upload (in-game screenshot)"
+}

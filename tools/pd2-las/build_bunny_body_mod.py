@@ -26,6 +26,14 @@ identity, a pure translation from the third-person / ``fps_2b`` bind pose. Shift
 ``fps_officesuite``'s vertices by ``Hips_bunny - Hips_source`` preserves exact
 bone-local coordinates across every joint while keeping ``g_arms`` inside
 ``ccmt_acc_fps_bunny_male``'s ``co_box`` culling bounds.
+
+First-person envelope (D134): vanilla's ``g_arms`` starts at the ``Arm`` joints and is
+bound to the arm chains alone, because in first person the spine, the neck and the
+shoulders sit on the camera. ``fps_officesuite`` is cut by dominant bone, so it also
+carries the blazer's shoulders, the collar and the bra straps up to 12 cm inboard of
+those joints, part-bound to ``Spine2``/``Shoulder``/``Neck``: in a heist they hang in
+the view as long strips. ``trim_fps_arms`` cuts the mesh on the two sagittal planes
+through the ``Arm`` joints and folds what torso weight is left onto the ``Arm``.
 """
 from __future__ import annotations
 
@@ -84,6 +92,12 @@ MTR_BODY_HASH = dm.hash64("mtr_body")
 MTR_FPSARMS_HASH = dm.hash64("mtr_fpsarms")
 SHADOW_CASTER_HASH = dm.hash64("shadow_caster")
 SLOT_BY_MAT_HASH = {dm.hash64(f"officesuite_{slot}"): slot for slot in hta.TILES}
+#: The joints a first-person arm starts at, left then right (D134).
+ARM_HASHES: tuple[int, int] = (dm.hash64("LeftArm"), dm.hash64("RightArm"))
+#: ``mtr_fpsarms`` is ``SKINNED_3WEIGHTS``: a vertex carries three influences at most.
+FPS_MAX_INFLUENCES = 3
+#: Below this a stored blend weight is no influence (the threshold `_extract_office_drawable` uses).
+WEIGHT_EPS = 1e-6
 
 
 def ensure_bunny_extracted(archive: Path = DEFAULT_BUNNY_ARCHIVE,
@@ -418,8 +432,203 @@ def patch_bunny_tpp_model(
     return dm.ModelFile(new_sections).write()
 
 
-def patch_bunny_fps_model(model_bytes: bytes, packed_fps: dict[str, Any]) -> bytes:
-    """Replace ``g_arms`` in ``ccmt_acc_fps_bunny_male.model``, shifted into FPS rig space."""
+def arm_chains(objs: dict[int, dict[str, Any]]) -> dict[int, set[int]]:
+    """Per ``Arm`` joint (by name hash): the name hashes of it and of every object below it."""
+    children: dict[int, list[int]] = {}
+    for sid, obj in objs.items():
+        if obj["parent"] != sid:
+            children.setdefault(obj["parent"], []).append(sid)
+    chains: dict[int, set[int]] = {}
+    for arm in ARM_HASHES:
+        stack = [next(sid for sid, obj in objs.items() if obj["name_hash"] == arm)]
+        chain: set[int] = set()
+        while stack:
+            sid = stack.pop()
+            chain.add(objs[sid]["name_hash"])
+            stack.extend(children.get(sid, ()))
+        chains[arm] = chain
+    return chains
+
+
+def trim_fps_arms(
+    packed: dict[str, Any],
+    arm_x: tuple[float, float],
+    chains: dict[int, set[int]],
+) -> dict[str, Any]:
+    """Cut first-person arms on the ``Arm`` joints' sagittal planes; bind them to the arm chains.
+
+    ``packed`` is a drawable as `_extract_office_drawable` returns it, its ``verts`` already
+    in the first-person rig's space. ``arm_x`` is the x of the left and of the right ``Arm``
+    joint there, and ``chains`` is `arm_chains` of that rig. The result has the same keys,
+    plus ``trim``: what the cut took.
+
+    Two rules, both read off vanilla's ``g_arms`` (D134):
+
+    * Nothing is inboard of the ``Arm`` joints. A triangle between the two planes goes; one
+      that straddles a plane is split on it, and the crossing points carry interpolated
+      normal, UV and weights. A crossing point belongs to its edge, so the two triangles
+      either side of an edge share it. The rim is left open, as vanilla's is.
+    * No weight is on a bone outside the vertex's own arm chain. What a surviving vertex
+      still holds on ``Spine2``, ``Shoulder`` or ``Neck`` is added to its ``Arm``.
+
+    A vertex neither rule touches keeps its stored weights and its order; crossing points
+    follow the originals. Plain Python floats throughout: no BLAS, one code path (D26).
+    """
+    left_arm, right_arm = ARM_HASHES
+    x_left, x_right = arm_x
+    if not x_left < 0.0 < x_right:
+        raise ValueError(f"the Arm joints are not either side of the rig: x = {arm_x}")
+
+    verts = [tuple(float(c) for c in v) for v in packed["verts"]]
+    normals = [tuple(float(c) for c in n) for n in packed["normals"]]
+    uvs = [tuple(float(c) for c in uv) for uv in packed["uv0"]]
+    faces = [tuple(int(i) for i in f) for f in packed["faces"]]
+    palette = list(packed["palette_hashes"])
+    palette_order = {h: i for i, h in enumerate(palette)}
+
+    def influences(vi: int) -> list[tuple[int, float]]:
+        w0, w1, w2 = packed["blendweights"][vi]
+        row = (w0, w1, w2, max(0.0, 1.0 - w0 - w1 - w2))
+        return [(palette[slot], float(w)) for slot, w in zip(packed["blendindices"][vi], row)
+                if w > WEIGHT_EPS]
+
+    # > 0: between the two Arm joints (goes). A vertex on a plane would be a decision on a
+    # number that is zero up to rounding, so the build stops there instead (D26).
+    inboard = [min(v[0] - x_left, x_right - v[0]) for v in verts]
+    goes = determinism.above(inboard, 0.0, "first-person arm cut").tolist()
+
+    kept_faces = [f for f in faces if not any(goes[v] for v in f)]
+    split_faces = [f for f in faces if any(goes[v] for v in f) and not all(goes[v] for v in f)]
+    survivors = sorted({v for f in (*kept_faces, *split_faces) for v in f if not goes[v]})
+    new_id = {old: new for new, old in enumerate(survivors)}
+
+    out_verts = [verts[v] for v in survivors]
+    out_normals = [normals[v] for v in survivors]
+    out_uvs = [uvs[v] for v in survivors]
+    out_infl: list[list[tuple[int, float]]] = [influences(v) for v in survivors]
+    #: the stored (indices, weights) of an original vertex, reused when the fold leaves it alone
+    stored: list[tuple[tuple[int, ...], tuple[float, ...]] | None] = [
+        (tuple(packed["blendindices"][v]), tuple(packed["blendweights"][v])) for v in survivors
+    ]
+    crossings: dict[tuple[int, int], int] = {}
+
+    def crossing(stays: int, leaves: int) -> int:
+        """The point where the edge from a kept vertex to a dropped one meets the kept one's plane."""
+        key = (stays, leaves)
+        if key not in crossings:
+            a, b = verts[stays], verts[leaves]
+            if a[0] < 0.0:
+                plane, da, db = x_left, a[0] - x_left, b[0] - x_left
+            else:
+                plane, da, db = x_right, x_right - a[0], x_right - b[0]
+            if not da <= 0.0 < db:
+                raise ValueError(f"edge {key} does not cross the plane of its own arm")
+            s = da / (da - db)                                   # 0 at the kept end, 1 at the other
+            na, nb = normals[stays], normals[leaves]
+            normal = tuple(p + s * (q - p) for p, q in zip(na, nb))
+            length = math.sqrt(math.fsum(c * c for c in normal))
+            merged: dict[int, float] = {}
+            for h, w in influences(stays):
+                merged[h] = merged.get(h, 0.0) + (1.0 - s) * w
+            for h, w in influences(leaves):
+                merged[h] = merged.get(h, 0.0) + s * w
+            crossings[key] = len(out_verts)
+            out_verts.append((plane, a[1] + s * (b[1] - a[1]), a[2] + s * (b[2] - a[2])))
+            out_normals.append(tuple(c / length for c in normal) if length > 1e-12 else na)
+            out_uvs.append(tuple(p + s * (q - p) for p, q in zip(uvs[stays], uvs[leaves])))
+            out_infl.append(sorted(merged.items(), key=lambda kv: palette_order[kv[0]]))
+            stored.append(None)
+        return crossings[key]
+
+    out_faces = [tuple(new_id[v] for v in f) for f in kept_faces]
+    for face in split_faces:
+        ring: list[int] = []
+        for i in range(3):
+            cur, nxt = face[i], face[(i + 1) % 3]
+            if not goes[cur]:
+                ring.append(new_id[cur])
+            if goes[cur] != goes[nxt]:
+                ring.append(crossing(nxt, cur) if goes[cur] else crossing(cur, nxt))
+        out_faces.extend((ring[0], ring[k], ring[k + 1]) for k in range(1, len(ring) - 1))
+
+    # The fold: weight on a bone outside the vertex's own arm chain moves to that arm's joint.
+    folded_bones: set[int] = set()
+    rebound = 0
+    final: list[list[tuple[int, float]] | None] = []
+    for vi, infl in enumerate(out_infl):
+        arm = left_arm if out_verts[vi][0] < 0.0 else right_arm
+        foreign = [h for h, _ in infl if h not in chains[arm]]
+        if not foreign and stored[vi] is not None:
+            final.append(None)
+            continue
+        folded_bones.update(foreign)
+        rebound += bool(foreign)
+        merged = {}
+        for h, w in infl:
+            target = h if h in chains[arm] else arm
+            merged[target] = merged.get(target, 0.0) + w
+        top = sorted(merged.items(), key=lambda kv: (-kv[1], palette_order.get(kv[0], len(palette)), kv[0]))
+        top = top[:FPS_MAX_INFLUENCES]
+        total = math.fsum(w for _, w in top)
+        final.append([(h, w / total) for h, w in top])
+
+    used = {h for row in final if row is not None for h, _ in row}
+    for vi, row in enumerate(final):
+        if row is None:
+            indices, weights = stored[vi]
+            row4 = (*weights, max(0.0, 1.0 - weights[0] - weights[1] - weights[2]))
+            used.update(palette[slot] for slot, w in zip(indices, row4) if w > WEIGHT_EPS)
+    out_palette = sorted(used, key=lambda h: (palette_order.get(h, len(palette)), h))
+    slot_of = {h: i for i, h in enumerate(out_palette)}
+
+    out_bi: list[tuple[int, int, int, int]] = []
+    out_bw: list[tuple[float, float, float]] = []
+    for vi, row in enumerate(final):
+        if row is None:
+            indices, weights = stored[vi]
+            row4 = (*weights, max(0.0, 1.0 - weights[0] - weights[1] - weights[2]))
+            out_bi.append(tuple(slot_of[palette[slot]] if w > WEIGHT_EPS else 0
+                                for slot, w in zip(indices, row4)))
+            out_bw.append(tuple(weights))
+        else:
+            padded = row + [(out_palette[0], 0.0)] * (FPS_MAX_INFLUENCES - len(row))
+            out_bi.append((*(slot_of[h] if w > 0.0 else 0 for h, w in padded), 0))
+            out_bw.append(tuple(w for _, w in padded))
+
+    return {
+        "hips_pos": packed["hips_pos"],
+        "verts": out_verts,
+        "normals": out_normals,
+        "uv0": out_uvs,
+        "faces": out_faces,
+        "indices": [i for f in out_faces for i in f],
+        "palette_hashes": out_palette,
+        "blendindices": out_bi,
+        "blendweights": out_bw,
+        "trim": {
+            "arm_x": (x_left, x_right),
+            "tris_before": len(faces),
+            "tris_dropped": len(faces) - len(kept_faces) - len(split_faces),
+            "tris_split": len(split_faces),
+            "tris_after": len(out_faces),
+            "verts_before": len(verts),
+            "verts_dropped": len(verts) - len(survivors),
+            "verts_added": len(crossings),
+            "verts_after": len(out_verts),
+            "verts_rebound": rebound,
+            "bones_folded": sorted(folded_bones),
+            "bones_dropped": [h for h in palette if h not in used],
+        },
+    }
+
+
+def patch_bunny_fps_model(model_bytes: bytes, packed_fps: dict[str, Any],
+                          report: dict[str, Any] | None = None) -> bytes:
+    """Replace ``g_arms`` in ``ccmt_acc_fps_bunny_male.model``, shifted into FPS rig space.
+
+    The arms are trimmed to vanilla's first-person envelope on the way (`trim_fps_arms`);
+    ``report``, when given, receives what the trim took.
+    """
     mf = dm.ModelFile.read(model_bytes)
     objs, worlds = _object_worlds(mf)
     bone_id_by_hash = {o["name_hash"]: sid for sid, o in objs.items()}
@@ -439,12 +648,21 @@ def patch_bunny_fps_model(model_bytes: bytes, packed_fps: dict[str, Any]) -> byt
     mtr_fps_id = mat_by_hash[MTR_FPSARMS_HASH]
 
     fps_shift = target_hips - packed_fps["hips_pos"]
-    fps_verts = [
+    shifted = dict(packed_fps)
+    shifted["verts"] = [
         (float(v[0] + fps_shift[0]), float(v[1] + fps_shift[1]), float(v[2] + fps_shift[2]))
         for v in packed_fps["verts"].tolist()
     ]
-    fps_normals = [tuple(float(x) for x in n) for n in packed_fps["normals"].tolist()]
-    fps_uvs = [tuple(float(x) for x in uv) for uv in packed_fps["uv0"].tolist()]
+    shifted["normals"] = packed_fps["normals"].tolist()
+    shifted["uv0"] = packed_fps["uv0"].tolist()
+    # The plane is the joint as the model stores a position: a float32.
+    arm_x = tuple(float(np.float32(worlds[bone_id_by_hash[arm]][12])) for arm in ARM_HASHES)
+    packed_fps = trim_fps_arms(shifted, arm_x, arm_chains(objs))
+    if report is not None:
+        report.update(packed_fps["trim"])
+    fps_verts = packed_fps["verts"]
+    fps_normals = packed_fps["normals"]
+    fps_uvs = packed_fps["uv0"]
     u_dirs, v_dirs = tangents.tangent_frames(fps_verts, fps_normals, fps_uvs, packed_fps["faces"])
     fps_bmin, fps_bmax, fps_rad = _bounds(fps_verts)
 
@@ -527,8 +745,12 @@ def build_members(
     office_suite_zip: Path = DEFAULT_SOURCE,
     bunny_archive: Path = DEFAULT_BUNNY_ARCHIVE,
     cache_dir: Path = DEFAULT_CACHE,
+    fps_report: dict[str, Any] | None = None,
 ) -> dict[str, bytes]:
-    """Build all zip entries for ``OfficeSuite_over_Bunny.zip``."""
+    """Build all zip entries for ``OfficeSuite_over_Bunny.zip``.
+
+    ``fps_report``, when given, receives what `trim_fps_arms` took off the first-person arms.
+    """
     if not office_suite_zip.is_file():
         ensure_body(office_suite_zip)
     bunny_dir = ensure_bunny_extracted(bunny_archive, cache_dir)
@@ -596,6 +818,7 @@ def build_members(
     patched_fps = patch_bunny_fps_model(
         (bunny_dir / FPS_UNIT / f"{FPS_UNIT}.model").read_bytes(),
         packed_fps,
+        fps_report,
     )
     files[f"{MOD_PREFIX}/{UNIT_ROOT}/{FPS_UNIT}/{FPS_UNIT}.model"] = patched_fps
     files[f"{MOD_PREFIX}/{UNIT_ROOT}/{FPS_UNIT}/{FPS_UNIT}.object"] = (
@@ -619,11 +842,20 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     determinism.enter(__file__)
 
+    trim: dict[str, Any] = {}
     files = build_members(
         office_suite_zip=args.source_zip,
         bunny_archive=args.bunny_archive,
         cache_dir=args.work_dir,
+        fps_report=trim,
     )
+    if trim:
+        print(f"first-person arms cut at the Arm joints (x = {trim['arm_x'][0]:.2f} / {trim['arm_x'][1]:.2f} cm): "
+              f"{trim['tris_before']} -> {trim['tris_after']} triangles "
+              f"({trim['tris_dropped']} dropped, {trim['tris_split']} split), "
+              f"{trim['verts_before']} -> {trim['verts_after']} vertices, "
+              f"{trim['verts_rebound']} rebound to the arm, "
+              f"{len(trim['bones_dropped'])} torso bones out of the palette")
     raw = zip_bytes([(name, files[name]) for name in sorted(files)], stamp=STAMP)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(raw)

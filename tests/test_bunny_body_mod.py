@@ -10,7 +10,9 @@ replacement pack offline without needing the 2B templates unpacked:
   inside `co_box`;
 - 0-texel-diff parity between `OfficeSuite`'s six diffuse tiles and the 4096x2048 BC3 atlas,
   plus exact `Hips`-local vertex parity on both TPP and FPS rigs;
-- D70 palm cut dominance invariant and warning-free skinned `.glb` export.
+- D70 palm cut dominance invariant and warning-free skinned `.glb` export;
+- D134: the first-person arms start at the `Arm` joints and are bound to the arm chains alone,
+  as vanilla's `g_arms` in the tracked template is, and `trim_fps_arms` on a hand-built strip.
 """
 from __future__ import annotations
 
@@ -33,7 +35,10 @@ import diesel_model as dm  # noqa: E402
 import dmodel  # noqa: E402
 import hila_texture_atlas as hta  # noqa: E402
 import model_to_glb as mtg  # noqa: E402
-from build_bunny_body_mod import COMPANION, FPS_UNIT, ICON_PATH, MOD_PREFIX, TPP_UNITS, UNIT_ROOT  # noqa: E402
+import build_bunny_body_mod as bbm  # noqa: E402
+from build_bunny_body_mod import (  # noqa: E402
+    ARM_HASHES, COMPANION, FPS_UNIT, ICON_PATH, MOD_PREFIX, TPP_UNITS, UNIT_ROOT,
+)
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
@@ -298,7 +303,20 @@ def test_atlas_preserves_texel_identity_and_bone_local_geometry():
         )
         sf_hips = next(sf_worlds[i][3, :3] for i, o in sf_objs.items() if o["name_hash"] == hips_hash)
         df_hips = next(df_worlds[i][3, :3] for i, o in df_objs.items() if o["name_hash"] == hips_hash)
-        assert np.max(np.abs((np.asarray(sf_geo["verts"]) - sf_hips) - (np.asarray(df_geo["verts"]) - df_hips))) < 1e-4
+        # The first-person arms are the source's, cut on the Arm joints' planes (D134): what is
+        # outboard of them is the source vertex for vertex, in the source's order, and every
+        # vertex after those is a crossing point on a plane.
+        x_left, x_right = (
+            next(df_worlds[i][3, 0] for i, o in df_objs.items() if o["name_hash"] == h) for h in ARM_HASHES
+        )
+        src_local = np.asarray(sf_geo["verts"]) - sf_hips
+        dst_local = np.asarray(df_geo["verts"]) - df_hips
+        src_x = src_local[:, 0] + df_hips[0]
+        outboard = src_local[(src_x < x_left) | (src_x > x_right)]
+        assert 0 < len(outboard) < len(src_local) and len(outboard) < len(dst_local)
+        assert np.max(np.abs(outboard - dst_local[:len(outboard)])) < 1e-4
+        rim_x = np.asarray(df_geo["verts"])[len(outboard):, 0]
+        assert np.max(np.minimum(np.abs(rim_x - x_left), np.abs(rim_x - x_right))) < 1e-4
 
 
 def test_glb_skin_export_reports_no_missing_textures_or_warnings(tmp_path: Path):
@@ -378,6 +396,169 @@ def test_tangents_sbody_headers_and_bc3_mip_chain_invariants():
                 else:
                     assert int(arr[..., 3].max()) <= 24
             assert off == len(raw)
+
+
+def _first_person_arms(raw: bytes) -> dict:
+    """`g_arms` of a first-person model: vertices, faces, per-vertex {bone hash: weight}, the rig."""
+    mf = dm.ModelFile.read(raw)
+    objs, worlds = bbm._object_worlds(mf)
+    md = next(
+        dm.decode_model_data(s.payload) for s in mf.by_type(dm.MODEL_DATA)
+        if dm.decode_model_data(s.payload)["version"] != 6
+        and dm.decode_model_data(s.payload)["name_hash"] == dm.hash64("g_arms")
+    )
+    pg = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
+    geo = dm.decode_geometry(mf.by_id(pg["geometry"]).payload)
+    sb = dm.decode_skinbones(mf.by_id(md["skinbones"]).payload)
+    palette = [objs[sb["objects"][slot]]["name_hash"] for slot in sb["maps"][0]]
+    weights = []
+    for bi, bw in zip(geo["blendindices"], geo["blendweights"]):
+        row: dict[int, float] = {}
+        for slot, w in zip(bi, (*bw, max(0.0, 1.0 - sum(bw)))):
+            if w > bbm.WEIGHT_EPS:
+                row[palette[slot]] = row.get(palette[slot], 0.0) + w
+        weights.append(row)
+    by_hash = {o["name_hash"]: sid for sid, o in objs.items()}
+    return {
+        "verts": np.asarray(geo["verts"], dtype=np.float64),
+        "faces": np.asarray(dm.decode_topology(mf.by_id(pg["topology"]).payload)["indices"]).reshape(-1, 3),
+        "weights": weights,
+        "chains": bbm.arm_chains(objs),
+        "arm_x": tuple(worlds[by_hash[h]][12] for h in ARM_HASHES),
+    }
+
+
+def test_first_person_arms_start_at_the_arm_joints_and_ride_the_arm_chains_alone(tmp_path: Path):
+    """D134: in first person the spine and the shoulders sit on the camera, so nothing hangs off them.
+
+    The 2026-12-05 heist capture showed the outfit's shoulders and collar as long strips across
+    the view: `fps_officesuite` reached 12 cm inboard of the `Arm` joints and was part-bound to
+    `Spine2`, `Neck` and the `Shoulder`s. Vanilla's own `g_arms` is the contract, and it is read
+    here from the tracked template, not assumed.
+    """
+    import py7zr
+
+    member = f"ccmt_acc_bunny/{FPS_UNIT}/{FPS_UNIT}.model"
+    with py7zr.SevenZipFile(ROOT / "references/templates/ccmt_acc_bunny.7z", mode="r") as archive:
+        archive.extract(path=tmp_path, targets=[member])
+    vanilla = _first_person_arms((tmp_path / member).read_bytes())
+    with zipfile.ZipFile(PACK) as zf:
+        ours = _first_person_arms(zf.read(f"{PREFIX}{UNIT_ROOT}/{FPS_UNIT}/{FPS_UNIT}.model"))
+
+    left_arm, right_arm = ARM_HASHES
+    for name, arms in (("vanilla", vanilla), ("pack", ours)):
+        x_left, x_right = arms["arm_x"]
+        assert x_left < 0.0 < x_right
+        x = arms["verts"][:, 0]
+        # The contract, as vanilla keeps it: its rim is a ring within a centimetre of the joints.
+        slack = 1.0 if name == "vanilla" else 1e-4
+        assert not np.any((x > x_left + slack) & (x < x_right - slack)), name
+        for xi, row in zip(x, arms["weights"]):
+            chain = arms["chains"][left_arm if xi < 0.0 else right_arm]
+            assert set(row) <= chain, name
+            assert abs(sum(row.values()) - 1.0) < 1e-5, name
+
+    # The cut is on the planes and nothing continues past it: an edge that lies on a plane has
+    # one triangle, the kept one.
+    x_left, x_right = ours["arm_x"]
+    verts = ours["verts"]
+    on_plane = np.minimum(np.abs(verts[:, 0] - x_left), np.abs(verts[:, 0] - x_right)) < 1e-4
+    assert on_plane.sum() > 100
+    welded = {}
+    point = [welded.setdefault(tuple(np.round(v, 4)), len(welded)) for v in verts]
+    edges: dict[tuple[int, int], int] = {}
+    for a, b, c in ours["faces"]:
+        for u, v in ((a, b), (b, c), (c, a)):
+            if on_plane[u] and on_plane[v] and point[u] != point[v]:
+                key = (min(point[u], point[v]), max(point[u], point[v]))
+                edges[key] = edges.get(key, 0) + 1
+    assert len(edges) > 100 and set(edges.values()) == {1}
+
+
+def _strip() -> dict:
+    """Two triangles from the left arm (x = -30) across the left plane (x = -20) to x = -10.
+
+    Vertices 0 and 1 are on the arm, bound to `LeftForeArm`; 2 and 3 are inboard, bound half to
+    `Spine2` and half to `LeftArm`. Vertex 4 is a spare arm vertex that holds `LeftShoulder` weight.
+    """
+    spine, shoulder, arm, forearm = (dm.hash64(n) for n in ("Spine2", "LeftShoulder", "LeftArm", "LeftForeArm"))
+    return {
+        "hips_pos": np.zeros(3),
+        "verts": [(-30.0, 0.0, 0.0), (-30.0, 4.0, 0.0), (-10.0, 0.0, 0.0), (-10.0, 4.0, 0.0), (-40.0, 0.0, 0.0)],
+        "normals": [(0.0, 0.0, 1.0)] * 5,
+        "uv0": [(0.0, 0.0), (0.0, 1.0), (1.0, 0.0), (1.0, 1.0), (-0.5, 0.0)],
+        "faces": [(0, 2, 1), (1, 2, 3), (4, 0, 1)],
+        "palette_hashes": [spine, shoulder, arm, forearm],
+        "blendindices": [(3, 0, 0, 0), (3, 0, 0, 0), (0, 2, 0, 0), (0, 2, 0, 0), (1, 3, 0, 0)],
+        "blendweights": [(1.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.5, 0.5, 0.0), (0.5, 0.5, 0.0), (0.25, 0.75, 0.0)],
+    }
+
+
+def test_trim_fps_arms_splits_on_the_plane_and_folds_torso_weight():
+    spine, shoulder, arm, forearm = (dm.hash64(n) for n in ("Spine2", "LeftShoulder", "LeftArm", "LeftForeArm"))
+    chains = {ARM_HASHES[0]: {arm, forearm}, ARM_HASHES[1]: {dm.hash64("RightArm")}}
+    out = bbm.trim_fps_arms(_strip(), (-20.0, 20.0), chains)
+
+    # The two inboard vertices went; the three arm vertices keep their order; three crossings
+    # follow: edges 0-2 and 1-2 (shared by both triangles) and 1-3.
+    assert out["verts"][:3] == [(-30.0, 0.0, 0.0), (-30.0, 4.0, 0.0), (-40.0, 0.0, 0.0)]
+    assert sorted(out["verts"][3:]) == [(-20.0, 0.0, 0.0), (-20.0, 2.0, 0.0), (-20.0, 4.0, 0.0)]
+    assert out["trim"]["tris_split"] == 2 and out["trim"]["tris_dropped"] == 0
+    assert out["trim"]["verts_added"] == 3 and out["trim"]["verts_dropped"] == 2
+    # the first triangle left one triangle, the second a quad; the third was never touched
+    assert len(out["faces"]) == 4 and out["faces"][0] == (2, 0, 1)
+    assert out["indices"] == [i for f in out["faces"] for i in f]
+    # the area of the strip outboard of the plane, in the winding the strip had
+    area = 0.0
+    for a, b, c in out["faces"][1:]:
+        (ax, ay, _), (bx, by, _), (cx, cy, _) = (out["verts"][i] for i in (a, b, c))
+        signed = 0.5 * ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay))
+        assert signed > 0.0
+        area += signed
+    assert area == pytest.approx(10.0 * 4.0)
+
+    # Spine2 and LeftShoulder are out of the palette; what they held is on LeftArm.
+    assert out["palette_hashes"] == [arm, forearm]
+    assert out["trim"]["bones_folded"] == sorted({spine, shoulder})
+    assert out["trim"]["bones_dropped"] == [spine, shoulder]
+    weights = []
+    for bi, bw in zip(out["blendindices"], out["blendweights"]):
+        row = {}
+        for slot, w in zip(bi, (*bw, 1.0 - sum(bw))):
+            if w > bbm.WEIGHT_EPS:
+                row[out["palette_hashes"][slot]] = w
+        weights.append(row)
+    assert weights[0] == {forearm: 1.0} and weights[1] == {forearm: 1.0}
+    assert weights[2] == {forearm: 0.75, arm: 0.25}       # the spare vertex's shoulder weight
+    for row, vert in zip(weights[3:], out["verts"][3:]):  # halfway along an edge
+        assert vert[0] == -20.0
+        assert row == pytest.approx({forearm: 0.5, arm: 0.5})
+    # crossing UVs are interpolated: halfway between u = 0 and u = 1
+    assert all(uv[0] == pytest.approx(0.5) for uv in out["uv0"][3:])
+
+
+def test_trim_fps_arms_leaves_an_arm_that_is_already_inside_the_envelope_alone():
+    forearm = dm.hash64("LeftForeArm")
+    packed = _strip()
+    packed["verts"] = [(x - 20.0, y, z) for x, y, z in packed["verts"]]     # all of it outboard
+    packed["blendindices"] = [(3, 0, 0, 0)] * 5
+    packed["blendweights"] = [(1.0, 0.0, 0.0)] * 5
+    chains = {ARM_HASHES[0]: {dm.hash64("LeftArm"), forearm}, ARM_HASHES[1]: {dm.hash64("RightArm")}}
+    out = bbm.trim_fps_arms(packed, (-20.0, 20.0), chains)
+    assert out["verts"] == packed["verts"] and out["faces"] == packed["faces"]
+    assert out["blendweights"] == packed["blendweights"]
+    assert out["palette_hashes"] == [forearm] and set(out["blendindices"]) == {(0, 0, 0, 0)}
+    assert out["trim"]["tris_split"] == out["trim"]["verts_rebound"] == 0
+
+
+def test_trim_fps_arms_stops_on_a_vertex_that_lies_on_the_plane():
+    import determinism
+
+    packed = _strip()
+    packed["verts"][2] = (-20.0, 0.0, 0.0)
+    chains = {ARM_HASHES[0]: {dm.hash64("LeftArm")}, ARM_HASHES[1]: {dm.hash64("RightArm")}}
+    with pytest.raises(determinism.TooClose):
+        bbm.trim_fps_arms(packed, (-20.0, 20.0), chains)
 
 
 def test_out_outside_dist_writes_a_portable_sidecar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

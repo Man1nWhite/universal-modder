@@ -246,6 +246,13 @@ Put Old Hoxton in the menu/lobby, in a heist, and in the Safe House (`npc_crimin
 **good** (the native override, the outfit itself and the forearm companion included). Nothing below
 is open unless the user raises it again.
 
+**Raised again 2026-12-05 — step 4 is open.** A heist screenshot of that build showed strips of the
+outfit across the right of the first-person view
+([capture](../renders/honoka/in-game/officesuite/2026-12-05/README.md)). The pack was rebuilt with
+the first-person arms cut at the `Arm` joints and bound to the arm chains alone (D134); only
+`ccmt_acc_fps_bunny_male.model` changed, so steps 1–3 and 5 stand as checked. The rebuild has not
+been in game.
+
 Pack to install: `dist/Miranda/OfficeSuite_over_Bunny.zip` → extract the `OfficeSuite over Bunny`
 folder into `PAYDAY 2\assets\mod_overrides\`. Copy its `OfficeSuite Bunny Forearm Fix` folder
 into `PAYDAY 2\mods\` and restart. The companion needs SuperBLT; BeardLib and Legendary Armour Skins
@@ -267,6 +274,11 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
 4. **First-person viewmodel.** Load a heist solo with **Hop to It** equipped: verify the black sleeves,
    white cuffs and wrist watch appear at normal weapon-holding height, do not vanish when looking up or
    down (`co_box` culling), and twist cleanly when aiming, reloading and interacting.
+   **Open (D134):** nothing of the outfit may hang in the view — no strip from a sleeve to the edge of
+   the screen, no white or grey panel beside the weapon. Check it where the 2026-12-05 capture was
+   taken (standing, weapon held, close to a wall) and while sprinting, reloading, meleeing, carrying a
+   bag and in steelsight, with a rifle and with a pistol. The sleeves now end at the shoulder joint as
+   the vanilla outfit's do, so report it too if an arm looks cut off or hollow where vanilla's does not.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
 ## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113 — **accepted, done**)
