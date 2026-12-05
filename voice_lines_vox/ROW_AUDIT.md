@@ -145,7 +145,7 @@ further review (**25** rows total); absence of a flag does not imply audio verif
     `vanilla_reason` strings to single-take `"Follow me!"`, synced `mark.camera` (`Camera.`) and
     `tech.comp` (`Computer jammed.`) `cut_line` (recomputing `words` and `overlap_with_original`),
     and fixed 8 Mass Effect 2 proper-noun casing/ASR slips in `packs/hila_miranda/source_transcripts.csv`
-    (`Collector` ×4, `Reaper` ×2, `EDI`, `Tali`; `changed` count `101` → `109`).
+    (`Collector` ×4, `Reaper` ×2, `EDI`, `Tali`; `changed` count `102` → `109`).
   - Intentionally left unmodified pending ear verification or upstream provenance: unverified OGG
     `cspcr2_bridge_trap_d_S_INT.024.ogg` (`"the command is right"`), and verbatim upstream typos
     in `vo_master/heister_callouts.csv` (`Sheild`, `Tazer`, `Gyro`, duplicate `v54`). All 4 batch-1
@@ -174,6 +174,19 @@ further review (**25** rows total); absence of a flag does not imply audio verif
     Net effect: `left_vanilla` `14` → `11`, shipped streams `846` → **`849`**, Mira MP3 coverage
     `528` → **`563`** IDs (`63` `replaced_tts` / `17` `kept` slots), ME2 OGG `318` → **`286`** IDs
     (`39` OGG take rows).
+  - **Batch-3 `Mira 20261205 2.7z` wiring & `robbers_mission_gen` bank (2026-12-05, D138):**
+    merged `origin/main` (`6d91516`) and wired all **112/112** mono 44.1 kHz MP3s (`75` `regular_vox`
+    + `37` `robbers_mission_gen`, `0` edge warnings `>= -45 dBFS` outside trim). Eliminated all `39`
+    remaining ME2 OGG cuts (`Голос Лоусон.7z` now provenance-only) and all `11` `regular_vox`
+    `left_vanilla` IDs (`85/85` `replaced_tts` slots, `156` pure Mira MP3 takes across `41` pools,
+    `860` `.stream` + `27` Vorbis hybrid; decoded ADPCM Whisper small: `144 MATCH`, `12 PARTIAL`).
+    Added multi-bank `robbers_mission_gen` output (`packs/hila_miranda/mission_cuts.csv`, `202` rows;
+    `mission_takes.csv`, `39` MP3 takes across `19` `mission.*` slots + `8` reused `regular_vox`
+    slots): **`146`** `.stream` written (`34 MATCH`, `5 PARTIAL`), **`56`** left vanilla across `22`
+    pending groups. Total shipped ZIP: **`1,006` `.stream` + `7` `.ogg`** (`26,020,986` B,
+    `59932b68e388…`). Note: Hila's `robbers_mission_gen` reference archive stores decoded `44100 Hz`
+    PCM WAVs without raw Wwise codec headers, so unflagged Vorbis IDs inside the `146` mission
+    `.stream`s cannot be ruled out offline.
 
 ## Audio integrity and outstanding verification
 

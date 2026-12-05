@@ -63,13 +63,14 @@ six tracked packs and their builders keep exactly what follows.
 | `Tex_07(L_7)3.dds` | 1,024 KB | the user's suit diffuse override: black jacket over a light shirt (D44/D45), same UVs as `L_7` |
 | `Tex_23(L_23)2.dds` | 256 KB | the user's jewellery diffuse override, updated 2026-11-18 (D50) |
 
-## `voice/` — approximately 216 MiB
+## `voice/` — approximately 218 MiB
 
 | Archive | What it is | Consumed By |
 |---|---|---|
-| `Голос Лоусон.7z` | Miranda Lawson's own barks as ~870 whole-line oggs, the clips every Miranda VO route cuts from | `tools/vo/` (cuts, levels, packs) via `tools/build_vo_mod.py --mod hila`; the audio of `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` |
-| `LAWSON VOICE (PAYDAY 2).7z` | Purpose-authored Miranda takes (batch 1, 36 MP3s) for slots the ME2 barks do not cover | `tools/vo/hila.py` (`MIRA_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
-| `Mira 2026.12.05.7z.001` | Purpose-authored Miranda takes (batch 2, 46 mono 44.1 kHz MP3s under `Mira/`, single-volume `.7z.001`): restores all 18 previously removed Hila slots and upgrades 9 ME2 slots (D135) | `tools/vo/hila.py` (`MIRA_2026_12_05_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
+| `Голос Лоусон.7z` | Miranda Lawson's own ME2 barks as 866 whole-line oggs (kept for provenance; `0` active cuts since D138 switched the pack to 100% pure Mira MP3s) | `tools/vo/hila.py` (`ARCHIVE`), `voice_lines_vox/packs/hila_miranda/source_transcripts.csv` |
+| `LAWSON VOICE (PAYDAY 2).7z` | Purpose-authored Miranda takes (batch 1, 36 MP3s; `36/36` used) for slots the ME2 barks did not cover | `tools/vo/hila.py` (`MIRA_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
+| `Mira 2026.12.05.7z.001` | Purpose-authored Miranda takes (batch 2, 46 mono 44.1 kHz MP3s under `Mira/`, single-volume `.7z.001`; `43/46` used): restores all 18 previously removed Hila slots and upgrades 9 ME2 slots (D135), plus 2 `Target-spotted!` takes reused in `mission_takes.csv` (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
+| `Mira 20261205 2.7z` | Purpose-authored Miranda takes (batch 3, 112 mono 44.1 kHz MP3s, `2,377,468` B, SHA-256 `9ff1bd97…`; `112/112` used: `75` `regular_vox` + `37` `robbers_mission_gen`): eliminates all remaining ME2 OGGs and `regular_vox` `left_vanilla` IDs and adds `146/202` mission `.stream`s (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_B2_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `GERALT VOICE (PAYDAY 2).zip` | Geralt's barks (names read as cp866) for the 29 slots the set covers | `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
 | `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv`, `shared/char_rust_dedicated.csv` |
 | `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |

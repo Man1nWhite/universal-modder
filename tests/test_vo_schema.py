@@ -34,6 +34,8 @@ EXPECTED_CSVS = {
     "shared/sheets/robbers_mission_gen.csv",
     "shared/slots.csv",
     "shared/transcripts.csv",
+    "packs/hila_miranda/mission_cuts.csv",
+    "packs/hila_miranda/mission_takes.csv",
     "packs/hila_miranda/source_transcripts.csv",
     "packs/hila_miranda/takes.csv",
     "packs/rust_geralt/char_rust_ids.csv",
@@ -162,10 +164,11 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 4629
+    assert len(t_rows) == 4741
     assert {r["source_archive"] for r in t_rows} == {
         "LAWSON VOICE (PAYDAY 2).7z",
         "Mira 2026.12.05.7z.001",
+        "Mira 20261205 2.7z",
         "GERALT VOICE (PAYDAY 2).zip",
         "ARIVUS VOICE (PAYDAY 2).zip",
         "Rust-20261204T164847Z-1-001.7z",
@@ -224,6 +227,43 @@ def test_pack_hila_miranda_tables_and_fks():
             assert slot in t1_by_slot, f"active slot {slot} has no take 1"
             assert s_row["clip_text"] == t1_by_slot[slot]["clip_text"], f"slots.clip_text drift on {slot}"
 
+    # Pure Mira MP3 pack (D138): 0 active ME2 OGGs in regular_vox or mission takes
+    assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
+
+    # robbers_mission_gen tables
+    mk_fields, mk_rows = _read_csv(VOX / "packs/hila_miranda/mission_takes.csv")
+    assert mk_fields == takes.CORE_SCHEMA
+    assert len(mk_rows) == 39
+    assert all(r["source_file"].endswith(".mp3") for r in mk_rows)
+    mk_keys: set[tuple[str, str]] = set()
+    mk_slots: set[str] = set()
+    for r in mk_rows:
+        key = (r["slot"], r["take_index"])
+        assert key not in mk_keys, key
+        mk_keys.add(key)
+        mk_slots.add(r["slot"])
+        assert r["slot"].startswith("mission."), r["slot"]
+        assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
+        _assert_whisper_columns(r, f"hila_mission:{r['slot']}#{r['take_index']}")
+    assert len(mk_slots) == 19
+
+    mc_fields, mc_rows = _read_csv(VOX / "packs/hila_miranda/mission_cuts.csv")
+    assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
+    assert len(mc_rows) == 202
+    _, reg_cuts = _read_csv(VOX / "shared/cuts.csv")
+    reg_ids = {r["id"] for r in reg_cuts}
+    mc_ids: set[str] = set()
+    for r in mc_rows:
+        assert r["id"].isdigit() and r["id"] not in mc_ids and r["id"] not in reg_ids, r["id"]
+        mc_ids.add(r["id"])
+        assert r["left_vanilla"] in BOOLS
+        if r["left_vanilla"] == "false":
+            assert r["slot"] in mk_slots or r["slot"] in t1_by_slot, r["slot"]
+        else:
+            assert r["vanilla_reason"], r["id"]
+    assert sum(1 for r in mc_rows if r["left_vanilla"] == "false") == 146
+    assert sum(1 for r in mc_rows if r["left_vanilla"] == "true") == 56
+
 
 def test_pack_rust_geralt_tables_and_fks():
     _, s_rows = _read_csv(VOX / "shared/slots.csv")
@@ -271,9 +311,11 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         fk_errors = conn.execute("PRAGMA foreign_key_check").fetchall()
         assert fk_errors == []
         assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
-        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 80
+        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 85
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 122
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 156
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 39
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
         bad_takes = conn.execute(

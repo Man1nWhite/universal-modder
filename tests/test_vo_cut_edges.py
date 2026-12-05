@@ -37,8 +37,9 @@ RATE = 44100
 HF_BAND = (4000, 9000)
 #: the source files the current picks cut from (three archives, matched by file name)
 SOURCES = (
-    "Mira-civ.down.mp3",                       # civ.down
-    "twrvxl_oldfriend_d_S_INT.043.ogg",        # call_teammate.hey_you
+    "Mira-civ.down.mp3",                       # civ.down take 1
+    "Mira-(Confident-Tactical-Voice)-2026-12-05-19-21-[calling-out-concentrated]Hey!.mp3",     # call_teammate.hey_you take 1
+    "Mira-(Confident-Tactical-Voice)-2026-12-05-19-21-[calling-out-concentrated]Hey!(1).mp3",  # call_teammate.hey_you take 2
     "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d.mp3",     # cop.hands take 1
     "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d(1).mp3",  # cop.hands take 2
     "Mira-civ.nophone.mp3",                    # civ.nophone
@@ -143,34 +144,23 @@ def test_the_down_line_is_the_whole_take(decode_source):
 
 
 def test_the_hey_you_line_is_one_shouted_word(decode_source):
-    """`call_teammate.hey_you`: one emphatic "You", ending in the /d/ closure.
+    """`call_teammate.hey_you`: replaced by the 2-take purpose-authored "Hey!" pool (D138).
 
-    The slot asks a teammate to come to you, so the whole line is the call: the pick is the
-    "You" of "You don't know what my father wants for her." - the /j/ onset, the stressed /u/
-    (peaking 0.06-0.11 s) and the decay into the /d/ closure of "don't" (the -22 dB dip at
-    0.12-0.13 s), which is where the cut ends. The pack has no "hey" anywhere in its 866
-    transcripts (see `voice_lines_vox/README.md`). An earlier revision of this test put the
-    landmarks a word late ("don't" at 0.33 s) and the 0.00-0.30 cut it pinned shipped the
-    whole "don't" (Whisper: "You don't.", D130); the map below is the word-timing truth.
+    Previously a 0.12 s single-word ME2 cut ("You" from `twrvxl_oldfriend_d_S_INT.043.ogg`);
+    both takes in `Mira 20261205 2.7z` are whole TTS takes, silence-trimmed at both edges.
     """
-    pick = _pick("call_teammate.hey_you")
-    pcm = decode_source(pick["source_ogg"])
-    start, end = float(pick["t_start"]), float(pick["t_end"])
-    loudest = _loudest_db(pcm, start, end)
+    picks = hila.load_picks()["call_teammate.hey_you"]
+    assert len(picks) == 2
+    for pick in picks:
+        pcm = decode_source(pick["source_ogg"])
+        start, end = float(pick["t_start"]), float(pick["t_end"])
+        loudest = _loudest_db(pcm, start, end)
 
-    # It starts in silence, then the /j/ glide brings the voice in.
-    assert start <= 0.010
-    assert _level_db(_window(pcm, start, start + 0.015)) < loudest - 15
-    # One stressed word: the /u:/ peaks early, within 3 dB of the loudest point ...
-    assert _level_db(_window(pcm, start + 0.06, start + 0.11)) > loudest - 3
-    # ... and the clip is over inside the /d/ closure dip, before the "don't" vowel.
-    assert 0.11 <= end <= 0.13, "the cut misses the /d/ closure dip"
-    assert _level_db(_window(pcm, end - 0.010, end)) < loudest - 10
-    assert _level_db(_window(pcm, 0.14, 0.18)) > loudest - 6, \
-        "the don't vowel is no longer where the cut assumes it is; this diagnosis is stale"
-
-    # A call-out, not a sentence: just over a tenth of a second, and nothing else in it.
-    assert 0.08 < end - start < 0.20
+        assert _window(pcm, 0.0, start).size == 0 or _level_db(_window(pcm, 0.0, start)) < -45
+        assert _level_db(_window(pcm, start, start + 0.080)) > loudest - 25
+        assert _level_db(_window(pcm, end - 0.015, end)) < loudest - 20
+        assert _level_db(_window(pcm, end, len(pcm) / RATE)) < -45
+        assert 0.4 < end - start < 0.9
 
 
 def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):

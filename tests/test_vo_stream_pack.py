@@ -39,15 +39,23 @@ EXPECT = {
         "two_slot": 0,
         "vorbis": 27,
         "removed_ids": 0,
-        "vanilla_ids": 11,
-        "streams": 849,
-        "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
-                  "civ.talk": 2, "cop.hands": 2, "curse.shit": 6,
-                  "hurt.hit": 2, "hurt.medic": 2, "kill.medic": 3,
-                  "kill.taser": 3, "loot.secured": 2, "mark.camera": 2,
-                  "mark.captain": 2, "mark.generic": 2, "mark.medic": 2,
-                  "move.go": 7, "move.on_me": 2, "revive.hold": 7,
-                  "tech.comp": 2, "tech.generic": 2, "win.generic": 4},
+        "vanilla_ids": 0,
+        "streams": 860,
+        "extra_streams": 146,
+        "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.hey_you": 2,
+                  "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
+                  "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
+                  "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
+                  "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
+                  "mark.camera": 2, "mark.captain": 2, "mark.generic": 2,
+                  "mark.medic": 2, "move.coming": 5, "move.down": 2,
+                  "move.generic": 2, "move.go": 6, "move.hold": 3,
+                  "move.left": 2, "move.on_me": 2, "move.over_there": 2,
+                  "move.right": 2, "move.up": 3, "move.wrong_way": 3,
+                  "nade.generic": 2, "nade.grenade": 4, "revive.hold": 5,
+                  "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
+                  "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
+                  "win.generic": 3},
     },
 }
 
@@ -266,7 +274,9 @@ def test_the_manifest_in_the_pack_agrees_with_what_is_in_it(mod):
     with zipfile.ZipFile(cfg.out_zip) as z:
         rows = list(csv.DictReader(
             z.read(f"{cfg.install}/{cfg.manifest_name}").decode("utf-8").splitlines()))
-        streams = {Path(n).stem: len(z.read(n)) for n in z.namelist() if n.endswith(".stream")}
+        folder = f"{cfg.install}/{cfg.bank}"
+        streams = {Path(n).stem: len(z.read(n)) for n in z.namelist()
+                   if n.startswith(folder) and n.endswith(".stream")}
     assert [r[cfg.id_column] for r in rows] == [i for i, _s, _a in stream.load_ids(cfg)]
     for row in rows:
         written = row[cfg.id_column] in streams
@@ -281,13 +291,14 @@ def test_the_pack_writes_no_vorbis_and_no_other_bank(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    folder = f"{cfg.install}/{cfg.bank}"
+    allowed = (f"{cfg.install}/{cfg.bank}",
+               *(f"{cfg.install}/{eb.bank}" for eb in cfg.extra_banks))
     with zipfile.ZipFile(cfg.out_zip) as z:
         names = z.namelist()
         for name in [n for n in names if n.endswith(".stream")]:
             blob = z.read(name)
             assert struct.unpack("<H", blob[20:22])[0] == 2, f"{name} is not ADPCM"
-            assert name.startswith(folder), name
+            assert any(name.startswith(f) for f in allowed), name
     assert not [n for n in names if n.startswith(f"{cfg.install}/sounds/")], \
         "this is not the BeardLib pack"
 
@@ -312,8 +323,41 @@ def test_the_stream_pack_carries_its_own_map(mod):
     with zipfile.ZipFile(cfg.out_zip) as z:
         names = z.namelist()
     assert any(n.endswith(cfg.manifest_name) for n in names), names[:5]
+    for eb in cfg.extra_banks:
+        assert any(n.endswith(eb.manifest_name) for n in names), eb.manifest_name
     streams = [n for n in names if n.endswith(".stream")]
-    assert len(streams) == EXPECT[mod]["streams"], len(streams)
+    want = EXPECT[mod]["streams"] + EXPECT[mod].get("extra_streams", 0)
+    assert len(streams) == want, len(streams)
+
+
+def test_hila_extra_mission_bank_matches_manifest_and_pools():
+    """Hila's pack also bundles 146/202 Hila-exclusive `robbers_mission_gen` `.stream`s."""
+    cfg = CONFIGS["hila"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    assert len(cfg.extra_banks) == 1
+    eb = cfg.extra_banks[0]
+    with zipfile.ZipFile(cfg.out_zip) as z:
+        rows = list(csv.DictReader(
+            z.read(f"{cfg.install}/{eb.manifest_name}").decode("utf-8").splitlines()))
+        folder = f"{cfg.install}/{eb.bank}"
+        streams = {Path(n).stem: len(z.read(n)) for n in z.namelist()
+                   if n.startswith(folder) and n.endswith(".stream")}
+    assert len(rows) == 202
+    assert len(streams) == 146
+    for row in rows:
+        written = row[cfg.id_column] in streams
+        assert written == (not row["skipped"]), row
+        if written:
+            assert streams[row[cfg.id_column]] == int(row["stream_bytes"]), row
+    # Every mission pool take is dealt at least once and never repeated back to back
+    mis_picks = takes.load_takes(eb.takes_csv).by_slot
+    live = [r for r in rows if not r["skipped"]]
+    for slot, take_list in mis_picks.items():
+        if len(take_list) > 1:
+            dealt = [r["take_index"] for r in live if r["slot"] == slot]
+            assert sorted(set(dealt), key=int) == [str(i) for i in range(1, len(take_list) + 1)], slot
+            assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats back to back"
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -370,7 +414,7 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(849, 887, 27, 945, 0, 11)
+    readme = hila.readme(860, 887, 27, 1006, 0, 0)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
@@ -378,8 +422,9 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "0 ids answer removed slots" in readme
     assert "shared/slots.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
-    assert "11 ids are left vanilla on purpose" in readme
+    assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
     assert "shared/cuts.csv" in readme
+    assert "robbers_mission_gen" in readme
 
 
 def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
