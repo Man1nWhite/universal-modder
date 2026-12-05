@@ -21,7 +21,7 @@ cspcr2_bodies_h_S_INT.019.ogg,2.070,1,0.000-2.070,too few in life ever get what 
 cspcr2_bodies_h_S_INT.028.ogg,3.240,2,0.000-1.417|2.367-3.240,Is that supposed to make me feel better? Because it didn't.,Is that supposed to make me feel better? Because it didn't.,false
 cspcr2_bodies_h_S_INT.036.ogg,5.710,2,0.000-1.430|2.043-5.710,"could have been used for testing. If they were a control group, they would have been discarded at the end of the experiment.","could have been used for testing. If they were a control group, they would have been discarded at the end of the experiment.",false
 cspcr2_bodies_h_S_INT.046.ogg,3.250,2,0.000-1.125|1.293-3.250,Why would the collectors just leave a pile of bodies lying around?,Why would the Collectors just leave a pile of bodies lying around?,true
-cspcr2_bridge_h_S_INT.010.ogg,5.460,2,0.000-1.774|2.853-5.460,"Where are the bodies of the collector crew? Careful, Shepard, something doesn't feel right about this.","Where are the bodies of the collector crew? Careful, Shepard, something doesn't feel right about this.",false
+cspcr2_bridge_h_S_INT.010.ogg,5.460,2,0.000-1.774|2.853-5.460,"Where are the bodies of the collector crew? Careful, Shepard, something doesn't feel right about this.","Where are the bodies of the Collector crew? Careful, Shepard, something doesn't feel right about this.",true
 cspcr2_bridge_h_S_INT.012.ogg,3.940,3,0.000-0.291|0.914-1.637|2.343-3.940,There. On the platform. Looks like some kind of control panel.,There. On the platform. Looks like some kind of control panel.,false
 cspcr2_bridge_trap_d_S_INT.024.ogg,3.800,3,0.000-0.435|0.716-1.764|2.050-3.800,"No, the command is right. There must be some other explanation.","No, the command is right. There must be some other explanation.",false
 cspcr2_bridge_trap_d_S_INT.034.ogg,5.990,3,0.000-1.774|2.218-4.165|5.004-5.990,"There has to be some other explanation. The elusive man wouldn't do this to us. He, he just wouldn't.","There has to be some other explanation. The Illusive Man wouldn't do this to us. He, he just wouldn't.",true
@@ -37,7 +37,7 @@ cspcr2_escape_h_S_INT.012.ogg,2.580,2,0.000-0.599|1.105-2.287,"Down there, isn't
 cspcr2_platform_approach_h_S_INT.017.ogg,1.330,1,0.000-1.330,Another platform coming in.,Another platform coming in.,false
 cspcr2_platform_approach_h_S_INT.020.ogg,2.080,2,0.000-0.470|1.006-1.790,Look out. We've got company.,Look out. We've got company.,false
 cspcr2_platform_approach_h_S_INT.030.ogg,0.930,1,0.000-0.930,Here they come again.,Here they come again.,false
-cspcr2_processing1_tgen_S_INT.040.ogg,4.330,2,0.000-0.932|2.129-4.330,That's a collector. Were they experimenting on one of their own?,That's a collector. Were they experimenting on one of their own?,false
+cspcr2_processing1_tgen_S_INT.040.ogg,4.330,2,0.000-0.932|2.129-4.330,That's a collector. Were they experimenting on one of their own?,That's a Collector. Were they experimenting on one of their own?,true
 cspcr2_processing1_tgen_S_INT.044.ogg,2.680,1,0.000-2.680,They're not doing to us what they did to the Prothians.,They're not doing to us what they did to the Prothians.,false
 cspcr2_tubereveal_h_S_INT.004.ogg,1.470,1,0.000-1.349,They're going to target Earth.,They're going to target Earth.,false
 cspcr2_tubereveal_h_S_INT.022.ogg,4.800,1,0.000-4.681,They could take every human in the Terminus systems and not have enough to fill these pods.,They could take every human in the Terminus systems and not have enough to fill these pods.,false
@@ -70,7 +70,7 @@ endgm1_warship_c_S_INT.005.ogg,0.960,1,0.000-0.960,They got Samara!,They got Sam
 endgm1_warship_c_S_INT.006.ogg,0.830,1,0.000-0.830,They got Jack!,They got Jack!,false
 endgm1_warship_c_S_INT.007.ogg,1.010,1,0.000-1.010,They got Garrus!,They got Garrus!,false
 endgm1_warship_c_S_INT.008.ogg,0.970,1,0.000-0.970,They got fined.,They got fined.,false
-endgm1_warship_c_S_INT.010.ogg,0.910,1,0.000-0.910,They got tally!,They got tally!,false
+endgm1_warship_c_S_INT.010.ogg,0.910,1,0.000-0.910,They got tally!,They got Tali!,true
 endgm1_warship_c_S_INT.011.ogg,0.890,1,0.000-0.890,They got Legion!,They got Legion!,false
 endgm1_warship_c_S_INT.022.ogg,0.610,1,0.000-0.610,,,false
 endgm1_warship_c_S_INT.037.ogg,2.340,2,0.000-0.748|1.255-2.340,"There it is, the Collector Base.","There it is, the Collector Base.",false
@@ -97,13 +97,13 @@ endgm2_huddle_03a_d_S_INT.029.ogg,4.420,2,0.000-1.340|1.583-4.420,"Pick a team t
 endgm2_huddle_03a_d_S_INT.030.ogg,3.770,1,0.000-3.770,"Pick a team to go with you, Shepard. Everyone else can bunker down here and cover your back.","Pick a team to go with you, Shepard. Everyone else can bunker down here and cover your back.",false
 endgm2_huddle_03a_d_S_INT.031.ogg,5.210,2,0.000-3.246|3.787-5.210,Pick a team to go with you and leave the other one here to defend this position. That should buy you some time.,Pick a team to go with you and leave the other one here to defend this position. That should buy you some time.,false
 endgm2_huddle_03a_d_S_INT.032.ogg,5.150,2,0.000-3.132|3.796-5.150,Pick a team to go with you and leave the others here to defend this position. That should buy you some time.,Pick a team to go with you and leave the others here to defend this position. That should buy you some time.,false
-endgm2_huddle_03a_d_S_INT.043.ogg,3.650,2,0.000-1.861|2.383-3.650,"Let's make sure that sacrifice was worth it. Edie, what's our next step?","Let's make sure that sacrifice was worth it. Edie, what's our next step?",false
+endgm2_huddle_03a_d_S_INT.043.ogg,3.650,2,0.000-1.861|2.383-3.650,"Let's make sure that sacrifice was worth it. Edie, what's our next step?","Let's make sure that sacrifice was worth it. EDI, what's our next step?",true
 endgm2_huddle_03a_d_S_INT.044.ogg,4.000,2,0.000-1.373|1.688-4.000,We don't have anyone to spare. Our only chance is to end this before they get through.,We don't have anyone to spare. Our only chance is to end this before they get through.,false
 endgm2_huddle_03b_d_S_INT.001.ogg,2.460,2,0.000-0.872|1.595-2.460,"We'll do our best. Good luck, Shepard.","We'll do our best. Good luck, Shepard.",false
 endgm2_huddle_03b_d_S_INT.002.ogg,2.460,2,0.000-0.560|1.220-2.460,Well said. Let's go finish this.,Well said. Let's go finish this.,false
 endgm2_huddle_03b_d_S_INT.030.ogg,3.840,2,0.000-1.222|1.657-3.714,"it's hooked to those tubes. If we damage them, we may be able to kill it.","it's hooked to those tubes. If we damage them, we may be able to kill it.",false
 endgm2_huddle_03b_d_S_INT.042.ogg,6.710,3,0.000-1.466|2.293-3.823|4.538-6.710,"or maybe it's because of you, Shepard. You stopped the reapers once before. Maybe the collectors saw something special in you.","or maybe it's because of you, Shepard. You stopped the Reapers once before. Maybe the Collectors saw something special in you.",true
-endgm2_huddle_03b_d_S_INT.058.ogg,3.190,2,0.000-0.746|1.804-3.190,It looks like they're building a reaper.,It looks like they're building a reaper.,false
+endgm2_huddle_03b_d_S_INT.058.ogg,3.190,2,0.000-0.746|1.804-3.190,It looks like they're building a reaper.,It looks like they're building a Reaper.,true
 endgm2_huddle_03b_d_S_INT.062.ogg,1.530,1,0.000-1.530,What the hell is that thing?,What the hell is that thing?,false
 endgm2_huddle_03b_d_S_INT.072.ogg,1.490,1,0.000-1.308,I couldn't have said it better myself.,I couldn't have said it better myself.,false
 endgm2_huddle_03b_d_S_INT.096.ogg,1.550,1,0.000-1.550,Anything to say before we do this?,Anything to say before we do this?,false
@@ -244,7 +244,7 @@ n7_hench_what_happened_S_INT.012.ogg,0.950,1,0.000-0.800,What happened here?,Wha
 n7_hench_why_were_they_here_S_INT.012.ogg,1.180,1,0.000-1.180,What were they doing here?,What were they doing here?,false
 norcr0_debriefing_d_S_INT.002.ogg,7.080,3,0.000-2.525|2.877-3.700|4.367-7.080,"Shepard spent a great deal of time fighting rogue AI, Geth mostly, plus that incident with the Alliance's Hannibal system on Luna.","Shepard spent a great deal of time fighting rogue AI, geth mostly, plus that incident with the Alliance's Hannibal system on Luna.",true
 norcr0_debriefing_d_S_INT.032.ogg,6.740,3,0.000-1.566|1.802-4.745|4.902-6.740,"I've been looking over the dossiers, I'd strongly recommend starting by acquiring Morden Solis, the Solarine Professor on Omega.","I've been looking over the dossiers, I'd strongly recommend starting by acquiring Morden Solis, the Solarine Professor on Omega.",false
-norcr2_team_meeting_d_S_INT.005.ogg,6.620,3,0.000-1.224|1.761-3.455|4.094-6.620,It's a derelict reaper. What if the collectors are waiting for us? We may want to build up our team before we take that kind of risk.,It's a derelict reaper. What if the Collectors are waiting for us? We may want to build up our team before we take that kind of risk.,true
+norcr2_team_meeting_d_S_INT.005.ogg,6.620,3,0.000-1.224|1.761-3.455|4.094-6.620,It's a derelict reaper. What if the collectors are waiting for us? We may want to build up our team before we take that kind of risk.,It's a derelict Reaper. What if the Collectors are waiting for us? We may want to build up our team before we take that kind of risk.,true
 norcr2_team_meeting_d_S_INT.034.ogg,2.390,1,0.000-2.390,Even the collectors don't have that kind of technology.,Even the Collectors don't have that kind of technology.,true
 norcr2_team_meeting_d_S_INT.038.ogg,0.900,1,0.000-0.900,That can't be right.,That can't be right.,false
 norcr3_denoument2_d_S_INT.001.ogg,5.790,2,0.000-3.653|4.015-5.790,"We have good, skilled people, but we've got more potential recruiting options. I'd be hesitant to go and shorthand it.","We have good, skilled people, but we've got more potential recruiting options. I'd be hesitant to go and shorthand it.",false
@@ -478,7 +478,7 @@ norvx_starter_h_S_INT.051.ogg,4.210,2,0.000-1.115|1.745-4.210,"I have work to do
 norvx_starter_h_S_INT.052.ogg,2.480,1,0.000-2.480,I hope whatever Cerberus finds at that base is worth it.,I hope whatever Cerberus finds at that base is worth it.,false
 norvx_starter_h_S_INT.053.ogg,6.010,2,0.000-3.273|4.186-6.010,"Before we started this mission, I never would have questioned our goals. I just hope we made the right choice.","Before we started this mission, I never would have questioned our goals. I just hope we made the right choice.",false
 norvx_starter_h_S_INT.054.ogg,3.520,2,0.000-1.519|2.288-3.520,"The elusive man might not agree, but we had no choice.","The Illusive Man might not agree, but we had no choice.",true
-norvx_starter_h_S_INT.055.ogg,3.660,2,0.000-1.194|1.317-3.660,"But we had to do it Shepard, taking down the collector base was the right decision.","But we had to do it Shepard, taking down the collector base was the right decision.",false
+norvx_starter_h_S_INT.055.ogg,3.660,2,0.000-1.194|1.317-3.660,"But we had to do it Shepard, taking down the collector base was the right decision.","But we had to do it Shepard, taking down the Collector Base was the right decision.",true
 norvx_starter_h_S_INT.056.ogg,0.960,1,0.000-0.839,"Of course, Commander.","Of course, Commander.",false
 norvx_starter_h_S_INT.057.ogg,2.710,2,0.000-1.120|1.781-2.710,"There's a lot to do, Shepard. Maybe another time.","There's a lot to do, Shepard. Maybe another time.",false
 norvx_starter_h_S_INT.058.ogg,4.980,2,0.000-1.924|2.791-4.980,"but I haven't forgotten our earlier discussion. I think we're crazy, but I haven't forgotten.","but I haven't forgotten our earlier discussion. I think we're crazy, but I haven't forgotten.",false
@@ -692,7 +692,7 @@ profre_tali_intro_d_S_INT.060.ogg,4.270,2,0.000-1.818|2.222-4.270,"The quarryns 
 profre_veetor_door_d_S_INT.008.ogg,4.560,2,0.000-1.924|2.171-4.560,"Your people tried to betray us once already, if we give them to you, we'll never get the intel we need.","Your people tried to betray us once already, if we give them to you, we'll never get the intel we need.",false
 profre_veetor_door_d_S_INT.016.ogg,4.570,3,0.000-2.907|3.532-3.914|4.038-4.570,"More importantly, why are they abducting human colonists? What are they after?","More importantly, why are they abducting human colonists? What are they after?",false
 profre_veetor_door_d_S_INT.019.ogg,7.830,2,0.000-3.537|4.120-7.830,"They usually work through intermediaries, like slavers or hired mercenaries. If they're involved with the reapers somehow, it could explain what happened to the colonies.","They usually work through intermediaries, like slavers or hired mercenaries. If they're involved with the Reapers somehow, it could explain what happened to the colonies.",true
-profre_veetor_door_d_S_INT.021.ogg,3.100,2,0.000-0.973|1.948-3.100,My god. I think it's a collector.,My god. I think it's a collector.,false
+profre_veetor_door_d_S_INT.021.ogg,3.100,2,0.000-0.973|1.948-3.100,My god. I think it's a collector.,My god. I think it's a Collector.,true
 profre_veetor_door_d_S_INT.056.ogg,6.260,2,0.000-1.761|2.493-6.260,Sounds like miniature probes maybe. Find victims and immobilize them with a stasis field or nerve toxin.,Sounds like miniature probes maybe. Find victims and immobilize them with a stasis field or nerve toxin.,false
 profre_veetor_door_d_S_INT.059.ogg,6.030,2,0.000-4.109|4.342-6.030,or they were using technology specifically designed to detect humans. Only human colonies have been hit.,or they were using technology specifically designed to detect humans. Only human colonies have been hit.,false
 profre_veetor_door_d_S_INT.064.ogg,3.200,2,0.000-1.247|1.522-3.200,Looks like security footage. He must have pasted it together manually.,Looks like security footage. He must have pasted it together manually.,false

@@ -14,7 +14,7 @@ The unmodified upstream exports remain tracked in [`../../../references/sheets/`
 | File | Rows | Upstream export | What it is |
 | --- | --- | --- | --- |
 | `regular_vox.csv` | 2,927 | 20,404 (`20,343` declared) | Pruned shared bank: `Hoxton` (`1,550`) + `Clover` (`1,377`), `3` `needs_review=true`. |
-| `robbers_mission_gen.csv` | 897 | 5,499 (`4,220` declared) | Pruned objective-callout bank: named rows for Hoxton (`148`), Clover (`97`), Sydney (`79` + `1` `Syndey`), Rust (`67`), Hila (`64`), plus `441` blank-`who` rows whose ID appears in Rust/Sydney/Hila primary reference archives (`2` `needs_review=true`). |
+| `robbers_mission_gen.csv` | 897 | 5,499 (`4,220` declared) | Pruned objective-callout bank: named rows for Hoxton (`148`), Clover (`96`), Sydney (`81`), Rust (`67`), Hila (`64`), plus `441` blank-`who` rows whose ID appears in Rust/Sydney/Hila primary reference archives (`4` `needs_review=true`). |
 | `char_sydney.csv` | 1,037 | 1,037 (`100%` complete) | Sydney's dedicated bank, complete (`0` `needs_review=true`). `Type` lands in `note`; `Sub-Type`/extra `Notes` remain in the export. |
 
 ## Source coverage & `gid` rule

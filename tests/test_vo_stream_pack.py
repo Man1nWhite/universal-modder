@@ -39,8 +39,8 @@ EXPECT = {
         "two_slot": 0,
         "vorbis": 27,
         "removed_ids": 0,
-        "vanilla_ids": 14,
-        "streams": 846,
+        "vanilla_ids": 11,
+        "streams": 849,
         "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
                   "civ.talk": 2, "cop.hands": 2, "curse.shit": 6,
                   "hurt.hit": 2, "hurt.medic": 2, "kill.medic": 3,
@@ -370,7 +370,7 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(846, 887, 27, 945, 0, 14)
+    readme = hila.readme(849, 887, 27, 945, 0, 11)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
@@ -378,7 +378,7 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "0 ids answer removed slots" in readme
     assert "shared/slots.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
-    assert "14 ids are left vanilla on purpose" in readme
+    assert "11 ids are left vanilla on purpose" in readme
     assert "shared/cuts.csv" in readme
 
 
@@ -482,3 +482,45 @@ def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
     assert out2[0] == header and len(out2) == 2
     assert out2[1][6] == "1.200"
     assert out2[1][7] == "0.700"
+
+
+def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
+    """Hila's stream pack bundles a hybrid BeardLib <Sounds prefix="rb21"> fallback for
+    the 7 Wwise Vorbis-affected slots (27 IDs), reusing the idempotent D99 Lua fix."""
+    cfg = CONFIGS["hila"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    vorbis = set(stream.load_vorbis_ids(cfg))
+    vorbis_slots = sorted({slot for line_id, slot, _a in stream.load_ids(cfg) if line_id in vorbis})
+    assert vorbis_slots == [
+        "assault.retreat", "civ.ties", "mark.cloaker",
+        "mark.dozer", "mark.shield", "mark.sniper", "mark.taser",
+    ]
+    with zipfile.ZipFile(cfg.out_zip) as z:
+        names = set(z.namelist())
+        lua_path = f"{cfg.install}/hooks/beardlib_sound_fix.lua"
+        assert lua_path in names
+        assert "_um_sound_fix_v1" in z.read(lua_path).decode("utf-8")
+        root = ET.fromstring(z.read(f"{cfg.install}/main.xml"))
+        assert root.get("core_class") == "hooks/beardlib_sound_fix.lua"
+        assert root.get("min_lib_ver") == "3.38"
+        sounds_el = root.find("Sounds")
+        assert sounds_el is not None and sounds_el.get("directory") == "voicelines"
+        sounds = {el.get("id"): el.get("path") for el in sounds_el.findall("sound")}
+        assert len(sounds) == 7
+        for sid, rel in sounds.items():
+            assert sid and sid.startswith("mira_")
+            ogg_member = f"{cfg.install}/voicelines/{rel}"
+            assert ogg_member in names
+            assert z.read(ogg_member)[:4] == b"OggS"
+        redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in sounds_el.findall("redirect")]
+        assert len(redirects) == 12
+        assert all(prefix == "rb21" for _ev, _to, prefix in redirects)
+        assert all(to in sounds for _ev, to, _p in redirects)
+        assert len({ev for ev, _to, _p in redirects}) == 12
+        assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
+        # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
+        geralt_takes = takes.load_takes(CONFIGS["geralt"].takes_csv).rows
+        geralt_ids = {r["sound_id"] for r in geralt_takes}
+        assert not (set(sounds) & geralt_ids)
+

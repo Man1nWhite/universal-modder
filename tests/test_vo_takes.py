@@ -199,9 +199,13 @@ def test_hila_whisper_report_is_recorded_per_take():
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
                     ("cop.cuffs", "1"): "Cuffs! Now!",
+                    ("kill.cloaker", "1"): "Cloaker neutralized!",
+                    ("kill.dozer", "1"): "Dozer neutralized!",
                     ("kill.taser", "1"): "Taser down!",
                     ("kill.taser", "2"): "Taser down!",
                     ("kill.taser", "3"): "Taser down!",
+                    ("mark.cloaker", "1"): "It's Cloaker!",
+                    ("mark.dozer", "1"): "Dozer spotted!",
                     ("mark.guard", "1"): "Guard, over there!",
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key

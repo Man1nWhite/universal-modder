@@ -358,8 +358,8 @@ def test_vo_master_mirror_consistency_invariants():
     assert {r["slot"]: r["hila_category"] for r in vm_slots} == s_cat
     vm_by_slot = {r["slot"]: r for r in vm_slots}
     assert "(+3 takes)" in vm_by_slot["civ.down"]["geralt_take"]
-    assert "(+1 takes)" in vm_by_slot["inspire.faster"]["geralt_take"]
-    assert "(+1 takes)" in vm_by_slot["mask.go"]["geralt_take"]
+    assert "(+1 take)" in vm_by_slot["inspire.faster"]["geralt_take"]
+    assert "(+1 take)" in vm_by_slot["mask.go"]["geralt_take"]
 
     _, vm_syd = _read_csv(VOX / "vo_master/char_sydney.csv")
     assert len(vm_syd) == 1078

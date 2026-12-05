@@ -121,6 +121,59 @@ further review (**25** rows total); absence of a flag does not imply audio verif
     `Clover` → `Sydney`, `75542569` `Syndey` → `Sydney`, `23566089` `"Damn!"` → `"Done!"`,
     `110539869` Aussie spoonerism `"No wuckin' furries, here it is!"`, `needs_review=true` on
     archive-absent Hila IDs `39508356`/`48755212`, and ear-check note on `260762900`).
+- **31-file 30-row audit & metadata/doc consistency pass (2026-12-05):**
+  - Audited all 31 files under `voice_lines_vox/` (every CSV checked >=30 rows, except `<30`-row
+    mirrors `vo_master/packs.csv` [4], `vo_master/format.csv` [27], `vo_master/install.csv` [29],
+    and `shared/sheets/README.md` [29 lines]). Zero encoding, quoting, width, formula-prefix, or
+    workbook-mirror defects.
+  - Synced stale docs/counts: `README.md` (`20` `kept` + `60` `replaced_tts`; `36` LAWSON + `44`
+    Mira 2026.12.05 + `42` ME2 OGG takes), `docs/pd2-las/DECISIONS.md` (D135 `20`/`60`),
+    `REFERENCE_ANALYSIS.md` (`4,629` rows incl. 46 `Mira 2026.12.05.7z.001` Whisper-small rows),
+    and `shared/sheets/README.md` (`Clover 96`, `Sydney 81`, `4 needs_review=true`).
+  - Fixed `tools/build_vo_master.py`: dynamically computed `LAWSON` (`36`) and `Mira 2026.12.05`
+    (`44`) shipped counts on `SOURCES`; corrected +2-byte hex offsets in `format` `mono_layout`
+    (`0024` `cbSize`, `0026` Wwise tail, `002c` `JUNK`, `0038` `data`, `0040` audio); updated
+    `format` `bank_folders` (`char_rust_ids.csv` maps 1,085 IDs); changed `install` `arivus_pack`
+    `"Hog:"` → `"Caveat:"`; clarified `coverage` `robbers_mission_gen` blank-community-text and
+    `needs_review` (`4` sheet vs `162` workbook tab) notes; fixed `_take_cell` singular `(+1 take)`.
+  - Fixed relational CSV metadata: restored `/voice/` in 91 stale archive paths (`31`
+    `packs/hila_miranda/takes.csv`, `31` `shared/slots.csv`, `29` `packs/rust_geralt/takes.csv`),
+    updated 12 stale pool-size notes in `packs/hila_miranda/takes.csv` and 3 active `<random>`
+    alternate-take notes in `packs/rust_geralt/takes.csv`, corrected `Watch the civillians` →
+    `Watch the civilians` in `shared/{slots,cuts}.csv`, aligned `inspire.get_up` `intent` on IDs
+    `360192217`/`360212887` (`inspire` → `inspire_revive`), updated 6 `move.generic` `left_vanilla`
+    `vanilla_reason` strings to single-take `"Follow me!"`, synced `mark.camera` (`Camera.`) and
+    `tech.comp` (`Computer jammed.`) `cut_line` (recomputing `words` and `overlap_with_original`),
+    and fixed 8 Mass Effect 2 proper-noun casing/ASR slips in `packs/hila_miranda/source_transcripts.csv`
+    (`Collector` ×4, `Reaper` ×2, `EDI`, `Tali`; `changed` count `101` → `109`).
+  - Intentionally left unmodified pending ear verification or upstream provenance: unverified OGG
+    `cspcr2_bridge_trap_d_S_INT.024.ogg` (`"the command is right"`), and verbatim upstream typos
+    in `vo_master/heister_callouts.csv` (`Sheild`, `Tazer`, `Gyro`, duplicate `v54`). All 4 batch-1
+    `LAWSON` Whisper homophone `clip_text` values (`kill.cloaker`, `kill.dozer`, `mark.dozer`,
+    `mark.cloaker`) were ear-verified fine by the owner on 2026-12-05 and updated to `"Cloaker
+    neutralized!"`, `"Dozer neutralized!"`, `"Dozer spotted!"`, and `"It's Cloaker!"` (`PARTIAL`
+    verdicts; `111 MATCH`, `11 PARTIAL`).
+  - **Hybrid BeardLib `<Sounds prefix="rb21">` fallback for Wwise Vorbis slots (2026-12-05):**
+    added config-driven hybrid fallback fields (`beardlib_vorbis_prefix`, `beardlib_sound_prefix`,
+    `beardlib_skip_events`) to `StreamMod` (`tools/vo/{config,stream,hila}.py`), packing 7
+    deterministic mono 44.1 kHz Ogg Vorbis takes (`voicelines/mira_*.ogg`), `hooks/beardlib_sound_fix.lua`
+    (reusing the idempotent D99 fix), and 12 `<redirect prefix="rb21"/>` entries in `main.xml`
+    (`s32x_sin` excluded so `"Tie them up!"` does not fire on last cable tie) for the 7 slots
+    carrying all 27 Wwise Vorbis IDs. Plain SuperBLT users without BeardLib still get all 849
+    `.stream` files.
+  - **Semantic ID reroutes & Mira MP3 take reuses (2026-12-05):** rerouted **34** misrouted Hila IDs
+    in `shared/cuts.csv` to exact-match existing slots (rescuing **3** `left_vanilla` IDs: `180206718`
+    → `inspire.faster`, `257706439`/`378357184` → `move.hold`; fixing `159825962` → `civ.killthreat`,
+    `195239764` → `civ.talk`, `105461661` → `civ.nophone`, `647014110` → `cop.cuffs`, `900495465` →
+    `hurt.medic`, `488475479` → `nade.smoke`, Vorbis `611761996` → `assault.retreat`; moving 10 tech
+    IDs to `tech.drill_jam`/`tech.comp`/`tech.fix`, 6 last-down revives to `revive.critical`, 3
+    impatience lines to `curse.slow`, `750434665` CCTV to `mark.camera`, 2 `"This is it"` lines to
+    `spot.place`, and 2 `"Upstairs."` lines to `move.up`). Reused existing verified Mira MP3 takes
+    on **4** slots (`move.follow` ← `Mira-move.generic.mp3`, `inspire.move` ← `Mira-inspire.run.mp3`,
+    `downed.want_fight` ← `Mira-downed.need_help.mp3`, `mark.generic` ← `mark.camera` 2-take pool).
+    Net effect: `left_vanilla` `14` → `11`, shipped streams `846` → **`849`**, Mira MP3 coverage
+    `528` → **`563`** IDs (`63` `replaced_tts` / `17` `kept` slots), ME2 OGG `318` → **`286`** IDs
+    (`39` OGG take rows).
 
 ## Audio integrity and outstanding verification
 

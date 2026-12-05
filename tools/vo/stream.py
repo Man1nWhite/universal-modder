@@ -26,13 +26,14 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.sax import saxutils
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
 import wwise_ima  # noqa: E402
 
-from . import clips
+from . import clips, geralt
 from . import takes as takes_mod
 from .config import StreamMod
 
@@ -255,11 +256,19 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                                                 [a for a, _s in cfg.archives]))
 
         clip = {}
+        pcm_by_key: dict[tuple[str, int], bytes] = {}
+        vorbis_slots = sorted({
+            slot for line_id, slot, _also in ids
+            if line_id in vorbis and slot not in remove_slots and slot in live
+        }) if cfg.beardlib_vorbis_prefix and not include_vorbis_ids else []
+        vorbis_slot_set = set(vorbis_slots)
         for slot in sorted(set(live)):
             for take_index, take in enumerate(live[slot], 1):
                 dest, start, end = cut_clip(cfg, f"{slot} take {take_index}", take, by_base,
                                             extracted, stage, ff, normalize=normalize)
                 pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
+                if slot in vorbis_slot_set:
+                    pcm_by_key[(slot, take_index)] = pcm.tobytes()
                 blob = wwise_ima.encode(pcm, 1)
                 channels, rate, data = wwise_ima.read(blob)
                 assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
@@ -268,9 +277,61 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
 
         install = cfg.install + "/"
         files = {
-            install + "main.xml": cfg.render_main_xml().encode("utf-8"),
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
+        if vorbis_slots and cfg.beardlib_vorbis_prefix:
+            slot_events = takes_mod.load_slot_events(cfg.slots_csv)
+            skip_ev = set(cfg.beardlib_skip_events)
+            ns = cfg.beardlib_sound_prefix or cfg.name
+            xml_lines = [
+                f'<mod name={saxutils.quoteattr(cfg.install)} min_lib_ver="3.38" '
+                'core_class="hooks/beardlib_sound_fix.lua">',
+                '\t<Hooks directory="hooks">',
+                '\t\t<hook source_file="lib/setups/setup" file="beardlib_sound_fix.lua"/>',
+                "\t</Hooks>",
+                '\t<Sounds directory="voicelines">',
+            ]
+            seen_redirects: set[tuple[str, str]] = set()
+            for slot in vorbis_slots:
+                events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev]
+                if not events:
+                    continue
+                slug = slot.replace(".", "_")
+                group_id = f"{ns}_{slug}"
+                slot_takes = live[slot]
+                sound_ids: list[str] = []
+                for take_index in range(1, len(slot_takes) + 1):
+                    sid = group_id if len(slot_takes) == 1 else f"{group_id}_{take_index}"
+                    ogg_name = f"{sid}.ogg"
+                    ogg_path = stage / ogg_name
+                    ogg_bytes = clips.encode_vorbis_deterministic(
+                        pcm_by_key[(slot, take_index)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
+                    )
+                    files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
+                    xml_lines.append(
+                        f'\t\t<sound id={saxutils.quoteattr(sid)} path={saxutils.quoteattr(ogg_name)}/>'
+                    )
+                    sound_ids.append(sid)
+                if len(sound_ids) > 1:
+                    xml_lines.append(f'\t\t<random id={saxutils.quoteattr(group_id)}>')
+                    for sid in sound_ids:
+                        xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
+                    xml_lines.append("\t\t</random>")
+                for ev in events:
+                    rkey = (ev, cfg.beardlib_vorbis_prefix)
+                    if rkey in seen_redirects:
+                        raise ValueError(f"duplicate hybrid redirect {rkey!r}")
+                    seen_redirects.add(rkey)
+                    xml_lines.append(
+                        f'\t\t<redirect id={saxutils.quoteattr(ev)} '
+                        f'to={saxutils.quoteattr(group_id)} '
+                        f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
+                    )
+            xml_lines.extend(["\t</Sounds>", "</mod>"])
+            files[install + "main.xml"] = ("\n".join(xml_lines) + "\n").encode("utf-8")
+            files[install + "hooks/beardlib_sound_fix.lua"] = geralt.render_sound_fix_lua().encode("utf-8")
+        else:
+            files[install + "main.xml"] = cfg.render_main_xml().encode("utf-8")
         manifest = io.StringIO()
         w = csv.writer(manifest, lineterminator="\n")
         w.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",

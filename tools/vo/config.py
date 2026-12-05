@@ -41,6 +41,9 @@ class StreamMod:
     vorbis_csv: Path | None = None   # optional legacy sidecar; else read from cuts_csv
     removed_csv: Path | None = None  # optional legacy sidecar; else read from slots_csv
     vanilla_csv: Path | None = None  # optional legacy sidecar; else read from cuts_csv
+    beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis slots
+    beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)
+    beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
 
 
 @dataclass(frozen=True)

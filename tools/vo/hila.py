@@ -446,7 +446,11 @@ WHAT IS NOT IN HERE
   * {n_vorbis} of the {n_ids} ids in this pack's table are streamed by the vanilla game as Wwise
     Vorbis, and only the Wwise encoder can write that. Those ids are left out on
     purpose: an ADPCM file under a Vorbis id is not the audio the bank expects.
-    This stream pack leaves those lines vanilla; it does not include a Wwise Vorbis encoder.
+    This stream pack leaves those lines vanilla on the .stream layer; when
+    BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
+    <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
+    intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
+    Without BeardLib, all {n_files} .stream files still play normally.
   * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all 80
     slots now carry a verified Miranda take across the three source archives.
   * {n_vanilla} ids are left vanilla on purpose: their own line means something else than
@@ -462,8 +466,10 @@ hear (rb21), and that no other Hila voice pack is installed. A second pack
 writing the same ids wins or loses by load order.
 
 CONTENTS
-  main.xml                              mod folder marker, nothing to configure
+  main.xml                              mod marker + optional BeardLib <Sounds prefix="rb21"> Vorbis fallback
   mod.txt                               BLT mod-list metadata
+  hooks/beardlib_sound_fix.lua          idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
+  voicelines/                           7 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots (12 bark events)
   soundbanks/streamed/regular_vox/      {n_files} .stream files, {seconds:.0f}s of audio in all
   hila_stream_map.csv                   id -> slot -> source clip (build manifest)
 
@@ -878,4 +884,7 @@ CONFIG = StreamMod(
     render_mod_txt=mod_txt,
     render_main_xml=main_xml,
     fit_fn=fit,
+    beardlib_vorbis_prefix="rb21",
+    beardlib_sound_prefix="mira",
+    beardlib_skip_events=("s32x_sin",),
 )
