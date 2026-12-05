@@ -115,14 +115,12 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
 The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. 693 `.stream` files named after Hila's voice-line ids, 194 ids left vanilla — 27 Vorbis in
-the vanilla bank, 156 ids of removed slots (`18` slots with no fitting take in either source
-archive), and 14 ids left vanilla on purpose because their own line means something else than their
-slot's clip (those lines are vanilla on purpose). **Heard in game on 2026-11-25: the
-user installed the previous build and reported it works — the rebuilt pack is NOT yet heard in game.**
-That report also named two clips cut inside a word, which are re-cut below; the rebuilt pack also
-swapped 33 slots to purpose-authored takes from `LAWSON VOICE (PAYDAY 2).7z` and silenced nothing —
-the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
+expect. 846 `.stream` files named after Hila's voice-line ids across all 80/80 slots (D134), 41 ids
+left vanilla — 27 Vorbis in the vanilla bank, 0 removed-slot ids, and 14 ids left vanilla on purpose
+because their own line means something else than their slot's clip (those lines are vanilla on
+purpose). **Heard in game on 2026-11-25: the user installed the earlier build and reported it works —
+the 2026-12-05 expanded pack (`Mira 2026.12.05.7z.001`, 846 streams / 122 takes) is NOT yet heard in
+game.** The bytes heard on 2026-11-25 are not the tracked ones.
 
 1. **It replaces at all.** Play Hila in any heist with the stream pack as the *only* Hila voice pack
    installed: the movement and interaction barks are Miranda. Passed 2026-11-25 — this is the check
@@ -150,14 +148,16 @@ the sub-8 lines are vanilla now. The bytes it heard are not the tracked ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **The sub-8 slots are vanilla now** (2026-11-25 rebuild, not yet heard in game). 33 slots play
-   purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` (whole takes, 30 ms pre-roll
-   and 50 ms post-roll kept, −1.5 dBFS); 17 slots with no take — among them `civ.nophone`'s neighbours
-   (`civ.talk`, `civ.ties`), the squad-move lines (`move.on_me`, `move.this_way`), the medic/police
-   body lines (`hurt.medic`, `kill.taser`, `mark.medic`…) and `pager.clear` — are simply absent from
-   the pack, so those ids play vanilla Hila. If one of those sounds like vanilla Hila instead of
-   Miranda, that is by design, not a miss. The TTS wording itself has not been verified by ear: if a
-   new take says something odd in context, that is the take, not the cut.
+1d. **All 80 slots now ship (2026-12-05 rebuild, D134, not yet heard in game).** 58 slots play
+   purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` and
+   `references/voice/Mira 2026.12.05.7z.001` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
+   −1.5 dBFS), including all 18 previously removed slots (`pager.clear`, `pager.cover`,
+   `assault.ready`, `move.this_way`, `move.on_me`, `kill.taser`, `kill.medic`, `civ.talk`,
+   `civ.ties`, `hurt.medic`, `hurt.hit`, `mark.guard`, `mark.medic`, `tech.fix`, `tech.comp`,
+   `nade.generic`, `drop.body`, `curse.slow`) and 9 upgraded ME2 slots (`move.hold`, `mark.camera`,
+   `mark.captain`, `drop.ammo`, `cop.hands`, `loot.secured`, `mark.generic`, `revive.hold` take 5+7,
+   `move.go` take 4+7). Only the 27 Wwise Vorbis ids and 14 `left_vanilla` keyword-collision ids
+   play vanilla Hila.
 1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
    2026-11-30, D121).** Extract
    `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`

@@ -38,12 +38,16 @@ EXPECT = {
         "ids": 887,
         "two_slot": 0,
         "vorbis": 27,
-        "removed_ids": 156,
+        "removed_ids": 0,
         "vanilla_ids": 14,
-        "streams": 693,
+        "streams": 846,
         "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
-                  "curse.shit": 6, "move.go": 6, "revive.hold": 6,
-                  "tech.generic": 2, "win.generic": 4},
+                  "civ.talk": 2, "cop.hands": 2, "curse.shit": 6,
+                  "hurt.hit": 2, "hurt.medic": 2, "kill.medic": 3,
+                  "kill.taser": 3, "loot.secured": 2, "mark.camera": 2,
+                  "mark.captain": 2, "mark.generic": 2, "mark.medic": 2,
+                  "move.go": 7, "move.on_me": 2, "revive.hold": 7,
+                  "tech.comp": 2, "tech.generic": 2, "win.generic": 4},
     },
 }
 
@@ -218,7 +222,7 @@ def test_the_removed_ids_are_recorded_in_the_manifest_with_the_reason(mod):
     removed = _removed_slots(cfg)
     rows = _pack_rows(cfg, cfg.manifest_name)
     removed_rows = [r for r in rows if r["slot"] in removed]
-    assert removed_rows, "no removed id reached the manifest"
+    assert len(removed_rows) == EXPECT[mod]["removed_ids"]
     for r in removed_rows:
         assert r["skipped"] == cfg.removed_note, r
         assert r["stream_bytes"] == "0" and r["frames"] == "0", r
@@ -366,12 +370,13 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
-    readme = hila.readme(693, 887, 27, 634, 156, 14)
+    readme = hila.readme(846, 887, 27, 945, 0, 14)
     assert "This stream pack leaves those lines vanilla" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
-    # ... and it says that the removed slots are not written by this pack either
-    assert "semantic fit 8" in readme
+    # ... and it documents the removed-slot count from shared/slots.csv
+    assert "0 ids answer removed slots" in readme
+    assert "shared/slots.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
     assert "14 ids are left vanilla on purpose" in readme
     assert "shared/cuts.csv" in readme

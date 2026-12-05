@@ -1,3 +1,13 @@
+## 2026-12-05 — `Mira 2026.12.05.7z.001`: all 18 removed Hila slots restored + 9 ME2 cuts upgraded (D134)
+
+**The ask.** Wire the owner-supplied `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s under `Mira/`) against `voice_lines_vox/MIRANDA_RECORDING_BRIEF.md`, rebuild `Miranda_Lawson_VO_over_Hila_Stream.zip` and `vo_master.xlsx`, and verify with Whisper small and `green`.
+
+**What changed.**
+- Added `MIRA_2026_12_05_ARCHIVE` (`references/voice/Mira 2026.12.05.7z.001`) to `tools/vo/hila.py`, `tools/pd2-las/status.py`, and `tools/build_vo_master.py`.
+- Restored all **18** previously `removed` slots (`156` Hila IDs = `153` ADPCM + `3` Vorbis) in `voice_lines_vox/shared/slots.csv` (`0` removed slots remaining; `80 / 80` slots active), replaced **7** single-take ME2 cuts (`move.hold`, `mark.camera` x2, `mark.captain` x2, `drop.ammo`, `cop.hands` x2, `loot.secured` x2, `mark.generic` x2), and replaced the two scene/lore-bound ME2 pool entries (`revive.hold` take 5 + take 7, `move.go` take 4 + take 7) in `voice_lines_vox/packs/hila_miranda/takes.csv` (`87` → `122` takes across `80` slots, `20` multi-take pools).
+- Appended all **46** Whisper-small transcriptions to `voice_lines_vox/shared/transcripts.csv` (`4,583` → `4,629` rows).
+- Rebuilt `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`693` → **`846`** `.stream` files: `887` IDs − `27` Vorbis − `0` removed − `14` `left_vanilla`, `18,811,771` B, sha `3a3357ec5e85…`), ran `tools/verify_vo_whisper.py --pack-type hila` across all 846 decoded `.stream` files (`122` unique clips: `115 MATCH`, `7 PARTIAL` homophones, `0 DIFFERS`, `0 NO-SPEECH`), updated `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip.sha256`, and regenerated `vo_master.xlsx` + `vo_master/*.csv`.
+
 ## 2026-11-30 — the review round: the VTF fixture was the bug, and four readers get their bounds checks (D123)
 
 **The ask.** *"Check other branches for good code"* — a cross-review of four independent

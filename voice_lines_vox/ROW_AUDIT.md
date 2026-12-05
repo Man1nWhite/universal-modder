@@ -2,10 +2,12 @@
 
 ## Scope and result
 
-The 2026-12-04 pass below predates the Hoxton/Clover transcription. Current state after the
-2026-12-05 Whisper pass: **26,211 data rows in 25 CSV files**, a **15-tab** workbook,
-**4,492** indexed WAVs and **4,583** transcript rows (91 pack-take drafts plus 4,492
-reference WAVs). See the new pass below; the older counts are historical.
+The 2026-12-04 pass below predates the Hoxton/Clover transcription and the `Mira 2026.12.05.7z.001`
+update (D134). Current state after D134: **26,293 data rows in 25 CSV files**, a **15-tab**
+workbook, **4,492** indexed WAVs and **4,629** transcript rows (`4,492` reference WAVs + `46`
+`Mira 2026.12.05.7z.001` Whisper-small rows + `91` legacy pack-take drafts), with `122` Miranda/Hila
+takes across all `80` slots (`846` `.stream` files). See the dated passes below; the older counts are
+historical.
 
 A structural pass read all **23,873 data rows in 24 CSV files** (pruned from 67,243 rows across 25
 CSVs to scope VO data strictly to **Hoxton, Hila, Rust, Sydney, and Clover**, plus all **3,714**
