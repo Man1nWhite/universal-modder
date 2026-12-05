@@ -645,10 +645,10 @@ def test_stitch_center_seam_snaps_only_the_seam():
     assert float(out_all["verts"][5][0]) == 0.0 and out_all["seam"]["verts_snapped"] == 3
 
 
-@needs_body
 def test_center_seam_is_shut_in_the_shipped_pack():
     """D136: in every shipped TPP unit the body skin's centre seam lies on the centre
-    plane through the whole chest/neck band, shadow caster included."""
+    plane through the whole chest/neck band, shadow caster included. Reads only the
+    shipped pack, so it runs where the OfficeSuite intermediate was never built."""
     hips_hash = dm.hash64("Hips")
     tile_x, tile_y, tile_side = hta.TILES["body"]
     with zipfile.ZipFile(PACK) as zf:
