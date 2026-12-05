@@ -9,7 +9,8 @@ replacement pack offline without needing the 2B templates unpacked:
   `diesel_model` and `dmodel`, with `IBM @ World == I` on every weighted joint and `g_arms`
   inside `co_box`;
 - 0-texel-diff parity between `OfficeSuite`'s six diffuse tiles and the 4096x2048 BC3 atlas,
-  plus exact `Hips`-local vertex parity on both TPP and FPS rigs;
+  plus exact `Hips`-local vertex parity on the TPP rig, and on the FPS rig for everything
+  outboard of the `Arm` joints (D134 cuts the rest away);
 - D70 palm cut dominance invariant and warning-free skinned `.glb` export;
 - D134: the first-person arms start at the `Arm` joints and are bound to the arm chains alone,
   as vanilla's `g_arms` in the tracked template is, and `trim_fps_arms` on a hand-built strip.
@@ -276,7 +277,7 @@ def test_atlas_preserves_texel_identity_and_bone_local_geometry():
             expected_px = c_src * rside + (rx, ry)
             assert np.max(np.abs(mapped_px - expected_px)) < 1e-3, slot
 
-        # Hips-local vertex parity on both TPP and FPS units.
+        # Hips-local vertex parity: the TPP unit whole, then the FPS unit outboard of the cut.
         src_hips = next(src_worlds[i][3, :3] for i, o in src_objs.items() if o["name_hash"] == hips_hash)
         dst_hips = next(dst_worlds[i][3, :3] for i, o in dst_objs.items() if o["name_hash"] == hips_hash)
         assert np.max(np.abs((np.asarray(src_geo["verts"]) - src_hips) - (np.asarray(dst_geo["verts"]) - dst_hips))) < 1e-4
