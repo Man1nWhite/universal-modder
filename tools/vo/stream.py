@@ -26,15 +26,16 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.sax import saxutils
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
 import wwise_ima  # noqa: E402
 
-from . import clips
+from . import clips, geralt
 from . import takes as takes_mod
-from .config import StreamMod
+from .config import ExtraStreamBank, StreamMod
 
 
 def load_cuts(cfg: StreamMod) -> list[dict]:
@@ -228,17 +229,51 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     if silent:
         raise SystemExit(f"{cfg.vanilla_csv.name} leaves ids without a reason: " + ", ".join(silent))
 
+    # Load any auxiliary stream banks (e.g. robbers_mission_gen) and verify their slots/takes.
+    extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, list[dict]], dict[str, str]]] = []
+    for eb in cfg.extra_banks:
+        with eb.cuts_csv.open(newline="", encoding="utf-8") as f:
+            eb_rows = list(csv.DictReader(f))
+        if not eb_rows:
+            raise SystemExit(f"no rows in {eb.cuts_csv}")
+        seen_eb: set[str] = set()
+        eb_vanilla: dict[str, str] = {}
+        for r in eb_rows:
+            eid = r[cfg.csv_id_column].strip()
+            if not eid.isdigit() or eid in seen_eb:
+                raise SystemExit(f"{eb.cuts_csv.name}: invalid or duplicate id {eid!r}")
+            seen_eb.add(eid)
+            if (r.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1"):
+                reason = (r.get("vanilla_reason") or "").strip()
+                if not reason:
+                    raise SystemExit(f"{eb.cuts_csv.name}: left_vanilla id {eid} has no reason")
+                eb_vanilla[eid] = reason
+        eb_table = takes_mod.load_takes(eb.takes_csv)
+        if eb_table.callouts:
+            raise ValueError(f"invalid {eb.takes_csv.name} take: {eb_table.callouts[0]['slot']!r}")
+        eb_picks = eb_table.by_slot
+        overlap_slots = sorted(set(eb_picks) & set(picks))
+        if overlap_slots:
+            raise SystemExit(f"{eb.takes_csv.name} duplicates primary slots: {', '.join(overlap_slots)}")
+        eb_live_slots = {r["slot"].strip() for r in eb_rows if r[cfg.csv_id_column].strip() not in eb_vanilla}
+        eb_unpicked = sorted(eb_live_slots - eb_picks.keys() - (picks.keys() - remove_slots))
+        if eb_unpicked:
+            raise SystemExit(f"{eb.cuts_csv.name} slots without takes: {', '.join(eb_unpicked)}")
+        extra_loaded.append((eb, sorted(eb_rows, key=lambda r: r[cfg.csv_id_column].strip()), eb_picks, eb_vanilla))
+
     # The context manager cleans the scratch tree deterministically, even on error;
     # a bare TemporaryDirectory() leaked it until interpreter shutdown.
     with tempfile.TemporaryDirectory(prefix=f"{cfg.name}_stream_") as work:
         stage = Path(work)
         live = {slot: p for slot, p in picks.items() if slot not in remove_slots}
+        all_extra_takes = {slot: t for _eb, _rows, eb_picks, _van in extra_loaded for slot, t in eb_picks.items()}
         members = []
         for archive, suffix in cfg.archives:
             members += clips.list_7z_members(archive, suffix)
         by_base = {base: path for _size, base, path in members}
         wanted = {by_base[Path(p["source_ogg"]).name]
-                  for takes in live.values() for p in takes
+                  for pool in (live, all_extra_takes)
+                  for takes in pool.values() for p in takes
                   if Path(p["source_ogg"]).name in by_base}
         # --source-dir: prefer already-extracted files (matched by basename) and only
         # unpack the remaining wanted members from the archives.
@@ -255,11 +290,20 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                                                 [a for a, _s in cfg.archives]))
 
         clip = {}
-        for slot in sorted(set(live)):
-            for take_index, take in enumerate(live[slot], 1):
+        pcm_by_key: dict[tuple[str, int], bytes] = {}
+        vorbis_slots = sorted({
+            slot for line_id, slot, _also in ids
+            if line_id in vorbis and slot not in remove_slots and slot in live
+        }) if cfg.beardlib_vorbis_prefix and not include_vorbis_ids else []
+        vorbis_slot_set = set(vorbis_slots)
+        combined_live = {**live, **all_extra_takes}
+        for slot in sorted(combined_live):
+            for take_index, take in enumerate(combined_live[slot], 1):
                 dest, start, end = cut_clip(cfg, f"{slot} take {take_index}", take, by_base,
                                             extracted, stage, ff, normalize=normalize)
                 pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
+                if slot in vorbis_slot_set:
+                    pcm_by_key[(slot, take_index)] = pcm.tobytes()
                 blob = wwise_ima.encode(pcm, 1)
                 channels, rate, data = wwise_ima.read(blob)
                 assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
@@ -268,9 +312,61 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
 
         install = cfg.install + "/"
         files = {
-            install + "main.xml": cfg.render_main_xml().encode("utf-8"),
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
+        if vorbis_slots and cfg.beardlib_vorbis_prefix:
+            slot_events = takes_mod.load_slot_events(cfg.slots_csv)
+            skip_ev = set(cfg.beardlib_skip_events)
+            ns = cfg.beardlib_sound_prefix or cfg.name
+            xml_lines = [
+                f'<mod name={saxutils.quoteattr(cfg.install)} min_lib_ver="3.38" '
+                'core_class="hooks/beardlib_sound_fix.lua">',
+                '\t<Hooks directory="hooks">',
+                '\t\t<hook source_file="lib/setups/setup" file="beardlib_sound_fix.lua"/>',
+                "\t</Hooks>",
+                '\t<Sounds directory="voicelines">',
+            ]
+            seen_redirects: set[tuple[str, str]] = set()
+            for slot in vorbis_slots:
+                events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev]
+                if not events:
+                    continue
+                slug = slot.replace(".", "_")
+                group_id = f"{ns}_{slug}"
+                slot_takes = live[slot]
+                sound_ids: list[str] = []
+                for take_index in range(1, len(slot_takes) + 1):
+                    sid = group_id if len(slot_takes) == 1 else f"{group_id}_{take_index}"
+                    ogg_name = f"{sid}.ogg"
+                    ogg_path = stage / ogg_name
+                    ogg_bytes = clips.encode_vorbis_deterministic(
+                        pcm_by_key[(slot, take_index)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
+                    )
+                    files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
+                    xml_lines.append(
+                        f'\t\t<sound id={saxutils.quoteattr(sid)} path={saxutils.quoteattr(ogg_name)}/>'
+                    )
+                    sound_ids.append(sid)
+                if len(sound_ids) > 1:
+                    xml_lines.append(f'\t\t<random id={saxutils.quoteattr(group_id)}>')
+                    for sid in sound_ids:
+                        xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
+                    xml_lines.append("\t\t</random>")
+                for ev in events:
+                    rkey = (ev, cfg.beardlib_vorbis_prefix)
+                    if rkey in seen_redirects:
+                        raise ValueError(f"duplicate hybrid redirect {rkey!r}")
+                    seen_redirects.add(rkey)
+                    xml_lines.append(
+                        f'\t\t<redirect id={saxutils.quoteattr(ev)} '
+                        f'to={saxutils.quoteattr(group_id)} '
+                        f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
+                    )
+            xml_lines.extend(["\t</Sounds>", "</mod>"])
+            files[install + "main.xml"] = ("\n".join(xml_lines) + "\n").encode("utf-8")
+            files[install + "hooks/beardlib_sound_fix.lua"] = geralt.render_sound_fix_lua().encode("utf-8")
+        else:
+            files[install + "main.xml"] = cfg.render_main_xml().encode("utf-8")
         manifest = io.StringIO()
         w = csv.writer(manifest, lineterminator="\n")
         w.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
@@ -312,15 +408,59 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                         src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
                         f"{clip_s:.3f}", frames, len(blob), skipped])
         files[install + cfg.manifest_name] = manifest.getvalue().encode("utf-8")
+        n_primary_files = sum(1 for name in files if name.startswith(f"{install}{cfg.bank}/") and name.endswith(".stream"))
+        extra_stats: list[dict] = []
+        extra_seconds = 0.0
+        for eb, eb_rows, eb_picks, eb_vanilla in extra_loaded:
+            em = io.StringIO()
+            ew = csv.writer(em, lineterminator="\n")
+            ew.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
+                         "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
+            eb_dealt: dict[str, int] = {}
+            eb_written = 0
+            eb_sec = 0.0
+            for r in eb_rows:
+                eid = r[cfg.csv_id_column].strip()
+                slot = r["slot"].strip()
+                if eid in eb_vanilla:
+                    skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
+                    ew.writerow([eid, slot, "", "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
+                    continue
+                slot_takes = eb_picks.get(slot) or live[slot]
+                t_idx = eb_dealt.get(slot, 0) % len(slot_takes) + 1
+                eb_dealt[slot] = eb_dealt.get(slot, 0) + 1
+                blob, start, end, clip_s, frames = clip[(slot, t_idx)]
+                files[f"{install}{eb.bank}/{eid}.stream"] = blob
+                eb_written += 1
+                eb_sec += clip_s
+                src_pick = slot_takes[t_idx - 1]
+                ew.writerow([eid, slot, t_idx, "", src_pick.get("cut_line", ""),
+                             src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
+                             f"{clip_s:.3f}", frames, len(blob), ""])
+            files[install + eb.manifest_name] = em.getvalue().encode("utf-8")
+            extra_seconds += eb_sec
+            extra_stats.append({
+                "bank": eb.bank,
+                "streams": eb_written,
+                "ids": len(eb_rows),
+                "vanilla": len(eb_vanilla),
+                "audio_s": eb_sec,
+            })
+
         n_files = sum(1 for name in files if name.endswith(".stream"))
         files[install + "README.txt"] = cfg.render_readme(
-            n_files, len(ids), len(vorbis), seconds, removed_ids, vanilla_ids).encode("utf-8")
+            n_primary_files, len(ids), len(vorbis), seconds, removed_ids, vanilla_ids).encode("utf-8")
 
         out_zip = out or cfg.out_zip
         size, sha = write_zip(out_zip, files, cfg.zip_date)
+        extra_msg = ""
+        if extra_stats:
+            bits = [f"{Path(s['bank']).name}={s['streams']}/{s['ids']}" for s in extra_stats]
+            extra_msg = " extra=(" + ", ".join(bits) + ")"
         print(f"wrote {out_zip} ({size} bytes) sha256={sha[:12]}… streams={n_files} "
-              f"ids={len(ids)} takes={len(clip)} removed={removed_ids} vanilla={vanilla_ids} "
-              f"audio={seconds:.0f}s")
+              f"(primary={n_primary_files}/{len(ids)}{extra_msg}) takes={len(clip)} "
+              f"removed={removed_ids} vanilla={vanilla_ids} audio={seconds + extra_seconds:.0f}s")
         return {"out": out_zip, "bytes": size, "sha": sha, "streams": n_files,
+                "primary_streams": n_primary_files, "extra_banks": extra_stats,
                 "ids": len(ids), "takes": len(clip), "removed": removed_ids,
-                "vanilla": vanilla_ids, "audio_s": seconds}
+                "vanilla": vanilla_ids, "audio_s": seconds + extra_seconds}

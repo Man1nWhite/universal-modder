@@ -1,3 +1,29 @@
+## 2026-12-05 — Pure-Mira Miranda VO pack + `robbers_mission_gen` expansion (`1,006` `.stream`, D138)
+
+**The ask.** Audit `voice_lines_vox/`, fix discrepancies, apply hybrid BeardLib Vorbis fallback,
+then merge `origin/main` (`6d91516`) containing `references/voice/Mira 20261205 2.7z` (`112` mono
+44.1 kHz MP3s) and wire every take across `regular_vox` and `robbers_mission_gen`.
+
+**What shipped.** `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`26,020,986` B,
+`59932b68e388…`):
+- **`regular_vox`:** `860` `.stream` + `27` Wwise Vorbis (covered by bundled optional BeardLib
+  `<Sounds prefix="rb21">` fallback: `7` `voicelines/mira_*.ogg`, `12` redirects, `s32x_sin`
+  excluded, idempotent `hooks/beardlib_sound_fix.lua`), **`0` `left_vanilla`**, **`0` ME2 OGGs**
+  (`85` slots, all `replaced_tts`, `156` pure Mira MP3 takes across `41` multi-take pools; 5 new
+  sub-slots: `ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`).
+- **`robbers_mission_gen`:** new `ExtraStreamBank` support in `tools/vo/{config,stream,hila}.py`
+  writes **`146` / `202`** Hila-exclusive `.stream` files (`118` across `19` `mission.*` slots,
+  `39` MP3 takes / `11` pools + `28` reusing `8` `regular_vox` slots; `56` IDs across `22` groups
+  left vanilla pending an optional final batch). Manifest: `hila_mission_stream_map.csv`.
+- **Archive usage:** `LAWSON` `36/36`, `Mira 2026.12.05.7z.001` `43/46`, `Mira 20261205 2.7z`
+  `112/112` (`75` regular + `37` mission, `0` unused).
+- **Decoded ADPCM Whisper small verification:** `regular_vox` `144 MATCH / 12 PARTIAL` (`0 DIFFERS`);
+  `robbers_mission_gen` `34 MATCH / 5 PARTIAL` (`0 DIFFERS`). `shared/transcripts.csv` updated
+  `4,629 -> 4,741`; `vo_master.xlsx` + `vo_master/*.csv` + SQLite export rebuilt.
+- **Caveat:** Hila's `robbers_mission_gen` reference archive stores decoded `44100 Hz` PCM WAVs
+  without raw Wwise codec headers, so unflagged Vorbis IDs inside the `146` mission `.stream`s
+  cannot be ruled out offline.
+
 ## 2026-11-30 — the review round: the VTF fixture was the bug, and four readers get their bounds checks (D123)
 
 **The ask.** *"Check other branches for good code"* — a cross-review of four independent

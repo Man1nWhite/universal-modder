@@ -1,5 +1,9 @@
 # Miranda VO over Hila — callouts to supply
 
+> **Status update (2026-12-05, D138):** `references/voice/Mira 20261205 2.7z` (112/112 mono 44.1 kHz MP3s) has been wired into `Miranda_Lawson_VO_over_Hila_Stream.zip` (`26,020,986` B, `1,006` `.stream` + `7` `.ogg`):
+> - **`regular_vox` is 100% pure Mira MP3:** `85/85` slots (`5` new sub-slots: `ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), `156` takes (`41` pools), **`0` ME2 OGGs**, **`0` `left_vanilla`** (`860` `.stream` + `27` Vorbis hybrid BeardLib fallback).
+> - **`robbers_mission_gen`:** **`146/202`** Hila-exclusive IDs wired (`118` via `19` `mission.*` slots + `28` reusing `8` `regular_vox` slots; `39` takes in `mission_takes.csv`). Only **`56` IDs across `22` groups** remain `left_vanilla=true` in `packs/hila_miranda/mission_cuts.csv` (plus optional per-heister named splits inside `call_teammate.hey_you`).
+>
 > **Status update (2026-12-05, D135):** `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s) has been wired into `tools/vo/hila.py`, `voice_lines_vox/shared/slots.csv`, `voice_lines_vox/packs/hila_miranda/takes.csv`, `voice_lines_vox/shared/transcripts.csv`, `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`846` `.stream` files), and `voice_lines_vox/vo_master.xlsx`.
 > - **Section 1 (all 18 missing callouts): DONE** — all 18 previously `removed` slots (`153` writable ADPCM IDs + `3` Vorbis) now ship with Whisper-small-verified takes (`80 / 80` slots covered, `0` removed).
 > - **Section 2 (ME2 cut upgrades): 9 of 10 DONE** — `move.hold`, `mark.camera` (x2), `mark.captain` (x2), `drop.ammo`, `cop.hands` (x2), `loot.secured` (x2), `mark.generic` (x2), `revive.hold` take 5 (+ take 7), and `move.go` take 4 (+ take 7) are shipped. Only **`call_teammate.hey_you`** (per-heister name calls across 18 named teammates) remains open if named teammate callouts are desired in a future batch.

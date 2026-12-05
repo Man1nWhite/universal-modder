@@ -61,6 +61,15 @@ PACKS = {
         "pack": ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip",
         "takes": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
         "out": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
+        "manifest": "hila_stream_map.csv",
+        "bank": "soundbanks/streamed/regular_vox",
+    },
+    "hila_mission": {
+        "pack": ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip",
+        "takes": ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv",
+        "out": ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv",
+        "manifest": "hila_mission_stream_map.csv",
+        "bank": "soundbanks/streamed/robbers_mission_gen",
     },
     "geralt": {
         "pack": ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip",
@@ -126,30 +135,31 @@ def iter_clips(pack_type: str, pack: Path):
     ``rows`` are the manifest rows sharing this exact audio (one per id for hila,
     one per take for geralt); ``key`` selects their takes-table row.
     """
-    import numpy as np
-
     with zipfile.ZipFile(pack) as z:
         names = z.namelist()
-        if pack_type == "hila":
+        if pack_type in ("hila", "hila_mission"):
             sys.path[:0] = [str(ROOT / "tools" / "pd2-las")]
             import wwise_ima
 
-            manifest = next(n for n in names if n.endswith("hila_stream_map.csv"))
-            folder = manifest.rsplit("hila_stream_map.csv", 1)[0]
+            cfg = PACKS[pack_type]
+            mname = cfg["manifest"]
+            bank = cfg["bank"]
+            manifest = next(n for n in names if n.endswith(mname))
+            folder = manifest.rsplit(mname, 1)[0]
             rows = list(csv.DictReader(z.read(manifest).decode("utf-8").splitlines()))
-            audios: dict[str, tuple[list, object]] = {}
+            audios: dict[tuple[str, str], tuple[list, object]] = {}
             for r in rows:
                 if r["skipped"]:
                     continue
-                blob = z.read(folder + f"soundbanks/streamed/regular_vox/{r['hila_id']}.stream")
-                rate, pcm = wwise_ima.decode_file(blob)
-                assert rate == wwise_ima.SAMPLE_RATE, r["hila_id"]
-                digest = hashlib.sha1(np.ascontiguousarray(pcm).tobytes()).hexdigest()
-                audios.setdefault(digest, ([], _to_16k_mono(rate, pcm)))[0].append(r)
-            for digest, (clip_rows, audio) in audios.items():
-                slot = clip_rows[0]["slot"]
-                take_index = clip_rows[0].get("take_index") or "1"
-                yield (slot, take_index), clip_rows, audio
+                key = (r["slot"], r.get("take_index") or "1")
+                if key not in audios:
+                    blob = z.read(folder + f"{bank}/{r['hila_id']}.stream")
+                    rate, pcm = wwise_ima.decode_file(blob)
+                    assert rate == wwise_ima.SAMPLE_RATE, r["hila_id"]
+                    audios[key] = ([], _to_16k_mono(rate, pcm))
+                audios[key][0].append(r)
+            for key, (clip_rows, audio) in audios.items():
+                yield key, clip_rows, audio
         else:
             try:
                 import soundfile as sf
@@ -262,6 +272,8 @@ def main(argv=None) -> int:
         if col not in fieldnames:
             fieldnames.append(col)
     clips = sorted(iter_clips(args.pack_type, pack), key=lambda c: (c[1][0].get("slot", c[1][0].get("intent_id", "")), c[0][1]))
+    if args.pack_type == "hila_mission":
+        clips = [c for c in clips if c[0] in takes]
     n_files = sum(len(rows) for _key, rows, _audio in clips)
     print(f"{pack.name}: {n_files} files -> {len(clips)} unique clips", flush=True)
     results = transcribe(args.model_dir, clips, args.beam_size, args.language)

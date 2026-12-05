@@ -13,6 +13,16 @@ from typing import Callable
 
 
 @dataclass(frozen=True)
+class ExtraStreamBank:
+    """An auxiliary id-keyed `.stream` bank bundled in the same `StreamMod` pack."""
+
+    bank: str           # soundbanks/... folder the auxiliary ids are written under
+    cuts_csv: Path      # id -> slot table (`id, hila_speech, slot, cut_line, left_vanilla, vanilla_reason`)
+    takes_csv: Path     # extra slot takes in CORE_SCHEMA (slots absent here fall back to parent takes_csv)
+    manifest_name: str  # in-pack build manifest for this auxiliary bank
+
+
+@dataclass(frozen=True)
 class StreamMod:
     """A mod on the id-keyed `.stream` route: one Wwise IMA file per voice-line id."""
 
@@ -41,6 +51,10 @@ class StreamMod:
     vorbis_csv: Path | None = None   # optional legacy sidecar; else read from cuts_csv
     removed_csv: Path | None = None  # optional legacy sidecar; else read from slots_csv
     vanilla_csv: Path | None = None  # optional legacy sidecar; else read from cuts_csv
+    beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis slots
+    beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)
+    beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
+    extra_banks: tuple[ExtraStreamBank, ...] = ()  # auxiliary `.stream` banks (e.g. robbers_mission_gen)
 
 
 @dataclass(frozen=True)

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from . import clips as clips_mod
 from . import takes as takes_mod
-from .config import StreamMod
+from .config import ExtraStreamBank, StreamMod
 from .takes import parse_splits
 
 CUTS = ROOT / "voice_lines_vox/shared/cuts.csv"
@@ -28,6 +28,10 @@ ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
+MIRA_2026_12_05_B2_ARCHIVE = ROOT / "references/voice/Mira 20261205 2.7z"
+#: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs)
+MISSION_CUTS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_cuts.csv"
+MISSION_PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv"
 #: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
 SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
@@ -52,6 +56,7 @@ ZIP_DATE = (2026, 11, 25, 0, 0, 0)
 # Filename stems that actually sound like the slot (ME2/3 scene), not spreadsheet hints.
 # Shorter combat/tutorial/warning barks beat romance/debrief speeches.
 INTENT_STEMS: dict[str, tuple[str, ...]] = {
+    "ack.copy": ("norvx_starter", "procer_cover_tutorial"),
     "ammo.low": ("endgm2_warnings", "endgm2_leaderbarks", "horcr1_spaceport", "cspcr2_escape"),
     "assault.incoming": ("endgm2_warnings", "endgm2_leaderbarks", "horcr1_collector", "cspcr2_platform"),
     "assault.ready": ("endgm2_warnings", "endgm2_leaderbarks", "procer_cover_tutorial"),
@@ -103,16 +108,20 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
     "mark.taser": ("profre_mech", "endgm2_warnings", "endgm2_leaderbarks"),
     "mark.turret": ("endgm2_warnings", "norcvc_conflict", "profre_spaceport"),
     "mask.go": ("pronor_illusive", "norvx_starter", "n7_hench"),
+    "move.coming": ("norvx_starter", "procer_cover_tutorial"),
+    "move.down": ("procer_cover_tutorial",),
     "move.follow": ("norvx_starter", "procer_cover_tutorial", "pronor"),
     "move.generic": ("norvx_starter", "procer_cover_tutorial"),
     "move.go": ("procer_cover_tutorial", "cspcr2_escape", "norvx_starter"),
     "move.hold": ("procer_cover_tutorial", "endgm2_warnings", "norvx_starter"),
     "move.in": ("norvx_starter", "procer_cover_tutorial"),
     "move.left": ("procer_cover_tutorial",),
-    "move.right": ("procer_cover_tutorial",),
     "move.on_me": ("norvx_starter", "procer_cover_tutorial"),
+    "move.over_there": ("norvx_starter", "procer_cover_tutorial"),
+    "move.right": ("procer_cover_tutorial",),
     "move.this_way": ("norvx_starter", "procer_cover_tutorial"),
     "move.up": ("procer_cover_tutorial",),
+    "move.wrong_way": ("procer_cover_tutorial", "endgm2_warnings"),
     "nade.generic": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
     "nade.grenade": ("endgm2_boss", "endgm2_warnings"),
     "nade.smoke": ("endgm2_warnings", "omghub", "horcr1_husks"),
@@ -446,15 +455,18 @@ WHAT IS NOT IN HERE
   * {n_vorbis} of the {n_ids} ids in this pack's table are streamed by the vanilla game as Wwise
     Vorbis, and only the Wwise encoder can write that. Those ids are left out on
     purpose: an ADPCM file under a Vorbis id is not the audio the bank expects.
-    This stream pack leaves those lines vanilla; it does not include a Wwise Vorbis encoder.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all 80
-    slots now carry a verified Miranda take across the three source archives.
-  * {n_vanilla} ids are left vanilla on purpose: their own line means something else than
-    the clip their slot plays (a keyword collision, for example "Be right there." routed
-    to the slot that says "Right."), so the vanilla Hila line is the right one there
-    (`voice_lines_vox/shared/cuts.csv`).
-  * The `robbers_mission_gen` bank: those ids are heist-scripted NPC lines with
-    their own text, not heister barks.
+    This stream pack leaves those lines vanilla on the .stream layer; when
+    BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
+    <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
+    intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
+    Without BeardLib, all {n_files} .stream files still play normally.
+  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all 85
+    `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
+  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/shared/cuts.csv`).
+  * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
+    146 ids are replaced under `soundbanks/streamed/robbers_mission_gen/` (118 via 19
+    mission-specific slots + 28 reusing 8 `regular_vox` slots), and 56 uncovered ids
+    remain vanilla Hila pending a follow-up recording batch (`mission_cuts.csv`).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
@@ -462,14 +474,19 @@ hear (rb21), and that no other Hila voice pack is installed. A second pack
 writing the same ids wins or loses by load order.
 
 CONTENTS
-  main.xml                              mod folder marker, nothing to configure
-  mod.txt                               BLT mod-list metadata
-  soundbanks/streamed/regular_vox/      {n_files} .stream files, {seconds:.0f}s of audio in all
-  hila_stream_map.csv                   id -> slot -> source clip (build manifest)
+  main.xml                                  mod marker + optional BeardLib <Sounds prefix="rb21"> Vorbis fallback
+  mod.txt                                   BLT mod-list metadata
+  hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
+  voicelines/                               7 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots (12 bark events)
+  soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
+  soundbanks/streamed/robbers_mission_gen/  146 .stream files (of 202 Hila-exclusive mission-callout ids; 56 vanilla)
+  hila_stream_map.csv                       regular_vox id -> slot -> source clip (build manifest)
+  hila_mission_stream_map.csv               robbers_mission_gen id -> slot -> source clip (build manifest)
 
-Source archives: references/voice/Голос Лоусон.7z, references/voice/LAWSON VOICE (PAYDAY 2).7z,
-  and references/voice/Mira 2026.12.05.7z.001
-Mapping: voice_lines_vox/shared/cuts.csv
+Source archives: references/voice/LAWSON VOICE (PAYDAY 2).7z,
+  references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z
+  (references/voice/Голос Лоусон.7z kept for provenance; 0 ME2 OGGs active)
+Mapping: voice_lines_vox/shared/cuts.csv, voice_lines_vox/packs/hila_miranda/mission_cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
 """
@@ -504,6 +521,7 @@ def main_xml() -> str:
 
 
 PATTERNS: dict[str, list[tuple[str, float]]] = {
+    "ack.copy": [r"\b(copy that|got it|understood|roger|okay)\b"],
     "ammo.low": [r"\b(ammo|out of ammo)\b"],
     "assault.incoming": [
         r"\b(enemies incoming|incoming!?|here they come|got company|they're coming)\b",
@@ -564,16 +582,20 @@ PATTERNS: dict[str, list[tuple[str, float]]] = {
     "mark.taser": [r"\b(taser|shock(er|ing)?(?! troops))\b"],
     "mark.turret": [r"\b(turret|gun|platform)\b"],
     "mask.go": [r"\b(let'?s (go|begin|finish)|i'?m ready)\b"],
+    "move.coming": [r"\b(on my way|be right there|coming|got your back)\b"],
+    "move.down": [r"\b(go down|downstairs|jump down|down!)\b"],
     "move.follow": [r"\b(follow me|with me|take point)\b"],
-    "move.generic": [r"\b(with me|this way|come on)\b"],
+    "move.generic": [r"\b(straight ahead|straight on|with me|this way|come on)\b"],
     "move.go": [r"\b(let'?s go|we need to move|go[!])\b"],
-    "move.hold": [r"\b(hold|hold up|take cover)\b"],
+    "move.hold": [r"\b(hold|hold up|hang tight|hang on|take cover)\b"],
     "move.in": [r"\b(let'?s get in|get inside|head inside)\b"],
     "move.left": [r"\b(on the left|to the left|go left)\b"],
     "move.on_me": [r"^(shepard|commander)[.!]?$", r"\b(on me|with me)\b"],
+    "move.over_there": [r"\b(over there|there!)\b"],
     "move.right": [r"\b\bright\b"],
     "move.this_way": [r"\b(this way|come on)\b"],
     "move.up": [r"\b(up (the|there)|move up|upstairs)\b"],
+    "move.wrong_way": [r"\b(wrong way|turn back)\b"],
     "nade.generic": [r"\b(grenade|fire in the hole|explos)\b"],
     "nade.grenade": [r"\bgrenade\b"],
     "nade.smoke": [r"\bsmoke\b"],
@@ -846,6 +868,7 @@ def refresh_pieces(out: Path | None = None) -> int:
         clips_mod.list_7z_members(ARCHIVE, ".ogg")
         + clips_mod.list_7z_members(MIRA_ARCHIVE, ".mp3")
         + clips_mod.list_7z_members(MIRA_2026_12_05_ARCHIVE, ".mp3")
+        + clips_mod.list_7z_members(MIRA_2026_12_05_B2_ARCHIVE, ".mp3")
     )
     rows = manifest_rows(load_cuts(), load_picks(), oggs, load_splits())
     buf = io.StringIO()
@@ -865,7 +888,12 @@ CONFIG = StreamMod(
     pieces_csv=PIECES,
     fit_csv=FIT,
     transcripts_csv=TR,
-    archives=((ARCHIVE, ".ogg"), (MIRA_ARCHIVE, ".mp3"), (MIRA_2026_12_05_ARCHIVE, ".mp3")),
+    archives=(
+        (ARCHIVE, ".ogg"),
+        (MIRA_ARCHIVE, ".mp3"),
+        (MIRA_2026_12_05_ARCHIVE, ".mp3"),
+        (MIRA_2026_12_05_B2_ARCHIVE, ".mp3"),
+    ),
     install=INSTALL,
     bank=BANK,
     id_column="hila_id",
@@ -878,4 +906,15 @@ CONFIG = StreamMod(
     render_mod_txt=mod_txt,
     render_main_xml=main_xml,
     fit_fn=fit,
+    beardlib_vorbis_prefix="rb21",
+    beardlib_sound_prefix="mira",
+    beardlib_skip_events=("s32x_sin",),
+    extra_banks=(
+        ExtraStreamBank(
+            bank="soundbanks/streamed/robbers_mission_gen",
+            cuts_csv=MISSION_CUTS,
+            takes_csv=MISSION_PICKS,
+            manifest_name="hila_mission_stream_map.csv",
+        ),
+    ),
 )

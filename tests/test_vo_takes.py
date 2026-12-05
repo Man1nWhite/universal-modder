@@ -30,14 +30,21 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 122, "slots": 80,
-             "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
-                       "civ.talk": 2, "cop.hands": 2, "curse.shit": 6,
-                       "hurt.hit": 2, "hurt.medic": 2, "kill.medic": 3,
-                       "kill.taser": 3, "loot.secured": 2, "mark.camera": 2,
-                       "mark.captain": 2, "mark.generic": 2, "mark.medic": 2,
-                       "move.go": 7, "move.on_me": 2, "revive.hold": 7,
-                       "tech.comp": 2, "tech.generic": 2, "win.generic": 4}},
+    "hila": {"rows": 156, "slots": 85,
+             "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.hey_you": 2,
+                       "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
+                       "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
+                       "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
+                       "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
+                       "mark.camera": 2, "mark.captain": 2, "mark.generic": 2,
+                       "mark.medic": 2, "move.coming": 5, "move.down": 2,
+                       "move.generic": 2, "move.go": 6, "move.hold": 3,
+                       "move.left": 2, "move.on_me": 2, "move.over_there": 2,
+                       "move.right": 2, "move.up": 3, "move.wrong_way": 3,
+                       "nade.generic": 2, "nade.grenade": 4, "revive.hold": 5,
+                       "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
+                       "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
+                       "win.generic": 3}},
     "geralt": {"rows": 36, "slots": 29,
                "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
 }
@@ -199,12 +206,33 @@ def test_hila_whisper_report_is_recorded_per_take():
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
                     ("cop.cuffs", "1"): "Cuffs! Now!",
+                    ("kill.cloaker", "1"): "Cloaker neutralized!",
+                    ("kill.dozer", "1"): "Dozer neutralized!",
                     ("kill.taser", "1"): "Taser down!",
                     ("kill.taser", "2"): "Taser down!",
                     ("kill.taser", "3"): "Taser down!",
+                    ("mark.cloaker", "1"): "It's Cloaker!",
+                    ("mark.dozer", "1"): "Dozer spotted!",
                     ("mark.guard", "1"): "Guard, over there!",
+                    ("spot.generic", "3"): "Last chance!",
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key
+
+    mission_table = takes.load_takes(hila.MISSION_PICKS)
+    assert len(mission_table.rows) == 39
+    assert len(mission_table.by_slot) == 19
+    mis_homophones = {
+        ("mission.arrived", "1"): "Our ride's here!",
+        ("mission.keycard_found", "1"): "Got the keycard!",
+        ("mission.keycard_worked", "1"): "Keycard worked!",
+        ("mission.next_one", "1"): "On to the next one!",
+        ("mission.stealing_loot", "1"): "Stop them! They're taking our loot!",
+    }
+    for slot, takes_ in mission_table.by_slot.items():
+        for take_index, row in enumerate(takes_, 1):
+            key = (slot, str(take_index))
+            assert row["verdict"] in {"MATCH", "PARTIAL"}, key
+            assert row["clip_text"] == mis_homophones.get(key, row["whisper_transcript"]), key
 
 
 def test_the_event_table_has_one_row_per_slot():
