@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Build `Miranda_over_Hila_v2.zip`: the owner's Blender-sculpted Miranda head over Hila.
+"""Build `Miranda_over_Hila_v2.zip`: the owner's Blender-sculpted Miranda head over Hila (D124).
+
+Two junction fixes ride along (D137, from the 2026-12-05 captures of this head over
+`OfficeSuite_over_Bunny`): `level_neck_tone` flattens the neck diffuse's darkening toward
+the jaw against its own z 157..162 reference, and `upright_neck_normals` levels the
+throat normals' downward tilt, so the neck meets the body's chest without a tone or
+shading step. The sculpt's positions are never moved.
 
     make -sC tools/pd2-las miranda_v2       # writes dist/Miranda/Miranda_over_Hila_v2.zip
     .venv/bin/python tools/build_miranda_v2_mod.py --check   # ... and fails if bytes move
@@ -255,6 +261,174 @@ def clear_hair_neck_and_collar(
     }
 
 
+def upright_neck_normals(atom0: dict[str, object]) -> dict[str, object]:
+    """Level the neck's downward normal tilt where the throat meets the body (D137).
+
+    Miranda's throat surface leans back as it rises, so its front-neck normals tilt
+    down (`nz` averaging -0.30..-0.40 over z 162..168) where the OfficeSuite body's
+    upright neck points forward (`nz` -0.04..-0.20): lit the same way, the head's
+    throat shades a step darker than the chest below it and the junction reads as a
+    seam. Each neck vertex keeps its normal's azimuth; only the tilt is blended
+    toward `nz = -0.12`, fully over z 162.5..168.5 and feathered out by z 160.5 and
+    z 171, and only where the tilt exceeds the target. Positions, UVs and the jaw's
+    own underside shading (above the band) do not move. Call after
+    `clear_hair_neck_and_collar`, which reads the sculpt's original neck normals.
+    """
+    import numpy as np
+    import xps_head_atlas as xa
+
+    v = np.asarray(atom0["verts"], np.float64)
+    n = np.asarray(atom0["normals"], np.float64).copy()
+    uv = np.asarray(atom0["uvs"], np.float64)
+    tile = xa.HEAD_TILES["neck"]
+    neck = (
+        (uv[:, 0] >= tile.x / 2048.0) & (uv[:, 0] < (tile.x + tile.w) / 2048.0)
+        & ((1.0 - uv[:, 1]) >= tile.y / 2048.0) & ((1.0 - uv[:, 1]) < (tile.y + tile.h) / 2048.0)
+    )
+
+    def ramp(x: np.ndarray, a: float, b: float) -> np.ndarray:
+        t = np.clip((x - a) / (b - a), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    z = v[:, 2]
+    band = ramp(z, 160.5, 162.5) * (1.0 - ramp(z, 168.5, 171.0))
+    tilted = ramp(-n[:, 2], 0.15, 0.35)
+    w = 0.9 * band * tilted * neck
+
+    xy = n[:, :2]
+    xy_len = np.maximum(np.linalg.norm(xy, axis=1, keepdims=True), 1e-9)
+    target = np.hstack([xy / xy_len * np.sqrt(1.0 - 0.12**2), np.full((len(n), 1), -0.12)])
+    blended = n * (1.0 - w[:, None]) + target * w[:, None]
+    blended /= np.maximum(np.linalg.norm(blended, axis=1, keepdims=True), 1e-12)
+
+    out = dict(atom0)
+    out["normals"] = blended.astype(np.float32)
+    return out
+
+
+def level_neck_tone(images: dict, parts: list) -> dict:
+    """Flatten the neck tile's darkening toward the jaw (D137).
+
+    The neck's diffuse is honest skin at z 157..162 (median ~[210, 160, 136] after
+    the Honoka match) but darkens steadily up the throat to ~[167, 130, 108] at
+    z 168..170, where the body's neck stays flat — a hard horizontal tone step at
+    the junction. Rasterizing the scene neck part's triangles over the tile gives
+    every texel a height; each 1 cm band then takes the per-channel gain that
+    brings its skin median onto the z 157..162 reference, the gains smoothed over
+    height and clamped so texture detail and a whisper of the natural gradient
+    survive. Texels no triangle covers inherit the nearest gain, so mip bleed at
+    the island's edge is levelled too. Alpha (gloss) is untouched.
+    """
+    import numpy as np
+    import xps_head_atlas as xa
+
+    neck_parts = [p for p in parts if p.tile == "neck"]
+    if "neck" not in images or not neck_parts:
+        return images
+    tile = xa.HEAD_TILES["neck"]
+    arr = np.asarray(images["neck"], np.float64)
+    height, width = arr.shape[:2]
+    zmap = np.full((height, width), np.nan)
+    for part in neck_parts:
+        pos = np.asarray(part.positions, np.float64)
+        uv = np.asarray(part.uvs, np.float64)
+        px = np.stack(
+            [uv[:, 0] * 2048.0 - tile.x, (1.0 - uv[:, 1]) * 2048.0 - tile.y], axis=1
+        )
+        for a, b, c in np.asarray(part.tris, np.int64):
+            tri_px, tri_z = px[[a, b, c]], pos[[a, b, c], 2]
+            lo = np.maximum(np.floor(tri_px.min(axis=0)).astype(int), 0)
+            hi = np.minimum(np.ceil(tri_px.max(axis=0)).astype(int), [width - 1, height - 1])
+            if (hi < lo).any():
+                continue
+            ys, xs = np.mgrid[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1]
+            pts = np.stack([xs.ravel() + 0.5, ys.ravel() + 0.5], axis=1)
+            mat = np.stack([tri_px[1] - tri_px[0], tri_px[2] - tri_px[0]], axis=1)
+            if abs(np.linalg.det(mat)) < 1e-12:
+                continue
+            sol = np.linalg.solve(mat, (pts - tri_px[0]).T)
+            w1, w2 = sol[0], sol[1]
+            w0 = 1.0 - w1 - w2
+            ok = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+            if not ok.any():
+                continue
+            idx = np.nonzero(ok)[0]
+            zmap[pts[idx, 1].astype(int), pts[idx, 0].astype(int)] = (
+                w0[idx] * tri_z[0] + w1[idx] * tri_z[1] + w2[idx] * tri_z[2]
+            )
+
+    rgb = arr[:, :, :3]
+    skin = (
+        np.isfinite(zmap)
+        & (rgb[:, :, 0] > 120) & (rgb[:, :, 0] - rgb[:, :, 2] > 30)
+        & (rgb[:, :, 0] > rgb[:, :, 1]) & (rgb[:, :, 1] > rgb[:, :, 2])
+    )
+    ref_sel = skin & (zmap >= 157.0) & (zmap < 162.0)
+    if int(ref_sel.sum()) < 100:
+        return images
+    reference = np.median(rgb[ref_sel], axis=0)
+
+    centres = np.arange(150.5, 174.0, 1.0)
+    gains = np.full((len(centres), 3), np.nan)
+    for i, centre in enumerate(centres):
+        sel = skin & (zmap >= centre - 0.5) & (zmap < centre + 0.5)
+        if int(sel.sum()) >= 30:
+            gains[i] = reference / np.maximum(np.median(rgb[sel], axis=0), 1.0)
+    known = np.isfinite(gains[:, 0])
+    if int(known.sum()) < 3:
+        return images
+    for ch in range(3):
+        gains[:, ch] = np.interp(centres, centres[known], gains[known, ch])
+    for _ in range(2):
+        gains = 0.25 * np.vstack([gains[0], gains[:-1]]) + 0.5 * gains + 0.25 * np.vstack([gains[1:], gains[-1]])
+    gains = np.clip(gains, 0.95, 1.40)
+
+    texel_gain = np.stack(
+        [np.interp(np.nan_to_num(zmap, nan=157.0), centres, gains[:, ch]) for ch in range(3)],
+        axis=-1,
+    )
+    # texels no triangle covers take the nearest covered texel's gain (mip bleed)
+    missing = ~np.isfinite(zmap)
+    for _ in range(4 * max(height, width)):
+        if not missing.any():
+            break
+        acc = np.zeros_like(texel_gain)
+        cnt = np.zeros(missing.shape, np.float64)
+        known = ~missing
+        for src, dst in (
+            ((slice(1, None), slice(None)), (slice(None, -1), slice(None))),
+            ((slice(None, -1), slice(None)), (slice(1, None), slice(None))),
+            ((slice(None), slice(1, None)), (slice(None), slice(None, -1))),
+            ((slice(None), slice(None, -1)), (slice(None), slice(1, None))),
+        ):
+            acc[dst] += texel_gain[src] * known[src][:, :, None]
+            cnt[dst] += known[src]
+        fill = missing & (cnt > 0)
+        texel_gain[fill] = acc[fill] / cnt[fill, None]
+        missing &= ~fill
+
+    levelled_rgb = np.clip(np.rint(rgb * texel_gain), 0.0, 255.0)
+    # Levelling redistributes tone within the tile; it must not move the tile's
+    # overall level, which `match_skin_tone_to_honoka` set (D125): restore the
+    # skin median the tile had, per channel.
+    tile_skin = (
+        (rgb[:, :, 0] > 120) & (rgb[:, :, 0] - rgb[:, :, 2] > 30)
+        & (rgb[:, :, 0] > rgb[:, :, 1]) & (rgb[:, :, 1] > rgb[:, :, 2])
+    )
+    if int(tile_skin.sum()) >= 100:
+        before_med = np.median(rgb[tile_skin], axis=0)
+        after_med = np.maximum(np.median(levelled_rgb[tile_skin], axis=0), 1.0)
+        levelled_rgb = np.clip(
+            np.rint(levelled_rgb * (before_med / after_med)[None, None, :]), 0.0, 255.0
+        )
+
+    out = dict(images)
+    levelled = arr.copy()
+    levelled[:, :, :3] = levelled_rgb
+    out["neck"] = levelled.astype(np.uint8)
+    return out
+
+
 def match_skin_tone_to_honoka(images: dict, l3_path: Path = L3_DDS) -> dict:
     """Skin-masked RGB match on `face`/`neck`/`scalp` to Honoka's `L_3.dds` body skin."""
     import numpy as np
@@ -289,6 +463,7 @@ def build(out_path: Path = PACK) -> Path:
     mesh = read_mesh()
     atom0, atom1 = scene_atoms(mesh)
     atom1 = clear_hair_neck_and_collar(atom0, atom1)
+    atom0 = upright_neck_normals(atom0)
     plan = plans.MIRANDA_CUSTOM
 
     packed = joy._prepare_combined_head_arrays(
@@ -304,9 +479,10 @@ def build(out_path: Path = PACK) -> Path:
           f"atom1 {len(atom1['verts']):,}v/{len(atom1['tris']):,}t")
 
     with plan.scene_object() as scene:
-        _, images, _, _, _ = plans.build_parts(plan, scene)
+        _, images, parts, _, _ = plans.build_parts(plan, scene)
         images = xps_mods.dress_cards(images, plan.card_art, scenes={plan.archive: scene})
         images = match_skin_tone_to_honoka(images)
+        images = level_neck_tone(images, parts)
         head_df_dds, head_nm_dds = xps_mods._head_textures(plan, images, scene=scene)
 
     portrait = xps_mods._portrait(plan, atom0, atom1, images)
