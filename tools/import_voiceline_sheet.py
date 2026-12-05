@@ -55,6 +55,37 @@ STOP = {"the", "a", "an", "to", "of", "and", "you", "your", "me", "my", "is", "i
         "for", "that", "this", "with", "get", "got", "now", "up", "go", "we", "i", "im", "s",
         "are", "be", "he", "she", "they", "them", "him", "her", "at", "as", "so", "do", "dont"}
 
+#: Audited upstream export errata verified against the primary reference audio archives
+#: (`references/voice/{Rust,Hila,sydney}-*.7z.*`) and Sydney's `.docx` (2026-12-04).
+#: Applied in `normalize()` so raw upstream CSVs in `references/sheets/` stay untouched while
+#: `voice_lines_vox/shared/sheets/*.csv` remain byte-for-byte reproducible.
+UPSTREAM_CORRECTIONS: dict[tuple[str, str], dict[str, str]] = {
+    ("robbers_mission_gen", "23566089"): {
+        "what": "Done!",
+        "note_add": 'upstream sheet had "Damn!"; Sydney .docx and primary audio say "Done!"',
+    },
+    ("robbers_mission_gen", "39508356"): {
+        "needs_review": "true",
+        "note_add": "not present in primary Hila archive (Hila-20261204T164856Z-1-001.7z); ID/speaker unverified",
+    },
+    ("robbers_mission_gen", "43552547"): {
+        "who": "Sydney",
+        "note_add": "upstream sheet had who=Clover; confirmed in primary Sydney archive",
+    },
+    ("robbers_mission_gen", "48755212"): {
+        "needs_review": "true",
+        "note_add": "not present in primary Hila archive (Hila-20261204T164856Z-1-001.7z); ID/speaker unverified",
+    },
+    ("robbers_mission_gen", "75542569"): {
+        "who": "Sydney",
+        "note_add": "upstream sheet typo who=Syndey fixed",
+    },
+    ("robbers_mission_gen", "110539869"): {
+        "what": "No wuckin' furries, here it is!",
+        "note_add": 'upstream sheet normalized Aussie spoonerism to "No fucking worries here it is"; matches Sydney .docx and primary audio',
+    },
+}
+
 
 def read_rows(path: Path) -> list[list[str]]:
     """Rows of the sheet, from a CSV export or from a pipe table. Blank and short rows dropped."""
@@ -123,13 +154,22 @@ def normalize(rows: list[list[str]], tab: str) -> list[dict]:
         clean = raw_id.rstrip("?").strip()
         # the sheet marks "listener, check this one" with a `(?)` on the line; carry it through
         unsure = not clean.isdigit() or raw_id.endswith("?") or "(?)" in what
-        out.append({
-            "id": clean if clean.isdigit() else raw_id,
+        row_id = clean if clean.isdigit() else raw_id
+        entry = {
+            "id": row_id,
             "who": who,
             "what": what,
             "note": notes,
             "needs_review": "true" if unsure else "false",
-        })
+        }
+        fix = UPSTREAM_CORRECTIONS.get((tab, row_id))
+        if fix:
+            for k in ("who", "what", "needs_review"):
+                if k in fix:
+                    entry[k] = fix[k]
+            if fix.get("note_add"):
+                entry["note"] = (entry["note"] + "; " if entry["note"] else "") + fix["note_add"]
+        out.append(entry)
     if not out:
         raise SystemExit(f"{tab}: no data rows after the header")
     return out
@@ -195,6 +235,12 @@ def main(argv=None) -> int:
                          "export names one, else the file stem)")
     ap.add_argument("--who", default=None,
                     help="keep one speaker only, e.g. Rust (case-insensitive)")
+    ap.add_argument("--heisters", default=None,
+                    help="comma-separated list of heisters to keep in the tab output, e.g. "
+                         "Hoxton,Hila,Rust,Sydney,Clover (case-insensitive)")
+    ap.add_argument("--keep-unnamed-ids", type=Path, default=None,
+                    help="reference_audio_inventory.csv path; with --heisters, also keep blank-who "
+                         "rows whose id appears in the inventory for this tab and those heisters")
     ap.add_argument("--keys", action="store_true",
                     help="also write the slot leads this tab's text supports")
     ap.add_argument("--require-full", action="store_true",
@@ -213,6 +259,22 @@ def main(argv=None) -> int:
         if not rows:
             who = sorted({r["who"] for r in normalize(read_rows(args.sheet), tab)})
             raise SystemExit(f"--who {args.who!r} is not in the sheet; it names: " + ", ".join(who))
+    if args.heisters:
+        wanted_set = {w.strip().lower() for w in args.heisters.split(",") if w.strip()}
+        if "sydney" in wanted_set:
+            wanted_set.add("syndey")  # known typo in upstream robbers_mission_gen export
+        unnamed_ids: set[str] = set()
+        if args.keep_unnamed_ids:
+            with args.keep_unnamed_ids.open(newline="", encoding="utf-8") as f:
+                for inv in csv.DictReader(f):
+                    if (inv.get("character", "").strip().lower() in wanted_set
+                            and inv.get("archive_folder", "").strip() == tab):
+                        unnamed_ids.add(inv.get("id", "").strip())
+        rows = [
+            r for r in rows
+            if r["who"].strip().lower() in wanted_set
+            or (not r["who"].strip() and r["id"].strip() in unnamed_ids)
+        ]
     reviewed = sum(1 for r in rows if r["needs_review"] == "true")
     suffix = f"_{args.who.strip().lower()}" if args.who else ""
     path = write(out_dir / f"{tab}{suffix}.csv", rows, HEADER)
@@ -223,7 +285,7 @@ def main(argv=None) -> int:
     coverage = declared(read_rows(args.sheet))
     if coverage:
         total = coverage.get("total", 0)
-        have = len(rows) if not args.who else 0
+        have = len(rows) if (not args.who and not args.heisters) else 0
         print(f"tab declares {total} rows: {coverage.get('complete', 0)} complete, "
               f"{coverage.get('partially complete', 0)} partial, "
               f"{coverage.get('incomplete', 0)} incomplete, "

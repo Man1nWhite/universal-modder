@@ -123,16 +123,23 @@ def test_a_pipe_table_is_read_like_the_export(tmp_path):
 EXPORTS = REPO / "references" / "sheets"
 
 
+KEPT_HEISTERS = "Hoxton,Hila,Rust,Sydney,Clover"
+REF_INVENTORY = REPO / "voice_lines_vox" / "shared" / "reference_audio_inventory.csv"
+
+
 @pytest.mark.parametrize("tab", ["regular_vox", "robbers_mission_gen", "char_sydney"])
 def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
     """`voice_lines_vox/shared/sheets/` is reproducible from the tracked export: same command, same bytes.
 
-    The export is the input (D81): importing it again from `references/sheets/` must reproduce the
-    tracked table byte for byte, which is the only claim that makes a 20k-row CSV reviewable.
+    The export is the input (D81): importing it again from `references/sheets/` with the active
+    5-heister filter (`Hoxton,Hila,Rust,Sydney,Clover`) must reproduce the tracked table byte for byte.
     """
     export = EXPORTS / f"PAYDAY 2 Sound files - {tab}.csv"
     assert export.is_file(), f"{export.relative_to(REPO)} is the tab's export; it is tracked"
-    assert sheet.main(["--sheet", str(export), "--tab", tab, "--out", str(tmp_path)]) == 0
+    argv = ["--sheet", str(export), "--tab", tab, "--heisters", KEPT_HEISTERS, "--out", str(tmp_path)]
+    if tab == "robbers_mission_gen":
+        argv += ["--keep-unnamed-ids", str(REF_INVENTORY)]
+    assert sheet.main(argv) == 0
     tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / f"{tab}.csv"
     assert tracked.is_file(), f"missing {tab}.csv; re-run make voices_sheets"
     assert tracked.read_bytes() == (tmp_path / f"{tab}.csv").read_bytes()
@@ -147,9 +154,9 @@ def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
     out1.mkdir()
     out2.mkdir()
     assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
-                       "--out", str(out1), "--keys"]) == 0
+                       "--heisters", KEPT_HEISTERS, "--out", str(out1), "--keys"]) == 0
     assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
-                       "--out", str(out2), "--keys"]) == 0
+                       "--heisters", KEPT_HEISTERS, "--out", str(out2), "--keys"]) == 0
     tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / "regular_vox.csv"
     assert tracked.read_bytes() == (out1 / "regular_vox.csv").read_bytes()
     assert (out1 / "regular_vox_keys.csv").read_bytes() == (out2 / "regular_vox_keys.csv").read_bytes()

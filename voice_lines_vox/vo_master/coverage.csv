@@ -1,35 +1,33 @@
 metric,value,note
-regular_vox — community export declares,"20,343 rows (20,293 complete · 50 partial · 0 incomplete · 32 marked (?))",status block of the export; the block is stale — rows were added after it was written
-regular_vox — rows held / distinct ids,"21,291 / 21,290","one repeated id (1052460785) kept, not merged; 29 rows carry needs_review"
-regular_vox — speakers (top 3),"Cop (static) 3,159 · Cop 2,291 · Chains 1,911",22 speakers in the export
+scope — active heisters,"Hoxton, Hila, Rust, Sydney, Clover","pruned 2026-12-04: other heisters (including Houston and Bodhi), Tokoyami Hila.7z, and legacy Marine char_rust/transcripts removed"
+regular_vox — community slice held,"2,927 rows (Hoxton 1,550 · Clover 1,377)","pruned from the raw 20,404-row upstream export to kept heisters; 3 rows carry needs_review"
+regular_vox — workbook total (with hila-dlc-bank),"3,814 / 3,814 distinct ids","2,927 community-export rows + 887 hila-dlc-bank rows"
 regular_vox ∩ Hila pack bank (887),0,MEASURED: the pack bank's 887 ids appear nowhere in the community export — the export is a different bank than the one the packs write (finding F1)
 Hila pack bank — in this workbook,"887 rows, all 887 ids","the original sheet's 887 rows had 885 ids (two rows repeated an id); the two corrections in shared/cuts.csv make it 887 distinct ids, all hila-dlc-bank rows"
 Hila pack bank — written / left vanilla,693 written · 27 Vorbis · 156 removed-slot (18 slots) · 14 left vanilla on purpose,the pack writes one .stream per written id; every other id plays the vanilla Hila line (R3); the manifest names the reason per id
-Tokoyami regular_vox transcription,"887 of 887 files, 548 non-empty drafts","pocketsphinx; compared with shared/cuts.csv speech text — see match columns; the pack is Tokoyami Towa's replacement voice, not vanilla Hila (R5), so a low match is expected and does not question the sheet"
-…high match (≥0.6 word overlap),0,text and draft agree
-…partial match (0.35–0.6),0,"directionally right, needs review"
-…low / no match,548,"the draft is another voice's line for that id (R5), so it cannot corroborate the sheet text"
-robbers_mission_gen — declares,"4,220 rows (1,720 complete · 93 partial · 2,407 incomplete · 14 marked (?))",status block of the export; stale the same way
-robbers_mission_gen — rows held / distinct ids,"5,513 / 5,513","5,499 community rows (+13 pack-only, +1 Sydney .docx-only = 5,513 in this tab); 1,868 rows carry a line after the Sydney .docx backfill, 3,645 carry none (measured)"
-robbers_mission_gen — packs present,Tokoyami 202 files (196 ids in the community tab) · Marine 220 files (213 in it),every pack file transcribed; 6 (Tokoyami) and 7 (Marine) ids appear in no community row
-robbers_mission_gen — machine drafts,Tokoyami 116 non-empty · Marine 127 non-empty,pocketsphinx; unverified; the community text wins where it exists
-char_rust — measured bank,"1,046 ids",Marine VO for Rust.7z.001; 0 shared with community regular_vox; 1 shared with community robbers_mission_gen (200445677)
-char_rust — machine drafts,"627 of 1,046 non-empty (364 files produced no draft)",line↔id mapping impossible from the pack; needs a game extraction (D76)
-char_rust — Vorbis files in the reference pack,55,"MEASURED: Marine char_rust carries this many Wwise Vorbis files (fmt tag 0xFFFF), not decodable with the ADPCM codec — the Tokoyami pack has its own 27 (vorbis=true in shared/cuts.csv); a dedicated-bank pack must filter both the same way"
+robbers_mission_gen — community slice held,897 rows,"pruned from the raw 5,499-row upstream export to Hoxton, Hila, Rust, Sydney, Clover + unnamed IDs in Rust/Sydney/Hila primary reference archives"
+robbers_mission_gen — workbook total,910 / 910 distinct ids,602 rows carry text after Sydney .docx backfill; 308 await transcription
+robbers_mission_gen — primary reference archives,Hila 202 (196 in kept sheet) · Rust 230 (224 in kept sheet) · Sydney 232 (231 in kept sheet),primary WAVs inventoried in shared/reference_audio_inventory.csv
+char_rust — primary bank,"1,085 ids",primary Rust archive (Rust-20261204T164847Z-1-001.7z.*); 0 shared with community regular_vox; 0 shared with kept robbers_mission_gen (none)
+char_rust — slot mapping,"1,085 / 1,085 ids (75/80 slots)","packs/rust_geralt/char_rust_ids.csv via tools/map_char_rust_slots.py; 5 unrepresented slots are call_teammate.rust, mark.medic, kill.medic, mark.captain, civ.nophone"
+char_rust — Whisper small transcripts,"1,085 of 1,085 non-empty","faster-whisper small (ct2 int8, en) via tools/transcribe_rust_whisper.py"
+char_hila — Whisper small transcripts,887 of 887 non-empty,"compared with shared/cuts.csv hila_speech: 839 high, 25 partial, 23 low"
+char_sydney — Whisper small transcripts,"1,078 of 1,078 non-empty","compared with Sydney .docx/CSV text: 926 high, 64 partial, 88 low"
+robbers_mission_gen — Whisper small transcripts,Rust 230/230 · Hila 202/202 · Sydney 232/232,Rust vs sheet: 58 high / 6 partial / 3 low / 163 no-text; Hila vs sheet: 50h/6p/6l/140nt; Sydney vs docx/sheet: 195h/20p/12l/5nt; Clover: no audio archive in repo
+primary reference inventory — 3 archives,"3,714 WAV members","shared/reference_audio_inventory.csv: Rust 1,085+230 · Sydney 1,078+232 · Hila 887+202"
 char_sydney — CSV,"1,037 ids (0 needs_review)",the complete written-up dedicated bank
 char_sydney — .docx,"1,077 ids (a fuller sheet, not a duplicate; table 0 only — table 1 is mission chatter, in the robbers tab)","41 ids beyond the CSV; overlap with CSV is 1,036; 1 CSV-only id"
 char_sydney — .pdf,"1,077 ids",printed edition of the .docx (both tables); the char_sydney tab holds the char_sydney share; text not re-parsed
 char_sydney — union in this workbook,"1,078 ids",what the char_sydney tab holds; flags say which source has each
 char_sydney — pdf-only ids (no line text anywhere),0,the print adds no id beyond the .docx; flags only
-robbers_mission_gen — Sydney .docx lines,"224 rows (145 backfilled community audio-only rows, 1 new id)","Sydney-voiced mission chatter from the same .docx; 223 of the 224 sit in the community export (9 word-identical, 75 sharing ≥1 word; wording is Sydney’s own)"
-Bodhi — rows / distinct ids,"1,351 / 1,344",25 tabs; the only Bodhi data in the tree; blank tab excluded
+robbers_mission_gen — Sydney .docx lines,"224 rows (145 backfilled community audio-only rows, 1 new id)",Sydney-voiced mission chatter from the same .docx; 223 of the 224 sit in the community export
 packs — Miranda_Lawson_VO_over_Hila_Stream,693 .stream files · 62 slots · 887 ids mapped,"heard in game 2026-11-25 (user): works; rebuilt 2026-12-03 with the corrected slot routing (D132), so the tracked bytes are newer than what was heard"
 packs — Geralt_VO_over_Rust,36 .ogg files · 29 slots + 2 callouts · 45 bark events on rb16,BeardLib <Sounds> + Lua XAudio lifecycle fix (D99); uncovered Rust lines stay vanilla
 packs — Geralt_VO_over_Rust_Stream,315 .stream files · 29 slots,RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game
 packs — Arivus_VO_over_Hoxton_Stream,324 .stream files · 19 slots (18 + call_teammate.hey_you),RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout
-machine transcription — engine,pocketsphinx 5.x en-us,the usual whisper model hosts are unreachable from this environment (HF/Azure blocked); Whisper small ships as pinned npm weights and checks the pack clips only (D129); every draft here is unverified and flagged
-machine transcription — coverage,"2,450 files, 1,513 transcribed, 82 Vorbis (not decodable)","Voices transcribed: Tokoyami regular_vox + robbers_mission_gen, Marine char_rust + robbers_mission_gen, Mira/Geralt/Arivus takes, 4 medic_kill takes"
+machine transcription — engines,"faster-whisper small (ct2 int8, en) + pocketsphinx 5.x en-us","Whisper small (pinned npm weights, D129) transcribed all 3,714 primary WAVs (Rust, Hila, Sydney via tools/transcribe_rust_whisper.py) and verifies pack clips; 91 legacy pack-take rows remain pocketsphinx drafts"
+machine transcription — total rows,"3,805 files, 3,805 non-empty","Rust (1,315) + Hila (1,089) + Sydney (1,310) + voice-pack takes (Lawson 36, Geralt 36, Arivus 19)"
 Miranda source oggs — transcribed,866/866 (whisper + hand corrections),packs/hila_miranda/source_transcripts.csv; corrected_transcript is the text of record
-needs_review — regular_vox rows,29,community flags; plus machine-draft rows everywhere
-needs_review — robbers_mission_gen rows,14,community flags
+needs_review — regular_vox rows,3,community flags
+needs_review — robbers_mission_gen rows,4,community flags
 needs_review — char_sydney rows,0,complete bank

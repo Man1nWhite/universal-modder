@@ -28,10 +28,20 @@ ROOT = Path(__file__).resolve().parents[1]
 CAP = 25 << 20
 
 #: repo-relative paths (or their split-archive stem) allowed past CAP, each with the reason.
-#: Empty since 2026-11-29 (D115): the one allowed archive set, `references/voice/Marine VO for
-#: Rust.7z` (.001 + .002), was the Rust voice source of the retired Geralt pack and was deleted
-#: with it; nothing in the tree exceeds the cap.
-ALLOWED: dict[str, str] = {}
+ALLOWED: dict[str, str] = {
+    "references/voice/Rust-20261204T164847Z-1-001.7z": (
+        "Owner-designated primary Rust reference WAV archive (char_rust 1,085 + "
+        "robbers_mission_gen 230); see voice_lines_vox/REFERENCE_ANALYSIS.md."
+    ),
+    "references/voice/sydney-20261204T164843Z-1-001.7z": (
+        "Owner-designated primary Sydney reference WAV archive (char_sydney 1,078 + "
+        "robbers_mission_gen 232); see voice_lines_vox/REFERENCE_ANALYSIS.md."
+    ),
+    "references/voice/Hila-20261204T164856Z-1-001.7z": (
+        "Owner-designated primary Hila reference WAV archive (char_hila 887 + "
+        "robbers_mission_gen 202); see voice_lines_vox/REFERENCE_ANALYSIS.md."
+    ),
+}
 
 #: `name.7z.001` / `name.zip.002` — one archive spread over numbered volumes
 _SPLIT = re.compile(r"^(?P<stem>.+\.(?:7z|zip|rar))\.\d{3}$")

@@ -69,7 +69,7 @@ TARGETS = {
         "bank": "char_rust",
         "pack": "Geralt_VO_over_Rust.zip",
         "picks": "voice_lines_vox/packs/rust_geralt/takes.csv",
-        "dedicated": "a reference Rust VO mod ships `char_rust` (1046 ids), but whether his heister "
+        "dedicated": "the primary Rust reference archive ships `char_rust` (1085 ids), but whether his heister "
                      "barks stream from it or from the shared bank is not documented anywhere",
     },
 }

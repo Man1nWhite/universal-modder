@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+"""Map the 1,085 transcribed ``char_rust`` stream IDs to the 80 slots in ``shared/slots.csv``.
+
+Reads:
+    voice_lines_vox/shared/char_rust_dedicated.csv   (1,085 primary char_rust IDs)
+    voice_lines_vox/shared/transcripts.csv           (Whisper-small transcripts)
+    voice_lines_vox/shared/slots.csv                 (80 canonical bark slots)
+
+Writes:
+    voice_lines_vox/packs/rust_geralt/char_rust_ids.csv  (slot,id,named_by)
+
+Every mapped ``slot`` is validated against ``shared/slots.csv`` and every ``id`` is validated
+against ``shared/char_rust_dedicated.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
+"""
+from __future__ import annotations
+
+import csv
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VOX = ROOT / "voice_lines_vox"
+DED_CSV = VOX / "shared" / "char_rust_dedicated.csv"
+TRANSCRIPTS_CSV = VOX / "shared" / "transcripts.csv"
+SLOTS_CSV = VOX / "shared" / "slots.csv"
+OUT_CSV = VOX / "packs" / "rust_geralt" / "char_rust_ids.csv"
+RUST_ARCHIVE = "Rust-20261204T164847Z-1-001.7z"
+
+OTHER_HEISTERS = {
+    "bodhi", "body", "houston", "dallas", "jimmy", "dragan", "clover", "sydney",
+    "wolf", "jacket", "wick", "bonnie", "tony", "jiro", "chains", "jains", "sokol",
+}
+
+#: Manual overrides for Whisper homophones (e.g. Ron Perlman's gravel "Kneel" -> "Neil"/"Nail",
+#: "Dozer" -> "those are") and short context-dependent lines verified against Hila/Sydney tables.
+MANUAL: dict[str, str] = {
+    # Phonetic Whisper homophones
+    "27435893": "cop.kneel",              # "Neil." -> "Kneel."
+    "268003766": "cop.kneel",             # "Neil!" -> "Kneel!"
+    "151982379": "cop.kneel",             # "Nail punk!" -> "Kneel, punk!"
+    "289076290": "cop.kneel",             # "Nail bitch!" -> "Kneel, bitch!"
+    "689054953": "cop.kneel",             # "Nail the fuck down." -> "Kneel the fuck down."
+    "106043947": "call_teammate.hey_you", # "Jains!" -> "Chains!"
+    "364818539": "call_teammate.hey_you", # "BODY" -> "Bodhi!"
+    "293435724": "call_teammate.hey_you", # "Oh, Bonnie."
+    "184161596": "nade.smoke",            # "Smoker us!" -> smoke warning
+    "227307440": "nade.smoke",            # "Sad of the fuckin' smoke." -> "Stay out of..."
+    "237717438": "civ.down",              # "I sit down." -> "I said down."
+    "289993980": "kill.dozer",            # "Those are killed." -> "Dozer killed."
+    "303260624": "kill.dozer",            # "Bitchass, those are down." -> "Dozer down."
+    "759867068": "kill.dozer",            # "Punk-ass those are killed." -> "Dozer killed."
+    "777038678": "kill.shield",           # "Punk air shield is dead." -> "Punk-ass shield..."
+    "333909008": "cop.hands",             # "Pour them up." -> "Put 'em up."
+    "424920655": "inspire.move",          # "Get a fuckin' mover!" -> "Get a fuckin' move on!"
+    "651210750": "mark.guard",            # "Watch it. God." -> "Watch it, guard."
+    "90208003": "cop.hands",              # "Tempo cock sucker." -> cop intimidate
+    "158465410": "nade.generic",          # "I fucking eyeballs." -> flashbang blinded
+    "164398508": "inspire.get_up",        # "Don't push the out, get up!" -> "Don't pussy out..."
+    "38206406": "inspire.get_up",         # "You gonna push me out? Is that it?" -> "pussy out"
+    "801738551": "inspire.get_up",        # "You want to push the out? Is that it?" -> "pussy out"
+    # Special enemy kills / marks disambiguation
+    "68562040": "kill.cloaker",           # "Bitch jumping, cock sucker is dead."
+    "118992082": "kill.cloaker",          # "SHITHEAD'S DEAD"
+    "552560885": "kill.dozer",            # "Good night, bitch-ass Dozer."
+    "417446281": "kill.sniper",           # "Punk ass sniper out."
+    # Pager / radio checks
+    "331340532": "pager.clear",           # "Sometimes, putting all good control." (8.43s)
+    "99339781": "pager.clear",            # "One, two, three, one, two, three."
+    "106703753": "pager.clear",           # "What? You called me?"
+    "162002831": "pager.clear",           # "What? You called me?"
+    # Deployables & needs
+    "599045098": "drop.ammo",             # "If you need extra ammo, I got you covered."
+    "131412697": "ammo.low",              # "Anyone got some?"
+    "251701492": "ammo.low",              # "Anybody got some?"
+    "293158047": "ammo.low",              # "Hook me up."
+    "306060389": "ammo.low",              # "Hook me up!"
+    "202640153": "drop.fak",              # "I placed some drugs over here."
+    "275194310": "drop.fak",              # "Got some meds here."
+    "606697972": "drop.fak",              # "Med's here for anyone who needs it."
+    "108033392": "drop.medic",            # "Get yourselves patched up here."
+    "535814104": "hurt.medic",            # "Ah! Patch me up, cock-suckers."
+    "496648681": "hurt.medic",            # "Ah, get me some fucking drugs, ASAP!"
+    "426975649": "hurt.medic",            # "Get me some fucking meds!"
+    "565709565": "hurt.medic",            # "Gimme that medic shit!"
+    "28229808": "hurt.medic",             # "Medic, for fuck's sake!"
+    # Cuffs / domination
+    "14537877": "cuffed.pick",            # "Yo, get this shit off me!"
+    "152035520": "cuffed.pick",           # "Get the shit off me!"
+    "337875156": "cop.cuffs",             # "Tie yourself up, bitch."
+    "550423260": "cop.cuffs",             # "Tie yourself up, bitch."
+    "123368758": "cop.drop",              # "Put it down."
+    # Ordnance / smoke / tear gas
+    "45590181": "nade.tear",              # "This shit burns!"
+    "74314397": "nade.tear",              # "Fuck, burns like hell."
+    "180192147": "nade.tear",             # "It fuckin' burns!"
+    "230724290": "nade.tear",             # "This burns like fuck!"
+    "357697521": "nade.tear",             # "My eyes are burning."
+    "361847896": "nade.tear",             # "It burns!"
+    "280707536": "nade.smoke",            # "Wait for the shit to clear!"
+    "349210643": "nade.smoke",            # "Stay away from this shit."
+    "248650865": "nade.grenade",          # "Take this, asshole."
+    "667819685": "nade.grenade",          # "Eat this, bitch."
+    "274480484": "nade.grenade",          # "Surprise, bitch!"
+    "695193605": "nade.grenade",          # "A little gift for you, shitheads."
+    "343763914": "nade.grenade",          # "Sayonara motherfucker."
+    "524817340": "nade.grenade",          # "I'm about to blow shit up."
+    "326218139": "nade.grenade",          # "Fuckin' punks, die!"
+    "368128923": "nade.grenade",          # "Fucking pigs, die!"
+    "208704874": "nade.grenade",          # "You want some of this?"
+    "268965632": "nade.grenade",          # "You like this, punk?"
+    "422519261": "nade.grenade",          # "Take that, cock suckers."
+    # Civilian / Taxman intimidation
+    "383782656": "civ.down",              # "Down! Down!"
+    "520439661": "civ.down",              # "I said down."
+    "71045433": "civ.down",               # "I said get the fuck down."
+    "98563733": "civ.down",               # "Stay the fuck down."
+    "313194338": "civ.down",              # "Get the fuck down!"
+    "570809289": "civ.down",              # "Stay the fuck down."
+    "709180180": "civ.down",              # "Get the fuck down."
+    "241279958": "civ.down",              # "Get your ass out of here, fuckin' punk."
+    "713213472": "civ.down",              # "Get your ass outta here, punk."
+    "557928409": "civ.down",              # "Down here, it'll be fine."
+    "158998997": "civ.killthreat",        # "Any last words?"
+    "699099405": "civ.killthreat",        # "You might want to give me your last words or something."
+    "469078240": "civ.killthreat",        # "Say a fucking prayer or something."
+    "326964731": "civ.killthreat",        # "I think you're going to hell, to be honest."
+    "611228508": "civ.talk",              # "I hate rich punks like you."
+    "761544516": "civ.talk",              # "Tell us what we need."
+    "183678709": "civ.talk",              # "You're fuckin' moron, huh?"
+    "8265675": "civ.talk",                # "Did you hear me, bitch?"
+    "242334835": "civ.talk",              # "Right now, you cock sucker!"
+    "434408306": "civ.talk",              # "Right fuckin' now!"
+    "891771232": "civ.talk",              # "For fuck's sake, this is your last chance."
+    # Assault / Mask / Victory / Inspire / Revive / Hurt
+    "106817853": "assault.ready",         # "These bitches can't keep up with us!"
+    "193840766": "mask.go",               # "Shit's about to go down, suckers."
+    "885934606": "mask.go",               # "About fucking time. I could go for some bacon."
+    "545990327": "mask.go",               # "About fucking time. Let's go."
+    "182759889": "mask.go",               # "About time I get my payday."
+    "632269173": "mask.go",               # "Time to make some money."
+    "517162532": "mask.go",               # "I'll show you how this shit is done."
+    "264444188": "mask.go",               # "It's time. Let's go."
+    "270825452": "mask.go",               # "I never tire of this shit. Let's go."
+    "84391021": "mask.go",                # "Time to get this fuckin' show started."
+    "696773268": "mask.go",               # "Let's get this show on the road."
+    "116375976": "win.generic",           # "We fuckin' run this show."
+    "599127928": "win.generic",           # "You guys are alright."
+    "782079389": "win.generic",           # "Yeah, that's good, that's good."
+    "334166647": "win.generic",           # "Good times!"
+    "681118384": "win.generic",           # "Yeah!"
+    "194077967": "win.generic",           # "Hell yeah!"
+    "265793240": "win.generic",           # "Fuck yeah."
+    "624771652": "win.generic",           # "Fuck yeah."
+    "357500603": "win.generic",           # "Now that's what I'm talking about."
+    "599246055": "win.generic",           # "Okay, what's fucking next?"
+    "150088709": "loot.secured",          # "We got it."
+    "54483116": "loot.secured",           # "Secured!"
+    "227278555": "inspire.get_up",        # "Don't bitch out!"
+    "314549724": "inspire.get_up",        # "Don't fucking give up!"
+    "504739331": "inspire.get_up",        # "Get your shit together!"
+    "318730992": "revive.hold",           # "You're not done yet."
+    "171940759": "revive.hold",           # "How are you still breathing, man?"
+    "409375557": "revived.thanks",        # "What's another fucking scar?"
+    "434643164": "revived.thanks",        # "Fuck yeah, I'm back in business."
+    "994674008": "revived.thanks",        # "Feeling better and better?"
+    "300452741": "revived.thanks",        # "You're a loyal friend."
+    "437043996": "downed.want_fight",     # "Do it quick, fuck the pain."
+    "111837845": "downed.want_fight",     # "Do I look like a fucking punk? Do what you need to."
+    "701919505": "hurt.hit",              # "I can take it for fuck's sake."
+    "852292415": "hurt.hit",              # "Fucking bitch getting wounded like this."
+    "607570860": "hurt.hit",              # "It hurts as fuck, but I'm still breathing."
+    "541044959": "hurt.hit",              # "Fuck it hurts."
+    "9168804": "hurt.hit",                # "That one hurt."
+    # Movement / Caution / Tech / Spot / Curse
+    "230396241": "move.go",               # "Out."
+    "280318027": "move.go",               # "Get out!"
+    "715764127": "move.go",               # "Out!"
+    "742295945": "move.go",               # "Outta here."
+    "470852736": "move.this_way",         # "Come on, you punk."
+    "757070329": "move.this_way",         # "Come on then."
+    "59198234": "move.this_way",          # "This is the way!"
+    "72596586": "move.this_way",          # "This is the way."
+    "12891035": "move.this_way",          # "Come on!"
+    "169287494": "move.this_way",         # "C'mon!"
+    "335896131": "move.this_way",         # "Come on."
+    "291217547": "move.on_me",            # "Right here!"
+    "759509503": "move.generic",          # "Yeah, I'm with you."
+    "332545903": "move.generic",          # "Jump!"
+    "418698596": "move.up",               # "Climb."
+    "194809076": "caution.watch",         # "Stay the fuck back!"
+    "48695148": "inspire.faster",         # "Now!"
+    "12326410": "caution.wait",           # "Stay!"
+    "132079033": "caution.wait",          # "Stay!"
+    "322637530": "caution.wait",          # "Stay!"
+    "535351959": "caution.wait",          # "Stay."
+    "610514244": "caution.wait",          # "STAY"
+    "384860015": "caution.wait",          # "Wait for it."
+    "493137648": "caution.wait",          # "Wait for it, wait for it."
+    "452651133": "curse.slow",            # "Son of a bitch. Come on!"
+    "124319105": "curse.slow",            # "Piece of shit. How long's this take?"
+    "143021832": "curse.slow",            # "Just get it done for fuck's sake."
+    "252486145": "curse.slow",            # "Get it done, hurry."
+    "291266628": "curse.slow",            # "Is this the only way to do this?"
+    "313102223": "curse.slow",            # "Come on, what the fuck is this?"
+    "337714923": "tech.generic",          # "I hate things you can't fix with a wrench."
+    "706700199": "tech.generic",          # "I fucking hate machines. Shit's broken."
+    "359700651": "tech.generic",          # "What's that fucking noise? It's broken or something."
+    "421337874": "tech.generic",          # "What's that fuckin' noise? Think it's stuck?"
+    "388239318": "tech.fix",              # "Shit, I don't know if I can fix it."
+    "310474208": "spot.generic",          # "What's that?"
+    "413481620": "spot.generic",          # "The fuck was that?"
+    "755687232": "spot.generic",          # "Look who's here."
+    "20111895": "spot.generic",           # "That's it."
+    "30343538": "spot.generic",           # "That's it!"
+    "253956482": "spot.place",            # "This is it."
+    "608279907": "spot.place",            # "This is it."
+    "298904867": "curse.shit",            # "Fucking hell, that was close."
+    "330250643": "curse.shit",            # "That's fucked up."
+    "351566591": "curse.shit",            # "For fuck's sake, man."
+    "575004444": "curse.shit",            # "Heh heh, fuck me."
+}
+
+
+def classify(rid: str, transcript: str) -> tuple[str, str]:
+    """Return ``(slot, named_by)`` for a single ``char_rust`` stream ID and transcript."""
+    if rid in MANUAL:
+        return MANUAL[rid], "whisper-small-manual"
+    t = transcript.strip().lower()
+    words = re.findall(r"[a-z']+", t)
+
+    if any(p in t for p in (
+        "sorry, control", "sorry control", "sorry, lights went out",
+        "marcus fell over", "wrong button", "bit the radio", "shitty radio",
+        "just kidding", "left the oven",
+    )):
+        return "pager.cover", "whisper-small-semantic"
+    if any(p in t for p in (
+        "vr gaming", "boromir", "marcus", "white chocolate", "pot roast",
+        "boss' daughter", "shift ends", "shift on saturday", "hellboy",
+        "snack pudding", "honey roasted", "who let the dogs out",
+        "made it in porn", "juicy ass steak", "bored out of my mind",
+        "this shit's boring", "this job fucking sucks", "just fucking sleepy",
+        "all good over here", "everything's good over here",
+    )):
+        return "pager.clear", "whisper-small-semantic"
+
+    if words and len(words) <= 3:
+        clean = [w for w in words if w not in ("hey", "yo", "oh")]
+        if len(clean) == 1:
+            if clean[0] == "hoxton":
+                return "call_teammate.hoxton", "whisper-small-semantic"
+            if clean[0] in OTHER_HEISTERS:
+                return "call_teammate.hey_you", "whisper-small-semantic"
+
+    kill_markers = (
+        "dead", "down", "killed", "history", "took care of", "got the",
+        "suck my", "suck it", "fuck off", "fuck you", "fuck your",
+        "piece of trash", "go to fucking hell", "take that",
+    )
+    if any(k in t for k in ("cloaker", "ninja")):
+        return ("kill.cloaker" if any(m in t for m in kill_markers) else "mark.cloaker"), "whisper-small-semantic"
+    if any(k in t for k in ("dozer", "bulldozer")):
+        return ("kill.dozer" if any(m in t for m in kill_markers) else "mark.dozer"), "whisper-small-semantic"
+    if "taser" in t:
+        return ("kill.taser" if any(m in t for m in kill_markers) else "mark.taser"), "whisper-small-semantic"
+    if "shield" in t:
+        return ("kill.shield" if (any(m in t for m in kill_markers) or "kill the" in t) else "mark.shield"), "whisper-small-semantic"
+    if "sniper" in t:
+        return ("kill.sniper" if any(m in t for m in kill_markers) else "mark.sniper"), "whisper-small-semantic"
+    if "turret" in t:
+        return "mark.turret", "whisper-small-semantic"
+    if "camera" in t or "security cam" in t:
+        return ("mark.generic" if ("cameras" in t or "caught on camera" in t) else "mark.camera"), "whisper-small-semantic"
+    if "guard" in t:
+        return "mark.guard", "whisper-small-semantic"
+
+    if "body bag" in t:
+        return "drop.body", "whisper-small-semantic"
+    if "first aid kit" in t:
+        return "drop.fak", "whisper-small-semantic"
+    if "medic bag" in t:
+        return ("hurt.medic" if any(k in t for k in ("need", "who's got", "give me", "get me")) else "drop.medic"), "whisper-small-semantic"
+    if "ammo" in t or "bullets" in t:
+        return ("ammo.low" if any(k in t for k in ("out of ammo", "need", "who has", "get me")) else "drop.ammo"), "whisper-small-semantic"
+
+    if "computer" in t:
+        return "tech.comp", "whisper-small-semantic"
+    if "drill" in t:
+        return ("tech.drill_jam" if any(k in t for k in ("stuck", "jammed", "broken")) else "tech.drilling"), "whisper-small-semantic"
+    if "jammed" in t or "it's stuck" in t or "something's fucked" in t or "something's not right" in t:
+        return "tech.generic", "whisper-small-semantic"
+    if "fix" in t and "fix you up" not in t:
+        return "tech.fix", "whisper-small-semantic"
+
+    if "cuff" in t:
+        return ("cuffed.pick" if any(k in t for k in ("off", "pick", "cut")) else "cop.cuffs"), "whisper-small-semantic"
+
+    if "tear gas" in t:
+        return "nade.tear", "whisper-small-semantic"
+    if "smoke" in t:
+        return "nade.smoke", "whisper-small-semantic"
+    if any(k in t for k in ("flashbang", "blinded", "blind", "can't see", "my eyes", "goddamn eyes", "fuckin' eyes")):
+        return "nade.generic", "whisper-small-semantic"
+    if "grenade" in t:
+        return "nade.grenade", "whisper-small-semantic"
+
+    if any(k in t for k in ("zip ties", "tie him", "tie these", "tie all", "panicking")):
+        return "civ.ties", "whisper-small-semantic"
+    if "answer" in t:
+        return "civ.talk", "whisper-small-semantic"
+    if "hands" in t:
+        return "cop.hands", "whisper-small-semantic"
+    if "knee" in t:
+        return "cop.kneel", "whisper-small-semantic"
+    if "drop" in t or "lower the" in t:
+        return "cop.drop", "whisper-small-semantic"
+
+    if any(k in t for k in ("dying over here", "get me the fuck up", "help me", "give me a hand", "help!")):
+        if "i'll help you" not in t:
+            return "downed.need_help", "whisper-small-semantic"
+    if any(k in t for k in ("i'm hit", "i'm hurt", "got me", "shot me", "went through the vest")):
+        return "hurt.hit", "whisper-small-semantic"
+    if any(k in t for k in ("appreciate it", "thanks", "owe you")):
+        return "revived.thanks", "whisper-small-semantic"
+    if any(k in t for k in ("don't die", "don't fucking die", "fuckin' dyin'", "as good as dead", "if you die")):
+        return "revive.critical", "whisper-small-semantic"
+    if any(k in t for k in (
+        "look like shit", "look like fucking shit", "badly hurt", "lot of fucking blood",
+        "stop the fucking bleeding", "almost dead", "got fucked bad", "got fuck good",
+        "i'll help you", "i'll fix you up", "i'll get you up", "i got you", "i gotcha",
+        "stay with me", "go down again", "next time you go down", "next time you will be",
+        "save your ass next time", "did they do to you", "hang in there",
+    )):
+        return "revive.hold", "whisper-small-semantic"
+    if any(k in t for k in (
+        "on your feet", "on your fuckin", "on your goddamn feet", "get up", "get the fuck up",
+        "get your ass up", "get off, you fucking ass", "up and fight", "rise and fuckin",
+    )):
+        if "don't get up" not in t:
+            return "inspire.get_up", "whisper-small-semantic"
+    if any(k in t for k in ("faster", "hurry", "keep up", "keep the fuck up", "keep going")):
+        return "inspire.faster", "whisper-small-semantic"
+    if any(k in t for k in ("move it", "move your ass", "get a move on", "get a fucking move on", "move those")) or t in ("move.", "move"):
+        return "inspire.move", "whisper-small-semantic"
+    if "run" in words:
+        return "inspire.run", "whisper-small-semantic"
+
+    if any(k in t for k in (
+        "kill you", "blow your", "slit your", "smash you", "break your", "kick your teeth",
+        "end you", "want to die", "wanna die", "if you move", "you die", "fuck your ass up",
+        "smash your head",
+    )):
+        return "civ.killthreat", "whisper-small-semantic"
+    if any(k in t for k in (
+        "don't move", "don't fuckin' move", "stay still", "stay the fuck still", "and stay put",
+        "stay put, bitch", "and stay there", "be still", "lay still", "lay the fuck still",
+        "don't get up",
+    )):
+        return "civ.dontmove", "whisper-small-semantic"
+    if any(k in t for k in (
+        "get down", "stay down", "face down", "lay down", "hit the ground", "hit the fucking ground",
+        "on the ground", "on the fucking ground", "kiss the fucking ground", "ground now",
+        "sit your ass down", "look away", "close your eyes", "cover your ears", "shut the fuck up",
+        "stay nice and calm", "stay fucking quiet", "hear a peep", "act cool", "play dead",
+        "take a nap", "fucking hero", "dumbass", "tough guy", "little baby scared",
+        "push me", "pushing it", "test me", "try me", "say it again",
+    )) or t in ("down!", "down.", "go down."):
+        return "civ.down", "whisper-small-semantic"
+
+    if any(k in t for k in ("pulling back", "pullin' back", "retreating", "turning back", "had enough")):
+        return "assault.retreat", "whisper-small-semantic"
+    if any(k in t for k in ("cops incoming", "cops are coming", "cops are comin'", "boys in blue coming", "army of assholes", "turning up the heat")):
+        return "assault.incoming", "whisper-small-semantic"
+    if any(k in t for k in (
+        "that was smooth", "that was fuckin", "booyah", "we fuckin' did it",
+        "time to ride home", "celebrate with a couple", "sneaking shit, but it worked",
+        "get used to this sneaky", "this is easy", "boom. fuckin", "not so bad",
+        "that's how we do it", "that's how it's fucking done", "take notes",
+        "know you're shit", "that shit was fucking exciting",
+    )):
+        return "win.generic", "whisper-small-semantic"
+    if any(k in t for k in ("let's fucking do this", "well, let's do this", "let's go, motherfuckers")):
+        return "mask.go", "whisper-small-semantic"
+    if any(k in t for k in (
+        "stand your ground", "hold your fucking ground", "backing down", "let them", "let him come",
+        "show no goddamn fear", "kill em all", "shoot all of them", "blast them all",
+        "make em bleed", "give them all", "kill these suckers", "kill some", "execute these",
+        "nail these assholes", "crack some skulls", "fuck these punks", "fuck these assholes",
+        "give these cocksuckers", "regret their career", "cop blood", "some fucking action",
+        "ready for some action", "start shooting", "guns ready", "weapons ready", "fire those weapons",
+        "get ready", "here they come", "either them or us", "time to die fucking fight",
+        "walking out of here alive", "boys in blue wanna fight", "straight to the slaughter",
+        "mess with us", "come at us", "stop us", "in our league", "keep up with us",
+        "know what hit him", "know what's coming", "regret", "for grit", "most kills",
+        "go down in history", "day they won't forget", "who they're messing with",
+        "assholes suffer", "bad choice", "mindless puppets", "starting to get scared",
+        "fuck with us", "professionals", "payback time", "shitty jail", "let him catch me",
+        "piggy's want", "ruin our fun", "what i live for", "come one, come all",
+        "come at me", "take you all on", "all you got", "more my style", "hated the other plan",
+        "hate sneaking around", "tired of that sneaky",
+    )):
+        return "assault.ready", "whisper-small-semantic"
+
+    if "follow me" in t:
+        return "move.follow", "whisper-small-semantic"
+    if "come with me" in t or "this way" in t:
+        return "move.this_way", "whisper-small-semantic"
+    if "left" in t:
+        return "move.left", "whisper-small-semantic"
+    if t in ("right.", "right!", "to the right."):
+        return "move.right", "whisper-small-semantic"
+    if any(k in t for k in ("get in", "inside", "in, now")):
+        return "move.in", "whisper-small-semantic"
+    if any(k in t for k in (
+        "upstairs", "downstairs", "straight", "wrong way", "not the right way",
+        "jump down", "on my way", "coming", "comin'", "got it", "on it",
+        "okay", "alright", "over there", "got your back", "got your fucking back",
+        "stay put", "we need to go down",
+    )):
+        return "move.generic", "whisper-small-semantic"
+    if any(k in t for k in ("up the stairs", "down the stairs", "go up", "up, up", "need to go up", "come on, up")) or t in ("up!", "up."):
+        return "move.up", "whisper-small-semantic"
+    if "hold on" in t:
+        return "move.hold", "whisper-small-semantic"
+    if any(k in t for k in ("let's go", "let's fucking go", "time to leave", "get out of here", "get the fuck outta here", "we gotta go")):
+        return "move.go", "whisper-small-semantic"
+    if "this is the place" in t or t in ("there.", "there!"):
+        return "spot.place", "whisper-small-semantic"
+    if any(k in t for k in ("careful", "watch out", "look out")):
+        return "caution.watch", "whisper-small-semantic"
+    if any(k in t for k in ("fuck", "shit", "son of a bitch", "cocksucker", "damn", "motherfucker")):
+        return "curse.shit", "whisper-small-semantic"
+    raise ValueError(f"Unmapped char_rust ID {rid}: {transcript!r}")
+
+
+def main() -> int:
+    with SLOTS_CSV.open(newline="", encoding="utf-8") as f:
+        valid_slots = {r["slot"] for r in csv.DictReader(f)}
+    with DED_CSV.open(newline="", encoding="utf-8") as f:
+        ded_ids = [r["id"] for r in csv.DictReader(f)]
+    with TRANSCRIPTS_CSV.open(newline="", encoding="utf-8") as f:
+        tx_by_id = {
+            r["id"]: r["transcript"]
+            for r in csv.DictReader(f)
+            if r["source_archive"] == RUST_ARCHIVE and r["bank"] == "char_rust"
+        }
+
+    out_rows = []
+    for rid in ded_ids:
+        tx = tx_by_id[rid]
+        slot, named_by = classify(rid, tx)
+        if slot not in valid_slots:
+            raise ValueError(f"Invalid slot {slot!r} for ID {rid}")
+        out_rows.append({"slot": slot, "id": rid, "named_by": named_by})
+
+    out_rows.sort(key=lambda r: (r["slot"], int(r["id"])))
+    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["slot", "id", "named_by"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(out_rows)
+
+    covered = {r["slot"] for r in out_rows}
+    manual = sum(1 for r in out_rows if r["named_by"] == "whisper-small-manual")
+    print(f"wrote {len(out_rows)} rows -> {OUT_CSV.relative_to(ROOT)} "
+          f"({len(covered)}/{len(valid_slots)} slots covered, {manual} manual overrides)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
