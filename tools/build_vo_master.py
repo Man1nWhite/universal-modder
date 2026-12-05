@@ -902,7 +902,6 @@ def tab_format(data):
 
 def tab_install(data):
     bank = hila_bank(data)
-    removed = data['hila'][3]
     B = [
         ('what_this_tab_is', 'How to install, check and uninstall the VO pack — and what was already tried. Moved here from docs/pd2-voice-mod-install.md (deleted 2026-11-28). The decision to keep only the id-keyed route is D61 in docs/pd2-las/DECISIONS.md.'),
         ('prerequisites', 'Any BLT / SuperBLT build. No BeardLib, no Lua, no XAudio API, nothing to enable in the mod list beyond the mod itself.'),
