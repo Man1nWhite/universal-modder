@@ -2,6 +2,11 @@
 
 ## Scope and result
 
+The 2026-12-04 pass below predates the Hoxton/Clover transcription. Current state after the
+2026-12-05 Whisper pass: **26,211 data rows in 25 CSV files**, a **15-tab** workbook,
+**4,492** indexed WAVs and **4,583** transcript rows (91 pack-take drafts plus 4,492
+reference WAVs). See the new pass below; the older counts are historical.
+
 A structural pass read all **23,873 data rows in 24 CSV files** (pruned from 67,243 rows across 25
 CSVs to scope VO data strictly to **Hoxton, Hila, Rust, Sydney, and Clover**, plus all **3,714**
 primary Rust/Hila/Sydney Whisper-small transcripts and **1,085** `char_rust` → `slots.csv`
@@ -11,12 +16,73 @@ voice lines. Run `python tools/audit_voice_rows.py` to reproduce the CSV shape a
 comparison (requires `openpyxl`). A passing result is **not** proof that any line's text, meaning,
 ID, speaker, audio or game event is correct.
 
+### Follow-up structural check (2026-12-05)
+
+Re-ran `python tools/audit_voice_rows.py` after placing the supplied Hoxton archive in
+`references/voice/`. For every CSV, checked the first 20 data records (or all records if fewer)
+with strict CSV parsing and column-width comparison; the script also checked **all** rows in
+all 24 CSVs and compared all 14 workbook tabs to their source CSVs. **No wrong-width rows or
+workbook differences** were found. 23 CSVs contain at least 20 data records. The exception is
+generated `vo_master/packs.csv`, which contains only **4** pack records; all 4 were checked.
+No rows were added to manufacture a 20-row minimum. This is a structural check, not a listening
+or semantic verification of the VO content. The newly supplied `Hoxton.7z.001` is not yet in
+the generated inventory, transcripts, or workbook. A follow-up comparison exposed a documentation
+error overlooked by that check: `references/voice/Clover.7z.001` **does** exist (306 WAV members),
+although this file, the VO README, the reference analysis, and generated workbook text had claimed
+no Clover archive existed. Corrected the prose and workbook generator, then regenerated the workbook
+and its CSV mirrors. Both Clover and Hoxton have **zero entries** in the current
+three-archive inventory; this is a coverage gap, not a CSV shape error. The newly supplied audio
+has not been listened to or reconciled with the community sheets.
+
 The 14 workbook sheets were also compared cell-by-cell, including headers and empty cells, to their
 corresponding CSV files: zero differing rows. The `transcripts` and `miranda_transcripts` sheets
 were compared with their source CSVs under `shared/` and `packs/`; the other 12 were compared to
 `vo_master/*.csv`. This only establishes that these copies agree. The generator's `--check` also
 reports that its CSV outputs are current. `tests/test_vo_schema.py` passes all schema, relationship,
 and consistency checks; it does not establish semantic accuracy.
+
+### Hoxton and Clover Whisper pass (2026-12-05)
+
+Fetched the pinned Whisper-small CTranslate2 int8 model using
+`python tools/verify_vo_whisper.py --fetch-model build/whisper-small-ct2` (SHA-256 checked),
+then ran `tools/transcribe_rust_whisper.py --character Hoxton --character Clover`. Both 7z
+archives passed `py7zr testzip()`; every extracted WAV decoded as 16-bit mono PCM. Inventory
+and transcript keys are `(archive, archive_folder, numeric id)`; **472/472** Hoxton and
+**306/306** Clover WAVs have a Whisper draft (zero empty), in
+[`shared/transcripts.csv`](shared/transcripts.csv) and the filtered
+[`vo_master/hoxton_clover.csv`](vo_master/hoxton_clover.csv) workbook tab. The `.csv`
+adds the original member path, duration, engine, confidence/mode note, and any matching
+community mission text without overwriting it. The two archives overlap **148** Hoxton and
+**96** Clover community mission labels (no overlap with the community `regular_vox` slice);
+word-overlap scores are Hoxton 120 high / 13 partial / 15 low, Clover 82 high / 8 partial /
+6 low. These raw lexical comparisons are **not** ear-verified correctness: punctuation,
+contractions and short words produce low scores even for plausible lines. Under the owner's
+subsequent sheet-precedence decision below, low overlap does not itself require an ear-check. The `Hoxton` and
+`Clover` archive folders are **not** confirmed in-game bank paths. No installed pack changed.
+
+Re-ran the CSV-shape/workbook parity audit on all 25 CSVs / 15 tabs (zero wrong-width rows,
+zero differing workbook rows), plus the generator's `--check` and `tests/test_vo_schema.py`.
+Human listening remains needed for short/uncertain lines and any label disagreements.
+
+**Owner ear verification (2026-12-05):** the owner listened to Hoxton `52105353` and
+`58117371` and confirmed the community mission sheet over Whisper. The `hoxton_clover`
+workbook tab and CSV show the sheet lines as `preferred_text` (`"Wipe the twats out"` and
+`"Open up you twat"`) with owner ear-verification provenance. The raw Whisper drafts
+(`"White, the twat's out!"` and `"Open up your SWAT!"`) remain unchanged in
+`shared/transcripts.csv` and in the same workbook rows for comparison. The lexical mismatch
+remains visible, but these two are no longer flagged as unresolved for ear-check.
+
+**Owner sheet-precedence decision (2026-12-05):** trust the community mission sheet for
+all **243** matching Hoxton/Clover IDs whose text is a line, even when Whisper disagrees
+(e.g. Hoxton `881241`, `2424515`). The exception is Clover `87311280`: its sheet cell
+`"FWB heat speech"` is a category-style summary, not a spoken transcript. Use the full
+19.6-second Whisper draft as `preferred_text` there, flagged for ear review. The two
+explicitly owner-ear-verified Hoxton IDs above retain their stronger provenance; the
+other **241** sheet choices are owner-directed, **not** individually ear-verified. For the
+**534** IDs without community mission text, `preferred_text` remains an unverified Whisper
+draft. The raw draft, sheet cell and lexical match stay visible in every row. Only the
+**24** sub-second clips without a sheet line and the one heat speech are flagged for
+further review (**25** rows total); absence of a flag does not imply audio verification.
 
 ### Discrepancy fixes & 5-heister prune (2026-12-04)
 
@@ -40,7 +106,7 @@ and consistency checks; it does not establish semantic accuracy.
 
 - **Primary archive Whisper-small transcription & `char_rust` slot mapping (2026-12-04):**
   - Transcribed all **3,714** primary reference WAVs (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310;
-    0 empty rows, 0 prompt-bleed rows; note no Clover audio archive exists in the repository) via
+    0 empty rows, 0 prompt-bleed rows; the present Clover archive was not included) via
     `tools/transcribe_rust_whisper.py` into `shared/transcripts.csv` (`3,805` total rows).
   - Mapped all **1,085** `char_rust` IDs across **75 / 80** `shared/slots.csv` slots via
     `tools/map_char_rust_slots.py` → `packs/rust_geralt/char_rust_ids.csv` (`910` semantic + `175`
@@ -59,12 +125,12 @@ and consistency checks; it does not establish semantic accuracy.
 `py7zr` `testzip()` returned no bad member for each of the three kept concatenated reference
 archives, and all 3,714 extracted WAVs decoded cleanly as 16-bit mono PCM during Whisper-small
 transcription. Direct word-overlap against existing text labels reached **97.4%** on `char_hila`
-(839 high / 25 partial / 23 low out of 887), **91.7%** on `char_sydney` (925 high / 64 partial /
-89 low out of 1,078), and **94.7%** on labeled `robbers_mission_gen` Sydney rows (195 high / 20
+(839 high / 25 partial / 23 low out of 887), **91.8%** on `char_sydney` (926 high / 64 partial /
+88 low out of 1,078), and **94.7%** on labeled `robbers_mission_gen` Sydney rows (195 high / 20
 partial / 12 low out of 227), while filling in **308** previously blank mission lines (`163` Rust,
 `140` Hila, `5` Sydney) and all **1,085** `char_rust` lines.
 
 **Human listening verification and in-game bank/event confirmation are still pending.** Whisper
-small is an automated ASR pass (short accented lines and Aussie slang can produce homophones), no
-Clover audio exists in the repo, and game bank paths / event mappings still require in-game
-verification before changing installed packs.
+small is an automated ASR pass (short accented lines and Aussie slang can produce homophones),
+Hoxton and Clover audio is now indexed and machine-transcribed but remains unverified by ear;
+game bank paths / event mappings still require in-game verification before changing installed packs.

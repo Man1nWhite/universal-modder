@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Transcribe primary character reference WAV archives with Whisper small (CTranslate2 int8).
 
-Reads the split 7z archives in ``references/voice/`` for Rust, Hila, and/or Sydney (or
-pre-extracted WAV directories under ``build/<char>_wavs``), transcribes every PCM WAV locally
+Reads the split 7z archives in ``references/voice/`` for Rust, Hila, Sydney, Hoxton,
+and/or Clover (or pre-extracted WAV directories under ``build/<char>_wavs``), transcribes
+every PCM WAV locally
 using ``faster-whisper`` and the pinned npm Whisper small weights
 (``tools/verify_vo_whisper.py --fetch-model``), and merges the results into
 ``voice_lines_vox/shared/transcripts.csv``.
@@ -37,6 +38,8 @@ CHARACTER_ARCHIVES = {
     "Rust": ("Rust-20261204T164847Z-1-001.7z", 1315),
     "Hila": ("Hila-20261204T164856Z-1-001.7z", 1089),
     "Sydney": ("sydney-20261204T164843Z-1-001.7z", 1310),
+    "Hoxton": ("Hoxton.7z", 472),
+    "Clover": ("Clover.7z", 306),
 }
 ENGINE_LABEL = "faster-whisper small (ct2 int8, en)"
 TRANSCRIPT_FIELDS = [

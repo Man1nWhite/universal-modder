@@ -6,8 +6,11 @@ Working data for PAYDAY 2 voice-line packs.
 Houston and Bodhi, `Tokoyami Hila.7z`, and legacy Marine `char_rust`/transcripts were pruned on
 2026-12-04).
 
-**Primary character audio references:** the Rust, Sydney, and Hila archives under
-`references/voice/` are the source of truth for the supplied reference audio and its member IDs.
+**Supplied character audio references:** Rust, Sydney, Hila, Hoxton and Clover under
+`references/voice/` are the source of truth for their supplied audio and member IDs.
+`Hoxton.7z.001` (moved from the repository root) and `Clover.7z.001` were inventoried and
+Whisper-small transcribed on 2026-12-05. Their archive folders are *not* verified game bank paths;
+transcriptions are machine drafts, not lines confirmed by listening.
 See [reference analysis](REFERENCE_ANALYSIS.md), the [member inventory](shared/reference_audio_inventory.csv),
 and the [row audit](ROW_AUDIT.md).
 **Secondary source of truth:** `vo_master.xlsx` is the consolidated reference for VO working data,
@@ -30,14 +33,18 @@ The install/format contract lives in [`vo_master.xlsx`](vo_master.xlsx) (`instal
 
 ## Files
 
+For the next owner-supplied Miranda recordings, see the [missing-callout and ME2-cut recording brief](MIRANDA_RECORDING_BRIEF.md). It lists 18 currently removed slots and the existing cuts most worth reconsidering; no pack is changed by the brief.
+
 | File | Role |
 | --- | --- |
-| `vo_master.xlsx` | Secondary source-of-truth workbook (14 tabs; pruned to Hoxton, Hila, Rust, Sydney, Clover), built by `tools/build_vo_master.py` (`make -sC tools/pd2-las voices_master`; `--sqlite` writes `build/vo/vo_master.sqlite`); do not hand-edit. |
+| `vo_master.xlsx` | Secondary source-of-truth workbook (15 tabs; pruned to Hoxton, Hila, Rust, Sydney, Clover), built by `tools/build_vo_master.py` (`make -sC tools/pd2-las voices_master`; `--sqlite` writes `build/vo/vo_master.sqlite`); do not hand-edit. |
 | `vo_master/` | Per-tab CSV mirrors (`*.csv`, lowercase) of `vo_master.xlsx` for `--check` and diffs (excluding `transcripts` and `miranda_transcripts`, which already live under `shared/` and `packs/hila_miranda/`). |
 | `shared/cuts.csv` | Unified `887`-ID Hila table: `id`, `sheet_id` corrections (D132), `hila_speech`, `hila_category`, `intent`, `slot`, `cut_line`, `vorbis` (`27`), `left_vanilla` (`14`), `correction_evidence`. |
 | `shared/slots.csv` | Unified `80`-slot metadata table (16 columns): `uses`, PD2 bark `event_ids`/`event_note`, active `clip_text` synced to `takes.csv`, semantic fit `score`/`status` (`62` active slots + `18` `removed` slots / `156` IDs), and removed-slot provenance. |
 | `shared/char_rust_dedicated.csv` | Primary `1,085` `char_rust` stream IDs from `references/voice/Rust-20261204T164847Z-1-001.7z.*` (replaces legacy 1,046 Marine VO IDs); paired with Whisper-small transcripts and slot mappings in `vo_master/char_rust.csv`. |
-| `shared/transcripts.csv` | Machine transcripts (`3,805` rows): all `3,714` Whisper-small transcripts of the primary reference archives (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310 via `tools/transcribe_rust_whisper.py`; no Clover audio archive exists in the repo) plus `91` voice-pack take drafts (Lawson 36, Geralt 36, Arivus 19). |
+| `shared/reference_audio_inventory.csv` | Member paths and numeric IDs for all 4,492 supplied WAVs (Rust 1,315; Hila 1,089; Sydney 1,310; Hoxton 472; Clover 306); rebuilt with `tools/inventory_voice_references.py`. |
+| `shared/transcripts.csv` | Machine transcripts (`4,583` rows): `4,492` Whisper-small drafts keyed by archive + folder + ID (Rust 1,315; Hila 1,089; Sydney 1,310; Hoxton 472; Clover 306) via `tools/transcribe_rust_whisper.py`, plus `91` legacy voice-pack take drafts. |
+| [`vo_master/hoxton_clover.csv`](vo_master/hoxton_clover.csv) | **Look up Hoxton or Clover by numeric stream ID here:** one row per supplied WAV (`778` total), with `preferred_text`/`preferred_source` beside the unchanged Whisper draft. Use the community mission sheet's line for 243 of the 244 matching IDs; Clover `87311280` is the exception (`FWB heat speech` is only a summary, so use the full Whisper draft). Two Hoxton sheet lines (`52105353`, `58117371`) were specifically ear-verified by the owner; the other 241 sheet choices are owner-directed, not individually ear-verified. For 534 IDs without a sheet line, use the unverified Whisper draft. `review_reason` flags the heat speech and short unlabelled clips for ear-check. |
 | [`shared/sheets/`](shared/sheets/README.md) | Pruned normalized community exports for Hoxton, Hila, Rust, Sydney, and Clover (`regular_vox.csv`, `robbers_mission_gen.csv`, `char_sydney.csv`) built by `tools/import_voiceline_sheet.py`. |
 | `packs/hila_miranda/takes.csv` | Authoritative Miranda/Hila takes + Whisper small verification (`87` rows across `62` slots, 18-column `CORE_SCHEMA`: `84 MATCH`, `3 PARTIAL`, round-robin pools; all `36/36` `LAWSON VOICE (PAYDAY 2).7z` MP3s used). |
 | `packs/hila_miranda/source_transcripts.csv` | Unified source metadata (`866` rows, 7 columns): `silencedetect` `duration_s` + `n_phrases`/`phrases` windows, Whisper transcripts, and hand-corrected transcripts for all `866` Miranda source OGGs. |

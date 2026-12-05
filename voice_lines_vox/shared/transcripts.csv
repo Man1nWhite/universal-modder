@@ -3804,3 +3804,781 @@ sydney-20261204T164843Z-1-001.7z,robbers_mission_gen,sydney-20261204T164843Z-1-0
 sydney-20261204T164843Z-1-001.7z,robbers_mission_gen,sydney-20261204T164843Z-1-001/sydney/robbers_mission_gen/938433541.english.wav,938433541,pcm,44100,1,1.109,"faster-whisper small (ct2 int8, en)",I got the keycard.,avg_logprob=-0.22; no_speech=0.16; packed
 sydney-20261204T164843Z-1-001.7z,robbers_mission_gen,sydney-20261204T164843Z-1-001/sydney/robbers_mission_gen/950212904.english.wav,950212904,pcm,44100,1,0.630,"faster-whisper small (ct2 int8, en)",We're in!,avg_logprob=-0.22; no_speech=0.16; packed
 sydney-20261204T164843Z-1-001.7z,robbers_mission_gen,sydney-20261204T164843Z-1-001/sydney/robbers_mission_gen/952186485.english.wav,952186485,pcm,44100,1,0.758,"faster-whisper small (ct2 int8, en)",We'll do!,avg_logprob=-0.22; no_speech=0.16; packed
+Hoxton.7z,Hoxton,Hoxton/881241.english.wav,881241,pcm,44100,1,2.361,"faster-whisper small (ct2 int8, en)","It's here boys and girls, the fuckers here!",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/1176993.english.wav,1176993,pcm,44100,1,0.628,"faster-whisper small (ct2 int8, en)",Done!,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/2424515.english.wav,2424515,pcm,44100,1,1.273,"faster-whisper small (ct2 int8, en)",I found a keycard.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/4446889.english.wav,4446889,pcm,44100,1,2.828,"faster-whisper small (ct2 int8, en)",I suspect this is gonna work out one way or the other.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/9975100.english.wav,9975100,pcm,44100,1,1.177,"faster-whisper small (ct2 int8, en)",I've the bastards!,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/10901183.english.wav,10901183,pcm,44100,1,1.043,"faster-whisper small (ct2 int8, en)",Found another one.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/10922294.english.wav,10922294,pcm,44100,1,1.720,"faster-whisper small (ct2 int8, en)","Come on, find the mark.",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/10944375.english.wav,10944375,pcm,44100,1,1.094,"faster-whisper small (ct2 int8, en)",Let's show them.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/11499299.english.wav,11499299,pcm,44100,1,1.120,"faster-whisper small (ct2 int8, en)",Let them come.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/12496533.english.wav,12496533,pcm,44100,1,1.662,"faster-whisper small (ct2 int8, en)",They're giving us no choice.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/12751568.english.wav,12751568,pcm,44100,1,1.563,"faster-whisper small (ct2 int8, en)",Let's get back to work.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/12888184.english.wav,12888184,pcm,44100,1,2.396,"faster-whisper small (ct2 int8, en)","Shit, this is fucking killing me!",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/13690201.english.wav,13690201,pcm,44100,1,2.252,"faster-whisper small (ct2 int8, en)",Police assaults coming any second.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/13914217.english.wav,13914217,pcm,44100,1,1.932,"faster-whisper small (ct2 int8, en)",In a few seconds we're gonna get hit.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/14838561.english.wav,14838561,pcm,44100,1,2.997,"faster-whisper small (ct2 int8, en)","Computer done. Computers done, lads.",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/15121805.english.wav,15121805,pcm,44100,1,2.220,"faster-whisper small (ct2 int8, en)",We've got police storming in any second.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/16621564.english.wav,16621564,pcm,44100,1,2.017,"faster-whisper small (ct2 int8, en)","Eyes open, breathe steady.",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/17332447.english.wav,17332447,pcm,44100,1,1.319,"faster-whisper small (ct2 int8, en)","Open up, you twat!",avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/17453099.english.wav,17453099,pcm,48000,1,0.780,"faster-whisper small (ct2 int8, en)",It's on.,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/17765919.english.wav,17765919,pcm,44100,1,2.199,"faster-whisper small (ct2 int8, en)",What a worthless piece of garbage!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/20206940.english.wav,20206940,pcm,44100,1,0.666,"faster-whisper small (ct2 int8, en)",Got one.,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/23216523.english.wav,23216523,pcm,44100,1,1.961,"faster-whisper small (ct2 int8, en)",They're climbing up on the outside!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/24189576.english.wav,24189576,pcm,44100,1,1.771,"faster-whisper small (ct2 int8, en)","Right, where were we?",avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/26051966.english.wav,26051966,pcm,44100,1,2.233,"faster-whisper small (ct2 int8, en)",Let's carry this stuff to fuck outta here!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/26384816.english.wav,26384816,pcm,44100,1,1.277,"faster-whisper small (ct2 int8, en)",Here comes the heat!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/27448168.english.wav,27448168,pcm,44100,1,1.136,"faster-whisper small (ct2 int8, en)",Spotted the mark.,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/28942731.english.wav,28942731,pcm,44100,1,0.765,"faster-whisper small (ct2 int8, en)",Got them.,avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/28965912.english.wav,28965912,pcm,44100,1,1.287,"faster-whisper small (ct2 int8, en)","Watch out, snipers!",avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/31376518.english.wav,31376518,pcm,44100,1,2.197,"faster-whisper small (ct2 int8, en)",They're climbing down on the outside!,avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/32019888.english.wav,32019888,pcm,44100,1,1.937,"faster-whisper small (ct2 int8, en)",That fucking smell!,avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/33293014.english.wav,33293014,pcm,44100,1,2.294,"faster-whisper small (ct2 int8, en)",Taxi for the payday gang!,avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/34259720.english.wav,34259720,pcm,44100,1,3.082,"faster-whisper small (ct2 int8, en)",Now why do they always want to make it so difficult?,avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/34517450.english.wav,34517450,pcm,44100,1,1.281,"faster-whisper small (ct2 int8, en)",Loot bags at the drop.,avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/38842199.english.wav,38842199,pcm,44100,1,1.955,"faster-whisper small (ct2 int8, en)","Have some of that, you swats!",avg_logprob=-0.25; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/39052525.english.wav,39052525,pcm,44100,1,0.700,"faster-whisper small (ct2 int8, en)",One in.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/39565765.english.wav,39565765,pcm,44100,1,0.994,"faster-whisper small (ct2 int8, en)",It's finished.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/40628854.english.wav,40628854,pcm,44100,1,0.920,"faster-whisper small (ct2 int8, en)",Get moving!,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/41779659.english.wav,41779659,pcm,44100,1,0.821,"faster-whisper small (ct2 int8, en)","Go, go!",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/43900774.english.wav,43900774,pcm,48000,1,1.036,"faster-whisper small (ct2 int8, en)",Let's do this.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/46513257.english.wav,46513257,pcm,44100,1,1.151,"faster-whisper small (ct2 int8, en)",What a rocket!,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/47260794.english.wav,47260794,pcm,44100,1,1.429,"faster-whisper small (ct2 int8, en)","Yes, yes!",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/48504341.english.wav,48504341,pcm,44100,1,3.177,"faster-whisper small (ct2 int8, en)","If the bullets don't kill us, the waiting will.",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/49947182.english.wav,49947182,pcm,44100,1,1.721,"faster-whisper small (ct2 int8, en)",It's gonna get intense now.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/49986736.english.wav,49986736,pcm,48000,1,1.412,"faster-whisper small (ct2 int8, en)","Alright, let's do this.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/50561809.english.wav,50561809,pcm,44100,1,1.576,"faster-whisper small (ct2 int8, en)",They're coming in from below!,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/52105353.english.wav,52105353,pcm,44100,1,1.543,"faster-whisper small (ct2 int8, en)","White, the twat's out!",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/52239066.english.wav,52239066,pcm,44100,1,2.801,"faster-whisper small (ct2 int8, en)",What the fuck? Cops are confiscating our stuff!,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/53637751.english.wav,53637751,pcm,48000,1,1.393,"faster-whisper small (ct2 int8, en)","Okay, it's on.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/54280164.english.wav,54280164,pcm,44100,1,1.012,"faster-whisper small (ct2 int8, en)",I see the mark.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/55117111.english.wav,55117111,pcm,44100,1,1.868,"faster-whisper small (ct2 int8, en)","Okay, okay, okay.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/56020773.english.wav,56020773,pcm,44100,1,2.390,"faster-whisper small (ct2 int8, en)",So much for sneaking.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/57824006.english.wav,57824006,pcm,44100,1,0.826,"faster-whisper small (ct2 int8, en)",It's done!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/58117371.english.wav,58117371,pcm,44100,1,1.319,"faster-whisper small (ct2 int8, en)",Open up your SWAT!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/58809961.english.wav,58809961,pcm,44100,1,1.920,"faster-whisper small (ct2 int8, en)",Get those trigger fingers warmed up now!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/58826414.english.wav,58826414,pcm,44100,1,1.302,"faster-whisper small (ct2 int8, en)",They brought a turret!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/58956072.english.wav,58956072,pcm,48000,1,1.612,"faster-whisper small (ct2 int8, en)",Woohoo!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/61192968.english.wav,61192968,pcm,44100,1,2.248,"faster-whisper small (ct2 int8, en)","Fuck me, those bastards are in the pipes!",avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/61774772.english.wav,61774772,pcm,44100,1,1.464,"faster-whisper small (ct2 int8, en)","Come on, find her!",avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/61870652.english.wav,61870652,pcm,44100,1,1.663,"faster-whisper small (ct2 int8, en)",They're gonna be gunning for us now!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/62342500.english.wav,62342500,pcm,44100,1,1.493,"faster-whisper small (ct2 int8, en)",Time to make it count!,avg_logprob=-0.33; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/62883073.english.wav,62883073,pcm,44100,1,1.833,"faster-whisper small (ct2 int8, en)",They're coming through the floor panels.,avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/63312653.english.wav,63312653,pcm,44100,1,1.218,"faster-whisper small (ct2 int8, en)",Now what do we do?,avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/64397736.english.wav,64397736,pcm,44100,1,2.538,"faster-whisper small (ct2 int8, en)","Most of the time, I like this job.",avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/65248895.english.wav,65248895,pcm,44100,1,1.763,"faster-whisper small (ct2 int8, en)",Let's get this stuff moving.,avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/66263649.english.wav,66263649,pcm,44100,1,2.029,"faster-whisper small (ct2 int8, en)","When the cops come running, so do I.",avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/66468880.english.wav,66468880,pcm,44100,1,1.570,"faster-whisper small (ct2 int8, en)",Let's get back to business.,avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/66705423.english.wav,66705423,pcm,44100,1,0.821,"faster-whisper small (ct2 int8, en)","Go, go!",avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/69218301.english.wav,69218301,pcm,44100,1,0.596,"faster-whisper small (ct2 int8, en)",Okay!,avg_logprob=-0.25; no_speech=0.02; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/70521582.english.wav,70521582,pcm,44100,1,1.081,"faster-whisper small (ct2 int8, en)","Fuck, now what?",avg_logprob=-0.25; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/70988597.english.wav,70988597,pcm,44100,1,2.220,"faster-whisper small (ct2 int8, en)",We've got a police assault coming any second.,avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/71341523.english.wav,71341523,pcm,44100,1,2.486,"faster-whisper small (ct2 int8, en)","Fucking abseumilat, you twats!",avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/71793875.english.wav,71793875,pcm,44100,1,1.421,"faster-whisper small (ct2 int8, en)","TURRIT, FUCK ME!",avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/72939161.english.wav,72939161,pcm,44100,1,1.470,"faster-whisper small (ct2 int8, en)","Nah, grab it all.",avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/73662533.english.wav,73662533,pcm,44100,1,1.585,"faster-whisper small (ct2 int8, en)","Case the join, I'll be here.",avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/74296094.english.wav,74296094,pcm,44100,1,0.808,"faster-whisper small (ct2 int8, en)",We're done!,avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/75258265.english.wav,75258265,pcm,44100,1,1.038,"faster-whisper small (ct2 int8, en)",They're on the roof!,avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/75583637.english.wav,75583637,pcm,44100,1,3.283,"faster-whisper small (ct2 int8, en)","No philosophy, but gear up, battle's coming.",avg_logprob=-0.47; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/75871916.english.wav,75871916,pcm,48000,1,1.988,"faster-whisper small (ct2 int8, en)",Geronimo!,avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/76044266.english.wav,76044266,pcm,44100,1,1.151,"faster-whisper small (ct2 int8, en)",What a rocket!,avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/77218460.english.wav,77218460,pcm,44100,1,1.775,"faster-whisper small (ct2 int8, en)","Come on, let's fucking open it!",avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/77795293.english.wav,77795293,pcm,44100,1,0.596,"faster-whisper small (ct2 int8, en)",Okay!,avg_logprob=-0.36; no_speech=0.01; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/77805211.english.wav,77805211,pcm,44100,1,2.422,"faster-whisper small (ct2 int8, en)","The bastard's finished, fucking get on with it!",avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/77839585.english.wav,77839585,pcm,44100,1,2.209,"faster-whisper small (ct2 int8, en)","Oh, it's history repeating itself.",avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/79035805.english.wav,79035805,pcm,44100,1,1.363,"faster-whisper small (ct2 int8, en)",Let's make a stand.,avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/80443920.english.wav,80443920,pcm,48000,1,3.060,"faster-whisper small (ct2 int8, en)","Haha, this is gonna be so much fun.",avg_logprob=-0.36; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/82405127.english.wav,82405127,pcm,44100,1,0.721,"faster-whisper small (ct2 int8, en)",Turret!,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/83077841.english.wav,83077841,pcm,44100,1,0.808,"faster-whisper small (ct2 int8, en)",We're done!,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/83836343.english.wav,83836343,pcm,44100,1,1.459,"faster-whisper small (ct2 int8, en)",Turret! Stay clear!,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/84017876.english.wav,84017876,pcm,44100,1,1.026,"faster-whisper small (ct2 int8, en)",One more!,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/85223313.english.wav,85223313,pcm,44100,1,0.848,"faster-whisper small (ct2 int8, en)",They're on the roof.,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/87325433.english.wav,87325433,pcm,44100,1,1.878,"faster-whisper small (ct2 int8, en)",I guess they want us to shoot them.,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/90630636.english.wav,90630636,pcm,44100,1,0.721,"faster-whisper small (ct2 int8, en)",Give them hell!,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/91853928.english.wav,91853928,pcm,44100,1,2.193,"faster-whisper small (ct2 int8, en)",That's the drill done about time.,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/93847162.english.wav,93847162,pcm,44100,1,1.424,"faster-whisper small (ct2 int8, en)",Get those guns up.,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/94330139.english.wav,94330139,pcm,48000,1,1.508,"faster-whisper small (ct2 int8, en)",Let's put on a show.,avg_logprob=-0.24; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/97017090.english.wav,97017090,pcm,44100,1,2.400,"faster-whisper small (ct2 int8, en)",We've got police storming in any second now.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/98797190.english.wav,98797190,pcm,44100,1,1.157,"faster-whisper small (ct2 int8, en)",We're inside!,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/102707996.english.wav,102707996,pcm,44100,1,1.302,"faster-whisper small (ct2 int8, en)",They brought a turret!,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/104506222.english.wav,104506222,pcm,44100,1,1.418,"faster-whisper small (ct2 int8, en)",It's fucking here!,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/104957148.english.wav,104957148,pcm,44100,1,2.621,"faster-whisper small (ct2 int8, en)","Hey, look at that fucking cop stealing our loot!",avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/106963590.english.wav,106963590,pcm,44100,1,0.913,"faster-whisper small (ct2 int8, en)",Is that enough?,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/107439441.english.wav,107439441,pcm,44100,1,0.855,"faster-whisper small (ct2 int8, en)",Acknowledged.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/107933661.english.wav,107933661,pcm,44100,1,1.782,"faster-whisper small (ct2 int8, en)",I'm ready when the shooting starts.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/109240336.english.wav,109240336,pcm,44100,1,2.323,"faster-whisper small (ct2 int8, en)","Fill your fucking boots, lads!",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/109570120.english.wav,109570120,pcm,44100,1,1.235,"faster-whisper small (ct2 int8, en)",There's our ride home!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/110319618.english.wav,110319618,pcm,44100,1,0.721,"faster-whisper small (ct2 int8, en)",Move it!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/112019029.english.wav,112019029,pcm,44100,1,1.499,"faster-whisper small (ct2 int8, en)",They're coming down the sides!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/113782587.english.wav,113782587,pcm,44100,1,1.299,"faster-whisper small (ct2 int8, en)",Finally found one!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/113823213.english.wav,113823213,pcm,44100,1,2.323,"faster-whisper small (ct2 int8, en)","Fill your fucking boots, lads!",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/117170121.english.wav,117170121,pcm,44100,1,2.128,"faster-whisper small (ct2 int8, en)",Be easier if they weren't trying to kill us!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/117909210.english.wav,117909210,pcm,44100,1,2.622,"faster-whisper small (ct2 int8, en)","We got the lot, the fucking lot!",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/118363449.english.wav,118363449,pcm,44100,1,2.768,"faster-whisper small (ct2 int8, en)","Oh, fuck my bollocks, open the door!",avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/119149291.english.wav,119149291,pcm,44100,1,2.299,"faster-whisper small (ct2 int8, en)","Fine, let's show them how it's done.",avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/119600908.english.wav,119600908,pcm,44100,1,1.445,"faster-whisper small (ct2 int8, en)",They're coming through the windows.,avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/119794886.english.wav,119794886,pcm,44100,1,1.821,"faster-whisper small (ct2 int8, en)",They're climbing in from the outside.,avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/119835807.english.wav,119835807,pcm,44100,1,2.840,"faster-whisper small (ct2 int8, en)","Bollocks, there's loads of it! Grab it lads!",avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/120728642.english.wav,120728642,pcm,44100,1,1.736,"faster-whisper small (ct2 int8, en)",Let's get back to the job.,avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/120827529.english.wav,120827529,pcm,44100,1,2.463,"faster-whisper small (ct2 int8, en)","It's a funny fucking world we live in, eh?",avg_logprob=-0.18; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/122112696.english.wav,122112696,pcm,44100,1,1.239,"faster-whisper small (ct2 int8, en)",Load up people.,avg_logprob=-0.52; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/122315136.english.wav,122315136,pcm,44100,1,1.749,"faster-whisper small (ct2 int8, en)",They're coming through the skylights!,avg_logprob=-0.30; no_speech=0.02; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/122358922.english.wav,122358922,pcm,44100,1,2.521,"faster-whisper small (ct2 int8, en)","Alright, shit's gonna hit the fan any second now.",avg_logprob=-0.25; no_speech=0.06; packed
+Hoxton.7z,Hoxton,Hoxton/122604090.english.wav,122604090,pcm,44100,1,1.142,"faster-whisper small (ct2 int8, en)","Alright, got him.",avg_logprob=-0.25; no_speech=0.06; packed
+Hoxton.7z,Hoxton,Hoxton/124663689.english.wav,124663689,pcm,48000,1,2.148,"faster-whisper small (ct2 int8, en)","Sit down in this chair, sunshine.",avg_logprob=-0.25; no_speech=0.06; packed
+Hoxton.7z,Hoxton,Hoxton/125237594.english.wav,125237594,pcm,44100,1,1.312,"faster-whisper small (ct2 int8, en)",I'm in it for Plan B.,avg_logprob=-0.25; no_speech=0.06; packed
+Hoxton.7z,Hoxton,Hoxton/126869181.english.wav,126869181,pcm,44100,1,1.357,"faster-whisper small (ct2 int8, en)",They're under the floors!,avg_logprob=-0.25; no_speech=0.06; packed
+Hoxton.7z,Hoxton,Hoxton/129547739.english.wav,129547739,pcm,48000,1,1.111,"faster-whisper small (ct2 int8, en)",I'll have this crowbar.,avg_logprob=-0.25; no_speech=0.06; packed
+Hoxton.7z,Hoxton,Hoxton/130476070.english.wav,130476070,pcm,44100,1,1.609,"faster-whisper small (ct2 int8, en)",The bastards are in the vents!,avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/130811742.english.wav,130811742,pcm,44100,1,1.020,"faster-whisper small (ct2 int8, en)",GO GO!,avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/132611538.english.wav,132611538,pcm,44100,1,2.997,"faster-whisper small (ct2 int8, en)","Computer done. Computers done, lads.",avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/135030258.english.wav,135030258,pcm,44100,1,3.981,"faster-whisper small (ct2 int8, en)",If you know a rallying cry now would be a really fucking good time.,avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/135155777.english.wav,135155777,pcm,44100,1,2.622,"faster-whisper small (ct2 int8, en)","We got the lot, the fucking lot.",avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/135238966.english.wav,135238966,pcm,44100,1,1.676,"faster-whisper small (ct2 int8, en)",They're coming in from the outside.,avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/135878600.english.wav,135878600,pcm,44100,1,1.694,"faster-whisper small (ct2 int8, en)","Find a spot, dig in.",avg_logprob=-0.31; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/136186091.english.wav,136186091,pcm,44100,1,2.544,"faster-whisper small (ct2 int8, en)","Well, thank fuck, drill's done.",avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/138470084.english.wav,138470084,pcm,44100,1,0.788,"faster-whisper small (ct2 int8, en)",One down.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/144496713.english.wav,144496713,pcm,44100,1,1.752,"faster-whisper small (ct2 int8, en)",They're coming through the wall panels.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/144509380.english.wav,144509380,pcm,44100,1,0.952,"faster-whisper small (ct2 int8, en)",We got company.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/145774572.english.wav,145774572,pcm,44100,1,1.281,"faster-whisper small (ct2 int8, en)",Get ready to fight.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/147112411.english.wav,147112411,pcm,44100,1,1.203,"faster-whisper small (ct2 int8, en)",Consider it done.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/147494838.english.wav,147494838,pcm,44100,1,1.414,"faster-whisper small (ct2 int8, en)",They're coming from the ceiling.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/149987916.english.wav,149987916,pcm,44100,1,1.488,"faster-whisper small (ct2 int8, en)",One loot bag home.,avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/150026179.english.wav,150026179,pcm,44100,1,1.694,"faster-whisper small (ct2 int8, en)","Come on, find the manager.",avg_logprob=-0.42; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/153166863.english.wav,153166863,pcm,48000,1,0.524,"faster-whisper small (ct2 int8, en)",Hello?,avg_logprob=-0.24; no_speech=0.00; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/155882776.english.wav,155882776,pcm,44100,1,0.670,"faster-whisper small (ct2 int8, en)",On it.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/159327048.english.wav,159327048,pcm,44100,1,2.220,"faster-whisper small (ct2 int8, en)","No mucking about now, get ready.",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/160173292.english.wav,160173292,pcm,48000,1,1.073,"faster-whisper small (ct2 int8, en)",Found a crowbar.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/160633873.english.wav,160633873,pcm,44100,1,2.094,"faster-whisper small (ct2 int8, en)","Fucking got it, nice one.",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/161787568.english.wav,161787568,pcm,44100,1,0.402,"faster-whisper small (ct2 int8, en)",Right.,avg_logprob=-0.24; no_speech=0.00; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/162440556.english.wav,162440556,pcm,44100,1,1.348,"faster-whisper small (ct2 int8, en)",Found a keycard.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/162834172.english.wav,162834172,pcm,44100,1,0.887,"faster-whisper small (ct2 int8, en)",Here it is.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/162843572.english.wav,162843572,pcm,44100,1,1.331,"faster-whisper small (ct2 int8, en)",We got murkies here.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/163132229.english.wav,163132229,pcm,44100,1,0.845,"faster-whisper small (ct2 int8, en)",Snipers!,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/165562532.english.wav,165562532,pcm,44100,1,2.608,"faster-whisper small (ct2 int8, en)","Relax, this is a walk in the park.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/166938728.english.wav,166938728,pcm,44100,1,2.011,"faster-whisper small (ct2 int8, en)","I'll just wait here, be with you in a minute.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/170682706.english.wav,170682706,pcm,44100,1,1.142,"faster-whisper small (ct2 int8, en)","Yes, we got one!",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/172326169.english.wav,172326169,pcm,44100,1,1.020,"faster-whisper small (ct2 int8, en)",Toughen up now.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/175485975.english.wav,175485975,pcm,44100,1,0.855,"faster-whisper small (ct2 int8, en)",Found one.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/176933863.english.wav,176933863,pcm,44100,1,1.218,"faster-whisper small (ct2 int8, en)",Now what do we do?,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/177442106.english.wav,177442106,pcm,44100,1,2.622,"faster-whisper small (ct2 int8, en)","Alright, let's do it the loud way.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/178589920.english.wav,178589920,pcm,44100,1,1.521,"faster-whisper small (ct2 int8, en)",Men in blue coming through.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/179017834.english.wav,179017834,pcm,44100,1,2.294,"faster-whisper small (ct2 int8, en)","Wheeww, taxi for the payday gang!",avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/180773648.english.wav,180773648,pcm,44100,1,1.220,"faster-whisper small (ct2 int8, en)",Let's stay together.,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/181251410.english.wav,181251410,pcm,44100,1,1.821,"faster-whisper small (ct2 int8, en)",Get ready for the police assault.,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/181452963.english.wav,181452963,pcm,44100,1,1.106,"faster-whisper small (ct2 int8, en)",Cops just got here.,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/181711942.english.wav,181711942,pcm,44100,1,1.505,"faster-whisper small (ct2 int8, en)","Shit, she's stuck!",avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/183866083.english.wav,183866083,pcm,44100,1,2.296,"faster-whisper small (ct2 int8, en)",Cops are gonna storm us any second.,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/184030792.english.wav,184030792,pcm,44100,1,0.710,"faster-whisper small (ct2 int8, en)",Bain!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/184098317.english.wav,184098317,pcm,44100,1,1.598,"faster-whisper small (ct2 int8, en)",They're coming down the walls!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/185395995.english.wav,185395995,pcm,44100,1,17.503,"faster-whisper small (ct2 int8, en)","Listen up. This is a robbery. We don't want to harm anyone. We're after the bank's money, not yours. Your money's insured, alright? You're not gonna lose a penny. Think of your family. Don't try and be a hero. Just shut up and stay down, and this'll be over in no time.",avg_logprob=-0.17; no_speech=0.01; standalone-long
+Hoxton.7z,Hoxton,Hoxton/186678593.english.wav,186678593,pcm,44100,1,3.579,"faster-whisper small (ct2 int8, en)","Oh, it's like why do they want to go and mess up a good thing?",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/186720032.english.wav,186720032,pcm,44100,1,1.720,"faster-whisper small (ct2 int8, en)","Come on, find the mark.",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/193246822.english.wav,193246822,pcm,44100,1,1.966,"faster-whisper small (ct2 int8, en)","Listen, fuckers are in the vents!",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/193269941.english.wav,193269941,pcm,44100,1,1.003,"faster-whisper small (ct2 int8, en)",Fucking have them!,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/196648304.english.wav,196648304,pcm,44100,1,1.441,"faster-whisper small (ct2 int8, en)","Come on, look.",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/198153431.english.wav,198153431,pcm,44100,1,1.396,"faster-whisper small (ct2 int8, en)",They're coming in from above!,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/198186517.english.wav,198186517,pcm,44100,1,1.869,"faster-whisper small (ct2 int8, en)",They're coming through the floor panels!,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/198337819.english.wav,198337819,pcm,44100,1,0.670,"faster-whisper small (ct2 int8, en)",On it.,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/198993133.english.wav,198993133,pcm,44100,1,1.964,"faster-whisper small (ct2 int8, en)","Banks, banks, banks.",avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/199619767.english.wav,199619767,pcm,44100,1,2.997,"faster-whisper small (ct2 int8, en)","Computer done. Computers done, lads.",avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/201008064.english.wav,201008064,pcm,44100,1,1.927,"faster-whisper small (ct2 int8, en)",Fucking piece of shit hardware.,avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/201399519.english.wav,201399519,pcm,44100,1,2.486,"faster-whisper small (ct2 int8, en)",Christ! Smells like Manchester!,avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/202283378.english.wav,202283378,pcm,44100,1,2.290,"faster-whisper small (ct2 int8, en)","Okay, we got a company, the police are here.",avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/203089311.english.wav,203089311,pcm,44100,1,2.940,"faster-whisper small (ct2 int8, en)","They wanna pick a fight, we'll give them when they won't soon forget.",avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/203630536.english.wav,203630536,pcm,44100,1,1.473,"faster-whisper small (ct2 int8, en)","Come on, find it.",avg_logprob=-0.44; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/203812461.english.wav,203812461,pcm,44100,1,0.855,"faster-whisper small (ct2 int8, en)",Found one.,avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/204913978.english.wav,204913978,pcm,44100,1,1.354,"faster-whisper small (ct2 int8, en)",I'm gonna play some Game Boy.,avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/205607609.english.wav,205607609,pcm,44100,1,0.866,"faster-whisper small (ct2 int8, en)",Here it is!,avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/206432333.english.wav,206432333,pcm,44100,1,1.784,"faster-whisper small (ct2 int8, en)",They're coming in from the outside!,avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/209564850.english.wav,209564850,pcm,44100,1,1.618,"faster-whisper small (ct2 int8, en)","Come on, find them.",avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/209727295.english.wav,209727295,pcm,44100,1,1.814,"faster-whisper small (ct2 int8, en)","So, where were we?",avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/209780652.english.wav,209780652,pcm,44100,1,2.306,"faster-whisper small (ct2 int8, en)",We left those knobheads dry.,avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/210611614.english.wav,210611614,pcm,44100,1,1.142,"faster-whisper small (ct2 int8, en)","Alright, got him.",avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/210921244.english.wav,210921244,pcm,48000,1,0.687,"faster-whisper small (ct2 int8, en)","Hey, up.",avg_logprob=-0.24; no_speech=0.03; packed
+Hoxton.7z,Hoxton,Hoxton/218378670.english.wav,218378670,pcm,44100,1,1.322,"faster-whisper small (ct2 int8, en)","Be ready, be ready.",avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/218891458.english.wav,218891458,pcm,44100,1,1.839,"faster-whisper small (ct2 int8, en)","Fucking hell lads, it's coming.",avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/223097739.english.wav,223097739,pcm,44100,1,1.020,"faster-whisper small (ct2 int8, en)",Here's another one.,avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/228207717.english.wav,228207717,pcm,44100,1,3.008,"faster-whisper small (ct2 int8, en)","It's fucking done, about fucking time.",avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/229030533.english.wav,229030533,pcm,44100,1,1.556,"faster-whisper small (ct2 int8, en)",Loot bag is secured.,avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/229083859.english.wav,229083859,pcm,44100,1,1.271,"faster-whisper small (ct2 int8, en)",They're coming in from above.,avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/229173992.english.wav,229173992,pcm,44100,1,1.846,"faster-whisper small (ct2 int8, en)","Dig in, cause they're coming.",avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/230758503.english.wav,230758503,pcm,44100,1,1.451,"faster-whisper small (ct2 int8, en)",Loot bags at the drop.,avg_logprob=-0.22; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/232019911.english.wav,232019911,pcm,44100,1,1.470,"faster-whisper small (ct2 int8, en)",SWAT chopper incoming!,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/238171104.english.wav,238171104,pcm,44100,1,2.649,"faster-whisper small (ct2 int8, en)","Thank fuck, computer's done lads!",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/239890504.english.wav,239890504,pcm,44100,1,1.020,"faster-whisper small (ct2 int8, en)",Move it!,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/240072435.english.wav,240072435,pcm,44100,1,1.622,"faster-whisper small (ct2 int8, en)",Find somewhere to defend.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/240409625.english.wav,240409625,pcm,44100,1,2.236,"faster-whisper small (ct2 int8, en)",The cops are trying to take our loot!,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/240817808.english.wav,240817808,pcm,44100,1,1.299,"faster-whisper small (ct2 int8, en)",They're under the floors!,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/241618469.english.wav,241618469,pcm,44100,1,1.392,"faster-whisper small (ct2 int8, en)","Come on, keep looking!",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/242926312.english.wav,242926312,pcm,44100,1,1.366,"faster-whisper small (ct2 int8, en)",Another one down!,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/244038380.english.wav,244038380,pcm,44100,1,1.400,"faster-whisper small (ct2 int8, en)",Keep in cover.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/245239014.english.wav,245239014,pcm,44100,1,0.881,"faster-whisper small (ct2 int8, en)",One down.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/246589551.english.wav,246589551,pcm,44100,1,1.393,"faster-whisper small (ct2 int8, en)",SWAT van coming in!,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/249429776.english.wav,249429776,pcm,44100,1,0.649,"faster-whisper small (ct2 int8, en)",We got it!,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/250366757.english.wav,250366757,pcm,44100,1,2.544,"faster-whisper small (ct2 int8, en)","Well, thank fuck, drill's done.",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/252144598.english.wav,252144598,pcm,44100,1,2.486,"faster-whisper small (ct2 int8, en)","Christ, smells like Manchester!",avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/253452445.english.wav,253452445,pcm,44100,1,1.191,"faster-whisper small (ct2 int8, en)",Back to the plan.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/255513932.english.wav,255513932,pcm,44100,1,0.672,"faster-whisper small (ct2 int8, en)",It's here.,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/257424421.english.wav,257424421,pcm,48000,1,1.572,"faster-whisper small (ct2 int8, en)",Sit the fuck down!,avg_logprob=-0.31; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/257611509.english.wav,257611509,pcm,44100,1,1.220,"faster-whisper small (ct2 int8, en)",Get ready to brawl.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/257628150.english.wav,257628150,pcm,44100,1,1.120,"faster-whisper small (ct2 int8, en)",Keep in cover!,avg_logprob=-0.47; no_speech=0.00; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/257979741.english.wav,257979741,pcm,44100,1,0.617,"faster-whisper small (ct2 int8, en)",Found it!,avg_logprob=-0.59; no_speech=0.03; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/260432896.english.wav,260432896,pcm,44100,1,0.771,"faster-whisper small (ct2 int8, en)",It's open!,avg_logprob=-0.46; no_speech=0.02; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/261360693.english.wav,261360693,pcm,44100,1,1.763,"faster-whisper small (ct2 int8, en)",Let's get this stuff moving!,avg_logprob=-0.33; no_speech=0.00; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/261387351.english.wav,261387351,pcm,44100,1,0.457,"faster-whisper small (ct2 int8, en)",Got it!,avg_logprob=-0.36; no_speech=0.02; standalone-verified; sub-second
+Hoxton.7z,Hoxton,Hoxton/261501723.english.wav,261501723,pcm,44100,1,1.933,"faster-whisper small (ct2 int8, en)",They're climbing down on the outside.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/263444193.english.wav,263444193,pcm,44100,1,1.824,"faster-whisper small (ct2 int8, en)",They're climbing up on the outside.,avg_logprob=-0.36; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/263637195.english.wav,263637195,pcm,44100,1,2.789,"faster-whisper small (ct2 int8, en)",Police are gonna try to rush us any second now.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/264365483.english.wav,264365483,pcm,44100,1,1.548,"faster-whisper small (ct2 int8, en)",They're coming up through the floor.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/265381396.english.wav,265381396,pcm,44100,1,2.358,"faster-whisper small (ct2 int8, en)",Hey! The cops are stealing our shit!,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/265616471.english.wav,265616471,pcm,44100,1,2.521,"faster-whisper small (ct2 int8, en)",We've got a police assault coming any second now.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/272293470.english.wav,272293470,pcm,44100,1,2.471,"faster-whisper small (ct2 int8, en)",We've got this. Done it a thousand times.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/273281498.english.wav,273281498,pcm,44100,1,1.020,"faster-whisper small (ct2 int8, en)",Guns ready.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/273926783.english.wav,273926783,pcm,44100,1,1.496,"faster-whisper small (ct2 int8, en)",Loot bag stashed.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/274008150.english.wav,274008150,pcm,44100,1,0.672,"faster-whisper small (ct2 int8, en)",It's here.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/275154335.english.wav,275154335,pcm,44100,1,3.008,"faster-whisper small (ct2 int8, en)",It's fucking done. About fucking time.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/276388531.english.wav,276388531,pcm,44100,1,0.541,"faster-whisper small (ct2 int8, en)",Done.,avg_logprob=-0.18; no_speech=0.01; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/281450247.english.wav,281450247,pcm,44100,1,1.551,"faster-whisper small (ct2 int8, en)","Come on, find him.",avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/282005489.english.wav,282005489,pcm,44100,1,1.615,"faster-whisper small (ct2 int8, en)",Let's get the cunt open.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/287443411.english.wav,287443411,pcm,44100,1,1.919,"faster-whisper small (ct2 int8, en)",We've got a helicopter inbound.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/290517820.english.wav,290517820,pcm,48000,1,0.873,"faster-whisper small (ct2 int8, en)",Time to rock.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/292045987.english.wav,292045987,pcm,44100,1,1.704,"faster-whisper small (ct2 int8, en)",They're coming through the skylights.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/294150046.english.wav,294150046,pcm,44100,1,0.922,"faster-whisper small (ct2 int8, en)",We're through.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/294410536.english.wav,294410536,pcm,44100,1,0.771,"faster-whisper small (ct2 int8, en)",It's done.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/295745707.english.wav,295745707,pcm,44100,1,2.233,"faster-whisper small (ct2 int8, en)",Let's carry this stuff to fuck outta here.,avg_logprob=-0.18; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/299707653.english.wav,299707653,pcm,44100,1,2.122,"faster-whisper small (ct2 int8, en)","Okay, let's go back to work.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/300133189.english.wav,300133189,pcm,44100,1,1.763,"faster-whisper small (ct2 int8, en)",Let's get this stuff moving.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/300397672.english.wav,300397672,pcm,44100,1,0.984,"faster-whisper small (ct2 int8, en)",There's the police.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/301985010.english.wav,301985010,pcm,44100,1,0.949,"faster-whisper small (ct2 int8, en)",One down.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/303666303.english.wav,303666303,pcm,44100,1,1.220,"faster-whisper small (ct2 int8, en)",Let's get to business.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/307363577.english.wav,307363577,pcm,44100,1,1.081,"faster-whisper small (ct2 int8, en)","Fuck, now what?",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/307381469.english.wav,307381469,pcm,44100,1,1.839,"faster-whisper small (ct2 int8, en)",They're coming through the wall panels.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/312283290.english.wav,312283290,pcm,44100,1,0.726,"faster-whisper small (ct2 int8, en)",Will do.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/314485332.english.wav,314485332,pcm,44100,1,1.704,"faster-whisper small (ct2 int8, en)",We got a helicopter inbound.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/315457065.english.wav,315457065,pcm,44100,1,1.508,"faster-whisper small (ct2 int8, en)",They're coming through the windows.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/315610676.english.wav,315610676,pcm,44100,1,1.392,"faster-whisper small (ct2 int8, en)","Come on, keep looking.",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/315793192.english.wav,315793192,pcm,44100,1,1.369,"faster-whisper small (ct2 int8, en)",Loot bag secured.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/315957239.english.wav,315957239,pcm,44100,1,1.043,"faster-whisper small (ct2 int8, en)",Let him come.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/316486216.english.wav,316486216,pcm,44100,1,1.775,"faster-whisper small (ct2 int8, en)","Come on, let's fucking open it.",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/322905029.english.wav,322905029,pcm,44100,1,17.503,"faster-whisper small (ct2 int8, en)","Listen up. This is a robbery. We don't want to harm anyone. We're after the bank's money, not yours. Your money's insured, alright? You're not gonna lose a penny. Think of your family. Don't try and be a hero. Just shut up and stay down, and this'll be over in no time.",avg_logprob=-0.17; no_speech=0.01; standalone-long
+Hoxton.7z,Hoxton,Hoxton/325219321.english.wav,325219321,pcm,44100,1,1.142,"faster-whisper small (ct2 int8, en)","Alright, got him.",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/325991265.english.wav,325991265,pcm,44100,1,0.721,"faster-whisper small (ct2 int8, en)",Murkies.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/328819295.english.wav,328819295,pcm,44100,1,0.354,"faster-whisper small (ct2 int8, en)",Jump.,avg_logprob=-0.26; no_speech=0.01; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/329613150.english.wav,329613150,pcm,44100,1,1.232,"faster-whisper small (ct2 int8, en)","Okay, got her.",avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/330322618.english.wav,330322618,pcm,44100,1,0.884,"faster-whisper small (ct2 int8, en)",Fire at it.,avg_logprob=-0.26; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/331683005.english.wav,331683005,pcm,44100,1,0.826,"faster-whisper small (ct2 int8, en)",We're done.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/334853563.english.wav,334853563,pcm,44100,1,0.904,"faster-whisper small (ct2 int8, en)",I hear ya.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/335172890.english.wav,335172890,pcm,44100,1,2.069,"faster-whisper small (ct2 int8, en)",About to get real busy here.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/336667434.english.wav,336667434,pcm,44100,1,2.649,"faster-whisper small (ct2 int8, en)","Thank fuck, computers done lads.",avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/338045695.english.wav,338045695,pcm,44100,1,1.419,"faster-whisper small (ct2 int8, en)",They're coming from the ceiling.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/342422580.english.wav,342422580,pcm,44100,1,1.596,"faster-whisper small (ct2 int8, en)",They're coming up through the ground.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/342487762.english.wav,342487762,pcm,44100,1,1.937,"faster-whisper small (ct2 int8, en)",That fucking smell!,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/343543770.english.wav,343543770,pcm,44100,1,0.644,"faster-whisper small (ct2 int8, en)",We're on it.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/345370917.english.wav,345370917,pcm,44100,1,1.647,"faster-whisper small (ct2 int8, en)",They're coming in from the sides.,avg_logprob=-0.28; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/345666738.english.wav,345666738,pcm,44100,1,1.453,"faster-whisper small (ct2 int8, en)",They won't be ready for us.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/346431109.english.wav,346431109,pcm,44100,1,1.791,"faster-whisper small (ct2 int8, en)","Heads down fellas, there's snipers.",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/347992489.english.wav,347992489,pcm,44100,1,0.922,"faster-whisper small (ct2 int8, en)",We're through.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/348724165.english.wav,348724165,pcm,44100,1,0.710,"faster-whisper small (ct2 int8, en)",Bain.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/350257878.english.wav,350257878,pcm,44100,1,2.306,"faster-whisper small (ct2 int8, en)",We left those knobheads dry.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/353551649.english.wav,353551649,pcm,44100,1,0.492,"faster-whisper small (ct2 int8, en)",Alright.,avg_logprob=-0.24; no_speech=0.00; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/359022115.english.wav,359022115,pcm,44100,1,2.447,"faster-whisper small (ct2 int8, en)","Okay, shit just hit the fan.",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/360588773.english.wav,360588773,pcm,44100,1,2.004,"faster-whisper small (ct2 int8, en)","Fuck me, that was loud.",avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/363673383.english.wav,363673383,pcm,44100,1,1.937,"faster-whisper small (ct2 int8, en)",That fucking smell.,avg_logprob=-0.24; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/364299411.english.wav,364299411,pcm,44100,1,0.884,"faster-whisper small (ct2 int8, en)",Fire at it.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/366529052.english.wav,366529052,pcm,44100,1,1.621,"faster-whisper small (ct2 int8, en)","Police assault, get ready.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/368924853.english.wav,368924853,pcm,44100,1,1.110,"faster-whisper small (ct2 int8, en)","SWAT, turret.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/370862312.english.wav,370862312,pcm,44100,1,0.866,"faster-whisper small (ct2 int8, en)",Here it is.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/371255823.english.wav,371255823,pcm,44100,1,1.136,"faster-whisper small (ct2 int8, en)",Spotted the mark.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/371518461.english.wav,371518461,pcm,44100,1,1.218,"faster-whisper small (ct2 int8, en)","Shit, turret!",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/372570515.english.wav,372570515,pcm,44100,1,1.425,"faster-whisper small (ct2 int8, en)",That assault is coming.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/375907730.english.wav,375907730,pcm,44100,1,0.669,"faster-whisper small (ct2 int8, en)",Got one.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/376346716.english.wav,376346716,pcm,44100,1,3.574,"faster-whisper small (ct2 int8, en)","Ding dong, Avon calling, get the fucking door open.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/379060382.english.wav,379060382,pcm,44100,1,0.887,"faster-whisper small (ct2 int8, en)",Here it is!,avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/379758694.english.wav,379758694,pcm,44100,1,2.768,"faster-whisper small (ct2 int8, en)","Oh fuck my bollocks, open the door!",avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/380432328.english.wav,380432328,pcm,44100,1,0.968,"faster-whisper small (ct2 int8, en)",There it is!,avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/385661744.english.wav,385661744,pcm,44100,1,2.585,"faster-whisper small (ct2 int8, en)","They wanna play for keeps, weekend too.",avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/387969948.english.wav,387969948,pcm,44100,1,2.521,"faster-whisper small (ct2 int8, en)","Okay, we're the fan and the shit's coming!",avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/388123071.english.wav,388123071,pcm,44100,1,0.881,"faster-whisper small (ct2 int8, en)",One down!,avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/388762113.english.wav,388762113,pcm,44100,1,1.694,"faster-whisper small (ct2 int8, en)","Come on, find the manager!",avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/388866276.english.wav,388866276,pcm,44100,1,1.371,"faster-whisper small (ct2 int8, en)",Loot bag secured!,avg_logprob=-0.25; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/390263560.english.wav,390263560,pcm,44100,1,2.486,"faster-whisper small (ct2 int8, en)","Fucking have some of that, you twats!",avg_logprob=-0.38; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/392121006.english.wav,392121006,pcm,44100,1,1.377,"faster-whisper small (ct2 int8, en)",I've got the keycard!,avg_logprob=-0.38; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/393805343.english.wav,393805343,pcm,44100,1,0.344,"faster-whisper small (ct2 int8, en)",Jump!,avg_logprob=-0.38; no_speech=0.01; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/396516534.english.wav,396516534,pcm,44100,1,1.232,"faster-whisper small (ct2 int8, en)","Okay, got it.",avg_logprob=-0.63; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/398118821.english.wav,398118821,pcm,44100,1,2.233,"faster-whisper small (ct2 int8, en)",Let's carry this stuff the fuck out of here!,avg_logprob=-0.34; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/402454398.english.wav,402454398,pcm,44100,1,0.649,"faster-whisper small (ct2 int8, en)",Alright!,avg_logprob=-0.38; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/403393979.english.wav,403393979,pcm,44100,1,0.968,"faster-whisper small (ct2 int8, en)",There it is!,avg_logprob=-0.38; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/403577558.english.wav,403577558,pcm,44100,1,1.441,"faster-whisper small (ct2 int8, en)","Come on, look!",avg_logprob=-0.38; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/403905977.english.wav,403905977,pcm,44100,1,1.695,"faster-whisper small (ct2 int8, en)",They're coming up through the ground!,avg_logprob=-0.38; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/404157358.english.wav,404157358,pcm,44100,1,1.782,"faster-whisper small (ct2 int8, en)",They're coming through the wall!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/404789625.english.wav,404789625,pcm,44100,1,1.299,"faster-whisper small (ct2 int8, en)",Finally found one!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/405964426.english.wav,405964426,pcm,44100,1,1.438,"faster-whisper small (ct2 int8, en)","Watch out, snipers!",avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/411697288.english.wav,411697288,pcm,44100,1,2.193,"faster-whisper small (ct2 int8, en)","That's the drill done, about time.",avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/412860398.english.wav,412860398,pcm,44100,1,0.826,"faster-whisper small (ct2 int8, en)",We're done!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/413143417.english.wav,413143417,pcm,44100,1,1.505,"faster-whisper small (ct2 int8, en)",It's a fucking turret!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/416599751.english.wav,416599751,pcm,44100,1,0.623,"faster-whisper small (ct2 int8, en)",We got it!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/417619259.english.wav,417619259,pcm,44100,1,0.791,"faster-whisper small (ct2 int8, en)",We got one!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/418088373.english.wav,418088373,pcm,44100,1,1.702,"faster-whisper small (ct2 int8, en)","Let's go, ya twats!",avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/419173042.english.wav,419173042,pcm,44100,1,3.596,"faster-whisper small (ct2 int8, en)","Don't forget to set your safeties to off, like I did last time.",avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/425070862.english.wav,425070862,pcm,44100,1,1.994,"faster-whisper small (ct2 int8, en)",They're coming up through the manholes!,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/427616771.english.wav,427616771,pcm,44100,1,1.775,"faster-whisper small (ct2 int8, en)","Come on, let's fucking open it!",avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/428582653.english.wav,428582653,pcm,44100,1,1.026,"faster-whisper small (ct2 int8, en)",We're inside.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/430059859.english.wav,430059859,pcm,44100,1,1.633,"faster-whisper small (ct2 int8, en)",That's what I'm talking about!,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/430820119.english.wav,430820119,pcm,48000,1,0.887,"faster-whisper small (ct2 int8, en)",Got a crowbar.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/433083858.english.wav,433083858,pcm,44100,1,0.733,"faster-whisper small (ct2 int8, en)",Here's one.,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/433316439.english.wav,433316439,pcm,44100,1,0.628,"faster-whisper small (ct2 int8, en)",Done!,avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/434286000.english.wav,434286000,pcm,44100,1,1.429,"faster-whisper small (ct2 int8, en)","Yes, yes!",avg_logprob=-0.19; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/434978046.english.wav,434978046,pcm,44100,1,0.968,"faster-whisper small (ct2 int8, en)",Got one more!,avg_logprob=-0.48; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/438044620.english.wav,438044620,pcm,44100,1,2.312,"faster-whisper small (ct2 int8, en)","Fuck me, my arseholes going!",avg_logprob=-0.43; no_speech=0.00; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/439446105.english.wav,439446105,pcm,44100,1,2.294,"faster-whisper small (ct2 int8, en)","Wheew, taxi for the payday gang.",avg_logprob=-0.77; no_speech=0.02; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/440247539.english.wav,440247539,pcm,44100,1,0.855,"faster-whisper small (ct2 int8, en)",Acknowledged.,avg_logprob=-0.47; no_speech=0.02; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/442603131.english.wav,442603131,pcm,44100,1,1.621,"faster-whisper small (ct2 int8, en)","Oh, shit, a turret!",avg_logprob=-0.46; no_speech=0.00; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/446030287.english.wav,446030287,pcm,44100,1,1.235,"faster-whisper small (ct2 int8, en)",Finally found it!,avg_logprob=-0.42; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/450816011.english.wav,450816011,pcm,44100,1,2.733,"faster-whisper small (ct2 int8, en)","Oi, the cops are taking our loot, what the fuck?",avg_logprob=-0.37; no_speech=0.00; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/452329459.english.wav,452329459,pcm,44100,1,1.609,"faster-whisper small (ct2 int8, en)",The bustards are in events!,avg_logprob=-0.50; no_speech=0.01; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/455325612.english.wav,455325612,pcm,44100,1,1.369,"faster-whisper small (ct2 int8, en)",I found the keycard.,avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/457413231.english.wav,457413231,pcm,44100,1,1.209,"faster-whisper small (ct2 int8, en)",Got the keycard!,avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/457532661.english.wav,457532661,pcm,44100,1,2.207,"faster-whisper small (ct2 int8, en)","Okay, let's get back to business.",avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/466908984.english.wav,466908984,pcm,44100,1,2.453,"faster-whisper small (ct2 int8, en)","Hey, people! Cops are taking our loot!",avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/469751552.english.wav,469751552,pcm,44100,1,2.257,"faster-whisper small (ct2 int8, en)","Fucking hell, we need this door open!",avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/477259242.english.wav,477259242,pcm,44100,1,0.724,"faster-whisper small (ct2 int8, en)",We're in!,avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/478457575.english.wav,478457575,pcm,44100,1,1.173,"faster-whisper small (ct2 int8, en)",Loot bag stashed.,avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/478950442.english.wav,478950442,pcm,44100,1,1.366,"faster-whisper small (ct2 int8, en)",Another one down!,avg_logprob=-0.34; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/478972119.english.wav,478972119,pcm,44100,1,1.923,"faster-whisper small (ct2 int8, en)",Murky's all over the fucking place!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/484108777.english.wav,484108777,pcm,44100,1,0.721,"faster-whisper small (ct2 int8, en)",We're through!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/487845551.english.wav,487845551,pcm,44100,1,2.257,"faster-whisper small (ct2 int8, en)","Fucking hell, we need this door open!",avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/492893873.english.wav,492893873,pcm,44100,1,1.366,"faster-whisper small (ct2 int8, en)",SWAT van coming in!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/493557289.english.wav,493557289,pcm,44100,1,0.765,"faster-whisper small (ct2 int8, en)",Got them!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/497589230.english.wav,497589230,pcm,44100,1,1.319,"faster-whisper small (ct2 int8, en)",Open up your twat!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/498632094.english.wav,498632094,pcm,44100,1,1.772,"faster-whisper small (ct2 int8, en)",They're coming through the panels above!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/500230212.english.wav,500230212,pcm,44100,1,1.270,"faster-whisper small (ct2 int8, en)",I think they're in the vents!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/503120530.english.wav,503120530,pcm,44100,1,0.771,"faster-whisper small (ct2 int8, en)",It's done!,avg_logprob=-0.29; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/503689640.english.wav,503689640,pcm,44100,1,1.528,"faster-whisper small (ct2 int8, en)","Fuck me, turret!",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/503788328.english.wav,503788328,pcm,44100,1,0.726,"faster-whisper small (ct2 int8, en)",Will do.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/506977758.english.wav,506977758,pcm,44100,1,2.471,"faster-whisper small (ct2 int8, en)",DING FUCKING DONG BELLENS!,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/507574196.english.wav,507574196,pcm,44100,1,3.008,"faster-whisper small (ct2 int8, en)","It's fucking done, about fucking time.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/508404306.english.wav,508404306,pcm,44100,1,0.765,"faster-whisper small (ct2 int8, en)",Got them.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/509167931.english.wav,509167931,pcm,44100,1,0.750,"faster-whisper small (ct2 int8, en)",Here's one.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/510531431.english.wav,510531431,pcm,44100,1,0.541,"faster-whisper small (ct2 int8, en)",Done.,avg_logprob=-0.26; no_speech=0.00; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/510811565.english.wav,510811565,pcm,44100,1,0.968,"faster-whisper small (ct2 int8, en)",There it is.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/512024406.english.wav,512024406,pcm,44100,1,1.387,"faster-whisper small (ct2 int8, en)",They're coming in from below.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/513443894.english.wav,513443894,pcm,44100,1,0.747,"faster-whisper small (ct2 int8, en)",Okay.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/515096271.english.wav,515096271,pcm,44100,1,2.193,"faster-whisper small (ct2 int8, en)","That's the drill done, about time.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/517528017.english.wav,517528017,pcm,44100,1,1.958,"faster-whisper small (ct2 int8, en)","Do your thing, I'll be here waiting.",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/519265748.english.wav,519265748,pcm,44100,1,1.589,"faster-whisper small (ct2 int8, en)",They're coming up through the floor!,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/523228141.english.wav,523228141,pcm,44100,1,1.026,"faster-whisper small (ct2 int8, en)",We're inside.,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/527503669.english.wav,527503669,pcm,44100,1,2.802,"faster-whisper small (ct2 int8, en)","Oi fellas, stop those cops, they're taking our loot!",avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/530313713.english.wav,530313713,pcm,44100,1,1.852,"faster-whisper small (ct2 int8, en)",They're climbing in from the outside!,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/533267597.english.wav,533267597,pcm,44100,1,0.727,"faster-whisper small (ct2 int8, en)",He's here!,avg_logprob=-0.26; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/535429307.english.wav,535429307,pcm,44100,1,2.721,"faster-whisper small (ct2 int8, en)",Let's pick a good spot to dig in and hold the fort.,avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/541132560.english.wav,541132560,pcm,44100,1,1.618,"faster-whisper small (ct2 int8, en)","Come on, find them.",avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/541443227.english.wav,541443227,pcm,44100,1,1.794,"faster-whisper small (ct2 int8, en)",They're coming up through the manholes.,avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/548844481.english.wav,548844481,pcm,44100,1,1.279,"faster-whisper small (ct2 int8, en)","Heads down, snipers!",avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/548918039.english.wav,548918039,pcm,44100,1,1.061,"faster-whisper small (ct2 int8, en)",It's open!,avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/551825738.english.wav,551825738,pcm,44100,1,2.164,"faster-whisper small (ct2 int8, en)","Christ, I ate these mucky twats!",avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/556095005.english.wav,556095005,pcm,44100,1,1.061,"faster-whisper small (ct2 int8, en)",It's open!,avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/559026481.english.wav,559026481,pcm,44100,1,3.503,"faster-whisper small (ct2 int8, en)","The action is the juice for me, so I'll come when this shit hits the fan.",avg_logprob=-0.37; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/562264878.english.wav,562264878,pcm,44100,1,2.544,"faster-whisper small (ct2 int8, en)","Well, thank fuck, drill's done.",avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/564377756.english.wav,564377756,pcm,44100,1,0.724,"faster-whisper small (ct2 int8, en)",We're in!,avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/565082001.english.wav,565082001,pcm,44100,1,1.807,"faster-whisper small (ct2 int8, en)","Come on, find the manager.",avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/566926260.english.wav,566926260,pcm,44100,1,0.891,"faster-whisper small (ct2 int8, en)",That's all of it.,avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/567810791.english.wav,567810791,pcm,44100,1,1.200,"faster-whisper small (ct2 int8, en)",Get moving!,avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/571306587.english.wav,571306587,pcm,44100,1,1.839,"faster-whisper small (ct2 int8, en)","Fucking hell lads, it's coming!",avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/573169030.english.wav,573169030,pcm,44100,1,1.136,"faster-whisper small (ct2 int8, en)",Spotted the mark.,avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/573726072.english.wav,573726072,pcm,44100,1,0.968,"faster-whisper small (ct2 int8, en)",Got one more.,avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/574351261.english.wav,574351261,pcm,44100,1,1.325,"faster-whisper small (ct2 int8, en)","Bullocks, turret!",avg_logprob=-0.36; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/580261319.english.wav,580261319,pcm,44100,1,1.618,"faster-whisper small (ct2 int8, en)","Come on, find them.",avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/581732268.english.wav,581732268,pcm,44100,1,1.319,"faster-whisper small (ct2 int8, en)",They're fucking stuck!,avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/583026199.english.wav,583026199,pcm,44100,1,1.622,"faster-whisper small (ct2 int8, en)",They're coming down the sides!,avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/585484490.english.wav,585484490,pcm,44100,1,1.168,"faster-whisper small (ct2 int8, en)",That's all the bags.,avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/586573938.english.wav,586573938,pcm,44100,1,1.551,"faster-whisper small (ct2 int8, en)","Come on, find him.",avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/591624186.english.wav,591624186,pcm,44100,1,1.543,"faster-whisper small (ct2 int8, en)","White, the SWAT's out!",avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/599039047.english.wav,599039047,pcm,44100,1,1.273,"faster-whisper small (ct2 int8, en)",I found a keycard.,avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/603032829.english.wav,603032829,pcm,48000,1,1.591,"faster-whisper small (ct2 int8, en)",Look out below!,avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/607658271.english.wav,607658271,pcm,44100,1,1.694,"faster-whisper small (ct2 int8, en)","Come on, find the manager.",avg_logprob=-0.21; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/609376491.english.wav,609376491,pcm,44100,1,1.334,"faster-whisper small (ct2 int8, en)",Found the keycard.,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/615233808.english.wav,615233808,pcm,44100,1,1.081,"faster-whisper small (ct2 int8, en)","Fuck, now what?",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/622709871.english.wav,622709871,pcm,44100,1,2.471,"faster-whisper small (ct2 int8, en)","Ding fucking dong, bellends!",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/630200339.english.wav,630200339,pcm,44100,1,0.666,"faster-whisper small (ct2 int8, en)",Turret!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/637710207.english.wav,637710207,pcm,44100,1,0.669,"faster-whisper small (ct2 int8, en)",Got one!,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/639702206.english.wav,639702206,pcm,44100,1,1.551,"faster-whisper small (ct2 int8, en)","Come on, find him.",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/640682113.english.wav,640682113,pcm,44100,1,1.348,"faster-whisper small (ct2 int8, en)",Found a keycard.,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/651528815.english.wav,651528815,pcm,44100,1,1.160,"faster-whisper small (ct2 int8, en)",It's finished.,avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/653623356.english.wav,653623356,pcm,44100,1,3.574,"faster-whisper small (ct2 int8, en)","Ding dong, Avon calling, get the fucking door open.",avg_logprob=-0.30; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/655143073.english.wav,655143073,pcm,44100,1,0.733,"faster-whisper small (ct2 int8, en)",Here's one.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/656361266.english.wav,656361266,pcm,44100,1,1.860,"faster-whisper small (ct2 int8, en)","Hey, the cops are taking our shit.",avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/661521492.english.wav,661521492,pcm,44100,1,0.631,"faster-whisper small (ct2 int8, en)",We're in.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/677967930.english.wav,677967930,pcm,44100,1,1.530,"faster-whisper small (ct2 int8, en)",SWAT chopper coming in.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/678326636.english.wav,678326636,pcm,44100,1,1.421,"faster-whisper small (ct2 int8, en)","Turret, fuck me!",avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/680179355.english.wav,680179355,pcm,44100,1,1.122,"faster-whisper small (ct2 int8, en)",That's all the bags.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/681641766.english.wav,681641766,pcm,44100,1,0.631,"faster-whisper small (ct2 int8, en)",We're in.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/684573105.english.wav,684573105,pcm,44100,1,1.562,"faster-whisper small (ct2 int8, en)",They're coming in from the sides.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/687335913.english.wav,687335913,pcm,44100,1,1.831,"faster-whisper small (ct2 int8, en)",Let's kickstart Plan B.,avg_logprob=-0.20; no_speech=0.02; packed
+Hoxton.7z,Hoxton,Hoxton/689129755.english.wav,689129755,pcm,44100,1,1.403,"faster-whisper small (ct2 int8, en)","Turret, watch out!",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/696299601.english.wav,696299601,pcm,44100,1,1.993,"faster-whisper small (ct2 int8, en)",Kill every fucking twat!,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/697435249.english.wav,697435249,pcm,44100,1,0.994,"faster-whisper small (ct2 int8, en)",It's finished!,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/703559530.english.wav,703559530,pcm,44100,1,1.923,"faster-whisper small (ct2 int8, en)",Murky's all over the fucking place!,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/704297843.english.wav,704297843,pcm,44100,1,1.218,"faster-whisper small (ct2 int8, en)",Now what do we do?,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/704843575.english.wav,704843575,pcm,44100,1,2.257,"faster-whisper small (ct2 int8, en)","Fucking hell, we need this door open!",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/709225259.english.wav,709225259,pcm,44100,1,1.966,"faster-whisper small (ct2 int8, en)","Listen, fuckers are in the vents!",avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/709584407.english.wav,709584407,pcm,44100,1,0.681,"faster-whisper small (ct2 int8, en)",Here's one.,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/709794538.english.wav,709794538,pcm,44100,1,0.740,"faster-whisper small (ct2 int8, en)",That's one.,avg_logprob=-0.23; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/711850322.english.wav,711850322,pcm,44100,1,1.502,"faster-whisper small (ct2 int8, en)","Oh, bollocks, a turret!",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/719172360.english.wav,719172360,pcm,44100,1,1.499,"faster-whisper small (ct2 int8, en)",They're coming through the wall.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/719198588.english.wav,719198588,pcm,44100,1,0.784,"faster-whisper small (ct2 int8, en)",Snipers.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/723289406.english.wav,723289406,pcm,44100,1,1.409,"faster-whisper small (ct2 int8, en)",They're coming down the walls.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/728429658.english.wav,728429658,pcm,44100,1,0.887,"faster-whisper small (ct2 int8, en)",Here's another.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/734155251.english.wav,734155251,pcm,44100,1,2.312,"faster-whisper small (ct2 int8, en)","Fuck me, my arseholes going.",avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/737012900.english.wav,737012900,pcm,44100,1,1.012,"faster-whisper small (ct2 int8, en)",I see the mark.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/737237601.english.wav,737237601,pcm,44100,1,1.377,"faster-whisper small (ct2 int8, en)",I've got the keycard.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/741926155.english.wav,741926155,pcm,44100,1,1.070,"faster-whisper small (ct2 int8, en)",That's all of them.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/745350316.english.wav,745350316,pcm,44100,1,0.771,"faster-whisper small (ct2 int8, en)",It's open.,avg_logprob=-0.20; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/750262057.english.wav,750262057,pcm,44100,1,17.503,"faster-whisper small (ct2 int8, en)","Listen up. This is a robbery. We don't want to harm anyone. We're after the bank's money, not yours. Your money's insured, alright? You're not gonna lose a penny. Think of your family. Don't try and be a hero. Just shut up and stay down, and this'll be over in no time.",avg_logprob=-0.17; no_speech=0.01; standalone-long
+Hoxton.7z,Hoxton,Hoxton/750532766.english.wav,750532766,pcm,44100,1,1.003,"faster-whisper small (ct2 int8, en)",Fuckin' Avum!,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/751506474.english.wav,751506474,pcm,44100,1,1.160,"faster-whisper small (ct2 int8, en)",It's finished!,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/752773978.english.wav,752773978,pcm,44100,1,1.993,"faster-whisper small (ct2 int8, en)",Kill every fuckin' twat!,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/757995384.english.wav,757995384,pcm,44100,1,1.833,"faster-whisper small (ct2 int8, en)",So much for Plan A.,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/773173335.english.wav,773173335,pcm,44100,1,1.615,"faster-whisper small (ct2 int8, en)",Let's get the cunt open!,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/776424594.english.wav,776424594,pcm,44100,1,1.505,"faster-whisper small (ct2 int8, en)",It's a fuckin' turret!,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/781712561.english.wav,781712561,pcm,44100,1,1.162,"faster-whisper small (ct2 int8, en)",SWAT turret!,avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/781788587.english.wav,781788587,pcm,44100,1,1.020,"faster-whisper small (ct2 int8, en)","Go, go!",avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/795652070.english.wav,795652070,pcm,44100,1,1.502,"faster-whisper small (ct2 int8, en)","Oh, bollocks a turret!",avg_logprob=-0.44; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/795662942.english.wav,795662942,pcm,44100,1,1.203,"faster-whisper small (ct2 int8, en)",Consider it done.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/800451940.english.wav,800451940,pcm,44100,1,1.621,"faster-whisper small (ct2 int8, en)","Oh shit, a turret!",avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/812025321.english.wav,812025321,pcm,44100,1,1.170,"faster-whisper small (ct2 int8, en)",I got a keycard!,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/812962010.english.wav,812962010,pcm,44100,1,1.099,"faster-whisper small (ct2 int8, en)",They've got a turret!,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/816589020.english.wav,816589020,pcm,44100,1,1.807,"faster-whisper small (ct2 int8, en)","Come on, find the manager.",avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/822590796.english.wav,822590796,pcm,44100,1,1.194,"faster-whisper small (ct2 int8, en)",I got a keycard.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/833717518.english.wav,833717518,pcm,44100,1,1.784,"faster-whisper small (ct2 int8, en)",The bastard's almost here.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/851244242.english.wav,851244242,pcm,44100,1,0.791,"faster-whisper small (ct2 int8, en)",We got one.,avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/856737190.english.wav,856737190,pcm,44100,1,2.422,"faster-whisper small (ct2 int8, en)","The bastard's finished, fucking get on with it.",avg_logprob=-0.24; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/866728588.english.wav,866728588,pcm,44100,1,1.479,"faster-whisper small (ct2 int8, en)",They've brought in a turret!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/885982643.english.wav,885982643,pcm,44100,1,1.794,"faster-whisper small (ct2 int8, en)",They're coming through the panels above!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/889861186.english.wav,889861186,pcm,44100,1,2.312,"faster-whisper small (ct2 int8, en)","Fuck me, my arseholes going!",avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/899261782.english.wav,899261782,pcm,44100,1,0.742,"faster-whisper small (ct2 int8, en)",One in.,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/900194921.english.wav,900194921,pcm,44100,1,1.170,"faster-whisper small (ct2 int8, en)",I've got a keycard!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/902391584.english.wav,902391584,pcm,44100,1,1.633,"faster-whisper small (ct2 int8, en)",That's what I'm talking about!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/914740589.english.wav,914740589,pcm,44100,1,1.403,"faster-whisper small (ct2 int8, en)","Turret, watch out!",avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/932961653.english.wav,932961653,pcm,44100,1,0.670,"faster-whisper small (ct2 int8, en)",On it.,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/938645468.english.wav,938645468,pcm,44100,1,0.721,"faster-whisper small (ct2 int8, en)",We're through!,avg_logprob=-0.39; no_speech=0.01; packed
+Hoxton.7z,Hoxton,Hoxton/942045117.english.wav,942045117,pcm,44100,1,1.807,"faster-whisper small (ct2 int8, en)","Come on, find the manager.",avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/946808357.english.wav,946808357,pcm,44100,1,1.162,"faster-whisper small (ct2 int8, en)","SWAT, TURRIT!",avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/948737634.english.wav,948737634,pcm,44100,1,1.784,"faster-whisper small (ct2 int8, en)",The busted's almost here.,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/964116382.english.wav,964116382,pcm,44100,1,1.209,"faster-whisper small (ct2 int8, en)",Got the keycard.,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/967018580.english.wav,967018580,pcm,44100,1,1.154,"faster-whisper small (ct2 int8, en)",One loot bag.,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/973534416.english.wav,973534416,pcm,44100,1,0.666,"faster-whisper small (ct2 int8, en)",TURRIT!,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/973854097.english.wav,973854097,pcm,44100,1,0.846,"faster-whisper small (ct2 int8, en)",That's one.,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/976817404.english.wav,976817404,pcm,44100,1,1.369,"faster-whisper small (ct2 int8, en)",I found the keycard.,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/983331022.english.wav,983331022,pcm,44100,1,1.784,"faster-whisper small (ct2 int8, en)",The busted's almost here.,avg_logprob=-0.51; no_speech=0.00; packed
+Hoxton.7z,Hoxton,Hoxton/989037109.english.wav,989037109,pcm,44100,1,0.492,"faster-whisper small (ct2 int8, en)",Alright.,avg_logprob=-0.51; no_speech=0.00; packed; sub-second
+Hoxton.7z,Hoxton,Hoxton/995014514.english.wav,995014514,pcm,44100,1,1.234,"faster-whisper small (ct2 int8, en)",Loot bag's home.,avg_logprob=-0.50; no_speech=0.00; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/1001286057.english.wav,1001286057,pcm,44100,1,0.710,"faster-whisper small (ct2 int8, en)",Bain!,avg_logprob=-0.69; no_speech=0.04; standalone-verified
+Hoxton.7z,Hoxton,Hoxton/1012671989.english.wav,1012671989,pcm,44100,1,1.556,"faster-whisper small (ct2 int8, en)",SWAT shopper incoming,avg_logprob=-0.49; no_speech=0.00; packed
+Clover.7z,Clover,Clover/984077.english.wav,984077,pcm,44100,1,2.794,"faster-whisper small (ct2 int8, en)","Computer done, thank fuck.",avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/2542655.english.wav,2542655,pcm,36000,1,0.816,"faster-whisper small (ct2 int8, en)",They're there.,avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/2618065.english.wav,2618065,pcm,44100,1,1.695,"faster-whisper small (ct2 int8, en)",They're climbing up on the outside.,avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/7435370.english.wav,7435370,pcm,44100,1,2.680,"faster-whisper small (ct2 int8, en)","Bastards are licking their wounds, back to the task.",avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/7814114.english.wav,7814114,pcm,44100,1,1.012,"faster-whisper small (ct2 int8, en)",It's finished!,avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/8643428.english.wav,8643428,pcm,44100,1,1.572,"faster-whisper small (ct2 int8, en)","We're doing great, keep it up!",avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/10748783.english.wav,10748783,pcm,44100,1,0.930,"faster-whisper small (ct2 int8, en)",It's over there.,avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/10854415.english.wav,10854415,pcm,44100,1,1.052,"faster-whisper small (ct2 int8, en)",I found the keycard.,avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/12858760.english.wav,12858760,pcm,44100,1,1.279,"faster-whisper small (ct2 int8, en)",Mind that turret gang!,avg_logprob=-0.44; no_speech=0.00; packed
+Clover.7z,Clover,Clover/13484245.english.wav,13484245,pcm,44100,1,1.125,"faster-whisper small (ct2 int8, en)",They're crawling in the vent!,avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/15488488.english.wav,15488488,pcm,44100,1,0.554,"faster-whisper small (ct2 int8, en)",On it!,avg_logprob=-0.39; no_speech=0.01; packed; sub-second
+Clover.7z,Clover,Clover/19479919.english.wav,19479919,pcm,32000,1,0.546,"faster-whisper small (ct2 int8, en)",We're in.,avg_logprob=-0.39; no_speech=0.01; packed; sub-second
+Clover.7z,Clover,Clover/21349270.english.wav,21349270,pcm,44100,1,1.403,"faster-whisper small (ct2 int8, en)",Get this fucking door open.,avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/22267504.english.wav,22267504,pcm,44100,1,1.837,"faster-whisper small (ct2 int8, en)","Alright alright, get back to work.",avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/22788702.english.wav,22788702,pcm,32000,1,1.238,"faster-whisper small (ct2 int8, en)",Find that bastard!,avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/23664044.english.wav,23664044,pcm,44100,1,0.768,"faster-whisper small (ct2 int8, en)",Consider it done.,avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/23768400.english.wav,23768400,pcm,44100,1,1.116,"faster-whisper small (ct2 int8, en)",We got the lot!,avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/27257467.english.wav,27257467,pcm,44100,1,3.232,"faster-whisper small (ct2 int8, en)","Payday, pay fucking bastard day!",avg_logprob=-0.39; no_speech=0.01; packed
+Clover.7z,Clover,Clover/29283599.english.wav,29283599,pcm,44100,1,1.801,"faster-whisper small (ct2 int8, en)","Let's have a kailey, people.",avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/31025691.english.wav,31025691,pcm,44100,1,1.833,"faster-whisper small (ct2 int8, en)",Don't slow down! Next!,avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/32587244.english.wav,32587244,pcm,36000,1,2.430,"faster-whisper small (ct2 int8, en)","Aw, what a fucking shambles.",avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/33959751.english.wav,33959751,pcm,48000,1,1.164,"faster-whisper small (ct2 int8, en)","Come on, sit down.",avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/34777366.english.wav,34777366,pcm,44100,1,0.924,"faster-whisper small (ct2 int8, en)",Keep looking.,avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/36096794.english.wav,36096794,pcm,44100,1,3.785,"faster-whisper small (ct2 int8, en)","Ha ha, get on the dance floor, lads, they're playing my song.",avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/39533804.english.wav,39533804,pcm,44100,1,3.630,"faster-whisper small (ct2 int8, en)","Oh, look at all that, making me all buttery.",avg_logprob=-0.48; no_speech=0.00; packed
+Clover.7z,Clover,Clover/40900970.english.wav,40900970,pcm,36000,1,1.563,"faster-whisper small (ct2 int8, en)",Let's open this fucking door up.,avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/41003304.english.wav,41003304,pcm,44100,1,2.428,"faster-whisper small (ct2 int8, en)",YES! FUCKING YES!,avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/41349559.english.wav,41349559,pcm,44100,1,2.428,"faster-whisper small (ct2 int8, en)",Computer has finally fucking finished.,avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/41667154.english.wav,41667154,pcm,44100,1,1.826,"faster-whisper small (ct2 int8, en)","Right, back to work.",avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/41826661.english.wav,41826661,pcm,36000,1,0.738,"faster-whisper small (ct2 int8, en)",We got it.,avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/41988566.english.wav,41988566,pcm,48000,1,1.425,"faster-whisper small (ct2 int8, en)",FUCKING YEAH!,avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/43942360.english.wav,43942360,pcm,44100,1,1.091,"faster-whisper small (ct2 int8, en)",They're coming through the wall.,avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/45248921.english.wav,45248921,pcm,44100,1,1.380,"faster-whisper small (ct2 int8, en)","Tired to fuck, lads.",avg_logprob=-0.51; no_speech=0.01; packed
+Clover.7z,Clover,Clover/46750186.english.wav,46750186,pcm,44100,1,2.088,"faster-whisper small (ct2 int8, en)","Finally fucking done, come on!",avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/50153542.english.wav,50153542,pcm,44100,1,0.820,"faster-whisper small (ct2 int8, en)",Here's one!,avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/51478909.english.wav,51478909,pcm,44100,1,1.427,"faster-whisper small (ct2 int8, en)","Alright, I see the mark.",avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/51784426.english.wav,51784426,pcm,44100,1,2.428,"faster-whisper small (ct2 int8, en)",Computer has finally fucking finished.,avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/54390839.english.wav,54390839,pcm,44100,1,0.859,"faster-whisper small (ct2 int8, en)",Come on then!,avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/55751618.english.wav,55751618,pcm,44100,1,2.280,"faster-whisper small (ct2 int8, en)",Where's that bald sack of a manager?,avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/55826860.english.wav,55826860,pcm,44100,1,0.988,"faster-whisper small (ct2 int8, en)",Mark insight!,avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/56468595.english.wav,56468595,pcm,44100,1,2.599,"faster-whisper small (ct2 int8, en)",That fucking side bag is stealing our loot!,avg_logprob=-0.29; no_speech=0.01; packed
+Clover.7z,Clover,Clover/58002812.english.wav,58002812,pcm,44100,1,0.758,"faster-whisper small (ct2 int8, en)",It's secured!,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/58657596.english.wav,58657596,pcm,44100,1,1.435,"faster-whisper small (ct2 int8, en)",Here it comes.,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/61493965.english.wav,61493965,pcm,48000,1,1.316,"faster-whisper small (ct2 int8, en)",Sit the fuck down!,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/61773173.english.wav,61773173,pcm,44100,1,1.810,"faster-whisper small (ct2 int8, en)",Bunch of Markey pricks!,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/62060943.english.wav,62060943,pcm,44100,1,3.487,"faster-whisper small (ct2 int8, en)","Bastards are licking their wounds. Back to the task, everyone.",avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/63784460.english.wav,63784460,pcm,44100,1,0.617,"faster-whisper small (ct2 int8, en)",It's here.,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/66886243.english.wav,66886243,pcm,44100,1,1.308,"faster-whisper small (ct2 int8, en)",Let's get it cracked open.,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/67409904.english.wav,67409904,pcm,44100,1,1.435,"faster-whisper small (ct2 int8, en)",Here it comes.,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/67615634.english.wav,67615634,pcm,44100,1,0.730,"faster-whisper small (ct2 int8, en)",Will do!,avg_logprob=-0.36; no_speech=0.01; packed
+Clover.7z,Clover,Clover/69136068.english.wav,69136068,pcm,44100,1,2.030,"faster-whisper small (ct2 int8, en)","Fuck me, that was loud.",avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/70840208.english.wav,70840208,pcm,44100,1,2.059,"faster-whisper small (ct2 int8, en)","Come on then, you fucking bastards.",avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/72175999.english.wav,72175999,pcm,44100,1,2.013,"faster-whisper small (ct2 int8, en)",Have we bollocks? Grab the lot.,avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/72455094.english.wav,72455094,pcm,48000,1,1.399,"faster-whisper small (ct2 int8, en)","Tired to fuck, lads.",avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/73207574.english.wav,73207574,pcm,44100,1,0.663,"faster-whisper small (ct2 int8, en)",Got one.,avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/75799291.english.wav,75799291,pcm,48000,1,2.065,"faster-whisper small (ct2 int8, en)","Come on then, you fucking bastards.",avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/76423818.english.wav,76423818,pcm,44100,1,0.987,"faster-whisper small (ct2 int8, en)",You handle it for now.,avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/76742872.english.wav,76742872,pcm,44100,1,0.692,"faster-whisper small (ct2 int8, en)",We're through.,avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/81537449.english.wav,81537449,pcm,44100,1,2.164,"faster-whisper small (ct2 int8, en)","Shit, it's a fucking turret.",avg_logprob=-0.41; no_speech=0.03; packed
+Clover.7z,Clover,Clover/81870945.english.wav,81870945,pcm,44100,1,3.638,"faster-whisper small (ct2 int8, en)","Get me on the late show, I got a great story to tell!",avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/83662900.english.wav,83662900,pcm,44100,1,0.927,"faster-whisper small (ct2 int8, en)",It's here!,avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/84902763.english.wav,84902763,pcm,44100,1,1.554,"faster-whisper small (ct2 int8, en)",Stuck! Fuck!,avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/86795703.english.wav,86795703,pcm,44100,1,1.374,"faster-whisper small (ct2 int8, en)",They're coming up through the ground!,avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/87311280.english.wav,87311280,pcm,44100,1,19.646,"faster-whisper small (ct2 int8, en)","Okay, listen up here friends, this is a robbery, we're not here to hurt anyone, we're only after the bank's money, not yours, the government insures your money, okay, you're not gonna lose a dime, think you're family and friends, they want you to come home, just stay quiet and stay down and you'll be just fine.",avg_logprob=-0.19; no_speech=0.01; standalone-long
+Clover.7z,Clover,Clover/88362990.english.wav,88362990,pcm,44100,1,0.919,"faster-whisper small (ct2 int8, en)",Got the keycard!,avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/89497667.english.wav,89497667,pcm,44100,1,2.657,"faster-whisper small (ct2 int8, en)","Keep going lads, next objective.",avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/89706456.english.wav,89706456,pcm,44100,1,2.292,"faster-whisper small (ct2 int8, en)","Okay, back to the job lads.",avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/92335975.english.wav,92335975,pcm,48000,1,1.804,"faster-whisper small (ct2 int8, en)",Let's have a kelly people!,avg_logprob=-0.25; no_speech=0.01; packed
+Clover.7z,Clover,Clover/92604587.english.wav,92604587,pcm,44100,1,1.515,"faster-whisper small (ct2 int8, en)",They're climbing in from outside.,avg_logprob=-0.32; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/94391077.english.wav,94391077,pcm,44100,1,1.618,"faster-whisper small (ct2 int8, en)",They're coming through the panels above!,avg_logprob=-0.32; no_speech=0.02; standalone-verified
+Clover.7z,Clover,Clover/95724184.english.wav,95724184,pcm,44100,1,1.425,"faster-whisper small (ct2 int8, en)",They're coming up the facade.,avg_logprob=-0.40; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/98259585.english.wav,98259585,pcm,36000,1,0.695,"faster-whisper small (ct2 int8, en)",Here it is!,avg_logprob=-0.48; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/98375774.english.wav,98375774,pcm,44100,1,2.260,"faster-whisper small (ct2 int8, en)","Come on, grab a bag, you shite.",avg_logprob=-0.35; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/105737798.english.wav,105737798,pcm,44100,1,1.157,"faster-whisper small (ct2 int8, en)",Watch that turret!,avg_logprob=-0.48; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/107016523.english.wav,107016523,pcm,44100,1,2.020,"faster-whisper small (ct2 int8, en)","Come on you bastards, back to work.",avg_logprob=-0.29; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/107436378.english.wav,107436378,pcm,44100,1,1.116,"faster-whisper small (ct2 int8, en)",This is gonna blow!,avg_logprob=-0.39; no_speech=0.04; standalone-verified
+Clover.7z,Clover,Clover/107675725.english.wav,107675725,pcm,44100,1,1.084,"faster-whisper small (ct2 int8, en)",Found a keycard!,avg_logprob=-0.42; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/107936322.english.wav,107936322,pcm,44100,1,1.485,"faster-whisper small (ct2 int8, en)",All too easy.,avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/108724544.english.wav,108724544,pcm,44100,1,0.695,"faster-whisper small (ct2 int8, en)",I hear ya.,avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/110046264.english.wav,110046264,pcm,44100,1,2.740,"faster-whisper small (ct2 int8, en)","Okay, they're regrouping, so let's get back to work.",avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/110749395.english.wav,110749395,pcm,44100,1,0.668,"faster-whisper small (ct2 int8, en)",I'll be here.,avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/111249069.english.wav,111249069,pcm,44100,1,0.640,"faster-whisper small (ct2 int8, en)",Got one.,avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/118703791.english.wav,118703791,pcm,44100,1,1.752,"faster-whisper small (ct2 int8, en)","Those crafty bastards, stop them!",avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/121719874.english.wav,121719874,pcm,44100,1,1.241,"faster-whisper small (ct2 int8, en)",They're coming in from outside.,avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/122248416.english.wav,122248416,pcm,44100,1,1.312,"faster-whisper small (ct2 int8, en)","Okay, get back to work.",avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/128054717.english.wav,128054717,pcm,44100,1,1.974,"faster-whisper small (ct2 int8, en)","Right! Get your steel out, lads!",avg_logprob=-0.15; no_speech=0.09; packed
+Clover.7z,Clover,Clover/134813528.english.wav,134813528,pcm,44100,1,0.834,"faster-whisper small (ct2 int8, en)",Let's find him.,avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/139138180.english.wav,139138180,pcm,44100,1,1.898,"faster-whisper small (ct2 int8, en)",Bollocks to the silent side anyway.,avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/144627998.english.wav,144627998,pcm,44100,1,3.984,"faster-whisper small (ct2 int8, en)","The others turn it up to 11 coppers, but I'm your number 13.",avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/144808071.english.wav,144808071,pcm,44100,1,1.348,"faster-whisper small (ct2 int8, en)",They're coming down the walls.,avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/146465649.english.wav,146465649,pcm,44100,1,3.621,"faster-whisper small (ct2 int8, en)","What were we doing again? Ah, I remember.",avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/146635287.english.wav,146635287,pcm,44100,1,2.419,"faster-whisper small (ct2 int8, en)",That fucking cop's taking our loot!,avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/151270691.english.wav,151270691,pcm,44100,1,2.190,"faster-whisper small (ct2 int8, en)",Fucking decimate these fuckers!,avg_logprob=-0.33; no_speech=0.02; packed
+Clover.7z,Clover,Clover/156672563.english.wav,156672563,pcm,44100,1,0.922,"faster-whisper small (ct2 int8, en)",I got the keycard.,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/156702996.english.wav,156702996,pcm,44100,1,0.988,"faster-whisper small (ct2 int8, en)",Search the place.,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/159304800.english.wav,159304800,pcm,44100,1,1.271,"faster-whisper small (ct2 int8, en)",They're coming up through the floor.,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/162624301.english.wav,162624301,pcm,44100,1,1.353,"faster-whisper small (ct2 int8, en)",They're coming down the sides.,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/169353615.english.wav,169353615,pcm,36000,1,0.855,"faster-whisper small (ct2 int8, en)",Here's another.,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/173283267.english.wav,173283267,pcm,48000,1,1.436,"faster-whisper small (ct2 int8, en)",YAAAHHHHH!,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/174062179.english.wav,174062179,pcm,44100,1,0.488,"faster-whisper small (ct2 int8, en)",On it.,avg_logprob=-0.40; no_speech=0.01; packed; sub-second
+Clover.7z,Clover,Clover/175460328.english.wav,175460328,pcm,44100,1,1.943,"faster-whisper small (ct2 int8, en)",Ha! Found a little shite!,avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/177804249.english.wav,177804249,pcm,44100,1,1.189,"faster-whisper small (ct2 int8, en)","It's here, it's here.",avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/179721608.english.wav,179721608,pcm,48000,1,1.292,"faster-whisper small (ct2 int8, en)","Hey, got a crowbar.",avg_logprob=-0.40; no_speech=0.01; packed
+Clover.7z,Clover,Clover/180037354.english.wav,180037354,pcm,36000,1,1.243,"faster-whisper small (ct2 int8, en)","Fuck me, a turret!",avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/181526091.english.wav,181526091,pcm,44100,1,0.866,"faster-whisper small (ct2 int8, en)",She's there!,avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/187379951.english.wav,187379951,pcm,44100,1,2.467,"faster-whisper small (ct2 int8, en)",Guys! The Phelps are taking our loot!,avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/188135428.english.wav,188135428,pcm,44100,1,1.731,"faster-whisper small (ct2 int8, en)","Keep moving lads, next!",avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/195271793.english.wav,195271793,pcm,44100,1,0.771,"faster-whisper small (ct2 int8, en)",One more!,avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/195563668.english.wav,195563668,pcm,44100,1,2.030,"faster-whisper small (ct2 int8, en)","Fuck me, that was loud!",avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/196307361.english.wav,196307361,pcm,44100,1,1.554,"faster-whisper small (ct2 int8, en)",Stuck! Fuck!,avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/197239303.english.wav,197239303,pcm,48000,1,0.551,"faster-whisper small (ct2 int8, en)",Hiding.,avg_logprob=-0.38; no_speech=0.00; packed; sub-second
+Clover.7z,Clover,Clover/199115130.english.wav,199115130,pcm,44100,1,1.541,"faster-whisper small (ct2 int8, en)",SWAT shopper incoming!,avg_logprob=-0.38; no_speech=0.00; packed
+Clover.7z,Clover,Clover/200985270.english.wav,200985270,pcm,36000,1,0.898,"faster-whisper small (ct2 int8, en)",Find her!,avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/202397844.english.wav,202397844,pcm,44100,1,1.911,"faster-whisper small (ct2 int8, en)",Plan A was a lot of shite anyway!,avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/202854749.english.wav,202854749,pcm,44100,1,0.582,"faster-whisper small (ct2 int8, en)",It's open.,avg_logprob=-0.31; no_speech=0.03; packed; sub-second
+Clover.7z,Clover,Clover/204093405.english.wav,204093405,pcm,44100,1,1.964,"faster-whisper small (ct2 int8, en)","Keycards, fuckin' love them!",avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/205531674.english.wav,205531674,pcm,48000,1,0.916,"faster-whisper small (ct2 int8, en)",For Ireland!,avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/206206451.english.wav,206206451,pcm,44100,1,1.650,"faster-whisper small (ct2 int8, en)","Find it, now!",avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/211946421.english.wav,211946421,pcm,48000,1,0.545,"faster-whisper small (ct2 int8, en)",Hurry up.,avg_logprob=-0.31; no_speech=0.03; packed; sub-second
+Clover.7z,Clover,Clover/214045319.english.wav,214045319,pcm,44100,1,1.252,"faster-whisper small (ct2 int8, en)",Just find the mark!,avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/214736687.english.wav,214736687,pcm,44100,1,1.694,"faster-whisper small (ct2 int8, en)","Fuck me, Markies!",avg_logprob=-0.31; no_speech=0.03; packed
+Clover.7z,Clover,Clover/215301967.english.wav,215301967,pcm,48000,1,1.521,"faster-whisper small (ct2 int8, en)","Come on then, you bastards!",avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/215345257.english.wav,215345257,pcm,36000,1,1.563,"faster-whisper small (ct2 int8, en)",Let's open this fucking door up.,avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/217821459.english.wav,217821459,pcm,44100,1,3.657,"faster-whisper small (ct2 int8, en)","Right, where were we up to? Oh, I...",avg_logprob=-0.56; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/218177576.english.wav,218177576,pcm,44100,1,1.194,"faster-whisper small (ct2 int8, en)",There! Leg it!,avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/219159989.english.wav,219159989,pcm,44100,1,0.421,"faster-whisper small (ct2 int8, en)",Got it.,avg_logprob=-0.44; no_speech=0.05; packed; sub-second
+Clover.7z,Clover,Clover/219992069.english.wav,219992069,pcm,44100,1,0.676,"faster-whisper small (ct2 int8, en)",We're on it.,avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/222823878.english.wav,222823878,pcm,44100,1,1.308,"faster-whisper small (ct2 int8, en)",Let's get it cracked open.,avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/222954621.english.wav,222954621,pcm,44100,1,0.805,"faster-whisper small (ct2 int8, en)",We're through!,avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/223503450.english.wav,223503450,pcm,44100,1,1.473,"faster-whisper small (ct2 int8, en)",Fecating's here!,avg_logprob=-0.44; no_speech=0.05; packed
+Clover.7z,Clover,Clover/223654799.english.wav,223654799,pcm,44100,1,1.485,"faster-whisper small (ct2 int8, en)","Onward! Come on, lads!",avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/224006008.english.wav,224006008,pcm,44100,1,1.191,"faster-whisper small (ct2 int8, en)",Let's have a hooly!,avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/224634132.english.wav,224634132,pcm,44100,1,1.203,"faster-whisper small (ct2 int8, en)",Watch that turret!,avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/225556590.english.wav,225556590,pcm,44100,1,1.427,"faster-whisper small (ct2 int8, en)","Alright, I see the mark.",avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/225715862.english.wav,225715862,pcm,44100,1,1.152,"faster-whisper small (ct2 int8, en)",They're coming in from above!,avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/231873419.english.wav,231873419,pcm,44100,1,2.419,"faster-whisper small (ct2 int8, en)","Jesus, what a stink!",avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/232269557.english.wav,232269557,pcm,44100,1,1.845,"faster-whisper small (ct2 int8, en)",Finally found one!,avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/234135640.english.wav,234135640,pcm,44100,1,2.618,"faster-whisper small (ct2 int8, en)",They're grabbing the bags! That's fucking out of order!,avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/238231034.english.wav,238231034,pcm,44100,1,1.505,"faster-whisper small (ct2 int8, en)","Come on then, you bastards!",avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/238679178.english.wav,238679178,pcm,44100,1,2.508,"faster-whisper small (ct2 int8, en)",Ha! They're fucking grabbing our goodies!,avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/241560039.english.wav,241560039,pcm,44100,1,1.801,"faster-whisper small (ct2 int8, en)",Fucking ears are ringing!,avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/242149895.english.wav,242149895,pcm,44100,1,0.533,"faster-whisper small (ct2 int8, en)",Get him!,avg_logprob=-0.32; no_speech=0.03; packed; sub-second
+Clover.7z,Clover,Clover/248402534.english.wav,248402534,pcm,44100,1,2.956,"faster-whisper small (ct2 int8, en)","Oh, long arm of the law is reaching for us.",avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/254369340.english.wav,254369340,pcm,44100,1,1.739,"faster-whisper small (ct2 int8, en)","Ah, we're not, come on now!",avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/256246912.english.wav,256246912,pcm,44100,1,0.953,"faster-whisper small (ct2 int8, en)",We got it!,avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/257160944.english.wav,257160944,pcm,44100,1,0.848,"faster-whisper small (ct2 int8, en)",Okay!,avg_logprob=-0.32; no_speech=0.03; packed
+Clover.7z,Clover,Clover/257504945.english.wav,257504945,pcm,44100,1,2.602,"faster-whisper small (ct2 int8, en)",Glad I didn't have to pick that one in the middle of a fire fight.,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/260920072.english.wav,260920072,pcm,44100,1,1.075,"faster-whisper small (ct2 int8, en)",For freedom!,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/263514516.english.wav,263514516,pcm,44100,1,0.794,"faster-whisper small (ct2 int8, en)",I hear ya!,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/264035371.english.wav,264035371,pcm,44100,1,0.855,"faster-whisper small (ct2 int8, en)",Found it.,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/267774570.english.wav,267774570,pcm,44100,1,1.749,"faster-whisper small (ct2 int8, en)","Right, we're here to do a job.",avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/269574794.english.wav,269574794,pcm,44100,1,1.238,"faster-whisper small (ct2 int8, en)",Another one down.,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/274578548.english.wav,274578548,pcm,44100,1,1.218,"faster-whisper small (ct2 int8, en)",The police are here.,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/274927553.english.wav,274927553,pcm,44100,1,1.464,"faster-whisper small (ct2 int8, en)",Package delivered!,avg_logprob=-0.20; no_speech=0.00; packed
+Clover.7z,Clover,Clover/276928109.english.wav,276928109,pcm,32000,1,0.454,"faster-whisper small (ct2 int8, en)",Done.,avg_logprob=-0.20; no_speech=0.00; packed; sub-second
+Clover.7z,Clover,Clover/280361059.english.wav,280361059,pcm,44100,1,1.964,"faster-whisper small (ct2 int8, en)","Hold on to your bollocks, lads!",avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/281386027.english.wav,281386027,pcm,44100,1,1.403,"faster-whisper small (ct2 int8, en)",Get this fucking door open.,avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/287030149.english.wav,287030149,pcm,44100,1,0.848,"faster-whisper small (ct2 int8, en)",Okay!,avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/288267128.english.wav,288267128,pcm,44100,1,2.502,"faster-whisper small (ct2 int8, en)","Right, we're here to do a job. Back to it.",avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/291388602.english.wav,291388602,pcm,44100,1,1.216,"faster-whisper small (ct2 int8, en)","Oh, come on!",avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/291877690.english.wav,291877690,pcm,32000,1,0.862,"faster-whisper small (ct2 int8, en)",Got enough?,avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/294900691.english.wav,294900691,pcm,44100,1,0.829,"faster-whisper small (ct2 int8, en)",It's finished.,avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/298244876.english.wav,298244876,pcm,44100,1,1.766,"faster-whisper small (ct2 int8, en)","Shit, it's a turret!",avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/309656225.english.wav,309656225,pcm,44100,1,1.479,"faster-whisper small (ct2 int8, en)",Drills all done!,avg_logprob=-0.41; no_speech=0.01; packed
+Clover.7z,Clover,Clover/309758786.english.wav,309758786,pcm,44100,1,2.503,"faster-whisper small (ct2 int8, en)","Look up, they're coming through the skylights.",avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/315497661.english.wav,315497661,pcm,44100,1,0.636,"faster-whisper small (ct2 int8, en)",It's in!,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/315821860.english.wav,315821860,pcm,36000,1,1.072,"faster-whisper small (ct2 int8, en)",Cover your ears.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/318722994.english.wav,318722994,pcm,44100,1,1.210,"faster-whisper small (ct2 int8, en)",Cops just arrived.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/325362077.english.wav,325362077,pcm,44100,1,1.786,"faster-whisper small (ct2 int8, en)",Just shoot the fucking thing.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/326287921.english.wav,326287921,pcm,36000,1,1.051,"faster-whisper small (ct2 int8, en)",Got one more.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/327278773.english.wav,327278773,pcm,44100,1,1.566,"faster-whisper small (ct2 int8, en)",We got a SWAT fan coming.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/330686137.english.wav,330686137,pcm,36000,1,1.364,"faster-whisper small (ct2 int8, en)",Grab a bag and leg it.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/331920203.english.wav,331920203,pcm,44100,1,0.768,"faster-whisper small (ct2 int8, en)",Consider it done.,avg_logprob=-0.26; no_speech=0.04; packed
+Clover.7z,Clover,Clover/336435307.english.wav,336435307,pcm,44100,1,1.113,"faster-whisper small (ct2 int8, en)",I've found a keycard.,avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/336513581.english.wav,336513581,pcm,44100,1,2.419,"faster-whisper small (ct2 int8, en)","Jesus, what a stink!",avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/336550583.english.wav,336550583,pcm,44100,1,0.834,"faster-whisper small (ct2 int8, en)",Let's find him.,avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/339213697.english.wav,339213697,pcm,44100,1,0.821,"faster-whisper small (ct2 int8, en)",We got company.,avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/340155973.english.wav,340155973,pcm,44100,1,1.569,"faster-whisper small (ct2 int8, en)","Right, what's next?",avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/341444529.english.wav,341444529,pcm,44100,1,2.487,"faster-whisper small (ct2 int8, en)","Alright, come on you bastards, back to work.",avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/343648231.english.wav,343648231,pcm,44100,1,0.779,"faster-whisper small (ct2 int8, en)",He's there.,avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/343759118.english.wav,343759118,pcm,44100,1,0.971,"faster-whisper small (ct2 int8, en)",Let's go lads.,avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/344186881.english.wav,344186881,pcm,44100,1,1.395,"faster-whisper small (ct2 int8, en)","Right, what's next?",avg_logprob=-0.24; no_speech=0.01; packed
+Clover.7z,Clover,Clover/344877329.english.wav,344877329,pcm,44100,1,0.834,"faster-whisper small (ct2 int8, en)",What's next?,avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/347971179.english.wav,347971179,pcm,44100,1,0.791,"faster-whisper small (ct2 int8, en)",Towers?,avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/348260809.english.wav,348260809,pcm,44100,1,2.312,"faster-whisper small (ct2 int8, en)",Finally fucking found it!,avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/348795516.english.wav,348795516,pcm,36000,1,2.430,"faster-whisper small (ct2 int8, en)","Aw, what a fucking shambles.",avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/365706190.english.wav,365706190,pcm,32000,1,0.602,"faster-whisper small (ct2 int8, en)",We're done.,avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/366060585.english.wav,366060585,pcm,44100,1,0.289,"faster-whisper small (ct2 int8, en)",jump,avg_logprob=-0.39; no_speech=0.19; standalone-verified; sub-second
+Clover.7z,Clover,Clover/368436819.english.wav,368436819,pcm,44100,1,2.527,"faster-whisper small (ct2 int8, en)","Fuck me, what's that smell?",avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/369119860.english.wav,369119860,pcm,44100,1,1.501,"faster-whisper small (ct2 int8, en)",They're climbing down outside.,avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/371276595.english.wav,371276595,pcm,44100,1,2.705,"faster-whisper small (ct2 int8, en)",Hey! They're fucking taking our stuff!,avg_logprob=-0.30; no_speech=0.02; packed
+Clover.7z,Clover,Clover/372207586.english.wav,372207586,pcm,44100,1,0.988,"faster-whisper small (ct2 int8, en)",Mark insite.,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/374501696.english.wav,374501696,pcm,44100,1,1.097,"faster-whisper small (ct2 int8, en)",It's secured.,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/378938337.english.wav,378938337,pcm,44100,1,0.861,"faster-whisper small (ct2 int8, en)",The pigs are here.,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/386928550.english.wav,386928550,pcm,44100,1,0.666,"faster-whisper small (ct2 int8, en)",Bain!,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/387665441.english.wav,387665441,pcm,48000,1,1.196,"faster-whisper small (ct2 int8, en)",Let's have a hooly!,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/387792174.english.wav,387792174,pcm,44100,1,2.750,"faster-whisper small (ct2 int8, en)","It's a marathon, not a sprint, next objective.",avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/387902556.english.wav,387902556,pcm,44100,1,0.933,"faster-whisper small (ct2 int8, en)",It's done!,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/389921467.english.wav,389921467,pcm,32000,1,1.238,"faster-whisper small (ct2 int8, en)",Find that bastard.,avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/392644670.english.wav,392644670,pcm,44100,1,3.540,"faster-whisper small (ct2 int8, en)","Well, spank my bollocks, the drill is done.",avg_logprob=-0.30; no_speech=0.00; packed
+Clover.7z,Clover,Clover/393309057.english.wav,393309057,pcm,44100,1,1.101,"faster-whisper small (ct2 int8, en)",The pigs are here!,avg_logprob=-0.41; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/394900412.english.wav,394900412,pcm,44100,1,1.390,"faster-whisper small (ct2 int8, en)",They're coming down the facade.,avg_logprob=-0.37; no_speech=0.02; standalone-verified
+Clover.7z,Clover,Clover/401483442.english.wav,401483442,pcm,44100,1,1.467,"faster-whisper small (ct2 int8, en)",SWAT van coming in.,avg_logprob=-0.28; no_speech=0.01; packed
+Clover.7z,Clover,Clover/402891999.english.wav,402891999,pcm,44100,1,1.853,"faster-whisper small (ct2 int8, en)","Ha, let's see what you got then.",avg_logprob=-0.28; no_speech=0.01; packed
+Clover.7z,Clover,Clover/402955944.english.wav,402955944,pcm,44100,1,1.499,"faster-whisper small (ct2 int8, en)",Let's open this motherfucker up.,avg_logprob=-0.28; no_speech=0.01; packed
+Clover.7z,Clover,Clover/403289080.english.wav,403289080,pcm,44100,1,1.779,"faster-whisper small (ct2 int8, en)",Still got a job to do gang.,avg_logprob=-0.28; no_speech=0.01; packed
+Clover.7z,Clover,Clover/406333997.english.wav,406333997,pcm,44100,1,1.154,"faster-whisper small (ct2 int8, en)",We're inside.,avg_logprob=-0.28; no_speech=0.01; packed
+Clover.7z,Clover,Clover/408733919.english.wav,408733919,pcm,44100,1,0.666,"faster-whisper small (ct2 int8, en)",Bain.,avg_logprob=-0.28; no_speech=0.01; packed
+Clover.7z,Clover,Clover/410639428.english.wav,410639428,pcm,44100,1,1.548,"faster-whisper small (ct2 int8, en)",And it's that easy!,avg_logprob=-0.38; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/414663066.english.wav,414663066,pcm,44100,1,2.569,"faster-whisper small (ct2 int8, en)","For me, the action is the juice.",avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/414676319.english.wav,414676319,pcm,44100,1,0.965,"faster-whisper small (ct2 int8, en)",They're on the roof!,avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/415998431.english.wav,415998431,pcm,44100,1,1.711,"faster-whisper small (ct2 int8, en)",I think there's swats in the vents!,avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/423610058.english.wav,423610058,pcm,44100,1,0.858,"faster-whisper small (ct2 int8, en)",Delivered!,avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/425117882.english.wav,425117882,pcm,44100,1,0.747,"faster-whisper small (ct2 int8, en)",We're in!,avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/433004083.english.wav,433004083,pcm,44100,1,3.367,"faster-whisper small (ct2 int8, en)","Chop fucking chop, you malignant little shite!",avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/438313021.english.wav,438313021,pcm,44100,1,2.590,"faster-whisper small (ct2 int8, en)",The bastard lot fucking grand.,avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/439877806.english.wav,439877806,pcm,36000,1,1.520,"faster-whisper small (ct2 int8, en)",Don't lose your focus.,avg_logprob=-0.27; no_speech=0.00; packed
+Clover.7z,Clover,Clover/444195778.english.wav,444195778,pcm,44100,1,0.968,"faster-whisper small (ct2 int8, en)",One down!,avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/444829884.english.wav,444829884,pcm,44100,1,1.499,"faster-whisper small (ct2 int8, en)",Let's open this motherfucker up.,avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/445525143.english.wav,445525143,pcm,44100,1,1.801,"faster-whisper small (ct2 int8, en)","Wait, fuckers are in the vents!",avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/476554976.english.wav,476554976,pcm,44100,1,1.131,"faster-whisper small (ct2 int8, en)",I got a keycard.,avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/477912774.english.wav,477912774,pcm,44100,1,3.049,"faster-whisper small (ct2 int8, en)","Thank fuck that bastard's finished, now move!",avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/478946514.english.wav,478946514,pcm,44100,1,0.997,"faster-whisper small (ct2 int8, en)",Getting out this way!,avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/479544500.english.wav,479544500,pcm,36000,1,0.628,"faster-whisper small (ct2 int8, en)",It's done.,avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/484100309.english.wav,484100309,pcm,36000,1,0.421,"faster-whisper small (ct2 int8, en)",Done!,avg_logprob=-0.46; no_speech=0.01; packed; sub-second
+Clover.7z,Clover,Clover/485372726.english.wav,485372726,pcm,44100,1,0.871,"faster-whisper small (ct2 int8, en)",Case to joint.,avg_logprob=-0.46; no_speech=0.01; packed
+Clover.7z,Clover,Clover/486410640.english.wav,486410640,pcm,36000,1,1.364,"faster-whisper small (ct2 int8, en)",Grab a bag and leg it.,avg_logprob=-0.33; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/490046591.english.wav,490046591,pcm,44100,1,1.252,"faster-whisper small (ct2 int8, en)",Just find the mark!,avg_logprob=-0.42; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/509199965.english.wav,509199965,pcm,44100,1,1.560,"faster-whisper small (ct2 int8, en)","Ah, bollocks, turret!",avg_logprob=-0.52; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/514968952.english.wav,514968952,pcm,44100,1,0.930,"faster-whisper small (ct2 int8, en)",It's over there!,avg_logprob=-0.36; no_speech=0.02; standalone-verified
+Clover.7z,Clover,Clover/519336198.english.wav,519336198,pcm,36000,1,0.880,"faster-whisper small (ct2 int8, en)",Another one!,avg_logprob=-0.47; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/526571077.english.wav,526571077,pcm,44100,1,1.752,"faster-whisper small (ct2 int8, en)","Back to the grindstone, lads.",avg_logprob=-0.39; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/526645673.english.wav,526645673,pcm,44100,1,1.194,"faster-whisper small (ct2 int8, en)",There! Leggis!,avg_logprob=-0.71; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/536767897.english.wav,536767897,pcm,44100,1,0.702,"faster-whisper small (ct2 int8, en)",We're on it!,avg_logprob=-0.36; no_speech=0.02; standalone-verified
+Clover.7z,Clover,Clover/546303548.english.wav,546303548,pcm,44100,1,1.672,"faster-whisper small (ct2 int8, en)",I'm ready when the shooting starts.,avg_logprob=-0.23; no_speech=0.01; packed
+Clover.7z,Clover,Clover/546620503.english.wav,546620503,pcm,44100,1,1.445,"faster-whisper small (ct2 int8, en)",They're coming through the wall panels.,avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/548471881.english.wav,548471881,pcm,44100,1,0.554,"faster-whisper small (ct2 int8, en)",On it!,avg_logprob=-0.22; no_speech=0.01; packed; sub-second
+Clover.7z,Clover,Clover/554999969.english.wav,554999969,pcm,44100,1,2.042,"faster-whisper small (ct2 int8, en)",Wipe these culties out!,avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/565586898.english.wav,565586898,pcm,44100,1,1.319,"faster-whisper small (ct2 int8, en)",Fuckers stuck!,avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/571948200.english.wav,571948200,pcm,44100,1,1.046,"faster-whisper small (ct2 int8, en)",Found another one.,avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/574705422.english.wav,574705422,pcm,44100,1,1.415,"faster-whisper small (ct2 int8, en)","Come on, let's open the door.",avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/580507468.english.wav,580507468,pcm,44100,1,3.386,"faster-whisper small (ct2 int8, en)","Shite, I'm fucking shitting bricks over here.",avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/584071442.english.wav,584071442,pcm,44100,1,0.758,"faster-whisper small (ct2 int8, en)",Got it!,avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/588893819.english.wav,588893819,pcm,44100,1,0.977,"faster-whisper small (ct2 int8, en)",Got a keycard!,avg_logprob=-0.22; no_speech=0.01; packed
+Clover.7z,Clover,Clover/591401651.english.wav,591401651,pcm,44100,1,1.441,"faster-whisper small (ct2 int8, en)",Here's a feckin' thing.,avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/591583148.english.wav,591583148,pcm,36000,1,0.756,"faster-whisper small (ct2 int8, en)",Found one.,avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/593202690.english.wav,593202690,pcm,44100,1,2.149,"faster-whisper small (ct2 int8, en)",Feels almost dishonest.,avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/594865523.english.wav,594865523,pcm,44100,1,1.786,"faster-whisper small (ct2 int8, en)",We got a helicopter inbound!,avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/595200289.english.wav,595200289,pcm,44100,1,1.189,"faster-whisper small (ct2 int8, en)","It's here, it's here.",avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/598041468.english.wav,598041468,pcm,44100,1,0.903,"faster-whisper small (ct2 int8, en)",For Ireland!,avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/603803621.english.wav,603803621,pcm,44100,1,4.091,"faster-whisper small (ct2 int8, en)","Swipe, beep, open makes our job easy.",avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/611691729.english.wav,611691729,pcm,44100,1,0.898,"faster-whisper small (ct2 int8, en)",We're inside.,avg_logprob=-0.26; no_speech=0.00; packed
+Clover.7z,Clover,Clover/612558409.english.wav,612558409,pcm,36000,1,2.014,"faster-whisper small (ct2 int8, en)","Next objective, c'mon, no dawdlers.",avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/619543602.english.wav,619543602,pcm,44100,1,0.295,"faster-whisper small (ct2 int8, en)",Jump!,avg_logprob=-0.42; no_speech=0.05; packed; sub-second
+Clover.7z,Clover,Clover/632919654.english.wav,632919654,pcm,44100,1,2.174,"faster-whisper small (ct2 int8, en)",Look up! They're coming from the ceiling!,avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/634598482.english.wav,634598482,pcm,36000,1,0.731,"faster-whisper small (ct2 int8, en)",We got one.,avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/638763759.english.wav,638763759,pcm,44100,1,1.406,"faster-whisper small (ct2 int8, en)",It's in the vehicle!,avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/646266841.english.wav,646266841,pcm,32000,1,0.798,"faster-whisper small (ct2 int8, en)",We got one.,avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/655901962.english.wav,655901962,pcm,44100,1,1.030,"faster-whisper small (ct2 int8, en)",Secured!,avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/657505002.english.wav,657505002,pcm,44100,1,1.982,"faster-whisper small (ct2 int8, en)","Well, you can count on me when this shit hits the fan.",avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/657591487.english.wav,657591487,pcm,36000,1,0.962,"faster-whisper small (ct2 int8, en)",Breached!,avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/658377782.english.wav,658377782,pcm,36000,1,0.994,"faster-whisper small (ct2 int8, en)","Keep at it, lads.",avg_logprob=-0.42; no_speech=0.05; packed
+Clover.7z,Clover,Clover/665456319.english.wav,665456319,pcm,44100,1,0.460,"faster-whisper small (ct2 int8, en)",Alright.,avg_logprob=-0.45; no_speech=0.03; packed; sub-second
+Clover.7z,Clover,Clover/671257807.english.wav,671257807,pcm,44100,1,0.866,"faster-whisper small (ct2 int8, en)",She's there.,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/674018339.english.wav,674018339,pcm,48000,1,1.095,"faster-whisper small (ct2 int8, en)",For freedom!,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/684709038.english.wav,684709038,pcm,44100,1,0.919,"faster-whisper small (ct2 int8, en)",Wipe him out.,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/689360313.english.wav,689360313,pcm,44100,1,0.511,"faster-whisper small (ct2 int8, en)",We'll do.,avg_logprob=-0.45; no_speech=0.03; packed; sub-second
+Clover.7z,Clover,Clover/697451864.english.wav,697451864,pcm,44100,1,2.698,"faster-whisper small (ct2 int8, en)",I'll come save you later on when they start shooting.,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/703545329.english.wav,703545329,pcm,44100,1,1.319,"faster-whisper small (ct2 int8, en)",Fuckers stuck!,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/711698670.english.wav,711698670,pcm,44100,1,1.145,"faster-whisper small (ct2 int8, en)",So what the fuck now?,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/726255546.english.wav,726255546,pcm,44100,1,0.848,"faster-whisper small (ct2 int8, en)",Alright!,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/732818950.english.wav,732818950,pcm,44100,1,0.730,"faster-whisper small (ct2 int8, en)",We'll do.,avg_logprob=-0.45; no_speech=0.03; packed
+Clover.7z,Clover,Clover/733847495.english.wav,733847495,pcm,44100,1,2.559,"faster-whisper small (ct2 int8, en)",Sometimes it's easier to make your own door!,avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/735711319.english.wav,735711319,pcm,44100,1,2.280,"faster-whisper small (ct2 int8, en)",Where's that bald sack of a manager?,avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/739454717.english.wav,739454717,pcm,32000,1,1.122,"faster-whisper small (ct2 int8, en)","Right, get back.",avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/743400419.english.wav,743400419,pcm,44100,1,0.779,"faster-whisper small (ct2 int8, en)",He's there!,avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/746144194.english.wav,746144194,pcm,44100,1,1.354,"faster-whisper small (ct2 int8, en)","SWAT, TORRIT!",avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/759075224.english.wav,759075224,pcm,44100,1,2.220,"faster-whisper small (ct2 int8, en)",I'll come save you later on when the shooting starts.,avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/760352048.english.wav,760352048,pcm,44100,1,3.386,"faster-whisper small (ct2 int8, en)","SHIT, I'm fucking shitting bricks over here!",avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/769440597.english.wav,769440597,pcm,44100,1,1.126,"faster-whisper small (ct2 int8, en)",Now you go off on your own.,avg_logprob=-0.50; no_speech=0.00; packed
+Clover.7z,Clover,Clover/783065564.english.wav,783065564,pcm,44100,1,1.220,"faster-whisper small (ct2 int8, en)",Let's open this shite.,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/802759044.english.wav,802759044,pcm,44100,1,0.692,"faster-whisper small (ct2 int8, en)",I'll wait here.,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/805723685.english.wav,805723685,pcm,44100,1,0.971,"faster-whisper small (ct2 int8, en)",Let's go lads.,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/810403242.english.wav,810403242,pcm,44100,1,0.853,"faster-whisper small (ct2 int8, en)",It's delivered!,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/819014126.english.wav,819014126,pcm,48000,1,1.036,"faster-whisper small (ct2 int8, en)",Found a crowbar.,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/825619540.english.wav,825619540,pcm,44100,1,0.430,"faster-whisper small (ct2 int8, en)",Okay.,avg_logprob=-0.42; no_speech=0.07; packed; sub-second
+Clover.7z,Clover,Clover/828623320.english.wav,828623320,pcm,44100,1,0.794,"faster-whisper small (ct2 int8, en)",I hear ya!,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/830007036.english.wav,830007036,pcm,44100,1,3.657,"faster-whisper small (ct2 int8, en)","Ha ha, shite! Cops are fucking grabbing our stuff!",avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/836718046.english.wav,836718046,pcm,44100,1,1.154,"faster-whisper small (ct2 int8, en)",Cops just arrived.,avg_logprob=-0.42; no_speech=0.07; packed
+Clover.7z,Clover,Clover/840368235.english.wav,840368235,pcm,32000,1,0.570,"faster-whisper small (ct2 int8, en)",We're done.,avg_logprob=-0.42; no_speech=0.07; packed; sub-second
+Clover.7z,Clover,Clover/850523955.english.wav,850523955,pcm,44100,1,1.014,"faster-whisper small (ct2 int8, en)",Incoming.,avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/855960174.english.wav,855960174,pcm,44100,1,0.511,"faster-whisper small (ct2 int8, en)",Will do.,avg_logprob=-0.35; no_speech=0.05; packed; sub-second
+Clover.7z,Clover,Clover/857644717.english.wav,857644717,pcm,44100,1,2.043,"faster-whisper small (ct2 int8, en)","Christ, it's like watching Shide Troy!",avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/859195861.english.wav,859195861,pcm,44100,1,1.398,"faster-whisper small (ct2 int8, en)",Mind that turret gang!,avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/869908475.english.wav,869908475,pcm,44100,1,1.145,"faster-whisper small (ct2 int8, en)",So what the fuck now?,avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/901911264.english.wav,901911264,pcm,44100,1,1.014,"faster-whisper small (ct2 int8, en)",Incoming.,avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/912070819.english.wav,912070819,pcm,44100,1,0.676,"faster-whisper small (ct2 int8, en)",We're on it.,avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/912364528.english.wav,912364528,pcm,44100,1,0.430,"faster-whisper small (ct2 int8, en)",Okay.,avg_logprob=-0.35; no_speech=0.05; packed; sub-second
+Clover.7z,Clover,Clover/928618219.english.wav,928618219,pcm,44100,1,1.415,"faster-whisper small (ct2 int8, en)","Come on, let's open the door.",avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/933531306.english.wav,933531306,pcm,44100,1,0.791,"faster-whisper small (ct2 int8, en)",It's open!,avg_logprob=-0.35; no_speech=0.05; packed
+Clover.7z,Clover,Clover/933679249.english.wav,933679249,pcm,44100,1,0.974,"faster-whisper small (ct2 int8, en)",We'll take care of it.,avg_logprob=-0.31; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/944113688.english.wav,944113688,pcm,44100,1,1.115,"faster-whisper small (ct2 int8, en)",It's at the drop!,avg_logprob=-0.39; no_speech=0.01; standalone-verified
+Clover.7z,Clover,Clover/947534008.english.wav,947534008,pcm,44100,1,1.598,"faster-whisper small (ct2 int8, en)",Shite's brought in a turret.,avg_logprob=-0.50; no_speech=0.00; standalone-verified
+Clover.7z,Clover,Clover/953614778.english.wav,953614778,pcm,44100,1,0.848,"faster-whisper small (ct2 int8, en)",All right!,avg_logprob=-0.82; no_speech=0.02; standalone-verified
+Clover.7z,Clover,Clover/965785019.english.wav,965785019,pcm,44100,1,0.702,"faster-whisper small (ct2 int8, en)",We're on it!,avg_logprob=-0.36; no_speech=0.02; standalone-verified
+Clover.7z,Clover,Clover/984921731.english.wav,984921731,pcm,44100,1,1.519,"faster-whisper small (ct2 int8, en)",Marky's over here.,avg_logprob=-0.36; no_speech=0.01; packed
