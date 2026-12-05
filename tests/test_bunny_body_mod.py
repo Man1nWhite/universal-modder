@@ -278,9 +278,32 @@ def test_atlas_preserves_texel_identity_and_bone_local_geometry():
             assert np.max(np.abs(mapped_px - expected_px)) < 1e-3, slot
 
         # Hips-local vertex parity: the TPP unit whole, then the FPS unit outboard of the cut.
+        # The one deliberate difference is the centre-seam stitch (D136): the builder's own
+        # stitch, applied to the source drawable here, names the vertices allowed to differ.
         src_hips = next(src_worlds[i][3, :3] for i, o in src_objs.items() if o["name_hash"] == hips_hash)
         dst_hips = next(dst_worlds[i][3, :3] for i, o in dst_objs.items() if o["name_hash"] == hips_hash)
-        assert np.max(np.abs((np.asarray(src_geo["verts"]) - src_hips) - (np.asarray(dst_geo["verts"]) - dst_hips))) < 1e-4
+        src_local = np.asarray(src_geo["verts"], dtype=np.float64) - src_hips
+        dst_local = np.asarray(dst_geo["verts"], dtype=np.float64) - dst_hips
+        packed_src = bbm._extract_office_drawable(mf_src, g_body_hash, remap_atlas=True)
+        assert np.allclose(
+            np.asarray(packed_src["verts"], dtype=np.float64) - np.asarray(packed_src["hips_pos"]),
+            src_local, atol=1e-4,
+        )
+        stitched = bbm.stitch_center_seam(packed_src, skin_only=True)
+        seam_idx = np.where(
+            np.abs(
+                np.asarray(stitched["verts"], dtype=np.float64)
+                - np.asarray(packed_src["verts"], dtype=np.float64)
+            ).max(axis=1) > 0
+        )[0]
+        assert len(seam_idx) > 0
+        delta = dst_local - src_local
+        off_seam = np.ones(len(delta), dtype=bool)
+        off_seam[seam_idx] = False
+        assert np.max(np.abs(delta[off_seam])) < 1e-4
+        # the seam vertices move in x alone, and land on the centre plane
+        assert np.max(np.abs(delta[seam_idx][:, 1:])) < 1e-4
+        assert np.max(np.abs(dst_local[seam_idx, 0])) < 1e-4
 
         mf_src_fps = dm.ModelFile.read(src.read("OfficeSuite/assets/units/officesuite/skins/officesuite/fps_officesuite.model"))
         mf_dst_fps = dm.ModelFile.read(zf.read(f"{PREFIX}{UNIT_ROOT}/{FPS_UNIT}/{FPS_UNIT}.model"))
@@ -365,12 +388,34 @@ def test_tangents_sbody_headers_and_bc3_mip_chain_invariants():
             mf_dst.by_id(dm.decode_passthroughgp(mf_dst.by_id(s_body_md_dst["passthroughgp"]).payload)["geometry"]).payload
         )
 
-        # Stored tangent vectors must survive atlas UV affine remap unflipped.
+        # Stored tangent vectors must survive atlas UV affine remap unflipped. The centre-seam
+        # stitch (D136) is the one exception: the seam vertices' tangents are recomputed from
+        # the stitched sliver triangles and may swing (the skin normal map there is near-flat,
+        # so the frame barely matters); they must still land finite and non-degenerate.
+        packed_src = bbm._extract_office_drawable(mf_src, dm.hash64("g_body"), remap_atlas=True)
+        stitched = bbm.stitch_center_seam(packed_src, skin_only=True)
+        seam_idx = np.where(
+            np.abs(
+                np.asarray(stitched["verts"], dtype=np.float64)
+                - np.asarray(packed_src["verts"], dtype=np.float64)
+            ).max(axis=1) > 0
+        )[0]
+        assert len(seam_idx) > 0
+        assert float(np.abs(np.asarray(dst_geo["verts"], dtype=np.float64)[seam_idx, 0]).max()) < 1e-4
+        # a vertex's tangent is computed from its own triangles, so the stitch also moves the
+        # seam vertices' one-ring neighbours; everywhere else the remap invariant holds as before
+        topo = dm.decode_topology(
+            mf_src.by_id(dm.decode_passthroughgp(mf_src.by_id(g_body_md_src["passthroughgp"]).payload)["topology"]).payload
+        )
+        faces = np.asarray(topo["indices"], dtype=np.int64).reshape(-1, 3)
+        near_seam = np.zeros(len(src_geo["verts"]), dtype=bool)
+        near_seam[faces[np.isin(faces, seam_idx).any(axis=1)].ravel()] = True
         for key in ("normals", "uvdir_u", "uvdir_v"):
             a = np.asarray(src_geo[key], dtype=np.float64)
             b = np.asarray(dst_geo[key], dtype=np.float64)
             cos = np.sum(a * b, axis=1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1))
-            assert float(cos.min()) > 0.9999, (key, float(cos.min()))
+            assert float(cos[~near_seam].min()) > 0.9999, (key, float(cos[~near_seam].min()))
+            assert np.isfinite(b[near_seam]).all() and float(np.linalg.norm(b[near_seam], axis=1).min()) > 0.5, key
 
         # Shadow caster geometry keeps vanilla legacy header stream layout (pos, blendindices, blendweights).
         assert [(h["enum_type"], h["disk_type"]) for h in s_geo["headers"]] == [(1, 1), (17, 15), (19, 17)]
@@ -560,6 +605,88 @@ def test_trim_fps_arms_stops_on_a_vertex_that_lies_on_the_plane():
     chains = {ARM_HASHES[0]: {dm.hash64("LeftArm")}, ARM_HASHES[1]: {dm.hash64("RightArm")}}
     with pytest.raises(determinism.TooClose):
         bbm.trim_fps_arms(packed, (-20.0, 20.0), chains)
+
+
+def _drawable_geometry(mf: dm.ModelFile, name: str) -> dict:
+    md = next(
+        dm.decode_model_data(s.payload) for s in mf.by_type(dm.MODEL_DATA)
+        if dm.decode_model_data(s.payload)["version"] != 6
+        and dm.decode_model_data(s.payload)["name_hash"] == dm.hash64(name)
+    )
+    return dm.decode_geometry(
+        mf.by_id(dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)["geometry"]).payload
+    )
+
+
+def test_stitch_center_seam_snaps_only_the_seam():
+    body_uv = (640 / hta.WIDTH, -640 / hta.HEIGHT)          # centre of the body tile
+    jewelry_uv = (1920 / hta.WIDTH, -1664 / hta.HEIGHT)     # centre of the jewelry tile
+    packed = {
+        "hips_pos": (0.0, 5.0, 100.0),
+        "verts": [
+            (-0.10, 10.0, 150.0),   # front seam, skin: snaps
+            (0.14, -2.0, 160.0),    # back seam, skin: snaps
+            (0.30, 10.0, 150.0),    # first real column out: stays
+            (-0.10, 10.0, 120.0),   # below the chest/neck band: stays
+            (-0.10, 3.0, 150.0),    # side of the torso (mid y): stays
+            (-0.10, 10.0, 150.0),   # seam position but jewelry: stays while skin_only
+        ],
+        "uv0": [body_uv] * 5 + [jewelry_uv],
+    }
+    out = bbm.stitch_center_seam(packed, skin_only=True)
+    assert [float(v[0]) for v in out["verts"]] == [0.0, 0.0, 0.30, -0.10, -0.10, -0.10]
+    assert out["seam"]["verts_snapped"] == 2
+    assert out["seam"]["max_shift_cm"] == pytest.approx(0.14)
+    # nothing but x moves, and the input is not touched
+    for before, after in zip(packed["verts"], out["verts"]):
+        assert float(after[1]) == before[1] and float(after[2]) == before[2]
+    assert packed["verts"][0][0] == -0.10
+    out_all = bbm.stitch_center_seam(packed, skin_only=False)
+    assert float(out_all["verts"][5][0]) == 0.0 and out_all["seam"]["verts_snapped"] == 3
+
+
+def test_center_seam_is_shut_in_the_shipped_pack():
+    """D136: in every shipped TPP unit the body skin's centre seam lies on the centre
+    plane through the whole chest/neck band, shadow caster included. Reads only the
+    shipped pack, so it runs where the OfficeSuite intermediate was never built."""
+    hips_hash = dm.hash64("Hips")
+    tile_x, tile_y, tile_side = hta.TILES["body"]
+    with zipfile.ZipFile(PACK) as zf:
+        for unit in TPP_UNITS:
+            mf = dm.ModelFile.read(zf.read(f"{PREFIX}{UNIT_ROOT}/{unit}/{unit}.model"))
+            objs, worlds = _worlds(mf)
+            hips = next(worlds[i][3, :3] for i, o in objs.items() if o["name_hash"] == hips_hash)
+            geo = _drawable_geometry(mf, "g_body")
+            verts = np.asarray(geo["verts"], dtype=np.float64)
+            uv = np.asarray(geo["uv0"], dtype=np.float64)
+            in_body = (
+                (uv[:, 0] * hta.WIDTH >= tile_x) & (uv[:, 0] * hta.WIDTH < tile_x + tile_side)
+                & ((-uv[:, 1]) * hta.HEIGHT >= tile_y) & ((-uv[:, 1]) * hta.HEIGHT < tile_y + tile_side)
+            )
+            band = (
+                (verts[:, 2] >= hips[2] + bbm.SEAM_Z_REL_HIPS_CM[0])
+                & (verts[:, 2] <= hips[2] + bbm.SEAM_Z_REL_HIPS_CM[1])
+                & ((verts[:, 1] >= 6.5) | (verts[:, 1] <= 0.0))
+            )
+            near = in_body & band & (np.abs(verts[:, 0] - hips[0]) <= bbm.SEAM_HALF_WIDTH_CM)
+            assert int(near.sum()) >= 60, unit
+            assert float(np.abs(verts[near, 0] - hips[0]).max()) < 1e-4, unit
+
+        # the shadow caster of the representative unit, by the bare geometry rule (no UVs)
+        mf = dm.ModelFile.read(
+            zf.read(f"{PREFIX}{UNIT_ROOT}/ccmt_acc_bunny_female_average/ccmt_acc_bunny_female_average.model")
+        )
+        objs, worlds = _worlds(mf)
+        hips = next(worlds[i][3, :3] for i, o in objs.items() if o["name_hash"] == hips_hash)
+        s_verts = np.asarray(_drawable_geometry(mf, "s_body")["verts"], dtype=np.float64)
+        s_band = (
+            (s_verts[:, 2] >= hips[2] + bbm.SEAM_Z_REL_HIPS_CM[0])
+            & (s_verts[:, 2] <= hips[2] + bbm.SEAM_Z_REL_HIPS_CM[1])
+            & ((s_verts[:, 1] >= 6.5) | (s_verts[:, 1] <= 0.0))
+        )
+        s_near = s_band & (np.abs(s_verts[:, 0] - hips[0]) <= bbm.SEAM_HALF_WIDTH_CM)
+        assert int(s_near.sum()) >= 300
+        assert float(np.abs(s_verts[s_near, 0] - hips[0]).max()) < 1e-4
 
 
 def test_out_outside_dist_writes_a_portable_sidecar(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

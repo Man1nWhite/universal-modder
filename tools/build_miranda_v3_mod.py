@@ -70,6 +70,7 @@ def build(out_path: Path = PACK) -> Path:
     mesh = v2.read_mesh()
     atom0, atom1 = v2.scene_atoms(mesh)
     atom1 = v2.clear_hair_neck_and_collar(atom0, atom1)
+    atom0 = v2.upright_neck_normals(atom0)
     plan = plans.MIRANDA_CUSTOM
 
     packed = joy._prepare_combined_head_arrays(
@@ -85,9 +86,10 @@ def build(out_path: Path = PACK) -> Path:
           f"atom1 {len(atom1['verts']):,}v/{len(atom1['tris']):,}t")
 
     with plan.scene_object() as scene:
-        _, images, _, _, _ = plans.build_parts(plan, scene)
+        _, images, parts, _, _ = plans.build_parts(plan, scene)
         images = xps_mods.dress_cards(images, plan.card_art, scenes={plan.archive: scene})
         images = v2.match_skin_tone_to_honoka(images)
+        images = v2.level_neck_tone(images, parts)
         head_df_dds, head_nm_dds = _head_textures_v3(plan, images, scene=scene)
 
     portrait = xps_mods._portrait(plan, atom0, atom1, images)

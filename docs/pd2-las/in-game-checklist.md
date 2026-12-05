@@ -253,6 +253,13 @@ the first-person arms cut at the `Arm` joints and bound to the arm chains alone 
 `ccmt_acc_fps_bunny_male.model` changed, so steps 1–3 and 5 stand as checked. The rebuild has not
 been in game.
 
+**Raised again 2026-12-05 — step 2 is open for the centre seam.** The same day's captures of
+`Miranda_over_Hila_v2` over this outfit showed a dotted line down the centre of the throat and
+chest ([capture](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-05/README.md)). The pack
+was rebuilt with the body skin's centre seam stitched onto the centre plane (D136) — all five
+third-person models and the shadow caster carry it; the head pack's half of the junction is
+D137. Steps 1, 3, 4 and 5 stand as checked. The rebuild has not been in game.
+
 Pack to install: `dist/Miranda/OfficeSuite_over_Bunny.zip` → extract the `OfficeSuite over Bunny`
 folder into `PAYDAY 2\assets\mod_overrides\`. Copy its `OfficeSuite Bunny Forearm Fix` folder
 into `PAYDAY 2\mods\` and restart. The companion needs SuperBLT; BeardLib and Legendary Armour Skins
@@ -268,6 +275,9 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    turn the character in the lobby and check the base of the neck from front, side and behind. With
    the new Miranda head, also check the pictured beret, tiara and glasses for hair/face intersections;
    the accessory-clearance adjustment is a trial and has not been checked in game.
+   **Open (D136):** with `Miranda_over_Hila_v2` (or v3) as the head, no dotted line may run down
+   the centre of the throat and upper chest through the pendant, front on, in the menu or in a
+   heist; the pendant's own dark face at the centre of the chest is jewellery, not the seam.
 3. **Gloves.** With the companion installed, check Default and selected gloves in third and first person:
    the selected gloves should remain, with no separate `hnd_forearms` band over OfficeSuite skin.
    Check cuffs against the D70 palm cut and D75 `ForeArmRoll` wrist twist. Check another outfit too.
@@ -320,6 +330,13 @@ archived in
 [`docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/`](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/README.md);
 the record of the verdict is in [`HANDOFF.md`](HANDOFF.md).
 
+**Raised again 2026-12-05 — the neck part of step 2 is open.** The owner's captures of that build
+over `OfficeSuite_over_Bunny` showed a hard horizontal break at the throat
+([capture](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-05/README.md)). The pack was
+rebuilt with the neck's diffuse gradient and downward normals levelled (D137), and
+`Miranda_over_Hila_v3` — the same head with the supplied face normal tile — was rebuilt with it.
+Steps 1, 3 and 4 stand as checked. The rebuild has not been in game.
+
 Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract the `Miranda over Hila v2`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
 
@@ -331,6 +348,10 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
 2. **Skin-tone continuity with `OfficeSuite_over_Bunny` (D125).** The head, neck, and upper-chest
    seam under lobby and heist key lights: `face`, `neck`, and `scalp` are skin-masked to Honoka's
    `L_3.dds` body tone while keeping D118 brows, lips, eyes, lashes, and hair untouched.
+   **Open (D137):** worn over `OfficeSuite_over_Bunny`, the throat must shade continuously into
+   the chest — no horizontal tone or shading break under the jaw, in the menu and in heist
+   light, front and three-quarter. A soft shadow in the jaw's own fold is expected; a line is
+   not.
 3. **Face, eyes, lashes, hair shader, and icon.** D118 eye/lash/hair appearance (blue irises, strand
    lashes, matte raven-black hair with no wet-plastic glare) and BlackMarket portrait icon reflecting
    the v2 hair and skin tone.

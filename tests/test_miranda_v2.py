@@ -345,3 +345,105 @@ def test_hair_clears_neck_and_officesuite_collar():
     d_collar = np.sqrt(((hair_low[:, None, :] - bv_all[None, :, :]) ** 2).sum(axis=2).min(axis=1))
     assert float(d_collar.min()) >= 0.70
 
+
+def _neck_rows(head: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The shipped head's neck-tile vertices: (positions, normals, atlas UVs)."""
+    tile = xa.HEAD_TILES["neck"]
+    uv = head["uv0"]
+    neck = (
+        (uv[:, 0] >= tile.x / 2048.0) & (uv[:, 0] < (tile.x + tile.w) / 2048.0)
+        & ((1.0 - uv[:, 1]) >= tile.y / 2048.0) & ((1.0 - uv[:, 1]) < (tile.y + tile.h) / 2048.0)
+    )
+    return head["verts"][neck], head["normals"][neck], uv[neck]
+
+
+def test_neck_tone_and_normals_meet_the_body_without_a_step():
+    """D137: up the throat the diffuse and the normals stay level with the lower neck,
+    so the head meets the OfficeSuite body without a horizontal seam."""
+    files = _members()
+    head = _g_head(files[f"{HILA_DIR}/{STEM}.model"])
+    with Image.open(io.BytesIO(files[f"{HILA_DIR}/{STEM}_head_df.texture"])) as im:
+        df = np.asarray(im.convert("RGBA"), np.float64)
+    verts, normals, uv = _neck_rows(head)
+    px = np.stack([uv[:, 0] * 2048, (1.0 - uv[:, 1]) * 2048], axis=1).astype(int)
+    sampled = df[px[:, 1], px[:, 0], :3]
+
+    def band_median(z0: float, z1: float) -> np.ndarray:
+        sel = (verts[:, 2] >= z0) & (verts[:, 2] < z1)
+        assert int(sel.sum()) > 30
+        return np.median(sampled[sel], axis=0)
+
+    # the tone step at the junction: z 166..168 against the z 160..162 the body sees
+    drop = band_median(160.0, 162.0) - band_median(166.0, 168.0)
+    assert float(drop[0]) <= 40.0, f"neck tone steps down {drop} toward the jaw"
+
+    # the shading step: front-neck normals no longer tilt down past the body's
+    front = verts[:, 1] > 6.0
+    for z0 in (162.0, 164.0, 166.0):
+        sel = front & (verts[:, 2] >= z0) & (verts[:, 2] < z0 + 2.0)
+        assert int(sel.sum()) > 10
+        assert float(normals[sel][:, 2].mean()) >= -0.22, z0
+        assert float(normals[sel][:, 2].min()) >= -0.35, z0
+
+
+def test_upright_neck_normals_levels_only_the_tilt():
+    tile = xa.HEAD_TILES["neck"]
+    neck_uv = ((tile.x + tile.w / 2) / 2048.0, 1.0 - (tile.y + tile.h / 2) / 2048.0)
+    atom0 = {
+        "verts": np.array(
+            [[0.0, 10.0, 165.0], [0.0, 10.0, 165.0], [0.0, 10.0, 155.0]], np.float32
+        ),
+        "normals": np.array(
+            [[0.0, 0.6, -0.8], [0.0, 0.6, -0.8], [0.0, 0.6, -0.8]], np.float32
+        ),
+        "uvs": np.array([neck_uv, (0.1, 0.1), neck_uv], np.float32),
+        "tris": np.array([[0, 1, 2]], np.int32),
+    }
+    out = bmv2.upright_neck_normals(atom0)
+    n = np.asarray(out["normals"], np.float64)
+    # in the band and in the tile: tilt levelled toward -0.12, azimuth kept
+    assert -0.35 < float(n[0, 2]) < -0.10 and float(n[0, 1]) > 0.9 and float(n[0, 0]) == 0.0
+    # outside the neck tile, and below the band inside it: untouched
+    assert np.allclose(n[1], [0.0, 0.6, -0.8]) and np.allclose(n[2], [0.0, 0.6, -0.8])
+    assert np.array_equal(np.asarray(out["verts"]), np.asarray(atom0["verts"]))
+
+
+def test_level_neck_tone_flattens_the_gradient_and_keeps_the_level():
+    from types import SimpleNamespace
+
+    tile = xa.HEAD_TILES["neck"]
+    img = np.zeros((tile.h, tile.w, 4), np.uint8)
+    img[:, :, 3] = 255
+    rows = np.arange(tile.h, dtype=np.float64)
+    # an island down the tile's middle, skin darkening steadily upward
+    grad = 210.0 - (tile.h - rows) * 0.18
+    img[:, 100:400, 0] = np.clip(grad, 0, 255).astype(np.uint8)[:, None]
+    img[:, 100:400, 1] = np.clip(grad * 0.76, 0, 255).astype(np.uint8)[:, None]
+    img[:, 100:400, 2] = np.clip(grad * 0.63, 0, 255).astype(np.uint8)[:, None]
+
+    def px_uv(px: float, py: float) -> tuple[float, float]:
+        return ((tile.x + px) / 2048.0, 1.0 - (tile.y + py) / 2048.0)
+
+    # quad over the island: z 156 at the bright (low) edge, z 170 at the dark edge
+    corners = [(100.0, 400.0, 156.0), (400.0, 400.0, 156.0),
+               (400.0, 100.0, 170.0), (100.0, 100.0, 170.0)]
+    part = SimpleNamespace(
+        tile="neck",
+        positions=np.array([[0.0, 0.0, c[2]] for c in corners], np.float64),
+        uvs=np.array([px_uv(c[0], c[1]) for c in corners], np.float64),
+        tris=np.array([[0, 1, 2], [0, 2, 3]], np.int64),
+    )
+    skin = (img[:, :, 0] > 120) & (img[:, :, 0] - img[:, :, 2] > 30)
+    median_before = np.median(img[skin, :3].astype(np.float64), axis=0)
+
+    out = bmv2.level_neck_tone({"neck": img}, [part])
+    levelled = np.asarray(out["neck"], np.float64)
+    median_after = np.median(levelled[skin, :3], axis=0)
+    assert np.all(np.abs(median_after - median_before) <= 3.0), (median_before, median_after)
+    low = levelled[380:400, 200, 0]    # z ~157 texels
+    high = levelled[110:130, 200, 0]   # z ~169 texels
+    assert float(np.median(high)) >= float(np.median(low)) - 30.0, (np.median(low), np.median(high))
+    # alpha untouched, input not mutated
+    assert int(np.asarray(out["neck"])[:, :, 3].min()) == 255
+    assert int(img[120, 200, 0]) < 180
+

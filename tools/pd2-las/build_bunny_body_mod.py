@@ -34,6 +34,14 @@ carries the blazer's shoulders, the collar and the bra straps up to 12 cm inboar
 those joints, part-bound to ``Spine2``/``Shoulder``/``Neck``: in a heist they hang in
 the view as long strips. ``trim_fps_arms`` cuts the mesh on the two sagittal planes
 through the ``Arm`` joints and folds what torso weight is left onto the ``Arm``.
+
+Centre seam (D136): the body skin's mirrored halves never quite meet on the rig's
+centre plane — the front edges sit at ``x = -0.06..+0.03`` around it, leaving a
+sub-millimetre slit at the front of the neck and chest (and the same at the back of
+the neck) that catches the light as a black line with dotted aliasing under the
+pendant. ``stitch_center_seam`` puts the seam vertices of ``g_body`` (and, by the
+same geometry rule, of the ``s_body`` shadow caster) exactly on the centre plane, so
+the halves share an edge. No triangle, UV, normal, weight or vertex count changes.
 """
 from __future__ import annotations
 
@@ -98,6 +106,13 @@ ARM_HASHES: tuple[int, int] = (dm.hash64("LeftArm"), dm.hash64("RightArm"))
 FPS_MAX_INFLUENCES = 3
 #: Below this a stored blend weight is no influence (the threshold `_extract_office_drawable` uses).
 WEIGHT_EPS = 1e-6
+#: Half-width of the centre-seam stitch (D136). The seam vertices of the shipped body
+#: measure at most 0.140 cm off the centre plane; the next vertex column out measures
+#: 0.202 cm, so the rule sits in the gap and takes exactly the seam (no tie, D26).
+SEAM_HALF_WIDTH_CM = 0.15
+#: Chest/neck band, relative to the `Hips` joint's z, that the centre seam stitch
+#: covers: the front of the chest and neck and the back of the neck, no lower.
+SEAM_Z_REL_HIPS_CM = (43.0, 67.0)
 
 
 def ensure_bunny_extracted(archive: Path = DEFAULT_BUNNY_ARCHIVE,
@@ -213,6 +228,57 @@ def _extract_office_drawable(mf: dm.ModelFile, drawable_hash: int, *,
         "blendindices": compact_bi,
         "blendweights": [tuple(float(x) for x in w) for w in geo["blendweights"]],
     }
+
+
+def stitch_center_seam(packed: dict[str, Any], *, skin_only: bool) -> dict[str, Any]:
+    """Put the body skin's centre-front and centre-back seam vertices on the centre plane.
+
+    ``packed`` is a drawable as `_extract_office_drawable` returns it. The OfficeSuite
+    body's two mirrored halves stop just short of each other along the front of the
+    chest and neck (and the back of the neck): the two edges straddle the rig's
+    centre plane by up to 0.14 cm on a side, so front on, the eye looks through the
+    gap at the inside of the far side — a black line down the centre of the chest,
+    broken into dots by aliasing (D136). Snapping the seam vertices' ``x`` onto the
+    centre plane (the `Hips` joint's ``x``) makes the two edges share a line; each
+    moves at most 0.14 cm and
+    nothing else about the vertex — its height, depth, UV, normal or weights — moves,
+    and no triangle or vertex is added or removed. The tangents are recomputed from
+    the stitched vertices by the patchers, as they already are.
+
+    ``skin_only`` restricts the snap to the ``body`` atlas tile, which is how the
+    ``g_body`` drawable (whose UVs `_extract_office_drawable` has remapped into the
+    6-tile atlas) tells its skin from the suit and the jewellery hanging on the same
+    centre line. The ``s_body`` shadow caster's UVs are not remapped, so it takes
+    the bare geometry rule; a shadow vertex of the shirt or the necklace moving a
+    fraction of a millimetre casts the same shadow. The result has the same keys,
+    plus ``seam``: what the stitch took.
+    """
+    verts = np.array(packed["verts"], dtype=np.float64, copy=True)
+    hips = np.asarray(packed["hips_pos"], dtype=np.float64)
+    centre_x, hips_z = float(hips[0]), float(hips[2])
+    seam_v = (
+        (np.abs(verts[:, 0] - centre_x) <= SEAM_HALF_WIDTH_CM)
+        & (verts[:, 2] >= hips_z + SEAM_Z_REL_HIPS_CM[0])
+        & (verts[:, 2] <= hips_z + SEAM_Z_REL_HIPS_CM[1])
+        & ((verts[:, 1] >= 6.5) | (verts[:, 1] <= 0.0))
+    )
+    if skin_only:
+        uv = np.asarray(packed["uv0"], dtype=np.float64)
+        tile_x, tile_y, tile_side = hta.TILES["body"]
+        seam_v &= (
+            (uv[:, 0] * hta.WIDTH >= tile_x) & (uv[:, 0] * hta.WIDTH < tile_x + tile_side)
+            & ((-uv[:, 1]) * hta.HEIGHT >= tile_y) & ((-uv[:, 1]) * hta.HEIGHT < tile_y + tile_side)
+        )
+    shift = np.abs(verts[seam_v, 0] - centre_x) if seam_v.any() else np.zeros(1)
+    verts[seam_v, 0] = centre_x
+    out = dict(packed)
+    out["verts"] = verts
+    out["seam"] = {
+        "centre_x": centre_x,
+        "verts_snapped": int(seam_v.sum()),
+        "max_shift_cm": round(float(shift.max()), 4) if seam_v.any() else 0.0,
+    }
+    return out
 
 
 def _bounds(verts: list[tuple[float, float, float]]) -> tuple[
@@ -746,10 +812,12 @@ def build_members(
     bunny_archive: Path = DEFAULT_BUNNY_ARCHIVE,
     cache_dir: Path = DEFAULT_CACHE,
     fps_report: dict[str, Any] | None = None,
+    seam_report: dict[str, Any] | None = None,
 ) -> dict[str, bytes]:
     """Build all zip entries for ``OfficeSuite_over_Bunny.zip``.
 
-    ``fps_report``, when given, receives what `trim_fps_arms` took off the first-person arms.
+    ``fps_report``, when given, receives what `trim_fps_arms` took off the first-person arms;
+    ``seam_report`` likewise receives what `stitch_center_seam` snapped (D136).
     """
     if not office_suite_zip.is_file():
         ensure_body(office_suite_zip)
@@ -779,8 +847,14 @@ def build_members(
     df_atlas = hta.make_atlas(tiles_df, normal=False)
     nm_atlas = hta.make_atlas(tiles_nm, normal=True)
 
-    packed_body = _extract_office_drawable(tpp_mf, G_BODY_HASH, remap_atlas=True)
-    packed_shadow = _extract_office_drawable(tpp_mf, S_BODY_HASH, remap_atlas=False)
+    packed_body = stitch_center_seam(
+        _extract_office_drawable(tpp_mf, G_BODY_HASH, remap_atlas=True), skin_only=True
+    )
+    packed_shadow = stitch_center_seam(
+        _extract_office_drawable(tpp_mf, S_BODY_HASH, remap_atlas=False), skin_only=False
+    )
+    if seam_report is not None:
+        seam_report.update({"body": packed_body["seam"], "shadow": packed_shadow["seam"]})
     packed_fps = _extract_office_drawable(fps_mf, G_BODY_HASH, remap_atlas=True)
     uv_frame_cache: dict[tuple[float, float, float], tuple[
         list[tuple[float, float, float]], list[tuple[float, float, float]]
@@ -843,12 +917,18 @@ def main(argv: list[str] | None = None) -> int:
     determinism.enter(__file__)
 
     trim: dict[str, Any] = {}
+    seam: dict[str, Any] = {}
     files = build_members(
         office_suite_zip=args.source_zip,
         bunny_archive=args.bunny_archive,
         cache_dir=args.work_dir,
         fps_report=trim,
+        seam_report=seam,
     )
+    if seam:
+        print(f"centre seam stitched (D136): {seam['body']['verts_snapped']} body vertices onto "
+              f"x = {seam['body']['centre_x']:.4f} (largest move {seam['body']['max_shift_cm']:.3f} cm), "
+              f"{seam['shadow']['verts_snapped']} shadow-caster vertices onto the same plane")
     if trim:
         print(f"first-person arms cut at the Arm joints (x = {trim['arm_x'][0]:.2f} / {trim['arm_x'][1]:.2f} cm): "
               f"{trim['tris_before']} -> {trim['tris_after']} triangles "
