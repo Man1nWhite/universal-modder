@@ -63,7 +63,7 @@ six tracked packs and their builders keep exactly what follows.
 | `Tex_07(L_7)3.dds` | 1,024 KB | the user's suit diffuse override: black jacket over a light shirt (D44/D45), same UVs as `L_7` |
 | `Tex_23(L_23)2.dds` | 256 KB | the user's jewellery diffuse override, updated 2026-11-18 (D50) |
 
-## `voice/` — 173 MB
+## `voice/` — approximately 216 MiB
 
 | Archive | What it is | Consumed By |
 |---|---|---|
@@ -73,6 +73,8 @@ six tracked packs and their builders keep exactly what follows.
 | `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv`, `shared/char_rust_dedicated.csv` |
 | `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 | `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
+| `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | `tools/inventory_voice_references.py` + `tools/transcribe_rust_whisper.py` → [`vo_master/hoxton_clover.csv`](../voice_lines_vox/vo_master/hoxton_clover.csv) (machine drafts; no pack routing change). |
+| `Clover.7z.001` | Existing supplied Clover reference archive (306 WAV members; `py7zr` integrity test passed). Earlier VO docs incorrectly said no Clover archive was present. | Same inventory / Whisper working-data route as Hoxton. |
 
 ## `sheets/` — 2.3 MB
 
@@ -125,6 +127,9 @@ archives in `references/voice/`: `Rust-20261204T164847Z-1-001.7z.001`–`.003`,
 Keep all parts together. On 2026-12-04, `Tokoyami Hila.7z`, `Houston.7z.001`, `Bodhi Voicelines.zip`,
 and duplicate root copies of `Rust-*.7z.001`/`.003` were pruned to scope VO data strictly to the 5
 active heisters (**Hoxton, Hila, Rust, Sydney, Clover**).
+On 2026-12-05, `Hoxton.7z.001` and `Clover.7z.001` were also inventoried and transcribed with
+Whisper small; their numeric IDs and machine draft lines are in
+[`voice_lines_vox/vo_master/hoxton_clover.csv`](../voice_lines_vox/vo_master/hoxton_clover.csv).
 The generated `voice_lines_vox/vo_master.xlsx` is the secondary source of truth for consolidated
 VO working data, subordinate to these recordings; individual rows remain subject to verification.
 Their member inventory, comparisons, limitations, and precedence over older derived data are in

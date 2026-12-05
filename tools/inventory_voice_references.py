@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inventory the user-designated voice archives, without extracting their audio.
+"""Inventory the supplied Rust, Sydney, Hila, Hoxton and Clover voice archives.
 
 Requires py7zr (the repository dependency). Split volumes are concatenated in order;
 7z header parsing validates that the complete archive directory is present. This is
@@ -16,6 +16,8 @@ SOURCES = {
     'Rust': ('Rust-20261204T164847Z-1-001.7z', 3),
     'Sydney': ('sydney-20261204T164843Z-1-001.7z', 3),
     'Hila': ('Hila-20261204T164856Z-1-001.7z', 2),
+    'Hoxton': ('Hoxton.7z', 1),
+    'Clover': ('Clover.7z', 1),
 }
 OUTPUT = ROOT / 'voice_lines_vox/shared/reference_audio_inventory.csv'
 

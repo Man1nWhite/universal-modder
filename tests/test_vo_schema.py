@@ -43,6 +43,7 @@ EXPECTED_CSVS = {
     "vo_master/coverage.csv",
     "vo_master/format.csv",
     "vo_master/heister_callouts.csv",
+    "vo_master/hoxton_clover.csv",
     "vo_master/install.csv",
     "vo_master/packs.csv",
     "vo_master/readme.csv",
@@ -161,7 +162,7 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 3805
+    assert len(t_rows) == 4583
     assert {r["source_archive"] for r in t_rows} == {
         "LAWSON VOICE (PAYDAY 2).7z",
         "GERALT VOICE (PAYDAY 2).zip",
@@ -169,6 +170,7 @@ def test_shared_sheets_and_dedicated_tables():
         "Rust-20261204T164847Z-1-001.7z",
         "Hila-20261204T164856Z-1-001.7z",
         "sydney-20261204T164843Z-1-001.7z",
+        "Hoxton.7z", "Clover.7z",
     }
     for r in t_rows:
         assert r["fmt"] in {"adpcm", "mp3", "ogg", "pcm", "vorbis"}
@@ -286,11 +288,56 @@ def test_reference_audio_inventory_keys():
     fields, rows = _read_csv(VOX / "shared/reference_audio_inventory.csv")
     assert fields == ["character", "archive", "archive_folder", "id", "member_path", "uncompressed_bytes"]
     keys = [(r["character"], r["archive"], r["archive_folder"], r["id"]) for r in rows]
-    assert len(keys) == len(set(keys)) == 3714
+    assert len(keys) == len(set(keys)) == 4492
     assert all(r["id"].isdigit() and int(r["uncompressed_bytes"]) > 0 for r in rows)
     assert Counter(r["character"] for r in rows) == {
-        "Rust": 1315, "Sydney": 1310, "Hila": 1089,
+        "Rust": 1315, "Sydney": 1310, "Hila": 1089, "Hoxton": 472, "Clover": 306,
     }
+    _, transcripts = _read_csv(VOX / "shared/transcripts.csv")
+    indexed = {(r["archive"], r["archive_folder"], r["id"]): r for r in rows}
+    for character, archive in (("Hoxton", "Hoxton.7z"), ("Clover", "Clover.7z")):
+        drafts = [r for r in transcripts if r["source_archive"] == archive]
+        assert len(drafts) == {"Hoxton": 472, "Clover": 306}[character]
+        for r in drafts:
+            key = (archive, r["bank"], r["id"])
+            assert key in indexed and indexed[key]["member_path"] == r["source_file"]
+            assert r["engine"].startswith("faster-whisper small")
+            assert r["transcript"].strip(), key
+    fields, lines = _read_csv(VOX / "vo_master/hoxton_clover.csv")
+    assert fields == master.HOXTON_CLOVER_FIELDS
+    assert len(lines) == 778
+    assert {(r["archive"], r["archive_folder"], r["id"]) for r in lines} == {
+        key for key, r in indexed.items() if r["character"] in {"Hoxton", "Clover"}
+    }
+    drafts_by_key = {(r["source_archive"], r["bank"], r["id"]): r for r in transcripts}
+    for line in lines:
+        key = (line["archive"], line["archive_folder"], line["id"])
+        assert line["whisper_transcript"] == drafts_by_key[key]["transcript"]
+        assert line["member_path"] == indexed[key]["member_path"]
+    assert sum(bool(r["community_mission_text"]) for r in lines) == 244
+    assert sum(bool(r["review_reason"]) for r in lines) == 25
+    verified = {('Hoxton', '52105353'), ('Hoxton', '58117371')}
+    summary = ('Clover', '87311280')
+    assert master.HOXTON_CLOVER_EAR_VERIFIED == verified
+    assert master.HOXTON_CLOVER_SHEET_SUMMARIES == {summary}
+    for r in lines:
+        key = (r["character"], r["id"])
+        if key == summary:
+            assert r["community_mission_text"] == "FWB heat speech"
+            assert r["preferred_text"] == r["whisper_transcript"]
+            assert "summary" in r["preferred_source"] and r["review_reason"]
+        elif r["community_mission_text"]:
+            assert r["preferred_text"] == r["community_mission_text"]
+            assert not r["review_reason"]
+            if key in verified:
+                assert "owner ear-verified" in r["preferred_source"]
+                assert r["whisper_transcript"] != r["preferred_text"]
+            else:
+                assert "not individually ear-verified" in r["preferred_source"]
+        else:
+            assert r["preferred_text"] == r["whisper_transcript"]
+            assert r["preferred_source"] == "Whisper small draft (unverified)"
+            assert bool(r["review_reason"]) == (float(r["duration_s"]) < 0.6)
 
 
 def test_pruned_sheets_keep_only_active_heisters():
