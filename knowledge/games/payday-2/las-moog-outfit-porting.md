@@ -433,6 +433,25 @@ LAS flags to be switched **on**, not merely present).
     grafted hand went from 602 + 5101 tris to 5101, and the blades went with the
     LOD.
 
+26. **Symptom.** In a heist, long flat strips and panels of the outfit hang in
+    the first-person view, one of them running from a sleeve to the edge of the
+    screen; the menu and the lobby look perfect. **Cause.** The first-person unit
+    was cut by dominant bone with the `Shoulder`s counted as arm (item 16), so it
+    kept the shoulders of the jacket, the collar ends and the straps, part-bound
+    to `Spine2`, `Neck` and the `Shoulder`s. First-person animations move the arm
+    chains in front of the camera and leave the spine on it, so every triangle
+    with a corner on each side is drawn stretched between the two. A vanilla
+    first-person outfit unit shows the contract: its `g_arms` starts at the `Arm`
+    joints and holds weight on `Arm`, `ForeArm` and `ForeArmRoll` only. **Fix.**
+    Cut the first-person mesh on the sagittal planes through the two `Arm` joints
+    (split the straddling triangles, leave the rim open as vanilla does) and move
+    whatever weight is left on a bone above the `Arm` onto the `Arm`
+    (`build_bunny_body_mod.trim_fps_arms`). Test it against the vanilla unit of
+    the outfit being replaced, not against the third-person model: no vertex
+    inboard of the joints, no weight outside the vertex's own arm chain. An
+    overlay of the arms on vanilla's had shown the overhang for a week and read
+    as "aligned".
+
 
 ## Assets
 

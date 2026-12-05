@@ -53,6 +53,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
+, [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools)
 
@@ -4453,3 +4454,61 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tests/test_decisions_index.py`, `python tools/build_vo_master.py --check` and
   `make -sC tools/pd2-las green`.
 - **Status:** holds. Not yet heard in game.
+
+### D134 — `OfficeSuite_over_Bunny`'s first-person arms start at the `Arm` joints and are bound to the arm chains alone
+
+- **Decided:** 2026-12-05, from the user's heist screenshot of `OfficeSuite_over_Bunny` in first
+  person ("Clipping from first person view"), archived in
+  `docs/renders/honoka/in-game/officesuite/2026-12-05/`: a long grey strip from the right sleeve
+  to the top of the screen, a white bar and flat grey panels beside it.
+- **What was wrong:** `ccmt_acc_fps_bunny_male.model` received `fps_officesuite`'s geometry whole
+  (D85), and that unit is cut by dominant bone (`build_models.is_fps_arm_bone`, which counts the
+  `Shoulder`s as arm; D53). So the first-person `g_arms` reached to `|x| = 8.4 cm` — 12.4 cm
+  inboard of the `Arm` joints at `x = ±20.86` — and rose to `z = -0.4`, level with the camera:
+  the blazer's shoulders, the ends of the collar, the bra straps and the skin under them. Of its
+  3,263 vertices, 648 held weight on `Spine2`, 785 on a `Shoulder`, and 55 on `Neck` or
+  `Spine1`. Vanilla's own `g_arms` in the same file holds none of that: its 3,578 vertices are
+  bound to `Arm`, `ForeArm` and `ForeArmRoll` and to nothing else, and its inboard rim is a ring
+  of 20 vertices per side at `|x| = 20.4–22.6`. In first person the arm chains are animated in
+  front of the camera while the spine and the shoulders stay on it, so a triangle with one corner
+  on `Spine2` and another on `Arm` is drawn stretched between the two — the strips in the frame.
+  The third-person menu and lobby never showed it, and neither did the 2026-11-28 screenshots that
+  accepted the D85 build.
+- **Decision:** `build_bunny_body_mod.trim_fps_arms` holds the first-person arms to vanilla's
+  envelope, by two rules read off vanilla's `g_arms`:
+  1. Nothing is inboard of the `Arm` joints. The mesh is cut on the two sagittal planes through
+     them (the joint's `x` as the model stores it): a triangle between the planes goes, one that
+     straddles a plane is split on it, and the crossing points carry interpolated normal, UV and
+     weights. A crossing point belongs to its edge, so the two triangles either side share it. The
+     rim is left open, as vanilla's is.
+  2. No weight is on a bone outside the vertex's own arm chain (the `Arm` joint and every object
+     below it in the target rig). What a surviving vertex still holds on `Spine2`, a `Shoulder` or
+     `Neck` is added to its `Arm`, and the three largest influences are kept (`mtr_fpsarms` is
+     `SKINNED_3WEIGHTS`).
+  A vertex neither rule touches keeps its stored weights and its place in the vertex order.
+- **Measured, not asserted:** 4,362 → 3,616 triangles (820 dropped, 145 split), 3,263 → 2,786
+  vertices (151 of them crossing points on the planes), 347 vertices rebound, and `Spine1`,
+  `Spine2`, `Neck` and both `Shoulder`s out of the skin palette (13 → 8 bones). The innermost
+  vertex is on the plane, `z` now tops out at `-11.4`, and every weight is on the vertex's own arm
+  chain. Only `ccmt_acc_fps_bunny_male.model` differs in the rebuilt zip: the five third-person
+  models, the atlases, the icon and the companion are the bytes they were.
+- **Not this:** cutting perpendicular to the upper arm (vanilla's rim is sagittal, not
+  perpendicular); capping the rim (vanilla's is open, and a cap is a disc facing the camera);
+  changing `is_fps_arm_bone` or `extract_bones` (the OfficeSuite body intermediate and its tests
+  stay as they are — the envelope is the target unit's, so the builder that knows the target
+  applies it); touching the third-person body. A 2.7 cm notch in the arm *skin* behind each
+  armpit, where the dominant-bone cut had already dropped a triangle, is left: it is under the
+  sleeve.
+- **Held to:** `tests/test_bunny_body_mod.py` —
+  `test_first_person_arms_start_at_the_arm_joints_and_ride_the_arm_chains_alone` reads both the
+  pack and vanilla's model out of `references/templates/ccmt_acc_bunny.7z` and holds them to the
+  same two rules; three `test_trim_fps_arms_*` tests run the cut on a hand-built strip; the
+  `Hips`-local parity test now says what survives is the source vertex for vertex and the rest
+  lies on a plane. `fresh` rebuilds the tracked bytes.
+- **Source:** `tools/pd2-las/build_bunny_body_mod.py` (`trim_fps_arms`, `arm_chains`),
+  `references/templates/ccmt_acc_bunny.7z`, the sheets under
+  `docs/renders/honoka/model/over-bunny/` (panel 6 of the posed sheet overlays the arms on
+  vanilla's); D53, D85.
+- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.zip`; **not seen in game**. That the
+  strips in the capture are this geometry is a reading of the model, not of the frame — the
+  first-person check in `docs/pd2-las/in-game-checklist.md` is open again.

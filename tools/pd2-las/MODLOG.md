@@ -1804,3 +1804,17 @@ audit of both edges of every shipped clip came with the round: the new takes are
 window moved, `curse.shit` take 3), and 25 older clips have an edge within 20 dB of their
 peak — listed in `docs/audits/2026-12-01-whisper-clip-check.md` §8, not re-cut. `ammo.low`
 takes 2–4 are reload directives, not low-ammo lines. This was not an in-game test.
+
+## 2026-12-05 — the first-person arms are cut at the `Arm` joints (D134)
+
+The user's heist screenshot of `OfficeSuite_over_Bunny` showed strips of the outfit across the
+right of the first-person view. Read against vanilla's own `ccmt_acc_fps_bunny_male.model`: its
+`g_arms` starts at the `Arm` joints (`x = ±20.86`, rim at `|x|` 20.4–22.6) and is bound to `Arm`,
+`ForeArm` and `ForeArmRoll` only; ours reached to `|x| = 8.4` and `z = -0.4` with 648 vertices
+holding `Spine2` weight and 785 holding a `Shoulder`'s — the blazer's shoulders, the collar ends,
+the bra straps. `build_bunny_body_mod.trim_fps_arms` now cuts on the joints' sagittal planes and
+folds the remaining torso weight onto the `Arm`: 4,362 → 3,616 triangles, 3,263 → 2,786 vertices,
+347 rebound, five torso bones out of the palette. Only the first-person model changed in the zip;
+`fresh` reproduces it. The three over-bunny sheets and the contact sheet were re-rendered (panel 6
+of the posed sheet: the arms now sit inside vanilla's sleeves). The existing overlay had shown the
+overhang since D85 and nobody read it as a defect. This was not an in-game test.
