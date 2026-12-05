@@ -1829,3 +1829,33 @@ overhang since D85 and nobody read it as a defect. This was not an in-game test.
 - Appended all **46** Whisper-small transcriptions to `voice_lines_vox/shared/transcripts.csv` (`4,583` → `4,629` rows).
 - Rebuilt `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`693` → **`846`** `.stream` files: `887` IDs − `27` Vorbis − `0` removed − `14` `left_vanilla`, `18,811,771` B, sha `3a3357ec5e85…`), ran `tools/verify_vo_whisper.py --pack-type hila` across all 846 decoded `.stream` files (`122` unique clips: `115 MATCH`, `7 PARTIAL` homophones, `0 DIFFERS`, `0 NO-SPEECH`), updated `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip.sha256`, and regenerated `vo_master.xlsx` + `vo_master/*.csv`.
 
+
+## 2026-12-05 — the body skin's centre seam is stitched shut (D136)
+
+The user's screenshots of `Miranda_over_Hila_v2` over `OfficeSuite_over_Bunny` showed a thin
+dotted line down the centre of the throat and chest, through the pendant. It reproduces with
+the body pack alone: the OfficeSuite body skin's mirrored halves straddle the centre plane by
+up to 0.14 cm a side along the whole chest/neck band — a zipper of duplicated vertices at
+identical UVs, never welded, with the far side's inside showing through the slit.
+`build_bunny_body_mod.stitch_center_seam` now snaps the seam onto the `Hips` centre plane:
+66 `body`-tile vertices on `g_body` (largest move 0.140 cm, nothing else about them changes)
+and 332 on the `s_body` shadow caster by the same geometry rule. The parity and tangent
+tests now name the stitch's own vertex set as the one allowed source↔pack difference.
+Rebuilt `dist/Miranda/OfficeSuite_over_Bunny.zip`; the two over-bunny sheets and the contact
+sheet were re-rendered. The offline neck close-up's centre column matches its neighbours
+now. This was not an in-game test.
+
+## 2026-12-05 — Miranda's neck meets the body without a step (D137)
+
+The same captures showed a hard horizontal break under the jaw. Measured on the shipped
+packs: the head neck's diffuse darkens from [206, 158, 132] at z 162..164 to [156, 118, 93]
+at z 166..168 while the body's neck stays flat, and its front normals tilt down
+(`nz` -0.30..-0.40) where the body's point forward (-0.04..-0.20). The throat tube's forward
+slant is the owner's sculpt and stays. `tools/build_miranda_v2_mod.py` now levels both after
+the D125 match: `level_neck_tone` rasterizes the scene neck over its tile and gains each
+1 cm band onto the z 157..162 reference (tile skin median restored afterwards, so the D125
+level is untouched), and `upright_neck_normals` blends the neck normals' tilt toward
+`nz = -0.12`, azimuth kept, feathered over z 160.5..171. v3 calls the same functions.
+Junction tone step 55 → 25 of 255, front-neck `nz` now -0.12..-0.15; the rest of the
+darkening is the jaw's own fold. Rebuilt `dist/Miranda/Miranda_over_Hila_v2.zip` and
+`dist/Miranda/Miranda_over_Hila_v3.zip` and re-rendered their sheets. Not an in-game test.

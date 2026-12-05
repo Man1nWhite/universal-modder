@@ -1,0 +1,40 @@
+{
+  "captured": "2026-12-05",
+  "files": [
+    {
+      "archived": "miranda_officesuite_neck_seam_01.png",
+      "bytes": 86521,
+      "height": 409,
+      "sha256": "19370b0d9456cbef841ce211b1e342da94f7f58a357addf63774ec6098eceb08",
+      "upload": "main.png",
+      "width": 146
+    },
+    {
+      "archived": "miranda_officesuite_neck_seam_02.png",
+      "bytes": 5045,
+      "height": 75,
+      "sha256": "a828d9a6fc8697380f3cc62a622be0e4992ac2bf9ec946509113530de05341a5",
+      "upload": "crop1.png",
+      "width": 44
+    },
+    {
+      "archived": "miranda_officesuite_neck_seam_03.png",
+      "bytes": 7258,
+      "height": 86,
+      "sha256": "f1db1a6f5622cc98015deea7f61ea435294ffa68279965b68a43f9dfbebd7cf2",
+      "upload": "crop2.png",
+      "width": 68
+    },
+    {
+      "archived": "miranda_officesuite_neck_seam_04.png",
+      "bytes": 6480,
+      "height": 99,
+      "sha256": "3f056c593d207415aed14a0aca533162897c160f64d546d72d84a1a0631affc7",
+      "upload": "crop3.png",
+      "width": 45
+    }
+  ],
+  "note": "archived byte-identically to the uploads (PNG bytes under .webp upload names; renamed, not re-encoded)",
+  "pack": "Miranda_over_Hila_v2 + OfficeSuite_over_Bunny",
+  "source": "user upload (in-game screenshots)"
+}

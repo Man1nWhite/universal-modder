@@ -53,7 +53,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
-, [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone)
+, [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone), [D136](#d136--officesuite_over_bunnys-body-skin-is-stitched-shut-on-the-centre-plane), [D137](#d137--miranda_over_hila_v2s-neck-meets-the-body-without-a-tone-or-shading-step)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams)
 
@@ -4525,3 +4525,93 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not this:** `call_teammate.hey_you` (`142` IDs across 18 named teammates) had no per-heister recordings in `Mira 2026.12.05.7z.001` and keeps its 6-take ME2 `"You!"` pool; the `27` Wwise Vorbis IDs (`1` in `assault.ready`, `2` in `civ.ties`) and `14` `left_vanilla` keyword-collision IDs remain vanilla Hila by format/routing rule.
 - **Held to:** `tests/test_vo_takes.py`, `tests/test_vo_stream_pack.py`, `tests/test_vo_schema.py`, `tests/test_vo_cut_edges.py`, `tests/test_decisions_index.py`, `python tools/audit_voice_rows.py`, `python tools/build_vo_master.py --check`, and `make -sC tools/pd2-las green`.
 - **Status:** holds. Not yet heard in game.
+
+### D136 — `OfficeSuite_over_Bunny`'s body skin is stitched shut on the centre plane
+
+- **Decided:** 2026-12-05, from the user's in-game screenshots of `Miranda_over_Hila_v2` over
+  `OfficeSuite_over_Bunny` ("a seam where the head meets the body"), archived in
+  `docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-05/`: a thin vertical line down
+  the centre of the throat and upper chest, broken into dots, running through the pendant.
+- **What was wrong:** the body skin's two mirrored halves never meet. `g_body` carries 20,054
+  boundary edges, and along the front of the chest and neck (and the back of the neck) the two
+  edges of the skin straddle the rig's centre plane by up to 0.14 cm a side — a zipper of
+  duplicated vertices at identical UVs that was never welded. Front on, the eye looks through
+  the hairline slit at the inside of the far side: the black dotted line. It reproduces with
+  the body pack alone (no head), and the back of the neck is clean in the captures only
+  because hair covers it. The necklace's dark centre texel at the pendant is the pendant's
+  own shading on the frontmost surface there, not part of the defect.
+- **Decision:** `build_bunny_body_mod.stitch_center_seam` puts the seam vertices exactly on
+  the centre plane (the `Hips` joint's `x`) in the chest/neck band (`Hips` z +43..67 cm,
+  front `y >= 6.5`, back `y <= 0`): on `g_body` only the `body` atlas tile's vertices (66 of
+  them, largest move 0.140 cm; the next vertex column out sits at 0.202 cm, so the 0.15 cm
+  gate takes the zipper and nothing else), and on the `s_body` shadow caster the same rule
+  by geometry alone (332 vertices), since the caster has no UVs to tell skin from suit. No
+  triangle, UV, normal, weight or vertex count changes; the tangents are recomputed from
+  the stitched vertices by the patchers, as they already are.
+- **Measured, not asserted:** after the stitch every body-tile vertex inside the gate lies
+  on the plane; the offline close-up's centre column, darker than its neighbours over the
+  whole throat before, now matches them (mean deficit 0.3 of 255). 31 seam vertices take
+  new tangents from their stitched sliver triangles — the skin normal map there is
+  near-flat, so the frame barely matters — and the tangent invariant exempts exactly the
+  seam and its one-ring.
+- **Not this:** welding upstream in the OfficeSuite DAE pipeline (its intermediate is the
+  source the parity tests read, and the slit only shows where this pack bares the neck and
+  chest under a head — the builder that knows the target applies it, as in D134); snapping
+  the first-person unit (its arms never reach the centre plane); closing the slit with new
+  triangles (the halves share an edge once both sit on the plane).
+- **Held to:** `tests/test_bunny_body_mod.py` — the `Hips`-local parity test now names the
+  stitch's own vertex set (recomputed from the source drawable by the builder's function)
+  as the only allowed source↔pack difference, x-only onto the plane; the tangent test
+  exempts the same set plus its one-ring; `test_center_seam_is_shut_in_the_shipped_pack`
+  reads all five third-person units and the shadow caster; `test_stitch_center_seam_*`
+  runs the stitch on a hand-built strip. `fresh` rebuilds the tracked bytes.
+- **Source:** `tools/pd2-las/build_bunny_body_mod.py` (`stitch_center_seam`), the captures
+  above, the sheets under `docs/renders/honoka/model/over-bunny/`; D85, D134.
+- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.zip`; **not seen in game**.
+  The neck check in `docs/pd2-las/in-game-checklist.md` is open.
+
+### D137 — `Miranda_over_Hila_v2`'s neck meets the body without a tone or shading step
+
+- **Decided:** 2026-12-05, from the same captures as D136: a hard horizontal break at the
+  throat, where the head's neck meets the body's chest.
+- **What was wrong:** two measured steps on the head's side of the junction, at the same
+  height. The neck diffuse darkens steadily up the throat — per-vertex medians [206, 158,
+  132] at z 162..164 falling to [156, 118, 93] at z 166..168 — where the body's neck stays
+  flat at [206, 154, 123..129]; and the front-neck normals tilt down (`nz` averaging
+  -0.30..-0.40 over z 162..168) where the body's upright neck points forward (`nz`
+  -0.04..-0.20), so the throat also shades a step darker. A third difference is geometry —
+  the head's throat tube slants, standing 3..4 cm proud of the body's tube at the front and
+  inside it at the back — and is the owner's sculpt, accepted in game (D126); it stays.
+- **Decision:** in `tools/build_miranda_v2_mod.py`, after the D125 skin match and the hair
+  clearance, which keeps reading the sculpt's original normals:
+  1. `level_neck_tone` rasterizes the scene neck part's triangles over the neck tile, so
+     every texel knows its height, and brings each 1 cm band's skin median onto the
+     z 157..162 reference with per-channel gains (smoothed over height, clamped to
+     [0.95, 1.40]); texels no triangle covers inherit the nearest gain for mip bleed. The
+     tile's skin median is then restored, so levelling redistributes tone inside the tile
+     without moving the level D125 set.
+  2. `upright_neck_normals` blends each neck vertex's normal toward `nz = -0.12`, keeping
+     its azimuth — fully over z 162.5..168.5, feathered out by z 160.5 and z 171, and only
+     where the tilt exceeds the target.
+  `Miranda_over_Hila_v3` calls the same two functions; only its face normal tile differs,
+  as before.
+- **Measured, not asserted:** the junction tone step (z 160..162 → z 166..168, red channel)
+  falls from 55 to 25 of 255, the rest of the darkening being the jaw's own fold above
+  z 168; front-neck mean `nz` goes from -0.30..-0.40 to -0.12..-0.15. In the offline
+  close-up the throat now shades continuously into the chest.
+- **Not this:** reshaping the neck tube toward the body's (the sculpt is the owner's and
+  the pack was accepted with it); darkening the body to meet the head (the body is the
+  D125 reference the head was matched to); vertex colours (the format carries none here).
+- **Held to:** `tests/test_miranda_v2.py` —
+  `test_neck_tone_and_normals_meet_the_body_without_a_step` reads the shipped pack;
+  `test_upright_neck_normals_levels_only_the_tilt` and
+  `test_level_neck_tone_flattens_the_gradient_and_keeps_the_level` run both functions on
+  hand-built inputs; the D125 skin-median test is unchanged and still passes.
+  `test_miranda_v3.py` holds v3's diffuse equal to v2's outside the face normal tile.
+- **Source:** `tools/build_miranda_v2_mod.py` (`upright_neck_normals`, `level_neck_tone`),
+  `tools/build_miranda_v3_mod.py`, the captures above, the sheets under
+  `docs/renders/miranda/model/over-hila-v2/` and `docs/renders/honoka/model/over-bunny/`;
+  D118, D125, D126.
+- **Status:** shipped in `dist/Miranda/Miranda_over_Hila_v2.zip` and
+  `dist/Miranda/Miranda_over_Hila_v3.zip`; **not seen in game**. The neck check in
+  `docs/pd2-las/in-game-checklist.md` is open.
