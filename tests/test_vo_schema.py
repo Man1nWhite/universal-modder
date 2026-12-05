@@ -38,7 +38,6 @@ EXPECTED_CSVS = {
     "packs/hila_miranda/takes.csv",
     "packs/rust_geralt/char_rust_ids.csv",
     "packs/rust_geralt/takes.csv",
-    "vo_master/bodhi.csv",
     "vo_master/char_rust.csv",
     "vo_master/char_sydney.csv",
     "vo_master/coverage.csv",
@@ -131,7 +130,7 @@ def test_shared_slots_and_cuts_schema_and_fk():
             assert r["sheet_id"].isdigit()
         assert r["slot"] in slots, f"cuts FK missing slot {r['slot']!r}"
         slot_counts[r["slot"]] += 1
-        assert int(r["words"]) >= 1
+        assert int(r["words"]) == len(r["cut_line"].split()), f"cuts.words drift on {line_id}"
         assert 0.0 <= float(r["overlap_with_original"]) <= 1.0
         assert r["vorbis"] in BOOLS
         assert r["left_vanilla"] in BOOLS
@@ -153,7 +152,7 @@ def test_shared_sheets_and_dedicated_tables():
         "dedicated_bank", "note",
     ]
     d_ids = [r["id"] for r in d_rows]
-    assert len(d_ids) == len(set(d_ids)) == 1046
+    assert len(d_ids) == len(set(d_ids)) == 1085
     assert all(i.isdigit() for i in d_ids)
     assert {r["bank"] for r in d_rows} == {"char_rust"}
 
@@ -162,9 +161,17 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert t_rows
+    assert len(t_rows) == 3805
+    assert {r["source_archive"] for r in t_rows} == {
+        "LAWSON VOICE (PAYDAY 2).7z",
+        "GERALT VOICE (PAYDAY 2).zip",
+        "ARIVUS VOICE (PAYDAY 2).zip",
+        "Rust-20261204T164847Z-1-001.7z",
+        "Hila-20261204T164856Z-1-001.7z",
+        "sydney-20261204T164843Z-1-001.7z",
+    }
     for r in t_rows:
-        assert r["fmt"] in {"adpcm", "mp3", "ogg", "vorbis"}
+        assert r["fmt"] in {"adpcm", "mp3", "ogg", "pcm", "vorbis"}
         if r["duration_s"]:
             assert float(r["duration_s"]) >= 0.0
 
@@ -186,6 +193,7 @@ def test_pack_hila_miranda_tables_and_fks():
         assert all(0.0 <= a < b for a, b in ph), r["source_file"]
         assert ph == sorted(ph), r["source_file"]
         assert r["changed"] in BOOLS
+        assert (r["whisper_transcript"] != r["corrected_transcript"]) == (r["changed"] == "true"), r["source_file"]
 
     tk_fields, tk_rows = _read_csv(VOX / "packs/hila_miranda/takes.csv")
     assert tk_fields == takes.CORE_SCHEMA
@@ -239,7 +247,15 @@ def test_pack_rust_geralt_tables_and_fks():
 
     id_fields, id_rows = _read_csv(VOX / "packs/rust_geralt/char_rust_ids.csv")
     assert id_fields == ["slot", "id", "named_by"]
-    assert id_rows == []
+    _, d_rows = _read_csv(VOX / "shared/char_rust_dedicated.csv")
+    ded_ids = {r["id"] for r in d_rows}
+    assert len(id_rows) == 1085
+    mapped_ids = [r["id"] for r in id_rows]
+    assert len(mapped_ids) == len(set(mapped_ids)) == 1085
+    assert set(mapped_ids) == ded_ids
+    for r in id_rows:
+        assert r["slot"] in slots, f"char_rust_ids FK missing slot {r['slot']!r}"
+        assert r["named_by"] in {"whisper-small-semantic", "whisper-small-manual"}, r
 
 
 def test_sqlite_export_builds_with_foreign_keys(tmp_path):
@@ -256,6 +272,7 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 87
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
+        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
         bad_takes = conn.execute(
             "SELECT slot, clip_text FROM hila_miranda_takes "
             "WHERE lower(clip_text) LIKE '%thermal clip%' OR lower(cut_line) LIKE '%thermal clip%'"
@@ -269,8 +286,70 @@ def test_reference_audio_inventory_keys():
     fields, rows = _read_csv(VOX / "shared/reference_audio_inventory.csv")
     assert fields == ["character", "archive", "archive_folder", "id", "member_path", "uncompressed_bytes"]
     keys = [(r["character"], r["archive"], r["archive_folder"], r["id"]) for r in rows]
-    assert len(keys) == len(set(keys)) == 4087
+    assert len(keys) == len(set(keys)) == 3714
     assert all(r["id"].isdigit() and int(r["uncompressed_bytes"]) > 0 for r in rows)
     assert Counter(r["character"] for r in rows) == {
-        "Rust": 1315, "Sydney": 1310, "Hila": 1089, "Houston": 373,
+        "Rust": 1315, "Sydney": 1310, "Hila": 1089,
     }
+
+
+def test_pruned_sheets_keep_only_active_heisters():
+    kept = {"hoxton", "hila", "rust", "sydney", "syndey", "clover"}
+    _, reg = _read_csv(VOX / "shared/sheets/regular_vox.csv")
+    assert {r["who"].strip().lower() for r in reg} == {"hoxton", "clover"}
+    _, rob = _read_csv(VOX / "shared/sheets/robbers_mission_gen.csv")
+    assert {r["who"].strip().lower() for r in rob if r["who"].strip()} <= kept
+    _, syd = _read_csv(VOX / "shared/sheets/char_sydney.csv")
+    assert {r["who"].strip().lower() for r in syd} == {"sydney"}
+
+
+def test_vo_master_mirror_consistency_invariants():
+    _, s_rows = _read_csv(VOX / "shared/slots.csv")
+    _, vm_slots = _read_csv(VOX / "vo_master/slots.csv")
+    s_cat = {r["slot"]: r["hila_category"] for r in s_rows}
+    assert {r["slot"]: r["hila_category"] for r in vm_slots} == s_cat
+    vm_by_slot = {r["slot"]: r for r in vm_slots}
+    assert "(+3 takes)" in vm_by_slot["civ.down"]["geralt_take"]
+    assert "(+1 takes)" in vm_by_slot["inspire.faster"]["geralt_take"]
+    assert "(+1 takes)" in vm_by_slot["mask.go"]["geralt_take"]
+
+    _, vm_syd = _read_csv(VOX / "vo_master/char_sydney.csv")
+    assert len(vm_syd) == 1078
+    assert all("\n" not in v for r in vm_syd for v in r.values())
+    assert all(r["whisper_transcript"].strip() for r in vm_syd)
+    syd_by_id = {r["id"]: r for r in vm_syd}
+    assert syd_by_id["74746923"]["what"] == "We got a jammed drill on our hands."
+    assert syd_by_id["74746923"]["whisper_match"] == "high"
+
+    _, vm_call = _read_csv(VOX / "vo_master/heister_callouts.csv")
+    assert all(r["category"].strip() for r in vm_call)
+
+    _, vm_rust = _read_csv(VOX / "vo_master/char_rust.csv")
+    assert len(vm_rust) == 1085
+    assert all(r["whisper_transcript"].strip() for r in vm_rust)
+    assert all(r["slot"] in s_cat for r in vm_rust)
+    assert sum(int(r["rust_char_ids"]) for r in vm_slots) == 1085
+
+    _, vm_reg = _read_csv(VOX / "vo_master/regular_vox.csv")
+    hila_reg = [r for r in vm_reg if r["hila_line"] == "true"]
+    assert len(hila_reg) == 887
+    assert all(r["hila_whisper_transcript"].strip() for r in hila_reg)
+
+    _, vm_rob = _read_csv(VOX / "vo_master/robbers_mission_gen.csv")
+    hila_rob = [r for r in vm_rob if r["in_ref_hila"] == "true"]
+    rust_rob = [r for r in vm_rob if r["in_ref_rust"] == "true"]
+    syd_rob = [r for r in vm_rob if r["in_ref_sydney"] == "true"]
+    assert len(hila_rob) == 202 and all(r["hila_whisper_transcript"].strip() for r in hila_rob)
+    assert len(rust_rob) == 230 and all(r["rust_whisper_transcript"].strip() for r in rust_rob)
+    assert len(syd_rob) == 232 and all(r["sydney_whisper_transcript"].strip() for r in syd_rob)
+    # Primary reference archive speaker attribution must agree with `who` on every row.
+    assert all(r["who"] == "Hila" for r in hila_rob)
+    assert all(r["who"] == "Rust" for r in rust_rob)
+    assert all(r["who"] == "Sydney" for r in syd_rob)
+    rob_by_id = {r["id"]: r for r in vm_rob}
+    assert rob_by_id["23566089"]["what"] == "Done!"
+    assert rob_by_id["43552547"]["who"] == "Sydney"
+    assert rob_by_id["75542569"]["who"] == "Sydney"
+    assert rob_by_id["39508356"]["needs_review"] == "true"
+    assert rob_by_id["48755212"]["needs_review"] == "true"
+    assert rob_by_id["260762900"]["needs_review"] == "true"

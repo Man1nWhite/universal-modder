@@ -63,33 +63,32 @@ six tracked packs and their builders keep exactly what follows.
 | `Tex_07(L_7)3.dds` | 1,024 KB | the user's suit diffuse override: black jacket over a light shirt (D44/D45), same UVs as `L_7` |
 | `Tex_23(L_23)2.dds` | 256 KB | the user's jewellery diffuse override, updated 2026-11-18 (D50) |
 
-## `voice/` — 37 MB
+## `voice/` — 173 MB
 
 | Archive | What it is | Consumed By |
 |---|---|---|
-| `Tokoyami Hila.7z` | Reference **voice pack** ("Tokoyami Towa Voice for Hila"): `main.xml` with one `<Hooks>` node, `hooks/localization.lua` renaming Hila, 1,089 `.stream` files under `soundbanks/streamed/regular_vox/` (887) and `robbers_mission_gen/` (202), two DDS-wrapped `ecp_female.texture` icons. 1,062 are Wwise IMA ADPCM RIFF (mono/stereo, 44.1/22.05 kHz), 27 are Wwise Vorbis (`fmt` tag `0xFFFF`) | The only working example of the id-keyed `.stream` route: `tools/build_vo_mod.py --mod hila` and `tools/pd2-las/wwise_ima.py` reproduce its container and block layout, and `voice_lines_vox/shared/cuts.csv` (`vorbis=true`) records the 27 ids it keeps as Vorbis. Dissected in the `format` tab of `voice_lines_vox/vo_master.xlsx`. Nothing is copied out of it into `dist/` |
 | `Голос Лоусон.7z` | Miranda Lawson's own barks as ~870 whole-line oggs, the clips every Miranda VO route cuts from | `tools/vo/` (cuts, levels, packs) via `tools/build_vo_mod.py --mod hila`; the audio of `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` |
 | `LAWSON VOICE (PAYDAY 2).7z` | Purpose-authored Miranda takes for the slots the real barks do not cover (the ones below the fit floor) | `tools/vo/hila.py` (`MIRA_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `GERALT VOICE (PAYDAY 2).zip` | Geralt's barks (names read as cp866) for the 29 slots the set covers | `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
+| `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv`, `shared/char_rust_dedicated.csv` |
+| `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
+| `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 
-## `sheets/` — 2.4 MB
+## `sheets/` — 2.3 MB
 
-The community voice-line sheets, downloaded rather than paged through (the API only serves them a
-page at a time), and imported in full on 2026-11-26 (D81): `voice_lines_vox/shared/sheets/` holds the
-normalized tables and `voice_lines_vox/shared/sheets/README.md` says what each tab declares against what
-it holds. `make -sC tools/pd2-las voices_sheets SHEET="references/sheets/<file>.csv" TAB=<tab>`
-imports one again. The exports are inputs, not leftovers: they are what makes the import reproducible
-offline.
+The raw community voice-line sheets are retained here intact as upstream provenance (D81); on import
+into `voice_lines_vox/shared/sheets/`, `tools/import_voiceline_sheet.py --heisters Hoxton,Hila,Rust,Sydney,Clover`
+prunes them to the 5 active heisters (plus unnamed mission IDs matching the Rust/Sydney/Hila primary
+reference archives). `voice_lines_vox/shared/sheets/README.md` documents the counts and commands.
 
 | File | What it is |
 |---|---|
-| `PAYDAY 2 Sound files - regular_vox.csv` | `File → Download → CSV` of the community sheet's `regular_vox` tab, status preamble intact: 20,343 rows declared — 20,293 complete, 50 partial, 32 marked `(?)`; the export holds 20,404, because the block is older than the rows. Imported to 20,403 ids |
-| `PAYDAY 2 Sound files - robbers_mission_gen.csv` | the same export of the `robbers_mission_gen` tab: 4,220 declared — 1,720 complete, 93 partial, 2,407 incomplete, 14 `(?)`; the export holds 5,499, measured from the tracked file: 1,811 rows carry a `who` (1,720 also carry a line), 2 carry a line and no speaker, 3,686 neither. The tab that names Rust lines by id, in a third bank |
-| `PAYDAY 2 Sound files - char_sydney.csv` | the same export of the `char_sydney` tab: 1,037 rows, all complete, every one Sydney — the one dedicated bank that is written up in full |
-| `Payday 2 Voiceline IDs - Heister Voice IDs.csv` | the community callout sheet (`g01`–`g92`, `p01`–`p28`, `v04`/`v08`/`v23`/`v32`, the drill and pager lines) that the `heister_callouts` tab of `voice_lines_vox/vo_master.xlsx` now carries |
-| `Syndey Voicelines.docx` | a Word export of the Sydney sheet with **two tables**: the first (`char_sydney`, 1,077 distinct ids against the CSV tab's 1,037 — a fuller sheet) and the second (Sydney's `robbers_mission_gen` chatter, 224 ids). The char_sydney tab uses the first; the second is folded into the robbers_mission_gen tab of the VO workbook (D88) |
-| `Syndey Voicelines.pdf` | the same document printed to 68 pages — the printed id set is both .docx tables together (1,301) — kept because a VO mod may need the printed table |
-| `Bodhi Voicelines.zip` | one `Bodhi Voicelines.xlsx`: the only Bodhi data in the repository |
+| `PAYDAY 2 Sound files - regular_vox.csv` | Raw upstream `regular_vox` export (20,404 rows); pruned on import to Hoxton + Clover (`2,927` rows) in `voice_lines_vox/shared/sheets/regular_vox.csv` |
+| `PAYDAY 2 Sound files - robbers_mission_gen.csv` | Raw upstream `robbers_mission_gen` export (5,499 rows); pruned on import to the 5 active heisters + primary-archive mission IDs (`897` rows) in `voice_lines_vox/shared/sheets/robbers_mission_gen.csv` |
+| `PAYDAY 2 Sound files - char_sydney.csv` | Raw upstream `char_sydney` export: 1,037 rows, all complete, every one Sydney — imported verbatim |
+| `Payday 2 Voiceline IDs - Heister Voice IDs.csv` | The community callout sheet (`g01`–`g92`, `p01`–`p28`, `v04`/`v08`/`v23`/`v32`, the drill and pager lines) carried in the `heister_callouts` tab of `voice_lines_vox/vo_master.xlsx` |
+| `Syndey Voicelines.docx` | Word export of the Sydney sheet with **two tables**: `char_sydney` (1,077 distinct ids against the CSV tab's 1,037) and Sydney's `robbers_mission_gen` chatter (224 ids) (D88) |
+| `Syndey Voicelines.pdf` | The same document printed to 68 pages (both `.docx` tables together, 1,301 ids) |
 
 ## Notes on specific inputs
 
@@ -120,10 +119,12 @@ XPS scenes replaced. Git history keeps them all.
 
 ## Primary character voice references (2026-12-04)
 
-The user-designated primary **audio** references for Rust, Sydney, Hila and Houston are the
-corresponding archives in `references/voice/`: `Rust-20261204T164847Z-1-001.7z.001`–`.003`,
-`sydney-20261204T164843Z-1-001.7z.001`–`.003`,
-`Hila-20261204T164856Z-1-001.7z.001`–`.002`, and `Houston.7z.001`. Keep all parts together.
+The user-designated primary **audio** references for Rust, Sydney, and Hila are the corresponding
+archives in `references/voice/`: `Rust-20261204T164847Z-1-001.7z.001`–`.003`,
+`sydney-20261204T164843Z-1-001.7z.001`–`.003`, and `Hila-20261204T164856Z-1-001.7z.001`–`.002`.
+Keep all parts together. On 2026-12-04, `Tokoyami Hila.7z`, `Houston.7z.001`, `Bodhi Voicelines.zip`,
+and duplicate root copies of `Rust-*.7z.001`/`.003` were pruned to scope VO data strictly to the 5
+active heisters (**Hoxton, Hila, Rust, Sydney, Clover**).
 The generated `voice_lines_vox/vo_master.xlsx` is the secondary source of truth for consolidated
 VO working data, subordinate to these recordings; individual rows remain subject to verification.
 Their member inventory, comparisons, limitations, and precedence over older derived data are in

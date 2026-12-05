@@ -79,8 +79,7 @@ INPUTS = (
     "references/honoka/L_20.dds",
     "references/honoka/L_21.dds",
     "references/honoka/L_24.dds",
-    # the stream targets: the container pack, and the clips the two VO routes cut from
-    "references/voice/Tokoyami Hila.7z",
+    # the stream targets: the clips the two VO routes cut from
     "references/voice/Голос Лоусон.7z",
     "references/voice/LAWSON VOICE (PAYDAY 2).7z",
     "references/voice/GERALT VOICE (PAYDAY 2).zip",

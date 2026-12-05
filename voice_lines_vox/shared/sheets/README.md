@@ -9,12 +9,12 @@ SHEET="references/sheets/<file>.csv" TAB=<tab> [WANT=Rust] [LEADS=1]`). Passing 
 its ids say nothing about a dedicated `char_<module>` bank — importing it does **not** fill
 [`../../packs/rust_geralt/char_rust_ids.csv`](../../packs/rust_geralt/char_rust_ids.csv) (D76). A `_keys.csv` row is a word-overlap *lead* only; nothing in `dist/` is built from leads (D77).
 
-The unmodified exports are tracked in [`../../../references/sheets/`](../../../references/README.md) (D81), so every file below is byte-reproducible offline (`tests/test_voiceline_sheet_import.py`).
+The unmodified upstream exports remain tracked in [`../../../references/sheets/`](../../../references/README.md) (D81); the tables below are pruned on import to the **5 active heisters** (`--heisters Hoxton,Hila,Rust,Sydney,Clover`, plus `--keep-unnamed-ids voice_lines_vox/shared/reference_audio_inventory.csv` for `robbers_mission_gen`), so every file below is byte-reproducible offline (`tests/test_voiceline_sheet_import.py`).
 
-| File | Rows | Declared | What it is |
+| File | Rows | Upstream export | What it is |
 | --- | --- | --- | --- |
-| `regular_vox.csv` | 20,404 | 20,343 (`20,293` complete / `50` partial / `32` `(?)`) | Full shared bank (`20,403` distinct ids; duplicate `1052460785` kept, `29` `needs_review=true`). 22 speakers (`Cop (static)` 3,159, `Cop` 2,291, `Chains` 1,911). |
-| `robbers_mission_gen.csv` | 5,499 | 4,220 (`1,720` complete / `93` partial / `2,407` incomplete / `14` `(?)`) | Objective-callout bank: `1,811` rows carry a `who` (`1,722` with text); `3,686` carry neither. Names Rust lines by id (`3115131`), which are **not** `char_rust` ids (D78). |
+| `regular_vox.csv` | 2,927 | 20,404 (`20,343` declared) | Pruned shared bank: `Hoxton` (`1,550`) + `Clover` (`1,377`), `3` `needs_review=true`. |
+| `robbers_mission_gen.csv` | 897 | 5,499 (`4,220` declared) | Pruned objective-callout bank: named rows for Hoxton (`148`), Clover (`97`), Sydney (`79` + `1` `Syndey`), Rust (`67`), Hila (`64`), plus `441` blank-`who` rows whose ID appears in Rust/Sydney/Hila primary reference archives (`2` `needs_review=true`). |
 | `char_sydney.csv` | 1,037 | 1,037 (`100%` complete) | Sydney's dedicated bank, complete (`0` `needs_review=true`). `Type` lands in `note`; `Sub-Type`/extra `Notes` remain in the export. |
 
 ## Source coverage & `gid` rule

@@ -16,7 +16,6 @@ SOURCES = {
     'Rust': ('Rust-20261204T164847Z-1-001.7z', 3),
     'Sydney': ('sydney-20261204T164843Z-1-001.7z', 3),
     'Hila': ('Hila-20261204T164856Z-1-001.7z', 2),
-    'Houston': ('Houston.7z', 1),
 }
 OUTPUT = ROOT / 'voice_lines_vox/shared/reference_audio_inventory.csv'
 
