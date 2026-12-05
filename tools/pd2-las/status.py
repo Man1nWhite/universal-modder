@@ -82,6 +82,7 @@ INPUTS = (
     # the stream targets: the clips the two VO routes cut from
     "references/voice/Голос Лоусон.7z",
     "references/voice/LAWSON VOICE (PAYDAY 2).7z",
+    "references/voice/Mira 2026.12.05.7z.001",
     "references/voice/GERALT VOICE (PAYDAY 2).zip",
 )
 

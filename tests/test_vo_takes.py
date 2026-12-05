@@ -30,10 +30,14 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 87, "slots": 62,
+    "hila": {"rows": 122, "slots": 80,
              "pools": {"call_teammate.hey_you": 6, "call_teammate.hoxton": 2,
-                       "curse.shit": 6, "move.go": 6, "revive.hold": 6,
-                       "tech.generic": 2, "win.generic": 4}},
+                       "civ.talk": 2, "cop.hands": 2, "curse.shit": 6,
+                       "hurt.hit": 2, "hurt.medic": 2, "kill.medic": 3,
+                       "kill.taser": 3, "loot.secured": 2, "mark.camera": 2,
+                       "mark.captain": 2, "mark.generic": 2, "mark.medic": 2,
+                       "move.go": 7, "move.on_me": 2, "revive.hold": 7,
+                       "tech.comp": 2, "tech.generic": 2, "win.generic": 4}},
     "geralt": {"rows": 36, "slots": 29,
                "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
 }
@@ -195,6 +199,10 @@ def test_hila_whisper_report_is_recorded_per_take():
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
                     ("cop.cuffs", "1"): "Cuffs! Now!",
+                    ("kill.taser", "1"): "Taser down!",
+                    ("kill.taser", "2"): "Taser down!",
+                    ("kill.taser", "3"): "Taser down!",
+                    ("mark.guard", "1"): "Guard, over there!",
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key
 

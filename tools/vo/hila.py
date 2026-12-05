@@ -27,6 +27,7 @@ CUTS = ROOT / "voice_lines_vox/shared/cuts.csv"
 ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
+MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
 #: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
 SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
@@ -446,9 +447,8 @@ WHAT IS NOT IN HERE
     Vorbis, and only the Wwise encoder can write that. Those ids are left out on
     purpose: an ADPCM file under a Vorbis id is not the audio the bank expects.
     This stream pack leaves those lines vanilla; it does not include a Wwise Vorbis encoder.
-  * {n_removed} ids answer slots whose best clip scored below semantic fit 8 or was removed
-    with no take in either source archive (`voice_lines_vox/shared/slots.csv`).
-    This pack does not write those ids either, so the vanilla Hila line plays there.
+  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all 80
+    slots now carry a verified Miranda take across the three source archives.
   * {n_vanilla} ids are left vanilla on purpose: their own line means something else than
     the clip their slot plays (a keyword collision, for example "Be right there." routed
     to the slot that says "Right."), so the vanilla Hila line is the right one there
@@ -467,7 +467,8 @@ CONTENTS
   soundbanks/streamed/regular_vox/      {n_files} .stream files, {seconds:.0f}s of audio in all
   hila_stream_map.csv                   id -> slot -> source clip (build manifest)
 
-Source archives: references/voice/Голос Лоусон.7z and references/voice/LAWSON VOICE (PAYDAY 2).7z
+Source archives: references/voice/Голос Лоусон.7z, references/voice/LAWSON VOICE (PAYDAY 2).7z,
+  and references/voice/Mira 2026.12.05.7z.001
 Mapping: voice_lines_vox/shared/cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
@@ -841,8 +842,11 @@ def refresh_pieces(out: Path | None = None) -> int:
     dest = out or PIECES
     if not ARCHIVE.is_file():
         raise SystemExit(f"missing {ARCHIVE}")
-    oggs = clips_mod.list_7z_members(ARCHIVE, ".ogg") + clips_mod.list_7z_members(
-        MIRA_ARCHIVE, ".mp3")
+    oggs = (
+        clips_mod.list_7z_members(ARCHIVE, ".ogg")
+        + clips_mod.list_7z_members(MIRA_ARCHIVE, ".mp3")
+        + clips_mod.list_7z_members(MIRA_2026_12_05_ARCHIVE, ".mp3")
+    )
     rows = manifest_rows(load_cuts(), load_picks(), oggs, load_splits())
     buf = io.StringIO()
     csv.writer(buf).writerows(rows)
@@ -861,7 +865,7 @@ CONFIG = StreamMod(
     pieces_csv=PIECES,
     fit_csv=FIT,
     transcripts_csv=TR,
-    archives=((ARCHIVE, ".ogg"), (MIRA_ARCHIVE, ".mp3")),
+    archives=((ARCHIVE, ".ogg"), (MIRA_ARCHIVE, ".mp3"), (MIRA_2026_12_05_ARCHIVE, ".mp3")),
     install=INSTALL,
     bank=BANK,
     id_column="hila_id",

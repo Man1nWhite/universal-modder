@@ -162,9 +162,10 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 4583
+    assert len(t_rows) == 4629
     assert {r["source_archive"] for r in t_rows} == {
         "LAWSON VOICE (PAYDAY 2).7z",
+        "Mira 2026.12.05.7z.001",
         "GERALT VOICE (PAYDAY 2).zip",
         "ARIVUS VOICE (PAYDAY 2).zip",
         "Rust-20261204T164847Z-1-001.7z",
@@ -272,7 +273,7 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
         assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 80
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 87
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 122
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
         bad_takes = conn.execute(

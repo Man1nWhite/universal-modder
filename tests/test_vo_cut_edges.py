@@ -35,11 +35,12 @@ DIR = ROOT / "voice_lines_vox" / "packs" / "hila_miranda"
 RATE = 44100
 #: below 4 kHz is voice, above it is a fricative: "sh" is 65-85% high, "n" is 0%
 HF_BAND = (4000, 9000)
-#: the source files the current picks cut from (two archives, matched by file name)
+#: the source files the current picks cut from (three archives, matched by file name)
 SOURCES = (
     "Mira-civ.down.mp3",                       # civ.down
     "twrvxl_oldfriend_d_S_INT.043.ogg",        # call_teammate.hey_you
-    "norvx_relationship_03_h_S_INT.037.ogg",   # cop.hands
+    "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d.mp3",     # cop.hands take 1
+    "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d(1).mp3",  # cop.hands take 2
     "Mira-civ.nophone.mp3",                    # civ.nophone
     "Mira-Hoxton.mp3",                         # call_teammate.hoxton take 1
     "Mira-Hoxton (2).mp3",                     # call_teammate.hoxton take 2
@@ -76,8 +77,8 @@ def decode_source(tmp_path_factory):
 
     def decode(name: str) -> np.ndarray:
         if name not in cache:
-            hits = [p for p in out.rglob(name)]
-            assert hits, f"{name} is not in either source archive"
+            hits = [p for p in out.rglob("*") if p.is_file() and p.name == name]
+            assert hits, f"{name} is not in any source archive"
             raw = subprocess.run(
                 [ff, "-v", "quiet", "-i", str(hits[0]), "-ac", "1", "-ar", str(RATE),
                  "-f", "s16le", "-"], check=True, capture_output=True).stdout
@@ -173,37 +174,23 @@ def test_the_hey_you_line_is_one_shouted_word(decode_source):
 
 
 def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):
-    """`cop.hands`: "Stop." is the word from "and stop smiling, dammit.", whole.
+    """`cop.hands`: replaced by the 2-take purpose-authored "Hands up!" pool (D135).
 
-    The D61 pick took 0.420-0.650 s of that file and played a chopped "smi": the
-    phrase's /s/ is at 0.41 and the word "stop" *ends* before it. The clip now
-    starts on the word's own /s/, keeps the /t/ closure and the vowel, and stops in
-    the gap that follows the /p/.
+    Previously a 0.28 s single-word ME2 cut ("stop" from `norvx_relationship_03_h_S_INT.037.ogg`);
+    both takes in `Mira 2026.12.05.7z.001` are whole TTS takes, silence-trimmed at both edges.
     """
-    pick = _pick("cop.hands")
-    pcm = decode_source(pick["source_ogg"])
-    start, end = float(pick["t_start"]), float(pick["t_end"])
-    loudest = _loudest_db(pcm, start, end)
+    picks = hila.load_picks()["cop.hands"]
+    assert len(picks) == 2
+    for pick in picks:
+        pcm = decode_source(pick["source_ogg"])
+        start, end = float(pick["t_start"]), float(pick["t_end"])
+        loudest = _loudest_db(pcm, start, end)
 
-    # It opens on the /s/ of "stop": a fricative in the first tenth of a second ...
-    assert max(_hf_share(_window(pcm, start + 0.01 * i, start + 0.01 * i + 0.02))
-               for i in range(0, 9)) > 0.25, \
-        "there is no 's' in the head of the clip"
-    # ... then the /t/ closure and the open vowel, which carry no high band at all.
-    assert _hf_share(_window(pcm, start + 0.14, start + 0.22)) < 0.05, \
-        "the vowel of 'stop' is not inside the clip"
-    assert _level_db(_window(pcm, start + 0.16, start + 0.22)) > loudest - 6
-    # The end is the gap after the /p/, not speech - the word's release decays into it.
-    assert _level_db(_window(pcm, end - 0.015, end)) < loudest - 20
-    assert _level_db(_window(pcm, end, end + 0.030)) < loudest - 20
-
-    # It is the word: short, and over before the next word's /s/ at 0.41 s - which is
-    # where the old 0.420-0.650 window started, on a 53%-high-band fricative that
-    # belongs to "smiling".
-    assert 0.20 < end - start < 0.35
-    assert end < 0.40
-    assert _hf_share(_window(pcm, 0.420, 0.440)) > 0.30, \
-        "the old window no longer lands on a fricative; this diagnosis is stale"
+        assert _window(pcm, 0.0, start).size == 0 or _level_db(_window(pcm, 0.0, start)) < -45
+        assert _level_db(_window(pcm, start, start + 0.080)) > loudest - 25
+        assert _level_db(_window(pcm, end - 0.015, end)) < loudest - 20
+        assert _level_db(_window(pcm, end, len(pcm) / RATE)) < -45
+        assert 0.6 < end - start < 1.1
 
 
 def test_the_no_calls_line_is_the_whole_take(decode_source):
