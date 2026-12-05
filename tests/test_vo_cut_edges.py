@@ -174,7 +174,7 @@ def test_the_hey_you_line_is_one_shouted_word(decode_source):
 
 
 def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):
-    """`cop.hands`: replaced by the 2-take purpose-authored "Hands up!" pool (D134).
+    """`cop.hands`: replaced by the 2-take purpose-authored "Hands up!" pool (D135).
 
     Previously a 0.28 s single-word ME2 cut ("stop" from `norvx_relationship_03_h_S_INT.037.ogg`);
     both takes in `Mira 2026.12.05.7z.001` are whole TTS takes, silence-trimmed at both edges.

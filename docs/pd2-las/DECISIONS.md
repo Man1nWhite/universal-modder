@@ -53,8 +53,9 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
+, [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone)
 
-*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D134](#d134--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams)
+*Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -4454,7 +4455,65 @@ from documents, tests and tools, so they never change; the headings are appendix
   `make -sC tools/pd2-las green`.
 - **Status:** holds. Not yet heard in game.
 
-### D134 — `Mira 2026.12.05.7z.001` restores all 18 removed Hila slots and upgrades 9 ME2 slots (80/80 slots, 846 streams)
+### D134 — `OfficeSuite_over_Bunny`'s first-person arms start at the `Arm` joints and are bound to the arm chains alone
+
+- **Decided:** 2026-12-05, from the user's heist screenshot of `OfficeSuite_over_Bunny` in first
+  person ("Clipping from first person view"), archived in
+  `docs/renders/honoka/in-game/officesuite/2026-12-05/`: a long grey strip from the right sleeve
+  to the top of the screen, a white bar and flat grey panels beside it.
+- **What was wrong:** `ccmt_acc_fps_bunny_male.model` received `fps_officesuite`'s geometry whole
+  (D85), and that unit is cut by dominant bone (`build_models.is_fps_arm_bone`, which counts the
+  `Shoulder`s as arm; D53). So the first-person `g_arms` reached to `|x| = 8.4 cm` — 12.4 cm
+  inboard of the `Arm` joints at `x = ±20.86` — and rose to `z = -0.4`, level with the camera:
+  the blazer's shoulders, the ends of the collar, the bra straps and the skin under them. Of its
+  3,263 vertices, 648 held weight on `Spine2`, 785 on a `Shoulder`, and 55 on `Neck` or
+  `Spine1`. Vanilla's own `g_arms` in the same file holds none of that: its 3,578 vertices are
+  bound to `Arm`, `ForeArm` and `ForeArmRoll` and to nothing else, and its inboard rim is a ring
+  of 20 vertices per side at `|x| = 20.4–22.6`. In first person the arm chains are animated in
+  front of the camera while the spine and the shoulders stay on it, so a triangle with one corner
+  on `Spine2` and another on `Arm` is drawn stretched between the two — the strips in the frame.
+  The third-person menu and lobby never showed it, and neither did the 2026-11-28 screenshots that
+  accepted the D85 build.
+- **Decision:** `build_bunny_body_mod.trim_fps_arms` holds the first-person arms to vanilla's
+  envelope, by two rules read off vanilla's `g_arms`:
+  1. Nothing is inboard of the `Arm` joints. The mesh is cut on the two sagittal planes through
+     them (the joint's `x` as the model stores it): a triangle between the planes goes, one that
+     straddles a plane is split on it, and the crossing points carry interpolated normal, UV and
+     weights. A crossing point belongs to its edge, so the two triangles either side share it. The
+     rim is left open, as vanilla's is.
+  2. No weight is on a bone outside the vertex's own arm chain (the `Arm` joint and every object
+     below it in the target rig). What a surviving vertex still holds on `Spine2`, a `Shoulder` or
+     `Neck` is added to its `Arm`, and the three largest influences are kept (`mtr_fpsarms` is
+     `SKINNED_3WEIGHTS`).
+  A vertex neither rule touches keeps its stored weights and its place in the vertex order.
+- **Measured, not asserted:** 4,362 → 3,616 triangles (820 dropped, 145 split), 3,263 → 2,786
+  vertices (151 of them crossing points on the planes), 347 vertices rebound, and `Spine1`,
+  `Spine2`, `Neck` and both `Shoulder`s out of the skin palette (13 → 8 bones). The innermost
+  vertex is on the plane, `z` now tops out at `-11.4`, and every weight is on the vertex's own arm
+  chain. Only `ccmt_acc_fps_bunny_male.model` differs in the rebuilt zip: the five third-person
+  models, the atlases, the icon and the companion are the bytes they were.
+- **Not this:** cutting perpendicular to the upper arm (vanilla's rim is sagittal, not
+  perpendicular); capping the rim (vanilla's is open, and a cap is a disc facing the camera);
+  changing `is_fps_arm_bone` or `extract_bones` (the OfficeSuite body intermediate and its tests
+  stay as they are — the envelope is the target unit's, so the builder that knows the target
+  applies it); touching the third-person body. A 2.7 cm notch in the arm *skin* behind each
+  armpit, where the dominant-bone cut had already dropped a triangle, is left: it is under the
+  sleeve.
+- **Held to:** `tests/test_bunny_body_mod.py` —
+  `test_first_person_arms_start_at_the_arm_joints_and_ride_the_arm_chains_alone` reads both the
+  pack and vanilla's model out of `references/templates/ccmt_acc_bunny.7z` and holds them to the
+  same two rules; three `test_trim_fps_arms_*` tests run the cut on a hand-built strip; the
+  `Hips`-local parity test now says what survives is the source vertex for vertex and the rest
+  lies on a plane. `fresh` rebuilds the tracked bytes.
+- **Source:** `tools/pd2-las/build_bunny_body_mod.py` (`trim_fps_arms`, `arm_chains`),
+  `references/templates/ccmt_acc_bunny.7z`, the sheets under
+  `docs/renders/honoka/model/over-bunny/` (panel 6 of the posed sheet overlays the arms on
+  vanilla's); D53, D85.
+- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.zip`; **not seen in game**. That the
+  strips in the capture are this geometry is a reading of the model, not of the frame — the
+  first-person check in `docs/pd2-las/in-game-checklist.md` is open again.
+
+### D135 — `Mira 2026.12.05.7z.001` restores all 18 removed Hila slots and upgrades 9 ME2 slots (80/80 slots, 846 streams)
 
 - **Decided:** 2026-12-05, by the owner (`voice_lines_vox/MIRANDA_RECORDING_BRIEF.md` + supplied archive `references/voice/Mira 2026.12.05.7z.001`).
 - **Decision:** wire `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s under `Mira/`, single-volume `.7z.001`) as the third source archive in `tools/vo/hila.py`, restore all 18 previously `removed` slots (`156` Hila IDs, `153` ADPCM + `3` Vorbis) in `voice_lines_vox/shared/slots.csv`, replace 7 single-take ME2 cuts (`move.hold`, `mark.camera`, `mark.captain`, `drop.ammo`, `cop.hands`, `loot.secured`, `mark.generic`), and replace the two scene/lore-specific ME2 pool entries (`revive.hold` take 5 `"I'm the one who put you back together."` and `move.go` take 4 `"Get to the door! Run!"`) while adding their second supplied deliveries as take 7 on each pool.
@@ -4466,4 +4525,3 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not this:** `call_teammate.hey_you` (`142` IDs across 18 named teammates) had no per-heister recordings in `Mira 2026.12.05.7z.001` and keeps its 6-take ME2 `"You!"` pool; the `27` Wwise Vorbis IDs (`1` in `assault.ready`, `2` in `civ.ties`) and `14` `left_vanilla` keyword-collision IDs remain vanilla Hila by format/routing rule.
 - **Held to:** `tests/test_vo_takes.py`, `tests/test_vo_stream_pack.py`, `tests/test_vo_schema.py`, `tests/test_vo_cut_edges.py`, `tests/test_decisions_index.py`, `python tools/audit_voice_rows.py`, `python tools/build_vo_master.py --check`, and `make -sC tools/pd2-las green`.
 - **Status:** holds. Not yet heard in game.
-

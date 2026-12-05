@@ -3,7 +3,7 @@
 ## Scope and result
 
 The 2026-12-04 pass below predates the Hoxton/Clover transcription and the `Mira 2026.12.05.7z.001`
-update (D134). Current state after D134: **26,293 data rows in 25 CSV files**, a **15-tab**
+update (D135). Current state after D135: **26,293 data rows in 25 CSV files**, a **15-tab**
 workbook, **4,492** indexed WAVs and **4,629** transcript rows (`4,492` reference WAVs + `46`
 `Mira 2026.12.05.7z.001` Whisper-small rows + `91` legacy pack-take drafts), with `122` Miranda/Hila
 takes across all `80` slots (`846` `.stream` files). See the dated passes below; the older counts are

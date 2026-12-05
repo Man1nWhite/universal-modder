@@ -21,19 +21,19 @@ Miranda/Geralt source clips and existing routing until independently validated.
 
 Current packs:
 
-- **`Miranda_Lawson_VO_over_Hila_Stream`** (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`, `tools/build_vo_mod.py --mod hila`, `make -sC tools/pd2-las voices_stream`): replaces Hila (`rb21`) via numeric `.stream` files under `soundbanks/streamed/regular_vox/`, cutting from `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, and `references/voice/Mira 2026.12.05.7z.001` (D134).
+- **`Miranda_Lawson_VO_over_Hila_Stream`** (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`, `tools/build_vo_mod.py --mod hila`, `make -sC tools/pd2-las voices_stream`): replaces Hila (`rb21`) via numeric `.stream` files under `soundbanks/streamed/regular_vox/`, cutting from `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, and `references/voice/Mira 2026.12.05.7z.001` (D135).
 - **`Geralt_VO_over_Rust`** (`dist/Geralt/Geralt_VO_over_Rust.zip`, `tools/build_vo_mod.py --mod geralt`, `make -sC tools/pd2-las voices_geralt`): ships 36 Ogg Vorbis takes from `references/voice/GERALT VOICE (PAYDAY 2).zip` over Rust (`rb16`) via BeardLib `<Sounds>` + Lua `SoundManager` lifecycle fix (D99).
 
 The install/format contract lives in [`vo_master.xlsx`](vo_master.xlsx) (`install`/`format` tabs). The retired shared-bank character `.stream` packs (`Geralt_VO_over_Rust_Stream`, `Arivus_VO_over_Hoxton_Stream`) were deleted in D89.
 
 ## Slot rule: Call vs Follow & One slot, one clip
 
-- `Call Hoxton` (`8` IDs) routes to `call_teammate.hoxton` (`Mira-Hoxton.mp3` `"Arivus!"` + `Mira-Hoxton (2).mp3` `"White boy!"` round-robin), `Call Rust` (`8` IDs) routes to `call_teammate.rust` (`Mira-Rust.mp3` `"Geralt!"`), and all remaining `Call <Name>` (`142` IDs) route to `call_teammate.hey_you` (emphatic `"You!"` takes). `Follow` / `On me.` routes to `move.on_me` (2-take `"On me!"` pool from `Mira 2026.12.05.7z.001`, D134).
+- `Call Hoxton` (`8` IDs) routes to `call_teammate.hoxton` (`Mira-Hoxton.mp3` `"Arivus!"` + `Mira-Hoxton (2).mp3` `"White boy!"` round-robin), `Call Rust` (`8` IDs) routes to `call_teammate.rust` (`Mira-Rust.mp3` `"Geralt!"`), and all remaining `Call <Name>` (`142` IDs) route to `call_teammate.hey_you` (emphatic `"You!"` takes). `Follow` / `On me.` routes to `move.on_me` (2-take `"On me!"` pool from `Mira 2026.12.05.7z.001`, D135).
 - Every numeric ID routed to a slot plays that slot's clip, so 14 IDs whose line means something else than their slot's clip (keyword collisions such as `"Be right there."` under `move.right`) are flagged `left_vanilla=true` in `shared/cuts.csv` (D132).
 
 ## Files
 
-See the [Miranda recording brief](MIRANDA_RECORDING_BRIEF.md) for the 2026-12-05 callout batch (`Mira 2026.12.05.7z.001`, D134) that restored all 18 previously removed slots and upgraded 9 ME2 cuts, plus the remaining open option for named `call_teammate.hey_you` splits.
+See the [Miranda recording brief](MIRANDA_RECORDING_BRIEF.md) for the 2026-12-05 callout batch (`Mira 2026.12.05.7z.001`, D135) that restored all 18 previously removed slots and upgraded 9 ME2 cuts, plus the remaining open option for named `call_teammate.hey_you` splits.
 
 | File | Role |
 | --- | --- |
@@ -56,4 +56,4 @@ See the [Miranda recording brief](MIRANDA_RECORDING_BRIEF.md) for the 2026-12-05
 - **Relational Option 5 hygiene:** UTF-8 without BOM, LF (`\n`) line endings only, pure RFC 4180 headers with no duplicate column names, explicit `true`/`false` booleans, standardized schemas (`SLOTS_SCHEMA`, `SOURCE_TRANSCRIPTS_SCHEMA`, `CORE_SCHEMA`, `BEARDLIB_SCHEMA`), and strict primary/foreign-key integrity verified offline in `tests/test_vo_schema.py`.
 - **No names or Mass Effect terms:** `"Shepard"`, `"Commander"`, `"Commando"`, and `"thermal clip(s)"` are excluded/trimmed from all Hila/Miranda clips.
 - **Level matching & bitexact builds:** clips target `-1.5 dBFS` peak (`+12 dB` / `-9 dB` bounds) with `ffmpeg -fflags +bitexact` and pinned ZipInfo timestamps for byte-identical ZIPs.
-- **Coverage & gaps:** of Hila's `887` IDs, `27` are Wwise Vorbis (`fmt 0xFFFF`), `0` belong to removed slots (`80 / 80` slots covered, D134), and `14` are `left_vanilla=true` -> **`846` `.stream` files** ship. See [the checklist](../docs/pd2-las/in-game-checklist.md) for open in-game checks (including Rust's bank question O1).
+- **Coverage & gaps:** of Hila's `887` IDs, `27` are Wwise Vorbis (`fmt 0xFFFF`), `0` belong to removed slots (`80 / 80` slots covered, D135), and `14` are `left_vanilla=true` -> **`846` `.stream` files** ship. See [the checklist](../docs/pd2-las/in-game-checklist.md) for open in-game checks (including Rust's bank question O1).

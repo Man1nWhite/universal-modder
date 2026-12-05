@@ -16,7 +16,8 @@
   - [`officesuite_over_bunny_fps_sheet.png`](officesuite_over_bunny_fps_sheet.png):
     `ccmt_acc_fps_bunny_male.model` (`g_arms` on `mtr_fpsarms`) in player, three-quarter, side and
     top-down views, auto-framed per view — shifted by the `Hips` bind-pose offset into the vanilla
-    bunny FPS rig space inside `co_box`.
+    bunny FPS rig space inside `co_box`, and cut at the `Arm` joints with no weight above them
+    (D134): the sleeves end in an open rim at the shoulder, as vanilla's do.
   - [`officesuite_over_bunny_posed_sheet.png`](officesuite_over_bunny_posed_sheet.png): six-panel
     verification sheet showing (1) `Miranda_over_Hila_v2` head + `OfficeSuite_over_Bunny` collar seam,
     (2) posed 3-weight LBS deformation with `40°` `ForeArmRoll` twist, (3) posed `s_body` shadow caster

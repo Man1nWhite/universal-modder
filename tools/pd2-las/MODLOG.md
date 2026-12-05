@@ -1,13 +1,3 @@
-## 2026-12-05 — `Mira 2026.12.05.7z.001`: all 18 removed Hila slots restored + 9 ME2 cuts upgraded (D134)
-
-**The ask.** Wire the owner-supplied `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s under `Mira/`) against `voice_lines_vox/MIRANDA_RECORDING_BRIEF.md`, rebuild `Miranda_Lawson_VO_over_Hila_Stream.zip` and `vo_master.xlsx`, and verify with Whisper small and `green`.
-
-**What changed.**
-- Added `MIRA_2026_12_05_ARCHIVE` (`references/voice/Mira 2026.12.05.7z.001`) to `tools/vo/hila.py`, `tools/pd2-las/status.py`, and `tools/build_vo_master.py`.
-- Restored all **18** previously `removed` slots (`156` Hila IDs = `153` ADPCM + `3` Vorbis) in `voice_lines_vox/shared/slots.csv` (`0` removed slots remaining; `80 / 80` slots active), replaced **7** single-take ME2 cuts (`move.hold`, `mark.camera` x2, `mark.captain` x2, `drop.ammo`, `cop.hands` x2, `loot.secured` x2, `mark.generic` x2), and replaced the two scene/lore-bound ME2 pool entries (`revive.hold` take 5 + take 7, `move.go` take 4 + take 7) in `voice_lines_vox/packs/hila_miranda/takes.csv` (`87` → `122` takes across `80` slots, `20` multi-take pools).
-- Appended all **46** Whisper-small transcriptions to `voice_lines_vox/shared/transcripts.csv` (`4,583` → `4,629` rows).
-- Rebuilt `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`693` → **`846`** `.stream` files: `887` IDs − `27` Vorbis − `0` removed − `14` `left_vanilla`, `18,811,771` B, sha `3a3357ec5e85…`), ran `tools/verify_vo_whisper.py --pack-type hila` across all 846 decoded `.stream` files (`122` unique clips: `115 MATCH`, `7 PARTIAL` homophones, `0 DIFFERS`, `0 NO-SPEECH`), updated `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip.sha256`, and regenerated `vo_master.xlsx` + `vo_master/*.csv`.
-
 ## 2026-11-30 — the review round: the VTF fixture was the bug, and four readers get their bounds checks (D123)
 
 **The ask.** *"Check other branches for good code"* — a cross-review of four independent
@@ -1814,3 +1804,28 @@ audit of both edges of every shipped clip came with the round: the new takes are
 window moved, `curse.shit` take 3), and 25 older clips have an edge within 20 dB of their
 peak — listed in `docs/audits/2026-12-01-whisper-clip-check.md` §8, not re-cut. `ammo.low`
 takes 2–4 are reload directives, not low-ammo lines. This was not an in-game test.
+
+## 2026-12-05 — the first-person arms are cut at the `Arm` joints (D134)
+
+The user's heist screenshot of `OfficeSuite_over_Bunny` showed strips of the outfit across the
+right of the first-person view. Read against vanilla's own `ccmt_acc_fps_bunny_male.model`: its
+`g_arms` starts at the `Arm` joints (`x = ±20.86`, rim at `|x|` 20.4–22.6) and is bound to `Arm`,
+`ForeArm` and `ForeArmRoll` only; ours reached to `|x| = 8.4` and `z = -0.4` with 648 vertices
+holding `Spine2` weight and 785 holding a `Shoulder`'s — the blazer's shoulders, the collar ends,
+the bra straps. `build_bunny_body_mod.trim_fps_arms` now cuts on the joints' sagittal planes and
+folds the remaining torso weight onto the `Arm`: 4,362 → 3,616 triangles, 3,263 → 2,786 vertices,
+347 rebound, five torso bones out of the palette. Only the first-person model changed in the zip;
+`fresh` reproduces it. The three over-bunny sheets and the contact sheet were re-rendered (panel 6
+of the posed sheet: the arms now sit inside vanilla's sleeves). The existing overlay had shown the
+overhang since D85 and nobody read it as a defect. This was not an in-game test.
+
+## 2026-12-05 — `Mira 2026.12.05.7z.001`: all 18 removed Hila slots restored + 9 ME2 cuts upgraded (D135)
+
+**The ask.** Wire the owner-supplied `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s under `Mira/`) against `voice_lines_vox/MIRANDA_RECORDING_BRIEF.md`, rebuild `Miranda_Lawson_VO_over_Hila_Stream.zip` and `vo_master.xlsx`, and verify with Whisper small and `green`.
+
+**What changed.**
+- Added `MIRA_2026_12_05_ARCHIVE` (`references/voice/Mira 2026.12.05.7z.001`) to `tools/vo/hila.py`, `tools/pd2-las/status.py`, and `tools/build_vo_master.py`.
+- Restored all **18** previously `removed` slots (`156` Hila IDs = `153` ADPCM + `3` Vorbis) in `voice_lines_vox/shared/slots.csv` (`0` removed slots remaining; `80 / 80` slots active), replaced **7** single-take ME2 cuts (`move.hold`, `mark.camera` x2, `mark.captain` x2, `drop.ammo`, `cop.hands` x2, `loot.secured` x2, `mark.generic` x2), and replaced the two scene/lore-bound ME2 pool entries (`revive.hold` take 5 + take 7, `move.go` take 4 + take 7) in `voice_lines_vox/packs/hila_miranda/takes.csv` (`87` → `122` takes across `80` slots, `20` multi-take pools).
+- Appended all **46** Whisper-small transcriptions to `voice_lines_vox/shared/transcripts.csv` (`4,583` → `4,629` rows).
+- Rebuilt `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`693` → **`846`** `.stream` files: `887` IDs − `27` Vorbis − `0` removed − `14` `left_vanilla`, `18,811,771` B, sha `3a3357ec5e85…`), ran `tools/verify_vo_whisper.py --pack-type hila` across all 846 decoded `.stream` files (`122` unique clips: `115 MATCH`, `7 PARTIAL` homophones, `0 DIFFERS`, `0 NO-SPEECH`), updated `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip.sha256`, and regenerated `vo_master.xlsx` + `vo_master/*.csv`.
+

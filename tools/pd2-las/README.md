@@ -10,7 +10,7 @@ After unpacking the inputs, every builder runs in Python; no Source compile step
 | --- | --- | --- | --- |
 | `Geralt_Armor_over_Rust` — **head-only** replacement from the owner's XPS scene (D113): Geralt's armoured head over Rust's `g_head`, repacked into a 2048² atlas (`Miranda_Custom_over_Hila` was retired in D126 and its `.glb` pack in D127) | `references/characters/Geralt armor set.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
 | `Miranda_over_Hila_v2` — **head-only** Hila replacement from the owner's Blender scene (`Miranda.blend`, D124–D126): keeps `mat0` (`mtr_head`, skin-matched to `OfficeSuite_over_Bunny`) and the D118 atlases while re-sculpting `mat1` (`mtr_hair`) outward/backward so the long hair drapes outside Hila's collar and shoulders | `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json`, plus D118 XPS/eye textures and `references/honoka/L_3.dds` | `tools/build_miranda_v2_mod.py` | `miranda_v2` |
-| `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with the OfficeSuite body and FPS arms (D85; builds the intermediate body into `build/honoko2/dist/`, D103) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
+| `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with the OfficeSuite body and FPS arms (D85; builds the intermediate body into `build/honoko2/dist/`, D103; the FPS arms are cut at the `Arm` joints and bound to the arm chains alone, as vanilla's are, D134) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — id-keyed Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of `voice_lines_vox/vo_master.xlsx`) | `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Mira 2026.12.05.7z.001` | `tools/build_vo_mod.py --mod hila` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) from the owner's Blender scene with D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `1.17x` rig rescale (D97, D101, D102) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
 | `Geralt_VO_over_Rust` — Geralt takes as mono 44.1 kHz Ogg Vorbis clips over Rust (`prefix="rb16"`) via BeardLib `<Sounds>` plus `beardlib_sound_fix.lua` so XAudio buffers survive `Setup:unload_packages` into heists (D99) | `references/voice/GERALT VOICE (PAYDAY 2).zip` + `voice_lines_vox/packs/rust_geralt/takes.csv` | `tools/build_vo_mod.py --mod geralt` | `voices_geralt` |
@@ -75,7 +75,7 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 ## Next
 
 1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: the jewelry swap,
-   the OfficeSuite palm cut, `Arivus_over_Hoxton_v2`'s rescaled envelope, `Miranda_over_Hila_v2`'s draped hair,
+   the OfficeSuite palm cut and its first-person arms after D134, `Arivus_over_Hoxton_v2`'s rescaled envelope, `Miranda_over_Hila_v2`'s draped hair,
    and `Geralt_VO_over_Rust`. The two XPS heads are accepted and done (D119); a rebuild of either reopens its checklist.
 
 ## Further reading

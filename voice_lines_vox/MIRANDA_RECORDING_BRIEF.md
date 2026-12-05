@@ -1,6 +1,6 @@
 # Miranda VO over Hila — callouts to supply
 
-> **Status update (2026-12-05, D134):** `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s) has been wired into `tools/vo/hila.py`, `voice_lines_vox/shared/slots.csv`, `voice_lines_vox/packs/hila_miranda/takes.csv`, `voice_lines_vox/shared/transcripts.csv`, `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`846` `.stream` files), and `voice_lines_vox/vo_master.xlsx`.
+> **Status update (2026-12-05, D135):** `references/voice/Mira 2026.12.05.7z.001` (46 mono 44.1 kHz MP3s) has been wired into `tools/vo/hila.py`, `voice_lines_vox/shared/slots.csv`, `voice_lines_vox/packs/hila_miranda/takes.csv`, `voice_lines_vox/shared/transcripts.csv`, `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`846` `.stream` files), and `voice_lines_vox/vo_master.xlsx`.
 > - **Section 1 (all 18 missing callouts): DONE** — all 18 previously `removed` slots (`153` writable ADPCM IDs + `3` Vorbis) now ship with Whisper-small-verified takes (`80 / 80` slots covered, `0` removed).
 > - **Section 2 (ME2 cut upgrades): 9 of 10 DONE** — `move.hold`, `mark.camera` (x2), `mark.captain` (x2), `drop.ammo`, `cop.hands` (x2), `loot.secured` (x2), `mark.generic` (x2), `revive.hold` take 5 (+ take 7), and `move.go` take 4 (+ take 7) are shipped. Only **`call_teammate.hey_you`** (per-heister name calls across 18 named teammates) remains open if named teammate callouts are desired in a future batch.
 

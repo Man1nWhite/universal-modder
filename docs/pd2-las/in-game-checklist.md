@@ -115,7 +115,7 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
 The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. 846 `.stream` files named after Hila's voice-line ids across all 80/80 slots (D134), 41 ids
+expect. 846 `.stream` files named after Hila's voice-line ids across all 80/80 slots (D135), 41 ids
 left vanilla — 27 Vorbis in the vanilla bank, 0 removed-slot ids, and 14 ids left vanilla on purpose
 because their own line means something else than their slot's clip (those lines are vanilla on
 purpose). **Heard in game on 2026-11-25: the user installed the earlier build and reported it works —
@@ -148,7 +148,7 @@ game.** The bytes heard on 2026-11-25 are not the tracked ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 80 slots now ship (2026-12-05 rebuild, D134, not yet heard in game).** 58 slots play
+1d. **All 80 slots now ship (2026-12-05 rebuild, D135, not yet heard in game).** 58 slots play
    purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` and
    `references/voice/Mira 2026.12.05.7z.001` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
    −1.5 dBFS), including all 18 previously removed slots (`pager.clear`, `pager.cover`,
@@ -246,6 +246,13 @@ Put Old Hoxton in the menu/lobby, in a heist, and in the Safe House (`npc_crimin
 **good** (the native override, the outfit itself and the forearm companion included). Nothing below
 is open unless the user raises it again.
 
+**Raised again 2026-12-05 — step 4 is open.** A heist screenshot of that build showed strips of the
+outfit across the right of the first-person view
+([capture](../renders/honoka/in-game/officesuite/2026-12-05/README.md)). The pack was rebuilt with
+the first-person arms cut at the `Arm` joints and bound to the arm chains alone (D134); only
+`ccmt_acc_fps_bunny_male.model` changed, so steps 1–3 and 5 stand as checked. The rebuild has not
+been in game.
+
 Pack to install: `dist/Miranda/OfficeSuite_over_Bunny.zip` → extract the `OfficeSuite over Bunny`
 folder into `PAYDAY 2\assets\mod_overrides\`. Copy its `OfficeSuite Bunny Forearm Fix` folder
 into `PAYDAY 2\mods\` and restart. The companion needs SuperBLT; BeardLib and Legendary Armour Skins
@@ -267,6 +274,11 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
 4. **First-person viewmodel.** Load a heist solo with **Hop to It** equipped: verify the black sleeves,
    white cuffs and wrist watch appear at normal weapon-holding height, do not vanish when looking up or
    down (`co_box` culling), and twist cleanly when aiming, reloading and interacting.
+   **Open (D134):** nothing of the outfit may hang in the view — no strip from a sleeve to the edge of
+   the screen, no white or grey panel beside the weapon. Check it where the 2026-12-05 capture was
+   taken (standing, weapon held, close to a wall) and while sprinting, reloading, meleeing, carrying a
+   bag and in steelsight, with a rifle and with a pistol. The sleeves now end at the shoulder joint as
+   the vanilla outfit's do, so report it too if an arm looks cut off or hollow where vanilla's does not.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
 ## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113 — **accepted, done**)
