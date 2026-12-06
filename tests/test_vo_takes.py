@@ -30,9 +30,9 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 156, "slots": 85,
-             "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.hey_you": 2,
-                       "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
+    "hila": {"rows": 158, "slots": 86,
+             "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.clover": 2,
+                       "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
                        "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                        "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
                        "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
@@ -203,6 +203,8 @@ def test_hila_whisper_report_is_recorded_per_take():
                 # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
                 assert not row["clip_text"].startswith("(Mira TTS take"), key
                 homophones = {
+                    ("call_teammate.clover", "1"): "Lira!",
+                    ("call_teammate.clover", "2"): "Lira!",
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
                     ("cop.cuffs", "1"): "Cuffs! Now!",
@@ -219,10 +221,17 @@ def test_hila_whisper_report_is_recorded_per_take():
                 assert row["clip_text"] == homophones.get(key, heard), key
 
     mission_table = takes.load_takes(hila.MISSION_PICKS)
-    assert len(mission_table.rows) == 39
-    assert len(mission_table.by_slot) == 19
+    assert len(mission_table.rows) == 67
+    assert len(mission_table.by_slot) == 41
     mis_homophones = {
         ("mission.arrived", "1"): "Our ride's here!",
+        ("mission.chopper", "2"): "Chopper!",
+        ("mission.oneoff_bain", "1"): "Bain!",
+        ("mission.oneoff_fwb_speech", "1"): (
+            "Listen up! This is a robbery! We'll harm no one! We're after the bank's money, "
+            "not yours! Your money is insured by the federal government! You're not gonna "
+            "lose a dime, you hear? Don't try to be a hero!"),
+        ("mission.oneoff_get_keycard", "1"): "Get the keycard!",
         ("mission.keycard_found", "1"): "Got the keycard!",
         ("mission.keycard_worked", "1"): "Keycard worked!",
         ("mission.next_one", "1"): "On to the next one!",

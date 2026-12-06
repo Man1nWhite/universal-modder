@@ -29,6 +29,7 @@ ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
 MIRA_2026_12_05_B2_ARCHIVE = ROOT / "references/voice/Mira 20261205 2.7z"
+MIRA_2026_12_05_B3_ARCHIVE = ROOT / "references/voice/Mira 20261205 3.7z"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs)
 MISSION_CUTS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_cuts.csv"
 MISSION_PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv"
@@ -418,6 +419,24 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
 
 def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: int,
            n_vanilla: int) -> str:
+    """The README.txt inside the zip; mission-bank counts come from the tracked tables."""
+    import csv as _csv
+    written = vanilla = mis_ids = reuse_ids = 0
+    mis_slots_set: set[str] = set()
+    with MISSION_CUTS.open(newline="", encoding="utf-8") as f:
+        for r in _csv.DictReader(f):
+            if (r.get("left_vanilla") or "").strip().lower() == "true":
+                vanilla += 1
+                continue
+            written += 1
+            if r["slot"].startswith("mission."):
+                mis_ids += 1
+                mis_slots_set.add(r["slot"])
+            else:
+                reuse_ids += 1
+    mis_written, mis_vanilla, mis_ids, mis_slots = written, vanilla, mis_ids, len(mis_slots_set)
+    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
+        n_slots = sum(1 for _ in _csv.DictReader(f))
     return f"""{INSTALL}
 
 WHAT IT IS
@@ -460,13 +479,13 @@ WHAT IS NOT IN HERE
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
     Without BeardLib, all {n_files} .stream files still play normally.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all 85
+  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
   * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/shared/cuts.csv`).
   * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
-    146 ids are replaced under `soundbanks/streamed/robbers_mission_gen/` (118 via 19
-    mission-specific slots + 28 reusing 8 `regular_vox` slots), and 56 uncovered ids
-    remain vanilla Hila pending a follow-up recording batch (`mission_cuts.csv`).
+    {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} via
+    {mis_slots} mission-specific slots + {reuse_ids} reusing 8 `regular_vox` slots), and
+    {mis_vanilla} uncovered ids remain vanilla Hila (`mission_cuts.csv`).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
@@ -479,12 +498,13 @@ CONTENTS
   hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
   voicelines/                               7 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots (12 bark events)
   soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
-  soundbanks/streamed/robbers_mission_gen/  146 .stream files (of 202 Hila-exclusive mission-callout ids; 56 vanilla)
+  soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files (of 202 Hila-exclusive mission-callout ids; {mis_vanilla} vanilla)
   hila_stream_map.csv                       regular_vox id -> slot -> source clip (build manifest)
   hila_mission_stream_map.csv               robbers_mission_gen id -> slot -> source clip (build manifest)
 
 Source archives: references/voice/LAWSON VOICE (PAYDAY 2).7z,
-  references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z
+  references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z,
+  references/voice/Mira 20261205 3.7z
   (references/voice/Голос Лоусон.7z kept for provenance; 0 ME2 OGGs active)
 Mapping: voice_lines_vox/shared/cuts.csv, voice_lines_vox/packs/hila_miranda/mission_cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
@@ -534,6 +554,7 @@ PATTERNS: dict[str, list[tuple[str, float]]] = {
     # "On me." belongs to move.on_me (rb21 Follow) instead.
     "call_teammate.hey_you": [r"^(hey|hi)[,.! ]*(you|there)?[.!]?$", r"\b(hey|hello|you there)\b",
                               r"^(shepard|commander)[.!]?$"],
+    "call_teammate.clover": [r"\b(lira|lyra|clover)\b"],
     "call_teammate.hoxton": [r"\b(hoxton|arivus|white boy)\b"],
     "call_teammate.rust": [r"\b(rust|geralt)\b"],
     "caution.wait": [r"^(wait|hold on|hang on)[.!]?$", r"\b(wait here|hold on,? i)\b"],
@@ -893,6 +914,7 @@ CONFIG = StreamMod(
         (MIRA_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_B2_ARCHIVE, ".mp3"),
+        (MIRA_2026_12_05_B3_ARCHIVE, ".mp3"),
     ),
     install=INSTALL,
     bank=BANK,
