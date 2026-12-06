@@ -11,8 +11,7 @@ Houston and Bodhi, `Tokoyami Hila.7z`, and legacy Marine `char_rust`/transcripts
 `Hoxton.7z.001` (moved from the repository root) and `Clover.7z.001` were inventoried and
 Whisper-small transcribed on 2026-12-05. Their archive folders are *not* verified game bank paths;
 transcriptions are machine drafts, not lines confirmed by listening.
-See [reference analysis](REFERENCE_ANALYSIS.md), the [member inventory](shared/reference_audio_inventory.csv),
-and the [row audit](ROW_AUDIT.md).
+See [reference analysis](REFERENCE_ANALYSIS.md) and the [member inventory](shared/reference_audio_inventory.csv).
 **Secondary source of truth:** `vo_master.xlsx` is the consolidated reference for VO working data,
 secondary to those primary recordings. It is generated from the tracked inputs, and its CSV mirrors
 represent the same data. Neither the workbook nor the tables override the primary recordings. Do not treat an ID match alone as
@@ -33,7 +32,7 @@ The install/format contract lives in [`vo_master.xlsx`](vo_master.xlsx) (`instal
 
 ## Files
 
-See the [Miranda recording brief](MIRANDA_RECORDING_BRIEF.md) for the callout batches (`Mira 2026.12.05.7z.001`, D135; `Mira 20261205 2.7z`, D138), plus the remaining `56` pending `robbers_mission_gen` IDs and optional per-heister name splits.
+See the [Miranda recording brief](MIRANDA_RECORDING_BRIEF.md) for the callout batches (`Mira 2026.12.05.7z.001`, D135; `Mira 20261205 2.7z`, D138; `Mira 20261205 3.7z`, D139 — which completed `robbers_mission_gen` `202/202`), plus optional per-heister name splits.
 
 | File | Role |
 | --- | --- |
@@ -46,9 +45,9 @@ See the [Miranda recording brief](MIRANDA_RECORDING_BRIEF.md) for the callout ba
 | `shared/transcripts.csv` | Machine transcripts (`4,741` rows): `4,492` Whisper-small drafts keyed by archive + folder + ID (Rust 1,315; Hila 1,089; Sydney 1,310; Hoxton 472; Clover 306) via `tools/transcribe_rust_whisper.py`, `46` Whisper-small rows for `Mira 2026.12.05.7z.001`, `112` Whisper-small rows for `Mira 20261205 2.7z`, plus `91` legacy voice-pack take drafts. |
 | [`vo_master/hoxton_clover.csv`](vo_master/hoxton_clover.csv) | **Look up Hoxton or Clover by numeric stream ID here:** one row per supplied WAV (`778` total), with `preferred_text`/`preferred_source` beside the unchanged Whisper draft. Use the community mission sheet's line for 243 of the 244 matching IDs; Clover `87311280` is the exception (`FWB heat speech` is only a summary, so use the full Whisper draft). Two Hoxton sheet lines (`52105353`, `58117371`) were specifically ear-verified by the owner; the other 241 sheet choices are owner-directed, not individually ear-verified. For 534 IDs without a sheet line, use the unverified Whisper draft. `review_reason` flags the heat speech and short unlabelled clips for ear-check. |
 | [`shared/sheets/`](shared/sheets/README.md) | Pruned normalized community exports for Hoxton, Hila, Rust, Sydney, and Clover (`regular_vox.csv`, `robbers_mission_gen.csv`, `char_sydney.csv`) built by `tools/import_voiceline_sheet.py`. |
-| `packs/hila_miranda/takes.csv` | Authoritative Miranda/Hila `regular_vox` takes + decoded ADPCM Whisper small verification (`156` pure Mira MP3 rows across all `85` slots, 18-column `CORE_SCHEMA`: `144 MATCH`, `12 PARTIAL`, `41` round-robin pools, `0` ME2 OGGs). |
-| `packs/hila_miranda/mission_cuts.csv` | Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows: `146` active = `118` across `19` `mission.*` slots + `28` reusing `8` `regular_vox` slots; `56` `left_vanilla=true` across `22` pending groups). |
-| `packs/hila_miranda/mission_takes.csv` | Authoritative `robbers_mission_gen` takes + decoded ADPCM Whisper small verification (`39` pure Mira MP3 rows across `19` `mission.*` slots, `11` round-robin pools: `34 MATCH`, `5 PARTIAL`; `37` batch-3 + `2` reused batch-2 `Target-spotted!`). |
+| `packs/hila_miranda/takes.csv` | Authoritative Miranda/Hila `regular_vox` takes + decoded ADPCM Whisper small verification (`158` pure Mira MP3 rows across all `86` slots, 18-column `CORE_SCHEMA`: `144 MATCH`, `14 PARTIAL`, `42` round-robin pools, `0` ME2 OGGs). |
+| `packs/hila_miranda/mission_cuts.csv` | Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows: `202` active = `174` across `41` `mission.*` slots + `28` reusing `8` `regular_vox` slots; `0` `left_vanilla=true`, D139). |
+| `packs/hila_miranda/mission_takes.csv` | Authoritative `robbers_mission_gen` takes + decoded ADPCM Whisper small verification (`67` pure Mira MP3 rows across `41` `mission.*` slots, `17` round-robin pools: `58 MATCH`, `9 PARTIAL`; batch-3 + batch-4 takes + `2` reused batch-2 `Target-spotted!`). |
 | `packs/hila_miranda/source_transcripts.csv` | Provenance source metadata (`866` rows, 7 columns): `silencedetect` `duration_s` + `n_phrases`/`phrases` windows, Whisper transcripts, and hand-corrected transcripts for all `866` ME2 Miranda source OGGs (`0` active cuts since D138). |
 | `packs/rust_geralt/takes.csv` | Authoritative `36` Geralt takes + Whisper small verification (23-column `BEARDLIB_SCHEMA`: 18 core/Whisper columns + 5 BeardLib routing columns for `29` bark slots including `civ.down` x4 / `inspire.faster` x2 / `mask.go` x2 pools + `2` callouts `f21ab_sin`/`f21d_sin`). |
 | [`packs/rust_geralt/char_rust_ids.csv`](packs/rust_geralt/char_rust_ids.csv) | Semantic slot mapping (`slot,id,named_by`, `1,085` rows across `75/85` slots in `shared/slots.csv`) generated by `tools/map_char_rust_slots.py` from Whisper-small transcripts + audited manual overrides; awaiting in-game bank/event verification (D76). |

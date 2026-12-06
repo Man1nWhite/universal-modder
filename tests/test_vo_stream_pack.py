@@ -41,9 +41,9 @@ EXPECT = {
         "removed_ids": 0,
         "vanilla_ids": 0,
         "streams": 860,
-        "extra_streams": 146,
-        "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.hey_you": 2,
-                  "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
+        "extra_streams": 202,
+        "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.clover": 2,
+                  "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
                   "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                   "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
                   "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
@@ -331,7 +331,7 @@ def test_the_stream_pack_carries_its_own_map(mod):
 
 
 def test_hila_extra_mission_bank_matches_manifest_and_pools():
-    """Hila's pack also bundles 146/202 Hila-exclusive `robbers_mission_gen` `.stream`s."""
+    """Hila's pack also bundles 202/202 Hila-exclusive `robbers_mission_gen` `.stream`s."""
     cfg = CONFIGS["hila"]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
@@ -344,7 +344,7 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
         streams = {Path(n).stem: len(z.read(n)) for n in z.namelist()
                    if n.startswith(folder) and n.endswith(".stream")}
     assert len(rows) == 202
-    assert len(streams) == 146
+    assert len(streams) == 202
     for row in rows:
         written = row[cfg.id_column] in streams
         assert written == (not row["skipped"]), row
