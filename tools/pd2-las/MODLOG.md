@@ -1885,3 +1885,22 @@ level is untouched), and `upright_neck_normals` blends the neck normals' tilt to
 Junction tone step 55 → 25 of 255, front-neck `nz` now -0.12..-0.15; the rest of the
 darkening is the jaw's own fold. Rebuilt `dist/Miranda/Miranda_over_Hila_v2.zip` and
 `dist/Miranda/Miranda_over_Hila_v3.zip` and re-rendered their sheets. Not an in-game test.
+
+## 2026-12-07 — `Head_Menu_Icons.zip`: the three head packs' menu icons as `.dds` (D140)
+
+**The ask.** The user wanted the menu icons of the three head mods as `.dds` files, as a
+single zip in `dist/`.
+
+**What changed.** `tools/build_head_menu_icons.py` unpacks each head pack's
+`guis/**/blackmarket/icons/characters/*.texture` member — a raw 128x128 uncompressed BGRA8
+DDS buffer: D91's tracked header plus its pixels — as `<pack name>.dds`, and ships the three
+(`Arivus_over_Hoxton_v2`, `Miranda_over_Hila_v3`, `Geralt_Armor_over_Rust`) in
+`dist/Icons/Head_Menu_Icons.zip` with its `.sha256`. Registered as the pack
+`Head_Menu_Icons` (group `dist/Icons/`, make target `head_icons`) in
+`tools/pd2-las/packs.py`; `fresh.py` runs the builder after `heads_v2`, `xps_heads` and
+`miranda_v3` (D25 — a fresh tree omits every tracked zip), and
+`tests/test_head_menu_icons.py` holds the bundle to the packs' bytes. `Miranda_over_Hila_v2`
+ships the same icon bytes as v3, so one file covers both. Not an in-game change.
+
+**Held to:** the pack-table tests, `tests/test_head_menu_icons.py`,
+`python tools/pd2-las/pack_checksum.py`, `python tools/check_decisions_index.py`.

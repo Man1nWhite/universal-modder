@@ -16,6 +16,7 @@ dist/*
 !dist/Geralt/
 !dist/Arivus/
 !dist/Miranda/
+!dist/Icons/
 *.egg-info/
 # captures and scratch
 *.mkv

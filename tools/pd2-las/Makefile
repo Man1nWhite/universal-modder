@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt voices_tables voices_sheets voices_master all fresh test green
+.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons voices_tables voices_sheets voices_master all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -60,6 +60,11 @@ voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwi
 voices_geralt:  ## Geralt_VO_over_Rust: Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
+# Not a source rebuild: reads the three head packs' icon members out of dist/, so run it after
+# them (fresh.py's BUILDER_DEPS orders it in a fresh tree).
+head_icons:     ## Head_Menu_Icons: the three head packs' blackmarket menu icons as .dds -> dist/Icons/
+	$(call BUILD,tools/build_head_menu_icons.py)
+
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/ and voice_lines_vox/shared/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
@@ -72,7 +77,7 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | note) 
 voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/
 	@cd "$(ROOT)" && $(PY) tools/build_vo_master.py
 
-all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt  ## every tracked pack
+all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons  ## every tracked pack
 
 fresh:      ## every tracked pack built again in a copy of the tree and compared with its tracked sha256, no tolerance
 	cd "$(ROOT)" && $(PY) $(HERE)/fresh.py check

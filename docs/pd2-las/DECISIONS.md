@@ -53,7 +53,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D126](#d126--mark-miranda_over_hila_v2-done-and-retire-miranda_custom_over_hila-preserving-its-glb-interchange)
 , [D127](#d127--retire-and-delete-miranda_custom_over_hila_glb)
 , [D128](#d128--arivus-uses-the-geralt-two-material-split-so-his-head-participates-in-wall-contours)
-, [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone), [D136](#d136--officesuite_over_bunnys-body-skin-is-stitched-shut-on-the-centre-plane), [D137](#d137--miranda_over_hila_v2s-neck-meets-the-body-without-a-tone-or-shading-step)
+, [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone), [D136](#d136--officesuite_over_bunnys-body-skin-is-stitched-shut-on-the-centre-plane), [D137](#d137--miranda_over_hila_v2s-neck-meets-the-body-without-a-tone-or-shading-step), [D140](#d140--head_menu_icons-ships-the-three-head-packs-menu-icons-as-one-dds-bundle)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams), [D138](#d138--wire-mira-20261205-27z-112112-takes-pure-mira-regular_vox--robbers_mission_gen-expansion), [D139](#d139--wire-mira-20261205-37z-31-files-30-take-rows-robbers_mission_gen-202202-and-the-call_teammateclover-lira-pool)
 
@@ -4646,3 +4646,33 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Held to:** `tests/test_vo_{schema,takes,stream_pack,cut_edges,beardlib_pack}.py`, `tests/test_decisions_index.py`, `tools/audit_voice_rows.py`, `tools/build_vo_master.py --check`, `sha256sum -c`.
 - **Source:** `tools/vo/{config,stream,hila}.py`, `tools/verify_vo_whisper.py`, `tools/build_vo_master.py`, `voice_lines_vox/shared/{cuts,slots,transcripts}.csv`, `voice_lines_vox/packs/hila_miranda/{takes,mission_cuts,mission_takes}.csv`; D135, D138.
 - **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; **not yet ear-verified in game**.
+
+### D140 — `Head_Menu_Icons` ships the three head packs' menu icons as one `.dds` bundle
+
+- **Decided:** 2026-12-07, on the user's ask: the menu icons of the three head mods as
+  `.dds` files, delivered as a single zip in `dist/`.
+- **Decision:**
+  1. **One resource bundle, not a mod:** `dist/Icons/Head_Menu_Icons.zip` holds the
+     blackmarket character-menu icons of `Arivus_over_Hoxton_v2`,
+     `Miranda_over_Hila_v3` and `Geralt_Armor_over_Rust`, unpacked as
+     `<pack name>.dds`. Each pack's `guis/**/blackmarket/icons/characters/*.texture`
+     member already *is* a raw DDS buffer — the tracked 128x128 uncompressed BGRA8
+     header of D91 plus one level of pixels — so the bundle stores those bytes
+     unchanged and installs nothing.
+  2. **Built from the shipped packs (D25):** `tools/build_head_menu_icons.py` reads
+     the icon members out of the three head zips, so `fresh.BUILDER_DEPS` runs
+     `head_icons` after `heads_v2`, `xps_heads` and `miranda_v3` in a fresh tree
+     (where `copy_tree` omits every tracked zip), and
+     `tests/test_head_menu_icons.py` holds the bundle to their bytes without a
+     rebuild. It is registered like every other pack: `tools/pd2-las/packs.py`
+     (group `Icons`, target `head_icons`), the `Makefile`, `tools/tasks.py` and the
+     target row of `AGENTS.md`.
+  3. **`Miranda_over_Hila_v2` ships the same icon bytes as v3** (one portrait, one
+     builder), so the single Miranda file covers both; the bundle sources v3 as the
+     current pack.
+- **Held to:** `tests/test_head_menu_icons.py`, `tests/test_one_pack_table.py`,
+  `tests/test_dist_checksums.py`, `python tools/pd2-las/pack_checksum.py`.
+- **Source:** `tools/build_head_menu_icons.py`, `tools/pd2-las/{packs,fresh}.py`,
+  `tools/pd2-las/Makefile`, `tools/tasks.py`, `tests/test_head_menu_icons.py`; D25, D91.
+- **Status:** shipped in `dist/Icons/Head_Menu_Icons.zip`; not a game-facing change
+  (the packs that install the icons are untouched).

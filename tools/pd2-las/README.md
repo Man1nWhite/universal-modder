@@ -6,7 +6,7 @@ Retired L4D2/Skyrim/Geralt-v2/GLB builders and dead diagnostics were pruned (D11
 remains builds and verifies the tracked packs below.
 After unpacking the inputs, every builder runs in Python; no Source compile step, Blender, or running game is needed.
 
-| Tracked pack (`dist/<character>/<name>.zip`) | Source archive | Builder | `make` target |
+| Tracked pack (`dist/<group>/<name>.zip`) | Source archive | Builder | `make` target |
 | --- | --- | --- | --- |
 | `Geralt_Armor_over_Rust` — **head-only** replacement from the owner's XPS scene (D113): Geralt's armoured head over Rust's `g_head`, repacked into a 2048² atlas (`Miranda_Custom_over_Hila` was retired in D126 and its `.glb` pack in D127) | `references/characters/Geralt armor set.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
 | `Miranda_over_Hila_v2` — **head-only** Hila replacement from the owner's Blender scene (`Miranda.blend`, D124–D126): keeps `mat0` (`mtr_head`, skin-matched to `OfficeSuite_over_Bunny`) and the D118 atlases while re-sculpting `mat1` (`mtr_hair`) outward/backward so the long hair drapes outside Hila's collar and shoulders | `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json`, plus D118 XPS/eye textures and `references/honoka/L_3.dds` | `tools/build_miranda_v2_mod.py` | `miranda_v2` |
@@ -14,6 +14,7 @@ After unpacking the inputs, every builder runs in Python; no Source compile step
 | `Miranda_Lawson_VO_over_Hila_Stream` — id-keyed Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/regular_vox/`, no BeardLib (`install` tab of `voice_lines_vox/vo_master.xlsx`) | `references/voice/Голос Лоусон.7z`, `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Mira 2026.12.05.7z.001` | `tools/build_vo_mod.py --mod hila` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) from the owner's Blender scene with D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `1.17x` rig rescale (D97, D101, D102) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `build_joy_head_mods.py` | `heads_v2` |
 | `Geralt_VO_over_Rust` — Geralt takes as mono 44.1 kHz Ogg Vorbis clips over Rust (`prefix="rb16"`) via BeardLib `<Sounds>` plus `beardlib_sound_fix.lua` so XAudio buffers survive `Setup:unload_packages` into heists (D99) | `references/voice/GERALT VOICE (PAYDAY 2).zip` + `voice_lines_vox/packs/rust_geralt/takes.csv` | `tools/build_vo_mod.py --mod geralt` | `voices_geralt` |
+| `Head_Menu_Icons` — the blackmarket character-menu icons of the three head packs (`Arivus_over_Hoxton_v2`, `Miranda_over_Hila_v3`, `Geralt_Armor_over_Rust`) unpacked as standalone 128x128 BGRA8 `.dds` files (D140): a resource bundle, not a mod, so it installs nothing | the head packs' own icon `.texture` members inside their zips (read at build time, D25) | `tools/build_head_menu_icons.py` | `head_icons` |
 
 See `docs/pd2-las/HANDOFF.md` for in-game evidence.
 ## Status
@@ -27,7 +28,7 @@ From the repo root, `make -sC tools/pd2-las` with no target lists them.
 ```sh
 make -sC tools/pd2-las env      # fresh clone or restarted sandbox: missing tracked files, pinned .venv; ends with status
 make -sC tools/pd2-las status   # the JSON above; when something is missing, its "hint" is the command to run
-make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v2 | voices_stream | voices_geralt | all
+make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v2 | miranda_v3 | voices_stream | voices_geralt | head_icons | all
 make -sC tools/pd2-las fresh    # every tracked pack built again in a copy, each zip against its sha256, no tolerance
 make -sC tools/pd2-las test     # the whole suite, offline
 make -sC tools/pd2-las green    # everything the test workflow checks, test and fresh included, one line each
