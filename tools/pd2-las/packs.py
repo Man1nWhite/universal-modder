@@ -56,7 +56,7 @@ PACKS: dict[str, Pack] = {
              "Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),
         Pack("Head_Menu_Icons", "Icons", "head_icons",
              ("tools/build_head_menu_icons.py",),
-             "the three head packs' blackmarket character-menu icons unpacked as standalone 128x128 BGRA8 .dds files"),
+             "the owner-edited blackmarket menu icons of the three head packs, unpacked as standalone 128x128 .dds files"),
     )
 }
 

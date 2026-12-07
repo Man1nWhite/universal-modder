@@ -53,7 +53,9 @@ INPUTS = (
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",
     "references/templates/ccmt_acc_bunny.7z",
+    # the head packs' icon header (D91), and the owner-edited menu icons this bundle unpacks (D140)
     "references/textures/icon_header_128x128_bgra8.dds",   # the head packs' icon header
+    "references/textures/Head_Menu_Icons_Edited.zip",
     "references/templates/Heister - FPS Gloves in TPS 2.zip",
     # Arivus_over_Hoxton_v2: the owner's scene, and the digest the builder actually reads
     "references/templates/Arivus Head BLEND.7z",

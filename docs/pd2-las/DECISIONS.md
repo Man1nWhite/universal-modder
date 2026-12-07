@@ -4650,29 +4650,31 @@ from documents, tests and tools, so they never change; the headings are appendix
 ### D140 — `Head_Menu_Icons` ships the three head packs' menu icons as one `.dds` bundle
 
 - **Decided:** 2026-12-07, on the user's ask: the menu icons of the three head mods as
-  `.dds` files, delivered as a single zip in `dist/`.
+  `.dds` files, delivered as a single zip in `dist/`; the same day, rebuilt from the
+  owner's own edited copies of those icons.
 - **Decision:**
   1. **One resource bundle, not a mod:** `dist/Icons/Head_Menu_Icons.zip` holds the
      blackmarket character-menu icons of `Arivus_over_Hoxton_v2`,
-     `Miranda_over_Hila_v3` and `Geralt_Armor_over_Rust`, unpacked as
-     `<pack name>.dds`. Each pack's `guis/**/blackmarket/icons/characters/*.texture`
-     member already *is* a raw DDS buffer — the tracked 128x128 uncompressed BGRA8
-     header of D91 plus one level of pixels — so the bundle stores those bytes
-     unchanged and installs nothing.
-  2. **Built from the shipped packs (D25):** `tools/build_head_menu_icons.py` reads
-     the icon members out of the three head zips, so `fresh.BUILDER_DEPS` runs
-     `head_icons` after `heads_v2`, `xps_heads` and `miranda_v3` in a fresh tree
-     (where `copy_tree` omits every tracked zip), and
-     `tests/test_head_menu_icons.py` holds the bundle to their bytes without a
-     rebuild. It is registered like every other pack: `tools/pd2-las/packs.py`
-     (group `Icons`, target `head_icons`), the `Makefile`, `tools/tasks.py` and the
-     target row of `AGENTS.md`.
-  3. **`Miranda_over_Hila_v2` ships the same icon bytes as v3** (one portrait, one
-     builder), so the single Miranda file covers both; the bundle sources v3 as the
-     current pack.
+     `Miranda_over_Hila_v3` and `Geralt_Armor_over_Rust` as `<pack name>.dds`. It
+     installs nothing; the head packs keep shipping their own in-game icons.
+  2. **The source is the owner's edit, unpacked byte for byte:** the icons were first
+     extracted from the shipped packs' `guis/**/blackmarket/icons/characters/*.texture`
+     members — raw DDS buffers, the tracked 128x128 uncompressed BGRA8 header of D91
+     plus one level of pixels — and the owner's edited copies then arrived as
+     `references/textures/Head_Menu_Icons_Edited.zip` (PR #148). That archive is now
+     the pack's only input: a tracked reference, not another pack's output, so
+     `tools/build_head_menu_icons.py` carries no `fresh.BUILDER_DEPS` entry (D25 does
+     not apply) and `tests/test_head_menu_icons.py` holds the bundle to its bytes. The
+     edits re-export as single-level 128x128 DXT5; validation accepts DXT5 or the
+     packs' own BGRA8 shape at that size and nothing else.
+  3. **Registered like every pack:** `tools/pd2-las/packs.py` (group `Icons`, target
+     `head_icons`), the `Makefile`, `tools/tasks.py`, the target row of `AGENTS.md`,
+     and the archive in `status.INPUTS`. **`Miranda_over_Hila_v2` ships the same icon
+     bytes as v3** (one portrait, one builder), so the single Miranda file covers both.
 - **Held to:** `tests/test_head_menu_icons.py`, `tests/test_one_pack_table.py`,
   `tests/test_dist_checksums.py`, `python tools/pd2-las/pack_checksum.py`.
-- **Source:** `tools/build_head_menu_icons.py`, `tools/pd2-las/{packs,fresh}.py`,
+- **Source:** `tools/build_head_menu_icons.py`,
+  `references/textures/Head_Menu_Icons_Edited.zip`, `tools/pd2-las/{packs,fresh,status}.py`,
   `tools/pd2-las/Makefile`, `tools/tasks.py`, `tests/test_head_menu_icons.py`; D25, D91.
 - **Status:** shipped in `dist/Icons/Head_Menu_Icons.zip`; not a game-facing change
   (the packs that install the icons are untouched).

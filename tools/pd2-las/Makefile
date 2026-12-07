@@ -60,9 +60,9 @@ voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwi
 voices_geralt:  ## Geralt_VO_over_Rust: Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
-# Not a source rebuild: reads the three head packs' icon members out of dist/, so run it after
-# them (fresh.py's BUILDER_DEPS orders it in a fresh tree).
-head_icons:     ## Head_Menu_Icons: the three head packs' blackmarket menu icons as .dds -> dist/Icons/
+# Reads only the tracked reference archive (references/textures/Head_Menu_Icons_Edited.zip),
+# so it needs no ordering beside the other builders.
+head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of the three head packs as .dds -> dist/Icons/
 	$(call BUILD,tools/build_head_menu_icons.py)
 
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/ and voice_lines_vox/shared/

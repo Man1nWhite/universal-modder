@@ -58,16 +58,12 @@ BUILDERS = {
     "miranda_v2": ["tools/build_miranda_v2_mod.py"],
     # v2's head plus the HMF_HED_PROMiranda_Face_Norm.png face normals; same inputs as miranda_v2.
     "miranda_v3": ["tools/build_miranda_v3_mod.py"],
-    # The icon bundle: reads the .texture members out of the three head packs above (D25, D140).
+    # The icon bundle: unpacks the owner-edited icons of references/ (D140); reads no other pack.
     "head_icons": ["tools/build_head_menu_icons.py"],
 }
 
 #: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
-#: `copy_tree` omits every tracked zip as a builder output, so `head_icons` — which reads its
-#: three icons out of the shipped head packs — has to run after those packs are written.
-BUILDER_DEPS: dict[str, tuple[str, ...]] = {
-    "head_icons": ("heads_v2", "xps_heads", "miranda_v3"),
-}
+BUILDER_DEPS: dict[str, tuple[str, ...]] = {}
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"
 #: Numeric code paths for `matrix`: environment variables that numpy, OpenBLAS
