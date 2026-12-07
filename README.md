@@ -32,7 +32,8 @@ pack is installed and what the pipelines share.
   [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
   over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` head over Hila,
   and the voice swap; [Icons](dist/Icons/) holds `Head_Menu_Icons.zip`, the owner-edited
-  blackmarket menu icons of the three head packs, unpacked as `.dds` files (D140). The retired
+  blackmarket menu icons of the three head packs, unpacked as `.dds` files (D140) — the same
+  bytes the three head packs now install in-game (D141). The retired
   lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
   the L4D2 over-Hila head pack, both Geralt v2 hairstyle packs and the split-head Rust pack on
   2026-11-29, and `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on

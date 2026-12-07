@@ -4,8 +4,9 @@ The bundle is a resource, not a mod: three standalone 128x128 DDS files, one per
 head pack, unpacked byte for byte from `references/textures/Head_Menu_Icons_Edited.zip`
 (the owner's edits, PR #148). `tools/build_head_menu_icons.py` reads only that
 tracked archive — no other pack's output, so no `fresh.BUILDER_DEPS` entry — and
-this test holds the bundle to its bytes without a rebuild. The head packs keep
-shipping their own in-game icons; this zip is for reuse outside them.
+this test holds the bundle to its bytes without a rebuild. Since D141 Arivus, Geralt,
+and Miranda v3 install these same bytes in-game; the bundle is their source of truth
+(and the reusable copy for anything outside the packs).
 """
 from __future__ import annotations
 
@@ -49,6 +50,25 @@ def test_the_bundle_is_what_the_builder_writes():
     entries = sorted((name, builder.validated(name, source[name])) for name in builder.NAMES)
     assert las_outfit_pack.zip_bytes(entries) == PACK.read_bytes()
     verify_checksum(PACK, REPO)
+
+
+def test_every_edited_head_pack_installs_the_edited_icon():
+    """D141: Arivus, Geralt, and Miranda v3 ship the owner's icon byte for byte."""
+    source = _members(builder.SOURCE)
+    packs = {
+        "Arivus_over_Hoxton_v2": dist_path(REPO, "Arivus_over_Hoxton_v2.zip"),
+        "Geralt_Armor_over_Rust": dist_path(REPO, "Geralt_Armor_over_Rust.zip"),
+        "Miranda_over_Hila_v3": dist_path(REPO, "Miranda_over_Hila_v3.zip"),
+    }
+    for name, path in packs.items():
+        assert path.is_file(), f"{path} is missing"
+        icons = [
+            data
+            for member, data in _members(path).items()
+            if member.endswith(".texture") and "icons/characters" in member
+        ]
+        assert len(icons) == 1, f"{name} should have exactly one menu icon"
+        assert icons[0] == source[f"{name}.dds"], f"{name} does not install the edited icon"
 
 
 def test_the_builder_reads_only_the_tracked_reference():

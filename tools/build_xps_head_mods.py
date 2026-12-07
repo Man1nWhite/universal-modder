@@ -397,8 +397,7 @@ def build_geralt_armor() -> None:
         packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
         head_df_dds, head_nm_dds = _head_textures(plan, images, scene=scene)
 
-    portrait = _portrait(plan, atom0, atom1, images)
-    icon_dds = joy.make_character_icon_dds(portrait)
+    icon_dds = joy.edited_icon_dds("Geralt_Armor_over_Rust.dds")   # D141: the owner's edited menu icon
 
     fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
     wild = joy.WILD_UNIT_DIR

@@ -266,7 +266,12 @@ def rasterize_parts(
 
 
 def decode_bgra_icon(raw_bytes: bytes) -> Image.Image:
-    """Decode a 128x128 uncompressed BGRA8 DDS icon."""
+    """Decode a 128x128 menu-icon DDS: uncompressed BGRA8 (the composed icons, D91)
+    or single-level DXT5 (the owner's edits, D141)."""
+    if raw_bytes[84:88] == b"DXT5":
+        import dds_encode
+
+        return Image.fromarray(dds_encode.decode_bc3_level(raw_bytes, 0))
     arr = np.frombuffer(raw_bytes[128 : 128 + 128 * 128 * 4], dtype=np.uint8).reshape((128, 128, 4))
     rgba = np.zeros_like(arr)
     rgba[:, :, 0] = arr[:, :, 2]
