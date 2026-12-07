@@ -41,6 +41,11 @@ ALLOWED: dict[str, str] = {
         "Owner-designated primary Hila reference WAV archive (char_hila 887 + "
         "robbers_mission_gen 202); see voice_lines_vox/REFERENCE_ANALYSIS.md."
     ),
+    "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip": (
+        "The id-keyed Hila VO pack: D135 and D139 rebuilt it past the cap on 2026-12-05, and it "
+        "stays tracked as the deliverable (D9) that pack_checksum.py and fresh.py verify from "
+        "the tree; see docs/audits/2026-12-07-vo-pack-over-cap.md."
+    ),
 }
 
 #: `name.7z.001` / `name.zip.002` — one archive spread over numbered volumes

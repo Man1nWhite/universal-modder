@@ -1885,3 +1885,52 @@ level is untouched), and `upright_neck_normals` blends the neck normals' tilt to
 Junction tone step 55 → 25 of 255, front-neck `nz` now -0.12..-0.15; the rest of the
 darkening is the jaw's own fold. Rebuilt `dist/Miranda/Miranda_over_Hila_v2.zip` and
 `dist/Miranda/Miranda_over_Hila_v3.zip` and re-rendered their sheets. Not an in-game test.
+
+## 2026-12-07 — `Head_Menu_Icons.zip`: the three head packs' menu icons as `.dds` (D140)
+
+**The ask.** The user wanted the menu icons of the three head mods as `.dds` files, as a
+single zip in `dist/`, and later to rebuild the pack from their own edited copies of those
+icons (`references/textures/Head_Menu_Icons_Edited.zip`, PR #148).
+
+**What changed.** `tools/build_head_menu_icons.py` unpacks that archive byte for byte —
+three single-level 128x128 DXT5 `.dds` files (`Arivus_over_Hoxton_v2`,
+`Geralt_Armor_over_Rust`, `Miranda_over_Hila_v3`) — into
+`dist/Icons/Head_Menu_Icons.zip` with its `.sha256`; a resource bundle, not a mod. The
+pack's first build had extracted the icons from the shipped packs' `.texture` members
+(raw BGRA8 DDS buffers, D91's tracked header plus pixels); the owner's edit replaced the
+source the same day, so the builder now reads only the tracked archive, carries no
+`fresh.BUILDER_DEPS` entry (D25 no longer applies) and validates the gate: DDS, 128x128,
+one level of DXT5 or BGRA8. Registered as the pack `Head_Menu_Icons` (group `dist/Icons/`,
+make target `head_icons`) in `tools/pd2-las/packs.py`, the archive listed in
+`status.INPUTS`, and `tests/test_head_menu_icons.py` holds the bundle to its bytes. At
+D140 `Miranda_over_Hila_v2` still shared v3's icon bytes, and the change was not
+in-game — the head packs kept their own icons. D141 (below) installed these bytes in
+the three named packs the same day.
+
+**Held to:** the pack-table tests, `tests/test_head_menu_icons.py`,
+`python tools/pd2-las/pack_checksum.py`, `python tools/check_decisions_index.py`.
+
+## 2026-12-07 — the three head packs install the owner's edited menu icons (D141)
+
+**The ask.** "now change icons for `Arivus_over_Hoxton_v2` `Geralt_Armor_over_Rust`
+`Miranda_over_Hila_v3` zips" — exactly those three; the owner did not name
+`Miranda_over_Hila_v2`.
+
+**What changed.** `build_arivus_hoxton_mod`, `build_geralt_armor`, and
+`build_miranda_v3_mod` stopped composing a portrait icon and read their
+`guis/**/blackmarket/icons/characters/*.texture` member from
+`references/textures/Head_Menu_Icons_Edited.zip` instead (`joy.edited_icon_dds`,
+`EDITED_ICONS`) — byte for byte the same single-level 128x128 DXT5 the
+`Head_Menu_Icons` bundle ships, so bundle and packs cannot drift. `Miranda_over_Hila_v2`
+was not named and keeps its composed BGRA8 icon (D91); the retired `build_miranda_custom`
+path keeps composing too. `tools/render_mod_previews.py::decode_bgra_icon` now decodes
+DXT5 as well as BGRA8.
+
+**New shas:** `Arivus_over_Hoxton_v2` `d0d56a1cd171…`, `Geralt_Armor_over_Rust`
+`7583fd0e1bac…`, `Miranda_over_Hila_v3` `60ba7662b8f0…`; `Miranda_over_Hila_v2`
+unchanged (`80e57e726d3a…`).
+
+**Held to:** `tests/test_head_menu_icons.py` (each pack's icon member == the archive
+member), `tests/test_miranda_v3.py` (only the face-normal tile and the icon differ from
+v2), `tests/test_icon_header.py`, each builder's `--check`, `fresh.py check`,
+`python tools/check_decisions_index.py`.

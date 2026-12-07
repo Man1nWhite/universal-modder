@@ -41,6 +41,8 @@ TASKS: dict[str, tuple[list[str], str]] = {
               "OfficeSuite_over_Bunny -> dist/Miranda/ (builds the OfficeSuite body itself)"),
     "voices_stream": (["{py}", "tools/build_vo_mod.py", "--mod", "hila"], "Miranda_Lawson_VO_over_Hila_Stream -> dist/Miranda/"),
     "voices_geralt": (["{py}", "tools/build_vo_mod.py", "--mod", "geralt"], "Geralt_VO_over_Rust -> dist/Geralt/"),
+    "head_icons": (["{py}", "tools/build_head_menu_icons.py"],
+                   "Head_Menu_Icons -> dist/Icons/ (the head packs' owner-edited menu icons as .dds)"),
     "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/ and voice_lines_vox/shared/"),
     "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
     "voices_master": (["{py}", "tools/build_vo_master.py"], "the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/"),
@@ -58,9 +60,11 @@ TASKS: dict[str, tuple[list[str], str]] = {
 }
 
 #: targets that write a pack and are therefore logged to build/pd2-las/<target>.log
-BUILDERS = {"bunny", "xps_heads", "miranda_v2", "miranda_v3", "heads_v2", "voices_stream", "voices_geralt"}
+BUILDERS = {"bunny", "xps_heads", "miranda_v2", "miranda_v3", "heads_v2", "voices_stream", "voices_geralt",
+            "head_icons"}
 #: `all` is the Makefile's list of every tracked pack
-ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v2", "miranda_v3", "voices_stream", "voices_geralt"]
+ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v2", "miranda_v3", "voices_stream", "voices_geralt",
+       "head_icons"]
 
 def python() -> str:
     """The pinned venv interpreter when the environment exists, else this one."""

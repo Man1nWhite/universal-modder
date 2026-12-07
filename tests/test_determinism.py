@@ -211,4 +211,4 @@ def test_two_traces_are_compared_by_function(tmp_path):
     assert {Path(path).stem for path in fresh.tracked_zips()} == set(status.pack_names())
     assert list(fresh.BUILDERS) == [
         "bunny", "voices_stream", "heads_v2", "voices_geralt", "xps_heads", "miranda_v2",
-        "miranda_v3"]
+        "miranda_v3", "head_icons"]

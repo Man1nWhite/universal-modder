@@ -92,8 +92,7 @@ def build(out_path: Path = PACK) -> Path:
         images = v2.level_neck_tone(images, parts)
         head_df_dds, head_nm_dds = _head_textures_v3(plan, images, scene=scene)
 
-    portrait = xps_mods._portrait(plan, atom0, atom1, images)
-    icon_dds = joy.make_character_icon_dds(portrait)
+    icon_dds = joy.edited_icon_dds("Miranda_over_Hila_v3.dds")   # D141: the owner's edited menu icon
 
     hila_root = joy.ensure_hila_extracted(joy.EXTRACT_DIR / "ecp_female")
     hair_objs = ["g_hair_mask_off", "g_hair_mask_on"]

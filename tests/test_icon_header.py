@@ -1,11 +1,13 @@
 """The head packs' character icon header: 128 tracked bytes instead of an 11.7 MB archive.
 
-`tools/build_joy_head_mods.py` writes every character icon under one DDS header (128x128
-uncompressed BGRA8), and used to take it from the first 128 bytes of
+`tools/build_joy_head_mods.py` writes its composed character icons under one DDS header
+(128x128 uncompressed BGRA8), and used to take it from the first 128 bytes of
 `references/templates/Ada Wong over Joy.7z`'s `joy.texture`. That archive left the tree on
 2026-11-27 (D91): the 128-byte header was committed directly as
 `references/textures/icon_header_128x128_bgra8.dds` (the one-off extractor was pruned in D120),
 and these tests hold the tracked bytes to what the builder and shipped packs need.
+Since D141 the three edited packs install the owner's edited DXT5 icons instead — those
+are held to the archive in `test_head_menu_icons.py`; only Miranda v2 still composes one.
 """
 from __future__ import annotations
 
@@ -22,7 +24,9 @@ sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
 HEADER = REPO / "references" / "textures" / "icon_header_128x128_bgra8.dds"
-ARMOR_PACK = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip"
+#: the one shipped pack whose icon is still composed under ICON_HEADER (D91); since D141
+#: Arivus, Geralt, and Miranda v3 ship the owner's edited DXT5 icons (test_head_menu_icons)
+V2_PACK = REPO / "dist" / "Miranda" / "Miranda_over_Hila_v2.zip"
 #: a 128x128 uncompressed BGRA8 DDS: 32 bpp, RGB + alpha masks, one level, 65,536 payload bytes
 ICON_PAYLOAD = 128 * 128 * 4
 
@@ -52,11 +56,11 @@ def test_the_header_describes_the_icon_the_packs_ship():
     assert pitch == 128 * 4, "pitch of one 32-bit row"
 
 
-@pytest.mark.skipif(not ARMOR_PACK.is_file(), reason="dist/ is absent from this sandbox snapshot")
+@pytest.mark.skipif(not V2_PACK.is_file(), reason="dist/ is absent from this sandbox snapshot")
 def test_the_shipped_icon_reads_as_the_header_plus_its_own_pixels():
-    """A shipped icon is exactly this header and 65,536 bytes of portrait."""
-    with zipfile.ZipFile(ARMOR_PACK) as z:
-        name = next(n for n in z.namelist() if n.endswith("icons/characters/wild.texture"))
+    """The one composed icon still shipped (Miranda v2) is this header and 65,536 bytes."""
+    with zipfile.ZipFile(V2_PACK) as z:
+        name = next(n for n in z.namelist() if n.endswith("icons/characters/ecp_female.texture"))
         icon = z.read(name)
     assert len(icon) == 128 + ICON_PAYLOAD
     assert icon[:128] == HEADER.read_bytes(), "the pack's icon header is not the tracked header"

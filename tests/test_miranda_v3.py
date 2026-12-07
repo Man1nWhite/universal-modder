@@ -42,15 +42,24 @@ def test_check_is_clean() -> None:
     assert res.returncode == 0, res.stdout + res.stderr
 
 
-def test_only_face_normal_tile_differs_from_v2() -> None:
+def test_only_face_normal_tile_and_icon_differ_from_v2() -> None:
+    """v2 vs v3: the face-normal tile (D123) and, since D141, the menu icon.
+
+    v3 installs the owner's edited icon (single-level 128x128 DXT5); v2 still composes
+    its BGRA8 icon from the atlas. Every other member stays byte-identical.
+    """
     v2 = {k.removeprefix(f"{V2_PREFIX}/"): v for k, v in _members(V2_PACK).items()}
     v3 = {k.removeprefix(f"{V3_PREFIX}/"): v for k, v in _members(V3_PACK).items()}
     assert set(v2) == set(v3)
 
     nm_key = f"{HILA_DIR}/{STEM}_head_nm.texture"
+    icon_key = "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture"
     for key in v2:
-        if key != nm_key:
+        if key not in (nm_key, icon_key):
             assert v3[key] == v2[key], f"{key} should match v2"
+
+    assert v3[icon_key] != v2[icon_key], "v3 ships the edited icon, v2 the composed one"
+    assert v3[icon_key][:4] == b"DDS " and v3[icon_key][84:88] == b"DXT5"
 
     v2_nm = np.asarray(Image.open(io.BytesIO(v2[nm_key])).convert("RGBA"), np.uint8)
     v3_nm = np.asarray(Image.open(io.BytesIO(v3[nm_key])).convert("RGBA"), np.uint8)
