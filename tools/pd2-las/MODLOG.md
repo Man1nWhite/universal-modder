@@ -1,3 +1,30 @@
+## 2026-12-08 — the Clover callout is generic again: the "Lira!" takes do not ship (D142)
+
+**The ask.** "remove from Miranda VO Clover callout 'Lyra'. I don't expect a mod soon, so keep it
+generic 'you'."
+
+**What changed.** The `call_teammate.clover` slot is gone. Its 8 `Call Clover` ids in
+`shared/cuts.csv` are back on `call_teammate.hey_you` (`cut_line` `Hey, you.`, `words=2`,
+`overlap_with_original` recomputed) and the 2 `Lira!` takes left
+`packs/hila_miranda/takes.csv` (`158 -> 156` rows), so those ids deal the same 2-take **"Hey!"**
+pool every other named teammate gets. `shared/slots.csv` `86 -> 85` slots
+(`call_teammate.hey_you` `uses` `134 -> 142`) and `f21n_sin` returns to `move.follow`'s event
+list (`19 -> 20` come-codes), so exactly one slot claims each bark event. `tools/vo/hila.py`
+drops the slot's `PATTERNS` entry as well, so no future ME2 re-fit can propose a name call.
+
+**Bytes.** `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` `27,732,776 -> 27,721,769` B,
+sha `b072b9b142dd…` — still `1,062` `.stream` (`860` `regular_vox` + `202`
+`robbers_mission_gen`) `+ 7` `.ogg`: the 8 ids keep their files and now hold the `"Hey!"` takes
+dealt to them. `vo_master.xlsx` + `vo_master/*.csv` regenerated (`sources` marks the 3 `Lira!`
+MP3s unused, `readme` O4 says `156` takes / `12 PARTIAL`). Nothing else in `dist/` changes.
+
+**Not done, on purpose.** No recording and no re-cut of the `Lira!` takes into "you": the words
+are a friend's name and the ask was a generic call. The 3 MP3s stay in the tracked archive and in
+`shared/transcripts.csv` as provenance.
+
+**Held to:** `tests/test_vo_{schema,takes,stream_pack,cut_edges,beardlib_pack}.py`,
+`python tools/check_decisions_index.py`, `python tools/pd2-las/pack_checksum.py`, `sha256sum -c`.
+
 ## 2026-12-05 — Pure-Mira Miranda VO pack + `robbers_mission_gen` expansion (`1,006` `.stream`, D138)
 
 **The ask.** Audit `voice_lines_vox/`, fix discrepancies, apply hybrid BeardLib Vorbis fallback,

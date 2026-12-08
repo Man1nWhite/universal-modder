@@ -30,8 +30,8 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 158, "slots": 86,
-             "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.clover": 2,
+    "hila": {"rows": 156, "slots": 85,
+             "pools": {"ack.copy": 3, "ammo.low": 2,
                        "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
                        "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                        "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
@@ -203,8 +203,6 @@ def test_hila_whisper_report_is_recorded_per_take():
                 # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
                 assert not row["clip_text"].startswith("(Mira TTS take"), key
                 homophones = {
-                    ("call_teammate.clover", "1"): "Lira!",
-                    ("call_teammate.clover", "2"): "Lira!",
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
                     ("cop.cuffs", "1"): "Cuffs! Now!",
@@ -268,3 +266,23 @@ def test_event_ids_are_wwise_event_names_not_voice_line_ids():
     assert [ev for ev in ids if not EVENT_NAME.fullmatch(ev)] == []
     assert [ev for ev in ids if ev.isdigit()] == [], "numeric ids are .stream file names"
     assert [ev for ev in ids if ev in hila_ids] == []
+
+
+def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
+    """The user's 2026-12-08 ask (D142): Clover is called with "Hey, you.", not by name.
+
+    The 8 `Call Clover` ids used to answer a `call_teammate.clover` slot with two purpose-authored
+    `Lira!` takes (D139). That slot is withdrawn: the ids are back in the generic call slot, no
+    slot or take carries the name, the `Lira!` sources ship nowhere, and `f21n_sin` is a
+    `move.follow` come-code again, so the matcher cannot propose a name call either.
+    """
+    assert "call_teammate.clover" not in takes.load_slot_events()
+    clover = [r for r in hila.load_cuts() if "Clover" in r["hila_speech"]]
+    assert len(clover) == 8
+    assert {r["slot"] for r in clover} == {"call_teammate.hey_you"}
+    assert {r["cut_line"] for r in clover} == {"Hey, you."}
+    picks = hila.load_picks()
+    assert "call_teammate.clover" not in picks
+    assert not [r for r in picks["call_teammate.hey_you"] if "Lira" in (r["clip_text"] or "")]
+    assert "call_teammate.clover" not in hila.PATTERNS
+    assert "f21n_sin" in takes.load_slot_events()["move.follow"]

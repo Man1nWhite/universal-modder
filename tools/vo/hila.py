@@ -554,7 +554,6 @@ PATTERNS: dict[str, list[tuple[str, float]]] = {
     # "On me." belongs to move.on_me (rb21 Follow) instead.
     "call_teammate.hey_you": [r"^(hey|hi)[,.! ]*(you|there)?[.!]?$", r"\b(hey|hello|you there)\b",
                               r"^(shepard|commander)[.!]?$"],
-    "call_teammate.clover": [r"\b(lira|lyra|clover)\b"],
     "call_teammate.hoxton": [r"\b(hoxton|arivus|white boy)\b"],
     "call_teammate.rust": [r"\b(rust|geralt)\b"],
     "caution.wait": [r"^(wait|hold on|hang on)[.!]?$", r"\b(wait here|hold on,? i)\b"],

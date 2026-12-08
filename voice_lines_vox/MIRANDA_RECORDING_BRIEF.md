@@ -2,7 +2,7 @@
 
 > **Status update (2026-12-05, D139):** `references/voice/Mira 20261205 3.7z` (31/31 mono 44.1 kHz MP3s, 30 shipped as take rows) is wired into `Miranda_Lawson_VO_over_Hila_Stream.zip` (`27,732,776` B, `1,062` `.stream` + `7` `.ogg`):
 > - **`robbers_mission_gen` is complete:** **`202/202`** Hila-exclusive IDs wired (`174` via `41` `mission.*` slots + `28` reusing `8` `regular_vox` slots; `67` takes in `mission_takes.csv`), **`0` `left_vanilla`** — the `56` pending IDs from D138 all have takes now. `mission.greeting` take 2 stays transcripts-only.
-> - **`call_teammate.clover`:** the two `Lira!` takes (22-50) answer the 8 `call_teammate.hey_you`-re-keyed ids (`takes.csv` `156 -> 158`, `slots.csv` `85 -> 86`); event `f21n_sin` split from `move.follow` (20 -> 19 come-codes).
+> - **`call_teammate.clover` (reversed 2026-12-08, D142):** the `Lira!` takes (22-50) were wired here for the 8 `call_teammate.hey_you`-re-keyed ids, then pulled at the user's ask — the Clover call is generic **"Hey, you."** again (`takes.csv` `158 -> 156`, `slots.csv` `86 -> 85`, `f21n_sin` back in `move.follow`'s 20 come-codes). None of the 3 `Lira!` MP3s ships; they stay in the tracked archive as provenance.
 > - **Whisper verify:** `regular_vox` `144 MATCH / 14 PARTIAL / 0 DIFFERS`; `robbers_mission_gen` `58 MATCH / 9 PARTIAL / 0 DIFFERS`.
 >
 > **Status update (2026-12-05, D138):** `references/voice/Mira 20261205 2.7z` (112/112 mono 44.1 kHz MP3s) has been wired into `Miranda_Lawson_VO_over_Hila_Stream.zip` (`26,020,986` B, `1,006` `.stream` + `7` `.ogg`):

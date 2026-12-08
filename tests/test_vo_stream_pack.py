@@ -42,7 +42,7 @@ EXPECT = {
         "vanilla_ids": 0,
         "streams": 860,
         "extra_streams": 202,
-        "pools": {"ack.copy": 3, "ammo.low": 2, "call_teammate.clover": 2,
+        "pools": {"ack.copy": 3, "ammo.low": 2,
                   "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
                   "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                   "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,

@@ -131,6 +131,9 @@ game.** The bytes heard on 2026-11-25 are not the tracked ones.
      "Shepard" after "down". It used to end 0.2 s inside that name and played as "keep you head down,
      Shep".
    - `call_teammate.hey_you` (158 ids) should say **"you take point"** — three words, not just "you".
+     *(That check is history: D67 made it one shouted "You", D138 the 2-take "Hey!" pool this slot
+     plays now. Since 2026-12-08, D142, the slot answers `142` ids — Clover's 8 are back in it — and
+     Clover's call is the generic **"Hey, you."** again; no named callout ships for her.)*
      It used to start on the "-ard" of "Shepard," and end on the next word's fricative.
    If either still sounds wrong, note whether it is *cut short* (the line stops mid-way) or *cut
    wrong* (a fragment of the neighbouring word): the first is a playback-length question, the second
