@@ -56,6 +56,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone), [D136](#d136--officesuite_over_bunnys-body-skin-is-stitched-shut-on-the-centre-plane), [D137](#d137--miranda_over_hila_v2s-neck-meets-the-body-without-a-tone-or-shading-step), [D140](#d140--head_menu_icons-ships-the-three-head-packs-menu-icons-as-one-dds-bundle), [D141](#d141--the-three-edited-head-packs-install-the-owners-edited-menu-icons)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams), [D138](#d138--wire-mira-20261205-27z-112112-takes-pure-mira-regular_vox--robbers_mission_gen-expansion), [D139](#d139--wire-mira-20261205-37z-31-files-30-take-rows-robbers_mission_gen-202202-and-the-call_teammateclover-lira-pool)
+, [D142](#d142--the-clover-callout-is-the-generic-hey-you-again-the-lira-takes-do-not-ship)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -2738,6 +2739,49 @@ from documents, tests and tools, so they never change; the headings are appendix
   `voice_lines_vox/geralt/rust_beardlib_takes.csv`, `tests/test_geralt_vo_pack.py`.
 - **Status:** holds (offline-verified in LuaJIT; pending in-game ear check).
 
+### D142 — The Clover callout is the generic "Hey, you." again; the "Lira!" takes do not ship
+
+- **Decided:** 2026-12-08, on the user's ask: "remove from Miranda VO Clover callout
+  'Lyra'. I don't expect a mod soon, so keep it generic 'you'."
+- **Decision:**
+  1. **The slot goes away.** The 8 `"Call Clover"` ids in `shared/cuts.csv` go back to
+     `call_teammate.hey_you` (`cut_line="Hey, you."`, `words=2`, `overlap_with_original`
+     recomputed) and the `call_teammate.clover` row leaves `shared/slots.csv`
+     (`86 -> 85` slots). The 142 generic call ids now deal the slot's 2-take `"Hey!"` pool
+     round-robin, which is what every other named teammate already gets (D67, D138).
+  2. **`f21n_sin` returns to `move.follow`.** The 20th `come` code is listed beside the
+     other 19 again (`move.follow` `19 -> 20` event names, note reworded), so exactly one
+     slot claims each bark event and no event is left without a slot.
+  3. **The 2 `"Lira!"` takes leave `takes.csv`** (`158 -> 156` rows). They are not
+     re-labelled, moved or re-cut: the words are a friend's name, and the user does not
+     expect Clover to be modded soon, so the call is generic. The 3 `Lira!` MP3s stay in
+     the tracked `Mira 20261205 3.7z` archive and in `shared/transcripts.csv`; they simply
+     ship nowhere, which the workbook's `sources` tab now says.
+  4. **The heuristic matcher loses the slot too:** `PATTERNS` in `tools/vo/hila.py` no
+     longer maps `\b(lira|lyra|clover)\b`, so no future ME2 re-fit can propose a name call.
+- **Measured, not asserted:**
+  - `voice_lines_vox/shared/slots.csv` `86 -> 85` rows (`call_teammate.hey_you` `uses`
+    `134 -> 142`, `move.follow` `event_ids` `19 -> 20`); `shared/cuts.csv` still `887`
+    ids, 0 `left_vanilla`, `call_teammate.clover` gone.
+  - `voice_lines_vox/packs/hila_miranda/takes.csv` `158 -> 156` rows, `85` slots
+    (`144 MATCH`, `12 PARTIAL`, `0` ME2 OGGs), `42` pools (`call_teammate.clover` gone).
+  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`: `27,732,776 ->
+    27,721,769` B, SHA-256 `b072b9b142dd…`, still `1,062` `.stream` (`860` `regular_vox`
+    + `202` `robbers_mission_gen`) `+ 7` `.ogg` and `225 -> 223` take rows: the 8 ids keep
+    their `.stream` files, now holding the `"Hey!"` takes dealt to them. `vo_master.xlsx` +
+    `vo_master/*.csv` regenerated.
+- **Not this:** no new recording, no re-cut of the `"Lira!"` takes into "you", and no
+  per-heister split of the remaining 17 named calls — those are one recording batch, not a
+  routing change (see `MIRANDA_RECORDING_BRIEF.md`).
+- **Held to:** `tests/test_vo_{schema,takes,stream_pack,cut_edges,beardlib_pack}.py`,
+  `tests/test_decisions_index.py`, `tools/build_vo_master.py --check`, `sha256sum -c`.
+- **Source:** `voice_lines_vox/shared/{cuts,slots}.csv`,
+  `voice_lines_vox/packs/hila_miranda/takes.csv`, `tools/vo/hila.py`,
+  `tools/build_vo_master.py`; D67, D138, D139.
+- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; offline
+  verified; **not yet ear-verified in game**. D139's point 2 is superseded by this entry —
+  its record, and the `robbers_mission_gen` completion it decided, stand.
+
 ## Environment, tests and documents
 
 ### D14 — Inputs live in `models/` and `references/`
@@ -4646,6 +4690,9 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Held to:** `tests/test_vo_{schema,takes,stream_pack,cut_edges,beardlib_pack}.py`, `tests/test_decisions_index.py`, `tools/audit_voice_rows.py`, `tools/build_vo_master.py --check`, `sha256sum -c`.
 - **Source:** `tools/vo/{config,stream,hila}.py`, `tools/verify_vo_whisper.py`, `tools/build_vo_master.py`, `voice_lines_vox/shared/{cuts,slots,transcripts}.csv`, `voice_lines_vox/packs/hila_miranda/{takes,mission_cuts,mission_takes}.csv`; D135, D138.
 - **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; **not yet ear-verified in game**.
+  Amended: point 2 (the `call_teammate.clover` "Lira!" slot) was reversed on 2026-12-08 by D142 —
+  the callout is the generic "Hey, you." again and those takes do not ship; the
+  `robbers_mission_gen` part of this entry stands.
 
 ### D140 — `Head_Menu_Icons` ships the three head packs' menu icons as one `.dds` bundle
 

@@ -312,9 +312,9 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         fk_errors = conn.execute("PRAGMA foreign_key_check").fetchall()
         assert fk_errors == []
         assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
-        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 86
+        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 85
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 158
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 156
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 67
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
