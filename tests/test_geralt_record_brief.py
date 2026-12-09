@@ -104,3 +104,44 @@ def test_the_csv_carries_the_same_rows_as_the_table():
         csv_rows = list(csv.DictReader(f))
     assert [r["slot"] for r in csv_rows] == [r["slot"] for r in _rows()]
     assert set(csv_rows[0]) == set(brief.CSV_FIELDS)
+
+
+def test_the_depth_rule_matches_the_distinct_lines_in_the_slot():
+    """More takes where Rust has more ways to say it; never a one-take slot with 73 lines."""
+    assert brief.take_depth(1) == 1
+    assert brief.take_depth(2) == 1
+    assert brief.take_depth(3) == 2
+    assert brief.take_depth(6) == 2
+    assert brief.take_depth(7) == 3
+    assert brief.take_depth(15) == 3
+    assert brief.take_depth(16) == 4
+    assert brief.take_depth(73) == 4
+
+
+def test_every_slot_that_wants_several_takes_has_that_many_lines():
+    """`SUGGESTED` is take 1; `ALTERNATES` must supply the rest, or the sheet cannot fill a row."""
+    rows = {r["slot"]: r for r in _rows()}
+    for slot, row in rows.items():
+        if slot == "call_teammate.hey_you":
+            continue
+        wanted = int(row["alternatives_wanted"])
+        if wanted <= 1:
+            continue
+        have = 1 + len(brief.ALTERNATES.get(slot, []))
+        assert have >= wanted, (slot, wanted, have)
+
+
+def test_the_alternates_are_different_lines():
+    """A pool of the same words is one take, not four."""
+    for slot, alts in brief.ALTERNATES.items():
+        first = brief.SUGGESTED.get(slot, "").split(" — ")[0].strip("“”")
+        assert len(set(alts)) == len(alts), slot
+        overlap = [a for a in alts if a.strip("“”") == first.strip("“”")]
+        assert not overlap, (slot, overlap)
+
+
+def test_the_brief_is_denser_than_the_miranda_pack():
+    """Miranda: 156 takes / 85 slots = 1.84. One take per slot was 1.34 — too thin."""
+    rows = [r for r in _rows() if r["status"] in {"missing", "addition"}]
+    takes = sum(int(r["alternatives_wanted"]) for r in rows)
+    assert takes / len(rows) > 1.84, (takes, len(rows))

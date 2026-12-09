@@ -56,6 +56,50 @@ def test_the_take_count_matches_the_brief():
             slot, counts[slot], brief_row["record_recommended"])
 
 
+def test_the_sheet_is_not_thinner_than_the_pack_it_imitates():
+    """One take per slot was 75 takes / 56 slots = 1.34, below Miranda's 156 / 85 = 1.84.
+
+    The density is the whole point of a pool: a slot with 73 distinct vanilla lines should
+    not fall back to one clip. Hold the sheet above the Miranda pack's density.
+    """
+    rows = _rows()
+    slots = {r["slot"] for r in rows}
+    assert len(rows) / len(slots) >= 1.84, (len(rows), len(slots))
+    assert len(rows) >= 100, len(rows)
+
+
+def test_a_slot_with_lots_of_vanilla_variety_gets_several_takes():
+    counts: dict[str, int] = {}
+    for row in _rows():
+        counts[row["slot"]] = counts.get(row["slot"], 0) + 1
+    for slot in ("assault.ready", "pager.clear", "curse.shit", "inspire.get_up", "hurt.hit"):
+        assert counts[slot] >= 4, (slot, counts[slot])
+    for slot in ("move.left", "move.in", "mark.generic"):
+        assert counts[slot] >= 2, (slot, counts[slot])
+
+
+def test_no_slot_asks_for_the_same_line_twice():
+    """A pool of one line recorded N times is one take and N-1 wasted trips."""
+    seen: dict[tuple[str, str], int] = {}
+    for row in _rows():
+        key = (row["slot"], row["suggested_geralt_line"])
+        seen[key] = seen.get(key, 0) + 1
+        assert "(alt" not in row["suggested_geralt_line"], row
+    assert {k: v for k, v in seen.items() if v > 1} == {}
+
+
+def test_the_alternatives_column_says_how_many_takes_the_slot_wants():
+    for row in _rows():
+        assert row["alternatives_needed"], row["slot"]
+    counts: dict[str, set[str]] = {}
+    for row in _rows():
+        counts.setdefault(row["slot"], set()).add(row["alternatives_needed"])
+    for slot, wanted in counts.items():
+        assert len(wanted) == 1, (slot, wanted)   # one value per slot, not a per-row drift
+        n = int(next(iter(wanted)))
+        assert sum(1 for r in _rows() if r["slot"] == slot) == n, slot
+
+
 def test_the_eighteen_names_are_eighteen_takes():
     names = [r["take"] for r in _rows() if r["slot"] == "call_teammate.hey_you"]
     assert len(names) == 18
@@ -81,6 +125,13 @@ def test_the_why_column_reads_at_a_mic_not_like_a_log():
         assert "Rust line(s)" not in row["why"], row["slot"]
         assert "shipped 0 take(s)" not in row["why"], row["slot"]
         assert row["why"], row["slot"]
+
+
+def test_the_eighteen_name_takes_are_not_split_into_alternatives():
+    """A name call is one take per name; the depth bands do not apply."""
+    rows = [r for r in _rows() if r["slot"] == "call_teammate.hey_you"]
+    assert len(rows) == 18
+    assert {r["alternatives_needed"] for r in rows} == {"18"}
 
 
 def test_the_wording_comes_from_the_brief_not_a_copy():

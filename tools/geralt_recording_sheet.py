@@ -46,7 +46,7 @@ OUT_MD = VOX / "GERALT_RECORDING_SHEET.md"
 
 CSV_FIELDS = [
     "order", "batch", "slot", "take", "priority", "status",
-    "n_slot_ids", "n_events", "event_meanings", "len_window_s",
+    "n_slot_ids", "n_events", "event_meanings", "alternatives_needed", "len_window_s",
     "rust_line_examples", "suggested_geralt_line", "delivery", "heard", "why",
 ]
 
@@ -121,21 +121,49 @@ def recording_why(row: dict, base: str) -> str:
     return f"{n_ids} Rust IDs across {events} event(s) still play vanilla; this replaces them"
 
 
-def suggested(row: dict) -> tuple[str, str]:
-    """The brief's line and reason, split: the sheet's `why` prefers a recording note."""
+def _strip_quotes(text: str) -> str:
+    return text.strip().strip("“”").strip()
+
+
+def variant_lines(row: dict) -> list[str]:
+    """Every line the slot should be recorded with, in recording order.
+
+    The brief writes the first take in `suggested_geralt_line` (opinion first, reason after an
+    em dash, alternates split by a quoted "/") and the rest in `alternate_lines`. The sheet
+    needs them flat: one entry per take, never the same words twice.
+    """
+    note = RECORDING_NOTES.get(row["slot"])
     text = clean(row["suggested_geralt_line"])
-    # The line itself may contain an em dash ("Cameras — stay off them"), so split on the
-    # *last* one: the brief writes the opinion first and the reason after.
+    if not text:
+        # a re-done slot has no suggestion: it re-says what vanilla says, shorter
+        alts = [_strip_quotes(clean(a)) for a in (row.get("alternate_lines") or "").split(" | ")]
+        alts = [a for a in alts if a]
+        return alts or [f"{row['cut_line'].rstrip('.')} — shorter this time"]
+    # the line itself may contain an em dash ("Cameras — stay off them"), so split on the last
     line, dash, reason = text.rpartition(" — ")
-    if not dash:
-        line, reason = text, ""
-    # quoted alternates are split by "/" in the brief; a bare "/" is left alone
-    line = re.sub(r"[”’]\s*\.?\s*/\s*[“]", " / ", line)
-    line = re.sub(r"[”’]\.\s*/\s*[“]", " / ", line)
-    line = line.replace("..", ".")
-    line = line.strip().strip("“”")
-    note = RECORDING_NOTES.get(row["slot"]) or reason or clean(row.get("why", ""))
-    return line, note
+    if dash and RECORDING_NOTES.get(row["slot"]):
+        line = text                     # a recording note replaces the brief's reason
+    else:
+        line = line if dash else text
+    # A "/" in the brief is "either wording will do for take 1": a hint, not two recordings.
+    # Take the first, so take 1 is one line and the added alternates are the later rows.
+    line = line.split(" / ")[0]
+    out = [_strip_quotes(line)] if _strip_quotes(line) else []
+    for alt in (row.get("alternate_lines") or "").split(" | "):
+        alt = _strip_quotes(clean(alt))
+        # take 1 may already be this line (the brief's "A / B" and the alternates overlap)
+        if alt and alt not in out:
+            out.append(alt)
+    # de-duplicate while keeping order: two takes of the same words are a wasted take
+    return list(dict.fromkeys(out)) or ([note] if note else [])
+
+
+def suggested(row: dict) -> tuple[list[str], str]:
+    """The slot's lines (first = the brief's suggestion) and the reason to show."""
+    text = clean(row["suggested_geralt_line"])
+    _, dash, reason = text.rpartition(" — ")
+    note = RECORDING_NOTES.get(row["slot"]) or (reason if dash else "") or clean(row.get("why", ""))
+    return variant_lines(row), note
 
 
 def collect() -> dict:
@@ -156,10 +184,10 @@ def collect() -> dict:
         status = row["status"]
         if status == "done" or status == "skip":
             continue
-        line, _ = suggested(row)
+        lines, _ = suggested(row)
         why = RECORDING_NOTES.get(slot) or recording_why(row, "")
-        if not line:
-            line = f"{row['cut_line'].rstrip('.')} — shorter this time (redo)"
+        if not lines:
+            lines = [f"{row['cut_line'].rstrip('.')} — shorter this time (redo)"]
         examples = first_examples(rust.get(slot, []))
         events = clean(row["event_means"]).replace("; ", " / ")
         if why and why[0].islower():
@@ -170,13 +198,14 @@ def collect() -> dict:
             "priority": row["priority"],
             "status": status,
             "n_slot_ids": str(ids.get(slot, 0)),
+            "alternatives_needed": row.get("alternatives_wanted", ""),
             "n_events": row["bark_events"],
             "event_meanings": events,
             "heard": (f"{ids.get(slot, 0)} IDs" if ids.get(slot) else "no Rust ID"),
             "len_window_s": (f"{row['vanilla_len_lo_s']}-{row['vanilla_len_hi_s']}"
                              if row["vanilla_len_lo_s"] else ""),
             "rust_line_examples": examples,
-            "suggested_geralt_line": line,
+            "suggested_geralt_line": lines[0],
             "delivery": DEFAULT_DELIVERY,
             "why": why,
         }
@@ -188,14 +217,17 @@ def collect() -> dict:
                              "suggested_geralt_line": f"{name}!",
                              "why": "the name alone, one take per name; a routing split per "
                                     "name, not an extra recording"})
-        elif status == "overlong":
-            n = int(row["record_recommended"]) or 1
-            for i in range(1, n + 1):
-                rows.append({**base, "take": f"{i}/{n} (redo)", "why": base["why"]})
         else:
             n = int(row["record_recommended"]) or 1
-            for i in range(1, n + 1):
-                rows.append({**base, "take": f"{i}/{n}" if n > 1 else "1"})
+            # one row per take, each with its own line: a pool of the same words is a wasted take
+            for i in range(n):
+                if i >= len(lines):
+                    raise SystemExit(
+                        f"{slot} wants {n} takes but has {len(lines)} lines: add alternates "
+                        f"to ALTERNATES in tools/geralt_rust_record_brief.py")
+                said = lines[i]
+                take = f"{i + 1}/{n}" + (" (redo)" if status == "overlong" else "")
+                rows.append({**base, "take": take, "suggested_geralt_line": said})
 
     rows.sort(key=lambda r: (order_of.get(r["slot"], ("Other", 99))))
     for i, r in enumerate(rows, 1):
@@ -223,9 +255,17 @@ def render(rows: list[dict]) -> str:
     add("> Generated by `python tools/geralt_recording_sheet.py`; do not hand-edit. "
         "The sheet is [`geralt_recording_takes.csv`](geralt_recording_takes.csv) — one row per "
         "take, in recording order.\n")
-    add(f"`{len(rows)}` takes across `{sum(1 for b in batches if b)}` batches. The companion "
-        f"[recording brief](GERALT_RECORDING_BRIEF.md) answers *coverage* (which slot has a take); "
-        f"this answers *the session*: what to say, how long, how often the take will be heard.\n")
+    slots = len({r["slot"] for r in rows})
+    add(f"`{len(rows)}` takes across `{slots}` slots and `{sum(1 for b in batches if b)}` batches — "
+        f"`{len(rows) / slots:.2f}` per slot, above the Miranda pack's `156 / 85 = 1.84`, because the "
+        f"variety is the point: one take per slot came to `75`, and it left Geralt repeating a single "
+        f"clip for up to `73` vanilla lines (`assault.ready`). The companion "
+        f"[recording brief](GERALT_RECORDING_BRIEF.md) answers *coverage*; this answers *the "
+        f"session*: what to say, how long, how often the take will be heard.\n")
+    add("`Alternatives wanted` is how many takes the slot asks for, set by how many **distinct** "
+        "lines vanilla Rust has there (2 or fewer -> 1 take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the 18 "
+        "name calls are one take each). Each take is a *different line*: a pool of the same words "
+        "recorded twice is one take and one wasted trip.\n")
     add("**Read `rust_line_examples` before `suggested_geralt_line`.** It is what vanilla Rust says "
         "in the slot (Whisper drafts), and on a handful of slots the label is a worse guide than the "
         "lines — `spot.generic` is a reaction (`What's that?`), not a spot call, and "
@@ -253,11 +293,12 @@ def render(rows: list[dict]) -> str:
         if not members:
             continue
         add(f"## {batch} ({len(members)} takes)\n")
-        add("| # | Slot | Take | Rust says | Say | Length | Heard | Why |")
-        add("|---|---|---|---|---|---|---:|---|")
+        add("| # | Slot | Take | Alt. wanted | Rust says | Say | Length | Heard | Why |")
+        add("|---|---|---|---:|---|---|---|---:|---|")
         for r in members:
             heard = f"{r['n_slot_ids']} IDs" if r["n_slot_ids"] != "0" else "no Rust ID"
             add(f"| {r['order']} | `{r['slot']}` | {_cell(r['take'])} | "
+                f"{r['alternatives_needed']} | "
                 f"{_cell(r['rust_line_examples']) or '—'} | {_cell(r['suggested_geralt_line'])} | "
                 f"{r['len_window_s'] or '—'} | {heard} | {_cell(r['why'])} |")
         add("")

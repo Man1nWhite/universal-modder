@@ -1,3 +1,28 @@
+## 2026-12-09 — the recording depth: 75 takes was too thin (D-level correction)
+
+**The ask.** "Only 76 lines? I still find 75 suspicious - I recorded way more for Miranda."
+
+**Correct, and the numbers said so.** The sheet held 75 takes over 56 slots = **1.34 per slot**;
+the Miranda pack is 156 over 85 = **1.84**. One take per slot also meant Geralt repeating a single
+clip for up to 73 distinct vanilla lines (`assault.ready`), where Rust rotates 578 lines across
+those 56 slots. The pack has always supported pools (`civ.down` ships 4 in a `<random>` group); the
+sheet simply did not use them.
+
+**What changed.**
+1. `TAKE_DEPTH_BANDS` in `tools/geralt_rust_record_brief.py`: takes per slot from the number of
+   **distinct** vanilla Rust lines — 2 or fewer -> 1 take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4. The 18
+   name calls stay one take each. `record_recommended` now carries it, and two columns were added:
+   `vanilla_distinct_lines` and `alternatives_wanted`, plus `alternate_lines`.
+2. `ALTERNATES` in the same file: 73 hand-written extra lines, so every slot that wants N takes has
+   N different things to say. `SUGGESTED` stays take 1 and the reason.
+3. `geralt_recording_takes.csv` is now **146 rows over 56 slots (2.61 per slot)**, above Miranda's
+   density. Each row is a different line; the sheet refuses to emit the same words twice and fails
+   loudly if a slot wants more takes than it has lines.
+
+**Guards.** `tests/test_geralt_record_brief.py` pins the bands, that `ALTERNATES` covers what the
+bands ask for, that no alternate repeats take 1, and that the brief is denser than the Miranda pack.
+`tests/test_geralt_recording_sheet.py` pins the sheet's density and the no-duplicate-lines rule.
+
 ## 2026-12-09 — the recording sheet, and a cross-reference judged on lines, not labels
 
 **The ask.** "What should she say in `spot.generic` / `mark.generic`? And I still need a csv file

@@ -52,6 +52,7 @@ OUT_CSV = VOX / "geralt_recording_needs.csv"
 CSV_FIELDS = [
     "priority", "status", "slot", "slot_uses", "rust_line_ids", "bark_events",
     "event_means", "candidates", "record_min", "record_recommended",
+    "vanilla_distinct_lines", "alternatives_wanted", "alternate_lines",
     "vanilla_len_lo_s", "vanilla_len_hi_s", "vanilla_len_max_s",
     "already_recorded", "shipped_seconds", "cut_line", "suggested_geralt_line", "why",
 ]
@@ -146,11 +147,80 @@ TIER_2 = {
 }
 
 #: Recommended pools larger than one take: a repeated bark should not repeat one clip.
+#: The depth is set by how many **distinct** lines vanilla Rust has in the slot, because
+#: that is the variety the replacement has to stand in for: `assault.ready` has 73 and
+#: `loot.secured` 2. One take per slot came to 75 takes / 56 slots = 1.34 per slot, below
+#: the Miranda pack (156 / 85 = 1.84), and it means Geralt repeats one clip for 73 lines.
+#: The bands below come to ~2.7 per slot, above Miranda's density, which is the point:
+#: a heister's voice is the loudest thing in the heist.
+TAKE_DEPTH_BANDS = ((2, 1), (6, 2), (15, 3), (None, 4))   # (max distinct vanilla lines, takes)
+#: Slot-specific overrides, keyed by slot: a pool that wants more depth than its count says.
 EXTRA_TAKES = {"move.follow": 2}
 
 #: A shipped take more than this multiple of the slot's 90th-percentile vanilla
 #: length is flagged for a re-trim or re-record (heard chopped in game).
 OVERLONG = 1.30
+
+#: The extra takes when a slot wants more than one (`TAKE_DEPTH_BANDS` decides how many, by
+#: how many distinct lines vanilla Rust has there). `SUGGESTED` stays the *first* take and the
+#: reason; these are the alternates, and each one has to be a different line, not the same
+#: words again — the point of a pool is that a repeated trigger does not repeat a clip. The
+#: number is capped by the band: a 2-take slot uses rows 1-2, a 4-take slot all four.
+ALTERNATES: dict[str, list[str]] = {
+    # --- 4-take slots ---
+    "assault.ready": ["“Let them come.”", "“Here they come — get ready!”", "“Move, they’re on us!”"],
+    "caution.watch": ["“Watch out.”", "“Careful — now.”"],
+    "curse.shit": ["“Shit!”", "“This is not good.”", "“Bollocks.”"],
+    "inspire.get_up": ["“On your feet!”", "“Up — now!”", "“Come on, get up!”"],
+    "hurt.hit": ["“I’m hit!”", "“They got me!”", "“That one hurt.”"],
+    "pager.clear": ["“Nothing to report.”", "“All clear here.”", "“Quiet, for now.”"],
+    # --- 3-take slots ---
+    "caution.wait": ["“Hold on.”"],
+    "inspire.move": ["“Come on, move!”", "“Keep moving!”"],
+    "move.go": ["“Go!”", "“Let’s go!”"],
+    "move.this_way": ["“This way!”", "“Follow me!”"],
+    "move.up": ["“Climb.”", "“Get up there.”"],
+    "civ.talk": ["“Answer me.”", "“Start talking.”"],
+    "cop.cuffs": ["“Cuffs — now.”", "“Put them on.”"],
+    "cop.drop": ["“Drop it!”", "“Put it down.”"],
+    "cop.hands": ["“Hands where I can see them!”", "“Hands up, now!”"],
+    "cop.kneel": ["“Kneel.”", "“Get on your knees.”"],
+    "cuffed.pick": ["“Someone get me out of these!”", "“I’m cuffed — a hand?”"],
+    "downed.need_help": ["“I’m down!”", "“Help me up!”"],
+    "drop.medic": ["“Medic bag down.”", "“Medic bag — here!”"],
+    "hurt.medic": ["“Medic!”", "“Need a medic bag!”"],
+    "mark.camera": ["“Camera, there.”", "“Watch the camera.”"],
+    "mark.guard": ["“Guard!”", "“There’s a guard.”"],
+    "mark.turret": ["“Got a turret!”", "“Turret, watch it!”"],
+    "nade.generic": ["“My eyes!”", "“Can’t see a thing!”"],
+    "pager.cover": ["“All clear.”", "“Just a false alarm.”"],
+    "tech.drilling": ["“Drills up.”", "“We’re drilling.”"],
+    "tech.fix": ["“Someone fix this!”", "“Get it working!”"],
+    "tech.generic": ["“Something’s wrong.”", "“It won’t budge.”"],
+    # --- 2-take slots ---
+    "move.follow": ["“With me.”"],
+    "move.in": ["“Inside.”"],
+    "move.left": ["“To the left!”"],
+    "move.right": ["“To the right!”"],
+    "spot.generic": ["“The hell was that?”"],
+    "spot.place": ["“Here it is.”"],
+    "civ.ties": ["“Tie them up!”"],
+    "curse.slow": ["“How long is this going to take?”"],
+    "drop.body": ["“Body bag — here.”"],
+    "drop.fak": ["“First aid — here.”"],
+    "mark.generic": ["“Stay off the cameras.”"],
+    "tech.comp": ["“The computer’s down.”"],
+    "civ.down": ["“On the floor — now!”", "“Get down on the floor!”"],
+}
+
+
+
+def take_depth(distinct_lines: int) -> int:
+    """Takes a slot wants, from how many different lines vanilla Rust has for it."""
+    for limit, takes in TAKE_DEPTH_BANDS:
+        if limit is None or distinct_lines <= limit:
+            return takes
+    return 1
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -172,6 +242,11 @@ def collect() -> dict:
     for r in read_csv(TAKES_CSV):
         takes[r["slot"]].append(r)
     ids = Counter(r["slot"] for r in read_csv(IDS_CSV))
+    # the variety the replacement has to match: one slot can hold 73 different lines
+    distinct: dict[str, set[str]] = defaultdict(set)
+    for r in read_csv(RUST_LINES_CSV):
+        if r["whisper_transcript"].strip():
+            distinct[r["slot"]].add(r["whisper_transcript"].strip().lower())
     spans: dict[str, list[float]] = defaultdict(list)
     for r in read_csv(RUST_LINES_CSV):
         try:
@@ -206,7 +281,7 @@ def collect() -> dict:
             minimum = recommended = len(NAMES)
         else:
             minimum = 1
-            recommended = EXTRA_TAKES.get(slot, 1)
+            recommended = EXTRA_TAKES.get(slot) or take_depth(len(distinct.get(slot, ())))
 
         if status in {"done", "skip", "overlong"}:
             priority = "—"
@@ -232,6 +307,7 @@ def collect() -> dict:
             "vanilla_len_max_s": f"{max(span):.2f}" if span else "",
             "cut_line": meta["cut_line"],
             "suggested": SUGGESTED.get(slot, ""),
+            "distinct": distinct.get(slot, set()),
             "shipped": shipped,
             "overlong": overlong,
             "span": span,
@@ -244,6 +320,7 @@ def collect() -> dict:
         events = sorted({e for t in shipped for e in t["event_ids"].split("|") if e})
         rows.append({
             "slot": slot, "status": "done", "priority": "—", "slot_uses": len(shipped),
+            "distinct": set(),
             "rust_line_ids": ids.get(slot, 0), "bark_events": len(events),
             "event_names": events,
             "event_means": "; ".join(f"{e} = {meanings.get(e, '?')}" for e in events),
@@ -270,6 +347,9 @@ def table_rows(data: dict) -> list[dict]:
             "candidates": row["candidates"],
             "record_min": str(row["record_min"]),
             "record_recommended": str(row["record_recommended"]),
+            "vanilla_distinct_lines": str(len(row["distinct"])),
+            "alternatives_wanted": str(row["record_recommended"]),
+            "alternate_lines": " | ".join(ALTERNATES.get(row["slot"], [])),
             "vanilla_len_lo_s": row["vanilla_len_lo_s"],
             "vanilla_len_hi_s": row["vanilla_len_hi_s"],
             "vanilla_len_max_s": row["vanilla_len_max_s"],
@@ -317,6 +397,7 @@ def render_markdown(rows: list[dict], data: dict) -> str:
     redo = [r for r in rows if r["status"] == "overlong"]
     counts = Counter(r["status"] for r in rows)
     total = sum(int(r["record_min"]) for r in todo)
+    wanted = sum(int(r["record_recommended"]) for r in todo)
     redo_count = sum(int(r["record_min"]) for r in redo)
     routed = {e for m in data["slots"].values() for e in m["event_ids"].split("|") if e}
     unrouted = len([e for e in data["meanings"] if e not in routed])
@@ -333,15 +414,19 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         f"(`{from_slots}` name-checked bark event codes), plus the two shipped teammate callouts "
         f"(Hila, Hoxton). "
         f"`{shipped_in_slots}` of the slots already ship a Geralt take; **`{len(todo)}` have no take — "
-        f"{total} new lines to record** (plus `{redo_count}` re-dos of shipped takes that are too long). "
+        f"`{total}` takes at minimum, `{wanted}` recommended** (plus `{redo_count}` "
+        f"re-dos of shipped takes that are too long). "
         f"Of the `{len(todo)}`, `{counts['missing']}` have Rust lines mapped (recording them removes "
         f"that vanilla) and `{counts['addition']}` have no `char_rust` line at all, so they are "
         f"BeardLib-only additions (`<redirect prefix=\"rb16\"/>` reaches the event anyway) rather "
         f"than replacements. `call_teammate.rust` is deliberately left alone.\n")
     add("**IDs are not recordings.** A slot lists the `char_rust` voice-line IDs it answers "
         "(`char_rust_ids.csv`); one new take fills every ID in its slot, because the pack redirects "
-        "the *event* per heister, not the file. `Pool` is how many takes to record (1 is the floor; "
-        "more is variety on repeated triggers via `<random>`).\n")
+        "the *event* per heister, not the file. `Pool` / `Alternatives` is how many takes to "
+        "record, set by how many **distinct** lines vanilla Rust has in the slot (2 or fewer -> 1 "
+        "take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the 18 name calls are one take each). One take per slot "
+        "came to 1.34 per slot, below the Miranda pack's 156/85 = 1.84, and left Geralt repeating one "
+        "clip for up to 73 lines. More takes are variety on repeated triggers via `<random>`.\n")
     add("**Length is what keeps a take whole.** PAYDAY 2 stops a bark when its event ends, so "
         "record near the vanilla lengths in the table: the 10th–90th percentile of the Rust lines "
         "already mapped to that slot. The shipped `civ.dontmove` (6.26 s against a 2.0 s slot) is "
