@@ -59,13 +59,15 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
   (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310, `Hoxton` 472, `Clover` 306)
   have been transcribed locally with Whisper small (`faster-whisper`, int8,
   `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside 46
-  Whisper-small rows for `Mira 2026.12.05.7z.001` and 91 legacy voice-pack take drafts
-  (**4,629** rows total). Hoxton/Clover have a dedicated
+  Whisper-small rows for `Mira 2026.12.05.7z.001`, 112 for `Mira 20261205 2.7z`, 31 for
+  `Mira 20261205 3.7z` and 91 legacy voice-pack take drafts
+  (**4,772** rows total). Hoxton/Clover have a dedicated
   [`hoxton_clover` table](vo_master/hoxton_clover.csv), keyed by archive folder + ID.
-- `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 / 80**
+- `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 of the 85**
   slots in `shared/slots.csv` via `tools/map_char_rust_slots.py` (`910` `whisper-small-semantic`
-  + `175` `whisper-small-manual`; 5 slots are legitimately empty for Rust: `call_teammate.rust`,
-  `civ.nophone`, `mark.captain`, `mark.medic`, `kill.medic`). In-game bank/event verification is
+  + `175` `whisper-small-manual`; 10 slots have no Rust line at all: `call_teammate.rust`,
+  `civ.nophone`, `kill.medic`, `mark.captain`, `mark.medic`, and the five Hila sub-slots `ack.copy`,
+  `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`). In-game bank/event verification is
   still pending (D76).
 - `packs/hila_miranda/` contains Miranda source annotations and replacement takes;
   `packs/rust_geralt/` contains Geralt takes and the `char_rust` slot mapping. These are

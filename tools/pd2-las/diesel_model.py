@@ -169,11 +169,6 @@ PAYDAY_ITEM_SIZES = [0, 4, 8, 12, 16, 4, 4, 8, 4, 4]
 
 Mat = tuple  # 16 floats, row-major; translation at [12..14]
 
-IDENTITY: Mat = (1.0, 0.0, 0.0, 0.0,
-                 0.0, 1.0, 0.0, 0.0,
-                 0.0, 0.0, 1.0, 0.0,
-                 0.0, 0.0, 0.0, 1.0)
-
 
 def mat_mul(a: Mat, b: Mat) -> Mat:
     """System.Numerics `a * b` (row-vector convention: v * (a*b) == (v*a) * b)."""

@@ -29,7 +29,8 @@ Two measurements per limb segment (``Arm``, ``ForeArm``, ``UpLeg``, ``Leg``):
     that meet there. This is the "does it bend where the bone is" number:
     PD2 rotates about the pivot, not about the mesh's crease.
 
-Used by ``build_models.segment_fit_report``.
+Its numbers reached a person through ``build_models.segment_fit_report``, removed with the
+retired LAS port (nothing called it); the measurements themselves are still tested directly.
 """
 from __future__ import annotations
 

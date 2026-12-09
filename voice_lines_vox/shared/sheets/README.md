@@ -23,7 +23,7 @@ All four community tabs (`1c3uXGyH5wRb7J1BH…NCv4` `gid=0` for Hila's `regular_
 
 - **Stale status blocks:** `regular_vox` (`20,404` vs `20,343`) and `robbers_mission_gen` (`5,499` vs `4,220`) grew after their status blocks were written; `--require-full` checks both counts.
 - **Hila's bank (`887` ids):** normalized directly in [`../cuts.csv`](../cuts.csv) (with `sheet_id` preserving the 2 duplicated IDs corrected in D132).
-- **`char_rust`:** neither sheet has a `char_rust` tab (`&gid=` returns tab 1 of `regular_vox`), leaving the D76 dedicated-bank map empty.
+- **`char_rust`:** neither sheet has a `char_rust` tab (`&gid=` returns tab 1 of `regular_vox`), so the community sheets never held that bank — it could only be filled by transcribing the reference archive, which [`../../packs/rust_geralt/char_rust_ids.csv`](../../packs/rust_geralt/char_rust_ids.csv) now is (`1,085` rows across `75` of the `85` slots, D76 as amended).
 - **On-demand workflow for new tabs:** save the sheet CSV into `references/sheets/` and run `make -sC tools/pd2-las voices_sheets SHEET="references/sheets/<file>.csv" TAB=<tab>`.
 
 `tests/fixtures/regular_vox_head.csv` pins the first 25 data rows (status preamble included) for parser tests.

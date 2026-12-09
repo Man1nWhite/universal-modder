@@ -84,6 +84,3 @@ def builders() -> dict[str, tuple[str, ...]]:
             )
     return out
 
-
-def packs_for(make: str) -> list[str]:
-    return [pack.name for pack in PACKS.values() if pack.make == make]

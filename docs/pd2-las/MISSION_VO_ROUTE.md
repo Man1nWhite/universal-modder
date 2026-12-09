@@ -52,7 +52,8 @@ So for the mission bank, id → line **and** length are both known today.
    `StreamMod.build()` takes one `cuts_csv` and writes that bank; nothing requires the bark bank to
    be in the same pack (the Hila pack proves it: its `char_hila` and `robbers_mission_gen` banks are
    separate members of one pack, but they are independent writes). So a **second** small pack —
-   Geralt's mission lines only, ~196 `.stream` files, no OGGs, no `<redirect>`s — ships alongside the
+   Geralt's mission lines only, one `.stream` per id (the sheet counts them as takes, so it is fewer
+   files than ids — read its own total), no OGGs, no `<redirect>`s — ships alongside the
    existing bark pack without touching it, and without closing D76. The alternative (one pack, both
    banks) waits on the `char_rust` ear check. **Mission-only first is the smaller risk.**
 2. **A grouping decision for 126 of the 230.** Rust's lines only line up with Miranda's 41

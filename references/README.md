@@ -22,17 +22,17 @@ record. The audit that sorted it — what is read, what was removed on 2026-11-2
 move costs — is `docs/audits/2026-11-26-references-inventory.md`. Later sweeps removed the retired
 routes' inputs (the L4D2 outfit, the Geralt port and its v2 NIF, the deleted packs' beard/eye textures,
 the `2b.rar` archive [D92/D117], the glasses prop set, and the retired ARIVUS/Marine voice packs); the
-six tracked packs and their builders keep exactly what follows.
+eight tracked packs and their builders keep exactly what follows.
 
-## `characters/` — 19 MB
+## `characters/` — 24 MB
 
 | Archive | Source Format | Consumed By | Outputs in `dist/` |
 |---|---|---|---|
 | `Geralt armor set.zip` | The XPS Geralt armour set: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`) | `dist/Geralt/Geralt_Armor_over_Rust.zip` |
-| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_xps_head_mods.py` (`build_miranda_custom`) | `dist/Miranda/Miranda_over_Hila_v2.zip` |
+| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`; the v1 head is built from it, into gitignored build output, as the v1-vs-v2 regression intermediate; the v2 pack reads `Miranda.blend`) | `dist/Geralt/Geralt_Armor_over_Rust.zip` (same builder), `dist/Miranda/Miranda_over_Hila_v2.zip` |
 | `Miranda.blend` | Owner's Blender 5.1 scene of Miranda's `g_head` with re-sculpted lower hair draped outside Hila's collar and shoulders | `tools/pd2-las/miranda_v2_from_blend.py` -> `references/miranda_v2/head_v2.json` -> `tools/build_miranda_v2_mod.py` (`miranda_v2`) | `dist/Miranda/Miranda_over_Hila_v2.zip` |
 
-## `templates/` — 55 MB
+## `templates/` — 58 MB
 
 | Archive | Purpose | Consumed By |
 |---|---|---|
@@ -44,7 +44,7 @@ six tracked packs and their builders keep exactly what follows.
 | `Arivus Head BLEND.7z` | Owner's Blender 4.2 scene (`Arivus Head GLB/Untitled.blend`) re-sculpting the Arivus crown and back of skull, bundled with the archived v1 GLB/DDS baseline (`Arivus Head GLB/arivus_head_over_old_hoxton.glb`) | `tools/pd2-las/arivus_v2_from_blend.py` -> `references/arivus_v2/head_v2.json` -> `tools/build_arivus_v2_mod.py` -> `dist/Arivus/Arivus_over_Hoxton_v2.zip`; `tests/test_arivus_v2.py` |
 | `ccmt_acc_bunny.7z` | Vanilla **Hop to It** (`player_styles.bunny`) outfit folder (`units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/`): the five third-person body `.model`/`.object`/`.unit` variants (`female_average`, `female_fat`, `male_average`, `male_big`, `male_fat`), first-person `ccmt_acc_fps_bunny_male`, `shared_materials/ccmt_acc_bunny[_fps].material_config`, outfit `.dds` textures and `bunny.dds` menu icon | `tools/pd2-las/build_bunny_body_mod.py` -> `dist/Miranda/OfficeSuite_over_Bunny.zip` (D85) |
 
-## `textures/` — 4.2 MB
+## `textures/` — 30 MB
 
 | File | Purpose | Consumed By |
 |---|---|---|
@@ -64,7 +64,7 @@ six tracked packs and their builders keep exactly what follows.
 | `Tex_07(L_7)3.dds` | 1,024 KB | the user's suit diffuse override: black jacket over a light shirt (D44/D45), same UVs as `L_7` |
 | `Tex_23(L_23)2.dds` | 256 KB | the user's jewellery diffuse override, updated 2026-11-18 (D50) |
 
-## `voice/` — approximately 218 MiB
+## `voice/` — approximately 231 MB
 
 | Archive | What it is | Consumed By |
 |---|---|---|
@@ -72,6 +72,7 @@ six tracked packs and their builders keep exactly what follows.
 | `LAWSON VOICE (PAYDAY 2).7z` | Purpose-authored Miranda takes (batch 1, 36 MP3s; `36/36` used) for slots the ME2 barks did not cover | `tools/vo/hila.py` (`MIRA_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Mira 2026.12.05.7z.001` | Purpose-authored Miranda takes (batch 2, 46 mono 44.1 kHz MP3s under `Mira/`, single-volume `.7z.001`; `43/46` used): restores all 18 previously removed Hila slots and upgrades 9 ME2 slots (D135), plus 2 `Target-spotted!` takes reused in `mission_takes.csv` (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Mira 20261205 2.7z` | Purpose-authored Miranda takes (batch 3, 112 mono 44.1 kHz MP3s, `2,377,468` B, SHA-256 `9ff1bd97…`; `112/112` used: `75` `regular_vox` + `37` `robbers_mission_gen`): eliminates all remaining ME2 OGGs and `regular_vox` `left_vanilla` IDs and adds `146/202` mission `.stream`s (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_B2_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
+| `Mira 20261205 3.7z` | Purpose-authored Miranda takes (batch 4, 31 mono 44.1 kHz MP3s, `910,740` B, SHA-256 `62040bad…`; `30` ship as take rows: `28` `mission.*` + `2` reused `regular_vox`): completes `robbers_mission_gen` at `202/202` (D139); the 31st file, a second `mission.greeting` take, stays transcripts-only, and the `Lira!` callouts it carries ship nowhere (D142) | `tools/vo/hila.py` (`MIRA_2026_12_05_B3_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `GERALT VOICE (PAYDAY 2).zip` | Geralt's barks (names read as cp866) for the 29 slots the set covers | `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
 | `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv`, `shared/char_rust_dedicated.csv` |
 | `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |

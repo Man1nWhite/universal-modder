@@ -61,7 +61,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   map is filled (1,085 rows), the `voice_lines_vox/targets/` path never existed, and the
   re-key's remaining blocker is a builder pruned in D120
 
-*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
+*Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked), [D144](#d144--the-dead-code-and-the-orphan-assets-the-2026-12-09-prune-removed)
 
 ## Product and routes
 
@@ -4832,3 +4832,48 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/render_mod_previews.py`; D91, D123, D140.
 - **Status:** shipped in the three packs (new shas in `tools/pd2-las/MODLOG.md`);
   offline verified; in-game menu-icon check pending.
+
+### D144 — The dead code and the orphan assets the 2026-12-09 prune removed
+
+- **Decided:** 2026-12-09, on the user's word "Prune".
+- **Decision:** delete exactly what nothing referenced and nothing ran, and record the
+  measurement next to it, so the next sweep does not have to re-derive it.
+- **What was measured.** Every function under `tools/` was checked twice: for a textual
+  reference anywhere in `tools/`, `um/` or `tests/`, and by line coverage of the whole
+  suite (`coverage run --source=tools -m pytest -q tests`). Only names with **zero
+  references and zero executed lines** were considered. That test excludes the CLI
+  entry points and the builders a command runs but a test does not — they have callers.
+- **Removed — dead code:**
+  - `tools/pd2-las/dds_encode.py`: `box_reduce`, `attenuate_dxt5_alpha_from_normal`,
+    `_dxt5_alpha_decode`, `_dxt5_alpha_encode`, `swizzle_source_normal_dxt5_to_pd2`,
+    `swizzle_standard_normal_dxt5_to_pd2` (216 lines). They are the retired
+    Source/ME2 port's normal-map path; the live writer is
+    `tools/pd2-port/dds.py::pd2_normal_channels`, which `tools/README.md` now names
+    alone (it used to list the deleted swizzler beside it).
+  - `tools/pd2-las/build_models.py`: `segment_fit_report` and `preview_from_model`
+    (75 lines). The first was `segment_fit`'s only caller and the second was
+    `preview.render`'s only caller, so `tools/pd2-las/preview.py` lost its flat-shaded
+    `render` too (69 lines) and keeps `render_textured`, which the UV probe tests.
+  - `tools/build_vo_master.py`: `word_overlap_best` (a one-line alias) and `DIST`.
+    `tools/pd2-las/packs.py`: `packs_for`. `tools/pd2-las/diesel_model.py`: `IDENTITY`.
+    `tools/pd2-las/gma.py`: `XZ_MAGIC`. `tools/pd2-las/preview.py`: `VIEW_ORDER`.
+- **Removed — orphan assets:** `references/textures/stylized_anime_female_head.glb`
+  (24,121,752 B, Sketchfab CC-BY, no reference in any tracked file, never a pack input) and
+  nine `docs/media/` images only the upstream README showed (`mods-teaser.gif` 6.1 MB,
+  `banner.png`, `pipeline.png`, the two `discord-*` and two `made-with-*` SVGs, the two
+  `wordmark*` PNGs; 7.0 MB). `docs/media/` keeps what something reads: `logo.png`,
+  `logo-128.png` (the Codex and Cursor plugin manifests) and the badge/icon sets.
+- **What was deliberately kept, with the measurement:** the channel enums in
+  `diesel_model.py` (`COLOR0` is a hole in a format table if removed, not dead weight);
+  `docs/media/badges/` and `docs/media/icons/` (the upstream README's art, unreferenced
+  here but the only copies); `tools/audit_voice_rows.py` (unreferenced by a command but
+  it is a working check, and `DOCX`-era decisions cite it); and
+  `docs/audits/2026-11-13-agent-entry/` (49 files, 676 KB — the measurement behind the
+  largest cleanup this repository ever made, which is exactly what a dated record is for).
+- **Not removed:** no pack, no builder path, no test and no tracked render. `dist/` did
+  not move: `fresh.py check` rebuilds all eight zips to the tracked bytes.
+- **Held to:** `ruff`, `mypy`, the full suite, all eight `--check` runners, `green`
+  16/16, `pack_checksum.py`, and `docs/audits/2026-12-09-prune.md` for the numbers.
+- **Source:** `tools/pd2-las/{dds_encode,build_models,preview,packs,diesel_model,gma}.py`,
+  `tools/build_vo_master.py`, `tools/README.md`; D83, D115, D120.
+- **Status:** holds.

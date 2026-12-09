@@ -22,7 +22,7 @@ the *recording* half: one row per mission line, with what to say.
 `mission.*` slots in `packs/hila_miranda/mission_takes.csv` are a human-curated grouping of the
 same community sheet. A Rust line is put in a `mission.*` slot when its content words overlap that
 slot's clips at 0.5 or more on the best-matching pair; anything else is `ungrouped` and says so.
-That is a *lead*, not a routing decision: 127 of the 230 do not overlap any slot, because Rust
+That is a *lead*, not a routing decision: 126 of the 230 do not overlap any slot, because Rust
 says things Miranda has no slot for ("Find him!", "There she is", "Kaboom!", "Right", "Okay").
 
 **Length is exact, not estimated.** The tracked inventory carries `uncompressed_bytes` for each

@@ -152,7 +152,7 @@ Miranda names the **teammate** she is calling and Geralt names the **heister he 
 
 ## `robbers_mission_gen` — not in this table
 
-Miranda owns Hila's mission bank: `202` Hila IDs across `41` `mission.*` slots in `packs/hila_miranda/mission_cuts.csv` + `8` reused `regular_vox` slots, all `left_vanilla` false. Rust ships nothing there. He has `230` mission lines of his own, all transcribed; a text overlap puts roughly `71` of them near a `mission.*` clip, `159` near nothing. That is a lead list, not a mapping — one text match is not an event match. Treat it as its own project.
+Miranda owns Hila's mission bank: `202` Hila IDs across `41` `mission.*` slots in `packs/hila_miranda/mission_cuts.csv` + `8` reused `regular_vox` slots, all `left_vanilla` false. Rust ships nothing there. He has `230` mission lines of his own, all transcribed, and `tools/geralt_mission_sheet.py` is where they are grouped against her `mission.*` clips and where that grouping's own counts are stated — this note does not repeat them. The grouping is a lead list, not a mapping: one text match is not an event match. Treat it as its own project.
 
 ## Caveats
 

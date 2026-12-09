@@ -13,11 +13,13 @@ PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSu
 outfit over Hop to It (`OfficeSuite_over_Bunny`), the XPS head pack over Rust
 (`Geralt_Armor_over_Rust`, D113, accepted in game), a Blender-sculpted Miranda v2 head over Hila
 (`Miranda_over_Hila_v2`, D124/D125, accepted in game D126, superseding the v1 XPS head
-`Miranda_Custom_over_Hila`), a head
+`Miranda_Custom_over_Hila`), a variant of it with the owner's face-normal tile
+(`Miranda_over_Hila_v3`, D137), a head
 replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
 and the fork's audio — Miranda
 Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
-(`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
+(`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib, covering all 85 bark slots and all 202 of
+Hila's mission-bank ids since D139; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
 `install` and `format` tabs), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
 via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D99).
@@ -30,8 +32,8 @@ pack is installed and what the pipelines share.
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
-  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` head over Hila,
-  and the voice swap; [Icons](dist/Icons/) holds `Head_Menu_Icons.zip`, the owner-edited
+  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` and
+  `Miranda_over_Hila_v3` heads over Hila, and the voice swap; [Icons](dist/Icons/) holds `Head_Menu_Icons.zip`, the owner-edited
   blackmarket menu icons of the three head packs, unpacked as `.dds` files (D140) — the same
   bytes the three head packs now install in-game (D141). The retired
   lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
@@ -51,9 +53,9 @@ pack is installed and what the pipelines share.
 
 ## Cloning
 
-This is a heavy checkout by design: about 73 MB of built packs under `dist/`, ~174 MB of source
-archives under `references/` (the only copy of some of them), and ~30 MB of archived renders, so
-`.git` is around 284 MB with no Git LFS. Two ways to pay less:
+This is a heavy checkout by design: about 80 MB of built packs under `dist/`, ~364 MB of source
+archives under `references/` (the only copy of some of them), and ~13 MB of archived renders, so
+`.git` is around 428 MB with no Git LFS (GitHub reports ~2.7 GB unpacked). Two ways to pay less:
 
 ```sh
 git clone --filter=blob:none https://github.com/Man1nWhite/universal-modder   # blobs on demand

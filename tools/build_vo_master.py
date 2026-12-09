@@ -49,7 +49,6 @@ SHEETS = SHARED / "sheets"
 HILA_PACK = V / "packs" / "hila_miranda"
 GERALT_PACK = V / "packs" / "rust_geralt"
 from vo import hila as hila_vo  # noqa: E402  (the takes table behind the slots tab)
-DIST = ROOT / "dist"
 OUT_XLSX = V / "vo_master.xlsx"
 OUT_DIR = V / "vo_master"
 OUT_SQLITE = ROOT / "build" / "vo" / "vo_master.sqlite"
@@ -259,9 +258,6 @@ def hila_bank(data):
     return {'ids': len(cuts), 'written': len(written),
             'written_slots': len({cuts[i]['slot'] for i in written}),
             'removed_ids': len(removed_ids), 'vorbis': len(vorbis), 'vanilla': len(vanilla)}
-
-def word_overlap_best(a, b):
-    return word_overlap(a, b)
 
 def match_label(transcript, text):
     if not transcript:
