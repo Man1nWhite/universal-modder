@@ -155,16 +155,16 @@ ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 85 slots now ship (2026-12-05 rebuild D135, expanded by D138/D139; not yet heard in game).** 58 slots play
-   purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` and
-   `references/voice/Mira 2026.12.05.7z.001` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
-   −1.5 dBFS), including all 18 previously removed slots (`pager.clear`, `pager.cover`,
+1d. **All 85 slots now ship (2026-12-05 rebuild D135, expanded by D138/D139; not yet heard in game).** Every slot plays
+   a purpose-authored take — `LAWSON VOICE (PAYDAY 2).7z`, `Mira 2026.12.05.7z.001`,
+   `Mira 20261205 2.7z` and `Mira 20261205 3.7z` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
+   −1.5 dBFS) — including all 18 previously removed slots (`pager.clear`, `pager.cover`,
    `assault.ready`, `move.this_way`, `move.on_me`, `kill.taser`, `kill.medic`, `civ.talk`,
    `civ.ties`, `hurt.medic`, `hurt.hit`, `mark.guard`, `mark.medic`, `tech.fix`, `tech.comp`,
    `nade.generic`, `drop.body`, `curse.slow`) and 9 upgraded ME2 slots (`move.hold`, `mark.camera`,
    `mark.captain`, `drop.ammo`, `cop.hands`, `loot.secured`, `mark.generic`, `revive.hold` take 5+7,
-   `move.go` take 4+7). Only the 27 Wwise Vorbis ids and 14 `left_vanilla` keyword-collision ids
-   play vanilla Hila.
+   `move.go` take 4+7). Only the 27 Wwise Vorbis ids play vanilla Hila: the `14` `left_vanilla`
+   keyword-collision ids this line used to name were cleared in D138.
 1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
    2026-11-30, D121).** Extract
    `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`
@@ -206,7 +206,9 @@ ones.
    voice (the `robbers_mission_gen` bank); a heister bark that is still Hila's is either one of the 27
    Vorbis ids (`voice_lines_vox/shared/cuts.csv`, `vorbis=true`) or a second pack writing the same
    ids after this one.
-4. **Length.** A replacement keeps its clip length (0.22–1.95 s), so a replaced line can be shorter or
+4. **Length.** A replacement keeps its clip length — the `regular_vox` takes run 0.60–3.96 s
+   (`packs/hila_miranda/takes.csv`) and the mission takes up to 13.44 s
+   (`packs/hila_miranda/mission_takes.csv`) — so a replaced line can be shorter or
    longer than the vanilla one. No subtitle changes: those still show Hila's line.
 5. **First person.** Nothing to check — audio only.
 

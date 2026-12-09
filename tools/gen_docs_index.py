@@ -75,7 +75,10 @@ def build() -> str:
     docs = documents()
     top = [p for p in docs if p.parent == DOCS]
     sections: list[tuple[str, list[Path], str]] = [
-        ("Guides", top, "The CI contract. The VO install contract, the voice-line tables and the format write-up moved to the VO workbook `voice_lines_vox/vo_master.xlsx` on 2026-11-28."),
+        ("Guides", top,
+         "The CI contract. The VO install contract, the voice-line tables and the format write-up are "
+         "in the VO workbook `voice_lines_vox/vo_master.xlsx` since 2026-11-28; the one route note that "
+         "stayed here is `MISSION_VO_ROUTE.md` under PAYDAY 2 work."),
         ("PAYDAY 2 work", sorted((DOCS / "pd2-las").rglob("*.md")),
          "Handoffs, decisions and format notes for the packs in `dist/`."),
         ("Audits", sorted((DOCS / "audits").rglob("*.md"), reverse=True),

@@ -9,7 +9,9 @@ to be found by hand.
 
 1. **Decide the identity.** The name is `<Character>_<what it replaces>_<variant>` and the
    folder is `dist/<group>/` — `Miranda`, `Geralt`, `Arivus`. A pack that replaces a whole character or outfit goes to the character's folder;
-   an `*_over_<heister>` head replacement goes to `dist/Miranda/` (or its own character's).
+   an `*_over_<heister>` head replacement goes to `dist/Miranda/` (or its own character's). A pack
+   that is not a mod at all but a shared resource (the head packs' `.dds` icons, D140) gets its own
+   group — `dist/Icons/` — and installs by extraction, not by `mod_overrides`.
 2. **Add one row to `tools/pd2-las/packs.py`**: name, group, make target, builder argv, one
    line of `what`. Pack two outputs under one target only if one builder writes both.
 3. **Write the builder** under `tools/`, or extend an existing one. It must print nothing that

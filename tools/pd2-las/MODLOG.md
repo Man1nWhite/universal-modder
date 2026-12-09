@@ -1,3 +1,77 @@
+## 2026-12-09 — every doc checked for redundancy and staleness, and the VO numbers were the stale ones
+
+**The ask.** "Check every docs for redundancy and stale", pointed at `voice_lines_vox/`.
+
+**Method.** Read every live document (the 37 Markdown files outside `docs/audits/`, `knowledge/`,
+`examples/` and the skill bundles), then read its numbers back out of the thing that owns them: the
+tracked CSVs, the zips in `dist/`, `status.py`, the `Mira 20261205 3.7z` file itself, and the CSVs
+the generated sheets print. A number that no longer matched is a stale document by this repo's own
+rule ("take sizes, hashes and counts from `status`, never from a document").
+
+**Redundancy: the second copy had already drifted, which is the whole point.** The VO docs were the
+worst offenders because four of them restate each other's totals by hand:
+
+1. **`docs/pd2-las/in-game-checklist.md` §1d** still said "58 slots play purpose-authored takes" and
+   "14 `left_vanilla` keyword-collision ids play vanilla Hila". D138 cleared those 14 and D139 closed
+   the mission bank; `shared/cuts.csv` and `packs/hila_miranda/mission_cuts.csv` both carry 0
+   `left_vanilla=true` rows. The sentence now says 85/85 and names only the 27 Vorbis ids.
+2. **`voice_lines_vox/README.md`** quoted the D138 pack (`1,006` `.stream`) two rebuilds after it,
+   said `robbers_mission_gen` still had `56` pending ids (D139 cleared all 202), and its coverage
+   bullet still shipped `849` ids over "80 / 80 slots". Restated from the tracked zip: `1,062`
+   streams (860 + 202) and 85/85 slots. Its `transcripts.csv` row said `4,741`; the file holds
+   `4,772`. It also credited the third Mira batch only as "ships nowhere" while D139 ships 30 of its
+   31 files — both halves are now stated once.
+3. **`voice_lines_vox/REFERENCE_ANALYSIS.md`** had the same `4,741` and an older `4,629`, listed 5
+   unmapped Rust slots where the map now has 10 (the five D138 Hila sub-slots joined them), and said
+   "75 / 80" against an 85-row `slots.csv`. All four corrected in one paragraph.
+4. **`docs/renders/overview/model/README.md` and `references/README.md`** had drifted behind the
+   retirements: the overview listed 4 packs while `dist/` holds 8 and omitted `Miranda_over_Hila_v3`;
+   `references/README.md` called the XPS Miranda source a `build_miranda_v2_mod.py` input (v2 reads
+   `Miranda.blend`; the XPS zip only feeds the gitignored v1 regression intermediate), said "six
+   tracked packs" where `status` lists eight, had no `Mira 20261205 3.7z` row at all, and its folder
+   sizes were up to 7x off (textures 4.2 MB recorded, 30 MB tracked; voice 218 MiB, 231 MB).
+5. **`tools/geralt_miranda_crossref.py`** printed "roughly `71` of them near a `mission.*` clip, `159`
+   near nothing" while the mission sheet it describes counts `104` grouped and `126` ungrouped — the
+   older pair had been superseded and never re-stated. The generator now points at the sheet instead
+   of carrying a second hand-maintained count.
+6. **`tools/geralt_mission_sheet.py`'s docstring** said "127 of the 230" against the 126 the sheet
+   itself prints (a one-off arithmetic slip, not drift).
+7. **`docs/pd2-las/HANDOFF.md`**'s VO row said the last `hey_you` change was the single shouted "You"
+   (D67); it is the 2-take "Hey!" pool now (D138/D142), and the pack has been rebuilt three times
+   since anyone last heard it. The row says that, which is the point of that page.
+8. **`voice_lines_vox/MIRANDA_RECORDING_BRIEF.md`'s status block** quoted the D138 and D139 zip sizes
+   (`27,732,776` and `26,020,986` B) — a forbidden second copy of what `status` prints, and both were
+   already wrong after the D142 revert — and its D138 paragraph read as current when D139 had closed
+   the `146/202` it reported. The D139 paragraph now says it is the current state and the D138 one
+   says it is superseded; the sizes are gone. The brief is also flagged as hand-written history on
+   the line that links it, so a later reader does not treat its "calls to supply" heading as a queue.
+
+**Redundancy: what is deliberate, and now guarded.** The sweep added two rows to
+`SINGLE_OWNER` in `tests/test_doc_paths_resolve.py` — the mission-bank 104/126 split (owned by
+`GERALT_MISSION_SHEET.md`, not restated by the crossref or its generator) and the mission-bank write
+count (owned by `vo_master/packs.csv`, not restated by the README or the Miranda brief). Both would
+have failed before this sweep: the crossref printed an older pair and the README printed a count
+D139 had replaced. The rest of the duplication was checked and left: `skills/` and its two copies
+are a documented byte-identical triple (`CONTRIBUTING.md`, `tests/test_um.py`); the knowledge-note
+headings are `knowledge/TEMPLATE.md`; the four Geralt sheets overlap on `slot` on purpose and the
+brief/sheet band rule is already guarded; `MIRANDA_RECORDING_BRIEF.md` is hand-written history and
+now says so on the line that links it.
+
+**Two more, found by reading the runbook.** `docs/renders/README.md` described the sheets as "the two
+head-only XPS packs" plus two others, which is three of the eight tracked packs and no longer says what
+the script writes; it now lists the four sheets and explains why `Miranda_over_Hila_v3` has none (its
+zip differs from v2's in the normal tile and the icon, and the flat renderer samples neither a normal
+map nor a second icon). `docs/pd2-las/ADD-A-PACK.md`'s "the folder is `dist/<group>/` — `Miranda`,
+`Geralt`, `Arivus`" predated `dist/Icons/` (D140), so a new resource bundle had no group to copy.
+
+**The record.** `docs/audits/2026-12-09-docs-stale-sweep.md`, linked from the generated `docs/README.md`.
+
+**Not claimed.** No pack bytes changed and no builder logic changed, so `dist/` cannot move (the
+`green` run after the edits confirms it). The per-bank id counts were re-derived from the tracked
+CSVs and zips, not listened to: this pass corrects what the documents say, and the in-game checklist
+still needs a person with the game. Dated records (`docs/audits/`, `DECISIONS.md`, `HANDOFF.md`,
+both MODLOGs) were left as written and are exempt by design.
+
 ## 2026-12-09 — redundancy: one fact, one owner
 
 **The ask.** "Double check for redundant docs."

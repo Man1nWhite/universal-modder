@@ -7,11 +7,11 @@ Start with [AGENTS.md](../AGENTS.md) if you are new here: it has one command per
 The field notes (how a game was actually modded) live in [`knowledge/`](../knowledge/INDEX.md);
 this directory holds the project's own guides, audits and evidence.
 
-29 documents, plus the [render and capture index](renders/README.md) (13 archived sets).
+30 documents, plus the [render and capture index](renders/README.md) (13 archived sets).
 
 ## Guides
 
-The CI contract. The VO install contract, the voice-line tables and the format write-up moved to the VO workbook `voice_lines_vox/vo_master.xlsx` on 2026-11-28.
+The CI contract. The VO install contract, the voice-line tables and the format write-up are in the VO workbook `voice_lines_vox/vo_master.xlsx` since 2026-11-28; the one route note that stayed here is `MISSION_VO_ROUTE.md` under PAYDAY 2 work.
 
 | Document | Path |
 |---|---|
@@ -37,6 +37,7 @@ Dated sweeps and second passes. Numbers in them are a snapshot of their day: tak
 
 | Document | Path |
 |---|---|
+| [Documentation staleness and redundancy sweep — 2026-12-09](audits/2026-12-09-docs-stale-sweep.md) | `audits/2026-12-09-docs-stale-sweep.md` |
 | [The Hila VO pack is past the 25 MB cap, and it stays in git](audits/2026-12-07-vo-pack-over-cap.md) | `audits/2026-12-07-vo-pack-over-cap.md` |
 | [Whisper clip check: the shipped Hila `.stream` clips vs `hila_stream_takes.csv`](audits/2026-12-01-whisper-clip-check.md) | `audits/2026-12-01-whisper-clip-check.md` |
 | [Repository stale-surface audit — 2026-11-30](audits/2026-11-30-stale-surface-audit.md) | `audits/2026-11-30-stale-surface-audit.md` |

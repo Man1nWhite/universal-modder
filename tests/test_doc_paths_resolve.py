@@ -223,6 +223,14 @@ SINGLE_OWNER = [
     # copies drift, which is what the mission sheet's "16+ -> 4" had started to do
     ("2 or fewer -> 1 take", "voice_lines_vox/GERALT_RECORDING_BRIEF.md",
      "voice_lines_vox/GERALT_RECORDING_SHEET.md"),
+    # the mission-bank overlap (104 grouped / 126 ungrouped) is a fact of the mission sheet, and the
+    # 2026-12-09 sweep found the crossref generator still quoting an older 71/159 pair beside it
+    ("`104` lines group cleanly", "voice_lines_vox/GERALT_MISSION_SHEET.md",
+     "voice_lines_vox/GERALT_MIRANDA_CROSSREF.md", "tools/geralt_miranda_crossref.py"),
+    # a per-bank vanilla count goes stale with every batch: the 2026-12-09 sweep found the README
+    # still saying 56 of 202 after D139 had cleared them, so the CSV is the only place it is stated
+    ("202 robbers_mission_gen", "voice_lines_vox/vo_master/packs.csv",
+     "voice_lines_vox/README.md", "voice_lines_vox/MIRANDA_RECORDING_BRIEF.md"),
 ]
 
 
