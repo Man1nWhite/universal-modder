@@ -33,7 +33,6 @@ EXPECTED_CSVS = {
     # the per-take session sheet: the brief split one row per recording
     "geralt_recording_takes.csv",
     # the mission half: Rust's 230 robbers_mission_gen lines, id-keyed rather than event-keyed
-    "geralt_mission_takes.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",

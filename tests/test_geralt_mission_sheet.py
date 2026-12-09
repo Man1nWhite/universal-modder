@@ -1,7 +1,7 @@
 """The mission half of the Geralt plan: Rust's 230 `robbers_mission_gen` lines.
 
-`voice_lines_vox/geralt_mission_takes.csv` exists because the bark sheet cannot see these
-lines: barks are reached by `<redirect id=EVENT>`, mission lines are one file per numeric id,
+The mission rows now share `voice_lines_vox/geralt_recording_takes.csv` with the bark rows,
+because barks are reached by `<redirect id=EVENT>` while mission lines are one file per numeric id,
 so the pack's `<Sounds>` route reaches none of them (D76's `char_rust` question is about the
 other bank — see `docs/pd2-las/MISSION_VO_ROUTE.md`).
 
@@ -84,9 +84,13 @@ def test_a_grouping_is_only_claimed_when_the_words_overlap():
         assert row["score"] < 0.5, row
 
 
-def test_the_csv_is_the_row_list():
-    with mission.OUT_CSV.open(newline="", encoding="utf-8") as f:
-        csv_rows = list(csv.DictReader(f))
+def test_mission_rows_are_in_the_combined_recording_queue():
+    path = ROOT / "voice_lines_vox" / "geralt_recording_takes.csv"
+    with path.open(newline="", encoding="utf-8") as f:
+        csv_rows = [r for r in csv.DictReader(f) if r["bank"] == "robbers_mission_gen"]
     rows = _rows()
     assert [r["order"] for r in csv_rows] == [r["order"] for r in rows]
-    assert set(csv_rows[0]) == set(mission.CSV_FIELDS)
+    assert len(csv_rows) == 230
+    assert csv_rows[0]["id"] == rows[0]["id"]
+    assert csv_rows[0]["rust_line"] == rows[0]["rust_line"]
+    assert {"bank", "id", "rust_line", "take_group", "suggested_geralt_line"} <= set(csv_rows[0])

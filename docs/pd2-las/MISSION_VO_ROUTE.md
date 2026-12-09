@@ -93,7 +93,7 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## Source
 
-`tools/geralt_mission_sheet.py`, `voice_lines_vox/geralt_mission_takes.csv`,
+`tools/geralt_mission_sheet.py`, `voice_lines_vox/geralt_recording_takes.csv` (shared + mission rows),
 `voice_lines_vox/shared/reference_audio_inventory.csv`, `vo_master/robbers_mission_gen.csv`,
 `packs/hila_miranda/mission_{cuts,takes}.csv`, `tools/vo/{config,stream}.py`,
 the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
