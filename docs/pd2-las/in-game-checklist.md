@@ -114,17 +114,17 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
-The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. **1,062 `.stream` files** — 860 in `regular_vox` + 202 in `robbers_mission_gen` — across all
-**85/85** slots (D135, D139; this line said 846 streams across 80/80 slots until 2026-12-09, both
-numbers having been overtaken by the D139 mission-bank expansion). Ids left vanilla in
-`regular_vox`: the 27 Vorbis ones in the vanilla bank, 0 removed-slot ids, and 14 left on purpose
-because their own line means something else than their slot's clip — served instead by the 7-slot
-`<Sounds prefix="rb21">` Ogg fallback when BeardLib is installed. All 202 mission-bank ids are
-written (0 vanilla). **Heard in game on 2026-11-25: the user installed the earlier build and reported
-it works — the tracked pack has grown twice since (`Mira 2026.12.05.7z.001`, then `Mira 20261205
-2/3.7z`) and NONE of that is heard in game yet.** The bytes heard on 2026-11-25 are not the tracked
-ones.
+The only Hila voice pack that ships: SuperBLT alone plays all **1,062 `.stream` files** — 860 in
+`regular_vox` + 202 in `robbers_mission_gen` — across all **85/85** `regular_vox` slots + **41**
+`mission.*` slots (D135, D138, D139). BeardLib 5.x (with SuperBLT XAudio) is optional and activates
+the bundled 7-slot `<Sounds prefix="rb21">` Ogg Vorbis fallback (`voicelines/mira_*.ogg` +
+`hooks/beardlib_sound_fix.lua` across 12 bark events) for the **27 Wwise Vorbis** ids that cannot
+be written as ADPCM `.stream` files. Ids left vanilla in `regular_vox`: `0` removed-slot ids and
+`0` `left_vanilla` ids (`11` keyword-collision ids were resolved in D138). All 202 mission-bank ids
+are written (`0` vanilla). **Heard in game on 2026-11-25: the user installed the earlier build and
+reported it works — the tracked pack has grown since (`Mira 2026.12.05.7z.001`, then `Mira 20261205
+2/3.7z`) and NONE of that expansion is heard in game yet.** The bytes heard on 2026-11-25 are not
+the tracked ones.
 
 1. **It replaces at all.** Play Hila in any heist with the stream pack as the *only* Hila voice pack
    installed: the movement and interaction barks are Miranda. Passed 2026-11-25 — this is the check
@@ -155,16 +155,15 @@ ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 85 slots now ship (2026-12-05 rebuild D135, expanded by D138/D139; not yet heard in game).** 58 slots play
-   purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` and
-   `references/voice/Mira 2026.12.05.7z.001` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
-   −1.5 dBFS), including all 18 previously removed slots (`pager.clear`, `pager.cover`,
-   `assault.ready`, `move.this_way`, `move.on_me`, `kill.taser`, `kill.medic`, `civ.talk`,
-   `civ.ties`, `hurt.medic`, `hurt.hit`, `mark.guard`, `mark.medic`, `tech.fix`, `tech.comp`,
-   `nade.generic`, `drop.body`, `curse.slow`) and 9 upgraded ME2 slots (`move.hold`, `mark.camera`,
-   `mark.captain`, `drop.ammo`, `cop.hands`, `loot.secured`, `mark.generic`, `revive.hold` take 5+7,
-   `move.go` take 4+7). Only the 27 Wwise Vorbis ids and 14 `left_vanilla` keyword-collision ids
-   play vanilla Hila.
+1d. **All 85 `regular_vox` slots + 202/202 `robbers_mission_gen` IDs now ship (2026-12-05 D135/D138/D139; not yet heard in game).**
+   100% of active clips are purpose-authored Mira MP3 takes (`0` ME2 OGGs active, D138) from
+   `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Mira 2026.12.05.7z.001`,
+   `references/voice/Mira 20261205 2.7z`, and `references/voice/Mira 20261205 3.7z` (−1.5 dBFS),
+   including all 18 previously removed slots, all 9 D135 upgraded slots, all 5 D138 movement/ack
+   sub-slots (`ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), and all
+   `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the
+   `27` Wwise Vorbis IDs remain skipped on the `.stream` layer (covered by the bundled BeardLib
+   `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed; `0` `left_vanilla` IDs remain).
 1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
    2026-11-30, D121).** Extract
    `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`
@@ -344,8 +343,9 @@ rebuilt with the neck's diffuse gradient and downward normals levelled (D137), a
 `Miranda_over_Hila_v3` — the same head with the supplied face normal tile — was rebuilt with it.
 Steps 1, 3 and 4 stand as checked. The rebuild has not been in game.
 
-Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract the `Miranda over Hila v2`
-folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
+Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract `Miranda over Hila v2`
+(or `dist/Miranda/Miranda_over_Hila_v3.zip` → extract `Miranda over Hila v3` for the D137 custom
+face-normal variant; install only one at a time) into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
 
 1. **Hair drape over Hila's collar and shoulders (D124/D125).** Rotate Hila in the character menu and test
    both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair drapes cleanly

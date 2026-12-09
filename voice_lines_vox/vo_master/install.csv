@@ -1,22 +1,24 @@
 key,value
 what_this_tab_is,"How to install, check and uninstall the VO pack — and what was already tried. Moved here from docs/pd2-voice-mod-install.md (deleted 2026-11-28). The decision to keep only the id-keyed route is D61 in docs/pd2-las/DECISIONS.md."
-prerequisites,"Any BLT / SuperBLT build. No BeardLib, no Lua, no XAudio API, nothing to enable in the mod list beyond the mod itself."
+prerequisites,"Miranda_Lawson_VO_over_Hila_Stream: any BLT / SuperBLT build for all 1,062 .stream files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates the 7 Ogg Vorbis fallback takes for the 27 Wwise Vorbis ids. Geralt_VO_over_Rust: SuperBLT + BeardLib 5.x (required for <Sounds prefix=""rb16""> redirects)."
 ,
-"INSTALL (one pack — see packs tab, install exactly one)",
+INSTALL (Miranda_Lawson_VO_over_Hila_Stream + Geralt_VO_over_Rust coexist cleanly),
 layout,"PAYDAY 2/
- └─ mods/
-     └─ <Mod Folder>/            ← folder name is free-form, one folder deep
-         ├─ main.xml              ← <mod name=""…""> and nothing else; BLT serves the files
+ └─ mods/ (or assets/mod_overrides/ for Geralt_VO_over_Rust)
+     └─ Miranda Lawson VO over Hila Stream/
+         ├─ main.xml              ← mod marker + optional BeardLib <Sounds prefix=""rb21""> Vorbis fallback
          ├─ mod.txt               ← makes the folder appear in the main-menu mod list
          ├─ README.txt
-         ├─ <pack>_stream_map.csv     ← build manifest: id → slot → clip
-         └─ soundbanks/streamed/regular_vox/<id>.stream   ← one file per written voice-line id"
-steps,"1. Unzip the pack into PAYDAY 2/mods/ so that mods/<Mod Folder>/main.xml exists (one folder deep — double nesting is the classic failure).
+         ├─ hooks/beardlib_sound_fix.lua  ← idempotent BeardLib 5.2.0 XAudio lifecycle fix
+         ├─ voicelines/mira_*.ogg ← 7 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots
+         ├─ hila_stream_map.csv + hila_mission_stream_map.csv  ← build manifests
+         └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream"
+steps,"1. Unzip Miranda_Lawson_VO_over_Hila_Stream.zip into PAYDAY 2/mods/ so that mods/Miranda Lawson VO over Hila Stream/main.xml exists (one folder deep — double nesting is the classic failure). For Geralt_VO_over_Rust.zip, extract Geralt VO over Rust into PAYDAY 2/assets/mod_overrides/ (or mods/).
 2. Start the game.
 3. Play a heist as the pack's heister (or with them as AI teammate).
-4. Nothing in mods/logs/ is expected: the pack has no Lua and no loader API to fail."
+4. Without BeardLib, the Miranda .stream files play with no Lua activity; with BeardLib 5.x installed, hooks/beardlib_sound_fix.lua keeps XAudio buffers alive across heist transitions."
 uninstall,"Remove the folder, or toggle the mod off in the main-menu list. Nothing is written anywhere else; removal is complete."
-if_a_line_still_sounds_vanilla,"It is one of: (a) the 27 Vorbis ids (format tab) — no pack can fix those; (b) a slot left vanilla by rule (removed slots in shared/slots.csv; slots with no take); (c) one of the 0 ids left vanilla on purpose because its own line means something else than its slot's clip (left_vanilla in shared/cuts.csv — the manifest's skipped column says so per id); (d) another pack installed after this one writing the same ids — last wins; (e) Rust barks from char_rust, not regular_vox — the shared bank pack then changes everyone else, not Rust (open question O1; docs/pd2-las/in-game-checklist.md 1e)."
+if_a_line_still_sounds_vanilla,"It is one of: (a) one of the 27 Vorbis ids when BeardLib 5.x is not installed (or event `s32x_sin`, intentionally skipped in BeardLib fallback because `p31` overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots in shared/slots.csv; 0 left_vanilla ids in shared/cuts.csv); (c) an uncovered Rust bark/mission line in Geralt_VO_over_Rust (only 45 bark events on rb16 are redirected); (d) another pack installed after this one writing the same ids — last wins."
 verify_offline,"make -sC tools/pd2-las voices_stream   # rebuild + print state (is: tracked)
 unzip -p <pack>.zip ""<folder>/soundbanks/streamed/regular_vox/712675.stream"" > 712675.stream
 python tools/pd2-las/wwise_ima.py 712675.stream --wav 712675.wav   # header, duration, audio"

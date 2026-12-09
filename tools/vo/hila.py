@@ -440,15 +440,18 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     return f"""{INSTALL}
 
 WHAT IT IS
-Hila's voice lines, replaced by short Miranda Lawson clips from Mass Effect, one
-game file per line: this pack writes {n_files} files into
-soundbanks/streamed/regular_vox/ under Hila's own voice-line ids. The game plays
-a line by its id, so the clip answers that line whether it comes from a bark
-event, a heist script or a teammate callout - no event table to keep up to date.
+Hila's voice lines, replaced by Miranda Lawson clips, one game file per line:
+this pack writes {n_files} files into soundbanks/streamed/regular_vox/ under
+Hila's own voice-line ids and {mis_written} files into
+soundbanks/streamed/robbers_mission_gen/. The game plays a line by its id, so
+the clip answers that line whether it comes from a bark event, a heist script
+or a teammate callout - no event table to keep up to date.
 
 REQUIRES
-A working copy of PAYDAY 2 with SuperBLT (or any BLT build). Nothing else:
-this route is a file replacement, so BeardLib and the XAudio API are not used.
+A working copy of PAYDAY 2 with SuperBLT (or any BLT build): the .stream file
+replacements work with SuperBLT alone. BeardLib 5.x (with SuperBLT XAudio) is
+optional and activates the bundled <Sounds prefix="rb21"> Ogg Vorbis fallback
+for the {n_vorbis} Wwise Vorbis ids that cannot be written as ADPCM .stream files.
 
 INSTALL
   1. Close PAYDAY 2.
@@ -516,8 +519,8 @@ def mod_txt() -> str:
     return (
         "{\n"
         f"\t\"name\" : \"{INSTALL}\",\n"
-        "\t\"description\" : \"Replaces Hila's heister voice lines with short Miranda Lawson "
-        "clips from Mass Effect, one streamed .stream file per voice-line id.\",\n"
+        "\t\"description\" : \"Replaces Hila's heister voice lines with Miranda Lawson "
+        "clips across regular_vox and robbers_mission_gen (.stream + optional BeardLib Vorbis fallback).\",\n"
         "\t\"author\" : \"universal-modder\",\n"
         "\t\"version\" : \"1.0\",\n"
         "\t\"priority\" : 0\n"

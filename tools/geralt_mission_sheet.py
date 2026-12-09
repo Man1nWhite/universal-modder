@@ -87,11 +87,11 @@ FAMILIES = [
 #: Slots where the grouping rule needs a human correction: the words do not overlap but the
 #: event does. (Miranda has no slot for these, so the sheet keeps them ungrouped — this dict is
 #: where a curation pass would record the decision.)
-GROUPING_NOTES: dict[str, str] = {}
+_GROUPING_NOTES: dict[str, str] = {}
 
 #: Lines that are a one-off speech rather than a callout: they want a different recording session
 #: (a written part, not a bark), and the sheet says so instead of pretending they are the same.
-SPEECH_IDS = {"3681131222"}   # mission.oneoff_fwb_speech's Hila counterpart is 13.4 s
+_SPEECH_IDS = {"405064051"}   # Rust's First World Bank lobby speech (12.2 s; Hila counterpart: mission.oneoff_fwb_speech)
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -164,7 +164,11 @@ def collect() -> dict:
             "length_s": f"{length:.2f}" if length else "",
             "length_from": how,
             "miranda_says": " / ".join(dict.fromkeys(slot_clips.get(slot, []))) if grouped else "",
-            "note": GROUPING_NOTES.get(rid, ""),
+            "note": "; ".join(n for n in (
+                _GROUPING_NOTES.get(rid, ""),
+                "one-off First World Bank lobby speech (record as a written monologue, not a bark)"
+                if rid in _SPEECH_IDS else "",
+            ) if n),
             "suggested_geralt_line": _suggest(text),
         })
 

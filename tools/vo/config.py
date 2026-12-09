@@ -55,6 +55,7 @@ class StreamMod:
     beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)
     beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
     extra_banks: tuple[ExtraStreamBank, ...] = ()  # auxiliary `.stream` banks (e.g. robbers_mission_gen)
+    language: str = "en"                        # spoken language of the mod's takes for Whisper ASR
 
 
 @dataclass(frozen=True)
@@ -76,3 +77,4 @@ class BeardlibMod:
     render_mod_txt: Callable     # (num_clips, num_intents, num_events) -> str
     render_readme: Callable      # (num_clips, num_slots, num_events) -> str
     render_lua: Callable         # () -> the XAudio lifecycle fix hook
+    language: str = "en"         # spoken language of the mod's takes for Whisper ASR

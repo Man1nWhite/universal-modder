@@ -172,21 +172,32 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 4772
-    assert {r["source_archive"] for r in t_rows} == {
-        "LAWSON VOICE (PAYDAY 2).7z",
-        "Mira 2026.12.05.7z.001",
-        "Mira 20261205 2.7z",
-        "Mira 20261205 3.7z",
-        "GERALT VOICE (PAYDAY 2).zip",
-        "ARIVUS VOICE (PAYDAY 2).zip",
-        "Rust-20261204T164847Z-1-001.7z",
-        "Hila-20261204T164856Z-1-001.7z",
-        "sydney-20261204T164843Z-1-001.7z",
-        "Hoxton.7z", "Clover.7z",
+    assert len(t_rows) == 4753
+    expected_archives = {
+        "LAWSON VOICE (PAYDAY 2).7z": "references/voice/LAWSON VOICE (PAYDAY 2).7z",
+        "Mira 2026.12.05.7z.001": "references/voice/Mira 2026.12.05.7z.001",
+        "Mira 20261205 2.7z": "references/voice/Mira 20261205 2.7z",
+        "Mira 20261205 3.7z": "references/voice/Mira 20261205 3.7z",
+        "GERALT VOICE (PAYDAY 2).zip": "references/voice/GERALT VOICE (PAYDAY 2).zip",
+        "Rust-20261204T164847Z-1-001.7z": "references/voice/Rust-20261204T164847Z-1-001.7z.001",
+        "Hila-20261204T164856Z-1-001.7z": "references/voice/Hila-20261204T164856Z-1-001.7z.001",
+        "sydney-20261204T164843Z-1-001.7z": "references/voice/sydney-20261204T164843Z-1-001.7z.001",
+        "Hoxton.7z": "references/voice/Hoxton.7z.001",
+        "Clover.7z": "references/voice/Clover.7z.001",
     }
+    assert {r["source_archive"] for r in t_rows} == set(expected_archives)
+    if (ROOT / "references/voice").is_dir():
+        for arch, disk_rel in expected_archives.items():
+            assert (ROOT / disk_rel).is_file(), f"transcripts.csv references missing archive {disk_rel}"
+    cp437_box = set("░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀")
     for r in t_rows:
         assert r["fmt"] in {"adpcm", "mp3", "ogg", "pcm", "vorbis"}
+        assert r["engine"].startswith("faster-whisper small"), (
+            f"legacy/non-Whisper engine in transcripts.csv: {r['source_archive']} -> {r['engine']!r}"
+        )
+        assert not (set(r["source_file"]) & cp437_box), (
+            f"CP866/CP437 mojibake in transcripts.csv source_file: {r['source_file']!r}"
+        )
         if r["duration_s"]:
             assert float(r["duration_s"]) >= 0.0
 
@@ -222,6 +233,10 @@ def test_pack_hila_miranda_tables_and_fks():
             t1_by_slot[r["slot"]] = r
         assert r["slot"] in slots, f"hila take FK missing slot {r['slot']!r}"
         assert slots[r["slot"]]["status"] != "removed", f"take targets removed slot {r['slot']!r}"
+        assert r["cut_line"] == slots[r["slot"]]["cut_line"], (
+            f"hila takes.csv cut_line drift on {r['slot']}#{r['take_index']}: "
+            f"{r['cut_line']!r} != {slots[r['slot']]['cut_line']!r}"
+        )
         if r["source_file"].endswith(".ogg"):
             assert r["source_file"] in st_by_file, r["source_file"]
         if r["splits"]:
@@ -246,15 +261,18 @@ def test_pack_hila_miranda_tables_and_fks():
     assert all(r["source_file"].endswith(".mp3") for r in mk_rows)
     mk_keys: set[tuple[str, str]] = set()
     mk_slots: set[str] = set()
+    mk_cut_lines: dict[str, set[str]] = {}
     for r in mk_rows:
         key = (r["slot"], r["take_index"])
         assert key not in mk_keys, key
         mk_keys.add(key)
         mk_slots.add(r["slot"])
+        mk_cut_lines.setdefault(r["slot"], set()).add(r["cut_line"])
         assert r["slot"].startswith("mission."), r["slot"]
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
         _assert_whisper_columns(r, f"hila_mission:{r['slot']}#{r['take_index']}")
     assert len(mk_slots) == 41
+    assert all(len(v) == 1 for v in mk_cut_lines.values()), mk_cut_lines
 
     mc_fields, mc_rows = _read_csv(VOX / "packs/hila_miranda/mission_cuts.csv")
     assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
@@ -268,6 +286,8 @@ def test_pack_hila_miranda_tables_and_fks():
         assert r["left_vanilla"] in BOOLS
         if r["left_vanilla"] == "false":
             assert r["slot"] in mk_slots or r["slot"] in t1_by_slot, r["slot"]
+            expected_cut = next(iter(mk_cut_lines[r["slot"]])) if r["slot"] in mk_slots else slots[r["slot"]]["cut_line"]
+            assert r["cut_line"] == expected_cut, f"mission_cuts.csv cut_line drift on {r['id']} ({r['slot']})"
         else:
             assert r["vanilla_reason"], r["id"]
     assert sum(1 for r in mc_rows if r["left_vanilla"] == "false") == 202
@@ -276,7 +296,7 @@ def test_pack_hila_miranda_tables_and_fks():
 
 def test_pack_rust_geralt_tables_and_fks():
     _, s_rows = _read_csv(VOX / "shared/slots.csv")
-    slots = {r["slot"] for r in s_rows}
+    slots = {r["slot"]: r for r in s_rows}
 
     tk_fields, tk_rows = _read_csv(VOX / "packs/rust_geralt/takes.csv")
     assert tk_fields == takes.BEARDLIB_SCHEMA
@@ -290,6 +310,10 @@ def test_pack_rust_geralt_tables_and_fks():
         assert r["kind"] in {"slot", "callout"}
         if r["kind"] == "slot":
             assert r["slot"] in slots, f"geralt take FK missing slot {r['slot']!r}"
+            assert r["cut_line"] == slots[r["slot"]]["cut_line"], (
+                f"geralt takes.csv cut_line drift on {r['slot']}#{r['take_index']}"
+            )
+        assert r["clip_text"].strip(), f"geralt clip_text empty on {key}"
         assert r["sound_id"] not in sound_ids
         assert r["ogg_name"] not in ogg_names
         sound_ids.add(r["sound_id"])
@@ -452,3 +476,33 @@ def test_vo_master_mirror_consistency_invariants():
     assert rob_by_id["39508356"]["needs_review"] == "true"
     assert rob_by_id["48755212"]["needs_review"] == "true"
     assert rob_by_id["260762900"]["needs_review"] == "true"
+    # Hila mission routing columns in vo_master/robbers_mission_gen.csv mirror mission_cuts.csv
+    assert sum(1 for r in vm_rob if r["written_miranda_mission"] == "true") == 202
+    assert all(r["hila_mission_slot"] for r in hila_rob)
+
+
+def test_hila_takes_n_ids_matches_shipped_stream_manifests():
+    import zipfile
+
+    pack_zip = ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip"
+    if not pack_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    with zipfile.ZipFile(pack_zip) as z:
+        reg_map = list(csv.DictReader(
+            z.read("Miranda Lawson VO over Hila Stream/hila_stream_map.csv").decode("utf-8").splitlines()
+        ))
+        mis_map = list(csv.DictReader(
+            z.read("Miranda Lawson VO over Hila Stream/hila_mission_stream_map.csv").decode("utf-8").splitlines()
+        ))
+    reg_counts = Counter((r["slot"], r["take_index"]) for r in reg_map if not r["skipped"])
+    mis_counts = Counter((r["slot"], r["take_index"]) for r in mis_map if not r["skipped"])
+
+    _, tk_rows = _read_csv(VOX / "packs/hila_miranda/takes.csv")
+    for r in tk_rows:
+        key = (r["slot"], r["take_index"])
+        assert int(r["n_ids"]) == reg_counts[key], f"takes.csv n_ids drift on {key}: {r['n_ids']} != {reg_counts[key]}"
+
+    _, mk_rows = _read_csv(VOX / "packs/hila_miranda/mission_takes.csv")
+    for r in mk_rows:
+        key = (r["slot"], r["take_index"])
+        assert int(r["n_ids"]) == mis_counts[key], f"mission_takes.csv n_ids drift on {key}: {r['n_ids']} != {mis_counts[key]}"
