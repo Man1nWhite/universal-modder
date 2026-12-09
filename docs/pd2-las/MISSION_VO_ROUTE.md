@@ -8,7 +8,7 @@ pack, and what would it take to ship them?"* It does not change the pack. The re
 
 Rust has **230 lines** in `soundbanks/streamed/robbers_mission_gen/`. The shipped
 `Geralt_VO_over_Rust.zip` reaches **none** of them: it is a BeardLib `<Sounds>` pack of 36 OGGs and
-12 `<redirect id=EVENT>` entries, and the mission bank has no events to redirect.
+45 `<redirect id=EVENT>` entries, and the mission bank has no events to redirect.
 
 That is not an oversight in the recording plan — it is a difference in route. `shared/slots.csv`
 slots are keyed by **event code** (`f21d_sin`, `v32`), and one clip fills every ID in the slot. A
@@ -78,7 +78,8 @@ So for the mission bank, id → line **and** length are both known today.
    `tools/build_character_stream_mod.py`, was pruned in D120, so there is no `--bank char_rust`
    path and no `voices_char_rust` target today. `tools/vo/stream.py` + a `StreamMod` config is the
    whole mechanism (that is how Miranda's pack builds), so the work is a config and a small entry
-   point, not a new backend — but it is work, and the mission half cannot ship before the bark half.
+   point, not a new backend — but neither a mission-only `.stream` pack nor a combined
+   `char_rust` + `robbers_mission_gen` pack can build until that entry point exists.
 4. Either shape works: a second mission-only pack now (recommended — it cannot break the bark
    pack), or one pack with both banks once `char_rust` is ear-checked.
 

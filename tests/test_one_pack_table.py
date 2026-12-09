@@ -35,9 +35,53 @@ def test_the_table_matches_the_tree():
 
 
 def test_readme_lists_every_tracked_pack():
-    text = (PD2 / "README.md").read_text(encoding="utf-8")
-    missing = [pack.name for pack in packs.PACKS.values() if f"`{pack.name}`" not in text]
-    assert not missing, f"tools/pd2-las/README.md omits tracked packs: {missing}"
+    for rel in (
+        "tools/pd2-las/README.md",
+        "README.md",
+        "tools/README.md",
+        "docs/pd2-las/HANDOFF.md",
+        "docs/pd2-las/in-game-checklist.md",
+    ):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        missing = [pack.name for pack in packs.PACKS.values() if f"`{pack.name}`" not in text]
+        assert not missing, f"{rel} omits tracked packs: {missing}"
+
+
+def test_handoff_seen_in_game_yes_rows_match_current_sidecars():
+    """A `Seen in game` row claiming `**yes**` with a hash prefix must match the tracked sidecar.
+
+    When a pack is rebuilt (for example D141 swapping the menu icon on an accepted head pack),
+    its `.zip.sha256` moves while a stale `**yes** (9f7f6ad4…)` row in `HANDOFF.md` would falsely
+    claim the rebuilt bytes were already seen in game.
+    """
+    handoff = (ROOT / "docs/pd2-las/HANDOFF.md").read_text(encoding="utf-8")
+    section = handoff.split("## Seen in game", 1)[1].split("\n## ", 1)[0]
+    rows_by_pack: dict[str, tuple[str, str]] = {}
+    for line in section.splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != 3:
+            continue
+        m = re.match(r"^`([A-Za-z0-9_.\-]+)`", cells[0])
+        if m and m.group(1) in packs.PACKS:
+            rows_by_pack[m.group(1)] = (cells[1], cells[2])
+
+    missing_rows = sorted(set(packs.PACKS) - set(rows_by_pack))
+    assert not missing_rows, f"HANDOFF.md `Seen in game` table omits tracked packs: {missing_rows}"
+
+    for name, (_seen, verdict) in rows_by_pack.items():
+        sidecar = (ROOT / packs.PACKS[name].rel).with_suffix(".zip.sha256")
+        if not sidecar.is_file():
+            continue
+        actual_sha = sidecar.read_text(encoding="utf-8").split()[0]
+        if verdict.startswith("**yes**"):
+            cited = re.findall(r"`([0-9a-f]{7,64})…?\`", verdict)
+            for prefix in cited:
+                assert actual_sha.startswith(prefix), (
+                    f"HANDOFF.md marks {name} `**yes**` with `{prefix}…`, "
+                    f"but tracked sidecar is `{actual_sha[:12]}…` — update HANDOFF.md & checklist"
+                )
 
 
 def test_every_pack_has_a_sidecar():

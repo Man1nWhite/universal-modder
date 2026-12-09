@@ -440,15 +440,21 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     return f"""{INSTALL}
 
 WHAT IT IS
-Hila's voice lines, replaced by short Miranda Lawson clips from Mass Effect, one
-game file per line: this pack writes {n_files} files into
-soundbanks/streamed/regular_vox/ under Hila's own voice-line ids. The game plays
-a line by its id, so the clip answers that line whether it comes from a bark
+Hila's voice lines (`rb21`), replaced by purpose-authored Miranda Lawson takes
+(100% pure Mira MP3s; 0 Mass Effect 2 OGGs active), one game file per line: this
+pack writes {n_files} files into soundbanks/streamed/regular_vox/ and {mis_written}
+files into soundbanks/streamed/robbers_mission_gen/ ({n_files + mis_written} .stream
+files total) under Hila's own voice-line ids, plus an optional BeardLib
+<Sounds prefix="rb21"> Ogg Vorbis fallback for the {n_vorbis} Wwise Vorbis ids.
+The game plays each .stream line by its numeric id whether it comes from a bark
 event, a heist script or a teammate callout - no event table to keep up to date.
 
 REQUIRES
-A working copy of PAYDAY 2 with SuperBLT (or any BLT build). Nothing else:
-this route is a file replacement, so BeardLib and the XAudio API are not used.
+A working copy of PAYDAY 2 with SuperBLT: SuperBLT alone serves all
+{n_files + mis_written} .stream files with zero Lua required.
+Optional: BeardLib 5.x (with SuperBLT XAudio) enables the bundled 7-OGG
+<Sounds prefix="rb21"> fallback (+ hooks/beardlib_sound_fix.lua) for the {n_vorbis}
+Wwise Vorbis ids.
 
 INSTALL
   1. Close PAYDAY 2.
@@ -457,18 +463,18 @@ INSTALL
      Final check: PAYDAY 2\\\\mods\\\\{INSTALL}\\\\main.xml must exist.
      Do not nest it twice (mods\\\\{INSTALL}\\\\{INSTALL}\\\\main.xml is wrong).
   3. Start the game and play a heist with Hila (as your heister, or as an AI
-     teammate). Her barks are Miranda's now; the heist-scripted story lines she
-     speaks as an NPC are not touched - those are not heister voice lines.
+     teammate). Both her combat/stealth barks (`regular_vox`) and her objective
+     mission callouts (`robbers_mission_gen`) are Miranda's now.
 
 UNINSTALL
 Delete this folder, or untick it in the main-menu Mods list.
 
 HOW IT REPLACES LINES
-Every heister voice line is soundbanks/streamed/regular_vox/<id>.stream - RIFF
+Every heister voice line is soundbanks/streamed/<bank>/<id>.stream - RIFF
 IMA ADPCM, 44.1 kHz mono, 64 samples per 36-byte block. Replacing the file under
 that id replaces the line, which is how voice packs have always been made.
-The clips are cut from the source oggs and encoded to ADPCM (measured 30 dB SNR
-against the ogg source, i.e. transparent for speech at this bitrate).
+The clips are trimmed from the purpose-authored Mira MP3 batches, level-matched
+to -1.5 dBFS, and encoded to ADPCM (measured 30-35 dB SNR).
 
 WHAT IS NOT IN HERE
   * {n_vorbis} of the {n_ids} ids in this pack's table are streamed by the vanilla game as Wwise
@@ -478,7 +484,7 @@ WHAT IS NOT IN HERE
     BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
-    Without BeardLib, all {n_files} .stream files still play normally.
+    Without BeardLib, all {n_files + mis_written} .stream files still play normally.
   * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
   * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/shared/cuts.csv`).
@@ -516,8 +522,8 @@ def mod_txt() -> str:
     return (
         "{\n"
         f"\t\"name\" : \"{INSTALL}\",\n"
-        "\t\"description\" : \"Replaces Hila's heister voice lines with short Miranda Lawson "
-        "clips from Mass Effect, one streamed .stream file per voice-line id.\",\n"
+        "\t\"description\" : \"Replaces Hila's heister and mission voice lines with purpose-authored "
+        "Miranda Lawson takes across regular_vox + robbers_mission_gen, plus an optional BeardLib Vorbis fallback.\",\n"
         "\t\"author\" : \"universal-modder\",\n"
         "\t\"version\" : \"1.0\",\n"
         "\t\"priority\" : 0\n"

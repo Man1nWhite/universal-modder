@@ -54,7 +54,7 @@ miranda_v2: ## Miranda_over_Hila_v2: the owner's Blender-sculpted Miranda head f
 miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROMiranda_Face_Norm.png face normals -> dist/Miranda/
 	$(call BUILD,tools/build_miranda_v3_mod.py)
 
-voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
+voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: 1,062 Wwise ADPCM .stream files + optional 7-OGG BeardLib Vorbis fallback -> dist/Miranda/
 	$(call BUILD,tools/build_vo_mod.py --mod hila)
 
 voices_geralt:  ## Geralt_VO_over_Rust: Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/

@@ -239,6 +239,34 @@ def test_pack_hila_miranda_tables_and_fks():
     # Pure Mira MP3 pack (D138): 0 active ME2 OGGs in regular_vox or mission takes
     assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
 
+    # Every regular_vox take's n_ids and example_id must match the deterministic round-robin
+    # deal over Hila's non-skipped ADPCM cuts (catches forgotten verify_vo_whisper re-runs
+    # when a slot like call_teammate.clover is split or reverted, e.g. D142).
+    _, reg_cuts_all = _read_csv(VOX / "shared/cuts.csv")
+    takes_by_slot: dict[str, list[dict[str, str]]] = {}
+    for r in tk_rows:
+        takes_by_slot.setdefault(r["slot"], []).append(r)
+    dealt_ids: dict[tuple[str, str], list[str]] = {}
+    slot_turn: Counter[str] = Counter()
+    for c_row in sorted(reg_cuts_all, key=lambda x: x["id"]):
+        slot = c_row["slot"]
+        if slots[slot]["status"] == "removed" or c_row["left_vanilla"] == "true":
+            continue
+        pool = takes_by_slot[slot]
+        t_idx = str(slot_turn[slot] % len(pool) + 1)
+        slot_turn[slot] += 1
+        if c_row["vorbis"] != "true":
+            dealt_ids.setdefault((slot, t_idx), []).append(c_row["id"])
+    for r in tk_rows:
+        key = (r["slot"], r["take_index"])
+        expected_ids = dealt_ids.get(key, [])
+        assert int(r["n_ids"]) == len(expected_ids), (
+            f"takes.csv {key}: n_ids={r['n_ids']} != dealt ADPCM ids {len(expected_ids)}"
+        )
+        assert r["example_id"] == expected_ids[0], (
+            f"takes.csv {key}: example_id={r['example_id']} != first dealt id {expected_ids[0]}"
+        )
+
     # robbers_mission_gen tables
     mk_fields, mk_rows = _read_csv(VOX / "packs/hila_miranda/mission_takes.csv")
     assert mk_fields == takes.CORE_SCHEMA
@@ -272,6 +300,31 @@ def test_pack_hila_miranda_tables_and_fks():
             assert r["vanilla_reason"], r["id"]
     assert sum(1 for r in mc_rows if r["left_vanilla"] == "false") == 202
     assert sum(1 for r in mc_rows if r["left_vanilla"] == "true") == 0
+
+    mission_takes_by_slot: dict[str, list[dict[str, str]]] = {}
+    for r in mk_rows:
+        mission_takes_by_slot.setdefault(r["slot"], []).append(r)
+    mis_dealt: dict[tuple[str, str], list[str]] = {}
+    mis_turn: Counter[str] = Counter()
+    for mc_row in sorted(mc_rows, key=lambda x: x["id"]):
+        if mc_row["left_vanilla"] == "true":
+            continue
+        mslot = mc_row["slot"]
+        if mslot not in mission_takes_by_slot:
+            continue
+        mpool = mission_takes_by_slot[mslot]
+        mt_idx = str(mis_turn[mslot] % len(mpool) + 1)
+        mis_turn[mslot] += 1
+        mis_dealt.setdefault((mslot, mt_idx), []).append(mc_row["id"])
+    for r in mk_rows:
+        mkey = (r["slot"], r["take_index"])
+        mexpected = mis_dealt.get(mkey, [])
+        assert int(r["n_ids"]) == len(mexpected), (
+            f"mission_takes.csv {mkey}: n_ids={r['n_ids']} != dealt ids {len(mexpected)}"
+        )
+        assert r["example_id"] == mexpected[0], (
+            f"mission_takes.csv {mkey}: example_id={r['example_id']} != first dealt id {mexpected[0]}"
+        )
 
 
 def test_pack_rust_geralt_tables_and_fks():
@@ -452,3 +505,11 @@ def test_vo_master_mirror_consistency_invariants():
     assert rob_by_id["39508356"]["needs_review"] == "true"
     assert rob_by_id["48755212"]["needs_review"] == "true"
     assert rob_by_id["260762900"]["needs_review"] == "true"
+
+    # Prose tabs must not contain stale zero-delta f-string interpolations ("closed the last 0 ...")
+    import re
+    bad_delta = re.compile(r"\b(?:closed the last 0|one of the 0|1 of the 0)\b", re.I)
+    for tab in ("readme.csv", "install.csv", "format.csv", "coverage.csv", "sources.csv"):
+        text = (VOX / "vo_master" / tab).read_text(encoding="utf-8")
+        assert not bad_delta.search(text), f"vo_master/{tab} contains stale zero-delta f-string prose"
+

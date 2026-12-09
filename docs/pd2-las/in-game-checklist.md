@@ -1,10 +1,12 @@
 # In-game verification checklist
 
-> **2026-12-01:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
+> **2026-12-09:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
 > and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
 > retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
 > 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`,
+> the two VO packs (`Miranda_Lawson_VO_over_Hila_Stream`, `Geralt_VO_over_Rust`), and the D141
+> edited character-menu icons unpacked in `Head_Menu_Icons`.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -112,59 +114,47 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 6. **Bleed-over absences.** No subtitle, no lip movement: the clips are audio only, so a subtitle that
    still says Hila's line is expected and not fixable from the pack.
 
-## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
+## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25; expanded D135 / D138 / D139 / D142)
 
-The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. **1,062 `.stream` files** — 860 in `regular_vox` + 202 in `robbers_mission_gen` — across all
-**85/85** slots (D135, D139; this line said 846 streams across 80/80 slots until 2026-12-09, both
-numbers having been overtaken by the D139 mission-bank expansion). Ids left vanilla in
-`regular_vox`: the 27 Vorbis ones in the vanilla bank, 0 removed-slot ids, and 14 left on purpose
-because their own line means something else than their slot's clip — served instead by the 7-slot
-`<Sounds prefix="rb21">` Ogg fallback when BeardLib is installed. All 202 mission-bank ids are
-written (0 vanilla). **Heard in game on 2026-11-25: the user installed the earlier build and reported
-it works — the tracked pack has grown twice since (`Mira 2026.12.05.7z.001`, then `Mira 20261205
-2/3.7z`) and NONE of that is heard in game yet.** The bytes heard on 2026-11-25 are not the tracked
-ones.
+The Hila voice pack: SuperBLT alone serves all **1,062 `.stream` files** (`860` in `regular_vox` +
+`202` in `robbers_mission_gen`, `0` `left_vanilla` in either bank) across **`85/85` regular bark slots**
+and **`41` `mission.*` slots** (`100%` pure purpose-authored Mira MP3s, `0` ME2 OGGs active). The `27`
+Wwise Vorbis IDs in `shared/cuts.csv` cannot be written as IMA ADPCM `.stream` files and are served
+instead by the bundled optional BeardLib `<Sounds prefix="rb21">` fallback (`7` `voicelines/mira_*.ogg`
++ `hooks/beardlib_sound_fix.lua` across `12` bark events) when BeardLib + SuperBLT XAudio are installed.
+**Heard in game on 2026-11-25: the user installed the initial build and reported it works — the tracked
+pack has since switched to 100% pure Mira MP3s across four batches (`LAWSON VOICE`, `Mira 2026.12.05`,
+`Mira 20261205 2/3.7z`) plus `robbers_mission_gen` and the hybrid Vorbis fallback, and NONE of those
+rebuilds has been ear-checked in game yet.**
 
 1. **It replaces at all.** Play Hila in any heist with the stream pack as the *only* Hila voice pack
-   installed: the movement and interaction barks are Miranda. Passed 2026-11-25 — this is the check
-   the BeardLib pack failed on 2026-11-24, so the id-keyed route is the one that works.
-1a. **The two clips the 2026-11-25 report named.** Both were cut inside a word and re-cut by
-   measurement (`slot_picks.csv`, `tests/test_vo_cut_edges.py` — renamed from `test_hila_cut_edges.py` in D131):
-   - `civ.down` (46 ids) should say **"Keep your head down,"** and stop there — no fragment of
-     "Shepard" after "down". It used to end 0.2 s inside that name and played as "keep you head down,
-     Shep".
-   - `call_teammate.hey_you` (158 ids) should say **"you take point"** — three words, not just "you".
-     *(That check is history: D67 made it one shouted "You", D138 the 2-take "Hey!" pool this slot
-     plays now. Since 2026-12-08, D142, the slot answers `142` ids — Clover's 8 are back in it — and
-     Clover's call is the generic **"Hey, you."** again; no named callout ships for her.)*
-     It used to start on the "-ard" of "Shepard," and end on the next word's fricative.
-   If either still sounds wrong, note whether it is *cut short* (the line stops mid-way) or *cut
-   wrong* (a fragment of the neighbouring word): the first is a playback-length question, the second
-   is another edge to move, and they are different fixes.
-1b. **The two clips the next report named** (2026-11-25, same day):
-   - `cop.hands` (5 ids) should say **"Stop."** as one whole word. It used to play a chopped "smi",
-     because 0.420 s of the source is the start of "smiling", not the end of "stop". If it still
-     sounds odd, say whether a fricative is missing from the front or the word is cut off at the
-     back — those are the two edges, and they move independently.
-   - `civ.nophone` (1 id) is now **"I'd rather we didn't."** rather than "There's nothing we can do,".
-     It is the pick the pack's vocabulary allows for *don't make that call*; if a better-sounding
-     take exists, it can only be another line from the same archive.
-1c. **`call_teammate.hey_you` is one word now** (2026-11-25, same day). It shipped 0.667 s of
-   "you take point" and the report heard "just you"; the shipped `.stream` decodes as three
-   syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
-   word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
-   ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 85 slots now ship (2026-12-05 rebuild D135, expanded by D138/D139; not yet heard in game).** 58 slots play
-   purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` and
-   `references/voice/Mira 2026.12.05.7z.001` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
-   −1.5 dBFS), including all 18 previously removed slots (`pager.clear`, `pager.cover`,
-   `assault.ready`, `move.this_way`, `move.on_me`, `kill.taser`, `kill.medic`, `civ.talk`,
-   `civ.ties`, `hurt.medic`, `hurt.hit`, `mark.guard`, `mark.medic`, `tech.fix`, `tech.comp`,
-   `nade.generic`, `drop.body`, `curse.slow`) and 9 upgraded ME2 slots (`move.hold`, `mark.camera`,
-   `mark.captain`, `drop.ammo`, `cop.hands`, `loot.secured`, `mark.generic`, `revive.hold` take 5+7,
-   `move.go` take 4+7). Only the 27 Wwise Vorbis ids and 14 `left_vanilla` keyword-collision ids
-   play vanilla Hila.
+   installed: both regular movement/interaction barks (`regular_vox`) and heist-scripted objective
+   callouts (`robbers_mission_gen`) are Miranda. Passed 2026-11-25 on the initial `regular_vox` build.
+1a. **Teammate callouts & previously re-cut slots (historical 2026-11-25 reports superseded by D138/D142).**
+   The 2026-11-25 in-game reports caught ME2 word-edge cuts on `civ.down`, `cop.hands`, `civ.nophone`,
+   and `call_teammate.hey_you`. Since D138, **all** ME2 OGG cuts are retired (`0` active); verify the
+   pure-Mira replacements instead:
+   - `call_teammate.hoxton` (`8` IDs) rotates `"Arivus!"` / `"White boy!"`; `call_teammate.rust` (`8` IDs)
+     plays `"Geralt!"`.
+   - `call_teammate.hey_you` (`142` IDs across the other 18 teammates — including Clover again after D142
+     pulled the `"Lira!"` split) rotates the 2-take `"Hey!"` pool (`Mira 20261205 2.7z`).
+   - `civ.down` (`46` IDs), `cop.hands` (`5` IDs), and `civ.nophone` (`1` ID) play clean whole-phrase
+     Mira MP3 takes with no clipped edges.
+1b. **All `85/85` `regular_vox` slots + `202/202` `robbers_mission_gen` IDs (D135, D138, D139; open).**
+   Every Hila slot now ships pure Mira MP3 takes (`156` `regular_vox` takes across `41` round-robin pools
+   + `67` `mission_takes.csv` takes across `17` pools, whole takes at `-1.5 dBFS`), including all 18
+   formerly removed slots (`pager.clear`, `pager.cover`, `assault.ready`, `move.this_way`, `move.on_me`,
+   `kill.taser`, `kill.medic`, `civ.talk`, `civ.ties`, `hurt.medic`, `hurt.hit`, `mark.guard`,
+   `mark.medic`, `tech.fix`, `tech.comp`, `nade.generic`, `drop.body`, `curse.slow`), the 5 D138
+   sub-slots (`ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), and all
+   `202` Hila-exclusive mission callouts. Trigger barks repeatedly to confirm round-robin pool rotation
+   and natural levels/pacing in heists.
+1c. **Hybrid Vorbis fallback (`27` IDs, D138; open).**
+   - *Without BeardLib:* only those `27` Wwise Vorbis IDs (`vorbis=true` in `shared/cuts.csv`) can still
+     sound like vanilla Hila.
+   - *With BeardLib + SuperBLT XAudio installed:* `main.xml` + `hooks/beardlib_sound_fix.lua` redirect
+     their `12` bark events on `prefix="rb21"` to `voicelines/mira_*.ogg` without touching other heisters,
+     and survive `3+` menu -> heist -> menu transitions without losing audio or stacking gain (D121).
 1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
    2026-11-30, D121).** Extract
    `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`
@@ -172,7 +162,7 @@ ones.
    Rust + Hila + Old Hoxton in the squad): verify Geralt speaks on mask-on (`a01x_any` / `p01`), civilian
    shouts (`f02x_sin`, 4-take rotation on `f03a_sin`), Inspire (`g18`, 2-take rotation), special marks/kills,
    calling Hila (`f21ab_sin` -> "Hila.") and calling Old Hoxton (`f21d_sin` -> "Hoxton."), that uncovered
-   Rust lines stay vanilla Rust, that Hila/Old Hoxton keep their own voices, and that Geralt still plays
+   Rust lines (including `robbers_mission_gen`) stay vanilla Rust, that Hila/Old Hoxton keep their own voices, and that Geralt still plays
    after returning to the main menu and starting a second heist (`Setup:unload_packages` -> `Sound:Open()`).
    **Do at least three menu -> heist -> menu cycles, not one** (D121): BeardLib wraps
    `SoundDevice.create_source` and `Unit.sound_source` with no guard of its own, so before the fix each
@@ -180,34 +170,16 @@ ones.
    that grows louder, doubled or delayed the longer the session runs, and check `mods/logs/` for the same
    line repeated per cycle. One transition alone cannot show this.
    (The earlier shared-bank `Geralt_VO_over_Rust_Stream` pack was retired and deleted 2026-11-28, D89.)
-1g. **Take variety (D133, updated to exclude `"thermal clip"`).** Eight slots now rotate their
-   takes round-robin across their ids, so the same bark triggered repeatedly plays a different clip
-   each time: `call_teammate.hey_you` (6 x "You"), `move.generic` ("Follow me!" / "Moving out." /
-   4 x "Come on."), `civ.down` ("Down! Now!" / "Get behind cover now!" / "Get into cover!" / "Keep
-   your head down." / "Stay in cover." / "Find some cover"), and the new pools — `revive.hold`
-   ("Get up and walk it off, you cry baby!" / "Wake up." / "Do you hear me?" / "We're here to help
-   you." / "I'm the one who put you back together." / "Don't die."), `curse.shit` (6 x "Damn it!"),
-   `win.generic` ("Excellent." / "Nice work." / "Perfect." / "Excellent choice." / "Not bad." /
-   "Coast is clear."), `move.go` ("Let's go," / "Let's go!" / "We need to move fast." / "Get to the
-   door! Run!" / "We should go." / "Hurry!"), and `tech.generic`
-   ("Something's wrong." / "That can't be right." / "There. On the monitor."). (`ammo.low` keeps its
-   single clean `"I'm out"` take; `"thermal clip"` takes are excluded by rule.) To hear the rotation,
-   trigger one bark several times in a row (calling a teammate is the easiest). Two things to
-   judge by ear: `revive.hold` take 5 stops on the decay of "together" because the source
-   has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
-   `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
-   `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
 1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
    deleted. Nothing to install for Old Hoxton VO any more (see `voice_lines_vox/vo_master/packs.csv`
    for the retired pack record).
-2. **No loader noise.** `mods/logs/` should show the mod folder loaded and no error from it: the pack
-   has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
-3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's
-   voice (the `robbers_mission_gen` bank); a heister bark that is still Hila's is either one of the 27
-   Vorbis ids (`voice_lines_vox/shared/cuts.csv`, `vorbis=true`) or a second pack writing the same
-   ids after this one.
-4. **Length.** A replacement keeps its clip length (0.22–1.95 s), so a replaced line can be shorter or
-   longer than the vanilla one. No subtitle changes: those still show Hila's line.
+2. **No loader errors.** `mods/logs/` should show the mod folder loaded with no XML or Lua error
+   (whether BeardLib is absent or present alongside `hooks/beardlib_sound_fix.lua`).
+3. **Line-by-line coverage.** Both `regular_vox` (`860` `.stream` + `27` Vorbis fallback) and Hila's
+   `robbers_mission_gen` (`202` `.stream`) are covered (`0` `left_vanilla`). Any line that still plays
+   vanilla Hila is either one of the `27` Vorbis IDs when running without BeardLib, an unlisted bank
+   (such as `safehouse_vo`), or another pack overriding the same IDs after this one.
+4. **Length & subtitles.** Each replacement keeps its own clip length, and subtitles remain vanilla Hila's text.
 5. **First person.** Nothing to check — audio only.
 
 ## Arivus over Old Hoxton v2 — Blender re-sculpt, `.model` fixes, rig rescale & contour (D97, D101, D102, D128)
@@ -298,11 +270,12 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    the vanilla outfit's do, so report it too if an arm looks cut off or hollow where vanilla's does not.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
-## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113 — **accepted, done**)
+## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113 — **mesh accepted; D141 menu icon open**)
 
-**Done:** the owner's in-game screenshots of 2026-11-29 accepted this build — head, white hair, beard,
-scar and eye colour all read correctly, with and without `a_head` sunglasses. The steps below stay as the
-record of what was checked (and of what to re-check if the pack is ever rebuilt).
+**Mesh accepted (2026-11-29); rebuilt 2026-12-08 (D141) for the edited menu icon:** the owner's in-game
+screenshots of 2026-11-29 accepted the head, white hair, beard, scar and eye colour with and without
+`a_head` sunglasses. Only the 128×128 BlackMarket character-menu icon changed in D141 (`Head_Menu_Icons_Edited.zip`,
+single-level DXT5); check the character-select tile in the BlackMarket menu to confirm the edited icon draws cleanly.
 
 Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.zip` → extract the `Geralt Armor over Rust`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head. Rust only; the Safe House `chill` unit gets the material, not the mesh.
@@ -360,7 +333,24 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
    light, front and three-quarter. A soft shadow in the jaw's own fold is expected; a line is
    not.
 3. **Face, eyes, lashes, hair shader, and icon.** D118 eye/lash/hair appearance (blue irises, strand
-   lashes, matte raven-black hair with no wet-plastic glare) and BlackMarket portrait icon reflecting
-   the v2 hair and skin tone.
+   lashes, matte raven-black hair with no wet-plastic glare) and BlackMarket portrait icon (`v2` keeps
+   its auto-rendered BGRA8 icon; `Miranda_over_Hila_v3` installs the D141 owner-edited DXT5 icon).
 4. **Accessories.** Sunglasses, beret, and masks against the wider hair temples and sides.
+
+## `Miranda_over_Hila_v3` & D141 edited menu icons (`Head_Menu_Icons`) — **open**
+
+Pack to install (in place of `Miranda over Hila v2`, never alongside it):
+`dist/Miranda/Miranda_over_Hila_v3.zip` → extract `Miranda over Hila v3` into
+`PAYDAY 2\\assets\\mod_overrides\\`. (`dist/Icons/Head_Menu_Icons.zip` is the standalone `.dds`
+resource bundle of the three icons and is not installed into `PAYDAY 2` directly, D140.)
+
+1. **Face normal map (`HMF_HED_PROMiranda_Face_Norm.png`) & D137 throat junction.** Same geometry,
+   skin-matched diffuse, and D137 neck levelling as `Miranda_over_Hila_v2`, with the `face` tile of
+   `head_nm.texture` replaced by `references/textures/HMF_HED_PROMiranda_Face_Norm.png`. Check face
+   key-light shading (nose, brow, lips, cheeks, and face-to-neck seam) and the throat junction over
+   `OfficeSuite_over_Bunny`.
+2. **Owner-edited DXT5 character-menu icons (D141).** Open the BlackMarket character-select grid with
+   `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust`, and `Miranda_over_Hila_v3` installed: confirm
+   each character tile renders its edited 128×128 DXT5 portrait cleanly with crisp alpha and no mip or
+   compression artifacts (`Miranda_over_Hila_v2` intentionally retains its unedited BGRA8 icon).
 

@@ -5,22 +5,22 @@ What this answers, and what it does not: the game plays a heister line by stream
 ``soundbanks/streamed/<bank>/<id>.stream``, and Wwise keeps no name for the audio, only the
 numeric id. So a **stream table** is ``intent slot -> bank folder -> the voice-line ids that
 slot's file must be written under`` — one table per heister. The slot -> *bark event* table
-(``slot_event_ids.csv``) is a different thing: it names what the game posts, not which file
-the game reads, and keying a pack on it is the route that failed silently in game (D61).
+(``event_ids`` in ``voice_lines_vox/shared/slots.csv``) is a different thing: it names what
+the game posts, not which `.stream` file the game reads (BeardLib `<Sounds>` uses events via
+the D99 Lua fix; Wwise `.stream` packs use numeric ids).
 
 Two banks exist for a heister, and they are not interchangeable:
 
-* **shared** — ``regular_vox``. The original crew bark from it, so every pack that writes it
-  replaces those lines for *everyone* on the bank. The repo's three VO packs are all this kind,
-  and they write the same shared ids.
+* **shared** — ``regular_vox``. The original crew (and Hila's 887 regular bark ids) stream from
+  it; ``Miranda_Lawson_VO_over_Hila_Stream`` is the one shipped `.stream` pack on this bank
+  (the retired Geralt/Arivus shared-bank `.stream` packs were deleted in D89).
 * **dedicated** — ``char_<heister>``. Newer heisters stream from their own folder, with their
-  own numeric ids (measured on two reference packs: 0 ids shared with ``regular_vox``).
+  own numeric ids (measured on the primary Rust and Sydney archives: 0 ids shared with ``regular_vox``).
 
-Whether Rust plays his *heister* barks from ``regular_vox`` or from ``char_rust`` is the open
-question of D71, and this script does not guess it. The shared table is generated per target.
-A dedicated table is only ever read out of a real reference pack, because a dedicated bank's
-ids cannot be derived — Wwise strips every name, so the only honest source of "which id is
-``kill.taser`` for this heister" is a mod that already replaced that exact file.
+Whether Rust plays his *heister* barks from ``regular_vox`` or from ``char_rust`` in game is the
+open question of D71, and this script does not guess it. All 1,085 primary ``char_rust`` IDs in
+``voice_lines_vox/shared/char_rust_dedicated.csv`` are Whisper-small transcribed and mapped to
+slots in ``voice_lines_vox/packs/rust_geralt/char_rust_ids.csv`` (D76 as amended).
 
 Nothing here builds audio or touches `dist/`: the output is two text tables derived from the
 tracked CSVs, so it does not enter the numeric code path `determinism.enter` guards.

@@ -46,47 +46,17 @@ Hoxton .001  58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6
 Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
 ```
 
-## What the rest of `voice_lines_vox` means now
+## Precedence & working-data boundary
 
-- `shared/sheets/` are pruned normalized community annotations for Hoxton, Hila, Rust, Sydney, and
-  Clover; their upstream exports and import commands are documented in its README. Text and speaker
-  labels require checking against the primary audio.
-- `shared/cuts.csv` and `shared/slots.csv` are Hila replacement routing and semantic decisions, not
-  transcripts verified against the new archive. `sheet_id`, intentional vanilla exclusions, and
-  Vorbis flags describe earlier evidence and pack-specific decisions.
-- `shared/char_rust_dedicated.csv` indexes all 1,085 primary Rust `char_rust` stream IDs from
-  `Rust-20261204T164847Z-1-001.7z.*`. All **4,492** supplied WAVs across five archive sets
-  (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310, `Hoxton` 472, `Clover` 306)
-  have been transcribed locally with Whisper small (`faster-whisper`, int8,
-  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside 46
-  Whisper-small rows for `Mira 2026.12.05.7z.001` and 91 legacy voice-pack take drafts
-  (**4,629** rows total). Hoxton/Clover have a dedicated
-  [`hoxton_clover` table](vo_master/hoxton_clover.csv), keyed by archive folder + ID.
-- `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 / 80**
-  slots in `shared/slots.csv` via `tools/map_char_rust_slots.py` (`910` `whisper-small-semantic`
-  + `175` `whisper-small-manual`; 5 slots are legitimately empty for Rust: `call_teammate.rust`,
-  `civ.nophone`, `mark.captain`, `mark.medic`, `kill.medic`). In-game bank/event verification is
-  still pending (D76).
-- `packs/hila_miranda/` contains Miranda source annotations and replacement takes;
-  `packs/rust_geralt/` contains Geralt takes and the `char_rust` slot mapping. These are
-  build inputs and decisions, not original character audio. Existing packs are not changed by this
-  inventory.
-- `vo_master.xlsx` is the **secondary source of truth** for consolidated VO working data (15 tabs);
-  `vo_master/*.csv` are generated mirrors (13 CSVs). Both are subordinate to the primary reference
-  audio and join the primary reference inventory and Whisper-small transcripts into `char_rust`
-  (1,085 rows, with `slot` + `slot_named_by`), `slots` (`rust_char_ids`), `regular_vox`
-  (`hila_whisper_transcript` + `hila_whisper_match` for all 887 Hila rows), `char_sydney`
-  (`whisper_transcript` + `whisper_match` for all 1,078 Sydney rows), and `robbers_mission_gen`
-  (`in_ref_*` + `*_whisper_transcript` + `*_whisper_match` for Hila 202, Rust 230, Sydney 232),
-  and `hoxton_clover` (all 778 new archive IDs plus optional community mission text).
-  Rebuild only via `tools/build_vo_master.py`; do not hand-edit mirrors.
+The file-by-file inventory and row counts live in [`README.md`](README.md) and [`vo_master/coverage.csv`](vo_master/coverage.csv). What matters when reading those tables against the five reference archives above:
 
-## Next verification steps
+- **Primary audio wins over annotations, not over build routing:** `shared/sheets/` (community exports), `shared/cuts.csv` / `shared/slots.csv` (Hila pack routing), `packs/hila_miranda/` and `packs/rust_geralt/` (pack takes and semantic slot maps), and `vo_master.xlsx` (`vo_master/*.csv`) are subordinate to the supplied reference WAVs when verifying what a vanilla clip says, which IDs exist in an archive, or how long a clip runs.
+- **Machine transcripts are drafts:** all `4,492` reference WAVs (`tools/transcribe_rust_whisper.py`) and the Mira MP3 batches are Whisper-small transcribed in `shared/transcripts.csv` and joined into `vo_master.xlsx` (including [`vo_master/hoxton_clover.csv`](vo_master/hoxton_clover.csv)). Uncertain or short clips still require ear-verification before treating a transcript as ground truth.
+- **Archive folders do not prove runtime bank paths:** Hila's archive uses `char_hila` while the working `.stream` pack writes `regular_vox` + `robbers_mission_gen`; Hoxton and Clover sit in `Hoxton/` and `Clover/`; Rust's `1,085` `char_rust` IDs are mapped in `packs/rust_geralt/char_rust_ids.csv`, but runtime bank/event confirmation remains pending in-game verification (D71, D76).
 
-1. Test extraction and audio integrity of every part, then inspect codecs and listen/transcribe with
-   provenance keyed by archive folder and ID; record uncertain or unintelligible lines explicitly.
-2. Compare verified text against sheets and distinguish missing IDs from missing text.
-3. Independently confirm game bank paths and event mappings before changing builders or installed
-   packs; compare Hila's `char_hila` archive folder with the `regular_vox` install route in game.
-4. Integrate verified transcripts into the workbook generator and regenerate workbook and CSV
-   mirrors together. No claim of complete semantic analysis or in-game verification is made here.
+## Remaining open verification (in-game / human ear)
+
+Extraction integrity (`py7zr testzip()`), local Whisper-small transcription, `char_rust` semantic slot mapping, and `vo_master.xlsx` integration are complete. What still requires human listening or the running game:
+
+1. **Ear-verify flagged/short clips** (such as `review_reason` rows in `vo_master/hoxton_clover.csv`, `PARTIAL` ASR rows in `takes.csv` / `mission_takes.csv`, and low-overlap sheet rows) before treating machine text as verified wording.
+2. **Confirm runtime bank paths and event mappings in PAYDAY 2** before changing builders — specifically Rust's `char_rust` vs `regular_vox` bark question (`O1` in [`../docs/pd2-las/in-game-checklist.md`](../docs/pd2-las/in-game-checklist.md)) and Hila's `char_hila` archive folder vs `regular_vox` install route.

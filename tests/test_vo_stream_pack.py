@@ -414,11 +414,13 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 
 
 def test_hila_generated_readme_describes_the_single_shipped_route():
-    """The install notes inside the zip must not advertise the removed BeardLib pack."""
+    """The install notes inside the zip must reflect pure Mira MP3s, both banks, and the embedded Vorbis fallback."""
     readme = hila.readme(860, 887, 27, 1006, 0, 0)
-    assert "This stream pack leaves those lines vanilla" in readme
+    assert 'optional BeardLib <Sounds prefix="rb21"> Vorbis fallback' in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
+    assert "from Mass Effect" not in readme
+    assert "0 Mass Effect 2 OGGs active" in readme
     # ... and it documents the removed-slot count from shared/slots.csv
     assert "0 ids answer removed slots" in readme
     assert "shared/slots.csv" in readme
@@ -426,6 +428,12 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
     assert "shared/cuts.csv" in readme
     assert "robbers_mission_gen" in readme
+    assert "1062 .stream" in readme or "1,062" in readme
+
+    mod_meta = json.loads(hila.mod_txt())
+    assert "Mass Effect" not in mod_meta["description"]
+    assert "robbers_mission_gen" in mod_meta["description"]
+
 
 
 def _minimal_stream_cfg(tmp_path):

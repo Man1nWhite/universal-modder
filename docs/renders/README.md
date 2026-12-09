@@ -24,11 +24,12 @@ From the repository root, after preparing the environment described in
 .venv/bin/python tools/xps_head_preview.py geralt --both   # and: miranda --both
 ```
 
-The first command renders the tracked packs: `OfficeSuite_over_Bunny` (full-body, FPS arms and the
-posed comparison), `Arivus_over_Hoxton_v2`, the two head-only XPS packs, the D75 wrist junction
+The first command renders the tracked model sheets: `OfficeSuite_over_Bunny` (full-body, FPS arms and the
+posed comparison), `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust` (head-only XPS), `Miranda_over_Hila_v2`
+(Blender-sculpted Hila head; `Miranda_over_Hila_v3` shares the same mesh and diffuse), the D75 wrist junction
 (`--only-wrist`), and the contact sheet of every image tracked here (`--only-all-renders`, written
 last so it indexes the tree as the run leaves it). The retired lines' sheets and their standalone
-diagnostic renderers are gone with them (D115, D120). The second renders the two XPS head plans' fit —
+diagnostic renderers are gone with them (D115, D120, D126). The second renders the two XPS head plans' fit —
 one batch each, under `<plan>/model/xps-head/`, written from the same `xps_head_plans` their packs are
 built from (D113). Both renderers write into this tree by default — identifiable inputs can
 produce byte-identical images, so a fresh render does not necessarily create a Git diff. The archived
