@@ -60,9 +60,9 @@ OUT_MD = VOX / "GERALT_MIRANDA_CROSSREF.md"
 
 CSV_FIELDS = [
     "priority", "slot", "slot_uses", "rust_lines", "rust_events", "rust_event_means",
-    "rust_vanilla_len_s", "geralt_status", "geralt_line", "geralt_wording",
+    "rust_line_examples", "rust_vanilla_len_s", "geralt_status", "geralt_line", "geralt_wording",
     "geralt_seconds", "miranda_takes", "miranda_ids", "miranda_clips",
-    "verdict", "reference_for_geralt", "recommendation", "note",
+    "fit", "verdict", "verdict_note", "reference_for_geralt", "recommendation", "note",
 ]
 
 #: A pool whose every take runs this much past the slot's 90th-percentile vanilla
@@ -80,10 +80,12 @@ NAMES = [
 ]
 NAME_SLOTS = {"call_teammate.hila", "call_teammate.hoxton", "call_teammate.rust"}
 
-#: Miranda clips that belong to another event (the pack's templates). `spot.generic`
-#: deals four unrelated one-off lines ("What the hell?!", "Last chance!"), which is
-#: why its clips can never be a spot reference.
-TEMPLATE_SLOTS = {"spot.generic", "mark.generic"}
+#: Slots whose cut_line is narrower than the events they serve. The verdict is computed
+#: against what **vanilla Hila and Rust actually say** in the slot (`shared/cuts.csv`,
+#: `vo_master/char_rust.csv`), not against these labels: `spot.generic`'s label is
+#: "There." but both packs say a reaction ("What the hell?!", "That's it."), and
+#: `mark.generic`'s label is "Camera." while its two event codes are Look Out!/Watch out!.
+MISLEADING_LABELS = {"spot.generic", "mark.generic"}
 
 #: Hand-written notes for rows a rule cannot explain.
 NOTES = {
@@ -93,9 +95,12 @@ NOTES = {
                             "ships the name of the heister he is calling (Hoxton)",
     "call_teammate.rust": "Miranda calls \"Geralt!\" when Rust is the teammate; the Geralt pack "
                           "skips a call a heister would make to himself (the game blanks it)",
-    "spot.generic": "Miranda's four clips are unrelated one-off lines, not spot calls",
-    "mark.generic": "Miranda's clips are the camera mark again; the events are generic look-out "
-                    "warnings",
+    "spot.generic": "the label says \"There.\" but both packs say a reaction here; Miranda's four "
+                    "clips are her vanilla-spot lines, so they fit the slot even though none of "
+                    "them points at anything",
+    "mark.generic": "the label says \"Camera.\" and Miranda reuses the camera mark; the two event "
+                    "codes are generic Look Out!/Watch out!, so both a camera warning and a "
+                    "generic warning are in-register",
     "revive.critical": "Miranda's clip is a full sentence; the slot's Rust barks run 0.75-1.66 s",
 }
 
@@ -164,43 +169,86 @@ def joined(clips: list[str]) -> str:
     return " | ".join(unique_clips(clips))
 
 
-def classify(slot: str, gerald: str, miranda: str, p90: float, pool_long: bool) -> str:
-    """How well Miranda's line fits Rust's slot: one of the VERDICTS."""
-    gn, mn = normalise(gerald), normalise(miranda)
-    if not gn or not mn:
-        return "one side only"
-    if slot in NAME_SLOTS and names_in(miranda) != names_in(gerald):
-        return "name split"
-    if gn == mn:
-        return "same line"
-    shorter, longer = sorted((gn.split(), mn.split()), key=len)
-    if " ".join(shorter) in " ".join(longer):
-        if len(shorter) > 1 or (shorter and shorter[0] not in _FILLER):
-            return "same line"
-    if slot in TEMPLATE_SLOTS:
-        return "wrong slot"
-    gw, mw = content_words(gerald), content_words(miranda)
-    if not gw and not mw:
-        return "same idea"
-    if gw and mw and len(gw & mw) / len(gw | mw) >= SAME_IDEA:
-        return "same idea"
-    if pool_long and p90:
-        return "too long"
-    return "different words"
+def overlap(a: str, b: str) -> float:
+    """Content-word Jaccard: 1.0 is the same idea, 0.0 shares nothing."""
+    aw, bw = content_words(a), content_words(b)
+    if not aw or not bw:
+        return 0.0
+    return len(aw & bw) / len(aw | bw)
+
+
+def best_overlap(mira_clips: list[str], vanilla: list[str]) -> float:
+    """The best-matching pair of (take, vanilla line).
+
+    A slot is a pool on both sides — `curse.shit` has 40 Rust lines and 2 takes — so the
+    union of every line would share a word with anything and say nothing. The question a
+    recording session asks is "is there *a* take that fits *a* line?", which is a max.
+    """
+    return max((overlap(m, v) for m in mira_clips for v in vanilla), default=0.0)
+
+
+def fit(slot: str, hila_vanilla: str, mira: str) -> str:
+    """How Miranda's clip relates to what *Hila* says in the slot (the pack's own job)."""
+    if not hila_vanilla or not mira:
+        return "untested"
+    if slot in NAME_SLOTS and names_in(mira) != names_in(hila_vanilla):
+        return "rename"
+    hn, mn = normalise(hila_vanilla), normalise(mira)
+    if mn in hn or hn in mn or overlap(hila_vanilla, mira) >= 0.5:
+        return "her line"
+    if overlap(hila_vanilla, mira) >= 0.2:
+        return "reworded"
+    return "new script"
+
+
+def reference(slot: str, mira_clips: list[str], rust_clips: list[str],
+              hila_clips: list[str], pool_long: bool) -> tuple[str, str]:
+    """(verdict, note): is this Miranda clip a usable reference for the next *Geralt* take?
+
+    Three things decide it, in order: whether the pack is even in the right place (a rename
+    or a template), whether Rust says something compatible in the slot, and how long the
+    clip is. Word overlap alone cannot compare two writers' registers — Rust and Mira are
+    written by the same sheet author in different voices — so a low overlap is *not* a
+    defect and the note says which side it came from.
+    """
+    if not mira_clips:
+        return "one side only", "Miranda has no take in this slot"
+    mira = " | ".join(dict.fromkeys(mira_clips))
+    rust_vanilla = " | ".join(dict.fromkeys(rust_clips))
+    hila_vanilla = " | ".join(dict.fromkeys(hila_clips))
+    if not rust_vanilla:
+        # an addition: Rust has no line here, so the clip is the only reference there is
+        return "same idea", "Rust has no line in this slot: the clip is the reference by default"
+    if slot in NAME_SLOTS and names_in(mira) != names_in(rust_vanilla):
+        return ("name split",
+                f"Miranda says {sorted(names_in(mira)) or 'nobody'}, Rust says "
+                f"{sorted(names_in(rust_vanilla)) or 'nobody'}: the name belongs to the speaker")
+    if pool_long:
+        return "too long", "every take in the pool runs past the slot's vanilla barks"
+    if not hila_vanilla:
+        return "same idea", "no Hila transcript to compare; judged on Rust's lines only"
+    ov = best_overlap(mira_clips, rust_clips)
+    if ov >= 0.5:
+        return "same line", "both packs say the same thing in this slot"
+    if ov >= 0.2:
+        return "same idea", "the same intent, worded differently"
+    return ("different words",
+            "the same event, a different line: both packs are scripted to it, the overlap is "
+            "low because the voices differ, not because the slot is wrong")
 
 
 VERDICT_ORDER = ["same line", "same idea", "different words", "name split",
-                 "wrong slot", "too long", "one side only"]
+                 "too long", "one side only"]
 #: verdict -> can Miranda's clip serve as the reference for the next Geralt take?
 REFERENCE = {
     "same line": "yes — the same words, already recorded in the slot",
     "same idea": "yes — the same intent in Miranda's words",
-    "different words": "partly — same intent, a wording to follow",
+    "different words": "partly — same event, a wording to follow (not a swap)",
     "name split": "no — the name belongs to the speaker",
-    "wrong slot": "no — Miranda's clip answers another event",
     "too long": "no — it runs past the slot's vanilla barks",
     "one side only": "—",
 }
+FIT_ORDER = ["her line", "reworded", "new script", "rename", "untested"]
 
 
 def collect() -> dict:
@@ -223,6 +271,20 @@ def collect() -> dict:
     miranda_ids = Counter(r["slot"] for r in read_csv(MIRANDA_CUTS_CSV))
     brief = {r["slot"]: r for r in read_csv(BRIEF_CSV)}
 
+    # What the slot actually plays in vanilla. The verdict asks "does Miranda fit this
+    # slot?", and the answer is about the vanilla lines, not about the cut_line: the
+    # labels are Hila's shorthand and are wrong for Rust in a dozen slots (see
+    # MISLEADING_LABELS). Rust was transcribed with Whisper; Hila's speech is in
+    # cuts.csv. Where a side has no transcription the label stands in, and the note says so.
+    rust_speech: dict[str, list[str]] = defaultdict(list)
+    for r in read_csv(RUST_LINES_CSV):
+        if r["whisper_transcript"]:
+            rust_speech[r["slot"]].append(r["whisper_transcript"])
+    hila_speech: dict[str, list[str]] = defaultdict(list)
+    for r in read_csv(MIRANDA_CUTS_CSV):
+        if r.get("hila_speech"):
+            hila_speech[r["slot"]].append(r["hila_speech"])
+
     rows = []
     for slot, meta in slots.items():
         events = [e for e in meta["event_ids"].split("|") if e]
@@ -236,10 +298,14 @@ def collect() -> dict:
             g_line = ""
             g_wording = "vanilla kept"
         elif g_takes or slot == "call_teammate.hey_you":
-            # the shipped take's wording is unverified (clip_text blank): intent = cut_line
-            g_line = (joined(g_clips) or (g_takes[0]["cut_line"] if g_takes else "")
-                      or meta["cut_line"])
-            g_wording = "verified" if any(g_clips) else "intent only (TTS, unverified)"
+            # The shipped take's wording is unverified (clip_text is blank by design), but
+            # the *slot's* wording is on disk: Rust's own lines, which is what the take
+            # replaces. Label only as a last resort.
+            spoken = " | ".join(dict.fromkeys(rust_speech.get(slot, []))) or meta["cut_line"]
+            g_line = joined(g_clips) or spoken
+            g_wording = ("verified" if any(g_clips)
+                         else "intent only (TTS, unverified)" if rust_speech.get(slot)
+                         else "label (no transcript)")
         else:
             g_line = (b.get("suggested_geralt_line") or "").replace("“", "").replace("”", "")
             g_line = g_line.split(" — ")[0]
@@ -247,10 +313,26 @@ def collect() -> dict:
         m_line = joined(m_clips)
         span = rust_spans.get(slot, [])
         p90 = pctl(span, 0.90)
+        # Only a pool that overshoots with *no* usable take is "too long": one long take in a
+        # two-take pool is a reference with a trim, not a slot that cannot be referenced.
         pool_long = bool(m_takes) and bool(p90) and all(
-            float(t["duration_s"]) > TOO_LONG * p90 for t in m_takes)
+            float(t["duration_s"]) > TOO_LONG * p90 for t in m_takes) and len(m_takes) > 1
+        # ... and a clip can be trimmed, so only flag a pool that *cannot* fit by cutting the
+        # tail: the slot's longest vanilla line is the ceiling, not the 90th percentile.
+        if pool_long and span and min(float(t["duration_s"]) for t in m_takes) <= max(span):
+            pool_long = False
         status = b.get("status") or ("done" if g_takes else "missing")
-        verdict = "one side only" if status == "skip" else classify(slot, g_line, m_line, p90, pool_long)
+
+        # Two questions, kept apart: how the Miranda clip relates to Hila's own vanilla line
+        # (`fit`, the pack's job) and whether it can serve as the reference for Rust's take
+        # (`reference`, what the session needs). Judged on what the vanilla packs say, never
+        # on the cut_line, which is shorthand and narrow (see MISLEADING_LABELS).
+        fit_verdict = fit(slot, " | ".join(dict.fromkeys(hila_speech.get(slot, []))), m_line)
+        if status == "skip":
+            verdict, verdict_note = "one side only", "one pack has no line in this slot"
+        else:
+            verdict, verdict_note = reference(slot, m_clips, rust_speech.get(slot, []),
+                                             hila_speech.get(slot, []), pool_long)
 
         if status in {"done"}:
             recommendation = "nothing to record — Geralt already ships this slot"
@@ -275,6 +357,8 @@ def collect() -> dict:
             "rust_lines": str(rust_ids.get(slot, 0)),
             "rust_events": str(len(events)),
             "rust_event_means": "; ".join(f"{e} = {meanings.get(e, '?')}" for e in events),
+            "rust_line_examples": " / ".join(
+                sorted(dict.fromkeys(rust_speech.get(slot, [])), key=len)[:3]),
             "rust_vanilla_len_s": f"{pctl(span, 0.10):.2f}-{pctl(span, 0.90):.2f}" if span else "",
             "geralt_status": status,
             # a skipped slot's cut_line is its label ("Rust."), not something to say
@@ -284,11 +368,17 @@ def collect() -> dict:
             "miranda_takes": str(len(m_takes)),
             "miranda_ids": str(miranda_ids.get(slot, 0)),
             "miranda_clips": m_line,
+            "fit": fit_verdict,
             "verdict": verdict,
+            "verdict_note": verdict_note,
             "reference_for_geralt": ("—" if status in {"done", "overlong", "skip"}
                                      else REFERENCE[verdict]),
             "recommendation": recommendation,
-            "note": (b.get("why") if status == "skip" else "") or NOTES.get(slot, ""),
+            "note": "; ".join(x for x in (
+                b.get("why") if status == "skip" else "",
+                NOTES.get(slot, ""),
+                "cut_line is narrower than the events; verdict is against the vanilla lines"
+                if slot in MISLEADING_LABELS else "") if x),
         })
     return {"rows": rows, "slots": slots, "meanings": meanings,
             "geralt": geralt, "miranda": miranda, "brief": brief}
@@ -336,6 +426,7 @@ def render_markdown(rows: list[dict], data: dict) -> str:
     with_ref = [r for r in todo if r["reference_for_geralt"].startswith(("yes", "partly"))]
     no_ref = [r for r in todo if not r["reference_for_geralt"].startswith(("yes", "partly"))]
     verdicts = Counter(r["verdict"] for r in rows)
+    fits = Counter(r["fit"] for r in rows)
     out: list[str] = []
     add = out.append
 
@@ -345,33 +436,60 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         "slot, Miranda's clips beside Geralt's.\n")
     shipping = by_status.get("done", 0) + by_status.get("overlong", 0)
     add(f"Rust and Hila answer the same `shared/slots.csv`, so every slot already has two answers on "
-        f"disk. `{shipping}` slots ship a Geralt take; "
-        f"**`{len(todo)}` slots still need a take — `{len(with_ref)}` of them have a Miranda clip "
-        f"that says the same thing and can be used as the reference, `{len(no_ref)}` have none.** "
-        f"Miranda's `156` takes cover all `85` slots; Geralt's `36` takes cover the `30` slots these rows "
-        "count (plus `call_teammate.hila`, which has no slot row of its own).\n")
-    add("| Verdict | Slots | What it means |")
+        f"disk. `{shipping}` slots ship a Geralt take; **`{len(todo)}` still need one — "
+        f"`{len(with_ref)}` of them have a Miranda clip worth playing as the reference, "
+        f"`{len(no_ref)}` have none.**\n")
+
+    add("## Two questions, not one\n")
+    add("`fit` is about **Miranda's pack**: did her clip deliver Hila's own line in that slot? "
+        "`verdict` is about **Rust's pack**: is her clip a usable reference for the next Geralt "
+        "take? They disagree often, and that is the point — a clip can be perfectly faithful to "
+        "Hila (a camera call, a calm `Loot secured!`) and still be the wrong length or the wrong "
+        "name for Rust.\n")
+    add("| `fit` | Slots | What it means |")
     add("|---|---:|---|")
-    meanings = {
-        "same line": "the same words in both voices",
-        "same idea": "the same intent, worded for each character",
-        "different words": "same intent, a different line for each voice",
-        "name split": "a teammate is named by one side and not the other",
-        "wrong slot": "Miranda's clip answers another event (a template)",
-        "too long": "Miranda's clip runs past the slot's vanilla barks",
-        "one side only": "one pack has no take in this slot",
+    fit_means = {
+        "her line": "her clip says Hila's vanilla line (or a close cut of it)",
+        "reworded": "the same intent, her own wording",
+        "new script": "a line written for her; Hila's slot had nothing like it",
+        "rename": "she names the teammate (Arivus!), Hila names the heister (Hoxton.)",
+        "untested": "no Hila transcript to compare against",
+    }
+    for f in FIT_ORDER:
+        if fits.get(f):
+            add(f"| {f} | {fits[f]} | {fit_means[f]} |")
+    add("")
+    add("| `verdict` | Slots | What it means |")
+    add("|---|---:|---|")
+    verdict_means = {
+        "same line": "both packs say the same thing in this slot",
+        "same idea": "the same intent, worded differently",
+        "different words": "the same event, a different line in each voice",
+        "name split": "the name belongs to the speaker, not the slot",
+        "too long": "every take in the pool runs past the slot's longest bark",
+        "one side only": "one pack has no line here",
     }
     for v in VERDICT_ORDER:
-        add(f"| {v} | {verdicts.get(v, 0)} | {meanings[v]} |")
+        add(f"| {v} | {verdicts.get(v, 0)} | {verdict_means[v]} |")
     add("")
-    add("**Geralt's words are intent, not transcript.** The pack's `clip_text` is blank on purpose "
-        "— the Russian TTS takes were never verified by ear — so the Geralt column is the slot's "
-        "`cut_line` for a shipped take and the recording brief's suggestion for a missing one. "
-        "Miranda's column is the Mira takes' own `clip_text` (Whisper `MATCH`/`PARTIAL`).\n")
-    add("**A matching Miranda clip is a reference, not a swap.** Shipping Mira's audio in the "
-        "Geralt pack would put her voice — and where the line names someone, the other teammate's "
-        "name — in Geralt's mouth. `name split` is exactly that case: Miranda calls "
-        "**Geralt!** for Rust and **Arivus!** for Hoxton; Geralt ships **Hila.** / **Hoxton.**\n")
+    add("**`different words` is not a defect.** Rust and Mira are scripted to the same events by "
+        "the same sheet author in different voices; ``curse.shit`` is ``Damn it.`` against "
+        "``SHIT!``. A low overlap there means the writing differs, not that the slot is wrong.\n")
+
+    add("## The two calls that matter most, in full\n")
+    add("| Slot | Label says | Rust says | Miranda says | Verdict |")
+    add("|---|---|---|---|---|")
+    for r in rows:
+        if r["slot"] in {"spot.generic", "mark.generic"}:
+            add(f"| `{r['slot']}` | {_cell(data['slots'][r['slot']]['cut_line'])} | "
+                f"{_cell(r['rust_line_examples']) or '—'} | {_cell(r['miranda_clips'])} | "
+                f"{r['verdict']} |")
+    add("")
+    add("Both labels are narrower than the events they serve: `spot.generic`'s label is "
+        "``There.`` but Rust's lines are a reaction (``That's it.`` / ``What's that?``) and so are "
+        "Miranda's; `mark.generic`'s label is ``Camera.`` while its two event codes are generic "
+        "Look Out!/Watch out! — Miranda reuses her camera call, which fits the camera reading and "
+        "half-fits the generic one.\n")
 
     _block(f"Record next — Miranda's clip is the reference ({len(with_ref)} slots)",
            "Play the Miranda cell as the timing and energy reference, then record Geralt on the "
@@ -379,12 +497,12 @@ def render_markdown(rows: list[dict], data: dict) -> str:
            "(PAYDAY 2 stops a bark when the event ends).",
            with_ref, out)
     _block(f"Record next — no usable Miranda reference ({len(no_ref)} slots)",
-           "Miranda's clip does not answer this slot: it is a template from another event, runs "
-           "past the bark, or names a teammate. Record from the Rust lines instead.",
+           "The clip does not fit Rust's slot: it is too long for the bark, or it names the wrong "
+           "person. Record from the Rust lines instead.",
            no_ref, out)
     _block("Already covered — comparison only",
            "Geralt ships these, so the verdict is comparison only: it says how close the two voices "
-           "came, not what to record. `too long` here is Miranda's clip, not Geralt's take.",
+           "came, not what to record.",
            [r for r in rows if r["geralt_status"] in {"done", "overlong"}], out)
 
     add("## The call slots, in full\n")
@@ -395,25 +513,26 @@ def render_markdown(rows: list[dict], data: dict) -> str:
             add(f"| `{r['slot']}` | {_cell(r['miranda_clips']) or '—'} | "
                 f"{_cell(r['geralt_line']) or '—'} | {_cell(r['note'])} |")
     add("")
-    add("Intended, not a defect: Miranda names the **teammate** she is calling and Geralt names the "
-        "**heister he is calling**, so the same slot gets two different names in the two packs. "
-        "`call_teammate.rust` is the clearest case: Mira calls **Geralt!** when Rust is the teammate, "
-        "so the Geralt pack keeps vanilla there (the game blanks a call to yourself). The generic "
-        "`hey_you` slot is what both packs fall back to, and that is why neither ships 18 names.\n")
+    add("Miranda names the **teammate** she is calling and Geralt names the **heister he is "
+        "calling**, so the same slot gets two names in the two packs. `call_teammate.rust` is the "
+        "clearest case: Mira calls **Geralt!** when Rust is the teammate, and the Geralt pack keeps "
+        "vanilla there because the game blanks a call to yourself.\n")
 
     add("## `robbers_mission_gen` — not in this table\n")
     add("Miranda owns Hila's mission bank: `202` Hila IDs across `41` `mission.*` slots in "
         "`packs/hila_miranda/mission_cuts.csv` + `8` reused `regular_vox` slots, all `left_vanilla` "
-        "false. Rust ships nothing there. He has `230` mission lines of his own "
-        "(`vo_master/robbers_mission_gen.csv`), all transcribed; a text overlap puts roughly "
-        "`71` of them near a `mission.*` clip, `159` near nothing. That is a lead list, not a "
-        "mapping — no routing exists for Rust's mission bank and one text match is not an event "
-        "match. Treat it as its own project.\n")
+        "false. Rust ships nothing there. He has `230` mission lines of his own, all transcribed; a "
+        "text overlap puts roughly `71` of them near a `mission.*` clip, `159` near nothing. That is "
+        "a lead list, not a mapping — one text match is not an event match. Treat it as its own "
+        "project.\n")
 
     add("## Caveats\n")
-    add("- No audio was listened to. The text is the packs' own `clip_text` / `cut_line`, and the "
-        "verdicts are word-overlap rules (`tools/geralt_miranda_crossref.py`), so `same idea` can "
-        "be wrong in either direction on a short line.")
+    add("- No audio was listened to. Everything here is text: the packs' own `clip_text`, Rust's "
+        "Whisper drafts and Hila's `hila_speech`. A Whisper draft can be wrong, and a wrong draft "
+        "moves a verdict.")
+    add("- Overlap is content-word Jaccard on the best-matching pair. It is a sorting rule, not a "
+        "judgement: it cannot hear tone, and a two-word line (`Turret!`) is decided by that one "
+        "word.")
     add("- A cell can hold a whole pool (`Move out! | Time to leave! | …`): read it as what the "
         "slot *can* say, not what one ID says. Miranda deals her takes round-robin across her IDs; "
         "Geralt ships one clip per event.")

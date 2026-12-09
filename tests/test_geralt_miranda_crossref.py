@@ -60,9 +60,29 @@ def test_a_generic_miranda_line_is_a_reference_and_a_name_is_not():
     # Miranda names the teammate ("Arivus!"), Geralt names the heister ("Hoxton.")
     assert rows["call_teammate.hoxton"]["verdict"] == "name split"
     assert rows["call_teammate.hoxton"]["reference_for_geralt"] == "—"
-    # The slot's template deal puts four unrelated lines on spot.generic
-    assert rows["spot.generic"]["verdict"] == "wrong slot"
-    assert rows["mark.generic"]["verdict"] == "wrong slot"
+
+
+def test_a_narrow_label_is_judged_on_the_lines_not_the_label():
+    """The two slots whose cut_line is narrower than their events.
+
+    Judging these on the label is what made an earlier version of this table call them
+    "wrong slot": `spot.generic`'s label is "There." but both packs say a reaction, and
+    `mark.generic`'s label is "Camera." while its events are generic warnings.
+    """
+    rows = {r["slot"]: r for r in _rows()}
+    spot, mark = rows["spot.generic"], rows["mark.generic"]
+    assert spot["verdict"] != "wrong slot" and spot["verdict"] != "one side only", spot
+    assert mark["verdict"] != "wrong slot" and mark["verdict"] != "one side only", mark
+    # both are still to record, and both have a reference
+    assert spot["geralt_status"] in {"missing", "addition"}
+    assert spot["reference_for_geralt"].startswith(("yes", "partly"))
+    assert mark["reference_for_geralt"].startswith(("yes", "partly"))
+
+
+def test_every_slot_still_to_record_has_a_verdict_note():
+    for row in _rows():
+        assert row["verdict_note"], row["slot"]
+        assert row["fit"] in xref.FIT_ORDER, row["slot"]
 
 
 def test_the_rust_call_is_kept_vanilla():

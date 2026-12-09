@@ -14,7 +14,7 @@
 
 | # | Slot | Rust IDs | Events | Pool | Record (vanilla lengths) | Suggested Geralt line |
 |---|---|---:|---:|---:|---|---|
-| 1 | `assault.ready` | 73 | 2 | 1 | 1.19–3.31 s | “Steady. Here they come.” / “Let them come.” — an order to the crew, not a boast |
+| 1 | `assault.ready` | 73 | 2 | 1 | 1.19–3.31 s | “Get ready — here they come!” / “Let them come.” — an order to the crew, not a boast; Rust goes loud here |
 | 2 | `call_teammate.hey_you` | 159 | 2 | 18 | 0.48–0.92 s | One name per take, the name alone: Bodhi, Bonnie, Chains, Clover, Dallas, Dragan, Houston, Jacket, Jimmy, Jiro, Sokol, Sydney, Tony, Wick, Wolf, Ethan, Sangres, Duke. |
 | 3 | `caution.wait` | 7 | 1 | 1 | 0.42–1.70 s | “Wait.” / “Hold on.” |
 | 4 | `caution.watch` | 8 | 1 | 1 | 0.36–1.28 s | “Careful.” |
@@ -24,15 +24,15 @@
 | 8 | `inspire.run` | 2 | 1 | 1 | 0.34–1.46 s | “Run!” |
 | 9 | `loot.secured` | 2 | 2 | 1 | 0.46–0.65 s | “Secured!” |
 | 10 | `move.follow` | 4 | 20 | 2 | 0.65–1.10 s | “Follow me.” — the vanilla lines are exactly this, 0.9 s |
-| 11 | `move.go` | 14 | 2 | 1 | 0.46–1.01 s | “Move out!” / “Go.” — a shout, not a sentence |
+| 11 | `move.go` | 14 | 2 | 1 | 0.46–1.01 s | “Move out!” / “Let’s go!” — a shout, not a sentence |
 | 12 | `move.hold` | 1 | 1 | 1 | 0.73–0.73 s | “Hold.” / “Hold this position.” |
 | 13 | `move.in` | 4 | 1 | 1 | 0.38–0.89 s | “Get in.” / “Inside.” |
 | 14 | `move.left` | 4 | 1 | 1 | 0.52–0.73 s | “Left.” |
-| 15 | `move.on_me` | 1 | 1 | 1 | 0.70–0.70 s | “On me.” |
+| 15 | `move.on_me` | 1 | 1 | 1 | 0.70–0.70 s | “On me!” / “Right here!” — the only Rust line is “Right here!”, so both readings work |
 | 16 | `move.right` | 3 | 1 | 1 | 0.47–0.73 s | “Right.” |
 | 17 | `move.this_way` | 11 | 2 | 1 | 0.51–0.79 s | “This way.” / “With me!” |
 | 18 | `move.up` | 11 | 2 | 1 | 0.36–1.50 s | “Up.” / “Climb.” / “Get up there.” |
-| 19 | `spot.generic` | 5 | 1 | 1 | 0.61–1.96 s | “There!” |
+| 19 | `spot.generic` | 5 | 1 | 1 | 0.61–1.96 s | “What’s that?” / “The hell was that?” — a reaction, not a spot; Rust's own lines here are “That's it.” / “Look who's here.” |
 | 20 | `spot.place` | 6 | 3 | 1 | 0.43–1.01 s | “This is it.” / “Here it is.” |
 | 21 | `ack.copy` | 0 | 2 | 1 | — (no Rust line) | “Copy that.” |
 | 22 | `move.coming` | 0 | 1 | 1 | — (no Rust line) | “On my way.” |
@@ -62,13 +62,13 @@
 | 14 | `hurt.hit` | 16 | 1 | 1 | 1.13–2.37 s | “I'm hit!” / “That one hurt.” |
 | 15 | `hurt.medic` | 12 | 1 | 1 | 1.23–2.87 s | “I need a medic bag!” |
 | 16 | `mark.camera` | 8 | 1 | 1 | 0.53–1.57 s | “Camera.” |
-| 17 | `mark.generic` | 4 | 2 | 1 | 1.29–2.12 s | “Watch out!” / “Look out!” — the events are generic warnings |
+| 17 | `mark.generic` | 4 | 2 | 1 | 1.29–2.12 s | “Cameras — stay off them.” / “Watch out!” — Rust's lines are all about cameras and the two event codes are generic Look Out!/Watch out! |
 | 18 | `mark.guard` | 8 | 1 | 1 | 0.61–1.41 s | “Guard.” |
 | 19 | `mark.turret` | 16 | 1 | 1 | 0.37–1.27 s | “Turret!” — the vanilla lines all shout the word |
 | 20 | `nade.generic` | 13 | 1 | 1 | 1.12–2.01 s | “Blinded!” / “My eyes!” — flashbang reaction |
 | 21 | `pager.clear` | 38 | 1 | 1 | 2.20–5.94 s | “Nothing to report. All clear.” — a calm phone answer, not a shout |
 | 22 | `pager.cover` | 16 | 1 | 1 | 3.33–8.65 s | “False alarm. All clear.” — the pager cover story, also calm |
-| 23 | `tech.comp` | 4 | 2 | 1 | 1.65–2.71 s | “Computer's jammed!” |
+| 23 | `tech.comp` | 4 | 2 | 1 | 1.65–2.71 s | “Computer's jammed!” / “The computer's down.” — Rust states the fault |
 | 24 | `tech.drilling` | 8 | 2 | 1 | 0.43–1.23 s | “Drilling.” / “Drill's up.” |
 | 25 | `tech.fix` | 9 | 2 | 1 | 0.45–1.92 s | “Fix it!” / “Someone fix this!” |
 | 26 | `tech.generic` | 10 | 1 | 1 | 0.81–3.34 s | “It's stuck.” / “Something's wrong.” |

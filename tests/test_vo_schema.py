@@ -30,6 +30,8 @@ EXPECTED_CSVS = {
     "geralt_recording_needs.csv",
     # ... and the cross-reference of that table against the Miranda pack, same shape of use
     "miranda_geralt_crossref.csv",
+    # the per-take session sheet: the brief split one row per recording
+    "geralt_recording_takes.csv",
     "shared/char_rust_dedicated.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",

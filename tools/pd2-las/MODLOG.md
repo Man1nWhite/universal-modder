@@ -1,3 +1,33 @@
+## 2026-12-09 — the recording sheet, and a cross-reference judged on lines, not labels
+
+**The ask.** "What should she say in `spot.generic` / `mark.generic`? And I still need a csv file
+to know what to record for Geralt. You can give suggestion on what to include in the table."
+
+**What changed.**
+1. `tools/geralt_recording_sheet.py` writes `voice_lines_vox/GERALT_RECORDING_SHEET.md` +
+   `geralt_recording_takes.csv`: **one row per take** (75), in recording order, grouped into eight
+   batches — Calls (18 names), Movement, Inspire, Combat marks, Kills and grenades, Civilians,
+   Support, Tech and pager. Per row: the slot, the take, the Rust lines it replaces (Whisper
+   drafts), the line to say, the length window, and how many IDs hear it. The wording has one
+   source, `SUGGESTED` in `tools/geralt_rust_record_brief.py`; the sheet reads it through
+   `geralt_recording_needs.csv`, so the two can never disagree.
+2. The cross-reference (`tools/geralt_miranda_crossref.py`) was wrong on the two slots the user
+   asked about, and the reason matters: it judged Miranda's clip against the slot's **cut_line**.
+   `spot.generic`'s label is "There." and `mark.generic`'s is "Camera.", neither of which is what
+   either pack says. Both now carry verdicts computed against the vanilla lines, and the sheet
+   carries wording written against those lines: `spot.generic` is a reaction ("What's that?",
+   "The hell was that?"), `mark.generic` is about cameras ("Cameras — stay off them.").
+
+**What the cross-reference now says.** Two separate columns: `fit` (did Miranda deliver Hila's own
+line? — 38 her line, 21 reworded, 24 new script, 2 rename) and `verdict` (is her clip a usable
+reference for Rust's take? — 47 same line, 17 same idea, 18 different words, 1 name split, 1 too
+long, 1 one side only). 53 of the 54 still-to-record slots have a reference; `loot.secured` does
+not (Miranda's takes run 1.08/1.26 s against a 0.65 s longest Rust bark). `different words` is now
+documented as normal: both packs are scripted to the same events in different voices.
+
+**Not claimed.** No audio was heard. The sheet's wording is written against Whisper drafts, so a
+bad draft can make a good line look off; listen to one Rust line per slot before a batch.
+
 ## 2026-12-09 — the Miranda cross-reference: does Hila already say it?
 
 **The ask.** "Cross reference with Miranda VO. I need a csv table."
