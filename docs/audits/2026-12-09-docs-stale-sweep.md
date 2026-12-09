@@ -129,5 +129,11 @@ Run after the edits, on this checkout:
 - `make -sC tools/pd2-las green`: 16 of 16 stages.
 - `um kb check --index` passes (247 notes); `um publish check .` passes (1,180 files, 0 warnings).
 
+On the pull request, `test`, `packs`, `changes` and `smoke (windows-latest)` pass. `smoke
+(macos-latest)` did not run: GitHub could not acquire a hosted macOS runner ("The job was not acquired
+by Runner of type hosted"), twice, the same infrastructure failure that hit the two `main` runs before
+this one. Nothing in this change touches macOS-specific code — it is Markdown, two generator scripts'
+prose and two test assertions — so that job is left for a later run rather than treated as a result.
+
 No builder logic changed and no pack byte moved. This sweep corrects prose; the in-game checklist still
 needs a person with the game, and nothing here is an in-game acceptance test.
