@@ -56,6 +56,7 @@ totals by hand. That is where every stale number in the tree was.
 | `tools/README.md` | pack list omitted `Miranda_over_Hila_v3` | listed | `packs.py` |
 | `tools/geralt_miranda_crossref.py` | "`71` near a `mission.*` clip, `159` near nothing" | `104` grouped / `126` ungrouped | `GERALT_MISSION_SHEET.md` |
 | `tools/geralt_mission_sheet.py` | docstring "127 of the 230" | `126` | the sheet it prints |
+| `voice_lines_vox/shared/sheets/README.md` | the community sheets leave "the D76 dedicated-bank map empty" | it has `1,085` rows across `75` of `85` slots | `packs/rust_geralt/char_rust_ids.csv` |
 | `docs/pd2-las/MISSION_VO_ROUTE.md` | "~196 `.stream` files" for Geralt's mission bank | the sheet counts takes, which is fewer than ids; the page now defers to the sheet | `GERALT_MISSION_SHEET.md` |
 | `docs/renders/README.md` | "the two head-only XPS packs" get sheets; no word on v3 | `Geralt` + `Miranda_v2` only; v3 explained | `render_mod_previews.py` |
 | `docs/README.md` (generated) | guides blurb read as if `MISSION_VO_ROUTE.md` had moved to the workbook | it is still in `docs/pd2-las/` | `tools/gen_docs_index.py` |

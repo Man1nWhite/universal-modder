@@ -57,6 +57,12 @@ headings are `knowledge/TEMPLATE.md`; the four Geralt sheets overlap on `slot` o
 brief/sheet band rule is already guarded; `MIRANDA_RECORDING_BRIEF.md` is hand-written history and
 now says so on the line that links it.
 
+**One more, and it is the one the guard was written for.** `voice_lines_vox/shared/sheets/README.md`
+still said the community sheets left "the D76 dedicated-bank map empty" — the same sentence D76's
+amendment had already corrected in `tools/README.md` and `DECISIONS.md`, in the one file it missed
+(`test_the_documents_do_not_describe_a_map_that_is_no_longer_empty` checks the phrase "no rows yet",
+not this wording). Fixed to name the `1,085` rows the map actually holds.
+
 **Two more, found by reading the runbook.** `docs/renders/README.md` described the sheets as "the two
 head-only XPS packs" plus two others, which is three of the eight tracked packs and no longer says what
 the script writes; it now lists the four sheets and explains why `Miranda_over_Hila_v3` has none (its

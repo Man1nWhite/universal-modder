@@ -153,6 +153,9 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
     for path in docs:
         text = path.read_text(encoding="utf-8")
         assert "no rows yet" not in text, f"{path.name} still calls the map empty"
+        # the 2026-12-09 sweep found this phrasing in the one file the amendment missed: the guard
+        # knew "no rows yet" and let "leaving the ... map empty" through
+        assert "map empty" not in text, f"{path.name} still calls the char_rust map empty"
         # the amendment entries cite the dead path *to explain that it is dead*; a citation is only
         # a fault where nothing disowns it on the same line
         for line in text.splitlines():
