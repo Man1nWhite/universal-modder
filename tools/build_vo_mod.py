@@ -69,7 +69,8 @@ def main(argv=None) -> int:
 
     if isinstance(cfg, StreamMod):
         stream.build(cfg, out=out, normalize=not args.no_normalize,
-                     include_vorbis_ids=args.include_vorbis_ids, source_dir=args.source_dir)
+                     include_vorbis_ids=args.include_vorbis_ids, source_dir=args.source_dir,
+                     sync_deal_cols=(args.out is None and not args.include_vorbis_ids))
     elif isinstance(cfg, BeardlibMod):
         for flag in ("no_normalize", "include_vorbis_ids", "source_dir"):
             if getattr(args, flag):

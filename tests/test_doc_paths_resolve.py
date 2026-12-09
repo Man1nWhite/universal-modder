@@ -180,6 +180,8 @@ COUNTED = [
     ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
      "packs/rust_geralt/char_rust_ids.csv"),
     ("tools/README.md", "1,085 rows over 75/85 slots", "packs/rust_geralt/char_rust_ids.csv"),
+    ("voice_lines_vox/README.md", "Machine transcripts (`4,772` rows)",
+     "shared/transcripts.csv"),
 ]
 
 
@@ -207,10 +209,11 @@ def test_the_quoted_counts_are_the_tables_own_counts():
         stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
         assert len(rows) in stated, (
             f"{doc} states {sorted(stated)} where {table} holds {len(rows)} rows")
-        mapped_slots = len({r["slot"] for r in rows})
-        assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
-            f"{doc} does not state the {mapped_slots} mapped slots")
-        assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
+        if rows and "slot" in rows[0]:
+            mapped_slots = len({r["slot"] for r in rows})
+            assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
+                f"{doc} does not state the {mapped_slots} mapped slots")
+            assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -253,3 +256,39 @@ def test_every_generated_sheet_is_reachable_from_the_readme():
     ):
         assert (ROOT / "voice_lines_vox" / sheet).is_file(), sheet
         assert sheet in readme, f"{sheet} is not linked from voice_lines_vox/README.md"
+
+
+def test_references_readme_lists_every_tracked_input():
+    """`references/README.md` is the provenance index; no archive or texture may sit undocumented."""
+    readme = (ROOT / "references" / "README.md").read_text(encoding="utf-8")
+    missing = []
+    for sub in ("characters", "templates", "textures", "honoka", "voice", "sheets"):
+        folder = ROOT / "references" / sub
+        if not folder.is_dir():
+            continue
+        for p in sorted(folder.iterdir()):
+            if p.is_dir():
+                for child in sorted(p.iterdir()):
+                    rel = f"{p.name}/{child.name}"
+                    if rel not in readme and child.name not in readme:
+                        missing.append(f"references/{sub}/{rel}")
+                continue
+            m = re.match(r"^(.+\.7z)\.\d{3}$", p.name)
+            if m:
+                if p.name not in readme and f"{m.group(1)}.001" not in readme:
+                    missing.append(f"references/{sub}/{p.name}")
+            elif p.name not in readme:
+                missing.append(f"references/{sub}/{p.name}")
+    assert not missing, "files in references/ missing from references/README.md:\n  " + "\n  ".join(missing)
+
+
+def test_live_docs_do_not_stack_changelog_banners():
+    """Chronology belongs in DECISIONS.md and MODLOG.md; live docs hold one current state."""
+    offenders = []
+    for path in scanned_files():
+        text = path.read_text(encoding="utf-8", errors="replace")
+        banners = re.findall(r"^\s*>?\s*\*\*Status update\b", text, flags=re.M | re.I)
+        if len(banners) > 1:
+            offenders.append(f"{path.relative_to(ROOT).as_posix()} ({len(banners)} stacked Status update banners)")
+    assert not offenders, "stacked changelog banners in live docs:\n  " + "\n  ".join(offenders)
+

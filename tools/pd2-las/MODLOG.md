@@ -1,3 +1,60 @@
+## 2026-12-09 — Retire `Miranda_over_Hila_v2` & prune 39 unused tracked assets (D144)
+
+**The ask.** Prune approved unused repository inputs/helpers (`1, 3, 4, 5, 6`) and retire
+`Miranda_over_Hila_v2.zip` from `dist/` while keeping `Miranda_over_Hila_v3.zip`, the 5 vanilla WAV
+reference archives, and `stylized_anime_female_head.glb` + `image-4.png`.
+
+**Changes (`41` tracked files removed, `~32.8 MB`):**
+
+1. **`Miranda_over_Hila_v2` retired from `dist/` (`8 -> 7` shipped packs):** Removed
+   `dist/Miranda/Miranda_over_Hila_v2.zip` (+ `.sha256`) and its `miranda_v2` build target from
+   `packs.py`, `fresh.py`, `Makefile`, and `tasks.py`. `tools/build_miranda_v2_mod.py` remains as
+   `build_miranda_v3_mod.py`'s shared module and builds into `build/miranda_v2/` via
+   `ensure_miranda_v2()` for v2/v3 regression and BGRA8 icon-header tests; `render_mod_previews.py`
+   now renders from `Miranda_over_Hila_v3.zip`.
+2. **Unused media, textures, PDF, script, and ME2 bark archive pruned:** Deleted 34 orphaned upstream
+   media files in `docs/media/` (keeping `logo.png` and `logo-128.png`), `references/honoka/L_7.dds` +
+   `L_23.dds`, `references/sheets/Syndey Voicelines.pdf` (+ removed `pypdf` and `in_pdf` from
+   `build_vo_master.py`, `pins.txt`, `pyproject.toml`, `recover_env.sh`, and `test.yml`),
+   `tools/audit_voice_rows.py`, and `references/voice/Голос Лоусон.7z` (`0` active cuts since D138).
+   Added `Mira 20261205 3.7z` and `HMF_HED_PROMiranda_Face_Norm.png` to `status.py::INPUTS`, rebuilt
+   `Miranda_Lawson_VO_over_Hila_Stream.zip` (`d422c5e838c9…`, `README.txt` source line updated, audio
+   payloads unchanged), and regenerated `vo_master.xlsx` + `vo_master/*.csv`.
+
+## 2026-12-09 — VO pack metadata, CSV deal sync, and drift guardrails
+
+**The ask.** Audit docs, CSVs, and embedded VO pack metadata; fix every stale claim and add
+anti-regression guardrails.
+
+**Fixes:**
+
+1. **Embedded VO pack metadata (`tools/vo/hila.py`, `tools/vo/geralt.py`):**
+   `Miranda Lawson VO over Hila Stream/README.txt` and `mod.txt` still carried pre-D136/D138/D139
+   text claiming Mass Effect OGG sources, a `regular_vox`-only `860`-stream payload, and zero
+   BeardLib involvement. Updated both to reflect the pure-Mira MP3 takes (`1,062` `.stream` files =
+   `860` `regular_vox` + `202` `robbers_mission_gen`) plus the optional 7-OGG / 12-redirect BeardLib
+   `<Sounds prefix="rb21">` Vorbis fallback (`hooks/beardlib_sound_fix.lua` header also generalized
+   so it no longer names only Geralt). Audio payloads and manifests are byte-identical (`811f6aa7d406…`
+   for `Miranda_Lawson_VO_over_Hila_Stream.zip`, `76b9897b56ee…` for `Geralt_VO_over_Rust.zip`).
+2. **CSV & workbook cleanup:** Fixed `call_teammate.hey_you` take 2 `n_ids` (`67 -> 71`) in
+   `packs/hila_miranda/takes.csv` (drifted when D142 merged Clover's 8 IDs back into `142` generic
+   calls), updated `stream.build()` to auto-sync cached `n_ids` / `example_id` on canonical builds,
+   refreshed the stale D76 note in `shared/char_rust_dedicated.csv` to point to D71/D76 +
+   `packs/rust_geralt/char_rust_ids.csv`, and removed zero-delta interpolation prose from
+   `tools/build_vo_master.py` (`vo_master/{readme,sources,format,install,coverage}.csv` + `.xlsx`).
+3. **Live docs & `HANDOFF.md`:** Synced all 8 tracked packs across `README.md`, `tools/README.md`,
+   `tools/pd2-las/README.md`, `docs/pd2-las/HANDOFF.md`, and `docs/pd2-las/in-game-checklist.md`;
+   listed all 15 reference inputs in `references/README.md`; collapsed stacked status banners in
+   `voice_lines_vox/REFERENCE_ANALYSIS.md` and `docs/pd2-las/MISSION_VO_ROUTE.md`; and updated the
+   `Seen in game` table in `HANDOFF.md` so packs whose menu icons changed in D141 are marked
+   `**partly**` until their current bytes are checked in game.
+
+**The guards.** `test_one_pack_table.py` pins all 8 packs across all 5 entry docs and verifies every
+`**yes**` hash prefix in `HANDOFF.md` against `.zip.sha256`; `test_doc_paths_resolve.py` enforces
+`references/README.md` inventory completeness and bans stacked `Status update` banners; and
+`test_vo_schema.py` verifies `takes.csv` + `mission_takes.csv` round-robin `n_ids`/`example_id`
+deals plus bans zero-delta generator prose in `vo_master/`.
+
 ## 2026-12-09 — redundancy: one fact, one owner
 
 **The ask.** "Double check for redundant docs."

@@ -4,7 +4,7 @@ regular_vox — community slice held,"2,927 rows (Hoxton 1,550 · Clover 1,377)"
 regular_vox — workbook total (with hila-dlc-bank),"3,814 / 3,814 distinct ids","2,927 community-export rows + 887 hila-dlc-bank rows"
 regular_vox ∩ Hila pack bank (887),0,MEASURED: the pack bank's 887 ids appear nowhere in the community export — the export is a different bank than the one the packs write (finding F1)
 Hila pack bank — in this workbook,"887 rows, all 887 ids","the original sheet's 887 rows had 885 ids (two rows repeated an id); the two corrections in shared/cuts.csv make it 887 distinct ids, all hila-dlc-bank rows"
-Hila pack bank — written / left vanilla,860 written · 27 Vorbis · 0 removed-slot (0 slots) · 0 left vanilla on purpose,the pack writes one .stream per written id; every other id plays the vanilla Hila line (R3); the manifest names the reason per id
+Hila pack bank — written / left vanilla,860 written · 27 Vorbis · 0 removed-slot (0 slots) · 0 left vanilla on purpose,"the pack writes one .stream per written ADPCM id; the 27 Vorbis ids play via the optional BeardLib <Sounds prefix=""rb21""> fallback (or vanilla Hila without BeardLib); the manifest names the reason per id"
 robbers_mission_gen — community slice held,897 rows,"pruned from the raw 5,499-row upstream export to Hoxton, Hila, Rust, Sydney, Clover + unnamed IDs in Rust/Sydney/Hila primary reference archives"
 robbers_mission_gen — workbook total,910 / 910 distinct ids,602 rows carry community text after Sydney .docx backfill; 308 lack community text (Whisper-small drafts cover all primary Rust/Hila/Sydney mission WAVs)
 robbers_mission_gen — primary reference archives,Hila 202 (196 in kept sheet) · Rust 230 (224 in kept sheet) · Sydney 232 (231 in kept sheet),primary WAVs inventoried in shared/reference_audio_inventory.csv
@@ -18,11 +18,9 @@ reference inventory — 5 archives,"4,492 WAV members","shared/reference_audio_i
 Hoxton/Clover — Whisper small drafts,Hoxton 472/472 · Clover 306/306,hoxton_clover tab: 244 community mission-text labels for comparison; archive folder is not a validated runtime bank
 char_sydney — CSV,"1,037 ids (0 needs_review)",the complete written-up dedicated bank
 char_sydney — .docx,"1,077 ids (a fuller sheet, not a duplicate; table 0 only — table 1 is mission chatter, in the robbers tab)","41 ids beyond the CSV; overlap with CSV is 1,036; 1 CSV-only id"
-char_sydney — .pdf,"1,077 ids",printed edition of the .docx (both tables); the char_sydney tab holds the char_sydney share; text not re-parsed
 char_sydney — union in this workbook,"1,078 ids",what the char_sydney tab holds; flags say which source has each
-char_sydney — pdf-only ids (no line text anywhere),0,the print adds no id beyond the .docx; flags only
 robbers_mission_gen — Sydney .docx lines,"224 rows (145 backfilled community audio-only rows, 1 new id)",Sydney-voiced mission chatter from the same .docx; 223 of the 224 sit in the community export
-packs — Miranda_Lawson_VO_over_Hila_Stream,1062 .stream files (860 regular_vox + 202 robbers_mission_gen) + 7 .ogg · 85 regular_vox + 41 mission slots,"heard in game 2026-11-25 (user): works; D138 (Mira 20261205 2.7z) + D139 (Mira 20261205 3.7z) — 100% pure Mira MP3 (0 ME2 OGGs, 0 regular_vox left_vanilla, 0 mission pending vanilla)"
+packs — Miranda_Lawson_VO_over_Hila_Stream,1062 .stream files (860 regular_vox + 202 robbers_mission_gen) + 7 .ogg · 85 regular_vox + 41 mission slots,"regular_vox ADPCM route heard in game 2026-11-25 (user); D138 (Mira 20261205 2.7z) + D139 (Mira 20261205 3.7z) — 100% pure Mira MP3 (0 ME2 OGGs, 0 regular_vox left_vanilla, 0 mission pending vanilla; rebuilt bytes awaiting re-check)"
 packs — Geralt_VO_over_Rust,36 .ogg files · 29 slots + 2 callouts · 45 bark events on rb16,BeardLib <Sounds> + Lua XAudio lifecycle fix (D99); uncovered Rust lines stay vanilla
 packs — Geralt_VO_over_Rust_Stream,315 .stream files · 29 slots,RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game
 packs — Arivus_VO_over_Hoxton_Stream,324 .stream files · 19 slots (18 + call_teammate.hey_you),RETIRED 2026-11-28: deleted from dist/ (D89); never heard in game; carried the borrowed Geralt callout

@@ -1,27 +1,12 @@
 #!/usr/bin/env python3
-"""Build `Miranda_over_Hila_v2.zip`: the owner's Blender-sculpted Miranda head over Hila (D124).
+"""Miranda v2 sculpted head geometry, skin-tone matching, and intermediate builder (D124/D137/D144).
 
-Two junction fixes ride along (D137, from the 2026-12-05 captures of this head over
-`OfficeSuite_over_Bunny`): `level_neck_tone` flattens the neck diffuse's darkening toward
-the jaw against its own z 157..162 reference, and `upright_neck_normals` levels the
-throat normals' downward tilt, so the neck meets the body's chest without a tone or
-shading step. The sculpt's positions are never moved.
-
-    make -sC tools/pd2-las miranda_v2       # writes dist/Miranda/Miranda_over_Hila_v2.zip
-    .venv/bin/python tools/build_miranda_v2_mod.py --check   # ... and fails if bytes move
-
-Reads the owner's Blender scene (`references/characters/Miranda.blend`) through the
-tracked digest `references/miranda_v2/head_v2.json` and packages it onto Hila's
-`ecp_female` rig using the D118 Miranda texture pipeline (`build_xps_head_mods`,
-`xps_head_plans.MIRANDA_CUSTOM`) and Hila unit patchers (`build_joy_head_mods`).
-
-Why the scene: `Miranda_Custom_over_Hila` ran `break_hair_at_collar()`, tucking the
-lower hair inward where it clipped into Hila's shirt collar and shoulders. In
-`Miranda.blend`, the owner re-sculpted `mat1` (`mtr_hair` + lashes) outward and
-backward so the long hair drapes cleanly outside the collar and shoulders, while
-leaving `mat0` (`mtr_head`: face, eyes, scalp, neck) and the D118 atlases untouched.
-`tests/test_miranda_v2.py` holds those geometry, container, material-group, atlas,
-and skinning invariants on the shipped zip.
+The standalone `Miranda_over_Hila_v2` pack was retired from `dist/` in favour of
+`dist/Miranda/Miranda_over_Hila_v3.zip` (`tools/build_miranda_v3_mod.py`), which uses
+this module's sculpted head geometry, `OfficeSuite_over_Bunny` skin-tone match, and D137
+neck/throat junction fixes while adding `HMF_HED_PROMiranda_Face_Norm.png` face normals
+and the D141 edited menu icon. `ensure_miranda_v2()` still builds the v2 intermediate
+under `build/miranda_v2/` on demand for v2/v3 regression tests.
 """
 from __future__ import annotations
 
@@ -29,7 +14,6 @@ import argparse
 import hashlib
 import json
 import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -41,11 +25,11 @@ import build_joy_head_mods as joy  # noqa: E402
 import build_xps_head_mods as xps_mods  # noqa: E402
 import determinism  # noqa: E402
 import xps_head_plans as plans  # noqa: E402
-from dist_paths import dist_path  # noqa: E402
 
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 L3_DDS = ROOT / "references/honoka/L_3.dds"
-PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
+DEFAULT_INTERMEDIATE = ROOT / "build/miranda_v2/Miranda_over_Hila_v2.zip"
+PACK = DEFAULT_INTERMEDIATE
 PREFIX = "Miranda over Hila v2"
 
 # Outer radial envelope (cm around XY=(0, 4.5)) of OfficeSuite_over_Bunny's shirt collar
@@ -518,29 +502,23 @@ def build(out_path: Path = PACK) -> Path:
         f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_head_df.texture": head_df_dds,
         f"{PREFIX}/{joy.HILA_UNIT_DIR}/{stem}_head_nm.texture": head_nm_dds,
     }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     joy.write_deterministic_zip(files, [out_path])
     return out_path
 
 
+def ensure_miranda_v2(out_path: Path = DEFAULT_INTERMEDIATE) -> Path:
+    """Return the Miranda v2 intermediate zip, building it on demand if absent."""
+    if out_path.is_file():
+        return out_path
+    return build(out_path)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument(
-        "--check",
-        action="store_true",
-        help="rebuild into a temp dir and compare with the tracked bytes, writing nothing to dist/",
-    )
+    ap.add_argument("--out", type=Path, default=DEFAULT_INTERMEDIATE, help="output intermediate zip path")
     args = ap.parse_args(argv)
-    if not args.check:
-        build()
-        return 0
-    before = PACK.read_bytes()
-    with tempfile.TemporaryDirectory(prefix="miranda_v2_check_") as td:
-        rebuilt = build(Path(td) / PACK.name)
-        after = rebuilt.read_bytes()
-    if before != after:
-        print(f"{PACK.name}: rebuilt bytes differ from the tracked ones")
-        return 1
-    print(f"{PACK.name}: rebuild reproduced the tracked bytes")
+    build(args.out)
     return 0
 
 

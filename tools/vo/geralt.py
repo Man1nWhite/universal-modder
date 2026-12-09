@@ -26,7 +26,8 @@ ZIP_EPOCH = (2020, 1, 1, 0, 0, 0)
 
 def render_sound_fix_lua() -> str:
     """Return `hooks/beardlib_sound_fix.lua` fixing BeardLib 5.2.0's <Sounds> lifecycle."""
-    return """-- Geralt VO over Rust: BeardLib 5.2.0 <Sounds> lifecycle fix.
+    return """-- Universal Modder VO: BeardLib 5.2.0 <Sounds> lifecycle fix (_um_sound_fix_v1).
+-- Shared idempotently across Geralt VO over Rust and Miranda Lawson VO over Hila Stream.
 --
 -- Fixes four bugs that leave BeardLib <Sounds> silent, or stack hooks, in PAYDAY 2:
 --   1. Modern SuperBLT (mods/base/base.lua) defines _G.XAudio = {} before

@@ -1,41 +1,44 @@
 key,value
-what_this_tab_is,"How to install, check and uninstall the VO pack — and what was already tried. Moved here from docs/pd2-voice-mod-install.md (deleted 2026-11-28). The decision to keep only the id-keyed route is D61 in docs/pd2-las/DECISIONS.md."
-prerequisites,"Any BLT / SuperBLT build. No BeardLib, no Lua, no XAudio API, nothing to enable in the mod list beyond the mod itself."
+what_this_tab_is,"How to install, check and uninstall the VO packs — and what was tried before. Moved here from docs/pd2-voice-mod-install.md (deleted 2026-11-28); see D61, D99, D138 and D139 in docs/pd2-las/DECISIONS.md."
+prerequisites,"Miranda_Lawson_VO_over_Hila_Stream: SuperBLT alone serves all 1,062 .stream files (860 regular_vox + 202 robbers_mission_gen); optional BeardLib 5.x + SuperBLT XAudio enables the bundled 7-OGG Vorbis fallback on prefix=""rb21"" (D138). Geralt_VO_over_Rust: requires SuperBLT (with XAudio) + BeardLib 5.x (D99). The two packs coexist cleanly."
 ,
-"INSTALL (one pack — see packs tab, install exactly one)",
+INSTALL (Miranda stream pack in mods/; Geralt BeardLib pack in mod_overrides/ or mods/),
 layout,"PAYDAY 2/
  └─ mods/
-     └─ <Mod Folder>/            ← folder name is free-form, one folder deep
-         ├─ main.xml              ← <mod name=""…""> and nothing else; BLT serves the files
-         ├─ mod.txt               ← makes the folder appear in the main-menu mod list
+     └─ Miranda Lawson VO over Hila Stream/   ← one folder deep
+         ├─ main.xml                          ← <mod> + optional <Sounds prefix=""rb21""> + Lua hook
+         ├─ mod.txt                           ← makes the folder appear in the main-menu mod list
          ├─ README.txt
-         ├─ <pack>_stream_map.csv     ← build manifest: id → slot → clip
-         └─ soundbanks/streamed/regular_vox/<id>.stream   ← one file per written voice-line id"
-steps,"1. Unzip the pack into PAYDAY 2/mods/ so that mods/<Mod Folder>/main.xml exists (one folder deep — double nesting is the classic failure).
+         ├─ hila_stream_map.csv               ← regular_vox manifest (887 rows)
+         ├─ hila_mission_stream_map.csv       ← robbers_mission_gen manifest (202 rows)
+         ├─ hooks/beardlib_sound_fix.lua      ← BeardLib 5.2.0 lifecycle fix (inactive without BeardLib)
+         ├─ voicelines/mira_*.ogg             ← 7 OGG takes for the 27 Wwise Vorbis ids (12 redirects)
+         └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream"
+steps,"1. Unzip Miranda_Lawson_VO_over_Hila_Stream.zip into PAYDAY 2/mods/ so that mods/Miranda Lawson VO over Hila Stream/main.xml exists (one folder deep — double nesting is the classic failure). For Geralt_VO_over_Rust.zip, extract Geralt VO over Rust/ into PAYDAY 2/assets/mod_overrides/ (or mods/, never both).
 2. Start the game.
-3. Play a heist as the pack's heister (or with them as AI teammate).
-4. Nothing in mods/logs/ is expected: the pack has no Lua and no loader API to fail."
+3. Play a heist as Hila or Rust (or with them as AI teammates).
+4. Without BeardLib, the stream pack runs zero Lua; with BeardLib + XAudio installed, hooks/beardlib_sound_fix.lua keeps the OGG fallback buffers alive across menu/heist transitions (D99/D121)."
 uninstall,"Remove the folder, or toggle the mod off in the main-menu list. Nothing is written anywhere else; removal is complete."
-if_a_line_still_sounds_vanilla,"It is one of: (a) the 27 Vorbis ids (format tab) — no pack can fix those; (b) a slot left vanilla by rule (removed slots in shared/slots.csv; slots with no take); (c) one of the 0 ids left vanilla on purpose because its own line means something else than its slot's clip (left_vanilla in shared/cuts.csv — the manifest's skipped column says so per id); (d) another pack installed after this one writing the same ids — last wins; (e) Rust barks from char_rust, not regular_vox — the shared bank pack then changes everyone else, not Rust (open question O1; docs/pd2-las/in-game-checklist.md 1e)."
+if_a_line_still_sounds_vanilla,"It is one of: (a) one of Hila's 27 Wwise Vorbis ids when BeardLib + XAudio are NOT installed (with BeardLib installed, the 7-OGG <Sounds prefix=""rb21""> fallback answers their 12 bark events); (b) an uncovered Rust event or Rust robbers_mission_gen line (Geralt_VO_over_Rust covers 45 bark events across 29 slots + 2 callouts); (c) 0 regular_vox and 0 mission ids left vanilla in Hila's tables (all previously skipped ids were resolved in D138/D139); (d) another pack installed after this one writing the same ids or events — last wins; (e) for a future char_rust stream pack, whether Rust barks from char_rust or regular_vox (open question O1; docs/pd2-las/in-game-checklist.md 1e)."
 verify_offline,"make -sC tools/pd2-las voices_stream   # rebuild + print state (is: tracked)
-unzip -p <pack>.zip ""<folder>/soundbanks/streamed/regular_vox/712675.stream"" > 712675.stream
+unzip -p dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip ""Miranda Lawson VO over Hila Stream/soundbanks/streamed/regular_vox/712675.stream"" > 712675.stream
 python tools/pd2-las/wwise_ima.py 712675.stream --wav 712675.wav   # header, duration, audio"
 ,
-"TROUBLESHOOTING THE INSTALL (from the dropped-route post-mortem, still applies to the .stream route)",
-t1_layout,"mods/<folder>/main.xml must exist exactly one folder deep. BeardLib (when present) scans only mods/* — no recursion, no other roots."
-t2_superblt_log,mods/logs/: if anything about the BLT build failed to load the folder it will say so there. The .stream pack logs nothing on success — silence is normal.
-t3_mod_list,Main menu → Mods: the pack (from mod.txt) is listed and enabled. BeardLib needs no entries for this pack.
-t4_hear_it,"A replaced id sounds like the pack voice; a vanilla id sounds like Hila/Rust/whoever. There is no per-line log line — check by ear, one slot at a time."
-t5_double_nesting,The zips are named with underscores; the folder inside uses spaces — extract into mods/ directly and do not create a folder after the zip's name.
-t6_one_pack_only,With several packs installed the last loaded wins for the ids they share; uninstall the others to reason about one pack at a time.
+"TROUBLESHOOTING THE INSTALL (from the dropped-route post-mortem, still applies)",
+t1_layout,mods/<folder>/main.xml (or assets/mod_overrides/<folder>/main.xml for BeardLib packs) must exist exactly one folder deep — no extra wrapper directory.
+t2_superblt_log,mods/logs/: if anything about the BLT/BeardLib build failed to load the folder it will say so there.
+t3_mod_list,Main menu → Mods: the pack (from mod.txt / main.xml) is listed and enabled.
+t4_hear_it,"A replaced id or event sounds like the pack voice; an uncovered one sounds vanilla. Check by ear, including across 3+ menu -> heist -> menu transitions when testing BeardLib <Sounds> packs (D121)."
+t5_double_nesting,The zips are named with underscores; the folder inside uses spaces — extract directly and do not create a folder after the zip's name.
+t6_one_pack_only,"With several packs writing the same bank ids or event redirects, the last loaded wins; Miranda_Lawson_VO_over_Hila_Stream (rb21) and Geralt_VO_over_Rust (rb16) touch disjoint heisters and coexist."
 ,
-THE ROUTE THAT WAS TRIED AND DROPPED (record),
-beardlib_route,"Miranda_Lawson_VO_over_Hila.zip (dropped 2026-11-25, D61) keyed BeardLib <Sounds prefix=""rb21""> on PD2 bark EVENT names (g18 …) with OGG clips. It re-verified correct against the loaders (Frameworks.lua FindMods; SoundsModule; SoundManager:CheckSoundID; tweak_data rb21 for player and AI teammate; BeardLibSetSwitch maps the robber switch into engine_source prefixes and ComparePrefixes matches on them) — and it never made a line play. Kept on 2026-11-24/25 as evidence; removed from dist/ on 2026-11-25. The .stream route is what the game itself uses (the reference pack proves it) and is the only one heard working."
-why_dropped,"Not because the keying was wrong — because nothing came out of it in game. The investigation (loader internals, Lua paths, tweak_data) is recorded in D61 (docs/pd2-las/DECISIONS.md); the HISTORICAL packaging analysis of that route was deleted with the install doc on 2026-11-28 and its load-bearing facts live here (T-rows) and in the format tab."
-xp,"If you ever rebuild a BeardLib/OGG pack: prerequisites were SuperBLT (blt.xaudio — vanilla BLT/BLT4 errors ""Sounds module requires the XAudio API!"") and BeardLib 5.x; SoundsModule resolves paths relative to the mod folder, substitutes <id>.ogg for missing <path>, and CheckSoundID intercepts every posted sound comparing (id, prefixes). The pack shipped 78 clips over 176 bark events with mod.txt present. It still did not play. Do not resurrect it without a new reason."
+THE ROUTE THAT WAS DROPPED IN D61 AND FIXED IN D99 (record),
+beardlib_route,"Miranda_Lawson_VO_over_Hila.zip (dropped 2026-11-25, D61) keyed BeardLib <Sounds prefix=""rb21""> on PD2 bark EVENT names (g18 …) with OGG clips and never made a line play. D99 (2026-11-28) found the 4 BeardLib 5.2.0 lifecycle/redirect bugs behind that silence (Sound:Close() on Setup:unload_packages, unguarded Sound:Open() source hook stacking fixed in D121, and <redirect> prefix inheritance) and shipped hooks/beardlib_sound_fix.lua."
+why_dropped,"For Hila, the id-keyed .stream route remains primary because it replaces 1,062 lines directly in the Wwise stream banks without needing BeardLib; the D99 Lua-fixed BeardLib <Sounds> route now powers Geralt_VO_over_Rust (prefix=""rb16"") and Hila's 7-OGG Vorbis fallback (prefix=""rb21"", D138)."
+xp,"Any BeardLib/OGG pack requires SuperBLT (blt.xaudio — vanilla BLT/BLT4 errors ""Sounds module requires the XAudio API!""), BeardLib 5.x, explicit <redirect id=... prefix=.../> entries, and hooks/beardlib_sound_fix.lua (hooked on both lib/managers/menumanager and lib/setups/gamesetup, with the D121 once-per-Lua-state guard). Never ship a bare BeardLib <Sounds> pack without that hook."
 ,
 PACK NOTES,
-hila_pack,"Miranda over Hila: 860 regular_vox .stream files (all 887 ids minus 27 Vorbis, covered by the optional hybrid BeardLib <Sounds prefix=""rb21""> fallback: 7 voicelines/mira_*.ogg + hooks/beardlib_sound_fix.lua across 12 bark events; 0 removed, 0 left_vanilla) + 202/202 robbers_mission_gen .stream files (0 pending vanilla). Total 1062 .stream files, 100% pure Mira MP3 (0 ME2 OGGs). Manifests: hila_stream_map.csv and hila_mission_stream_map.csv. Heard in game (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 regular_vox slots, then D139 (Mira 20261205 3.7z) closed the last 0 pending mission IDs: 41 mission slots, 85/85 regular_vox slots + 202/202 mission IDs."
+hila_pack,"Miranda over Hila: 860 regular_vox .stream files (all 887 ids minus 27 Vorbis, covered by the optional hybrid BeardLib <Sounds prefix=""rb21""> fallback: 7 voicelines/mira_*.ogg + hooks/beardlib_sound_fix.lua across 12 bark events; 0 removed, 0 left_vanilla) + 202/202 robbers_mission_gen .stream files (0 pending vanilla). Total 1062 .stream files, 100% pure Mira MP3 (0 ME2 OGGs). Manifests: hila_stream_map.csv and hila_mission_stream_map.csv. Heard in game (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 regular_vox slots, then D139 (Mira 20261205 3.7z) closed the last 56 pending mission IDs (41 mission slots + 8 reused regular_vox slots = 202/202 mission IDs, 0 left_vanilla; Clover callout reverted to generic Hey! in D142)."
 geralt_vo_rust,"Geralt_VO_over_Rust (D99): 36 mono 44.1 kHz Ogg Vorbis takes across 29 bark slots (<random> on civ.down x4, inspire.faster x2, mask.go x2) + 2 summon shouts (f21ab_sin Hila, f21d_sin Old Hoxton) = 45 bark events on prefix=""rb16"", mirroring Marine VO for Rust's <Sounds> layout plus hooks/beardlib_sound_fix.lua so BeardLib 5.2.0 keeps XAudio buffers alive across Setup:unload_packages into heists. Extract into PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/ (or mods/). Uncovered Rust lines stay vanilla."
 geralt_pack,"Geralt_VO_over_Rust_Stream (historical): 315 .stream files for the 29 slots the set carries (alternate takes civ.down (2..4), mask.go (2), inspire.faster (2) left unused). Retired and deleted from dist/ 2026-11-28 (D89); superseded by Geralt_VO_over_Rust (D99)."
 arivus_pack,"Arivus over Old Hoxton: 324 .stream files — 18 slots the set carries plus call_teammate.hey_you, which plays the GERALT 'Hoxton.' callout (borrowed per the user's 2026-11-25 decision); that slot is Geralt's voice. The pack otherwise is Arivus's. Caveat: Old Hoxton is on the shared bank, so the pack replaces the line for every heister on regular_vox, not for Hoxton alone. Retired and deleted from dist/ 2026-11-28 (D89); never heard in game."

@@ -168,6 +168,73 @@ def cut_clip(cfg: StreamMod, slot: str, pick: dict, by_base: dict[str, str],
     return dest, start, end
 
 
+def _rewrite_deal_cols(csv_path: Path, deal_map: dict[tuple[str, str], list[str]]) -> None:
+    """Update `n_ids` and `example_id` in `csv_path` only when a row's deal actually changed."""
+    with csv_path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or [])
+        rows = list(reader)
+    if "n_ids" not in fieldnames or "example_id" not in fieldnames:
+        return
+    changed = False
+    for r in rows:
+        if r.get("kind") != "slot":
+            continue
+        assigned = deal_map.get((r["slot"], r["take_index"]), [])
+        n_str = str(len(assigned))
+        ex_str = assigned[0] if assigned else ""
+        if r["n_ids"] != n_str or r["example_id"] != ex_str:
+            r["n_ids"] = n_str
+            r["example_id"] = ex_str
+            changed = True
+    if changed:
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=fieldnames, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+        csv_path.write_text(buf.getvalue(), encoding="utf-8")
+
+
+def _sync_takes_deal_columns(
+    cfg: StreamMod,
+    ids: list[tuple[str, str, str]],
+    vorbis: dict[str, str],
+    picks: dict[str, list[dict]],
+    remove_slots: set[str],
+    vanilla: dict[str, str],
+    extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, list[dict]], dict[str, str]]],
+) -> None:
+    """Keep cached `n_ids` and `example_id` in takes CSVs synced with the canonical round-robin deal."""
+    dealt: dict[str, int] = {}
+    primary_map: dict[tuple[str, str], list[str]] = {}
+    for line_id, slot, _also in ids:
+        takes = picks.get(slot) or []
+        if not takes or slot in remove_slots or line_id in vanilla:
+            continue
+        t_idx = dealt.get(slot, 0) % len(takes) + 1
+        dealt[slot] = dealt.get(slot, 0) + 1
+        if line_id not in vorbis:
+            primary_map.setdefault((slot, str(t_idx)), []).append(line_id)
+    _rewrite_deal_cols(cfg.takes_csv, primary_map)
+
+    for eb, eb_rows, eb_picks, eb_vanilla in extra_loaded:
+        eb_dealt: dict[str, int] = {}
+        eb_map: dict[tuple[str, str], list[str]] = {}
+        for r in eb_rows:
+            eid = r[cfg.csv_id_column].strip()
+            slot = r["slot"].strip()
+            if eid in eb_vanilla:
+                continue
+            slot_takes = eb_picks.get(slot) or picks.get(slot) or []
+            if not slot_takes:
+                continue
+            t_idx = eb_dealt.get(slot, 0) % len(slot_takes) + 1
+            eb_dealt[slot] = eb_dealt.get(slot, 0) + 1
+            if slot in eb_picks:
+                eb_map.setdefault((slot, str(t_idx)), []).append(eid)
+        _rewrite_deal_cols(eb.takes_csv, eb_map)
+
+
 def write_zip(out: Path, files: dict[str, bytes], zip_date: tuple) -> tuple[int, str]:
     """The pack plus its `.sha256` sidecar: sorted names, one pinned date, level 9."""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -190,7 +257,8 @@ def write_zip(out: Path, files: dict[str, bytes], zip_date: tuple) -> tuple[int,
 
 
 def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
-          include_vorbis_ids: bool = False, source_dir: Path | None = None) -> dict:
+          include_vorbis_ids: bool = False, source_dir: Path | None = None,
+          sync_deal_cols: bool = False) -> dict:
     """Build the mod's `.stream` pack; returns the pack stats."""
     # fail before any decoding work: a typo in --source-dir used to be discovered
     # only after the picks were resolved, as an empty `available` mapping that
@@ -474,6 +542,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
 
         out_zip = out or cfg.out_zip
         size, sha = write_zip(out_zip, files, cfg.zip_date)
+        if sync_deal_cols:
+            _sync_takes_deal_columns(cfg, ids, vorbis, picks, remove_slots, vanilla, extra_loaded)
         extra_msg = ""
         if extra_stats:
             bits = [f"{Path(s['bank']).name}={s['streams']}/{s['ids']}" for s in extra_stats]

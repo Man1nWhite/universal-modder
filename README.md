@@ -11,13 +11,14 @@ of them.
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSuite body as a native
 outfit over Hop to It (`OfficeSuite_over_Bunny`), the XPS head pack over Rust
-(`Geralt_Armor_over_Rust`, D113, accepted in game), a Blender-sculpted Miranda v2 head over Hila
-(`Miranda_over_Hila_v2`, D124/D125, accepted in game D126, superseding the v1 XPS head
-`Miranda_Custom_over_Hila`), a head
-replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
-and the fork's audio — Miranda
-Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
-(`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
+(`Geralt_Armor_over_Rust`, D113, accepted in game), the Blender-sculpted Miranda head over Hila
+(`Miranda_over_Hila_v3`, D124–D126/D137/D141, superseding `Miranda_Custom_over_Hila` and the standalone
+`Miranda_over_Hila_v2` zip with `HMF_HED_PROMiranda_Face_Norm.png` face normals and edited menu icon),
+a head replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
+the standalone bundle of owner-edited character-menu icons (`Head_Menu_Icons`, D140),
+and the fork's audio — Miranda Lawson's voice over Hila (`rb21`) via `1,062` Wwise IMA ADPCM `.stream`
+files across `regular_vox` + `robbers_mission_gen` plus an optional BeardLib `<Sounds>` Vorbis fallback
+(`Miranda_Lawson_VO_over_Hila_Stream`, D135/D138/D139; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
 `install` and `format` tabs), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
 via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D99).
@@ -29,16 +30,17 @@ pack is installed and what the pipelines share.
 ## Packs and previews
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
-  [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
-  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` head over Hila,
-  and the voice swap; [Icons](dist/Icons/) holds `Head_Menu_Icons.zip`, the owner-edited
-  blackmarket menu icons of the three head packs, unpacked as `.dds` files (D140) — the same
-  bytes the three head packs now install in-game (D141). The retired
+  [Geralt](dist/Geralt/), [Arivus](dist/Arivus/) and [Icons](dist/Icons/). The Miranda folder holds
+  the OfficeSuite body over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v3`
+  head over Hila, and the voice swap; [Icons](dist/Icons/) holds
+  `Head_Menu_Icons.zip`, the owner-edited blackmarket menu icons of `Arivus_over_Hoxton_v2`,
+  `Miranda_over_Hila_v3`, and `Geralt_Armor_over_Rust`, unpacked as `.dds` files (D140) — the same
+  bytes those three head packs now install in-game (D141). The retired
   lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
   the L4D2 over-Hila head pack, both Geralt v2 hairstyle packs and the split-head Rust pack on
-  2026-11-29, and `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on
-  2026-12-01 (D126, D127); `OfficeSuite` lives on as a build intermediate under `build/` (inside
-  `OfficeSuite_over_Bunny.zip`) and git history keeps the rest.
+  2026-11-29, `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on
+  2026-12-01 (D126, D127), and standalone `Miranda_over_Hila_v2.zip` on 2026-12-09 in favour of `v3`;
+  `OfficeSuite` and `Miranda_over_Hila_v2` live on as build intermediates under `build/` and git history keeps the rest.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Active pack
   and capture renders live in [`docs/renders/`](docs/renders/README.md).
@@ -51,9 +53,9 @@ pack is installed and what the pipelines share.
 
 ## Cloning
 
-This is a heavy checkout by design: about 73 MB of built packs under `dist/`, ~174 MB of source
+This is a heavy checkout by design: about 76 MB of built packs under `dist/`, ~256 MB of source
 archives under `references/` (the only copy of some of them), and ~30 MB of archived renders, so
-`.git` is around 284 MB with no Git LFS. Two ways to pay less:
+`.git` is around 370 MB with no Git LFS. Two ways to pay less:
 
 ```sh
 git clone --filter=blob:none https://github.com/Man1nWhite/universal-modder   # blobs on demand

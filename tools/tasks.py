@@ -47,8 +47,6 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
     "voices_master": (["{py}", "tools/build_vo_master.py"], "the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
-    "miranda_v2": (["{py}", "tools/build_miranda_v2_mod.py"],
-                   "Miranda_over_Hila_v2 -> dist/Miranda/ (owner's Blender-sculpted Miranda head over Hila)"),
     "miranda_v3": (["{py}", "tools/build_miranda_v3_mod.py"],
                    "Miranda_over_Hila_v3 -> dist/Miranda/ (v2 Miranda head over Hila with HMF_HED_PROMiranda_Face_Norm.png face normals)"),
     "heads_v2": (["{py}", "tools/build_arivus_v2_mod.py"], "Arivus_over_Hoxton_v2 -> dist/Arivus/"),
@@ -60,10 +58,10 @@ TASKS: dict[str, tuple[list[str], str]] = {
 }
 
 #: targets that write a pack and are therefore logged to build/pd2-las/<target>.log
-BUILDERS = {"bunny", "xps_heads", "miranda_v2", "miranda_v3", "heads_v2", "voices_stream", "voices_geralt",
+BUILDERS = {"bunny", "xps_heads", "miranda_v3", "heads_v2", "voices_stream", "voices_geralt",
             "head_icons"}
 #: `all` is the Makefile's list of every tracked pack
-ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v2", "miranda_v3", "voices_stream", "voices_geralt",
+ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v3", "voices_stream", "voices_geralt",
        "head_icons"]
 
 def python() -> str:

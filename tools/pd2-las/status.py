@@ -61,9 +61,10 @@ INPUTS = (
     # Arivus_over_Hoxton_v2: the owner's scene, and the digest the builder actually reads
     "references/templates/Arivus Head BLEND.7z",
     "references/arivus_v2/head_v2.json",
-    # Miranda_over_Hila_v2: the owner's Blender scene, and the digest the builder reads
+    # Miranda_over_Hila_v3: the owner's Blender scene, the digest, and the v3 face normal map
     "references/characters/Miranda.blend",
     "references/miranda_v2/head_v2.json",
+    "references/textures/HMF_HED_PROMiranda_Face_Norm.png",
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",
     "references/honoka/Tex_07(L_7)3.dds",
     "references/honoka/Tex_23(L_23)2.dds",
@@ -83,10 +84,10 @@ INPUTS = (
     "references/honoka/L_21.dds",
     "references/honoka/L_24.dds",
     # the stream targets: the clips the two VO routes cut from
-    "references/voice/Голос Лоусон.7z",
     "references/voice/LAWSON VOICE (PAYDAY 2).7z",
     "references/voice/Mira 2026.12.05.7z.001",
     "references/voice/Mira 20261205 2.7z",
+    "references/voice/Mira 20261205 3.7z",
     "references/voice/GERALT VOICE (PAYDAY 2).zip",
 )
 
