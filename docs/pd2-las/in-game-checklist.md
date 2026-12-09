@@ -115,18 +115,22 @@ from; the packaging contract (and the reason for the drop) is the `install` tab 
 ## `Miranda_Lawson_VO_over_Hila_Stream` — audio only (2026-11-25)
 
 The only Hila voice pack that ships: SuperBLT and nothing else, no BeardLib, no `mods/logs` line to
-expect. 846 `.stream` files named after Hila's voice-line ids across all 80/80 slots (D135), 41 ids
-left vanilla — 27 Vorbis in the vanilla bank, 0 removed-slot ids, and 14 ids left vanilla on purpose
-because their own line means something else than their slot's clip (those lines are vanilla on
-purpose). **Heard in game on 2026-11-25: the user installed the earlier build and reported it works —
-the 2026-12-05 expanded pack (`Mira 2026.12.05.7z.001`, 846 streams / 122 takes) is NOT yet heard in
-game.** The bytes heard on 2026-11-25 are not the tracked ones.
+expect. **1,062 `.stream` files** — 860 in `regular_vox` + 202 in `robbers_mission_gen` — across all
+**85/85** slots (D135, D139; this line said 846 streams across 80/80 slots until 2026-12-09, both
+numbers having been overtaken by the D139 mission-bank expansion). Ids left vanilla in
+`regular_vox`: the 27 Vorbis ones in the vanilla bank, 0 removed-slot ids, and 14 left on purpose
+because their own line means something else than their slot's clip — served instead by the 7-slot
+`<Sounds prefix="rb21">` Ogg fallback when BeardLib is installed. All 202 mission-bank ids are
+written (0 vanilla). **Heard in game on 2026-11-25: the user installed the earlier build and reported
+it works — the tracked pack has grown twice since (`Mira 2026.12.05.7z.001`, then `Mira 20261205
+2/3.7z`) and NONE of that is heard in game yet.** The bytes heard on 2026-11-25 are not the tracked
+ones.
 
 1. **It replaces at all.** Play Hila in any heist with the stream pack as the *only* Hila voice pack
    installed: the movement and interaction barks are Miranda. Passed 2026-11-25 — this is the check
    the BeardLib pack failed on 2026-11-24, so the id-keyed route is the one that works.
 1a. **The two clips the 2026-11-25 report named.** Both were cut inside a word and re-cut by
-   measurement (`slot_picks.csv`, `tests/test_hila_cut_edges.py`):
+   measurement (`slot_picks.csv`, `tests/test_vo_cut_edges.py` — renamed from `test_hila_cut_edges.py` in D131):
    - `civ.down` (46 ids) should say **"Keep your head down,"** and stop there — no fragment of
      "Shepard" after "down". It used to end 0.2 s inside that name and played as "keep you head down,
      Shep".
@@ -151,7 +155,7 @@ game.** The bytes heard on 2026-11-25 are not the tracked ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 80 slots now ship (2026-12-05 rebuild, D135, not yet heard in game).** 58 slots play
+1d. **All 85 slots now ship (2026-12-05 rebuild D135, expanded by D138/D139; not yet heard in game).** 58 slots play
    purpose-authored takes from `references/voice/LAWSON VOICE (PAYDAY 2).7z` and
    `references/voice/Mira 2026.12.05.7z.001` (whole takes, 30 ms pre-roll and 50 ms post-roll kept,
    −1.5 dBFS), including all 18 previously removed slots (`pager.clear`, `pager.cover`,

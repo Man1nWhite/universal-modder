@@ -4,7 +4,8 @@ Original uploads, archived without alteration: five character-menu frames of the
 Hila in the OfficeSuite outfit — the white blouse, black blazer, brooch and chain are the outfit,
 the head, hair, glasses, lashes and eyes are this pack's.
 
-Pack: `dist/Miranda/Miranda_Custom_over_Hila.zip` (the D113 pack with the D114 lash re-cut and
+Pack: `dist/Miranda/Miranda_Custom_over_Hila.zip` — **retired in D126 and deleted**, kept on record
+here as what these captures were taken of (the D113 pack with the D114 lash re-cut and
 the D118 raven-black/matte hair and supplied eye diffuse). The installed bytes were not
 hash-verified from the screenshots; the frames show what D118 describes — black hair with visible
 strand separation and no wet-plastic glare, lashes drawn as strands rather than one card, blue

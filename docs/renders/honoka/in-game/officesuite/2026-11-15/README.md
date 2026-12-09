@@ -5,7 +5,9 @@ Original PNG uploads, archived without alteration. Outfit-menu front and side vi
 > Renamed Honoko5 → OfficeSuite on 2026-11-22 (D54); the captures were taken of the pack
 > under its old name.
 
-Pack: `dist/Honoka/OfficeSuite.zip` (pre-`Tex_23(L_23)2.dds` jewelry diffuse update; see D50 and `tools/pd2-las/MODLOG.md`). The installed bytes were not hash-verified; the captures alone cannot prove which build was installed, and they predate the later `Tex_23(L_23)2.dds` jewelry swap. The head and blue gloves are supplied at runtime.
+Pack: `dist/Honoka/OfficeSuite.zip` — **that folder is gone**; the pack lives at
+`dist/Miranda/OfficeSuite_over_Bunny.zip` today (renamed and regrouped since). The captures are of
+the pack as it was on that date (pre-`Tex_23(L_23)2.dds` jewelry diffuse update; see D50 and `tools/pd2-las/MODLOG.md`). The installed bytes were not hash-verified; the captures alone cannot prove which build was installed, and they predate the later `Tex_23(L_23)2.dds` jewelry swap. The head and blue gloves are supplied at runtime.
 
 | Upload | Capture | View |
 | --- | --- | --- |

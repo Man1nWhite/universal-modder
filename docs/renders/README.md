@@ -98,5 +98,5 @@ docs/renders/
 ## Enforcement
 
 `tests/test_render_rules.py` enforces this layout on every CI run (no legacy `docs/previews/` or
-`docs/pd2-las/renders/`, no tracked renders in `docs/` outside `docs/renders/`, and valid
+`docs/pd2-las/renders/` — both retired and deleted, no tracked renders in `docs/` outside `docs/renders/`, and valid
 `<project>/<ext>/...` paths for every file in `docs/renders/`).

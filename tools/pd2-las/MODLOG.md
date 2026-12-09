@@ -1,3 +1,259 @@
+## 2026-12-09 — redundancy: one fact, one owner
+
+**The ask.** "Double check for redundant docs."
+
+**Most of the duplication is deliberate and already has a test.** `skills/`, `.claude/skills/` and
+`.agents/skills/` are three byte-identical copies (304 KB each) because Windows clones turn symlinks
+into text files; `CONTRIBUTING.md` documents the refresh, `tests/test_um.py` fails while they differ,
+and D-level note 3654 already prices the cost. Left alone. The 12 knowledge-note headings repeated
+across 190 files ("## Verification", "## Open questions") are `knowledge/TEMPLATE.md` doing its job.
+
+**Four real ones, all of them self-inflicted by the VO work:**
+
+1. **The depth-band rule was stated twice** — `GERALT_RECORDING_BRIEF.md` and
+   `GERALT_RECORDING_SHEET.md` both spelled out `2 or fewer -> 1 take … 16+ -> 4`. Both are
+   generated, so the fix had to go in the generators: the sheet now links to the brief instead of
+   copying it. Two copies of a rule is not redundancy, it is a scheduled disagreement.
+2. **`MIRANDA_RECORDING_BRIEF.md` contradicted itself.** Its status block says all 18 removed slots
+   now ship (`slots.csv`: `0` removed, `85/85` `replaced_tts`); its body still opened with "All 18
+   `removed` slots … stay vanilla Hila", because the July ask was never marked answered. The body is
+   now labelled as the closed ask and kept for the reasoning.
+3. **The Whisper caveat appeared in three sheets.** Stated once in the brief, pointed at from the
+   mission sheet.
+4. **`voice_lines_vox/README.md` repeated the sheet's own totals** (146 takes / 56 slots / ~2.6) —
+   a number that goes stale every time the sheet is regenerated. Removed; the sheet states its own.
+   The README also never linked the two mission deliverables, which is exactly how a second
+   hand-written copy would start. Both are linked now.
+
+**The guard.** `test_a_fact_lives_in_one_document` names an owned fact and the docs that may not
+restate it; `test_every_generated_sheet_is_reachable_from_the_readme` fails if a deliverable loses
+its link. Both are cheap, and both encode the rule the sweep kept having to re-derive.
+
+**Not redundant, checked and left:** four Geralt docs with four different jobs (brief = coverage,
+sheet = session order, crossref = what Mira already recorded, mission = the other bank); their CSVs
+overlap on `slot` on purpose because each is meant to be opened on its own. `REFERENCE_ANALYSIS.md`
+and the workbook's `sources` tab share facts with the README tables, but the workbook is generated
+from the same tracked inputs and `--check` keeps it honest.
+
+## 2026-12-09 — the sweep: four more stale claims, and a scanner so it stops happening
+
+**The ask.** "Clean the docs."
+
+**A sweep, not an eyeball.** `tools/pd2-port/check_links.py` only validates `[text](target)` links, so
+a bare backticked path is pure prose — nothing fails when it rots. I scanned every backticked repo
+path in the tracked docs and resolved it against the tree, then did the same for quoted counts.
+
+**What it found that the D73/D76 correction had not:**
+
+1. **My own `MISSION_VO_ROUTE.md` cited a builder pruned in D120** as if it existed — the same class
+   of error I had just corrected in D76, one commit later. Rewritten: the route needs a builder
+   *written*, because the one it was scoped against is gone.
+2. **`docs/pd2-las/in-game-checklist.md` was two generations stale on the live pack.** It said 846
+   `.stream` files across "80/80 slots". The tracked pack is **1,062 streams** (860 `regular_vox` +
+   202 `robbers_mission_gen`) across **85/85 slots**, and its "heard in game" line credited a build
+   that has since grown twice. This is the one doc a person reads *before installing*.
+3. **`AGENT-ROADMAP.md` presented 349 lines of finished work as a to-do list** (T1–T14, three
+   waves, all shipped; T13's pack was retired in D127 and T6's files became `tools/vo/`). It now
+   opens with a status banner that says to read it for the reasoning, not the file list.
+4. **Two render-provenance notes named packs that no longer exist**, and `honoka-tmc-format.md`
+   listed a hash for an `.OBJ` that was deleted from the tree. Each now says so on the line.
+
+**The guard.** `tests/test_doc_paths_resolve.py` scans live docs (§ dated records exempt: audits,
+`DECISIONS.md`, `HANDOFF.md`, both MODLOGs, the roadmap, `knowledge/`, and the skill bundles that
+install into other repos) and fails on a cited path that resolves nowhere. A missing path is allowed
+only where **the same line** disowns it — which is how a correction cites a dead path without
+becoming an error itself. `build/` targets are told apart from `build/` claims by whether the line
+tells you to read the file or says a command writes it. A second test reads the quoted counts back
+out of the CSVs. Both have `MIN_` floors, so a broken scanner fails rather than going quiet.
+
+**Rejected:** rewriting the dated records. An audit that says a file existed on its date is evidence,
+not drift; the fix is to mark the path as gone, which is what D73/D76 now do.
+
+**Not claimed:** 331 → 356 backticked refs are checked, not every sentence. A stale *claim* that
+quotes no number and names no path (like "the map is the open input") still needs a reader.
+
+## 2026-12-09 — the map was filled weeks ago, and the docs kept saying it was empty
+
+**The ask.** "Master VO table doesn't have ID? Rust files don't help?" then "Update misleading docs".
+
+**It does have ids — and the docs were wrong about that in three separate ways.** The master workbook
+(`voice_lines_vox/vo_master/*.csv`, built by `tools/build_vo_master.py`) carries the id on every
+Rust table. What was stale was what the *prose* said about them:
+
+1. **"no rows yet."** D76 described `char_rust_ids.csv` as a tracked template with no rows. It holds
+   **1,085 rows over 75 of 85 slots** (`tools/map_char_rust_slots.py`; 910 `whisper-small-semantic`
+   + 175 `whisper-small-manual`). The blocker D76 names — "Wwise keeps no name for a streamed
+   file" — was solved by transcribing the reference bank, so the entry's *conclusion* ("the map is
+   the open input") had been false for weeks while its *reasoning* stayed sound.
+2. **A path no commit has ever carried.** D73, D76 and D78 all cite `voice_lines_vox/targets/`
+   for the stream tables. `git log --all -- voice_lines_vox/targets/` returns nothing: the
+   directory has never existed. The generated shared tables go to `build/vo/`; the measured
+   dedicated table is `voice_lines_vox/shared/char_rust_dedicated.csv`. `tests/test_stream_tables.py`
+   reads `SHARED.glob("*_dedicated.csv")` — which is exactly why the test stayed green while three
+   entries pointed somewhere else.
+3. **The builder it names is gone, and the count was wrong.** D76 says the re-key waits on
+   `make -sC tools/pd2-las voices_char_rust`; that builder and target were **pruned in D120**. And
+   `/80 slots` in the workbook was a hardcoded literal: `shared/slots.csv` has **85** rows, so
+   every one of those cells understated the denominator. Three of them now read `slots_total`.
+
+**What changed.** D73 gets a correction note, D76 an amendment (the map is filled; what remains is
+in-game ear verification plus a builder that no longer exists; and concretely, 48 of the recording
+sheet's 56 slots — 731 ids — are re-keyable today, while 8 slots have no `char_rust` id at all), D77
+and D78 lose their stale clause, and the prose was fixed in `tools/README.md`,
+`tools/import_voiceline_sheet.py`, `voice_lines_vox/shared/sheets/README.md`, the
+`tests/test_stream_tables.py` docstring and the 2026-12-01 audit's moved path.
+
+**The guard.** `test_the_documents_do_not_describe_a_map_that_is_no_longer_empty` asserts the map
+still has its 1,085 rows, that neither dead directory exists, and that no document calls the map
+empty or cites the dead table without disowning it. It failed six times while being written — on
+D76's body, on D73's decision text, on D78's source list and on my own amendment's wrapping — which
+is the point: the prose rot was spread across four entries, not one sentence.
+
+**Not claimed:** the ids are named by Whisper with a 175-id human override list, so the map is
+*usable*, not *ear-verified* (D71/D76, checklist 1e). Nothing under `dist/` changed.
+
+## 2026-12-09 — the mission lines: 230 ids the bark sheet could not see
+
+**The ask.** "No mission lines? Keycard, crowbar, getaway car?"
+
+**They were missing, and for a structural reason.** The recording sheet is keyed by *slot*, and a
+slot is reached by `<redirect id=EVENT>` — one clip per event code. Mission lines are not events:
+`robbers_mission_gen` holds **230 files, one numeric id each**, and the pack's `<Sounds>` route
+reaches none of them. The bark sheet was not incomplete on its own terms; it was answering a
+different question. Rust's mission bank is a second, id-keyed bank, and it needed its own sheet.
+
+**What changed.**
+1. `tools/geralt_mission_sheet.py` (new, `--check` in `green`) reads the 230 Rust rows of
+   `vo_master/robbers_mission_gen.csv`, the tracked `shared/reference_audio_inventory.csv` for the
+   exact length, and Miranda's `mission.*` clips from `packs/hila_miranda/mission_takes.csv` for
+   the vocabulary each mission intent carries. It writes `voice_lines_vox/geralt_mission_takes.csv`
+   (12 columns) and `voice_lines_vox/GERALT_MISSION_SHEET.md`.
+2. **230 lines are 196 recordings.** Identical lines share a take — "Got it." is 4 ids, "That's
+   all" 3, "We're in" 3 — so `take_group` / `shares_take_with` collapse them instead of asking for
+   the same words twice.
+3. **104 group, 126 do not.** Grouping is content-word overlap >= 0.5 against Miranda's clips for
+   the 41 `mission.*` slots; 104 lines land on **25** of them. The other 126 ("Find him!", "There
+   she is", "Kaboom!", "Right", "Okay") have **no slot to land on**, and the sheet says `ungrouped`
+   with the reason rather than inventing one. That is the decision the note leaves open, not a gap
+   in the extraction.
+4. `docs/pd2-las/MISSION_VO_ROUTE.md` scopes the build half: the mission bank needs a second
+   `ExtraStreamBank` (the same wiring the Hila pack does for its 202 ids), the id → line map is
+   *already* measured from Rust's archive, and no `char_rust` re-key (D76) is needed for a
+   mission-only pack — the builder writes exactly the `cuts_csv` it is given.
+5. **The route is a lead, not a decision.** `mission_slot` is word overlap with a human-curated
+   sheet for the *other* pack; nothing in the build reads it yet.
+
+**Guards.** `tests/test_geralt_mission_sheet.py`: every Rust mission line is one row, the length is
+the measured `bytes / (rate x 2)` (checked against all 1,085 durations `char_rust` measures), a
+grouping is only claimed at score >= 0.5, and identical lines never produce two takes.
+`tests/test_vo_schema.py` now expects the new CSV.
+
+## 2026-12-09 — the recording depth: 75 takes was too thin (D-level correction)
+
+**The ask.** "Only 76 lines? I still find 75 suspicious - I recorded way more for Miranda."
+
+**Correct, and the numbers said so.** The sheet held 75 takes over 56 slots = **1.34 per slot**;
+the Miranda pack is 156 over 85 = **1.84**. One take per slot also meant Geralt repeating a single
+clip for up to 73 distinct vanilla lines (`assault.ready`), where Rust rotates 578 lines across
+those 56 slots. The pack has always supported pools (`civ.down` ships 4 in a `<random>` group); the
+sheet simply did not use them.
+
+**What changed.**
+1. `TAKE_DEPTH_BANDS` in `tools/geralt_rust_record_brief.py`: takes per slot from the number of
+   **distinct** vanilla Rust lines — 2 or fewer -> 1 take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4. The 18
+   name calls stay one take each. `record_recommended` now carries it, and two columns were added:
+   `vanilla_distinct_lines` and `alternatives_wanted`, plus `alternate_lines`.
+2. `ALTERNATES` in the same file: 73 hand-written extra lines, so every slot that wants N takes has
+   N different things to say. `SUGGESTED` stays take 1 and the reason.
+3. `geralt_recording_takes.csv` is now **146 rows over 56 slots (2.61 per slot)**, above Miranda's
+   density. Each row is a different line; the sheet refuses to emit the same words twice and fails
+   loudly if a slot wants more takes than it has lines.
+
+**Guards.** `tests/test_geralt_record_brief.py` pins the bands, that `ALTERNATES` covers what the
+bands ask for, that no alternate repeats take 1, and that the brief is denser than the Miranda pack.
+`tests/test_geralt_recording_sheet.py` pins the sheet's density and the no-duplicate-lines rule.
+
+## 2026-12-09 — the recording sheet, and a cross-reference judged on lines, not labels
+
+**The ask.** "What should she say in `spot.generic` / `mark.generic`? And I still need a csv file
+to know what to record for Geralt. You can give suggestion on what to include in the table."
+
+**What changed.**
+1. `tools/geralt_recording_sheet.py` writes `voice_lines_vox/GERALT_RECORDING_SHEET.md` +
+   `geralt_recording_takes.csv`: **one row per take** (75), in recording order, grouped into eight
+   batches — Calls (18 names), Movement, Inspire, Combat marks, Kills and grenades, Civilians,
+   Support, Tech and pager. Per row: the slot, the take, the Rust lines it replaces (Whisper
+   drafts), the line to say, the length window, and how many IDs hear it. The wording has one
+   source, `SUGGESTED` in `tools/geralt_rust_record_brief.py`; the sheet reads it through
+   `geralt_recording_needs.csv`, so the two can never disagree.
+2. The cross-reference (`tools/geralt_miranda_crossref.py`) was wrong on the two slots the user
+   asked about, and the reason matters: it judged Miranda's clip against the slot's **cut_line**.
+   `spot.generic`'s label is "There." and `mark.generic`'s is "Camera.", neither of which is what
+   either pack says. Both now carry verdicts computed against the vanilla lines, and the sheet
+   carries wording written against those lines: `spot.generic` is a reaction ("What's that?",
+   "The hell was that?"), `mark.generic` is about cameras ("Cameras — stay off them.").
+
+**What the cross-reference now says.** Two separate columns: `fit` (did Miranda deliver Hila's own
+line? — 38 her line, 21 reworded, 24 new script, 2 rename) and `verdict` (is her clip a usable
+reference for Rust's take? — 47 same line, 17 same idea, 18 different words, 1 name split, 1 too
+long, 1 one side only). 53 of the 54 still-to-record slots have a reference; `loot.secured` does
+not (Miranda's takes run 1.08/1.26 s against a 0.65 s longest Rust bark). `different words` is now
+documented as normal: both packs are scripted to the same events in different voices.
+
+**Not claimed.** No audio was heard. The sheet's wording is written against Whisper drafts, so a
+bad draft can make a good line look off; listen to one Rust line per slot before a batch.
+
+## 2026-12-09 — the Miranda cross-reference: does Hila already say it?
+
+**The ask.** "Cross reference with Miranda VO. I need a csv table."
+
+**What changed.** `tools/geralt_miranda_crossref.py` joins the Geralt recording brief
+(`geralt_recording_needs.csv`) to the Miranda pack (`packs/hila_miranda/takes.csv`,
+`shared/cuts.csv`) slot by slot and writes `voice_lines_vox/miranda_geralt_crossref.csv` (one row
+per slot: Rust line count and length window, Geralt's take or the line to record, Miranda's takes
+and clips, a verdict, whether the clip is a usable reference, and what to do) plus
+`voice_lines_vox/GERALT_MIRANDA_CROSSREF.md` (the same, grouped by action). `--check` is a stage
+in `tools/pd2-port/check_all.py --full`; `tests/test_geralt_miranda_crossref.py` pins the joins and
+the verdicts. Reads only.
+
+**What it finds.** 85 slots, 54 still to record. 52 of those have a Miranda line that says the
+same thing (38 "same line", 14 "same idea", the rest "different words" worth following) and can be
+played as the reference for the take; 2 do not (`spot.generic` ships four unrelated one-off lines,
+`mark.generic` ships the camera mark again). Of the 30 shipped slots, 1 is a deliberate name split
+(`call_teammate.hoxton`: Mira says "Arivus!", Geralt says "Hoxton.") and 1 is Miranda's clip running
+long (`revive.critical`). `call_teammate.rust` stays vanilla on both counts.
+
+**Not claimed.** No audio was heard: the verdicts are word-overlap rules over the packs' own text
+(Geralt's is intent, its `clip_text` is blank by design), and a matching Miranda clip is a
+*reference*, not a clip to ship — shipping it would put Hila's voice in Geralt's mouth. Rust's 230
+mission lines are deliberately out of the table: no routing exists for them.
+
+## 2026-12-09 — the Geralt-over-Rust recording brief: what Rust still says in vanilla
+
+**The ask.** "Geralt over Rust VO. I need a table what I need to record to replace vanilla."
+
+**What changed.** `tools/geralt_rust_record_brief.py` joins the tracked tables —
+`shared/slots.csv` (slot -> bark event names), `vo_master/heister_callouts.csv` (what each event
+is), `vo_master/char_rust.csv` (Rust's 1,085 `char_rust` lines with Whisper drafts and durations),
+`packs/rust_geralt/char_rust_ids.csv` (which line is in which slot) and
+`packs/rust_geralt/takes.csv` (what ships) — and writes
+`voice_lines_vox/GERALT_RECORDING_BRIEF.md` (the table, with suggested lines) and
+`voice_lines_vox/geralt_recording_needs.csv` (the same rows for a spreadsheet). `--check` is a
+stage in `tools/pd2-port/check_all.py --full` (so `green` and CI hold the files fresh) and
+`tests/test_geralt_record_brief.py` pins the joins. Nothing under `dist/` is rebuilt: the script
+only reads.
+
+**What it measures.** 85 slots / 183 event codes in `shared/slots.csv`, of which 30 slots already
+ship a take (36 OGG takes: 29 bark slots + the Hila/Hoxton callouts; 27 of the 30 are *done*, and
+`civ.dontmove` and `civ.down` are flagged for length: 6.26 s against a 0.76–2.00 s slot, and two of
+`civ.down`'s four takes). 54 slots have no take — 71 new lines at minimum (18 of them the teammate
+name calls), 8 of those slots being BeardLib-only additions with no `char_rust` line;
+`call_teammate.rust` is skipped by rule (the game blanks a heister's call to himself).
+
+**Not claimed.** The slot -> event mapping is Hila's and is unvalidated for Rust (D71/D76), and the
+Whisper transcripts are machine drafts: the brief says so in its own caveats and the event labels
+are intent, not proof.
+
 ## 2026-12-08 — the Clover callout is generic again: the "Lira!" takes do not ship (D142)
 
 **The ask.** "remove from Miranda VO Clover callout 'Lyra'. I don't expect a mod soon, so keep it

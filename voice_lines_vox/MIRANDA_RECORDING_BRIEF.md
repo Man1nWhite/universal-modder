@@ -15,9 +15,14 @@
 
 Original working recording brief, 2026-12-05 (kept below as provenance for what `Mira 2026.12.05.7z.001` answered). It uses `shared/slots.csv` (`status`, `uses`, `cut_line`, `clip_text`), `shared/cuts.csv` (Vorbis/vanilla exclusions), `packs/hila_miranda/takes.csv` (the actual shipped takes), and the `hila_stream_map.csv` inside `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (take assignments). Avoid ME2-specific names, ranks and ammo jargon.
 
-**Start with the missing table.** All 18 `removed` slots currently have no fitting take and stay vanilla Hila (156 numeric IDs; 3 are Wwise Vorbis, leaving **153 ADPCM IDs potentially writable** after a validated route change). A new audio file does not automatically enable the slot. “IDs” below means Hila IDs assigned to that slot, *not* the number of separate recordings needed. For example, a single `pager.clear` take can cover 32 IDs. Text in quotation marks under “Old ME2 attempt” is the *rejected* cut, not a clip currently shipping for that slot.
+**Start with the missing table.** *(Ask, 2026-12-05 — **answered and closed**: all 18 `removed`
+slots now ship, so `shared/slots.csv` has `0` removed and `85/85` `replaced_tts`; the status block
+above is the outcome. Kept for the reasoning, not as work.)* All 18 `removed` slots have no fitting
+take and stay vanilla Hila (156 numeric IDs; 3 are Wwise Vorbis, leaving **153 ADPCM IDs potentially
+writable** after a validated route change, which is what D135 then did). A new audio file does not
+automatically enable the slot. “IDs” below means Hila IDs assigned to that slot, *not* the number of separate recordings needed. For example, a single `pager.clear` take can cover 32 IDs. Text in quotation marks under “Old ME2 attempt” is the *rejected* cut, not a clip currently shipping for that slot.
 
-## 1. Missing callouts — record these first
+## 1. Missing callouts — the 2026-12-05 ask (all 18 now ship; the table is the reasoning)
 
 | Slot | Hila IDs | Suggested Miranda line to supply | Why the old ME2 cut was rejected |
 | --- | ---: | --- | --- |
@@ -42,7 +47,7 @@ Original working recording brief, 2026-12-05 (kept below as provenance for what 
 
 These 18 rows total **156** Hila IDs. The three currently non-ADPCM rows are one under `assault.ready` and two under `civ.ties`; the present stream builder does not write them just because new takes exist. `pager.clear`/`pager.cover` should be convincingly casual radio replies, not combat shouts.
 
-## 2. Existing ME2 cuts worth replacing or reviewing
+## 2. Existing ME2 cuts worth replacing — 9 of 10 upgraded in D135; the table is why
 
 These are **candidate semantic mismatches** in slots that already ship; the existing pack's own fit scores are 8–10, so this is an improvement list, not a declaration that every clip is broken. The count is the slot's Hila ID count; a note about a take number means only the IDs assigned that take play the questionable line. Suggestions are new scripts, not mandatory exact wording.
 
