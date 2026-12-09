@@ -1,3 +1,43 @@
+## 2026-12-09 — the map was filled weeks ago, and the docs kept saying it was empty
+
+**The ask.** "Master VO table doesn't have ID? Rust files don't help?" then "Update misleading docs".
+
+**It does have ids — and the docs were wrong about that in three separate ways.** The master workbook
+(`voice_lines_vox/vo_master/*.csv`, built by `tools/build_vo_master.py`) carries the id on every
+Rust table. What was stale was what the *prose* said about them:
+
+1. **"no rows yet."** D76 described `char_rust_ids.csv` as a tracked template with no rows. It holds
+   **1,085 rows over 75 of 85 slots** (`tools/map_char_rust_slots.py`; 910 `whisper-small-semantic`
+   + 175 `whisper-small-manual`). The blocker D76 names — "Wwise keeps no name for a streamed
+   file" — was solved by transcribing the reference bank, so the entry's *conclusion* ("the map is
+   the open input") had been false for weeks while its *reasoning* stayed sound.
+2. **A path no commit has ever carried.** D73, D76 and D78 all cite `voice_lines_vox/targets/`
+   for the stream tables. `git log --all -- voice_lines_vox/targets/` returns nothing: the
+   directory has never existed. The generated shared tables go to `build/vo/`; the measured
+   dedicated table is `voice_lines_vox/shared/char_rust_dedicated.csv`. `tests/test_stream_tables.py`
+   reads `SHARED.glob("*_dedicated.csv")` — which is exactly why the test stayed green while three
+   entries pointed somewhere else.
+3. **The builder it names is gone, and the count was wrong.** D76 says the re-key waits on
+   `make -sC tools/pd2-las voices_char_rust`; that builder and target were **pruned in D120**. And
+   `/80 slots` in the workbook was a hardcoded literal: `shared/slots.csv` has **85** rows, so
+   every one of those cells understated the denominator. Three of them now read `slots_total`.
+
+**What changed.** D73 gets a correction note, D76 an amendment (the map is filled; what remains is
+in-game ear verification plus a builder that no longer exists; and concretely, 48 of the recording
+sheet's 56 slots — 731 ids — are re-keyable today, while 8 slots have no `char_rust` id at all), D77
+and D78 lose their stale clause, and the prose was fixed in `tools/README.md`,
+`tools/import_voiceline_sheet.py`, `voice_lines_vox/shared/sheets/README.md`, the
+`tests/test_stream_tables.py` docstring and the 2026-12-01 audit's moved path.
+
+**The guard.** `test_the_documents_do_not_describe_a_map_that_is_no_longer_empty` asserts the map
+still has its 1,085 rows, that neither dead directory exists, and that no document calls the map
+empty or cites the dead table without disowning it. It failed six times while being written — on
+D76's body, on D73's decision text, on D78's source list and on my own amendment's wrapping — which
+is the point: the prose rot was spread across four entries, not one sentence.
+
+**Not claimed:** the ids are named by Whisper with a 175-id human override list, so the map is
+*usable*, not *ear-verified* (D71/D76, checklist 1e). Nothing under `dist/` changed.
+
 ## 2026-12-09 — the mission lines: 230 ids the bark sheet could not see
 
 **The ask.** "No mission lines? Keycard, crowbar, getaway car?"

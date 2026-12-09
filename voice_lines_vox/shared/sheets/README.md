@@ -7,7 +7,7 @@ SHEET="references/sheets/<file>.csv" TAB=<tab> [WANT=Rust] [LEADS=1]`). Passing 
 
 **A sheet names its own bank.** `regular_vox` is the shared bank the original crew streams from, so
 its ids say nothing about a dedicated `char_<module>` bank — importing it does **not** fill
-[`../../packs/rust_geralt/char_rust_ids.csv`](../../packs/rust_geralt/char_rust_ids.csv) (D76). A `_keys.csv` row is a word-overlap *lead* only; nothing in `dist/` is built from leads (D77).
+[`../../packs/rust_geralt/char_rust_ids.csv`](../../packs/rust_geralt/char_rust_ids.csv), which was filled by transcribing the reference bank (`tools/map_char_rust_slots.py`, D76 as amended). A `_keys.csv` row is a word-overlap *lead* only; nothing in `dist/` is built from leads (D77).
 
 The unmodified upstream exports remain tracked in [`../../../references/sheets/`](../../../references/README.md) (D81); the tables below are pruned on import to the **5 active heisters** (`--heisters Hoxton,Hila,Rust,Sydney,Clover`, plus `--keep-unnamed-ids voice_lines_vox/shared/reference_audio_inventory.csv` for `robbers_mission_gen`), so every file below is byte-reproducible offline (`tests/test_voiceline_sheet_import.py`).
 

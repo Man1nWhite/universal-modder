@@ -2,9 +2,10 @@
 
 A VO pack replaces a line by writing the file the game streams, so the only two things that
 decide whether a line is replaced are *the bank folder* the heister streams from and *the
-numeric id* of the line. `tools/build_stream_tables.py` writes both to
-`voice_lines_vox/targets/`; these tests keep them equal to the cut table and the picks, so a table
-cannot drift into a second, stale copy of the keying.
+numeric id* of the line. `tools/build_stream_tables.py` writes the shared tables to
+`build/vo/` and keeps the measured dedicated table in `voice_lines_vox/shared/`; these tests keep
+them equal to the cut table and the picks, so a table cannot drift into a second, stale copy of
+the keying.
 
 The two facts these tests also pin, because both were inferred rather than read anywhere:
 
@@ -126,3 +127,37 @@ def test_the_workbook_names_the_tables_and_the_open_question():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target
     assert "open" in readme.lower() and "regular_vox" in readme
+
+
+def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
+    """The staleness guard: prose said "no rows yet" about a filled 1,085-row map.
+
+    D76's amendment (2026-12-09) exists because two generations of documents described the
+    `char_rust` id map as an unfilled template, and one of them pointed at a path
+    (`voice_lines_vox/targets/`) that has never been committed. A reader who trusts the prose
+    over the tree concludes a hole exists that was filled. These assertions are the prose half of
+    `test_a_dedicated_table_is_measured_not_generated`; they read tracked files only.
+    """
+    mapped = _rows(ROOT / "voice_lines_vox" / "packs" / "rust_geralt" / "char_rust_ids.csv")
+    assert len(mapped) == 1085, "the char_rust map is filled, so no document may call it empty"
+
+    # every path a document may cite for the map must exist; targets/ never did
+    for stale in ("voice_lines_vox/targets", "voice_lines_vox/geralt"):
+        assert not (ROOT / stale).exists(), f"{stale} is gone; documents must not cite it"
+
+    docs = [
+        ROOT / "tools" / "README.md",
+        ROOT / "docs" / "pd2-las" / "DECISIONS.md",
+        ROOT / "voice_lines_vox" / "shared" / "sheets" / "README.md",
+    ]
+    for path in docs:
+        text = path.read_text(encoding="utf-8")
+        assert "no rows yet" not in text, f"{path.name} still calls the map empty"
+        # the amendment entries cite the dead path *to explain that it is dead*; a citation is only
+        # a fault where nothing disowns it on the same line
+        for line in text.splitlines():
+            if "targets/rust_dedicated_char_rust.csv" in line:
+                assert any(mark in line for mark in
+                           ("never existed", "never been committed", "has never", "Corrected",
+                            "amendment", "no commit has ever")), (
+                    f"{path.name} cites a table no commit has ever carried: {line.strip()[:90]}")

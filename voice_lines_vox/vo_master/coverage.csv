@@ -9,7 +9,7 @@ robbers_mission_gen — community slice held,897 rows,"pruned from the raw 5,499
 robbers_mission_gen — workbook total,910 / 910 distinct ids,602 rows carry community text after Sydney .docx backfill; 308 lack community text (Whisper-small drafts cover all primary Rust/Hila/Sydney mission WAVs)
 robbers_mission_gen — primary reference archives,Hila 202 (196 in kept sheet) · Rust 230 (224 in kept sheet) · Sydney 232 (231 in kept sheet),primary WAVs inventoried in shared/reference_audio_inventory.csv
 char_rust — primary bank,"1,085 ids",primary Rust archive (Rust-20261204T164847Z-1-001.7z.*); 0 shared with community regular_vox; 0 shared with kept robbers_mission_gen (none)
-char_rust — slot mapping,"1,085 / 1,085 ids (75/85 slots)","packs/rust_geralt/char_rust_ids.csv via tools/map_char_rust_slots.py; unmapped: 5 original slots (call_teammate.rust, mark.medic, kill.medic, mark.captain, civ.nophone) + 5 D138 Hila sub-slots"
+char_rust — slot mapping,"1,085 / 1,085 ids (75/85 slots)","packs/rust_geralt/char_rust_ids.csv via tools/map_char_rust_slots.py; the 10 unmapped slots are 5 original ones (call_teammate.rust, mark.medic, kill.medic, mark.captain, civ.nophone) + 5 D138 Hila sub-slots — Rust has no line in them, so they are additions, not misses"
 char_rust — Whisper small transcripts,"1,085 of 1,085 non-empty","faster-whisper small (ct2 int8, en) via tools/transcribe_rust_whisper.py"
 char_hila — Whisper small transcripts,887 of 887 non-empty,"compared with shared/cuts.csv hila_speech: 839 high, 25 partial, 23 low"
 char_sydney — Whisper small transcripts,"1,078 of 1,078 non-empty","compared with Sydney .docx/CSV text: 926 high, 64 partial, 88 low"

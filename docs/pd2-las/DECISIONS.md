@@ -57,7 +57,9 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams), [D138](#d138--wire-mira-20261205-27z-112112-takes-pure-mira-regular_vox--robbers_mission_gen-expansion), [D139](#d139--wire-mira-20261205-37z-31-files-30-take-rows-robbers_mission_gen-202202-and-the-call_teammateclover-lira-pool)
 , [D142](#d142--the-clover-callout-is-the-generic-hey-you-again-the-lira-takes-do-not-ship),
-  [D143](#d143--the-mission-bank-is-a-second-sheet-keyed-by-id-not-a-gap-in-the-bark-sheet)
+  [D143](#d143--the-mission-bank-is-a-second-sheet-keyed-by-id-not-a-gap-in-the-bark-sheet) — **D73, D76, D77, D78 amended 2026-12-09:** the `char_rust`
+  map is filled (1,085 rows), the `voice_lines_vox/targets/` path never existed, and the
+  re-key's remaining blocker is a builder pruned in D120
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -2453,14 +2455,15 @@ from documents, tests and tools, so they never change; the headings are appendix
   values, not folder names. No `char_hoxton` exists in the bank dump, so Old Hoxton stays
   shared-bank.
 - **Decision:** `tools/build_stream_tables.py` (make `voices_tables`) writes the shared table per
-  target, tracked: `voice_lines_vox/targets/rust_shared_regular_vox.csv` and
-  `old_hoxton_shared_regular_vox.csv` — 885 rows each, `written=yes` on exactly the 315 / 324 ids
+  target (`build/vo/rust_shared_regular_vox.csv` and `build/vo/old_hoxton_shared_regular_vox.csv`
+  since the correction below) — 885 rows each, `written=yes` on exactly the 315 / 324 ids
   the tracked zips carry, the 27 Vorbis ids and unpicked slots marked vanilla, and
   `dedicated_bank` naming the folder a heister's own bank would be. A `dedicated` table is only
   ever *measured* from a reference pack (`--bank dedicated --dedicated <mod>`); it is not generated,
   because ids of a dedicated bank cannot be derived. One is tracked:
-  `voice_lines_vox/targets/rust_dedicated_char_rust.csv`, the 1,046 `char_rust` ids of
-  `references/Marine VO for Rust.7z.001` + `.002` (py7zr joins the volumes).
+  `voice_lines_vox/shared/char_rust_dedicated.csv`, measured from the 1,085 `char_rust` ids of
+  `references/voice/Rust-20261204T164847Z-1-001.7z.*` (it superseded an earlier 1,046-id table from
+  the Marine reference pack, `references/Marine VO for Rust.7z.001` + `.002`).
 - **Measured, not asserted:** `tests/test_stream_tables.py` — the id sets equal `hila.load_ids()`,
   `written` equals each zip's `.stream` file names, no Vorbis id is claimed, the dedicated-table test
   skips when no measured table is tracked, and the doc names the tables, the folders and the
@@ -2475,6 +2478,14 @@ from documents, tests and tools, so they never change; the headings are appendix
   `docs/pd2-voice-stream-tables.md`, `tests/test_stream_tables.py`, `references/Marine VO for Rust.7z.001`.
 - **Status:** holds offline; **which bank Rust barks from is still an open question** (D71), and the
   in-game check that settles it is `docs/pd2-las/in-game-checklist.md` 1e.
+- **Corrected 2026-12-09:** the `voice_lines_vox/targets/` path in this entry and in D76's source
+  list has **never existed in a commit** (checked with `git log --all -- voice_lines_vox/targets/`).
+  The generated *shared* tables do go to `build/vo/` as the entry says, but the measured
+  *dedicated* table is `voice_lines_vox/shared/char_rust_dedicated.csv` — `SHARED`/`OUT` in
+  `tools/build_stream_tables.py`, and `tests/test_stream_tables.py` asserts it against
+  `SHARED.glob("*_dedicated.csv")`, which is what keeps the test green while the prose was wrong.
+  `voice_lines_vox/targets/rust_dedicated_char_rust.csv` therefore never existed either; see D76's
+  amendment for the id counts.
 
 ### D75 — The wrist twists on `ForeArmRoll`, and its ring is centred on the glove: OfficeSuite's cuff fix
 
@@ -2565,9 +2576,11 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Decision:** `tools/build_character_stream_mod.py` grows `--bank shared|char_rust` (make
   `voices_char_rust`). On `char_rust` it writes the *same picks* to
   `soundbanks/streamed/char_rust/<id>.stream`, taking every id from
-  `voice_lines_vox/geralt/char_rust_ids.csv` (tracked template, **no rows yet**), validating each
+  `voice_lines_vox/packs/rust_geralt/char_rust_ids.csv` (a template with no rows on the day this
+  was decided — **superseded**, the map now holds 1,085 rows; see this entry's amendment),
+  validating each
   against the measured bank table. It raises while any picked slot lacks a named id, and raises for
-  an id that is not in `voice_lines_vox/targets/rust_dedicated_char_rust.csv`. The tracked
+  an id that is not in the measured `voice_lines_vox/shared/char_rust_dedicated.csv`. The tracked
   `dist/Geralt/Geralt_VO_over_Rust_Stream.zip` is **not** rewritten: the shared pack stays the only
   shipped Geralt pack, and the re-keyed one ships the day the map is filled.
 - **Measured, not asserted:** the route was run end-to-end on a throwaway synthetic map (29 ids from
@@ -2580,12 +2593,35 @@ from documents, tests and tools, so they never change; the headings are appendix
   the ids left as the shared ones (inert at best); replacing the tracked shared pack now (it is the
   only Geralt pack that works for the crew on `regular_vox`); re-keying Arivus/Hoxton the same way
   (needs `char_hoxton`, which no bank dump lists).
-- **Source:** `tools/build_character_stream_mod.py`, `voice_lines_vox/geralt/char_rust_ids.csv`,
-  `voice_lines_vox/targets/rust_dedicated_char_rust.csv`, `references/Marine VO for Rust.7z.001`,
-  `docs/pd2-voice-stream-tables.md`, `tests/test_character_stream_packs.py`.
-- **Status:** the route holds offline and refuses to guess; **the map is the open input** — one
-  extract of the game's `soundbanks/streamed/char_rust` (or any source naming id → line) fills it
-  and the next `make -sC tools/pd2-las voices_char_rust` produces the re-keyed pack.
+- **Source:** `tools/build_character_stream_mod.py`, `voice_lines_vox/packs/rust_geralt/char_rust_ids.csv`,
+  `voice_lines_vox/shared/char_rust_dedicated.csv`, `references/voice/Rust-20261204T164847Z-1-001.7z.*`,
+  `voice_lines_vox/vo_master/char_rust.csv`, `tests/test_stream_tables.py`, `tests/test_vo_schema.py`.
+  (Corrected 2026-12-09: this list named a `voice_lines_vox/geralt/` copy of the map and a
+  `voice_lines_vox/targets/` copy of the measured table, plus two files deleted since
+  — `docs/pd2-voice-stream-tables.md` in D87 and `tests/test_character_stream_packs.py` in D120.
+  **None of those paths has ever been committed**, which is D73's correction; the map is
+  `packs/rust_geralt/char_rust_ids.csv` and the measured table is `shared/char_rust_dedicated.csv`.)
+- **Status:** the route holds offline and refuses to guess; **the map is filled, so it is no longer
+  the open input.**
+- **Amended 2026-12-09 — the map arrived, and two things this entry expected are gone.**
+  1. **"No rows yet" is no longer true.** `voice_lines_vox/packs/rust_geralt/char_rust_ids.csv`
+     (written by `tools/map_char_rust_slots.py`) holds **1,085 rows over 75 of the 85 slots** in
+     `shared/slots.csv`, named `whisper-small-semantic` on 910 ids and `whisper-small-manual` on 175
+     (homophone overrides). `shared/char_rust_dedicated.csv` holds the same 1,085 ids, and both id
+     sets equal the `char_rust` tab of the master workbook exactly. So the blocker this entry
+     describes — "Wwise keeps no name for a streamed file" — was solved by transcribing the
+     reference bank, not by finding a name index.
+  2. **The named "open input" is now a different one, and one is *smaller* than this entry feared.**
+     What remains is (a) **in-game ear/event verification** of the bank (D71/D76, checklist 1e) —
+     the 910 semantic assignments are a machine read, not an ear transcript — and (b) **a builder**:
+     `tools/build_character_stream_mod.py`, the `--bank char_rust` path and the `voices_char_rust`
+     make target were **pruned in D120**, so `make -sC tools/pd2-las voices_char_rust` no longer
+     exists and the re-key needs a new builder even though the map is ready.
+  3. **Concretely, for the 146-take bark sheet:** 48 of its 56 slots map to real `char_rust` ids —
+     **731 ids** — so a re-key covers them today. **8 slots have no id at all** (`ack.copy`,
+     `kill.medic`, `mark.captain`, `mark.medic`, `move.coming`, `move.down`, `move.over_there`,
+     `move.wrong_way`): Rust has no line there, so those takes are additions and a re-key has
+     nothing to overwrite. That is the decision the re-key still needs, and it is not a missing map.
 
 ### D77 — The community voice-line sheet is a shared-bank source, imported not trusted
 
@@ -2617,7 +2653,10 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tests/fixtures/regular_vox_head.csv` (first 25 real rows, preamble included),
   `voice_lines_vox/sheets/`, `docs/pd2-voice-stream-tables.md` §"The voice-line sheet".
 - **Status:** the importer, its fixture and 9 tests are in. The 25-row head this entry shipped was
-  replaced by the full tab on 2026-11-26 (D81). The re-key stays blocked (D76). The productive use of
+  replaced by the full tab on 2026-11-26 (D81). The re-key is **no longer blocked on the map**
+  (D76, amended 2026-12-09): the community sheet turned out to be the wrong source for Rust —
+  it is the shared `regular_vox` bank and carries no Rust rows — and the dedicated map was
+  filled by transcribing the reference bank instead. The productive use of
   the full export is the shared-bank reconciliation described in the note: join it against
   `voice_lines_vox/targets/*_shared_regular_vox.csv` on id, then confirm the line each slot claims.
 
@@ -2654,7 +2693,8 @@ from documents, tests and tools, so they never change; the headings are appendix
   compared against are actually wanted.
 - **Source:** `voice_lines_vox/sheets/README.md` (inventory), `tools/import_voiceline_sheet.py`
   (access note), `voice_lines_vox/hila_regular_vox.csv`,
-  `voice_lines_vox/targets/rust_shared_regular_vox.csv`,
+  `build/vo/rust_shared_regular_vox.csv` (generated on demand — this entry first cited it under a
+  `voice_lines_vox/targets/` path that has never existed; see D73's correction),
   `references/Marine VO for Rust.7z.001`/`.002`.
 - **Status:** holds; every count here is the sheet's own status block, re-read on
   every import, and no tab of either document is `char_rust`.
