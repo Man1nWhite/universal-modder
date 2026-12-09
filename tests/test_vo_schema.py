@@ -34,7 +34,6 @@ EXPECTED_CSVS = {
     "geralt_recording_takes.csv",
     # the mission half: Rust's 230 robbers_mission_gen lines, id-keyed rather than event-keyed
     "geralt_mission_takes.csv",
-    "shared/char_rust_dedicated.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",
@@ -157,15 +156,11 @@ def test_shared_sheets_and_dedicated_tables():
         assert rows
         assert all(r["needs_review"] in BOOLS for r in rows), name
 
-    d_fields, d_rows = _read_csv(VOX / "shared/char_rust_dedicated.csv")
-    assert d_fields == [
-        "slot", "bank", "id", "vanilla_kind", "written", "target", "model",
-        "dedicated_bank", "note",
-    ]
-    d_ids = [r["id"] for r in d_rows]
-    assert len(d_ids) == len(set(d_ids)) == 1085
-    assert all(i.isdigit() for i in d_ids)
-    assert {r["bank"] for r in d_rows} == {"char_rust"}
+    _, inventory = _read_csv(VOX / "shared/reference_audio_inventory.csv")
+    rust_ids = [r["id"] for r in inventory
+                if r["character"] == "Rust" and r["archive_folder"] == "char_rust"]
+    assert len(rust_ids) == len(set(rust_ids)) == 1085
+    assert all(i.isdigit() for i in rust_ids)
 
     t_fields, t_rows = _read_csv(VOX / "shared/transcripts.csv")
     assert t_fields == [
@@ -323,8 +318,9 @@ def test_pack_rust_geralt_tables_and_fks():
 
     id_fields, id_rows = _read_csv(VOX / "packs/rust_geralt/char_rust_ids.csv")
     assert id_fields == ["slot", "id", "named_by"]
-    _, d_rows = _read_csv(VOX / "shared/char_rust_dedicated.csv")
-    ded_ids = {r["id"] for r in d_rows}
+    _, inventory = _read_csv(VOX / "shared/reference_audio_inventory.csv")
+    ded_ids = {r["id"] for r in inventory
+               if r["character"] == "Rust" and r["archive_folder"] == "char_rust"}
     assert len(id_rows) == 1085
     mapped_ids = [r["id"] for r in id_rows]
     assert len(mapped_ids) == len(set(mapped_ids)) == 1085

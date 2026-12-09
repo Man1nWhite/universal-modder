@@ -323,9 +323,8 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 
 **Retired (D126, D127):** `Miranda_Custom_over_Hila` (v1) and its `.glb` interchange pack
 `Miranda_Custom_over_Hila_GLB` were removed from `dist/Miranda/` on 2026-12-01 after
-`Miranda_over_Hila_v2` superseded v1 in game; the 2026-11-30 captures stay in
-[`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/`](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md).
-Use `Miranda_over_Hila_v2` below for Hila.
+`Miranda_over_Hila_v2` superseded v1 in game; the 2026-11-30 capture batch has been pruned as
+retired-build evidence. Use `Miranda_over_Hila_v2` below for Hila.
 
 ## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-12-01, D124 + D125 — **accepted, done**)
 

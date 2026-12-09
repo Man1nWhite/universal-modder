@@ -265,7 +265,6 @@ def test_every_generated_sheet_is_reachable_from_the_readme():
         "GERALT_RECORDING_SHEET.md",
         "GERALT_MIRANDA_CROSSREF.md",
         "GERALT_MISSION_SHEET.md",
-        "MIRANDA_RECORDING_BRIEF.md",
     ):
         assert (ROOT / "voice_lines_vox" / sheet).is_file(), sheet
         assert sheet in readme, f"{sheet} is not linked from voice_lines_vox/README.md"

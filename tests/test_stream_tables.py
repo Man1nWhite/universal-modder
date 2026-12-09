@@ -97,23 +97,15 @@ def test_the_bank_module_is_not_the_voice_switch():
     assert "char_" + tables.TARGETS["rust"]["voice"] not in tables.TARGETS["rust"]["bank"]
 
 
-def test_a_dedicated_table_is_measured_not_generated():
-    """A dedicated bank's ids cannot be derived, so a table only exists with a reference archive.
-
-    The one tracked is `char_rust`, measured from `references/voice/Rust-20261204T164847Z-1-001.7z.*`
-    (replacing the retired `Marine VO for Rust.7z.001` list) — the ids of Rust's own bank, which
-    share nothing with the shared `regular_vox` ids: that 0 is the measurement that keeps the two
-    banks from being confused for one another.
-    """
-    paths = sorted(SHARED.glob("*_dedicated.csv"))
-    assert paths, "the measured char_rust table is tracked"
-    shared = {hila_id for hila_id, _slot, _also in hila.load_ids()}
-    for path in paths:
-        rows = _rows(path)
-        assert rows and all(r["id"].isdigit() for r in rows), path
-        assert {r["bank"] for r in rows} == {"char_rust"}, path
-        assert not {r["id"] for r in rows} & shared, f"{path.name} reuses a shared-bank id"
-        assert all(r["slot"] == "" for r in rows), "a measured id has no slot until a source names it"
+def test_dedicated_ids_are_read_from_the_reference_inventory():
+    """The measured inventory is the canonical ID source; no reduced copy is tracked."""
+    inventory = _rows(ROOT / "voice_lines_vox/shared/reference_audio_inventory.csv")
+    rust = [r for r in inventory if r["character"] == "Rust" and r["archive_folder"] == "char_rust"]
+    assert len(rust) == len({r["id"] for r in rust}) == 1085
+    assert not (ROOT / "voice_lines_vox/shared/char_rust_dedicated.csv").exists()
+    assert {r["id"] for r in rust}.isdisjoint(
+        {line_id for line_id, _slot, _also in hila.load_ids()}
+    )
 
 
 def test_the_workbook_names_the_tables_and_the_open_question():
@@ -123,7 +115,7 @@ def test_the_workbook_names_the_tables_and_the_open_question():
     fmt = (base / "format.csv").read_text(encoding="utf-8")
     readme = (base / "readme.csv").read_text(encoding="utf-8")
     both = sources + fmt + readme
-    assert "char_rust_dedicated.csv" in sources
+    assert "reference_audio_inventory.csv" in sources
     for target, cfg in tables.TARGETS.items():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target

@@ -43,7 +43,7 @@ pack is installed and what the pipelines share.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Active pack
   and capture renders live in [`docs/renders/`](docs/renders/README.md).
-- See the user-supplied [OfficeSuite](docs/renders/honoka/in-game/officesuite/2026-11-15/README.md) screenshots,
+- See the current [render overview](docs/renders/overview/model/README.md),
   the [Arivus over Old Hoxton v2](docs/renders/arivus/model/over-hoxton-v2/README.md) sheet, and the
   [render index](docs/renders/README.md). Software renders are not proof of in-game behavior;
   screenshots do not establish the installed pack hashes.

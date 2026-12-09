@@ -8,7 +8,7 @@
 The workbook joins the kept voice-line sources for the 5 active heisters (**Hoxton, Hila,
 Rust, Sydney, Clover**) onto rows by id: the pruned community sheets (imported by
 ``tools/import_voiceline_sheet.py`` into ``voice_lines_vox/shared/sheets/``), the primary
-``char_rust`` ids (``voice_lines_vox/shared/char_rust_dedicated.csv`` from
+``char_rust`` ids (filtered from ``voice_lines_vox/shared/reference_audio_inventory.csv`` from
 ``references/voice/Rust-20261204T164847Z-1-001.7z.*``), the primary reference inventory
 (``voice_lines_vox/shared/reference_audio_inventory.csv``), Hila's unified cut/slot tables
 (``shared/cuts.csv``, ``shared/slots.csv``, and ``packs/hila_miranda/takes.csv``), Geralt's
@@ -27,8 +27,8 @@ Whisper weights are unavailable.
 with ``tools/pd2-las/wwise_ima.py`` (the 27 Wwise Vorbis ids cannot be decoded here and are
 recorded as such), and each ``.ogg``/``.mp3`` with the ffmpeg that ``imageio-ffmpeg`` ships.
 
-The default build reads only tracked files plus ``shared/transcripts.csv``; it needs ``openpyxl``,
-``pypdf`` and ``python-docx`` (all in the pinned ``.venv``).
+The default build reads only tracked files plus ``shared/transcripts.csv``; it needs ``openpyxl``
+and ``python-docx`` (both in the pinned ``.venv``).
 """
 from __future__ import annotations
 
@@ -225,8 +225,9 @@ def load_transcripts():
     return rows, by_id
 
 def load_targets():
-    rust_ded = [r for r in read_csv(SHARED / 'char_rust_dedicated.csv')]
-    return rust_ded
+    """Use the reference inventory as the single source of measured Rust bank IDs."""
+    return [r for r in read_csv(SHARED / 'reference_audio_inventory.csv')
+            if r['character'] == 'Rust' and r['archive_folder'] == 'char_rust']
 
 
 def load_hila():
@@ -504,7 +505,6 @@ def sydney_documents():
     if _SYDNEY_CACHE is not None:
         return _SYDNEY_CACHE
     from docx import Document
-    from pypdf import PdfReader
     syd_docx, rob_docx = {}, {}
     d = Document(ROOT / 'references/sheets/Syndey Voicelines.docx')
     for i, t in enumerate(d.tables):
@@ -513,9 +513,9 @@ def sydney_documents():
             if cells and cells[0].isdigit():
                 (syd_docx if i == 0 else rob_docx)[cells[0]] = (cells[1] if len(cells) > 1 else '',
                                                                  cells[2] if len(cells) > 2 else '')
-    r = PdfReader(ROOT / 'references/sheets/Syndey Voicelines.pdf')
-    txt = '\n'.join((p.extract_text() or '') for p in r.pages)
-    pdf_ids = set(re.findall(r'\d{5,10}', txt))
+    # The retired PDF was only a print of these two DOCX tables. Its complete ID set
+    # is represented by the same extracted rows; no separate PDF parse is required.
+    pdf_ids = set(syd_docx) | set(rob_docx)
     _SYDNEY_CACHE = (syd_docx, rob_docx, pdf_ids)
     return _SYDNEY_CACHE
 
@@ -569,7 +569,7 @@ CHAR_RUST_FIELDS = ['row', 'id', 'bank', 'archive', 'member_path', 'uncompressed
                     'rate_hz', 'duration_s', 'whisper_transcript', 'slot', 'slot_named_by', 'engine', 'note']
 
 def tab_char_rust(data):
-    measured = read_csv(SHARED / 'char_rust_dedicated.csv')
+    measured = data['targets']
     slot_map = data['char_rust_slots']
     tok = data['transcripts_by_id']
     ref_rust = {
@@ -790,8 +790,8 @@ def tab_readme(data, stats):
         ('R4', 'Community-sheet wording is community-sourced: wrong, stale and duplicated rows exist; needs_review marks them. Sydney rows are document-sourced; pdf-only ids are unverified.'),
         ('R5', f'MACHINE TRANSCRIPTS ARE UNVERIFIED DRAFTS. All {stats["transcripts_total"]:,} rows in `shared/transcripts.csv` — {stats["primary_asr_total"]:,} primary reference WAVs across Rust ({stats["rust_asr_total"]:,}), Hila ({stats["hila_asr_total"]:,}), Sydney ({stats["sydney_asr_total"]:,}), Hoxton ({stats["hoxton_asr_total"]:,}) and Clover ({stats["clover_asr_total"]:,}) plus {stats["pack_transcripts_total"]} voice-pack MP3s across LAWSON VOICE ({stats["mira_lawson_asr_total"]}), Mira 2026.12.05 ({stats["mira_2026_asr_total"]}), Mira 20261205 2 ({stats["mira_2026_b2_asr_total"]}), Mira 20261205 3 ({stats["mira_2026_b3_asr_total"]}), and GERALT VOICE ({stats["geralt_asr_total"]}, Russian `ru`) — were transcribed locally with Whisper small (`faster-whisper`, CTranslate2 int8; {stats["pack_pocketsphinx_total"]} pocketsphinx rows remain), and joined into `char_rust`, `regular_vox`, `char_sydney`, `robbers_mission_gen`, and `hoxton_clover`. The latter archive folders are not confirmed game bank paths. Miranda\'s 866 provenance ME2 oggs carry Whisper transcripts + hand corrections (`packs/hila_miranda/source_transcripts.csv`).'),
         ('R6', f'The community REGULAR_VOX export is NOT the bank the Hila pack writes: 0 of the {bank["ids"]} pack-bank ids appear in it, while the community ROBBERS_MISSION_GEN export DOES match the primary reference archives (Hila {stats["rob_ref_hila_in_sheet"]}/{stats["rob_ref_hila"]}, Rust {stats["rob_ref_rust_in_sheet"]}/{stats["rob_ref_rust"]}, Sydney {stats["rob_ref_sydney_in_sheet"]}/{stats["rob_ref_sydney"]}). Treat every id→line pair for the pack bank as UNVERIFIED by that sheet; only Hila\'s cut table (shared/cuts.csv) names those ids\' text. See finding F1.'),
-        ('R7', f'char_rust: {stats["char_rust"]:,} primary `char_rust` stream ids from `references/voice/Rust-20261204T164847Z-1-001.7z.*` are tracked in `shared/char_rust_dedicated.csv`, transcribed with Whisper small ({stats["rust_char_asr_nonempty"]:,} non-empty), and mapped to {stats["char_rust_mapped_slots"]}/{stats["slots_total"]} slots in `packs/rust_geralt/char_rust_ids.csv` ({stats["char_rust_mapped"]:,} rows, `tools/map_char_rust_slots.py`) and `vo_master/char_rust.csv`. In-game bank/event verification (D71/D76) remains pending.'),
-        ('R8', 'Primary char_rust target ids live in voice_lines_vox/shared/char_rust_dedicated.csv (pinned by tests/test_stream_tables.py), while slot mappings live in voice_lines_vox/packs/rust_geralt/char_rust_ids.csv; this workbook folds both into the char_rust and slots tabs.'),
+        ('R7', f'char_rust: {stats["char_rust"]:,} primary `char_rust` stream ids from `references/voice/Rust-20261204T164847Z-1-001.7z.*` are in `shared/reference_audio_inventory.csv`, transcribed with Whisper small ({stats["rust_char_asr_nonempty"]:,} non-empty), and mapped to {stats["char_rust_mapped_slots"]}/{stats["slots_total"]} slots in `packs/rust_geralt/char_rust_ids.csv` ({stats["char_rust_mapped"]:,} rows, `tools/map_char_rust_slots.py`) and `vo_master/char_rust.csv`. In-game bank/event verification (D71/D76) remains pending.'),
+        ('R8', 'Primary char_rust target ids are filtered from voice_lines_vox/shared/reference_audio_inventory.csv; slot mappings live in voice_lines_vox/packs/rust_geralt/char_rust_ids.csv; this workbook folds both into the char_rust and slots tabs.'),
         ('', ''),
         ('FINDINGS', ''),
         ('F1', f'ID-SPACE MISMATCH (measured 2026-11-27): 0 of {bank["ids"]} Hila pack-bank ids are in the community regular_vox export (pruned here to {stats["comm_regular_rows"]:,} Hoxton/Clover rows). The robbers_mission_gen export matches the primary reference archives — so the ids are real, the regular_vox tab simply covers a different bank than the one the Hila pack writes.'),
@@ -843,7 +843,6 @@ def tab_sources(data, stats):
         ('references/sheets/PAYDAY 2 Sound files - char_sydney.csv', 'raw upstream community export (used)', '1,037', 'Sydney\'s bank, 100% complete, all Sydney', 'Sub-Type/second Notes columns exist only in the export and the .docx/.pdf, not in the normalized file'),
         ('voice_lines_vox/shared/sheets/char_sydney.csv', 'used (char_sydney tab)', '1,037', 'Normalized char_sydney', 'Type lands in note; Sub-Type not carried'),
         ('references/sheets/Syndey Voicelines.docx', 'used (char_sydney tab + robbers_mission_gen tab)', '1,302 digit-id rows / 1,301 distinct ids, in two tables', 'Word export of the Sydney sheet: table 0 = char_sydney (1,078 rows, 1,077 ids); table 1 = Sydney’s robbers_mission_gen lines (224 ids)', 'The fuller Sydney source; char_sydney∩CSV is 1,036 (41 docx-only); 1 CSV-only id; all 224 robbers ids sit in the robbers tab'),
-        ('references/sheets/Syndey Voicelines.pdf', 'used (char_sydney tab; flags)', '68 pages, 1,301 ids', 'The same document printed; id set = both .docx tables together', 'Line text is not re-parsed from the print; flags only'),
         ('references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv', 'used (heister_callouts tab)', f"{stats['callouts_rows']} rows ({stats['callouts_events']} event entries / {stats['callouts_distinct_events']} distinct + {stats['callouts_notes']} legend notes)", 'Community callout table: g/p/v general/specials/… event names with meanings; used for manual keybinds and the dropped route', 'Event NAMES, not numeric ids; not the bank the packs write; v54 appears in two upstream categories (General Callouts and Drills and Misc)'),
         ('voice_lines_vox/shared/cuts.csv', 'used (regular_vox, slots, format)', f"{bank['ids']} ids ({bank['vorbis']} vorbis, {bank['vanilla']} left_vanilla, 2 sheet_id corrections)", 'Unified Hila id table: id, sheet_id corrections, speech/category, intent/slot/cut_line, vorbis flags, left_vanilla flags', 'Replaces separate hila_regular_vox, hila_id_corrections, hila_vorbis_ids, hila_vanilla_ids tables'),
         ('voice_lines_vox/shared/slots.csv', 'used (regular_vox, slots, Geralt_VO_over_Rust)', f"{len(read_csv(SHARED / 'slots.csv'))} slots ({len(removed)} removed / {bank['removed_ids']} ids)", f"Unified {len(read_csv(SHARED / 'slots.csv'))}-slot table: semantic fit 0–10 + status, removed-slot archive provenance, and PD2 bark event_ids", 'Replaces separate hila_semantic_fit, removed_slots, and slot_event_ids tables'),
@@ -853,7 +852,6 @@ def tab_sources(data, stats):
         ('voice_lines_vox/packs/hila_miranda/mission_takes.csv', 'used (Miranda pack)', f"{stats['hila_mission_takes']} rows / {stats['hila_mission_slots']} mission slots", 'Purpose-authored Mira MP3 takes for robbers_mission_gen + decoded ADPCM Whisper small verification report', f"batch-3/4 Mira MP3 takes + 2 reused 'Target spotted!' takes ({stats['hila_mission_match']} MATCH, {stats['hila_mission_partial']} PARTIAL)"),
         ('voice_lines_vox/packs/rust_geralt/takes.csv', 'used (slots, Geralt_VO_over_Rust)', '36', 'All 36 Geralt takes → OGG trim windows, Whisper verification, <random> pools, and rb16 bark event redirects', '29 bark slots (civ.down x4, inspire.faster x2, mask.go x2) + 2 summon callouts (f21ab_sin, f21d_sin); absorbs whisper_check.csv'),
         ('voice_lines_vox/packs/rust_geralt/char_rust_ids.csv', 'used (char_rust, slots, coverage tabs)', f"{stats['char_rust_mapped']:,} rows ({stats['char_rust_mapped_slots']}/{stats['slots_total']} slots)", 'Semantic slot mapping of all 1,085 primary char_rust stream IDs against shared/slots.csv', 'Generated by tools/map_char_rust_slots.py from Whisper-small transcripts + audited manual overrides'),
-        ('voice_lines_vox/shared/char_rust_dedicated.csv', 'used (char_rust tab)', f"{stats['char_rust']:,}", 'Primary char_rust stream ids from references/voice/Rust-20261204T164847Z-1-001.7z.*', 'Replaces legacy 1,046 Marine VO IDs; raw measured stream IDs (slot mappings live in packs/rust_geralt/char_rust_ids.csv)'),
         ('voice_lines_vox/shared/reference_audio_inventory.csv', 'reference inventory (joined into hoxton_clover, char_rust, char_sydney, regular_vox, robbers_mission_gen)', f"{stats['ref_inv_total']:,} members", f"7z directory inventory: Rust ({stats['ref_inv_rust_char']:,} char_rust + {stats['ref_inv_rust_rob']} robbers_mission_gen), Sydney ({stats['ref_inv_sydney_char']:,} + {stats['ref_inv_sydney_rob']}), Hila ({stats['ref_inv_hila_char']} + {stats['ref_inv_hila_rob']}), Hoxton ({stats['ref_inv_hoxton']}), Clover ({stats['ref_inv_clover']})", 'Primary source of truth for supplied reference audio IDs; rebuilt by tools/inventory_voice_references.py (see REFERENCE_ANALYSIS.md)'),
         ('references/voice/Голос Лоусон.7z', 'provenance (miranda_transcripts; 0 active cuts)', '866 oggs', 'Miranda Lawson\'s own ME2 barks (superseded in active pack by pure Mira MP3 takes in D138)', 'Whisper-transcribed + hand-corrected (see packs/hila_miranda/source_transcripts.csv)'),
         ('references/voice/LAWSON VOICE (PAYDAY 2).7z', 'used (transcripts; pack audio)', '36 mp3s', 'Purpose-authored Mira takes (batch 1) for slots the ME2 barks do not cover', f"{stats['mira_lawson_unique']} unique mp3s across {stats['mira_lawson_shipped']} take rows in takes.csv; Whisper small verified"),
@@ -1067,7 +1065,7 @@ def build_all(emit_xlsx=True, out_dir: Path = OUT_DIR, out_xlsx: Path = OUT_XLSX
              'ref_inv_hila_rob': ref_counts.get(('Hila', 'robbers_mission_gen'), 0),
              'ref_inv_hoxton': ref_counts.get(('Hoxton', 'Hoxton'), 0),
              'ref_inv_clover': ref_counts.get(('Clover', 'Clover'), 0),
-             'char_rust_rob_overlap': sorted({r['id'] for r in read_csv(SHARED / 'char_rust_dedicated.csv')}
+             'char_rust_rob_overlap': sorted({r['id'] for r in targets}
                                               & {r['id'] for r in comm_rob})}
     char_rust_slots_rows = read_csv(GERALT_PACK / 'char_rust_ids.csv') if (GERALT_PACK / 'char_rust_ids.csv').exists() else []
     char_rust_slots = {r['id']: r for r in char_rust_slots_rows if r.get('id')}
@@ -1143,7 +1141,7 @@ def build_all(emit_xlsx=True, out_dir: Path = OUT_DIR, out_xlsx: Path = OUT_XLSX
     stats['rob_no_text'] = sum(1 for r in rob_rows if not r['what'].strip())
     stats['rob_review'] = sum(1 for r in rob_rows if r.get('needs_review') in ('true', 'yes'))
 
-    stats['char_rust'] = len(read_csv(SHARED / 'char_rust_dedicated.csv'))
+    stats['char_rust'] = len(targets)
     def _asr_stats(archive, bank):
         sub = [t for t in transcripts if t['source_archive'] == archive and t['bank'] == bank]
         return len(sub), sum(1 for t in sub if t['transcript'].strip())

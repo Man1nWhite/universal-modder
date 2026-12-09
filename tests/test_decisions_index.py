@@ -97,18 +97,3 @@ def test_a_quoted_example_inside_a_code_span_is_not_a_citation():
     # prose outside a span is untouched, and so is a Python string (no backticks)
     assert record.CITE.findall(record._citable('msg = "D999"')) == ["999"]
     assert record.CITE.findall(record._citable("as decided in D120")) == ["120"]
-
-
-def test_the_implementation_roadmap_is_audited_not_exempted():
-    """The work order is a tracked document like any other: it must be in the set.
-
-    It was exempted by filename for one round, which turned off the audit for every
-    real citation it makes. `_citable` now drops the quoted examples instead.
-    """
-    roadmap = REPO / "docs" / "pd2-las" / "AGENT-ROADMAP.md"
-    assert roadmap.is_file()
-    assert roadmap in record._citers()
-    # and its own text passes the citation rule as written, with no edits
-    numbers = record.CITE.findall(record._citable(roadmap.read_text(encoding="utf-8")))
-    known = {entry["num"] for entry in record.entries()}
-    assert {int(n) for n in numbers} <= known

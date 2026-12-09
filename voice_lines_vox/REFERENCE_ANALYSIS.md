@@ -24,7 +24,7 @@ listening. Counts below are distinct IDs within each listed folder.
 
 | Reference | Archive folders and files | Comparison with current working data |
 |---|---|---|
-| Rust, 3 parts | `char_rust` 1,085; `robbers_mission_gen` 230 | All 1,085 `char_rust` IDs now populate `shared/char_rust_dedicated.csv` and `vo_master/char_rust.csv` (replacing the legacy 1,046 Marine VO list). All 230 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`224` in the kept community slice; `6` archive-only/cross-labeled). |
+| Rust, 3 parts | `char_rust` 1,085; `robbers_mission_gen` 230 | All 1,085 `char_rust` IDs are selected from `shared/reference_audio_inventory.csv` and joined into `vo_master/char_rust.csv` (replacing the legacy 1,046 Marine VO list). All 230 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`224` in the kept community slice; `6` archive-only/cross-labeled). |
 | Sydney, 3 parts | `char_sydney` 1,078; `robbers_mission_gen` 232 | All 1,078 IDs match `vo_master/char_sydney.csv`; the normalized community sheet has 1,037 of them. All 232 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`231` in the kept community slice). |
 | Hila, 2 parts | `char_hila` 887; `robbers_mission_gen` 202 | All 887 IDs match `shared/cuts.csv`; all 202 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`196` in the kept community slice). Archive folder `char_hila` differs from the existing pack's `regular_vox` output path: ID equality does not settle the runtime routing. |
 | Hoxton, `.001` | `Hoxton` 472 | All 472 archive IDs have Whisper drafts in `shared/transcripts.csv` and `vo_master/hoxton_clover.csv`; 148 overlap with Hoxton community mission labels; 0 overlap with the Hoxton community `regular_vox` slice. No runtime bank inferred. |
@@ -54,8 +54,8 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
 - `shared/cuts.csv` and `shared/slots.csv` are Hila replacement routing and semantic decisions, not
   transcripts verified against the new archive. `sheet_id`, intentional vanilla exclusions, and
   Vorbis flags describe earlier evidence and pack-specific decisions.
-- `shared/char_rust_dedicated.csv` indexes all 1,085 primary Rust `char_rust` stream IDs from
-  `Rust-20261204T164847Z-1-001.7z.*`. All **4,492** supplied WAVs across five archive sets
+- `shared/reference_audio_inventory.csv` is the canonical index of the primary Rust `char_rust`
+  stream IDs from `Rust-20261204T164847Z-1-001.7z.*` (select `Rust` + `char_rust`). All **4,492** supplied WAVs across five archive sets
   (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310, `Hoxton` 472, `Clover` 306)
   have been transcribed locally with Whisper small (`faster-whisper`, int8,
   `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside **261**

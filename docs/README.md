@@ -7,7 +7,7 @@ Start with [AGENTS.md](../AGENTS.md) if you are new here: it has one command per
 The field notes (how a game was actually modded) live in [`knowledge/`](../knowledge/INDEX.md);
 this directory holds the project's own guides, audits and evidence.
 
-29 documents, plus the [render and capture index](renders/README.md) (13 archived sets).
+17 documents, plus the [render and capture index](renders/README.md) (11 archived sets).
 
 ## Guides
 
@@ -24,7 +24,6 @@ Handoffs, decisions and format notes for the packs in `dist/`.
 | Document | Path |
 |---|---|
 | [Add or retire a distribution pack](pd2-las/ADD-A-PACK.md) | `pd2-las/ADD-A-PACK.md` |
-| [Agent Implementation Roadmap & Specification](pd2-las/AGENT-ROADMAP.md) | `pd2-las/AGENT-ROADMAP.md` |
 | [pd2-las — decisions, and why](pd2-las/DECISIONS.md) | `pd2-las/DECISIONS.md` |
 | [HANDOFF — where the pd2-las packs stand](pd2-las/HANDOFF.md) | `pd2-las/HANDOFF.md` |
 | [Shipping Geralt's mission lines: the route question, scoped](pd2-las/MISSION_VO_ROUTE.md) | `pd2-las/MISSION_VO_ROUTE.md` |
@@ -39,25 +38,14 @@ Dated sweeps and second passes. Numbers in them are a snapshot of their day: tak
 |---|---|
 | [The Hila VO pack is past the 25 MB cap, and it stays in git](audits/2026-12-07-vo-pack-over-cap.md) | `audits/2026-12-07-vo-pack-over-cap.md` |
 | [Whisper clip check: the shipped Hila `.stream` clips vs `hila_stream_takes.csv`](audits/2026-12-01-whisper-clip-check.md) | `audits/2026-12-01-whisper-clip-check.md` |
-| [Repository stale-surface audit — 2026-11-30](audits/2026-11-30-stale-surface-audit.md) | `audits/2026-11-30-stale-surface-audit.md` |
-| [Review sweep — bugs, gates and the first five minutes of a clone, 2026-11-26](audits/2026-11-26-review-fixes.md) | `audits/2026-11-26-review-fixes.md` |
 | [`references/` — what it holds, what can go, and how to group it (2026-11-26)](audits/2026-11-26-references-inventory.md) | `audits/2026-11-26-references-inventory.md` |
-| [Stale tools, docs and tests — sweep (2026-11-24)](audits/2026-11-24-stale-sweep.md) | `audits/2026-11-24-stale-sweep.md` |
-| [Stale tools, docs and tests — second sweep (2026-11-24)](audits/2026-11-24-stale-sweep-second-pass.md) | `audits/2026-11-24-stale-sweep-second-pass.md` |
 | [Christie rebuild — redo, from a deleted builder back to verifiable bytes (2026-11-14)](audits/2026-11-14-christie-rebuild-redo.md) | `audits/2026-11-14-christie-rebuild-redo.md` |
-| [Christie packs — from-scratch build, then verification of the tracked bytes (2026-11-14)](audits/2026-11-14-christie-from-scratch.md) | `audits/2026-11-14-christie-from-scratch.md` |
 | [What an agent pays to start here, before and after](audits/2026-11-13-agent-entry.md) | `audits/2026-11-13-agent-entry.md` |
-| [Which instruction file each harness loads](audits/2026-11-13-agent-entry/harness-loaders.md) | `audits/2026-11-13-agent-entry/harness-loaders.md` |
 | [Tools that do one job in more than one place](audits/2026-11-12-tool-merge.md) | `audits/2026-11-12-tool-merge.md` |
 | [The tracked packs and the CPU that builds them](audits/2026-11-12-cpu-independence.md) | `audits/2026-11-12-cpu-independence.md` |
-| [Miranda LAS: the busty `.object` and the mip levels of the face and the eyes](audits/2026-11-11-miranda-mips-and-object.md) | `audits/2026-11-11-miranda-mips-and-object.md` |
 | [Repository mistakes — a sweep, 2026-11-05](audits/2026-11-05-repository-mistakes.md) | `audits/2026-11-05-repository-mistakes.md` |
-| [LAS outfit packs — audit, 2026-11-05](audits/2026-11-05-las-pack-audit.md) | `audits/2026-11-05-las-pack-audit.md` |
-| [Heister head-replacement packs — audit, 2026-11-05](audits/2026-11-05-head-pack-audit.md) | `audits/2026-11-05-head-pack-audit.md` |
 | [Second pass over the Garry's Mod tooling: what was wrong, what is better](audits/2026-11-05-gmod-tools-second-pass.md) | `audits/2026-11-05-gmod-tools-second-pass.md` |
-| [LAS/MOOG guide compliance audit — 2026-10-19](audits/2026-10-19-las-guide-compliance.md) | `audits/2026-10-19-las-guide-compliance.md` |
 | [Repository audit and route change — retire the old-model pipeline, start the LAS route](audits/2026-10-18-route-change-audit.md) | `audits/2026-10-18-route-change-audit.md` |
-| [Audit and restart — retire the old-model route, rebuild on Legendary Armour Skins](audits/2026-10-18-old-model-retired-las-restart.md) | `audits/2026-10-18-old-model-retired-las-restart.md` |
 
 ## Renders and captures
 
