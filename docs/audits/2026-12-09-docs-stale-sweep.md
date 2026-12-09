@@ -127,7 +127,7 @@ Run after the edits, on this checkout:
 - `tools/pd2-las/pack_checksum.py` verifies all 8 tracked zips; `tools/pd2-las/fresh.py check` rebuilds
   all 8 and reports "8 of 8 tracked zips are the tracked bytes after a fresh build".
 - `make -sC tools/pd2-las green`: 16 of 16 stages.
-- `um kb check --index` passes (247 notes); `um publish check .` passes (1,180 files, 0 warnings).
+- `um kb check --index` passes (247 notes); `um publish check .` passes (1,181 files, 0 warnings).
 
 On the pull request, `test`, `packs`, `changes` and `smoke (windows-latest)` pass. `smoke
 (macos-latest)` did not run: GitHub could not acquire a hosted macOS runner ("The job was not acquired

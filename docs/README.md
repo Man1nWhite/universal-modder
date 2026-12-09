@@ -7,7 +7,7 @@ Start with [AGENTS.md](../AGENTS.md) if you are new here: it has one command per
 The field notes (how a game was actually modded) live in [`knowledge/`](../knowledge/INDEX.md);
 this directory holds the project's own guides, audits and evidence.
 
-30 documents, plus the [render and capture index](renders/README.md) (13 archived sets).
+31 documents, plus the [render and capture index](renders/README.md) (13 archived sets).
 
 ## Guides
 
@@ -37,6 +37,7 @@ Dated sweeps and second passes. Numbers in them are a snapshot of their day: tak
 
 | Document | Path |
 |---|---|
+| [Prune: dead code and orphan assets — 2026-12-09](audits/2026-12-09-prune.md) | `audits/2026-12-09-prune.md` |
 | [Documentation staleness and redundancy sweep — 2026-12-09](audits/2026-12-09-docs-stale-sweep.md) | `audits/2026-12-09-docs-stale-sweep.md` |
 | [The Hila VO pack is past the 25 MB cap, and it stays in git](audits/2026-12-07-vo-pack-over-cap.md) | `audits/2026-12-07-vo-pack-over-cap.md` |
 | [Whisper clip check: the shipped Hila `.stream` clips vs `hila_stream_takes.csv`](audits/2026-12-01-whisper-clip-check.md) | `audits/2026-12-01-whisper-clip-check.md` |

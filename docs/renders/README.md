@@ -11,8 +11,9 @@ Legacy render folders (`docs/previews/`, `docs/pd2-las/renders/`, and loose imag
   ad-hoc diagnostic renders write into [`pd2-las/diagnostics/`](pd2-las/diagnostics/README.md), the one
   folder in the tree allowed to hold a tool's scratch output. `--out` still overrides the root for a
   one-off, but a render that is worth making is worth committing.
-- **Not renders:** repository UI/README branding lives in `docs/media/`, knowledge-base figures live in
-  `knowledge/**/media/`, and example mod assets live in `examples/`.
+- **Not renders:** repository branding lives in `docs/media/` (the two plugin logos and the badge/icon
+  sets the upstream README used; the nine assets only that README showed were pruned on 2026-12-09),
+  knowledge-base figures live in `knowledge/**/media/`, and example mod assets live in `examples/`.
 
 ## Regenerate the offline sheets
 

@@ -53,7 +53,6 @@ from dataclasses import dataclass
 
 GMA_MAGIC = b"GMAD"
 SUPPORTED_VERSIONS = (1, 2, 3)
-XZ_MAGIC = b"\xfd7zXZ\x00"
 #: `foo.dx90.vtx` is what GMod ships for DX9; older addons carry a DX8 file or
 #: the unified `foo.vtx`. Both are readable, so a model is not missing just
 #: because its VTX is not the DX9 one.

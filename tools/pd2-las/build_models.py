@@ -1205,37 +1205,6 @@ def read_drawable(path, drawable: str = "g_body") -> dict | None:
     return None
 
 
-def segment_fit_report(path, template: "Template", drawable: str = "g_body") -> dict:
-    """Mesh-vs-skeleton fit numbers for a built model (see segment_fit.py).
-
-    ``path`` is a `.model` file or, like `read_drawable`, the file's bytes: a
-    model read out of a pack zip needs no copy on disk to be measured.
-    """
-    import segment_fit as sf
-
-    drawn = read_drawable(path, drawable)
-    if drawn is None:
-        label = path if isinstance(path, (str, Path)) else f"model ({len(path)} bytes)"
-        raise ValueError(f"{label}: no {drawable} drawable")
-    weights = [[(pi, w) for pi, w in zip(bi, bw) if w > 0.0]
-               for bi, bw in zip(drawn["blendindices"], drawn["blendweights"])]
-    # Geometry and inverse binds may intentionally use an authoring rest pose
-    # other than the animation template (Christie's near-idle arms). Measure
-    # against the rest skeleton encoded in the shipped skinbones, not against
-    # a stale template pose that the vertices no longer claim to inhabit.
-    from dataclasses import replace
-    worlds = dict(template.worlds)
-    for name, world in drawn.get("rest_worlds", {}).items():
-        if name in template.name_id:
-            worlds[template.name_id[name]] = world
-    rest_template = replace(template, worlds=worlds)
-    rep = sf.measure(drawn["verts"], weights, drawn["palette"], rest_template)
-    rep["cuffs"] = {b: sf.cuff_distance(drawn["verts"], weights, drawn["palette"],
-                                        rest_template, b)
-                    for b in ("LeftHand", "RightHand")}
-    return rep
-
-
 def audit_model(src) -> list[str]:
     """`atom_problems` over every mesh node of a built model."""
     mf = dm.ModelFile.read_path(src) if isinstance(src, (str, Path)) else src
@@ -1512,50 +1481,6 @@ def assemble_model(template: Template, groups: dict[str, Group],
 
 
 # ------------------------------------------------------------ previews
-
-def preview_from_model(path: Path, out_dir: Path, prefix: str) -> None:
-    import preview as pv
-    mf = dm.ModelFile.read_path(path)
-    faces_by_mat: dict[str, tuple] = {}
-    for s in mf.by_type(dm.MODEL_DATA):
-        md = dm.decode_model_data(s.payload)
-        if md.get("version") != 3:
-            continue
-        gp = dm.decode_passthroughgp(mf.by_id(md["passthroughgp"]).payload)
-        geo = dm.decode_geometry(mf.by_id(gp["geometry"]).payload)
-        topo = dm.decode_topology(mf.by_id(gp["topology"]).payload)
-        mg = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)
-        mat_names = []
-        for mid in mg["material_ids"]:
-            mat = dm.decode_material(mf.by_id(mid).payload)
-            mat_names.append(template_name(mat["name_hash"], mf))
-        verts = geo["verts"]
-        idx = topo["indices"]
-        all_faces = [(idx[i], idx[i + 1], idx[i + 2]) for i in range(0, len(idx), 3)]
-        for atom in md["atoms"]:
-            t0 = atom["base_index"] // 3
-            tris = all_faces[t0:t0 + atom["tri_count"]]
-            mname = mat_names[atom["material_id"]] if atom["material_id"] < len(mat_names) else "mat"
-            faces_by_mat.setdefault(mname, ([], [], []))
-            bucket = faces_by_mat[mname]
-            base = len(bucket[0])
-            # collect verts per face (no welding — simple)
-            for (a, b, c) in tris:
-                for vi in (a, b, c):
-                    bucket[0].append(verts[vi])
-                    bucket[1].append(geo["normals"][vi] if vi < len(geo["normals"]) else (0, 0, 1))
-                bucket[2].append((base, base + 1, base + 2))
-                base += 3
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for mname, (fv, _fn, ff) in faces_by_mat.items():
-        color = (150, 150, 150)
-        for key, col in FACE_COLORS.items():
-            if key in mname or mname.endswith(key):
-                color = col
-        for view in ("front", "side", "iso"):
-            out = out_dir / f"{prefix}_{mname}_{view}.png"
-            pv.render(fv, ff, [color] * len(ff), out, view=view)
-
 
 def template_name(h: int, mf: dm.ModelFile) -> str:
     hl = dm.decode_custom_hashlist(mf.by_type(dm.CUSTOM_HASHLIST)[0].payload)
