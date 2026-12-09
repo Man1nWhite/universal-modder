@@ -1,3 +1,26 @@
+## 2026-12-09 — Retire `Miranda_over_Hila_v2` & prune 39 unused tracked assets (D144)
+
+**The ask.** Prune approved unused repository inputs/helpers (`1, 3, 4, 5, 6`) and retire
+`Miranda_over_Hila_v2.zip` from `dist/` while keeping `Miranda_over_Hila_v3.zip`, the 5 vanilla WAV
+reference archives, and `stylized_anime_female_head.glb` + `image-4.png`.
+
+**Changes (`41` tracked files removed, `~32.8 MB`):**
+
+1. **`Miranda_over_Hila_v2` retired from `dist/` (`8 -> 7` shipped packs):** Removed
+   `dist/Miranda/Miranda_over_Hila_v2.zip` (+ `.sha256`) and its `miranda_v2` build target from
+   `packs.py`, `fresh.py`, `Makefile`, and `tasks.py`. `tools/build_miranda_v2_mod.py` remains as
+   `build_miranda_v3_mod.py`'s shared module and builds into `build/miranda_v2/` via
+   `ensure_miranda_v2()` for v2/v3 regression and BGRA8 icon-header tests; `render_mod_previews.py`
+   now renders from `Miranda_over_Hila_v3.zip`.
+2. **Unused media, textures, PDF, script, and ME2 bark archive pruned:** Deleted 34 orphaned upstream
+   media files in `docs/media/` (keeping `logo.png` and `logo-128.png`), `references/honoka/L_7.dds` +
+   `L_23.dds`, `references/sheets/Syndey Voicelines.pdf` (+ removed `pypdf` and `in_pdf` from
+   `build_vo_master.py`, `pins.txt`, `pyproject.toml`, `recover_env.sh`, and `test.yml`),
+   `tools/audit_voice_rows.py`, and `references/voice/Голос Лоусон.7z` (`0` active cuts since D138).
+   Added `Mira 20261205 3.7z` and `HMF_HED_PROMiranda_Face_Norm.png` to `status.py::INPUTS`, rebuilt
+   `Miranda_Lawson_VO_over_Hila_Stream.zip` (`d422c5e838c9…`, `README.txt` source line updated, audio
+   payloads unchanged), and regenerated `vo_master.xlsx` + `vo_master/*.csv`.
+
 ## 2026-12-09 — VO pack metadata, CSV deal sync, and drift guardrails
 
 **The ask.** Audit docs, CSVs, and embedded VO pack metadata; fix every stale claim and add

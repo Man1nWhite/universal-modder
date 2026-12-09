@@ -48,10 +48,10 @@ from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
-PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
+PACK = dist_path(ROOT, "Miranda_over_Hila_v3.zip")
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 BLEND = ROOT / "references/characters/Miranda.blend"
-PREFIX = "Miranda over Hila v2"
+PREFIX = "Miranda over Hila v3"
 HILA_DIR = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female"
 STEM = "npc_criminal_ecp_female"
 EXPECTED_FILES = {
@@ -104,7 +104,7 @@ def _g_head(model_bytes: bytes) -> dict:
 def test_pack_is_tracked_and_matches_sidecar():
     assert PACK.is_file(), f"{PACK.relative_to(ROOT)} is missing"
     verify_checksum(PACK, ROOT)
-    assert make_target(PACK.stem) == "miranda_v2"
+    assert make_target(PACK.stem) == "miranda_v3"
 
 
 def test_digest_matches_blend_and_counts():
@@ -217,7 +217,7 @@ def test_diffuse_atlas_cutout_alpha_and_icon():
     assert nonzero.size > 1000 and nonzero.max() <= 28
 
     icon = files["guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture"]
-    assert icon[:4] == b"DDS " and len(icon) == 128 + 128 * 128 * 4
+    assert icon[:4] == b"DDS " and icon[84:88] == b"DXT5" and len(icon) == 16_512
 
 
 def test_model_exports_to_glb_and_check_is_clean():
@@ -225,7 +225,7 @@ def test_model_exports_to_glb_and_check_is_clean():
         matcfg = model_to_glb.read_material_configs(src)
         unit = model_to_glb.read_unit(src, f"{PREFIX}/{HILA_DIR}/{STEM}.model", matcfg)
         with tempfile.TemporaryDirectory() as td:
-            out_glb = Path(td) / "miranda_v2.glb"
+            out_glb = Path(td) / "miranda_v3.glb"
             model_to_glb.export_glb(
                 src,
                 unit,
@@ -240,7 +240,7 @@ def test_model_exports_to_glb_and_check_is_clean():
     assert glb[:4] == b"glTF" and len(glb) > 1_000_000
 
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_miranda_v2_mod.py"), "--check"],
+        [sys.executable, str(ROOT / "tools" / "build_miranda_v3_mod.py"), "--check"],
         cwd=ROOT,
         capture_output=True,
         text=True,

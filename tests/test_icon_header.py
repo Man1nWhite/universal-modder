@@ -17,16 +17,16 @@ import sys
 import zipfile
 from pathlib import Path
 
-import pytest
+from PIL import Image
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
+import build_joy_head_mods as joy  # noqa: E402
+import build_miranda_v2_mod as bmv2  # noqa: E402
+
 HEADER = REPO / "references" / "textures" / "icon_header_128x128_bgra8.dds"
-#: the one shipped pack whose icon is still composed under ICON_HEADER (D91); since D141
-#: Arivus, Geralt, and Miranda v3 ship the owner's edited DXT5 icons (test_head_menu_icons)
-V2_PACK = REPO / "dist" / "Miranda" / "Miranda_over_Hila_v2.zip"
 #: a 128x128 uncompressed BGRA8 DDS: 32 bpp, RGB + alpha masks, one level, 65,536 payload bytes
 ICON_PAYLOAD = 128 * 128 * 4
 
@@ -56,11 +56,15 @@ def test_the_header_describes_the_icon_the_packs_ship():
     assert pitch == 128 * 4, "pitch of one 32-bit row"
 
 
-@pytest.mark.skipif(not V2_PACK.is_file(), reason="dist/ is absent from this sandbox snapshot")
-def test_the_shipped_icon_reads_as_the_header_plus_its_own_pixels():
-    """The one composed icon still shipped (Miranda v2) is this header and 65,536 bytes."""
-    with zipfile.ZipFile(V2_PACK) as z:
+def test_composed_icon_reads_as_the_header_plus_its_own_pixels():
+    """`make_character_icon_dds` (and the Miranda v2 intermediate) writes this header + 65,536 bytes."""
+    dummy = Image.new("RGB", (128, 128), (120, 110, 105))
+    dds = joy.make_character_icon_dds(dummy)
+    assert len(dds) == 128 + ICON_PAYLOAD
+    assert dds[:128] == HEADER.read_bytes()
+
+    with zipfile.ZipFile(bmv2.ensure_miranda_v2()) as z:
         name = next(n for n in z.namelist() if n.endswith("icons/characters/ecp_female.texture"))
         icon = z.read(name)
     assert len(icon) == 128 + ICON_PAYLOAD
-    assert icon[:128] == HEADER.read_bytes(), "the pack's icon header is not the tracked header"
+    assert icon[:128] == HEADER.read_bytes(), "the v2 intermediate icon header is not the tracked header"

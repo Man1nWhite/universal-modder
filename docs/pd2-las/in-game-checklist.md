@@ -1,12 +1,11 @@
 # In-game verification checklist
 
-> **2026-12-09:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
-> and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
-> retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
-> 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`,
-> the two VO packs (`Miranda_Lawson_VO_over_Hila_Stream`, `Geralt_VO_over_Rust`), and the D141
-> edited character-menu icons unpacked in `Head_Menu_Icons`.
+> **2026-12-09:** `Miranda_over_Hila_v2` was retired and deleted from `dist/` in favour of
+> `Miranda_over_Hila_v3` (D144), following the earlier retirement of `Miranda_Custom_over_Hila` (v1)
+> and `Miranda_Custom_over_Hila_GLB` (D126, D127) and the 2026-11-29 sweep. What ships now is what
+> this page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v3`,
+> `Arivus_over_Hoxton_v2`, the two VO packs (`Miranda_Lawson_VO_over_Hila_Stream`,
+> `Geralt_VO_over_Rust`), and the D141 edited character-menu icons unpacked in `Head_Menu_Icons`.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -254,7 +253,7 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    turn the character in the lobby and check the base of the neck from front, side and behind. With
    the new Miranda head, also check the pictured beret, tiara and glasses for hair/face intersections;
    the accessory-clearance adjustment is a trial and has not been checked in game.
-   **Open (D136):** with `Miranda_over_Hila_v2` (or v3) as the head, no dotted line may run down
+   **Open (D136):** with `Miranda_over_Hila_v3` as the head, no dotted line may run down
    the centre of the throat and upper chest through the pendant, front on, in the menu or in a
    heist; the pendant's own dark face at the centre of the chest is jewellery, not the seam.
 3. **Gloves.** With the companion installed, check Default and selected gloves in third and first person:
@@ -299,58 +298,35 @@ folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that s
 `Miranda_Custom_over_Hila_GLB` were removed from `dist/Miranda/` on 2026-12-01 after
 `Miranda_over_Hila_v2` superseded v1 in game; the 2026-11-30 captures stay in
 [`docs/renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/`](../renders/miranda/in-game/miranda-custom-over-hila/2026-11-30/README.md).
-Use `Miranda_over_Hila_v2` below for Hila.
+Use `Miranda_over_Hila_v3` below for Hila.
 
-## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (2026-12-01, D124 + D125 — **accepted, done**)
+## `Miranda_over_Hila_v2` — Blender-sculpted hair over Hila (accepted 2026-12-01, **retired 2026-12-09, D144**)
 
-**Done (D126):** the owner's in-game menu frame of 2026-12-01 accepted this build — matched face/neck
-skin tone against `OfficeSuite_over_Bunny`, wavy black hair draping cleanly outside the white shirt
-collar on both sides, blue irises with catchlights, strand lashes, matte black hair. The capture is
-archived in
-[`docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/`](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/README.md);
-the record of the verdict is in [`HANDOFF.md`](HANDOFF.md).
-
-**Raised again 2026-12-05 — the neck part of step 2 is open.** The owner's captures of that build
-over `OfficeSuite_over_Bunny` showed a hard horizontal break at the throat
-([capture](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-05/README.md)). The pack was
-rebuilt with the neck's diffuse gradient and downward normals levelled (D137), and
-`Miranda_over_Hila_v3` — the same head with the supplied face normal tile — was rebuilt with it.
-Steps 1, 3 and 4 stand as checked. The rebuild has not been in game.
-
-Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract the `Miranda over Hila v2`
-folder into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
-
-1. **Hair drape over Hila's collar and shoulders (D124/D125).** Rotate Hila in the character menu and test
-   both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair drapes cleanly
-   outside the neck (including during head-turn idle poses on the left side) and outside the white
-   shirt collar tips, jacket lapels, and shoulders on both sides with no clipping, and follows
-   `Spine2` smoothly when her head turns.
-2. **Skin-tone continuity with `OfficeSuite_over_Bunny` (D125).** The head, neck, and upper-chest
-   seam under lobby and heist key lights: `face`, `neck`, and `scalp` are skin-masked to Honoka's
-   `L_3.dds` body tone while keeping D118 brows, lips, eyes, lashes, and hair untouched.
-   **Open (D137):** worn over `OfficeSuite_over_Bunny`, the throat must shade continuously into
-   the chest — no horizontal tone or shading break under the jaw, in the menu and in heist
-   light, front and three-quarter. A soft shadow in the jaw's own fold is expected; a line is
-   not.
-3. **Face, eyes, lashes, hair shader, and icon.** D118 eye/lash/hair appearance (blue irises, strand
-   lashes, matte raven-black hair with no wet-plastic glare) and BlackMarket portrait icon (`v2` keeps
-   its auto-rendered BGRA8 icon; `Miranda_over_Hila_v3` installs the D141 owner-edited DXT5 icon).
-4. **Accessories.** Sunglasses, beret, and masks against the wider hair temples and sides.
+**Retired (D144):** `Miranda_over_Hila_v2.zip` was removed from `dist/Miranda/` on 2026-12-09 in
+favour of `Miranda_over_Hila_v3.zip`, which carries the identical Blender-sculpted head geometry,
+skin-matched diffuse, and D137 neck levelling plus `HMF_HED_PROMiranda_Face_Norm.png` face normals
+and the D141 owner-edited DXT5 menu icon (`tools/build_miranda_v2_mod.py` still builds the v2
+intermediate under `build/miranda_v2/` on demand). The 2026-12-01 and 2026-12-05 captures stay in
+[`docs/renders/miranda/in-game/miranda-over-hila-v2/`](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/README.md);
+the record of the verdict is in [`HANDOFF.md`](HANDOFF.md). Use `Miranda_over_Hila_v3` below.
 
 ## `Miranda_over_Hila_v3` & D141 edited menu icons (`Head_Menu_Icons`) — **open**
 
-Pack to install (in place of `Miranda over Hila v2`, never alongside it):
-`dist/Miranda/Miranda_over_Hila_v3.zip` → extract `Miranda over Hila v3` into
+Pack to install: `dist/Miranda/Miranda_over_Hila_v3.zip` → extract `Miranda over Hila v3` into
 `PAYDAY 2\\assets\\mod_overrides\\`. (`dist/Icons/Head_Menu_Icons.zip` is the standalone `.dds`
 resource bundle of the three icons and is not installed into `PAYDAY 2` directly, D140.)
 
-1. **Face normal map (`HMF_HED_PROMiranda_Face_Norm.png`) & D137 throat junction.** Same geometry,
-   skin-matched diffuse, and D137 neck levelling as `Miranda_over_Hila_v2`, with the `face` tile of
-   `head_nm.texture` replaced by `references/textures/HMF_HED_PROMiranda_Face_Norm.png`. Check face
-   key-light shading (nose, brow, lips, cheeks, and face-to-neck seam) and the throat junction over
-   `OfficeSuite_over_Bunny`.
-2. **Owner-edited DXT5 character-menu icons (D141).** Open the BlackMarket character-select grid with
-   `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust`, and `Miranda_over_Hila_v3` installed: confirm
-   each character tile renders its edited 128×128 DXT5 portrait cleanly with crisp alpha and no mip or
-   compression artifacts (`Miranda_over_Hila_v2` intentionally retains its unedited BGRA8 icon).
+1. **Hair drape over Hila's collar and shoulders (D124/D125 — accepted on v2).** Rotate Hila in the
+   character menu and test both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower
+   hair drapes cleanly outside the neck and outside the white shirt collar tips, jacket lapels, and
+   shoulders on both sides with no clipping, and follows `Spine2` smoothly when her head turns.
+2. **Face normal map (`HMF_HED_PROMiranda_Face_Norm.png`) & D137 throat junction.** Same geometry,
+   skin-matched diffuse, and D137 neck levelling as `v2`, with the `face` tile of `head_nm.texture`
+   replaced by `references/textures/HMF_HED_PROMiranda_Face_Norm.png`. Check face key-light shading
+   (nose, brow, lips, cheeks, and face-to-neck seam) and confirm the throat shades continuously into
+   the chest over `OfficeSuite_over_Bunny` with no horizontal break under the jaw (D137).
+3. **Owner-edited DXT5 character-menu icons (D141) & accessories.** Open the BlackMarket character-select
+   grid with `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust`, and `Miranda_over_Hila_v3` installed:
+   confirm each character tile renders its edited 128×128 DXT5 portrait cleanly with crisp alpha and no
+   mip or compression artifacts, and check sunglasses, beret, and masks against the hair temples and sides.
 

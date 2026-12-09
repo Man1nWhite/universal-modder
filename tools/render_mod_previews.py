@@ -942,10 +942,10 @@ def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
 
 
 def render_miranda_v2_sheet(out_path: Path) -> Image.Image:
-    """`Miranda_over_Hila_v2` preview sheet: portrait, 3/4, back collar/hair, full rig + icon."""
+    """`Miranda_over_Hila_v3` preview sheet: portrait, 3/4, back collar/hair, full rig + icon."""
     ecp = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
     return render_heister_head_sheet(
-        "Miranda_over_Hila_v2.zip",
+        "Miranda_over_Hila_v3.zip",
         f"{ecp}.model",
         f"{ecp}_head_df.texture",
         f"{ecp}_head_df.texture",
@@ -953,8 +953,8 @@ def render_miranda_v2_sheet(out_path: Path) -> Image.Image:
         "g_head",
         (64, 58, 52),
         (48, 44, 42),
-        "Miranda_over_Hila_v2 — the Blender-sculpted head over Hila (D124/D125)",
-        "Head only: Honoka skin match + hair draped outside neck/collar | Flat suit stand-in | Offline render",
+        "Miranda_over_Hila_v3 — the Blender-sculpted head over Hila (D123–D125/D137/D141)",
+        "Head only: Honoka skin match + face normals + hair draped outside neck/collar | Offline render",
         out_path,
         portrait=(176.0, 10.6),
     )

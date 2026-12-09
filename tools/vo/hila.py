@@ -24,7 +24,6 @@ from .config import ExtraStreamBank, StreamMod
 from .takes import parse_splits
 
 CUTS = ROOT / "voice_lines_vox/shared/cuts.csv"
-ARCHIVE = ROOT / "references/voice/Голос Лоусон.7z"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
@@ -510,8 +509,7 @@ CONTENTS
 
 Source archives: references/voice/LAWSON VOICE (PAYDAY 2).7z,
   references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z,
-  references/voice/Mira 20261205 3.7z
-  (references/voice/Голос Лоусон.7z kept for provenance; 0 ME2 OGGs active)
+  references/voice/Mira 20261205 3.7z (100% pure Mira MP3 takes; 0 ME2 OGGs active)
 Mapping: voice_lines_vox/shared/cuts.csv, voice_lines_vox/packs/hila_miranda/mission_cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
@@ -888,13 +886,11 @@ def refresh_pieces(out: Path | None = None) -> int:
     same heuristic the manifest uses (as take 1).
     """
     dest = out or PIECES
-    if not ARCHIVE.is_file():
-        raise SystemExit(f"missing {ARCHIVE}")
     oggs = (
-        clips_mod.list_7z_members(ARCHIVE, ".ogg")
-        + clips_mod.list_7z_members(MIRA_ARCHIVE, ".mp3")
+        clips_mod.list_7z_members(MIRA_ARCHIVE, ".mp3")
         + clips_mod.list_7z_members(MIRA_2026_12_05_ARCHIVE, ".mp3")
         + clips_mod.list_7z_members(MIRA_2026_12_05_B2_ARCHIVE, ".mp3")
+        + clips_mod.list_7z_members(MIRA_2026_12_05_B3_ARCHIVE, ".mp3")
     )
     rows = manifest_rows(load_cuts(), load_picks(), oggs, load_splits())
     buf = io.StringIO()
@@ -915,7 +911,6 @@ CONFIG = StreamMod(
     fit_csv=FIT,
     transcripts_csv=TR,
     archives=(
-        (ARCHIVE, ".ogg"),
         (MIRA_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_B2_ARCHIVE, ".mp3"),

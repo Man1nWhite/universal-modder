@@ -19,7 +19,7 @@
     bunny FPS rig space inside `co_box`, and cut at the `Arm` joints with no weight above them
     (D134): the sleeves end in an open rim at the shoulder, as vanilla's do.
   - [`officesuite_over_bunny_posed_sheet.png`](officesuite_over_bunny_posed_sheet.png): six-panel
-    verification sheet showing (1) `Miranda_over_Hila_v2` head + `OfficeSuite_over_Bunny` collar seam,
+    verification sheet showing (1) `Miranda_over_Hila_v3` head + `OfficeSuite_over_Bunny` collar seam,
     (2) posed 3-weight LBS deformation with `40°` `ForeArmRoll` twist, (3) posed `s_body` shadow caster
     under strict `SKINNED_1WEIGHT` (`idx0`), (4) clay relighting with `acc_bunny_nm.texture` +
     `uvdir_u`/`uvdir_v` tangent-space relief, (5) Sydney's real `g_hands` glove paired with the watch

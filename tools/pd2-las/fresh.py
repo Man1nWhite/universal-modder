@@ -54,9 +54,7 @@ BUILDERS = {
     "voices_geralt": ["tools/build_vo_mod.py", "--mod", "geralt"],
     # The XPS head-only pack (Geralt_Armor_over_Rust; Miranda v1 retired in D126).
     "xps_heads": ["tools/build_xps_head_mods.py"],
-    # Reads the tracked Blender digest and D118 Miranda textures; independent of other builders.
-    "miranda_v2": ["tools/build_miranda_v2_mod.py"],
-    # v2's head plus the HMF_HED_PROMiranda_Face_Norm.png face normals; same inputs as miranda_v2.
+    # v2's Blender-sculpted head plus HMF_HED_PROMiranda_Face_Norm.png face normals & D141 icon (standalone v2 retired).
     "miranda_v3": ["tools/build_miranda_v3_mod.py"],
     # The icon bundle: unpacks the owner-edited icons of references/ (D140); reads no other pack.
     "head_icons": ["tools/build_head_menu_icons.py"],

@@ -11,9 +11,9 @@ of them.
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSuite body as a native
 outfit over Hop to It (`OfficeSuite_over_Bunny`), the XPS head pack over Rust
-(`Geralt_Armor_over_Rust`, D113, accepted in game), the Blender-sculpted Miranda heads over Hila
-(`Miranda_over_Hila_v2`, D124–D126/D137, superseding the v1 XPS head `Miranda_Custom_over_Hila`, and
-`Miranda_over_Hila_v3` with the owner's `HMF_HED_PROMiranda_Face_Norm.png` face normals, D137/D141),
+(`Geralt_Armor_over_Rust`, D113, accepted in game), the Blender-sculpted Miranda head over Hila
+(`Miranda_over_Hila_v3`, D124–D126/D137/D141, superseding `Miranda_Custom_over_Hila` and the standalone
+`Miranda_over_Hila_v2` zip with `HMF_HED_PROMiranda_Face_Norm.png` face normals and edited menu icon),
 a head replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
 the standalone bundle of owner-edited character-menu icons (`Head_Menu_Icons`, D140),
 and the fork's audio — Miranda Lawson's voice over Hila (`rb21`) via `1,062` Wwise IMA ADPCM `.stream`
@@ -31,16 +31,16 @@ pack is installed and what the pipelines share.
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Geralt](dist/Geralt/), [Arivus](dist/Arivus/) and [Icons](dist/Icons/). The Miranda folder holds
-  the OfficeSuite body over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2`
-  and `Miranda_over_Hila_v3` heads over Hila, and the voice swap; [Icons](dist/Icons/) holds
+  the OfficeSuite body over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v3`
+  head over Hila, and the voice swap; [Icons](dist/Icons/) holds
   `Head_Menu_Icons.zip`, the owner-edited blackmarket menu icons of `Arivus_over_Hoxton_v2`,
   `Miranda_over_Hila_v3`, and `Geralt_Armor_over_Rust`, unpacked as `.dds` files (D140) — the same
   bytes those three head packs now install in-game (D141). The retired
   lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
   the L4D2 over-Hila head pack, both Geralt v2 hairstyle packs and the split-head Rust pack on
-  2026-11-29, and `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on
-  2026-12-01 (D126, D127); `OfficeSuite` lives on as a build intermediate under `build/` (inside
-  `OfficeSuite_over_Bunny.zip`) and git history keeps the rest.
+  2026-11-29, `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on
+  2026-12-01 (D126, D127), and standalone `Miranda_over_Hila_v2.zip` on 2026-12-09 in favour of `v3`;
+  `OfficeSuite` and `Miranda_over_Hila_v2` live on as build intermediates under `build/` and git history keeps the rest.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Active pack
   and capture renders live in [`docs/renders/`](docs/renders/README.md).

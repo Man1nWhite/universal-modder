@@ -25,8 +25,8 @@ From the repository root, after preparing the environment described in
 ```
 
 The first command renders the tracked model sheets: `OfficeSuite_over_Bunny` (full-body, FPS arms and the
-posed comparison), `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust` (head-only XPS), `Miranda_over_Hila_v2`
-(Blender-sculpted Hila head; `Miranda_over_Hila_v3` shares the same mesh and diffuse), the D75 wrist junction
+posed comparison), `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust` (head-only XPS), `Miranda_over_Hila_v3`
+(Blender-sculpted Hila head under `miranda/model/over-hila-v2/`; `Miranda_over_Hila_v2` was retired from `dist/` in D144), the D75 wrist junction
 (`--only-wrist`), and the contact sheet of every image tracked here (`--only-all-renders`, written
 last so it indexes the tree as the run leaves it). The retired lines' sheets and their standalone
 diagnostic renderers are gone with them (D115, D120, D126). The second renders the two XPS head plans' fit —

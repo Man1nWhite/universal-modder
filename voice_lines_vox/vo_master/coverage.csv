@@ -18,9 +18,7 @@ reference inventory — 5 archives,"4,492 WAV members","shared/reference_audio_i
 Hoxton/Clover — Whisper small drafts,Hoxton 472/472 · Clover 306/306,hoxton_clover tab: 244 community mission-text labels for comparison; archive folder is not a validated runtime bank
 char_sydney — CSV,"1,037 ids (0 needs_review)",the complete written-up dedicated bank
 char_sydney — .docx,"1,077 ids (a fuller sheet, not a duplicate; table 0 only — table 1 is mission chatter, in the robbers tab)","41 ids beyond the CSV; overlap with CSV is 1,036; 1 CSV-only id"
-char_sydney — .pdf,"1,077 ids",printed edition of the .docx (both tables); the char_sydney tab holds the char_sydney share; text not re-parsed
 char_sydney — union in this workbook,"1,078 ids",what the char_sydney tab holds; flags say which source has each
-char_sydney — pdf-only ids (no line text anywhere),0,the print adds no id beyond the .docx; flags only
 robbers_mission_gen — Sydney .docx lines,"224 rows (145 backfilled community audio-only rows, 1 new id)",Sydney-voiced mission chatter from the same .docx; 223 of the 224 sit in the community export
 packs — Miranda_Lawson_VO_over_Hila_Stream,1062 .stream files (860 regular_vox + 202 robbers_mission_gen) + 7 .ogg · 85 regular_vox + 41 mission slots,"regular_vox ADPCM route heard in game 2026-11-25 (user); D138 (Mira 20261205 2.7z) + D139 (Mira 20261205 3.7z) — 100% pure Mira MP3 (0 ME2 OGGs, 0 regular_vox left_vanilla, 0 mission pending vanilla; rebuilt bytes awaiting re-check)"
 packs — Geralt_VO_over_Rust,36 .ogg files · 29 slots + 2 callouts · 45 bark events on rb16,BeardLib <Sounds> + Lua XAudio lifecycle fix (D99); uncovered Rust lines stay vanilla
