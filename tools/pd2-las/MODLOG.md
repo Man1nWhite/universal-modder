@@ -1,3 +1,28 @@
+## 2026-12-09 — the Miranda cross-reference: does Hila already say it?
+
+**The ask.** "Cross reference with Miranda VO. I need a csv table."
+
+**What changed.** `tools/geralt_miranda_crossref.py` joins the Geralt recording brief
+(`geralt_recording_needs.csv`) to the Miranda pack (`packs/hila_miranda/takes.csv`,
+`shared/cuts.csv`) slot by slot and writes `voice_lines_vox/miranda_geralt_crossref.csv` (one row
+per slot: Rust line count and length window, Geralt's take or the line to record, Miranda's takes
+and clips, a verdict, whether the clip is a usable reference, and what to do) plus
+`voice_lines_vox/GERALT_MIRANDA_CROSSREF.md` (the same, grouped by action). `--check` is a stage
+in `tools/pd2-port/check_all.py --full`; `tests/test_geralt_miranda_crossref.py` pins the joins and
+the verdicts. Reads only.
+
+**What it finds.** 85 slots, 54 still to record. 52 of those have a Miranda line that says the
+same thing (38 "same line", 14 "same idea", the rest "different words" worth following) and can be
+played as the reference for the take; 2 do not (`spot.generic` ships four unrelated one-off lines,
+`mark.generic` ships the camera mark again). Of the 30 shipped slots, 1 is a deliberate name split
+(`call_teammate.hoxton`: Mira says "Arivus!", Geralt says "Hoxton.") and 1 is Miranda's clip running
+long (`revive.critical`). `call_teammate.rust` stays vanilla on both counts.
+
+**Not claimed.** No audio was heard: the verdicts are word-overlap rules over the packs' own text
+(Geralt's is intent, its `clip_text` is blank by design), and a matching Miranda clip is a
+*reference*, not a clip to ship — shipping it would put Hila's voice in Geralt's mouth. Rust's 230
+mission lines are deliberately out of the table: no routing exists for them.
+
 ## 2026-12-09 — the Geralt-over-Rust recording brief: what Rust still says in vanilla
 
 **The ask.** "Geralt over Rust VO. I need a table what I need to record to replace vanilla."

@@ -226,6 +226,7 @@ def test_green_runs_what_the_test_workflow_runs():
         r"^python tools/gen_docs_index\.py --check$": '"gen_docs_index.py"), "--check"]',
         r"^python tools/build_vo_master\.py --check$": '"build_vo_master.py"), "--check"]',
         r"^python tools/geralt_rust_record_brief\.py --check$": '"geralt_rust_record_brief.py"), "--check"]',
+        r"^python tools/geralt_miranda_crossref\.py --check$": '"geralt_miranda_crossref.py"), "--check"]',
     }
     for command in commands:
         groups = re.match(r"^\./bin/um --help && for g in (.+); do \./bin/um \$g --help > /dev/null; done$", command)

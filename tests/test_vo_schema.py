@@ -28,6 +28,8 @@ VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-N
 EXPECTED_CSVS = {
     # the generated recording brief's table: out of a spreadsheet, one row per slot
     "geralt_recording_needs.csv",
+    # ... and the cross-reference of that table against the Miranda pack, same shape of use
+    "miranda_geralt_crossref.csv",
     "shared/char_rust_dedicated.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
