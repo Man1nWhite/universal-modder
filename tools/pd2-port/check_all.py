@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         results.append(stage("Geralt recording brief is fresh", [str(ROOT / "tools" / "geralt_rust_record_brief.py"), "--check"]))
         results.append(stage("Miranda cross-reference is fresh", [str(ROOT / "tools" / "geralt_miranda_crossref.py"), "--check"]))
         results.append(stage("Geralt recording sheet is fresh", [str(ROOT / "tools" / "geralt_recording_sheet.py"), "--check"]))
+        results.append(stage("Geralt mission sheet is fresh", [str(ROOT / "tools" / "geralt_mission_sheet.py"), "--check"]))
         results.append(stage("knowledge base", ["-m", "um", "kb", "check", "--index"]))
         results.append(stage("nothing that shouldn't ship", ["-m", "um", "publish", "check", "."]))
         # One run of the suite serves both stages: -rsxX adds the skip and xfail lines that the budget

@@ -1,3 +1,39 @@
+## 2026-12-09 — the mission lines: 230 ids the bark sheet could not see
+
+**The ask.** "No mission lines? Keycard, crowbar, getaway car?"
+
+**They were missing, and for a structural reason.** The recording sheet is keyed by *slot*, and a
+slot is reached by `<redirect id=EVENT>` — one clip per event code. Mission lines are not events:
+`robbers_mission_gen` holds **230 files, one numeric id each**, and the pack's `<Sounds>` route
+reaches none of them. The bark sheet was not incomplete on its own terms; it was answering a
+different question. Rust's mission bank is a second, id-keyed bank, and it needed its own sheet.
+
+**What changed.**
+1. `tools/geralt_mission_sheet.py` (new, `--check` in `green`) reads the 230 Rust rows of
+   `vo_master/robbers_mission_gen.csv`, the tracked `shared/reference_audio_inventory.csv` for the
+   exact length, and Miranda's `mission.*` clips from `packs/hila_miranda/mission_takes.csv` for
+   the vocabulary each mission intent carries. It writes `voice_lines_vox/geralt_mission_takes.csv`
+   (12 columns) and `voice_lines_vox/GERALT_MISSION_SHEET.md`.
+2. **230 lines are 196 recordings.** Identical lines share a take — "Got it." is 4 ids, "That's
+   all" 3, "We're in" 3 — so `take_group` / `shares_take_with` collapse them instead of asking for
+   the same words twice.
+3. **104 group, 126 do not.** Grouping is content-word overlap >= 0.5 against Miranda's clips for
+   the 41 `mission.*` slots; 104 lines land on **25** of them. The other 126 ("Find him!", "There
+   she is", "Kaboom!", "Right", "Okay") have **no slot to land on**, and the sheet says `ungrouped`
+   with the reason rather than inventing one. That is the decision the note leaves open, not a gap
+   in the extraction.
+4. `docs/pd2-las/MISSION_VO_ROUTE.md` scopes the build half: the mission bank needs a second
+   `ExtraStreamBank` (the same wiring the Hila pack does for its 202 ids), the id → line map is
+   *already* measured from Rust's archive, and no `char_rust` re-key (D76) is needed for a
+   mission-only pack — the builder writes exactly the `cuts_csv` it is given.
+5. **The route is a lead, not a decision.** `mission_slot` is word overlap with a human-curated
+   sheet for the *other* pack; nothing in the build reads it yet.
+
+**Guards.** `tests/test_geralt_mission_sheet.py`: every Rust mission line is one row, the length is
+the measured `bytes / (rate x 2)` (checked against all 1,085 durations `char_rust` measures), a
+grouping is only claimed at score >= 0.5, and identical lines never produce two takes.
+`tests/test_vo_schema.py` now expects the new CSV.
+
 ## 2026-12-09 — the recording depth: 75 takes was too thin (D-level correction)
 
 **The ask.** "Only 76 lines? I still find 75 suspicious - I recorded way more for Miranda."

@@ -56,7 +56,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D134](#d134--officesuite_over_bunnys-first-person-arms-start-at-the-arm-joints-and-are-bound-to-the-arm-chains-alone), [D136](#d136--officesuite_over_bunnys-body-skin-is-stitched-shut-on-the-centre-plane), [D137](#d137--miranda_over_hila_v2s-neck-meets-the-body-without-a-tone-or-shading-step), [D140](#d140--head_menu_icons-ships-the-three-head-packs-menu-icons-as-one-dds-bundle), [D141](#d141--the-three-edited-head-packs-install-the-owners-edited-menu-icons)
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams), [D138](#d138--wire-mira-20261205-27z-112112-takes-pure-mira-regular_vox--robbers_mission_gen-expansion), [D139](#d139--wire-mira-20261205-37z-31-files-30-take-rows-robbers_mission_gen-202202-and-the-call_teammateclover-lira-pool)
-, [D142](#d142--the-clover-callout-is-the-generic-hey-you-again-the-lira-takes-do-not-ship)
+, [D142](#d142--the-clover-callout-is-the-generic-hey-you-again-the-lira-takes-do-not-ship),
+  [D143](#d143--the-mission-bank-is-a-second-sheet-keyed-by-id-not-a-gap-in-the-bark-sheet)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -2781,6 +2782,40 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; offline
   verified; **not yet ear-verified in game**. D139's point 2 is superseded by this entry —
   its record, and the `robbers_mission_gen` completion it decided, stand.
+
+### D143 — The mission bank is a second sheet, keyed by id, not a gap in the bark sheet
+
+- **Decided:** 2026-12-09, on the user's ask: "No mission lines? Keycard, crowbar, getaway car?"
+  (asked after the bark sheet shipped 146 takes over 56 slots).
+- **Decision:**
+  1. **Two banks, two sheets.** The bark sheet (`geralt_recording_takes.csv`) is keyed by slot,
+     and a slot is reached by `<redirect id=EVENT>` — one clip per event code. Rust's
+     `robbers_mission_gen` bank is 230 files keyed by numeric id with no event at all, so the
+     `<Sounds>` route cannot reach it. `tools/geralt_mission_sheet.py` writes the second sheet,
+     `geralt_mission_takes.csv`, one row per mission line.
+  2. **All 230 lines are covered.** 126 of them do not group against a Miranda `mission.*` intent;
+     they are emitted as `grouping=ungrouped` with the reason, never dropped and never given an
+     invented slot. 104 group on 25 of Miranda's 41 mission slots by content-word overlap >= 0.5 —
+     a **lead** for review, explicitly not a routing decision.
+  3. **196 takes, not 230.** Identical lines share a recording ("Got it." x4, "That's all" x3,
+     "We're in" x3); `take_group`/`shares_take_with` express that, so the session is not asked to
+     say the same words twice.
+  4. **Length is measured, not estimated.** Every row carries `bytes / (rate_hz x 2)` from
+     `shared/reference_audio_inventory.csv` (PCM, 16-bit mono); the formula reproduces all 1,085
+     durations `char_rust` already measures to within 1 ms.
+  5. **The route is scoped in writing, not built.** `docs/pd2-las/MISSION_VO_ROUTE.md` records that
+     a mission bank needs a second `ExtraStreamBank` (the wiring the Hila pack already does for
+     its 202 ids), and that a **mission-only pack needs no `char_rust` re-key (D76)** — the builder
+     writes exactly the one `cuts_csv` it is given. No builder change ships in this decision.
+- **Held to:** `tests/test_geralt_mission_sheet.py` (row coverage, measured length vs the 1,085
+  known durations, the >= 0.5 grouping threshold and the empty slot on ungrouped rows, no
+  duplicate take), `tests/test_vo_schema.py` (`EXPECTED_CSVS`), and the generator's `--check` in
+  `python tools/pd2-port/check_all.py green`.
+- **Source:** `tools/geralt_mission_sheet.py`, `vo_master/robbers_mission_gen.csv`,
+  `packs/hila_miranda/mission_takes.csv`, `shared/reference_audio_inventory.csv`,
+  `tools/pd2-las/MODLOG.md` ("the mission lines"); D76, D139, D142.
+- **Status:** sheets generated and gated; route documented, pack not built; grouping needs the
+  owner's review before any mission slot is wired.
 
 ## Environment, tests and documents
 
