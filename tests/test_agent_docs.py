@@ -237,3 +237,15 @@ def test_green_runs_what_the_test_workflow_runs():
             assert evidence[0] in source, f"the workflow runs `{command}`; `green` does not"
         else:
             assert setup.match(command), f"the workflow runs `{command}`: add it to check_all.py --full, or to this test's setup"
+
+
+def test_tag_pushes_rebuild_packs_and_active_docs_do_not_pin_the_pack_count():
+    """Release tags must verify the shipped bytes; counts belong to the pack table, not prose."""
+    yaml = pytest.importorskip("yaml")
+    workflow = yaml.safe_load((REPO / ".github" / "workflows" / "test.yml").read_text())
+    condition = workflow["jobs"]["packs"]["if"]
+    assert "refs/tags/" in condition and "refs/heads/main" in condition
+    for rel in ("docs/ci.md", "docs/pd2-las/AGENT-ROADMAP.md", "docs/pd2-las/DECISIONS.md",
+                "tools/pd2-las/README.md", ".github/workflows/test.yml"):
+        text = (REPO / rel).read_text()
+        assert not re.search(r"\b(?:all|every)\s+(?:seven|8|7)\s+(?:tracked\s+)?(?:packs|ZIPs|zips)\b", text), rel

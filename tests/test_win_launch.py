@@ -1,6 +1,8 @@
 """`um win launch <exe>` must start the game in the exe's own folder (games open their data files relative to
 the working directory; Tomb Raider: Legend dies with "Failed to open BIGFILE.000" otherwise) — and must not
 go through cmd.exe, which re-parsed `&` and friends as command separators."""
+import pytest
+
 from um import win
 
 
@@ -66,9 +68,47 @@ def test_launch_under_wsl_uses_the_linux_path_and_parent(monkeypatch):
 
 def test_launch_steam_url_has_no_directory(monkeypatch):
     calls = []
-    monkeypatch.setattr(win.subprocess, "run", lambda cmd, **kw: calls.append(cmd))
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        return win.subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+    monkeypatch.setattr(win.subprocess, "run", run)
     monkeypatch.setattr(win, "is_windows", lambda: False)   # otherwise this calls the real os.startfile / ShellExecute
-    monkeypatch.setattr(win, "is_wsl", lambda: False)
+    monkeypatch.setattr(win, "is_wsl", lambda: True)
     win.launch("105600", [], steam=True)
     assert calls and "/D" not in calls[0]
     assert calls[0][-1].startswith("steam://")
+
+
+def test_launch_steam_refuses_a_non_numeric_or_empty_appid(monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(win.subprocess, "run", lambda *a, **kw: calls.append(a))
+    monkeypatch.setattr(win, "is_windows", lambda: False)
+    monkeypatch.setattr(win, "is_wsl", lambda: True)
+    for target in ("", "0", "-1", "105600/../../x", "105600 & calc", "105600\nwhoami"):
+        with pytest.raises(SystemExit):
+            win.launch(target, [], steam=True)
+    assert "appid" in capsys.readouterr().err
+    assert calls == []
+
+
+def test_launch_outside_windows_and_wsl_is_rejected_before_spawning(monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(win.subprocess, "Popen", lambda *a, **kw: calls.append(a))
+    monkeypatch.setattr(win, "is_windows", lambda: False)
+    monkeypatch.setattr(win, "is_wsl", lambda: False)
+    with pytest.raises(SystemExit):
+        win.launch("game.exe", [])
+    assert "Windows games" in capsys.readouterr().err
+    assert calls == []
+
+
+def test_launch_steam_reports_a_failed_wsl_interop_call(monkeypatch, capsys):
+    monkeypatch.setattr(win, "is_windows", lambda: False)
+    monkeypatch.setattr(win, "is_wsl", lambda: True)
+    monkeypatch.setattr(win.subprocess, "run", lambda cmd, **kw:
+                        win.subprocess.CompletedProcess(cmd, 1, b"", b"cmd.exe not found"))
+    with pytest.raises(SystemExit):
+        win.launch("105600", [], steam=True)
+    assert "could not launch Steam" in capsys.readouterr().err

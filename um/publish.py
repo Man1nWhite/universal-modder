@@ -71,7 +71,8 @@ def user_path(text: str) -> str | None:
 
 CODE_EXT = {".cs", ".c", ".cpp", ".h", ".hpp", ".py", ".lua", ".js", ".ts", ".rs", ".java", ".kt", ".gd", ".rpy", ".psc", ".gml",
             ".hlsl", ".glsl", ".as", ".vb", ".il"}
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "obj", ".vs", ".idea"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+             "build", "obj", ".vs", ".idea"}
 TEXT_EXT = {".cs", ".c", ".cpp", ".h", ".hpp", ".py", ".lua", ".js", ".ts", ".json", ".toml", ".ini", ".cfg", ".txt", ".md", ".xml",
             ".yaml", ".yml", ".rs", ".java", ".kt", ".gd", ".rpy", ".psc", ".sh", ".ps1", ".bat", ".gml", ".hlsl", ".glsl", ".env"}
 ARCHIVE_EXT = {".pak", ".utoc", ".ucas", ".bsa", ".ba2", ".vpk", ".rpf", ".pck", ".assets", ".bundle", ".sga", ".big", ".wad", ".bdt", ".archive", ".7z", ".rar", ".zip", ".tgz", ".tar"}
@@ -116,7 +117,8 @@ def provenance_notes(files: list[Path], limit_mb: int = 2) -> str:
 def is_suspicious_filename(name: str) -> bool:
     """Filenames that often leak secrets or are accidental redistributions."""
     lower = name.lower()
-    return any(lower.endswith(ext) for ext in (".pem", ".key", ".p12", ".pfx")) or lower in (".env", ".env.local")
+    return (any(lower.endswith(ext) for ext in (".pem", ".key", ".p12", ".pfx"))
+            or lower == ".env" or lower.startswith(".env.") or lower.endswith(".env") or ".env." in lower)
 
 
 def check(mod: str, game: str | None = None) -> int:
@@ -155,6 +157,8 @@ def check(mod: str, game: str | None = None) -> int:
         rel = f.relative_to(root).as_posix()        # same report on every OS (Windows would print src\Mod.cs)
         name = f.name.lower()
         is_dotenv = name == ".env" or name.startswith(".env.") or name.endswith(".env") or ".env." in name
+        if is_suspicious_filename(name) and not is_dotenv:
+            fails.append(f"suspicious filename (private key or certificate): {rel}")
         if is_dotenv:
             fails.append(f"env file (secrets?): {rel}")
         if f.suffix.lower() in ARCHIVE_EXT and f.stat().st_size > 5 << 20 and name not in notes:

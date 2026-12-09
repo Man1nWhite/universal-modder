@@ -27,7 +27,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from um.common import die, parse_size
+from um.common import die, parse_size, safe_component, safe_output_path
 
 DEFAULT_URL = "http://127.0.0.1:8188"
 NEGATIVE = "blurry, low quality, jpeg artifacts, watermark, text, signature"
@@ -209,13 +209,17 @@ def outputs(history: dict) -> list[dict]:
 
 def generate(base: str, wf: dict, out: str | Path, name: str, timeout: float = 1800, record: dict | None = None) -> list[str]:
     """Queue a workflow, wait, download every output into out/, append a manifest line. Returns the paths."""
+    name = safe_component(name, "output name")
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pid = queue(base, wf)
     files = []
     for i, f in enumerate(outputs(wait(base, pid, timeout))):
         q = urllib.parse.urlencode({"filename": f["filename"], "subfolder": f.get("subfolder", ""), "type": f.get("type", "output")})
-        path = out / f"{name if i == 0 else f'{name}_{i + 1}'}{Path(f['filename']).suffix or '.png'}"
+        ext = Path(f["filename"]).suffix or ".png"
+        if not re.fullmatch(r"\.[A-Za-z0-9]{1,16}", ext):
+            ext = ".png"
+        path = safe_output_path(out, f"{name if i == 0 else f'{name}_{i + 1}'}{ext}")
         path.write_bytes(_req(base, f"/view?{q}", raw=True, timeout=600))
         files.append(str(path))
     if not files:

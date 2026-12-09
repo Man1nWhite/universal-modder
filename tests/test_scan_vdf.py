@@ -1,5 +1,8 @@
 """Tests for um/scan.py improvements: VDF parser, Index robustness, godot_pck."""
+import os
 import struct
+import subprocess
+import sys
 from pathlib import Path
 
 from um import scan
@@ -28,6 +31,19 @@ def test_vdf_bom_handling():
     text = "\ufeff\"key\" \"value\""
     result = scan._vdf(text)
     assert result["key"] == "value"
+
+
+def test_vdf_comments_cannot_inject_keys_or_braces():
+    text = r'''
+    "libraryfolders" { // "fake" { "path" "wrong" }
+        "0" { "path" "C:\\Games" } // trailing } "junk"
+        "1" { "path" "D:/Games" "homepage" "https://example.com/a//b" }
+    }
+    '''
+    result = scan._vdf(text)["libraryfolders"]
+    assert set(result) == {"0", "1"}
+    assert result["0"]["path"] == r"C:\Games"
+    assert result["1"]["homepage"] == "https://example.com/a//b"
 
 
 def test_vdf_nested():
@@ -195,3 +211,36 @@ def test_detect_handles_empty_index(tmp_path):
     # Empty folder should be detected as native with low confidence
     assert hits[0][0] == "native"
     assert hits[0][1] == 10
+
+
+def test_unity_data_dir_and_version_do_not_depend_on_the_hash_seed(tmp_path):
+    for name, version in (("A_Data", "2022.3.1f1"), ("B_Data", "6000.0.5f1")):
+        data = tmp_path / name
+        data.mkdir()
+        (data / "globalgamemanagers").write_bytes(version.encode())
+        (data / "app.info").write_text(f"Company{name}\nProduct{name}\n", encoding="utf-8")
+    script = (
+        "import sys; from pathlib import Path; from um.scan import Index, detect; "
+        "h,_=detect(Index(Path(sys.argv[1]))); "
+        "d=h[0][3]; print(d['data_dir'], d['version'], d['company'], d['product'])"
+    )
+    repo = Path(__file__).resolve().parents[1]
+    answers = []
+    for seed in ("1", "2", "3", "4", "5"):
+        env = dict(os.environ, PYTHONHASHSEED=seed)
+        answers.append(subprocess.run([sys.executable, "-c", script, str(tmp_path)], cwd=repo, env=env,
+                                      capture_output=True, text=True, check=True, timeout=30).stdout.strip())
+    assert len(set(answers)) == 1, answers
+    assert answers[0].startswith("a_data 2022.3.1f1 CompanyA_Data ProductA_Data")
+
+
+def test_unity_prefers_a_shallow_data_directory_over_a_nested_copy(tmp_path):
+    root = tmp_path / "Root_Data"
+    nested = tmp_path / "nested" / "Nested_Data"
+    root.mkdir()
+    nested.mkdir(parents=True)
+    (root / "maindata").write_bytes(b"2021.3.1f1")
+    (nested / "maindata").write_bytes(b"6000.0.1f1")
+    hits, _ = scan.detect(scan.Index(tmp_path))
+    assert hits[0][3]["data_dir"] == "root_data"
+    assert hits[0][3]["version"] == "2021.3.1f1"

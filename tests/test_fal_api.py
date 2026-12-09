@@ -10,6 +10,7 @@ import base64
 import io
 import json
 import urllib.error
+from pathlib import Path
 
 import pytest
 
@@ -161,6 +162,39 @@ def test_download_outputs_reports_failures_with_the_request_id(monkeypatch, tmp_
     result = {"images": [{"url": "https://cdn/0.png"}], "_request_id": "req-9", "_endpoint": "ep"}
     with pytest.raises(SystemExit):
         fal.download_outputs(result, tmp_path, "asset")
+
+
+@pytest.mark.parametrize("name", ["../escaped", "/escaped", r"..\escaped", "C:escaped", ""])
+def test_download_outputs_rejects_a_path_as_the_output_name_before_network(monkeypatch, tmp_path, name, capsys):
+    monkeypatch.setattr(fal.urllib.request, "urlopen", lambda *a, **kw: pytest.fail("must not download"))
+    with pytest.raises(SystemExit):
+        fal.download_outputs({"image": {"url": "https://cdn/x.png"}}, tmp_path, name)
+    assert "output name" in capsys.readouterr().err
+
+
+def test_download_outputs_contains_a_remote_key_with_path_separators(monkeypatch, tmp_path):
+    payloads = {"https://cdn/0.png": b"first", "https://cdn/m.png": b"mask"}
+    monkeypatch.setattr(fal.urllib.request, "urlopen", _fake_urlopen_factory(payloads))
+    result = {"images": [{"url": "https://cdn/0.png"}], "../../mask": {"url": "https://cdn/m.png"}}
+    files = fal.download_outputs(result, tmp_path, "asset")
+    assert [Path(f).parent for f in files] == [tmp_path, tmp_path]
+    assert sorted(Path(f).name for f in files) == ["asset.png", "asset_mask.png"]
+
+
+def test_download_outputs_refuses_to_write_through_an_existing_symlink(monkeypatch, tmp_path, capsys):
+    out = tmp_path / "out"
+    out.mkdir()
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"keep")
+    try:
+        (out / "asset.png").symlink_to(outside)
+    except OSError:
+        pytest.skip("symlinks are not available to this user")
+    monkeypatch.setattr(fal.urllib.request, "urlopen", lambda *a, **kw: pytest.fail("must not download"))
+    with pytest.raises(SystemExit):
+        fal.download_outputs({"image": {"url": "https://cdn/x.png"}}, out, "asset")
+    assert "symlink" in capsys.readouterr().err
+    assert outside.read_bytes() == b"keep"
 
 
 def test_urls_in_walks_nested_structures():

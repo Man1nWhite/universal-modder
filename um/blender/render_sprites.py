@@ -31,7 +31,9 @@ scene = bpy.context.scene
 
 # ---- model: centre on its ground point, longest horizontal side = length_px units (1 unit = 1 px at 1x)
 bpy.ops.import_scene.gltf(filepath=cfg["glb"])
-parts = [o for o in scene.objects if o.type == "MESH"]
+parts = [o for o in scene.objects if o.type == "MESH" and len(o.data.vertices) > 0]
+if not parts:
+    raise RuntimeError(f"{cfg['glb']} contains no mesh geometry; nothing to render")
 root = bpy.data.objects.new("unit", None)
 scene.collection.objects.link(root)
 for o in list(scene.objects):

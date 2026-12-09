@@ -159,7 +159,7 @@ jobs:
           fi
 
   packs:
-    # Every tracked pack must equal a fresh build, byte for byte. All seven are built again in a
+    # Every tracked pack must equal a fresh build, byte for byte. Every pack is built again in a
     # copy of the checkout, on this runner, and each generated ZIP is compared to the verified
     # byte digest of the original. No copied outputs can count. `env` makes the pinned .venv.
     # The builders put
@@ -177,7 +177,7 @@ jobs:
       && needs.test.result == 'success'
       && (github.event_name == 'schedule'
       || (github.event_name == 'workflow_dispatch' && inputs.rebuild_packs)
-      || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')))
       || (github.event_name == 'pull_request'
       && (contains(github.event.pull_request.labels.*.name, 'rebuild-packs')
       || needs.changes.outputs.packs == 'true')))
