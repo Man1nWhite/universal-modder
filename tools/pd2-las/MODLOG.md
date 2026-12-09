@@ -1,3 +1,29 @@
+## 2026-12-09 — the Geralt-over-Rust recording brief: what Rust still says in vanilla
+
+**The ask.** "Geralt over Rust VO. I need a table what I need to record to replace vanilla."
+
+**What changed.** `tools/geralt_rust_record_brief.py` joins the tracked tables —
+`shared/slots.csv` (slot -> bark event names), `vo_master/heister_callouts.csv` (what each event
+is), `vo_master/char_rust.csv` (Rust's 1,085 `char_rust` lines with Whisper drafts and durations),
+`packs/rust_geralt/char_rust_ids.csv` (which line is in which slot) and
+`packs/rust_geralt/takes.csv` (what ships) — and writes
+`voice_lines_vox/GERALT_RECORDING_BRIEF.md` (the table, with suggested lines) and
+`voice_lines_vox/geralt_recording_needs.csv` (the same rows for a spreadsheet). `--check` is a
+stage in `tools/pd2-port/check_all.py --full` (so `green` and CI hold the files fresh) and
+`tests/test_geralt_record_brief.py` pins the joins. Nothing under `dist/` is rebuilt: the script
+only reads.
+
+**What it measures.** 85 slots / 183 event codes in `shared/slots.csv`, of which 30 slots already
+ship a take (36 OGG takes: 29 bark slots + the Hila/Hoxton callouts; 27 of the 30 are *done*, and
+`civ.dontmove` and `civ.down` are flagged for length: 6.26 s against a 0.76–2.00 s slot, and two of
+`civ.down`'s four takes). 54 slots have no take — 71 new lines at minimum (18 of them the teammate
+name calls), 8 of those slots being BeardLib-only additions with no `char_rust` line;
+`call_teammate.rust` is skipped by rule (the game blanks a heister's call to himself).
+
+**Not claimed.** The slot -> event mapping is Hila's and is unvalidated for Rust (D71/D76), and the
+Whisper transcripts are machine drafts: the brief says so in its own caveats and the event labels
+are intent, not proof.
+
 ## 2026-12-08 — the Clover callout is generic again: the "Lira!" takes do not ship (D142)
 
 **The ask.** "remove from Miranda VO Clover callout 'Lyra'. I don't expect a mod soon, so keep it

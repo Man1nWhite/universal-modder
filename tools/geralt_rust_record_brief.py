@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Write the Geralt-over-Rust **recording brief**: the table of what still has to be recorded.
+
+The pack `Geralt_VO_over_Rust` ships 36 Geralt takes over 29 bark slots plus 2
+teammate callouts (`voice_lines_vox/packs/rust_geralt/takes.csv`). Every other
+Rust bark event the pack could route stays vanilla. This script joins the
+tracked tables and prints, per slot, what is missing and how long the line
+should be — the shopping list a recording session works from:
+
+    voice_lines_vox/shared/slots.csv                      slot -> PD2 bark event names
+    voice_lines_vox/vo_master/heister_callouts.csv        event name -> what it means
+    voice_lines_vox/vo_master/char_rust.csv               Rust's 1,085 char_rust lines
+                                                          (Whisper-small transcripts, durations)
+    voice_lines_vox/packs/rust_geralt/char_rust_ids.csv   which of those lines is in which slot
+    voice_lines_vox/packs/rust_geralt/takes.csv           what already ships, and its length
+
+It reads; it builds nothing into `dist/` and touches no audio. The output is one
+document (`voice_lines_vox/GERALT_RECORDING_BRIEF.md`) plus the table itself as
+a spreadsheet-openable CSV (`voice_lines_vox/geralt_recording_needs.csv`).
+
+    python tools/geralt_rust_record_brief.py            # write both files
+    python tools/geralt_rust_record_brief.py --check    # exit 1 if they are stale
+
+Lengths: PAYDAY 2 stops a bark when its event ends, so a take much longer than
+the vanilla lines it replaces is heard chopped. The "vanilla length" columns are
+the 10th-90th percentile of the durations of the `char_rust` lines mapped to
+that slot (Whisper/mp3 durations from `vo_master/char_rust.csv`), not a promise
+that the game plays exactly those files.
+
+The counts are **IDs, not recordings**: one new take fills every ID in its slot
+on the BeardLib route, because the pack redirects the event, not the file.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VOX = ROOT / "voice_lines_vox"
+SLOTS_CSV = VOX / "shared" / "slots.csv"
+EVENTS_CSV = VOX / "vo_master" / "heister_callouts.csv"
+RUST_LINES_CSV = VOX / "vo_master" / "char_rust.csv"
+IDS_CSV = VOX / "packs" / "rust_geralt" / "char_rust_ids.csv"
+TAKES_CSV = VOX / "packs" / "rust_geralt" / "takes.csv"
+OUT_MD = VOX / "GERALT_RECORDING_BRIEF.md"
+OUT_CSV = VOX / "geralt_recording_needs.csv"
+
+CSV_FIELDS = [
+    "priority", "status", "slot", "slot_uses", "rust_line_ids", "bark_events",
+    "event_means", "candidates", "record_min", "record_recommended",
+    "vanilla_len_lo_s", "vanilla_len_hi_s", "vanilla_len_max_s",
+    "already_recorded", "shipped_seconds", "cut_line", "suggested_geralt_line", "why",
+]
+
+#: The 18 teammates Rust calls in vanilla; the `call_teammate.hey_you` lines are the
+#: name alone (Whisper drafts of the 159 IDs: Dallas 9, Bodhi 10, Dragan 12, ...).
+#: Hoxton has his own callout slot, and Rust does not call himself.
+NAMES = ["Bodhi", "Bonnie", "Chains", "Clover", "Dallas", "Dragan", "Houston",
+         "Jacket", "Jimmy", "Jiro", "Sokol", "Sydney", "Tony", "Wick", "Wolf",
+         "Ethan", "Sangres", "Duke"]
+
+#: Geralt register per slot. The only hand-written column: how to say the line, not
+#: a word-for-word translation of the vanilla one.
+SUGGESTED = {
+    # the vanilla `char_rust` line for the slot (one example) -> what Geralt would say
+    "assault.ready": "“Steady. Here they come.” / “Let them come.” — an order to the crew, not a boast",
+    "curse.shit": "“Damn it.” — one burst, no follow-up; the vanilla lines are 1.0 s",
+    "pager.clear": "“Nothing to report. All clear.” — a calm phone answer, not a shout",
+    "inspire.get_up": "“Get up!” / “On your feet!” — shouted over gunfire",
+    "hurt.hit": "“I'm hit!” / “That one hurt.”",
+    "mark.turret": "“Turret!” — the vanilla lines all shout the word",
+    "pager.cover": "“False alarm. All clear.” — the pager cover story, also calm",
+    "move.go": "“Move out!” / “Go.” — a shout, not a sentence",
+    "nade.generic": "“Blinded!” / “My eyes!” — flashbang reaction",
+    "downed.need_help": "“Help me!” / “I'm down!”",
+    "hurt.medic": "“I need a medic bag!”",
+    "inspire.move": "“Move it!”",
+    "cuffed.pick": "“Get me out of these cuffs!”",
+    "move.this_way": "“This way.” / “With me!”",
+    "move.up": "“Up.” / “Climb.” / “Get up there.”",
+    "tech.generic": "“It's stuck.” / “Something's wrong.”",
+    "civ.talk": "“Talk. Now.” — interrogation, not a question",
+    "cop.cuffs": "“Cuffs. Now.”",
+    "tech.fix": "“Fix it!” / “Someone fix this!”",
+    "caution.watch": "“Careful.”",
+    "cop.drop": "“Drop it.”",
+    "cop.hands": "“Hands up!”",
+    "cop.kneel": "“On your knees.”",
+    "drop.medic": "“Medic bag here.”",
+    "mark.camera": "“Camera.”",
+    "mark.guard": "“Guard.”",
+    "tech.drilling": "“Drilling.” / “Drill's up.”",
+    "caution.wait": "“Wait.” / “Hold on.”",
+    "curse.slow": "“Come on, hurry up.” — impatience, not an order",
+    "drop.fak": "“First aid here.”",
+    "spot.place": "“This is it.” / “Here it is.”",
+    "civ.ties": "“Tie them up.”",
+    "spot.generic": "“There!”",
+    "drop.body": "“Body bag here.”",
+    "mark.generic": "“Watch out!” / “Look out!” — the events are generic warnings",
+    "move.follow": "“Follow me.” — the vanilla lines are exactly this, 0.9 s",
+    "move.in": "“Get in.” / “Inside.”",
+    "move.left": "“Left.”",
+    "tech.comp": "“Computer's jammed!”",
+    "move.right": "“Right.”",
+    "downed.want_fight": "“Do what you have to.” — bitter, not a plea",
+    "inspire.run": "“Run!”",
+    "loot.secured": "“Secured!”",
+    "move.hold": "“Hold.” / “Hold this position.”",
+    "move.on_me": "“On me.”",
+    "call_teammate.hey_you": ("One name per take, the name alone: Bodhi, Bonnie, Chains, Clover, Dallas, "
+                              "Dragan, Houston, Jacket, Jimmy, Jiro, Sokol, Sydney, Tony, Wick, Wolf, "
+                              "Ethan, Sangres, Duke."),
+    # slots with no `char_rust` line: BeardLib-only additions
+    "ack.copy": "“Copy that.”",
+    "civ.nophone": "“No calls.” — already shipped",
+    "kill.medic": "“Medic down!”",
+    "mark.captain": "“Captain!” — a heist guest, not a Rust line",
+    "mark.medic": "“Medic!”",
+    "move.coming": "“On my way.”",
+    "move.down": "“Down.” / “Jump down.”",
+    "move.over_there": "“There.” / “Over there.”",
+    "move.wrong_way": "“Wrong way.”",
+}
+
+#: Which unrecorded slots come first. Tier 1 = the everyday combat barks.
+TIER_1 = {
+    "ack.copy", "assault.ready", "caution.wait", "caution.watch", "call_teammate.hey_you",
+    "inspire.get_up", "inspire.move", "inspire.run", "loot.secured", "move.down",
+    "move.follow", "move.go", "move.hold", "move.in", "move.left", "move.on_me",
+    "move.over_there", "move.right", "move.this_way", "move.up", "move.wrong_way",
+    "spot.generic", "spot.place", "move.coming",
+}
+#: Tier 2 = persuasion, medicine, specials: one take each, said clearly.
+TIER_2 = {
+    "civ.talk", "civ.ties", "cop.cuffs", "cop.drop", "cop.hands", "cop.kneel",
+    "cuffed.pick", "downed.need_help", "downed.want_fight", "drop.body", "drop.fak",
+    "drop.medic", "hurt.hit", "hurt.medic", "kill.medic", "mark.camera", "mark.captain",
+    "mark.generic", "mark.guard", "mark.medic", "mark.turret", "nade.generic",
+    "pager.clear", "pager.cover", "tech.comp", "tech.drilling", "tech.fix", "tech.generic",
+    "curse.slow",
+}
+
+#: Recommended pools larger than one take: a repeated bark should not repeat one clip.
+EXTRA_TAKES = {"move.follow": 2}
+
+#: A shipped take more than this multiple of the slot's 90th-percentile vanilla
+#: length is flagged for a re-trim or re-record (heard chopped in game).
+OVERLONG = 1.30
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def pctl(values: list[float], p: float) -> float:
+    values = sorted(values)
+    if not values:
+        return 0.0
+    return values[min(len(values) - 1, int(len(values) * p))]
+
+
+def collect() -> dict:
+    slots = {r["slot"]: r for r in read_csv(SLOTS_CSV)}
+    meanings = {r["event"]: r["meaning"] for r in read_csv(EVENTS_CSV) if r["event"]}
+    takes: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for r in read_csv(TAKES_CSV):
+        takes[r["slot"]].append(r)
+    ids = Counter(r["slot"] for r in read_csv(IDS_CSV))
+    spans: dict[str, list[float]] = defaultdict(list)
+    for r in read_csv(RUST_LINES_CSV):
+        try:
+            spans[r["slot"]].append(float(r["duration_s"]))
+        except (TypeError, ValueError):
+            spans[r["slot"]].append(0.0)
+
+    rows = []
+    for slot, meta in slots.items():
+        events = [e for e in meta["event_ids"].split("|") if e]
+        if not events:
+            continue
+        shipped = takes.get(slot, [])
+        span = [d for d in spans.get(slot, []) if d > 0]
+
+        overlong = [t for t in shipped
+                    if span and float(t["duration_s"]) > OVERLONG * pctl(span, 0.90)]
+        if shipped:
+            status = "overlong" if overlong else "done"
+        elif ids.get(slot):
+            status = "missing"
+        elif slot == "call_teammate.rust":
+            status = "skip"
+        else:
+            status = "addition"
+
+        if status in {"done", "skip"}:
+            minimum = recommended = 0
+        elif status == "overlong":
+            minimum = recommended = len(overlong)
+        elif slot == "call_teammate.hey_you":
+            minimum = recommended = len(NAMES)
+        else:
+            minimum = 1
+            recommended = EXTRA_TAKES.get(slot, 1)
+
+        if status in {"done", "skip", "overlong"}:
+            priority = "—"
+        elif slot in TIER_2:
+            priority = "2"
+        else:
+            priority = "1"
+
+        rows.append({
+            "slot": slot,
+            "status": status,
+            "priority": priority,
+            "slot_uses": int(meta["uses"]),
+            "rust_line_ids": ids.get(slot, 0),
+            "bark_events": len(events),
+            "event_names": events,
+            "event_means": "; ".join(f"{e} = {meanings.get(e, '?')}" for e in events),
+            "candidates": meta["hila_category"],
+            "record_min": minimum,
+            "record_recommended": recommended,
+            "vanilla_len_lo_s": f"{pctl(span, 0.10):.2f}" if span else "",
+            "vanilla_len_hi_s": f"{pctl(span, 0.90):.2f}" if span else "",
+            "vanilla_len_max_s": f"{max(span):.2f}" if span else "",
+            "cut_line": meta["cut_line"],
+            "suggested": SUGGESTED.get(slot, ""),
+            "shipped": shipped,
+            "overlong": overlong,
+            "span": span,
+        })
+
+    # A take with no `slots.csv` row (the Hila call) is still a shipped callout.
+    for slot, shipped in takes.items():
+        if slot in slots:
+            continue
+        events = sorted({e for t in shipped for e in t["event_ids"].split("|") if e})
+        rows.append({
+            "slot": slot, "status": "done", "priority": "—", "slot_uses": len(shipped),
+            "rust_line_ids": ids.get(slot, 0), "bark_events": len(events),
+            "event_names": events,
+            "event_means": "; ".join(f"{e} = {meanings.get(e, '?')}" for e in events),
+            "candidates": "teammate callout", "record_min": 0, "record_recommended": 0,
+            "vanilla_len_lo_s": "", "vanilla_len_hi_s": "", "vanilla_len_max_s": "",
+            "cut_line": shipped[0]["cut_line"], "suggested": "", "shipped": shipped,
+            "overlong": [], "span": [],
+        })
+    return {"rows": rows, "slots": slots, "meanings": meanings, "takes": takes}
+
+
+def table_rows(data: dict) -> list[dict]:
+    order = {"missing": 0, "addition": 1, "overlong": 2, "done": 3, "skip": 4}
+    rows = []
+    for row in data["rows"]:
+        rows.append({
+            "priority": row["priority"] if row["status"] in {"missing", "addition"} else "—",
+            "status": row["status"],
+            "slot": row["slot"],
+            "slot_uses": str(row["slot_uses"]),
+            "rust_line_ids": str(row["rust_line_ids"]),
+            "bark_events": str(row["bark_events"]),
+            "event_means": row["event_means"],
+            "candidates": row["candidates"],
+            "record_min": str(row["record_min"]),
+            "record_recommended": str(row["record_recommended"]),
+            "vanilla_len_lo_s": row["vanilla_len_lo_s"],
+            "vanilla_len_hi_s": row["vanilla_len_hi_s"],
+            "vanilla_len_max_s": row["vanilla_len_max_s"],
+            "already_recorded": "true" if row["status"] in {"done", "overlong"} else "false",
+            "shipped_seconds": ", ".join(t["duration_s"] for t in row["shipped"]),
+            "cut_line": row["cut_line"],
+            "suggested_geralt_line": row["suggested"],
+            "why": why(row),
+            "_overlong": [t["duration_s"] for t in row["overlong"]],
+        })
+    rows.sort(key=lambda r: (order[r["status"]], {"1": 0, "2": 1}.get(r["priority"], 9),
+                             r["slot"]))
+    return rows
+
+
+def why(row: dict) -> str:
+    status = row["status"]
+    if status == "missing":
+        return (f"{row['rust_line_ids']} Rust line(s) in {row['bark_events']} event(s); "
+                f"shipped {len(row['shipped'])} take(s) — none")
+    if status == "addition":
+        return ("no Rust line in char_rust, but the event fires on Rust: "
+                "BeardLib-only addition, nothing to replace")
+    if status == "skip":
+        return "the player is Rust, and the game blanks a heister's call to himself"
+    if status == "overlong":
+        lo = row["vanilla_len_lo_s"] or "?"
+        hi = row["vanilla_len_hi_s"] or "?"
+        return (f"shipped, but {', '.join(t['duration_s'] for t in row['shipped'])} s against a "
+                f"{lo}-{hi} s slot: re-trim or re-record for length")
+    return "shipped"
+
+
+def write_csv(rows: list[dict]) -> bytes:
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=CSV_FIELDS, lineterminator="\n", extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buf.getvalue().encode("utf-8")
+
+
+def render_markdown(rows: list[dict], data: dict) -> str:
+    takes = data["takes"]
+    todo = [r for r in rows if r["status"] in {"missing", "addition"}]
+    redo = [r for r in rows if r["status"] == "overlong"]
+    counts = Counter(r["status"] for r in rows)
+    total = sum(int(r["record_min"]) for r in todo)
+    redo_count = sum(int(r["record_min"]) for r in redo)
+    routed = {e for m in data["slots"].values() for e in m["event_ids"].split("|") if e}
+    unrouted = len([e for e in data["meanings"] if e not in routed])
+    dedicated = len(data["slots"])
+    from_slots = sum(len([e for e in m["event_ids"].split("|") if e]) for m in data["slots"].values())
+    out: list[str] = []
+    add = out.append
+
+    add("# Geralt over Rust — what still needs recording\n")
+    add("> Generated by `python tools/geralt_rust_record_brief.py`; do not hand-edit. "
+        "The same rows, spreadsheet-ready: [`geralt_recording_needs.csv`](geralt_recording_needs.csv).\n")
+    shipped_in_slots = counts['done'] + counts['overlong'] - 1   # minus the Hila call, which has no slot row
+    add(f"**Short answer:** Rust's voice is `{dedicated}` slots in `shared/slots.csv` "
+        f"(`{from_slots}` name-checked bark event codes), plus the two shipped teammate callouts "
+        f"(Hila, Hoxton). "
+        f"`{shipped_in_slots}` of the slots already ship a Geralt take; **`{len(todo)}` have no take — "
+        f"{total} new lines to record** (plus `{redo_count}` re-dos of shipped takes that are too long). "
+        f"Of the `{len(todo)}`, `{counts['missing']}` have Rust lines mapped (recording them removes "
+        f"that vanilla) and `{counts['addition']}` have no `char_rust` line at all, so they are "
+        f"BeardLib-only additions (`<redirect prefix=\"rb16\"/>` reaches the event anyway) rather "
+        f"than replacements. `call_teammate.rust` is deliberately left alone.\n")
+    add("**IDs are not recordings.** A slot lists the `char_rust` voice-line IDs it answers "
+        "(`char_rust_ids.csv`); one new take fills every ID in its slot, because the pack redirects "
+        "the *event* per heister, not the file. `Pool` is how many takes to record (1 is the floor; "
+        "more is variety on repeated triggers via `<random>`).\n")
+    add("**Length is what keeps a take whole.** PAYDAY 2 stops a bark when its event ends, so "
+        "record near the vanilla lengths in the table: the 10th–90th percentile of the Rust lines "
+        "already mapped to that slot. The shipped `civ.dontmove` (6.26 s against a 2.0 s slot) is "
+        "the cautionary example — see *Shipped takes worth re-recording* below.\n")
+    add("**How a delivery is wired:** put the takes in a numbered archive under `references/voice/`, "
+        "add rows to `voice_lines_vox/packs/rust_geralt/takes.csv` (trim windows, Whisper columns, "
+        "routing columns), then `make -sC tools/pd2-las voices_geralt` and "
+        "`python tools/build_vo_master.py`; this table shrinks as rows gain takes. "
+        "`make -sC tools/pd2-las green` must pass before the zips are committed.\n")
+
+    add(f"## Tier 1 — record first: the everyday combat barks ({len([r for r in todo if r['priority'] == '1'])} slots)\n")
+    add("| # | Slot | Rust IDs | Events | Pool | Record (vanilla lengths) | Suggested Geralt line |")
+    add("|---|---|---:|---:|---:|---|---|")
+    for i, r in enumerate([r for r in todo if r["priority"] == "1"], 1):
+        lengths = (f"{r['vanilla_len_lo_s']}–{r['vanilla_len_hi_s']} s"
+                   if r["vanilla_len_lo_s"] else "— (no Rust line)")
+        add(f"| {i} | `{r['slot']}` | {r['rust_line_ids']} | {r['bark_events']} | "
+            f"{r['record_recommended']} | {lengths} | {r['suggested_geralt_line']} |")
+    add("")
+    add("`call_teammate.hey_you` is the batch that needs the most care: the 18 names "
+        "(" + ", ".join(NAMES) + ") are each a single shouted word in vanilla Rust, 0.5–0.9 s, "
+        "and one recording per name is what the slot split would need (Rust's own mapped calls cover "
+        "15 of the 18; `Ethan`, `Sangres` and `Duke` appear in the game's call set but in none of "
+        "Rust's mapped lines). The `move.*` set is one "
+        "movement batch — record it together so the energy matches; `inspire.*` is the only set "
+        "shouted *while other audio plays*, so give it the most headroom and the shortest words.\n")
+
+    add(f"## Tier 2 — persuasion, medicine, specials ({len([r for r in todo if r['priority'] == '2'])} slots)\n")
+    add("| # | Slot | Rust IDs | Events | Pool | Record (vanilla lengths) | Suggested Geralt line |")
+    add("|---|---|---:|---:|---:|---|---|")
+    for i, r in enumerate([r for r in todo if r["priority"] == "2"], 1):
+        lengths = (f"{r['vanilla_len_lo_s']}–{r['vanilla_len_hi_s']} s"
+                   if r["vanilla_len_lo_s"] else "— (no Rust line)")
+        add(f"| {i} | `{r['slot']}` | {r['rust_line_ids']} | {r['bark_events']} | "
+            f"{r['record_recommended']} | {lengths} | {r['suggested_geralt_line']} |")
+    add("")
+    add("`pager.clear` and `pager.cover` are the two long, calm lines (2–9 s): they are phone "
+        "answers to a pager, not barks, so do not shout them. `downed.need_help` (23 event codes) "
+        "and `cuffed.pick` (22) each pay off a single take many times over — but only if Rust has "
+        "a mapped line in them, which he does (12 and 11 IDs). `mark.captain`, `mark.medic` and "
+        "`kill.medic` have no Rust line in `char_rust`, so they are additions, not replacements.\n")
+
+    add("## Shipped takes worth re-recording for length\n")
+    add("| Slot | Shipped | Vanilla 10th–90th | Why |")
+    add("|---|---|---|---|")
+    for r in rows:
+        if r["status"] != "overlong":
+            continue
+        add(f"| `{r['slot']}` | {r['shipped_seconds']} s | {r['vanilla_len_lo_s']}–{r['vanilla_len_hi_s']} s | "
+            f"longer than the event it answers: chopped in game, re-trim or re-record |")
+    add("")
+    for r in redo:
+        flagged = ", ".join(r["_overlong"])
+        kept = len(r["_overlong"])
+        shipped = r["shipped_seconds"].split(", ")
+        if kept == len(shipped):
+            add(f"- `{r['slot']}`: its only take is {flagged} s against a "
+                f"{r['vanilla_len_lo_s']}–{r['vanilla_len_hi_s']} s slot, so it needs replacing.")
+        else:
+            add(f"- `{r['slot']}`: {kept} of {len(shipped)} takes are too long ({flagged} s against "
+                f"a {r['vanilla_len_lo_s']}–{r['vanilla_len_hi_s']} s slot); the other "
+                f"{len(shipped) - kept} stay, so only the flagged takes need replacing.")
+    add("")
+
+    add("## Already covered — do not record unless replacing a take\n")
+    add("| Slot | Takes | Seconds | Event IDs |")
+    add("|---|---:|---|---|")
+    for r in rows:
+        if r["status"] not in {"done"}:
+            continue
+        events = "|".join(sorted({e for t in takes.get(r["slot"], []) for e in t["event_ids"].split("|") if e}))
+        add(f"| `{r['slot']}` | {len(takes.get(r['slot'], []))} | {r['shipped_seconds']} | {events} |")
+    add("")
+
+    add("## The callouts\n")
+    add("`call_teammate.hila` → `f21ab_sin` (\"Hila.\") and `call_teammate.hoxton` → `f21d_sin` "
+        "(\"Hoxton.\") already ship and prove the mechanism. Every other teammate call is the same "
+        "`f21<code>_sin` family, one code per heister; they all feed `call_teammate.hey_you` today. "
+        "The 18 names above would each need their own slot for the redirect to pick them, which is "
+        "a routing change, not an extra recording — and the game blanks a call a heister makes to "
+        "himself, which is why `call_teammate.rust` is skipped.\n")
+
+    add("## Events the pack does not route yet\n")
+    add(f"The community heister sheet names `{unrouted}` more events with no slot in "
+        "`shared/slots.csv`: the `p*` / `v*` general callouts, the `g61`–`g66` timers, the bot-only "
+        "`s09*` lines, and the assault-approach lines (`p33`–`p44`). A take alone does not reach "
+        "them: each needs a slot (an `event_ids` entry) and a `takes.csv` row first. They are not "
+        "counted in the totals above.\n")
+
+    add("## Caveats\n")
+    add("- The slot→event mapping (`shared/slots.csv`) is shared with the Hila pack and has not "
+        "been independently validated for Rust (D71/D76). The BeardLib mechanism is verified in "
+        "LuaJIT against BeardLib 5.2.0; the mapping is the open question, so treat `Event means` "
+        "as intent, not proof.\n")
+    add("- Some event labels are narrower than the code. `f41_any` is documented as a Sokol-only "
+        "wake-up line yet is listed under `call_teammate.hey_you`; `move.hold`'s `g16` reads \"Keep "
+        "Defending\" in the sheet; `f48x_any` is \"Stop, Halt, Wait\". Record the intent the slot "
+        "names, not the sheet's wording.\n")
+    add("- Whisper transcripts of Rust are machine drafts, not ear-verified lines. `char_rust` holds "
+        "1,085 IDs across 75/85 slots; `Rust IDs` counts what was mapped to the slot.\n")
+    add("- `f21ab_sin` (the Hila call) is also listed under `move.follow` in `shared/slots.csv`, "
+        "but the shipped callout take already claims it; a new `move.follow` does not change that.\n")
+    add("- `move.down`, `move.coming`, `move.over_there`, `move.wrong_way` and `ack.copy` are Hila's "
+        "D138 sub-slots: Rust has no `char_rust` line mapped to them, so they are additions.\n")
+    add("- Format for every new take: mono 44.1 kHz OGG, peak −1.0 dBFS, 5 ms fades; the trim "
+        "windows and the −9/+12 dB gain bounds live in `tools/vo/beardlib.py`.\n")
+    return "\n".join(out) + "\n"
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 if the tracked files are stale")
+    args = parser.parse_args(argv)
+    data = collect()
+    rows = table_rows(data)
+    md = render_markdown(rows, data).encode("utf-8")
+    table = write_csv(rows)
+    if args.check:
+        stale = [str(p.relative_to(ROOT)) for p, want in ((OUT_MD, md), (OUT_CSV, table))
+                 if not p.is_file() or p.read_bytes() != want]
+        if stale:
+            print("stale: " + ", ".join(stale))
+            return 1
+        return 0
+    OUT_MD.write_bytes(md)
+    OUT_CSV.write_bytes(table)
+    todo = [r for r in rows if r["status"] in {"missing", "addition"}]
+    print(f"{len(rows)} slots: {len(todo)} without a take, "
+          f"{sum(int(r['record_min']) for r in todo)} new recordings minimum")
+    print(f"wrote {OUT_MD.relative_to(ROOT)} and {OUT_CSV.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

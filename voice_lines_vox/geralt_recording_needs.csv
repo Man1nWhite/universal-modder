@@ -1,0 +1,87 @@
+priority,status,slot,slot_uses,rust_line_ids,bark_events,event_means,candidates,record_min,record_recommended,vanilla_len_lo_s,vanilla_len_hi_s,vanilla_len_max_s,already_recorded,shipped_seconds,cut_line,suggested_geralt_line,why
+1,missing,assault.ready,17,73,2,g50 = Get ready for action (Third Person); p23 = Get ready for action,Cops arriving,1,1,1.19,3.31,4.18,false,,Get ready.,"“Steady. Here they come.” / “Let them come.” — an order to the crew, not a boast",73 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,call_teammate.hey_you,142,159,2,whistling_attention = Whistle Command; f41_any = Wake up sleepyhead (Sokol only),call_teammate (name variants),18,18,0.48,0.92,1.23,false,,"Hey, you.","One name per take, the name alone: Bodhi, Bonnie, Chains, Clover, Dallas, Dragan, Houston, Jacket, Jimmy, Jiro, Sokol, Sydney, Tony, Wick, Wolf, Ethan, Sangres, Duke.",159 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,caution.wait,2,7,1,"f48x_any = Stop, Halt, Wait",Wait for it,1,1,0.42,1.70,1.70,false,,Wait.,“Wait.” / “Hold on.”,7 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,caution.watch,6,8,1,g10 = Careful,Careful,1,1,0.36,1.28,1.28,false,,Careful.,“Careful.”,8 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,curse.shit,19,40,2,g29 = FUCK!; g60 = SHIT!,Curse,1,1,0.57,1.20,2.01,false,,Damn it.,"“Damn it.” — one burst, no follow-up; the vanilla lines are 1.0 s",40 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,inspire.get_up,12,25,1,f36x_any = Inspire Revive,Inspire revive,1,1,0.85,1.46,1.90,false,,On your feet.,“Get up!” / “On your feet!” — shouted over gunfire,25 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,inspire.move,8,12,2,p14 = MOVE IT!; p16 = MOVE,Inspire,1,1,0.42,1.15,1.46,false,,Move.,“Move it!”,12 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,inspire.run,4,2,1,g09 = Hurry,Inspire,1,1,0.34,1.46,1.46,false,,Run.,“Run!”,2 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,loot.secured,4,2,2,p27 = Loot Bag Secured; p28 = That's all the loot bags,Gage package,1,1,0.46,0.65,0.65,false,,Secured.,“Secured!”,2 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,move.follow,10,4,20,f21a_sin = Dallas Follow me!; f21c_sin = ?; f21b_sin = ?; f21l_sin = ?; f21m_sin = ?; f21n_sin = ?; f21o_sin = ?; f21p_sin = ?; f21q_sin = ?; f21r_sin = ?; f21s_sin = ?; f21t_sin = ?; f21u_sin = ?; f21v_sin = ?; f21x_sin = ?; f21y_sin = ?; f21z_sin = ?; f21ac_sin = ?; f21aa_sin = ?; f21ab_sin = ?,Follow,1,2,0.65,1.10,1.10,false,,Follow me.,"“Follow me.” — the vanilla lines are exactly this, 0.9 s",4 Rust line(s) in 20 event(s); shipped 0 take(s) — none
+1,missing,move.go,14,14,2,g13 = Let's Go; g17 = Time to Go,Let's go,1,1,0.46,1.01,1.34,false,,Go.,"“Move out!” / “Go.” — a shout, not a sentence",14 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,move.hold,14,1,1,g16 = Keep Defending,Coming,1,1,0.73,0.73,0.73,false,,Hang tight.,“Hold.” / “Hold this position.”,1 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,move.in,4,4,1,g08 = Get Inside,Inside,1,1,0.38,0.89,0.89,false,,Inside.,“Get in.” / “Inside.”,4 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,move.left,4,4,1,g03 = Left,Direction,1,1,0.52,0.73,0.73,false,,Left.,“Left.”,4 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,move.on_me,4,1,1,f38_any = Follow me (Generic),Follow,1,1,0.70,0.70,0.70,false,,On me.,“On me.”,1 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,move.right,4,3,1,g04 = Right,Direction,1,1,0.47,0.73,0.73,false,,Right.,“Right.”,3 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,move.this_way,15,11,2,f41_sin = ?; f41_plu = ?,Direction/Follow,1,1,0.51,0.79,0.98,false,,This way.,“This way.” / “With me!”,11 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,move.up,10,11,2,g02 = Upstairs; g05 = Go Up,Direction,1,1,0.36,1.50,1.55,false,,Up.,“Up.” / “Climb.” / “Get up there.”,11 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+1,missing,spot.generic,4,5,1,v32 = There it is,Unknown,1,1,0.61,1.96,1.96,false,,There.,“There!”,5 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,missing,spot.place,5,6,3,"g14 = This is the place; g92 = Found it (Gage Package); v04 = Found it, It's here",This is the place,1,1,0.43,1.01,1.01,false,,This is it.,“This is it.” / “Here it is.”,6 Rust line(s) in 3 event(s); shipped 0 take(s) — none
+2,missing,civ.talk,9,9,1,f40_any = (To Hostage) Get Moving!,Taxman intimidate,1,1,0.68,2.15,2.15,false,,Talk.,"“Talk. Now.” — interrogation, not a question",9 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,civ.ties,5,5,2,g26 = Use Cable Ties; s32x_sin = That was my Last Cable Tie,Watch the civilians,1,1,0.65,2.81,2.81,false,,Tie them.,“Tie them up.”,5 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,cop.cuffs,9,9,2,"l03x_sin = Cuffs, Now. (Intimidate ""L""03x); l03x_plu = ?",Intimidate cop final,1,1,0.78,1.50,1.50,false,,Cuffs. Now.,“Cuffs. Now.”,9 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,cop.drop,7,8,1,f02b_sin = I told *you* to get down!,Intimidate cop,1,1,0.52,1.41,1.41,false,,Don't.,“Drop it.”,8 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,cop.hands,4,8,2,"l01x_sin = Hands up! (Intimidate, ""L""01x); l01x_plu = ?",Cop intimidate,1,1,0.62,1.85,1.85,false,,Stop.,“Hands up!”,8 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,cop.kneel,6,8,2,"l02x_sin = On your knees! (Intimidate ""L""02x); l02x_plu = ?",Cop intimidate,1,1,0.56,1.71,1.71,false,,On your knees.,“On your knees.”,8 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,cuffed.pick,9,11,22,f13a_sin = Dallas come uncuff me!; f13c_sin = ?; f13b_sin = ?; f13l_sin = ?; f13m_sin = ?; f13d_sin = ?; f13n_sin = ?; f13o_sin = ?; f13p_sin = ?; f13q_sin = ?; f13r_sin = ?; f13s_sin = ?; f13t_sin = ?; f13u_sin = ?; f13v_sin = ?; f13w_sin = ?; f13x_sin = ?; f13y_sin = ?; f13z_sin = ?; f13ac_sin = ?; f13aa_sin = ?; f13ab_sin = ?,Request for help while cuffed,1,1,1.01,1.65,1.82,false,,Pick these cuffs.,“Get me out of these cuffs!”,11 Rust line(s) in 22 event(s); shipped 0 take(s) — none
+2,missing,curse.slow,5,6,1,g67 = Any Second Now,Complaining,1,1,1.26,2.29,2.29,false,,Too slow.,"“Come on, hurry up.” — impatience, not an order",6 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,downed.need_help,8,12,23,f11a_sin = Dallas Help me up!; f11c_sin = ?; f11b_sin = ?; f11l_sin = ?; f11m_sin = ?; f11d_sin = ?; f11n_sin = ?; f11o_sin = ?; f11p_sin = ?; f11q_sin = ?; f11r_sin = ?; f11s_sin = ?; f11t_sin = ?; f11u_sin = ?; f11v_sin = ?; f11w_sin = ?; f11x_sin = ?; f11y_sin = ?; f11z_sin = ?; f11ac_sin = ?; f11aa_sin = ?; f11ab_sin = ?; f11e_plu = Guys I need Help!,Request for help while downed,1,1,0.60,1.55,1.84,false,,I need help.,“Help me!” / “I'm down!”,12 Rust line(s) in 23 event(s); shipped 0 take(s) — none
+2,missing,downed.want_fight,1,2,1,"s05a_sin = (I feel terrible, c'mon heal me)",Request for help while downed,1,1,1.64,2.91,2.91,false,,I need backup.,"“Do what you have to.” — bitter, not a plea",2 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,drop.body,4,4,1,s13 = Bodybag Case Placed,Deploy body bag case,1,1,1.40,1.68,1.68,false,,Bag,“Body bag here.”,4 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,drop.fak,6,6,1,s12 = Placed First Aid Kit,Deploy first aid kit,1,1,1.10,2.46,2.46,false,,First aid here.,“First aid here.”,6 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,drop.medic,6,8,1,s02x_plu = I placed Doctor Bag,Deploy medic bag,1,1,0.98,2.15,2.15,false,,Medic bag here.,“Medic bag here.”,8 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,hurt.hit,7,16,1,s07x_sin = Tazed (Wolf/Chains/Hous),Low health,1,1,1.13,2.37,2.62,false,,I am hit.,“I'm hit!” / “That one hurt.”,16 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,hurt.medic,10,12,1,g80x_plu = Need Medic Bag!,Low health,1,1,1.23,2.87,3.63,false,,Need a medic bag.,“I need a medic bag!”,12 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,mark.camera,10,8,1,f39_any = Mark Camera Line,Mark camera,1,1,0.53,1.57,1.57,false,,Camera.,“Camera.”,8 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,mark.generic,2,4,2,f42_any = Look Out! (Generic); f45x_any = Watch out! (Generic),Mark camera,1,1,1.29,2.12,2.12,false,,Camera.,“Watch out!” / “Look out!” — the events are generic warnings,4 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,mark.guard,7,8,1,f37_any = Mark Guard Line,Mark guard,1,1,0.61,1.41,1.41,false,,Guard.,“Guard.”,8 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,mark.turret,11,16,1,f44x_any = There's a Swat Turret!,Mark turret,1,1,0.37,1.27,1.52,false,,Turret.,“Turret!” — the vanilla lines all shout the word,16 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,nade.generic,4,13,1,g41x_any = FLASHBANG!,Grenade,1,1,1.12,2.01,2.02,false,,Blinded!,“Blinded!” / “My eyes!” — flashbang reaction,13 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,pager.clear,32,38,1,dsp_radio_checking_1 = Player Pager Answering Lines,Pager response,1,1,2.20,5.94,8.43,false,,Nothing here. All clear.,"“Nothing to report. All clear.” — a calm phone answer, not a shout",38 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,pager.cover,1,16,1,dsp_stop_all = Stop Radio Static,Pager response,1,1,3.33,8.65,9.29,false,,False alarm. All clear.,"“False alarm. All clear.” — the pager cover story, also calm",16 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+2,missing,tech.comp,8,4,2,d03_plu = Hear a Jammed Computer; d04_plu = Computer Jammed Again,Hack paused,1,1,1.65,2.71,2.71,false,,Computer jammed.,“Computer's jammed!”,4 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,tech.drilling,8,8,2,g21 = Drill Mounted; v23 = The Drill is done,Place drill,1,1,0.43,1.23,1.23,false,,We can cut through,“Drilling.” / “Drill's up.”,8 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,tech.fix,8,9,2,g22 = POS Drill (Post drill repair); d04_sin = Thermal Lance Jammed Again,Drill jam/hack pause followup,1,1,0.45,1.92,1.92,false,,Fix it.,“Fix it!” / “Someone fix this!”,9 Rust line(s) in 2 event(s); shipped 0 take(s) — none
+2,missing,tech.generic,3,10,1,d05 = Generic Shit's broke,Drill jam,1,1,0.81,3.34,3.34,false,,Something is wrong.,“It's stuck.” / “Something's wrong.”,10 Rust line(s) in 1 event(s); shipped 0 take(s) — none
+1,addition,ack.copy,6,0,2,p06 = Ok; r01x_sin = (Delayed) Affirmative (Bot Follow me Response),Got it,1,1,,,,false,,Copy that.,“Copy that.”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+1,addition,move.coming,15,0,1,p19 = I'm coming for ya (as in Revive),Coming,1,1,,,,false,,On my way.,“On my way.”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+1,addition,move.down,13,0,3,g01 = Downstairs; g06 = Go Down; g20 = Jump Down,Direction,1,1,,,,false,,Down.,“Down.” / “Jump down.”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+1,addition,move.over_there,3,0,1,g15 = There! (Look),Direction,1,1,,,,false,,Over there.,“There.” / “Over there.”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+1,addition,move.wrong_way,4,0,1,g11 = Wrong Way,Direction,1,1,,,,false,,Wrong way.,“Wrong way.”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+2,addition,kill.medic,9,0,1,g36x_any = Medic Killed,Killed medic,1,1,,,,false,,Medic down.,“Medic down!”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+2,addition,mark.captain,8,0,2,bri_14 = ?; bri_29 = ?,Mark captain,1,1,,,,false,,Captain.,"“Captain!” — a heist guest, not a Rust line","no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+2,addition,mark.medic,7,0,1,f47x_any = There's a Medic!,Mark medic,1,1,,,,false,,Medic.,“Medic!”,"no Rust line in char_rust, but the event fires on Rust: BeardLib-only addition, nothing to replace"
+—,overlong,civ.dontmove,7,19,2,f02x_sin = Get Down! (To Hostage); f02x_plu = Get Down! (Everybody),Hostage intimidate,1,1,0.76,2.00,2.11,true,6.260,Do not move.,,"shipped, but 6.260 s against a 0.76-2.00 s slot: re-trim or re-record for length"
+—,overlong,civ.down,45,62,2,f03a_sin = Stay Down! (You); f03a_plu = Stay Down! (Everybody),Hostage intimidate,2,2,0.57,1.82,4.86,true,"2.877, 1.926, 2.143, 3.552",Down. Now.,,"shipped, but 2.877, 1.926, 2.143, 3.552 s against a 0.57-1.82 s slot: re-trim or re-record for length"
+—,done,ammo.low,16,14,1,g81x_plu = Need Ammo Bag!,Low ammo,0,0,0.84,1.92,1.94,true,1.733,Low ammo.,,shipped
+—,done,assault.incoming,11,7,3,p22 = Police Assault Incoming; g70 = Cops just got here (Third Person); p05 = Cops just got here,Cops arriving,0,0,1.06,2.94,2.94,true,1.595,Cops incoming.,,shipped
+—,done,assault.retreat,5,7,1,"p24 = Alright, back to work (Police assault over)",Cops leaving,0,0,0.83,2.19,2.19,true,1.913,They are pulling back.,,shipped
+—,done,call_teammate.hila,1,0,1,f21ab_sin = ?,teammate callout,0,0,,,,true,0.985,Hila.,,shipped
+—,done,call_teammate.hoxton,8,9,1,f21d_sin = ?,Call Hoxton,0,0,0.60,0.90,0.90,true,0.990,Hoxton.,,shipped
+—,done,civ.killthreat,8,18,1,g27 = Watch the Civilians,Hostage intimidate,0,0,1.11,2.98,3.33,true,2.551,Bunker down,,shipped
+—,done,civ.nophone,2,0,1,f03b_any = And don't move! (To Hostage),Hostage intimidate,0,0,,,,true,2.988,No calls.,“No calls.” — already shipped,shipped
+—,done,drop.ammo,8,8,1,s01x_plu = I Placed Ammo Bag,Deploy ammo bag,0,0,1.13,1.97,1.97,true,1.160,Ammo here.,,shipped
+—,done,inspire.faster,6,13,1,g18 = Move (Inspire Go Faster),Inspire,0,0,0.42,1.25,1.51,true,"1.489, 1.158",Faster.,,shipped
+—,done,kill.cloaker,11,11,1,g33x_any = Cloaker Killed (Delayed),Killed cloaker,0,0,1.08,1.93,2.21,true,1.422,Cloaker down.,,shipped
+—,done,kill.dozer,11,12,1,g30x_any = BullDozer Killed (Delayed),Killed dozer,0,0,1.30,2.01,2.82,true,1.657,Dozer down.,,shipped
+—,done,kill.shield,11,9,1,g31x_any = Sheild Killed (Delayed),Killed shield,0,0,1.02,2.21,2.21,true,1.597,Shield down.,,shipped
+—,done,kill.sniper,10,10,1,g35x_any = Sniper Killed,Killed sniper,0,0,1.39,2.73,2.73,true,1.507,Sniper down.,,shipped
+—,done,kill.taser,10,10,1,g32x_any = Tazer Killed (Delayed),Killed taser,0,0,1.22,2.12,2.12,true,1.335,Taser down.,,shipped
+—,done,mark.cloaker,7,13,2,f33x_any = Spot Cloaker; f33y_any = Oh Shit Cloaker!,Mark cloaker,0,0,0.96,2.12,2.14,true,0.803,Cloaker.,,shipped
+—,done,mark.dozer,9,10,2,f30x_any = Spot BullDozer; f30y_any = Oh Shit BullDozer!,Mark dozer,0,0,0.53,1.71,1.71,true,1.142,Take out the armor,,shipped
+—,done,mark.shield,8,12,2,f31x_any = Spot Sheild; f31y_any = Oh Shit Sheild!,Mark shield,0,0,1.10,1.57,1.57,true,1.145,Shield.,,shipped
+—,done,mark.sniper,8,12,2,f34x_any = Spot Sniper; f34y_any = Oh Shit Sniper!,Mark sniper,0,0,0.70,1.69,1.70,true,0.964,Sniper.,,shipped
+—,done,mark.taser,8,12,2,f32x_any = Spot Taser; f32y_any = Oh Shit Taser!,Mark taser,0,0,0.67,1.40,1.41,true,0.829,Taser.,,shipped
+—,done,mask.go,13,15,2,"a01x_any = (Putting mask on) Let's do this; p01 = Alright, Let's do this.",Mask up,0,0,1.22,2.51,2.82,true,"2.411, 1.588",Let us begin.,,shipped
+—,done,move.generic,4,36,2,g12 = Right Way; g19 = Go Straight,Direction,0,0,0.44,1.06,1.32,true,1.233,Straight ahead.,,shipped
+—,done,nade.grenade,11,13,1,g43 = Grenade! (Throwing),Grenade,0,0,1.01,2.03,2.14,true,1.030,Grenade.,,shipped
+—,done,nade.smoke,8,16,1,g40x_any = SMOKE! (Third Person),Smoke,0,0,0.76,1.86,2.13,true,1.179,Smoke.,,shipped
+—,done,nade.tear,4,13,1,g42x_any = TEARGAS!,Tear gas,0,0,1.07,1.92,2.18,true,0.822,Tear gas.,,shipped
+—,done,revive.critical,10,5,1,"s08x_sin = Hang on, I'm reviving you",Reviving,0,0,0.75,1.66,1.66,true,1.859,Stay with me.,,shipped
+—,done,revive.hold,23,27,1,r02a_sin = (Delayed) I'm on my way! (Bot Rescue response),Reviving,0,0,0.63,2.37,3.97,true,2.026,I have you.,,shipped
+—,done,revived.thanks,8,8,2,"s05x_sin = Thanks (Helped up); s05b_sin = (Whew, Thanks. You revived me right on time)",Revived,0,0,1.12,2.88,2.88,true,0.800,Thank you.,,shipped
+—,done,tech.drill_jam,11,6,2,d01x_sin = Hear a Drill Jammed; d02x_sin = Drill Jammed again,Drill jam,0,0,0.98,2.01,2.01,true,2.338,Drill jammed.,,shipped
+—,done,win.generic,21,28,2,"g24 = Mission Success Lines; v08 = DONE, We're done",Victory,0,0,0.86,3.53,4.69,true,1.468,Clean work.,,shipped
+—,skip,call_teammate.rust,8,0,1,f21w_sin = ?,Call Rust,0,0,,,,false,,Rust.,,"the player is Rust, and the game blanks a heister's call to himself"

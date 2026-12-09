@@ -26,6 +26,8 @@ BOOLS = {"true", "false"}
 VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
 
 EXPECTED_CSVS = {
+    # the generated recording brief's table: out of a spreadsheet, one row per slot
+    "geralt_recording_needs.csv",
     "shared/char_rust_dedicated.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
