@@ -1,3 +1,40 @@
+## 2026-12-09 — redundancy: one fact, one owner
+
+**The ask.** "Double check for redundant docs."
+
+**Most of the duplication is deliberate and already has a test.** `skills/`, `.claude/skills/` and
+`.agents/skills/` are three byte-identical copies (304 KB each) because Windows clones turn symlinks
+into text files; `CONTRIBUTING.md` documents the refresh, `tests/test_um.py` fails while they differ,
+and D-level note 3654 already prices the cost. Left alone. The 12 knowledge-note headings repeated
+across 190 files ("## Verification", "## Open questions") are `knowledge/TEMPLATE.md` doing its job.
+
+**Four real ones, all of them self-inflicted by the VO work:**
+
+1. **The depth-band rule was stated twice** — `GERALT_RECORDING_BRIEF.md` and
+   `GERALT_RECORDING_SHEET.md` both spelled out `2 or fewer -> 1 take … 16+ -> 4`. Both are
+   generated, so the fix had to go in the generators: the sheet now links to the brief instead of
+   copying it. Two copies of a rule is not redundancy, it is a scheduled disagreement.
+2. **`MIRANDA_RECORDING_BRIEF.md` contradicted itself.** Its status block says all 18 removed slots
+   now ship (`slots.csv`: `0` removed, `85/85` `replaced_tts`); its body still opened with "All 18
+   `removed` slots … stay vanilla Hila", because the July ask was never marked answered. The body is
+   now labelled as the closed ask and kept for the reasoning.
+3. **The Whisper caveat appeared in three sheets.** Stated once in the brief, pointed at from the
+   mission sheet.
+4. **`voice_lines_vox/README.md` repeated the sheet's own totals** (146 takes / 56 slots / ~2.6) —
+   a number that goes stale every time the sheet is regenerated. Removed; the sheet states its own.
+   The README also never linked the two mission deliverables, which is exactly how a second
+   hand-written copy would start. Both are linked now.
+
+**The guard.** `test_a_fact_lives_in_one_document` names an owned fact and the docs that may not
+restate it; `test_every_generated_sheet_is_reachable_from_the_readme` fails if a deliverable loses
+its link. Both are cheap, and both encode the rule the sweep kept having to re-derive.
+
+**Not redundant, checked and left:** four Geralt docs with four different jobs (brief = coverage,
+sheet = session order, crossref = what Mira already recorded, mission = the other bank); their CSVs
+overlap on `slot` on purpose because each is meant to be opened on its own. `REFERENCE_ANALYSIS.md`
+and the workbook's `sources` tab share facts with the README tables, but the workbook is generated
+from the same tracked inputs and `--check` keeps it honest.
+
 ## 2026-12-09 — the sweep: four more stale claims, and a scanner so it stops happening
 
 **The ask.** "Clean the docs."

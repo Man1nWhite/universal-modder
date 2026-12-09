@@ -262,10 +262,10 @@ def render(rows: list[dict]) -> str:
         f"clip for up to `73` vanilla lines (`assault.ready`). The companion "
         f"[recording brief](GERALT_RECORDING_BRIEF.md) answers *coverage*; this answers *the "
         f"session*: what to say, how long, how often the take will be heard.\n")
-    add("`Alternatives wanted` is how many takes the slot asks for, set by how many **distinct** "
-        "lines vanilla Rust has there (2 or fewer -> 1 take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the 18 "
-        "name calls are one take each). Each take is a *different line*: a pool of the same words "
-        "recorded twice is one take and one wasted trip.\n")
+    add("`Alternatives wanted` is how many takes the slot asks for — the band rule that sets it "
+        "lives in [the brief](GERALT_RECORDING_BRIEF.md) and is not repeated here, so the two cannot "
+        "disagree. Each take is a *different line*: a pool of the same words recorded twice is one "
+        "take and one wasted trip.\n")
     add("**Read `rust_line_examples` before `suggested_geralt_line`.** It is what vanilla Rust says "
         "in the slot (Whisper drafts), and on a handful of slots the label is a worse guide than the "
         "lines — `spot.generic` is a reaction (`What's that?`), not a spot call, and "

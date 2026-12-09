@@ -271,8 +271,10 @@ def render(rows: list[dict], data: dict) -> str:
         "Either way it is a decision, not a guess.\n")
     table(ungrouped)
     add("## How to read a row\n")
-    add("- `rust_line` is the Whisper draft of what vanilla Rust says, not an ear transcript. A "
-        "draft can be wrong, and `says` copies it: listen to the vanilla line before recording it.")
+    add("- `rust_line` is the Whisper draft of what vanilla Rust says, not an ear transcript — the "
+        "same caveat, and the same reason, as the bark sheet's: see "
+        "[the brief](GERALT_RECORDING_BRIEF.md). A draft can be wrong: listen to the vanilla line "
+        "before recording it.")
     add("- `length_s` is exact (the tracked inventory's byte count at the file's sample rate), so "
         "aim inside it — a mission line is stopped by its own length, not by an event.")
     add("- `mission_slot` is a **lead**, taken from the overlap with Miranda's clips. It is not a "

@@ -4,7 +4,7 @@
 
 `146` takes across `56` slots and `8` batches — `2.61` per slot, above the Miranda pack's `156 / 85 = 1.84`, because the variety is the point: one take per slot came to `75`, and it left Geralt repeating a single clip for up to `73` vanilla lines (`assault.ready`). The companion [recording brief](GERALT_RECORDING_BRIEF.md) answers *coverage*; this answers *the session*: what to say, how long, how often the take will be heard.
 
-`Alternatives wanted` is how many takes the slot asks for, set by how many **distinct** lines vanilla Rust has there (2 or fewer -> 1 take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the 18 name calls are one take each). Each take is a *different line*: a pool of the same words recorded twice is one take and one wasted trip.
+`Alternatives wanted` is how many takes the slot asks for — the band rule that sets it lives in [the brief](GERALT_RECORDING_BRIEF.md) and is not repeated here, so the two cannot disagree. Each take is a *different line*: a pool of the same words recorded twice is one take and one wasted trip.
 
 **Read `rust_line_examples` before `suggested_geralt_line`.** It is what vanilla Rust says in the slot (Whisper drafts), and on a handful of slots the label is a worse guide than the lines — `spot.generic` is a reaction (`What's that?`), not a spot call, and `mark.generic`'s lines are all about cameras. Where the two disagree the `why` column says so.
 

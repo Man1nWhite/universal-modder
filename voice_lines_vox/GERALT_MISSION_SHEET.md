@@ -267,7 +267,7 @@ Do not invent a slot for these from this table. Either the mission bank needs a 
 
 ## How to read a row
 
-- `rust_line` is the Whisper draft of what vanilla Rust says, not an ear transcript. A draft can be wrong, and `says` copies it: listen to the vanilla line before recording it.
+- `rust_line` is the Whisper draft of what vanilla Rust says, not an ear transcript — the same caveat, and the same reason, as the bark sheet's: see [the brief](GERALT_RECORDING_BRIEF.md). A draft can be wrong: listen to the vanilla line before recording it.
 - `length_s` is exact (the tracked inventory's byte count at the file's sample rate), so aim inside it — a mission line is stopped by its own length, not by an event.
 - `mission_slot` is a **lead**, taken from the overlap with Miranda's clips. It is not a routing decision and nothing in the pack uses it yet.
 - `family` is only for ordering the session; it is not part of any slot.
