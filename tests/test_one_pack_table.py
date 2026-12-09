@@ -34,6 +34,12 @@ def test_the_table_matches_the_tree():
     )
 
 
+def test_readme_lists_every_tracked_pack():
+    text = (PD2 / "README.md").read_text(encoding="utf-8")
+    missing = [pack.name for pack in packs.PACKS.values() if f"`{pack.name}`" not in text]
+    assert not missing, f"tools/pd2-las/README.md omits tracked packs: {missing}"
+
+
 def test_every_pack_has_a_sidecar():
     missing = sorted(pack.name for pack in packs.PACKS.values()
                      if not (ROOT / pack.rel).with_suffix(".zip.sha256").is_file())

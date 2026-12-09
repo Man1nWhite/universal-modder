@@ -21,12 +21,14 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
-from um.common import data_dir, die, need, text_utf8
+from um.common import data_dir, die, file_lock, need, text_utf8
 
 def _default_repo() -> str:
     """Where `um kb` syncs from and opens PRs against.
@@ -126,16 +128,22 @@ def sync(quiet: bool = False) -> Path:
     if not paths:
         raise OSError(f"github.com/{REPO} listed no knowledge/ files on {BRANCH}")
     root = cache_root()
-    tmp = root.with_name("knowledge.tmp")
-    shutil.rmtree(tmp, ignore_errors=True)
-    for p in paths:
-        dst = tmp / p[len("knowledge/"):]
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        url = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{p}"
-        dst.write_bytes(_fetch(url))
-    shutil.rmtree(root, ignore_errors=True)
-    tmp.rename(root)
-    (root / ".synced").write_text(str(time.time()), **TEXT)
+    root.parent.mkdir(parents=True, exist_ok=True)
+    # Each downloader owns its staging directory. The old shared knowledge.tmp
+    # let concurrent searches/syncs delete each other's half-written cache.
+    with tempfile.TemporaryDirectory(prefix=".knowledge-", dir=root.parent) as scratch:
+        tmp = Path(scratch) / "knowledge"
+        for p in paths:
+            dst = tmp / p[len("knowledge/"):]
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            url = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/{p}"
+            dst.write_bytes(_fetch(url))
+        (tmp / ".synced").write_text(str(time.time()), **TEXT)
+        # Only publication is serialized: downloads stay concurrent, while the
+        # final remove/rename cannot race another process doing the same.
+        with file_lock(root.parent / ".knowledge.sync.lock"):
+            shutil.rmtree(root, ignore_errors=True)
+            tmp.rename(root)
     if not quiet:
         print(f"synced {len(paths)} files from github.com/{REPO} -> {root}")
     return root
@@ -230,8 +238,8 @@ def _groups(args: list[str]) -> list[list[re.Pattern]]:
 
 def search(root: Path, terms: list[str], game=None, engine=None, route=None, limit=10) -> list[dict]:
     groups = _groups(terms)
-    terms = list({t.pattern: t for g in groups for t in g}.values())
-    res = []
+    searched = list({t.pattern: t for g in groups for t in g}.values())
+    res: list[dict[str, Any]] = []
     for p, meta, body in notes(root):
         if game and slug(game) not in slug(str(meta.get("game", ""))) + " " + " ".join(slug(g) for g in strs(meta.get("games_also"))):
             continue
@@ -251,15 +259,16 @@ def search(root: Path, terms: list[str], game=None, engine=None, route=None, lim
         if groups and not any(g[0].search(text) or (len(g) > 1 and all(t.search(text) for t in g[1:])) for g in groups):
             continue
         score = 0
-        for t in terms:
+        for t in searched:
             score += sum(w for w, f in fields.items() if t.search(f.lower()))
             score += min(5, len(t.findall(low)))
-        if terms and score == 0:
+        if searched and score == 0:
             continue
         # the lines matching the most distinct terms first; sorted() is stable, so ties keep note order
         lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
-        counted = [(sum(1 for t in terms if t.search(ln.lower())), ln) for ln in lines]
-        hits = [ln for n, ln in sorted((c for c in counted if c[0]), key=lambda c: -c[0])][:3]
+        counted = [(sum(1 for t in searched if t.search(ln.lower())), ln) for ln in lines]
+        ranked = sorted((c for c in counted if c[0]), key=lambda c: -c[0])[:3]
+        hits = [ln for count, ln in ranked]
         res.append(dict(score=score, path=p.relative_to(root).as_posix(), title=meta.get("title"), game=meta.get("game"),
                         engine=meta.get("engine"), route=meta.get("route"), status=meta.get("status"), hits=hits))
     res.sort(key=lambda r: -r["score"])
@@ -456,13 +465,15 @@ def open_pr(path: Path, yes: bool):
             f"{meta.get('route', '-')}\n- status: {meta.get('status')}\n- agents: {', '.join(meta.get('agents') or [])}\n\n"
             "Checked with `um kb check`; index regenerated with `um kb index`.\n")
     media = [p for p in path.parent.glob("media/*")] if (path.parent / "media").exists() else []
+    index = root / "INDEX.md"
+    data = root / "index.json"
     can_push = False
     if shutil.which("gh"):
         r = subprocess.run(["gh", "api", f"repos/{REPO}", "--jq", ".permissions.push"], capture_output=True, **text_utf8())
         can_push = r.stdout.strip() == "true"
     remote = "origin" if can_push else "fork"
     cmds = [["git", "checkout", "-b", branch], ["um", "kb", "index"],
-            ["git", "add", str(path), str(root / "INDEX.md"), str(root / "index.json"), *map(str, media)],
+            ["git", "add", str(path), str(index), str(data), *map(str, media)],
             ["git", "commit", "-m", title]]
     if not can_push:
         cmds.append(["gh", "repo", "fork", "--remote", "--remote-name", "fork"])

@@ -64,6 +64,7 @@ class TakesTable:
     def __init__(self, path: Path, rows: list[dict]):
         self.path = path
         self.rows = rows
+        indexed: dict[str, list[tuple[int, dict]]] = {}
         self.by_slot: dict[str, list[dict]] = {}
         self.callouts: list[dict] = []
         for r in rows:
@@ -84,8 +85,8 @@ class TakesTable:
             except ValueError:
                 raise ValueError(
                     f"{path.name}: invalid take_index for {slot!r}: {r['take_index']!r}") from None
-            self.by_slot.setdefault(slot, []).append((take_index, take))
-        for slot, takes in self.by_slot.items():
+            indexed.setdefault(slot, []).append((take_index, take))
+        for slot, takes in indexed.items():
             takes.sort(key=lambda t: t[0])
             if [t[0] for t in takes] != list(range(1, len(takes) + 1)):
                 raise ValueError(f"{path.name}: take_index gap for {slot!r}: {[t[0] for t in takes]}")

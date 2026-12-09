@@ -37,6 +37,35 @@ def test_beats_without_a_bpm_is_an_error_not_a_silent_four_seconds():
         video._seg_dur({"beats": 4}, None)
 
 
+@pytest.mark.parametrize("step", [0, -1, float("nan"), float("inf")])
+def test_frange_refuses_steps_that_would_never_advance(step, capsys):
+    with pytest.raises(SystemExit):
+        list(video.frange(0, 1, step))
+    assert "range step" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("seg,bpm", [
+    ({"dur": 0}, 120), ({"dur": -1}, 120), ({"dur": float("nan")}, 120),
+    ({"beats": 0}, 120), ({"beats": -2}, 120), ({"beats": 4}, 0), ({"beats": 4}, -1),
+])
+def test_segment_duration_must_be_finite_and_positive(seg, bpm):
+    with pytest.raises(SystemExit):
+        video._seg_dur(seg, bpm)
+
+
+@pytest.mark.parametrize("kwargs", [{"step": 0}, {"step": -0.5}, {"limit": float("inf")}])
+def test_first_frame_refuses_a_non_advancing_or_unbounded_scan(kwargs):
+    with pytest.raises(SystemExit):
+        video.first_frame("unused.mp4", **kwargs)
+
+
+def test_contact_refuses_a_zero_sampling_interval(monkeypatch, capsys):
+    monkeypatch.setattr(video, "probe", lambda p: dict(duration=10))
+    with pytest.raises(SystemExit):
+        video.contact("unused.mp4", "unused.png", every=0)
+    assert "contact --every" in capsys.readouterr().err
+
+
 # --------------------------------------------------------------------------- colours and filters
 
 
@@ -145,8 +174,8 @@ def test_probe_falls_back_to_the_ffmpeg_banner(monkeypatch):
 
     class R:
         returncode = 0
-        stderr = banner
-        stdout = ""
+        stderr = banner.encode()
+        stdout = b""
 
     monkeypatch.setattr(video.shutil, "which", lambda name: None)
     monkeypatch.setattr(video.subprocess, "run", lambda *a, **kw: R())
@@ -164,8 +193,8 @@ def test_probe_reads_ffprobe_json_when_it_is_there(monkeypatch):
 
     class R:
         returncode = 0
-        stdout = json.dumps(payload)
-        stderr = ""
+        stdout = json.dumps(payload).encode()
+        stderr = b""
 
     monkeypatch.setattr(video.shutil, "which", lambda name: "/usr/bin/" + name)
     monkeypatch.setattr(video.subprocess, "run", lambda *a, **kw: R())
@@ -173,3 +202,16 @@ def test_probe_reads_ffprobe_json_when_it_is_there(monkeypatch):
     assert p["duration"] == 12.34
     assert p["fps"] == pytest.approx(29.97, abs=0.01)
     assert p["audio_rate"] == 44100
+
+
+def test_probe_rejects_malformed_ffprobe_json_without_a_traceback(monkeypatch, capsys):
+    class R:
+        returncode = 0
+        stdout = b'{"streams": [{"codec_type": "video", "avg_frame_rate": "nope"}], "format": {}}'
+        stderr = b""
+
+    monkeypatch.setattr(video.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(video.subprocess, "run", lambda *a, **kw: R())
+    with pytest.raises(SystemExit):
+        video.probe("broken.mp4")
+    assert "malformed probe" in capsys.readouterr().err

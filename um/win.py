@@ -33,6 +33,7 @@ import time
 import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
+from typing import Any, cast
 
 from um.common import PS_UTF8, die, is_windows, is_wsl, ps_exe, text_console, text_utf8, to_posix, to_win
 
@@ -213,19 +214,27 @@ def kill(pid: int):
 
 
 def launch(target: str, args: list[str], steam: bool = False):
+    _check_platform()
     if steam:
-        # cmd.exe re-parses what it is handed, so `start "" steam://run/1//-a & calc/` ran a second
-        # command. Nothing here needs a shell: a URL goes to ShellExecute on Windows, and to
-        # `cmd start` only under WSL, which is the documented route for it.
+        # The target is interpolated into a Steam URL, so it is an app id and
+        # nothing else. Arguments have the same cmd.exe constraints as before.
+        if not re.fullmatch(r"[0-9]+", target) or int(target) <= 0:
+            die(f"Steam appid must be a positive integer, got {target!r}")
         bad = [a for a in args if any(c in a for c in '&|^<>%"') or "\n" in a or "\r" in a]
         if bad:
             die(f"steam launch arguments cannot carry quotes or cmd metacharacters: {bad!r} "
                 f"(launch the game without --steam to pass them through unchanged)")
         url = f"steam://rungameid/{target}" if not args else f"steam://run/{target}//{' '.join(args)}/"
         if is_windows():
-            os.startfile(url)  # ShellExecute: no cmd.exe, no argument re-parsing
+            cast(Any, os).startfile(url)  # ShellExecute: no cmd.exe, no argument re-parsing
             return
-        subprocess.run(["cmd.exe", "/c", "start", "", url], cwd="/mnt/c", timeout=30)
+        try:
+            r = subprocess.run(["cmd.exe", "/c", "start", "", url], cwd="/mnt/c", timeout=30,
+                               capture_output=True, **text_console())
+        except (OSError, subprocess.TimeoutExpired) as e:
+            die(f"could not launch Steam through cmd.exe: {e}")
+        if r.returncode:
+            die(f"could not launch Steam through cmd.exe: {(r.stderr or r.stdout).strip()[-800:]}")
         return
     # Start in the exe's own folder: games open their data files relative to the working directory
     # (Tomb Raider: Legend dies with "Failed to open BIGFILE.000" when started from anywhere else).
@@ -291,12 +300,13 @@ def _gpu_prefs() -> dict:
     out = {}
     if is_windows():
         import winreg
+        reg = cast(Any, winreg)
         try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, GPU_PREFS) as k:
+            with reg.OpenKey(reg.HKEY_CURRENT_USER, GPU_PREFS) as k:
                 i = 0
                 while True:
                     try:
-                        name, data, _ = winreg.EnumValue(k, i)
+                        name, data, _ = reg.EnumValue(k, i)
                     except OSError:
                         break
                     out[name] = str(data)
@@ -339,6 +349,7 @@ def warn_auto_hdr(exe=None):
 def shot(out: str, exe=None, hwnd=None, title=None, scale: float | None = None, timeout=20) -> str:
     """One frame of a game window -> PNG. Returns the (posix) path; with scale also writes <out>_small.png."""
     ff = ffmpeg_win()
+    assert ff is not None
     warn_auto_hdr(exe)
     dst = Path(out).resolve()
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -351,7 +362,7 @@ def shot(out: str, exe=None, hwnd=None, title=None, scale: float | None = None, 
         from PIL import Image
         im = Image.open(dst)
         small = dst.with_name(dst.stem + "_small.png")
-        im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.LANCZOS).save(small)
+        im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.Resampling.LANCZOS).save(small)
         print(small)
     return str(dst)
 
@@ -446,9 +457,12 @@ class Drive:
         _check_platform()
         self.p = subprocess.Popen([ps_exe(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", tool_path("WinDrive.ps1"), "-Proc", proc],
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=1, cwd="/mnt/c" if is_wsl() else None, **text_utf8())
+        assert self.p.stdout is not None
         self.ready = self.p.stdout.readline().strip()
 
     def cmd(self, line: str, retry: bool = True) -> str:
+        assert self.p.stdin is not None
+        assert self.p.stdout is not None
         self.p.stdin.write(line + "\n")
         self.p.stdin.flush()
         out = self.p.stdout.readline().strip()
@@ -508,7 +522,7 @@ def reg(action: str, key: str, value: str | None = None, data: str | None = None
         bfile = backup / f"{key.replace(chr(92), '_').replace(':', '')}-{time.strftime('%Y%m%d-%H%M%S')}.reg"
         subprocess.run([exe, "export", key, to_win(bfile) if is_wsl() else str(bfile), "/y"], capture_output=True)
         print("backup:", bfile)
-        cmd = [exe, "add", key, "/v", value, "/t", typ, "/d", data, "/f"]
+        cmd = [exe, "add", key, "/v", cast(str, value), "/t", typ, "/d", cast(str, data), "/f"]
     r = subprocess.run(cmd, capture_output=True, **text_console())
     print((r.stdout or r.stderr).replace("\r", "").strip())
 

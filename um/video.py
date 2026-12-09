@@ -31,13 +31,14 @@ Style that works on X: open on the strongest moment (<= 2-3 s before real gamepl
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-from um.common import die, need, text_utf8
+from um.common import die, need
 
 FONTS = Path(__file__).parent / "fonts"
 TITLE_FONT = FONTS / "SpaceGrotesk-Bold.ttf"
@@ -46,28 +47,56 @@ MONO_FONT = FONTS / "JetBrainsMono-Bold.ttf"
 FONT_OVERRIDES: dict[Path, str] = {}   # set per EDL from the theme's title_font / body_font / mono_font
 
 
+def _number(value, label: str, *, positive=False, nonnegative=False) -> float:
+    """A finite EDL/CLI number; reject the values that make loops or filters nonsense."""
+    try:
+        if isinstance(value, bool):
+            raise ValueError
+        n = float(value)
+    except (TypeError, ValueError):
+        die(f"{label} must be a number, got {value!r}")
+    if not math.isfinite(n):
+        die(f"{label} must be finite, got {value!r}")
+    if positive and n <= 0:
+        die(f"{label} must be greater than zero, got {value!r}")
+    if nonnegative and n < 0:
+        die(f"{label} must not be negative, got {value!r}")
+    return n
+
+
+def _stderr(data: bytes | str | None) -> str:
+    if isinstance(data, bytes):
+        return data.decode("utf-8", "replace")
+    return data or ""
+
+
 def ff(*args, quiet=True, timeout=3600):
+    timeout = _number(timeout, "ffmpeg timeout", positive=True)
     cmd = ["ffmpeg", "-hide_banner", "-y"] + (["-loglevel", "error"] if quiet else []) + [str(a) for a in args]
     try:
-        r = subprocess.run(cmd, capture_output=True, timeout=timeout, **text_utf8())
+        # Raw frames/PCM and ffmpeg's diagnostics are bytes. Decoding stderr as
+        # UTF-8 used to crash on an arbitrary frame or a non-UTF-8 filename.
+        r = subprocess.run(cmd, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         die(f"ffmpeg did not finish within {timeout:.0f}s; the command line was:\n" + " ".join(cmd)[:3000])
     if r.returncode:
-        die("ffmpeg failed:\n" + " ".join(cmd)[:3000] + "\n" + r.stderr[-3000:])
+        die("ffmpeg failed:\n" + " ".join(cmd)[:3000] + "\n" + _stderr(r.stderr)[-3000:])
     return r
 
 
 def _probe_ffmpeg(path) -> dict:
     """ffprobe-less fallback: parse `ffmpeg -i` banner."""
     try:
-        err = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path)], capture_output=True, timeout=120, **text_utf8()).stderr
+        err = _stderr(subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path)],
+                                     capture_output=True, timeout=120).stderr)
     except subprocess.TimeoutExpired:
         die(f"ffmpeg -i {path} timed out after 120s")
-    if "Invalid data" in err or "No such file" in err:
-        die(f"cannot read {path}: {err.strip().splitlines()[-1]}")
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", err)
-    dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
     v = re.search(r"Stream #\S+.*Video: .*?(\d{2,5})x(\d{2,5})", err)
+    if not m and not v:
+        detail = err.strip().splitlines()
+        die(f"cannot read {path}: {detail[-1] if detail else 'no duration or video stream'}")
+    dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
     fps = re.search(r"([\d.]+) fps", err)
     a = re.search(r"Stream #\S+.*Audio: .*?(\d+) Hz", err)
     return dict(path=str(path), duration=dur, width=int(v.group(1)) if v else None, height=int(v.group(2)) if v else None,
@@ -78,17 +107,24 @@ def probe(path) -> dict:
     if not shutil.which("ffprobe"):
         return _probe_ffmpeg(path)
     try:
-        r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(path)], capture_output=True, timeout=120, **text_utf8())
+        r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(path)],
+                           capture_output=True, timeout=120)
     except subprocess.TimeoutExpired:
         die(f"ffprobe {path} timed out after 120s")
     if r.returncode:
-        die(f"ffprobe {path}: {r.stderr.strip()}")
-    d = json.loads(r.stdout)
-    v = next((s for s in d["streams"] if s["codec_type"] == "video"), {})
-    a = next((s for s in d["streams"] if s["codec_type"] == "audio"), None)
-    num, den = (v.get("avg_frame_rate") or "0/1").split("/")
-    return dict(path=str(path), duration=float(d["format"].get("duration") or v.get("duration") or 0), width=v.get("width"), height=v.get("height"),
-                fps=round(float(num) / float(den), 3) if float(den) else None, audio=bool(a), audio_rate=int(a["sample_rate"]) if a else None)
+        die(f"ffprobe {path}: {_stderr(r.stderr).strip()}")
+    try:
+        d = json.loads(r.stdout)
+        v: dict = next((s for s in d["streams"] if s["codec_type"] == "video"), {})
+        a = next((s for s in d["streams"] if s["codec_type"] == "audio"), None)
+        duration = float(d["format"].get("duration") or v.get("duration") or 0)
+        num, den = (v.get("avg_frame_rate") or "0/1").split("/")
+        fps = round(float(num) / float(den), 3) if float(den) else None
+        rate = int(a["sample_rate"]) if a else None
+    except (KeyError, TypeError, ValueError) as e:
+        die(f"ffprobe {path}: malformed probe result: {e}")
+    return dict(path=str(path), duration=duration, width=v.get("width"), height=v.get("height"),
+                fps=fps, audio=bool(a), audio_rate=rate)
 
 
 # --------------------------------------------------------------------------- look at footage
@@ -98,8 +134,18 @@ def contact(path, out, every=2.0, cols=6, width=320, start=0.0, end=None):
     """A grid of frames with timestamps, so an agent (or you) can choose in/out points by looking."""
     Image = need("PIL", "pillow") and __import__("PIL.Image", fromlist=["Image"])
     from PIL import ImageDraw, ImageFont
+    every = _number(every, "contact --every", positive=True)
+    if isinstance(cols, bool) or not isinstance(cols, int) or cols <= 0:
+        die(f"contact --cols must be a positive integer, got {cols!r}")
+    if isinstance(width, bool) or not isinstance(width, int) or width <= 0:
+        die(f"contact --width must be a positive integer, got {width!r}")
+    start = _number(start, "contact --start", nonnegative=True)
     info = probe(path)
-    end = min(end or info["duration"], info["duration"])
+    duration = _number(info.get("duration"), f"duration of {path}", positive=True)
+    end = duration if end is None else _number(end, "contact --end", nonnegative=True)
+    end = min(end, duration)
+    if end <= start:
+        die(f"contact range is empty: start={start}, end={end}")
     times = [t for t in frange(start, end - 0.05, every)]
     tmp = Path(tempfile.mkdtemp(prefix="um_contact_"))
     h = round(width * (info["height"] or 9) / (info["width"] or 16) / 2) * 2
@@ -131,20 +177,33 @@ def contact(path, out, every=2.0, cols=6, width=320, start=0.0, end=None):
 
 
 def frange(a, b, step):
+    a = _number(a, "range start")
+    b = _number(b, "range end")
+    step = _number(step, "range step", positive=True)
     t = a
     while t <= b + 1e-9:
         yield round(t, 3)
-        t += step
+        next_t = t + step
+        if next_t <= t:
+            die(f"range step {step} is too small to advance from {t}")
+        t = next_t
 
 
 def first_frame(path, start=0.0, step=0.5, limit=90, min_mean=45, min_std=18) -> float:
     """Loading screens are dark and flat; gameplay isn't. First bright, busy frame (seconds)."""
     np = need("numpy")
-    t = start
+    t = _number(start, "first-frame start", nonnegative=True)
+    step = _number(step, "first-frame step", positive=True)
+    limit = _number(limit, "first-frame limit", positive=True)
+    min_mean = _number(min_mean, "first-frame min_mean", nonnegative=True)
+    min_std = _number(min_std, "first-frame min_std", nonnegative=True)
     while t < limit:
+        next_t = t + step
+        if next_t <= t:
+            die(f"first-frame step {step} is too small to advance from {t}")
         try:
             raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(path), "-frames:v", "1", "-vf", "scale=160:90,format=gray",
-                                  "-f", "rawvideo", "-"], capture_output=True, timeout=60, **text_utf8()).stdout
+                                  "-f", "rawvideo", "-"], capture_output=True, timeout=60).stdout
         except subprocess.TimeoutExpired:
             break
         if not raw:
@@ -152,7 +211,7 @@ def first_frame(path, start=0.0, step=0.5, limit=90, min_mean=45, min_std=18) ->
         a = np.frombuffer(raw, np.uint8).reshape(-1, 160)[5:-5, 20:140].astype(float)
         if a.mean() > min_mean and a.std() > min_std:
             return t
-        t += step
+        t = next_t
     return 0.0
 
 
@@ -162,7 +221,7 @@ def beats(path) -> dict:
     sr = 22050
     try:
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
-                             capture_output=True, timeout=600, **text_utf8()).stdout
+                             capture_output=True, timeout=600).stdout
     except subprocess.TimeoutExpired:
         die(f"ffmpeg reading {path} timed out after 600s")
     x = np.frombuffer(raw, np.float32)
@@ -328,15 +387,21 @@ def badge(text, W, H, theme, out):
 
 def _seg_dur(seg, bpm):
     if "beats" in seg:
-        if not bpm:
-            die("segment uses 'beats' but the EDL has no 'bpm'")
-        return seg["beats"] * 60.0 / bpm
-    return float(seg.get("dur", 4.0))
+        bpm = _number(bpm, "EDL bpm", positive=True)
+        return _number(seg["beats"], "segment beats", positive=True) * 60.0 / bpm
+    return _number(seg.get("dur", 4.0), "segment duration", positive=True)
 
 
 def _fill_filter(fill, W, H, zoom=1.0, crop=None):
+    zoom = _number(zoom, "clip zoom", positive=True)
+    if crop is not None:
+        if not isinstance(crop, (list, tuple)) or len(crop) != 4:
+            die(f"crop must be [left, top, width, height], got {crop!r}")
+        _left, _top, width, height = [_number(v, "crop value", nonnegative=True) for v in crop]
+        if width <= 0 or height <= 0:
+            die(f"crop width and height must be greater than zero, got {crop!r}")
     pre = f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," if crop else ""
-    z = f",scale=iw*{zoom}:ih*{zoom},crop={W}:{H}" if zoom and zoom != 1.0 else ""
+    z = f",scale=iw*{zoom}:ih*{zoom},crop={W}:{H}" if zoom != 1.0 else ""
     if fill == "crop":
         return f"{pre}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}{z}"
     if fill == "pad":
@@ -348,6 +413,8 @@ def _fill_filter(fill, W, H, zoom=1.0, crop=None):
 
 
 def render_segment(i, seg, edl, work: Path, W, H, fps, dur, t_in, t_out, total_n):
+    dur = _number(dur, f"segment {i} duration", positive=True)
+    fps = _number(fps, "EDL fps", positive=True)
     theme = edl.get("theme", {})
     out = work / f"seg_{i:02d}.mkv"
     vcodec = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-r", str(fps)]
@@ -365,14 +432,16 @@ def render_segment(i, seg, edl, work: Path, W, H, fps, dur, t_in, t_out, total_n
 
     src = seg["clip"]
     info = probe(src)
-    speed = float(seg.get("speed", 1.0))
-    src_len = dur * speed
-    start = float(seg.get("in", 0.0))
-    if start + src_len > info["duration"] + 0.05:
+    source_duration = _number(info.get("duration"), f"duration of {src}", positive=True)
+    speed = _number(seg.get("speed", 1.0), f"segment {i} speed", positive=True)
+    src_len = _number(dur * speed, f"segment {i} source length", positive=True)
+    start = _number(seg.get("in", 0.0), f"segment {i} in", nonnegative=True)
+    zoom = _number(seg.get("zoom", 1.0), f"segment {i} zoom", positive=True)
+    if start + src_len > source_duration + 0.05:
         die(f"segment {i}: {src} is {info['duration']:.2f}s; in={start} + {src_len:.2f}s runs past the end")
     inputs = ["-ss", f"{start:.3f}", "-t", f"{src_len + 0.1:.3f}", "-i", src]
     n_in = 1
-    graph = [f"[0:v]setpts=(PTS-STARTPTS)/{speed},fps={fps},{_fill_filter(seg.get('fill', 'blur'), W, H, seg.get('zoom', 1.0), seg.get('crop'))},setsar=1[base]"]
+    graph = [f"[0:v]setpts=(PTS-STARTPTS)/{speed},fps={fps},{_fill_filter(seg.get('fill', 'blur'), W, H, zoom, seg.get('crop'))},setsar=1[base]"]
     last = "base"
     overlays = []
     if seg.get("title"):
@@ -403,7 +472,7 @@ def render_segment(i, seg, edl, work: Path, W, H, fps, dur, t_in, t_out, total_n
             graph.append(f"[{last}][o{k}]overlay=x='{slide}':y=0:shortest=1[v{k}]")
         last = f"v{k}"
     graph.append(f"[{last}]format=yuv420p[v]")
-    vol = float(seg.get("volume", edl.get("clip_volume", 0.6)))
+    vol = _number(seg.get("volume", edl.get("clip_volume", 0.6)), f"segment {i} volume", nonnegative=True)
     if info["audio"]:
         tempo = []
         sp = speed
@@ -427,7 +496,22 @@ def render_segment(i, seg, edl, work: Path, W, H, fps, dur, t_in, t_out, total_n
 
 def compile_edl(edl_path, out, preview=False, keep=False):
     edl_path = Path(edl_path)
-    edl = json.loads(edl_path.read_text(encoding="utf-8"))   # not the locale encoding: titles can be any script
+    try:
+        edl = json.loads(edl_path.read_text(encoding="utf-8"))   # not the locale encoding: titles can be any script
+    except (OSError, ValueError) as e:
+        die(f"cannot read EDL {edl_path}: {e}")
+    if not isinstance(edl, dict) or not isinstance(edl.get("segments"), list) or not edl["segments"]:
+        die("EDL must contain a non-empty 'segments' list")
+    if not all(isinstance(s, dict) and (("clip" in s) ^ ("card" in s)) for s in edl["segments"]):
+        die("each EDL segment must contain exactly one of 'clip' or 'card'")
+    if not all(isinstance(s.get("clip"), str) and s["clip"] if "clip" in s else isinstance(s.get("card"), dict)
+               for s in edl["segments"]):
+        die("each clip must be a path and each card must be an object")
+    theme = edl.get("theme", {})
+    if not isinstance(theme, dict):
+        die("EDL theme must be an object")
+    if not all(isinstance(s.get("transition", {}), dict) for s in edl["segments"]):
+        die("segment transition must be an object")
     base = edl_path.parent
 
     def rel(p):
@@ -435,8 +519,8 @@ def compile_edl(edl_path, out, preview=False, keep=False):
 
     FONT_OVERRIDES.clear()
     for key, default in (("title_font", TITLE_FONT), ("body_font", BODY_FONT), ("mono_font", MONO_FONT)):
-        if edl.get("theme", {}).get(key):
-            FONT_OVERRIDES[default] = rel(edl["theme"][key])
+        if theme.get(key):
+            FONT_OVERRIDES[default] = rel(theme[key])
 
     for seg in edl["segments"]:
         if "clip" in seg:
@@ -445,21 +529,33 @@ def compile_edl(edl_path, out, preview=False, keep=False):
             for k in ("bg", "logo"):
                 if seg["card"].get(k) and not str(seg["card"][k]).startswith("#"):
                     seg["card"][k] = rel(seg["card"][k])
-    W, H = edl.get("size", [1920, 1080])
-    if W % 2 or H % 2:
-        die(f"size {W}x{H}: width and height must be even (yuv420p H.264 refuses odd sizes)")
-    fps = edl.get("fps", 30)
+    size = edl.get("size", [1920, 1080])
+    if not isinstance(size, (list, tuple)) or len(size) != 2:
+        die(f"size must be [width, height], got {size!r}")
+    W = _number(size[0], "EDL width", positive=True)
+    H = _number(size[1], "EDL height", positive=True)
+    if not W.is_integer() or not H.is_integer() or int(W) % 2 or int(H) % 2:
+        die(f"size {W}x{H}: width and height must be even integers (yuv420p H.264 refuses odd sizes)")
+    W, H = int(W), int(H)
+    fps = _number(edl.get("fps", 30), "EDL fps", positive=True)
     if preview:
-        # half size, kept even: 1080x1350 would halve to 540x675, which libx264 refuses
+        # quarter size, kept even: 1080x1350 would halve to 540x675, which libx264 refuses
         W, H, fps = W // 4 * 2, H // 4 * 2, min(fps, 30)
-    bpm = edl.get("bpm")
+        if W < 2 or H < 2:
+            die("EDL size is too small for --preview")
+    bpm = _number(edl["bpm"], "EDL bpm", positive=True) if edl.get("bpm") is not None else None
     default_tr = edl.get("transition", {"type": "fade", "duration": 0.3})
+    if not isinstance(default_tr, dict):
+        die("EDL transition must be an object")
     segs = edl["segments"]
     durs = [_seg_dur(s, bpm) for s in segs]
     trans = []
     for k in range(len(segs) - 1):
         t = dict(default_tr, **segs[k + 1].get("transition", {}))
-        if t.get("type") == "cut" or float(t.get("duration", 0)) < 1.5 / fps:
+        t["duration"] = _number(t.get("duration", 0), "transition duration", nonnegative=True)
+        if not isinstance(t.get("type"), str):
+            die(f"transition type must be text, got {t.get('type')!r}")
+        if t["type"] == "cut" or t["duration"] < 1.5 / fps:
             t = dict(type="cut", duration=0.0)     # hard cut: concat (a sub-frame xfade breaks the chain)
         trans.append(t)
     if edl.get("beat_lock"):
@@ -501,7 +597,7 @@ def compile_edl(edl_path, out, preview=False, keep=False):
         vlast, alast = f"xv{k}", f"xa{k}"
         total = total + durs[k] - d
     n = len(files)
-    fade_out = edl.get("fade_out", 0.8)
+    fade_out = min(_number(edl.get("fade_out", 0.8), "fade_out", nonnegative=True), total)
     wm = edl.get("watermark")
     if wm and Path(rel(wm["path"])).exists():
         from PIL import Image

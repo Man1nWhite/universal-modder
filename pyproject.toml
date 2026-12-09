@@ -95,17 +95,24 @@ ignore = [
 ]
 
 [tool.mypy]
-# Scoped to the byte-critical code: the two file codecs whose output is a tracked pack,
-# and the table/paths/status modules every builder reads. `python -m mypy` from the root
-# checks exactly these; the rest of `um/` has 57 findings of its own (mostly platform
-# attributes) and is not claimed as typed.
+# The byte-critical pack codecs and registry, plus the CLI modules that handle
+# untrusted paths/media and the shared VO stream backend. `python -m mypy` from
+# the root checks exactly these; platform-only APIs are accessed dynamically so
+# the same command works on Linux, Windows and macOS.
 python_version = "3.11"
+explicit_package_bases = true
 files = [
     "tools/pd2-las/diesel_model.py",
     "tools/pd2-las/las_outfit_pack.py",
     "tools/pd2-las/packs.py",
     "tools/pd2-las/dist_paths.py",
     "tools/pd2-las/status.py",
+    "tools/pd2-las/archive_cache.py",
+    "um",
+    "tools/vo/config.py",
+    "tools/vo/clips.py",
+    "tools/vo/stream.py",
+    "tools/vo/takes.py",
 ]
 ignore_missing_imports = true
 warn_unused_ignores = true

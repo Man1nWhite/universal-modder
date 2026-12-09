@@ -41,7 +41,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from um.common import die, text_utf8
+from um.common import die, safe_component, safe_output_path, text_utf8
 
 QUEUE = "https://queue.fal.run"
 REST = "https://rest.fal.ai"
@@ -354,11 +354,18 @@ EXT = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/
 
 
 def download_outputs(result: dict, out: Path, name: str) -> list[str]:
+    # Validate the user-controlled part before spending a queued job's results (or
+    # making a network request). Remote keys are reduced to one safe component below.
+    name = safe_component(name, "output name")
+    out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     files, used, first_key, failed = [], set(), None, []
     for trail, url, ctype in _urls_in(result):
         ext = Path(urllib.parse.urlparse(url).path).suffix or EXT.get(ctype.split(";")[0], "")
+        if not re.fullmatch(r"\.[A-Za-z0-9]{1,16}", ext):
+            ext = EXT.get(ctype.split(";")[0], "")
         key = re.sub(r"\[\d+\]", "", trail).split(".")[-1] or "file"
+        key = re.sub(r"[^A-Za-z0-9._-]+", "_", key).strip("._") or "file"
         idx = re.findall(r"\[(\d+)\]", trail)
         first_key = first_key or key
         # images[0] -> name, images[1] -> name_2; other outputs (mask, thumbnail, fbx) -> name_<key>
@@ -366,11 +373,11 @@ def download_outputs(result: dict, out: Path, name: str) -> list[str]:
             stem = name if not idx or idx[-1] == "0" else f"{name}_{int(idx[-1]) + 1}"
         else:
             stem = f"{name}_{key}" + (f"_{int(idx[-1]) + 1}" if idx and idx[-1] != "0" else "")
-        path = out / f"{stem}{ext}"
+        path = safe_output_path(out, f"{stem}{ext}")
         n = 1
         while path.name in used:
             n += 1
-            path = out / f"{stem}_{n}{ext}"
+            path = safe_output_path(out, f"{stem}_{n}{ext}")
         used.add(path.name)
         req = urllib.request.Request(url, headers={"User-Agent": "universal-modder"})
         try:
@@ -463,7 +470,8 @@ def schema(endpoint: str) -> dict:
     def resolve(ref):
         return comps.get(ref.split("/")[-1], {}) if ref else {}
 
-    inp = out = {}
+    inp: dict = {}
+    out: dict = {}
     for path, ops in api.get("paths", {}).items():
         post = ops.get("post")
         if post and "requestBody" in post and not inp:

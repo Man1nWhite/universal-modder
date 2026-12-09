@@ -7,6 +7,9 @@ fresh for a day: `um kb search` then quietly answered from part of the knowledge
 from __future__ import annotations
 
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -50,6 +53,32 @@ def test_a_non_json_answer_is_an_error(monkeypatch):
     monkeypatch.setattr(kb, "_fetch", lambda url, **kw: b"<html>rate limited</html>")
     with pytest.raises(OSError):
         kb.sync(quiet=True)
+
+
+def test_concurrent_syncs_publish_one_complete_generation(monkeypatch):
+    local = threading.local()
+    start = threading.Barrier(2)
+    counter_lock = threading.Lock()
+    generations = []
+
+    def fake_fetch(url, **kw):
+        if "trees" in url:
+            with counter_lock:
+                local.generation = len(generations)
+                generations.append(local.generation)
+            start.wait(timeout=5)
+            return _tree(["a.md", "b.md"])
+        time.sleep(0.02)
+        return f"{local.generation}:{url.rsplit('/', 1)[1]}".encode()
+
+    monkeypatch.setattr(kb, "_fetch", fake_fetch)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        roots = list(pool.map(lambda _: kb.sync(quiet=True), range(2)))
+    assert roots[0] == roots[1] == kb.cache_root()
+    a = (roots[0] / "a.md").read_text()
+    b = (roots[0] / "b.md").read_text()
+    assert a.split(":", 1)[0] == b.split(":", 1)[0], "a sync must never mix two downloads' generations"
+    assert not list(roots[0].parent.glob(".knowledge-*")), "staging directories must be cleaned up"
 
 
 def test_a_failed_sync_keeps_a_cache_that_is_already_there(monkeypatch):

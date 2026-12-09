@@ -19,13 +19,14 @@ Pack them with `um sprite sheet`, or with an engine-specific writer (examples/ao
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-from um.common import die, parse_size, text_utf8
+from um.common import die, parse_size, safe_component, text_utf8
 
 PRESETS = {
     "aoe2": dict(type="ortho", elevation_deg=30, headings=16, start_deg=0, clockwise=True),
@@ -57,24 +58,52 @@ def parse_anims(spec: str) -> dict:
     out = {}
     for part in spec.split(","):
         bits = part.split(":")
-        name, frames = bits[0], int(bits[1]) if len(bits) > 1 else 1
+        try:
+            frames = int(bits[1]) if len(bits) > 1 else 1
+        except ValueError:
+            die(f"invalid animation frame count in {part!r}: use name:frames:motion")
+        name = safe_component(bits[0], "animation name")
+        if frames <= 0:
+            die(f"animation {name!r} must have at least one frame")
         motion = MOTIONS.get(bits[2] if len(bits) > 2 else "still", None)
         out[name] = dict(frames=frames, motion=motion)
     return out
 
 
 def render(glb: str, out_dir: str, preset: str = "aoe2", canvas="200", length: float = 80, forward_yaw: float = 0, anims="idle:1",
-           shadows=False, samples=40, engine="cycles", elevation=None, headings=None, sun=4.0, ambient=0.9, ground_y=None, measure="length"):
+           shadows=False, samples=40, engine="cycles", elevation=None, headings=None, sun=4.0, ambient=0.9, ground_y=None,
+           measure="length", timeout: float = 1800):
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    try:
+        timeout = float(timeout)
+        length = float(length)
+    except (TypeError, ValueError):
+        die("--timeout and --length must be numbers")
+    if not math.isfinite(timeout) or timeout <= 0:
+        die("--timeout must be a finite number greater than zero")
+    if not math.isfinite(length) or length <= 0:
+        die("--length must be a finite number greater than zero")
     cam = dict(PRESETS[preset])
     if elevation is not None:
         cam["elevation_deg"] = elevation
     if headings is not None:
+        if isinstance(headings, bool) or not isinstance(headings, int) or headings <= 0:
+            die("--headings must be a positive integer")
         cam["headings"] = headings
     w, h = parse_size(str(canvas))
+    animations = parse_anims(anims) if isinstance(anims, str) else anims
+    if not isinstance(animations, dict) or not animations:
+        die("at least one animation is required")
+    if not all(isinstance(name, str) and isinstance(anim, dict) for name, anim in animations.items()):
+        die("animations must map names to objects")
+    for name, anim in animations.items():
+        safe_component(name, "animation name")
+        frames = anim.get("frames", 1)
+        if isinstance(frames, bool) or not isinstance(frames, int) or frames <= 0:
+            die(f"animation {name!r} must have a positive integer frame count")
     cfg = dict(glb=str(Path(glb).resolve()), out_dir=str(out), canvas=[w, h], length_px=length, forward_yaw_deg=forward_yaw,
-               camera=cam, anims=parse_anims(anims) if isinstance(anims, str) else anims, shadows=shadows, samples=samples,
+               camera=cam, anims=animations, shadows=shadows, samples=samples,
                engine=engine.upper(), light=dict(sun=sun, ambient=ambient), measure=measure)
     if ground_y is None and preset == "side":
         ground_y = h * 0.92          # side view: stand on the bottom of the frame
@@ -82,20 +111,34 @@ def render(glb: str, out_dir: str, preset: str = "aoe2", canvas="200", length: f
         cfg["ground_y"] = ground_y
     script = Path(__file__).parent / "blender" / "render_sprites.py"
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-        json.dump(cfg, f)
+        config_path = Path(f.name)
+        try:
+            json.dump(cfg, f)
+        except (TypeError, ValueError):
+            config_path.unlink(missing_ok=True)
+            raise
     n = sum(a["frames"] for a in cfg["anims"].values()) * cam["headings"] * (2 if shadows else 1)
     print(f"rendering {n} images with Blender ({engine}, {samples} samples) -> {out}")
-    r = subprocess.run([blender_bin(), "-b", "--python", str(script), "--", f.name], capture_output=True, **text_utf8())
-    done = [l for l in r.stdout.splitlines() if l.startswith("UM_RENDER_DONE")]
-    if r.returncode or not done:
-        die("Blender failed:\n" + (r.stderr or r.stdout)[-3000:])
-    print(done[-1].replace("UM_RENDER_DONE", "rendered"))
-    return out
+    try:
+        try:
+            r = subprocess.run([blender_bin(), "-b", "--python", str(script), "--", str(config_path)],
+                               capture_output=True, timeout=timeout, **text_utf8())
+        except subprocess.TimeoutExpired:
+            die(f"Blender did not finish within {timeout:.0f}s; no frames were accepted from this run")
+        except OSError as e:
+            die(f"could not start Blender: {e}")
+        done = [l for l in r.stdout.splitlines() if l.startswith("UM_RENDER_DONE")]
+        if r.returncode or not done:
+            die("Blender failed:\n" + (r.stderr or r.stdout)[-3000:])
+        print(done[-1].replace("UM_RENDER_DONE", "rendered"))
+        return out
+    finally:
+        config_path.unlink(missing_ok=True)
 
 
 def main(a):
     render(a.glb, a.out, a.preset, a.canvas, a.length, a.forward_yaw, a.anims, a.shadows, a.samples, a.engine,
-           a.elevation, a.headings, a.sun, a.ambient, a.ground_y, a.measure)
+           a.elevation, a.headings, a.sun, a.ambient, a.ground_y, a.measure, timeout=a.timeout)
 
 
 def register(sub):
@@ -112,6 +155,7 @@ def register(sub):
     p.add_argument("--anims", default="idle:1", help="name:frames:motion,... motions: " + ",".join(MOTIONS))
     p.add_argument("--shadows", action="store_true", help="also render a shadow-only pass (_s.png)")
     p.add_argument("--samples", type=int, default=40)
+    p.add_argument("--timeout", type=float, default=1800, help="maximum seconds for the whole Blender render (default: 1800)")
     p.add_argument("--engine", default="cycles", choices=["cycles", "eevee"])
     p.add_argument("--elevation", type=float, help="override camera elevation (deg)")
     p.add_argument("--headings", type=int, help="override number of facings")

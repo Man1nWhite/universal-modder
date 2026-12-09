@@ -18,6 +18,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any, cast
 
 from um.common import PS_UTF8, die, is_mac, is_windows, is_wsl, ps_exe, text_utf8, to_posix
 
@@ -30,17 +31,43 @@ MAX_DEPTH = 6
 def _vdf(text: str) -> dict:
     """Minimal Valve KeyValues parser (libraryfolders.vdf, appmanifest_*.acf).
 
-    Handles UTF-8 BOM, escaped quotes and backslashes. Unrecognised escape
+    Handles UTF-8 BOM, escaped quotes and backslashes, and ``//`` comments.
+    Comments are removed outside quoted strings, so braces or keys in a comment
+    cannot become nodes and a quoted URL keeps its slashes. Unrecognised escape
     sequences are left as-is to avoid corrupting paths like C:\\Games.
     """
-    # Strip UTF-8 BOM if present (Steam writes libraryfolders.vdf with BOM on Windows)
     if text.startswith("\ufeff"):
         text = text.lstrip("\ufeff")
-    tokens = re.findall(r'"((?:[^"\\]|\\.)*)"|([{}])', text)
-    stack, cur, key = [], {}, None
+    # Strip comments without interpreting escapes inside quoted values.
+    clean, quoted, escaped, i = [], False, False, 0
+    while i < len(text):
+        ch = text[i]
+        if quoted:
+            clean.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                quoted = False
+        elif ch == '"':
+            quoted = True
+            clean.append(ch)
+        elif ch == "/" and i + 1 < len(text) and text[i + 1] == "/":
+            i = text.find("\n", i + 2)
+            if i < 0:
+                break
+            clean.append("\n")
+        else:
+            clean.append(ch)
+        i += 1
+    tokens = re.findall(r'"((?:[^"\\]|\\.)*)"|([{}])', "".join(clean))
+    stack: list[dict] = []
+    cur: dict = {}
+    key: str | None = None
     for s, brace in tokens:
         if brace == "{":
-            new = {}
+            new: dict = {}
             if key is not None:
                 cur[key] = new
                 stack.append(cur)
@@ -84,11 +111,12 @@ def steam_registry_root() -> Path | None:
     """Where Steam says it lives (Windows registry); many installs aren't under Program Files (e.g. C:\\Steam)."""
     if is_windows():
         import winreg
-        for hive, key, value in ((winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
-                                 (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath")):
+        reg = cast(Any, winreg)
+        for hive, key, value in ((reg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
+                                 (reg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath")):
             try:
-                with winreg.OpenKey(hive, key) as k:
-                    return Path(winreg.QueryValueEx(k, value)[0])
+                with reg.OpenKey(hive, key) as k:
+                    return Path(reg.QueryValueEx(k, value)[0])
             except OSError:
                 continue
     elif is_wsl():
@@ -277,7 +305,8 @@ def pe_info(path: Path) -> dict | None:
 
 def grep_file(path: Path, patterns: list[bytes], limit_mb: int = 400, budget_s: float = 6.0) -> dict[bytes, bytes]:
     """First match of each regex in a (big) binary, read in chunks, bounded by size and time."""
-    found, t0, tail = {}, time.time(), b""
+    found: dict[bytes, bytes] = {}
+    t0, tail = time.time(), b""
     try:
         with open(path, "rb") as f:
             read = 0
@@ -544,7 +573,7 @@ def detect(ix: Index) -> tuple[list[tuple[str, int, list[str], dict]], dict]:
     if bannerlord_dlls and ix.has("modules/native/submodule.xml"):
         dll = min(bannerlord_dlls, key=lambda f: BANNERLORD_BIN_DIRS.index(f.split("/")[1]))
         version_file = dll.rsplit("/", 1)[0] + "/version.xml"
-        det = dict(product="Mount and Blade II Bannerlord")
+        bannerlord_det = dict(product="Mount and Blade II Bannerlord")
         if version_file in ix.files:
             # the two shapes builds have shipped (BUTR's Bannerlord.ReferenceAssemblies reads the same two): a Value on
             # the root, or <Singleplayer Value="v1.2.9"/> inside it. Older builds have no Version.xml on disk at all.
@@ -553,17 +582,22 @@ def detect(ix: Index) -> tuple[list[tuple[str, int, list[str], dict]], dict]:
                 sp = root.find("Singleplayer")
                 version = (root.get("Value") or ((sp.get("Value") or sp.get("value")) if sp is not None else None) or "").strip()
                 if version:
-                    det.update(version=version, version_file=version_file)
+                    bannerlord_det.update(version=version, version_file=version_file)
             except (OSError, ET.ParseError, LookupError, ValueError):
                 pass
-        add("bannerlord", 100, [dll, "modules/native/submodule.xml"], **det)
+        add("bannerlord", 100, [dll, "modules/native/submodule.xml"], **bannerlord_det)
 
     # Unity
-    data_dirs = [d for d in {"/".join(f.split("/")[:-1]) for f in ix.find("*_data/globalgamemanagers", "*_data/data.unity3d", "*_data/maindata")}]
+    # A folder can contain more than one Unity data directory (or a nested
+    # copy). A set made this depend on PYTHONHASHSEED; prefer the shallowest,
+    # then lexical path so the same install reports the same version/app.info.
+    data_dirs = sorted({"/".join(f.split("/")[:-1]) for f in ix.find(
+        "*_data/globalgamemanagers", "*_data/data.unity3d", "*_data/maindata")},
+        key=lambda d: (d.count("/"), d))
     if ix.has("*unityplayer.dll", "*unityplayer.so", "*unityplayer.dylib") or data_dirs:
         dd = data_dirs[0] if data_dirs else ""
         il2cpp = ix.has("*gameassembly.dll", "*gameassembly.so", "*gameassembly.dylib", "*il2cpp_data/metadata/global-metadata.dat")
-        det = dict(data_dir=dd, version=unity_version(ix, dd) if dd else None)
+        det: dict[str, object] = dict(data_dir=dd, version=unity_version(ix, dd) if dd else None)
         info = f"{dd}/app.info" if dd else None
         if info and info in ix.files:
             try:
@@ -580,46 +614,46 @@ def detect(ix: Index) -> tuple[list[tuple[str, int, list[str], dict]], dict]:
     shipping = ix.find("*/binaries/win64/*-win64-shipping.exe", "*/binaries/win64/*-wingdk-shipping.exe", "*/binaries/linux/*-linux-shipping")
     paks = ix.find("*/content/paks/*.pak", "*/content/paks/*.utoc")
     if shipping or paks or ix.has_dir("engine/binaries/thirdparty"):
-        det = {}
+        unreal_det: dict[str, object] = {}
         if shipping:
-            det["project"] = shipping[0].split("/")[0]
-            det["exe"] = shipping[0]
+            unreal_det["project"] = shipping[0].split("/")[0]
+            unreal_det["exe"] = shipping[0]
             u16 = lambda t: re.escape(t.encode("utf-16-le"))  # FEngineVersion's branch name is a UTF-16 string on Windows
             pats = [rb"\+\+UE[45]\+Release-\d\.\d+", u16("++UE") + rb"[45]\x00" + u16("+Release-") + rb"\d\x00\.\x00\d\x00(?:\d\x00)?"]
             m = grep_file(ix.path(shipping[0]), pats, budget_s=8)
-            for v in m.values():
-                det["engine_version"] = v.replace(b"\x00", b"").decode(errors="replace").lstrip("+")
+            for raw_version in m.values():
+                unreal_det["engine_version"] = raw_version.replace(b"\x00", b"").decode(errors="replace").lstrip("+")
                 break
-        det["iostore"] = ix.has("*.utoc")
-        det["paks"] = len(paks)
-        add("unreal", 100 if shipping else 70, ["*-Win64-Shipping.exe" if shipping else "Content/Paks"], **det)
+        unreal_det["iostore"] = ix.has("*.utoc")
+        unreal_det["paks"] = len(paks)
+        add("unreal", 100 if shipping else 70, ["*-Win64-Shipping.exe" if shipping else "Content/Paks"], **unreal_det)
 
     # Godot
     pcks = ix.find("*.pck")
     for p in pcks[:3]:
-        v = godot_pck(ix.path(p))
-        if v:
-            add("godot", 100, [p], version=v)
+        pck_version = godot_pck(ix.path(p))
+        if pck_version:
+            add("godot", 100, [p], version=pck_version)
             break
     else:
-        for exe in ix.find("*.exe", "*.x86_64")[:6]:
-            v = godot_pck(ix.path(exe))
-            if v:
-                add("godot", 100, [f"{exe} (embedded pck)"], version=v)
+        for candidate in ix.find("*.exe", "*.x86_64")[:6]:
+            embedded_version = godot_pck(ix.path(candidate))
+            if embedded_version:
+                add("godot", 100, [f"{candidate} (embedded pck)"], version=embedded_version)
                 break
 
     # GameMaker
     for name in ("data.win", "game.unx", "game.ios", "game.droid", "assets/game.unx"):
         if name in ix.files:
-            det = {}
+            gamemaker_det: dict[str, object] = {}
             try:
                 with open(ix.path(name), "rb") as f:
                     head = f.read(64)
                 if head[:4] == b"FORM" and head[8:12] == b"GEN8":
-                    det["bytecode_version"] = head[17]
+                    gamemaker_det["bytecode_version"] = head[17]
             except OSError:
                 pass
-            add("gamemaker", 100, [name], **det)
+            add("gamemaker", 100, [name], **gamemaker_det)
             break
 
     # RPG Maker
@@ -648,10 +682,10 @@ def detect(ix: Index) -> tuple[list[tuple[str, int, list[str], dict]], dict]:
     managed = []
     sizes: dict[str, int] = {}
     for e in exes:
-        info = pe_info(ix.path(e))
-        if info:
-            facts.setdefault("executables", {})[e] = info
-            if info["managed"]:
+        binary_info = pe_info(ix.path(e))
+        if binary_info:
+            facts.setdefault("executables", {})[e] = binary_info
+            if binary_info["managed"]:
                 managed.append(e)
         try:
             sizes[e] = ix.path(e).stat().st_size

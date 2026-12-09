@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import json
 import locale
+import ntpath
 import os
 import platform
 import shutil
 import subprocess
 import sys
+import time
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Any, NoReturn, cast
 
 
 def is_windows() -> bool:
@@ -126,7 +130,7 @@ def run(cmd: list[str], check: bool = True, capture: bool = True, timeout: float
         die(f"{' '.join(map(str, cmd[:3]))}... failed ({e.returncode}):\n{(e.stderr or e.stdout or '').strip()[-2000:]}")
 
 
-def die(msg: str, code: int = 1):
+def die(msg: str, code: int = 1) -> NoReturn:
     print(f"um: {msg}", file=sys.stderr)
     sys.exit(code)
 
@@ -167,3 +171,74 @@ def need(module: str, pip_name: str | None = None):
         return __import__(module)
     except ImportError:
         die(f"this command needs {pip_name or module}: `pip install {pip_name or module}` (or run through bin/um, which uses uv)")
+
+
+def safe_component(value: object, label: str = "output name") -> str:
+    """One portable filename component, never a path or a Windows alternate data stream."""
+    if (not isinstance(value, str) or not value or value in (".", "..")
+            or any(c in value for c in "/\\\x00:") or ntpath.splitdrive(value)[0]
+            or any(ord(c) < 32 or ord(c) == 127 for c in value)):
+        die(f"{label} must be a file name, not a path: {value!r}")
+    return value
+
+
+def safe_output_path(folder: str | Path, filename: str) -> Path:
+    """A direct child of `folder`, including when an old output is a symlink.
+
+    Generated names come from users and remote API metadata. Checking only the
+    string is not enough: writing through an existing symlink would otherwise
+    replace a file outside the chosen output directory.
+    """
+    name = safe_component(filename, "output filename")
+    root = Path(folder)
+    path = root / name
+    if path.is_symlink():
+        die(f"refusing to write through a symlink: {path}")
+    try:
+        if not path.resolve().is_relative_to(root.resolve()):
+            die(f"output filename escapes {root}: {name!r}")
+    except OSError as e:
+        die(f"cannot resolve output {path}: {e}")
+    return path
+
+
+@contextmanager
+def file_lock(path: str | Path, *, exclusive: bool = True):
+    """A cross-process lock in a sibling file; the lock file is deliberately kept.
+
+    Removing a lock file after release lets a waiter lock the old inode while a
+    third process creates and locks a new one. POSIX ``flock`` also serializes
+    threads in one process because each acquisition opens its own descriptor.
+    """
+    lock = Path(path)
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock, "a+b") as fh:
+        if os.name == "nt":
+            import msvcrt
+
+            win32 = cast(Any, msvcrt)
+            locking = win32.locking
+            fh.seek(0, os.SEEK_END)
+            if fh.tell() == 0:
+                fh.write(b"\0")
+                fh.flush()
+            fh.seek(0)
+            mode = win32.LK_LOCK if exclusive else win32.LK_RLCK
+            while True:
+                try:
+                    locking(fh.fileno(), mode, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                fh.seek(0)
+                win32.locking(fh.fileno(), win32.LK_UNLCK, 1)
+            else:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)

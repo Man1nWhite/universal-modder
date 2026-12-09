@@ -156,3 +156,39 @@ def test_base_url_prefers_the_flag_over_env(monkeypatch):
 def test_name_comes_from_the_prompt():
     assert comfy._name(type("A", (), {"name": None}), "A Rusty Drone! Sprite") == "a_rusty_drone_sprite"
     assert comfy._name(type("A", (), {"name": "chosen"}), "ignored") == "chosen"
+
+
+@pytest.mark.parametrize("name", ["../escaped", "/escaped", r"..\escaped", "C:escaped", ""])
+def test_generate_rejects_a_path_as_the_output_name_before_queueing(monkeypatch, tmp_path, name, capsys):
+    monkeypatch.setattr(comfy, "queue", lambda *a: pytest.fail("must not queue a paid/GPU workflow"))
+    with pytest.raises(SystemExit):
+        comfy.generate("http://comfy", {}, tmp_path, name)
+    assert "output name" in capsys.readouterr().err
+
+
+def test_generate_uses_only_the_remote_filename_suffix(monkeypatch, tmp_path):
+    monkeypatch.setattr(comfy, "queue", lambda *a: "prompt")
+    monkeypatch.setattr(comfy, "wait", lambda *a: {"outputs": {"9": {"images": [
+        {"filename": "../../outside.png", "subfolder": "", "type": "output"}]}}})
+    monkeypatch.setattr(comfy, "_req", lambda *a, **kw: b"image")
+    files = comfy.generate("http://comfy", {}, tmp_path, "asset")
+    assert files == [str(tmp_path / "asset.png")]
+    assert not (tmp_path.parent / "outside.png").exists()
+
+
+def test_generate_refuses_to_write_through_an_existing_symlink(monkeypatch, tmp_path, capsys):
+    out = tmp_path / "out"
+    out.mkdir()
+    outside = tmp_path / "outside.png"
+    outside.write_bytes(b"keep")
+    try:
+        (out / "asset.png").symlink_to(outside)
+    except OSError:
+        pytest.skip("symlinks are not available to this user")
+    monkeypatch.setattr(comfy, "queue", lambda *a: "prompt")
+    monkeypatch.setattr(comfy, "wait", lambda *a: {"outputs": {"9": {"images": [{"filename": "x.png"}]}}})
+    monkeypatch.setattr(comfy, "_req", lambda *a, **kw: pytest.fail("must not download"))
+    with pytest.raises(SystemExit):
+        comfy.generate("http://comfy", {}, out, "asset")
+    assert "symlink" in capsys.readouterr().err
+    assert outside.read_bytes() == b"keep"

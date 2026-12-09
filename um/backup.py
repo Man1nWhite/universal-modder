@@ -26,6 +26,7 @@ import time
 import sys
 import zipfile
 from pathlib import Path, PureWindowsPath
+from typing import Any, cast
 
 from um.common import data_dir, die, to_posix
 
@@ -189,7 +190,8 @@ def _target(m: dict, target: str | None) -> Path:
 
 
 def diff(name: str, target: str | None = None, snapshot: str | None = None) -> dict:
-    zp = Path(snapshot) if snapshot else (snapshots(name) or [None])[-1]
+    found = snapshots(name)
+    zp = Path(snapshot) if snapshot else (found[-1] if found else None)
     if not zp:
         die(f"no snapshots for {name}")
     m = _manifest(zp)
@@ -228,7 +230,8 @@ def _windows_parent(root: Path, rel: str, create_dirs: bool):
     import ctypes
     from ctypes import wintypes
 
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    win32 = cast(Any, ctypes)
+    kernel = win32.WinDLL("kernel32", use_last_error=True)
     kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
                                    wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
     kernel.CreateFileW.restype = wintypes.HANDLE
@@ -247,11 +250,11 @@ def _windows_parent(root: Path, rel: str, create_dirs: bool):
         # FILE_SHARE_DELETE, an opened ancestor cannot be renamed or swapped.
         handle = kernel.CreateFileW(str(directory), 0x80, 0x1 | 0x2, None, 3, 0x02000000 | 0x00200000, None)
         if handle == ctypes.c_void_p(-1).value:
-            raise ctypes.WinError(ctypes.get_last_error())
+            raise win32.WinError(win32.get_last_error())
         handles.append(handle)
         info = AttributeTagInfo()
         if not kernel.GetFileInformationByHandleEx(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
-            raise ctypes.WinError(ctypes.get_last_error())
+            raise win32.WinError(win32.get_last_error())
         if info.attributes & 0x400:  # FILE_ATTRIBUTE_REPARSE_POINT
             die(f"restore path contains a symlink or junction: {directory}")
 
@@ -294,7 +297,8 @@ def _stage_dir(root: Path, root_fd: int | None):
 
 
 def restore(name: str, to: str | None = None, snapshot: str | None = None, clean: bool = False, yes: bool = False):
-    zp = Path(snapshot) if snapshot else (snapshots(name) or [None])[-1]
+    found = snapshots(name)
+    zp = Path(snapshot) if snapshot else (found[-1] if found else None)
     if not zp:
         die(f"no snapshots for {name}")
     m = _manifest(zp)
@@ -315,6 +319,7 @@ def restore(name: str, to: str | None = None, snapshot: str | None = None, clean
     if not secure and os.name != "nt":
         die("safe backup restore is not supported on this platform")
     with contextlib.ExitStack() as stack:
+        root_fd: int | None
         if secure:
             root_fd = os.open(t, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
             stack.callback(os.close, root_fd)
@@ -347,6 +352,8 @@ def restore(name: str, to: str | None = None, snapshot: str | None = None, clean
         for rel, path in staged:
             parts = rel.split("/")
             if secure:
+                assert root_fd is not None
+                assert stage_fd is not None
                 fd = _parent_fd(root_fd, parts[:-1], True)
                 try:
                     try:
@@ -368,6 +375,7 @@ def restore(name: str, to: str | None = None, snapshot: str | None = None, clean
             for rel in d["added"]:
                 parts = rel.split("/")
                 if secure:
+                    assert root_fd is not None
                     fd = _parent_fd(root_fd, parts[:-1], False)
                     try:
                         if stat.S_ISLNK(os.stat(parts[-1], dir_fd=fd, follow_symlinks=False).st_mode):

@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import hashlib
 import sys
+import threading
+import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -65,6 +68,46 @@ def test_incomplete_extraction_does_not_replace_a_cache(tmp_path):
         archive_cache.refresh(archive, cache, lambda p: (p / "unrelated").touch(), ["model"])
     assert (cache / "model").read_bytes() == b"old"
     assert not archive_cache.current(archive, cache)
+
+
+def test_concurrent_refreshes_extract_once_and_publish_one_complete_tree(tmp_path):
+    archive = tmp_path / "archive"
+    archive.write_bytes(b"input")
+    cache = tmp_path / "cache"
+    start = threading.Barrier(2)
+    calls = []
+    calls_lock = threading.Lock()
+
+    def unpack(output):
+        with calls_lock:
+            calls.append(output)
+        time.sleep(0.05)  # overlap the old check/extract/replace window
+        (output / "model").write_bytes(b"model")
+        (output / "texture").write_bytes(b"texture")
+
+    def refresh():
+        start.wait(timeout=5)
+        archive_cache.refresh(archive, cache, unpack, ["model"])
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(lambda _: refresh(), range(2)))
+    assert len(calls) == 1, "the second builder must recheck under the publication lock"
+    assert archive_cache.current(archive, cache)
+    assert (cache / "texture").read_bytes() == b"texture"
+
+
+def test_a_new_required_file_refreshes_an_otherwise_current_cache(tmp_path):
+    archive = tmp_path / "archive"
+    archive.write_bytes(b"input")
+    cache = tmp_path / "cache"
+    archive_cache.refresh(archive, cache, lambda p: (p / "model").write_bytes(b"model"), ["model"])
+    assert archive_cache.current(archive, cache)
+    def unpack(output):
+        (output / "model").write_bytes(b"model")
+        (output / "extra").write_bytes(b"extra")
+
+    archive_cache.refresh(archive, cache, unpack, ["model", "extra"])
+    assert (cache / "extra").read_bytes() == b"extra"
 
 
 def test_head_cache_replaces_stale_textures_and_removed_members(tmp_path, monkeypatch):

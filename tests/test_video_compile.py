@@ -88,6 +88,31 @@ def test_speed_uses_a_legal_tempo_chain(tmp_path, fake_ffmpeg):
     assert "setpts=(PTS-STARTPTS)/5.0" in seg
 
 
+def test_empty_segments_are_rejected_before_any_ffmpeg_call(tmp_path, fake_ffmpeg, capsys):
+    edl = _edl(tmp_path, [])
+    with pytest.raises(SystemExit):
+        video.compile_edl(edl, tmp_path / "out.mp4")
+    assert "non-empty" in capsys.readouterr().err
+    assert fake_ffmpeg == []
+
+
+@pytest.mark.parametrize("speed", [0, -1, float("nan"), float("inf"), "not-a-number"])
+def test_invalid_clip_speed_is_rejected_instead_of_looping_forever(tmp_path, fake_ffmpeg, speed, capsys):
+    edl = _edl(tmp_path, [{"clip": "a.mp4", "dur": 1.0, "speed": speed}])
+    with pytest.raises(SystemExit):
+        video.compile_edl(edl, tmp_path / "out.mp4")
+    assert "speed" in capsys.readouterr().err
+    assert fake_ffmpeg == []
+
+
+def test_non_finite_fps_is_rejected_before_any_ffmpeg_call(tmp_path, fake_ffmpeg, capsys):
+    edl = _edl(tmp_path, [{"card": {"title": "A"}, "dur": 1.0}], fps=float("inf"))
+    with pytest.raises(SystemExit):
+        video.compile_edl(edl, tmp_path / "out.mp4")
+    assert "fps" in capsys.readouterr().err
+    assert fake_ffmpeg == []
+
+
 def test_odd_size_is_rejected_before_any_ffmpeg_call(tmp_path, fake_ffmpeg):
     edl = _edl(tmp_path, [{"card": {"title": "A"}, "dur": 1.0}], size=[641, 360])
     with pytest.raises(SystemExit):

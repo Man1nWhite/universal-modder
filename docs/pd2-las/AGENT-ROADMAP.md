@@ -15,7 +15,7 @@
    make -sC tools/pd2-las green
    make -sC tools/pd2-las fresh
    ```
-   For Waves 1 and 2, `git status --short dist/` **must be empty** and `make -sC tools/pd2-las status` must show `"is": "tracked"` for all 7 packs.
+   For Waves 1 and 2, `git status --short dist/` **must be empty** and `make -sC tools/pd2-las status` must show `"is": "tracked"` for every pack.
 
 ---
 
@@ -210,7 +210,7 @@
   .venv/bin/python tools/build_vo_master.py --check
   make -sC tools/pd2-las fresh
   ```
-  All 7 tracked ZIPs must report `same`.
+  Every tracked ZIP must report `same`.
 
 ---
 

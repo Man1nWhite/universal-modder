@@ -4083,7 +4083,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   packs do not move.
 - **Not this:** a bone hierarchy, tangents, or any change to what the packs install. The decoder
   guards reject malformed input; they do not change how well-formed input decodes, which the
-  byte-identical rebuild of all seven packs is the evidence for.
+  byte-identical rebuild of every tracked pack is the evidence for.
 - **The skip budget is a CI count, and the dev gate cannot see it.** CI installs neither `lupa`
   nor `sourcepp`, so the new LuaJIT and VTF tests *skip* there while passing in a `--extras`
   checkout. `check_skip_budget.ALLOWED` therefore moved: `lupa` 12 → 14 (the `Open()` hook-count
@@ -4196,7 +4196,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   as a `mod_only` pack without a v2 GLB).
 - **Held to:** `tests/test_dist_layout.py` (pins `Miranda_Custom_over_Hila.zip` as retired),
   `tests/test_pack_inventory.py`, `tests/test_miranda_glb_pack.py`, `tests/test_miranda_v2.py`,
-  and `make -sC tools/pd2-las green` (all 7 tracked zips rebuilt byte-identically in `fresh`).
+  and `make -sC tools/pd2-las green` (every tracked zip rebuilt byte-identically in `fresh`).
 - **Source:** the owner's 2026-12-01 in-game screenshot (`image-38.webp`) and explicit direction.
 - **Status:** points 1–2 hold; point 3 superseded by D127 (owner approved deleting the `.glb` pack).
 
@@ -4218,7 +4218,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not this:** deleting `tools/pd2-las/model_to_glb.py` or removing `tests/test_model_to_glb.py`.
 - **Held to:** `tests/test_dist_layout.py` (pins `Miranda_Custom_over_Hila_GLB.zip` as retired),
   `tests/test_one_pack_table.py`, `tests/test_pack_inventory.py`, `tests/test_tasks.py`,
-  `tests/test_fresh_dag.py`, and `make -sC tools/pd2-las green` (all 6 remaining tracked zips
+  `tests/test_fresh_dag.py`, and `make -sC tools/pd2-las green` (every remaining tracked zip
   rebuilt byte-identically in `fresh`).
 - **Source:** the user, 2026-12-01.
 - **Status:** holds.

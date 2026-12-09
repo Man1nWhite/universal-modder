@@ -38,6 +38,11 @@ from . import takes as takes_mod
 from .config import ExtraStreamBank, StreamMod
 
 
+def _table_name(cfg: StreamMod, optional: Path | None, fallback: Path) -> str:
+    """The configured sidecar's name, or the table used when that option is absent."""
+    return (optional or fallback).name
+
+
 def load_cuts(cfg: StreamMod) -> list[dict]:
     """The raw voice-line id -> slot rows, in table order."""
     with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
@@ -84,7 +89,7 @@ def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
 
 def load_removed(cfg: StreamMod) -> dict[str, dict]:
     """Slots the pack does not answer, left for the vanilla line (missing file: none)."""
-    out = {}
+    out: dict[str, dict] = {}
     if cfg.removed_csv is not None:
         if not cfg.removed_csv.is_file():
             return out
@@ -117,7 +122,7 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
             for r in csv.DictReader(f):
                 line_id = r[cfg.csv_id_column].strip()
                 if line_id in out:
-                    raise SystemExit(f"{cfg.vanilla_csv.name} names {line_id} twice")
+                    raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} names {line_id} twice")
                 out[line_id] = (r.get("reason") or "").strip()
         return out
     for r in load_cuts(cfg):
@@ -193,10 +198,12 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     if source_dir is not None and not source_dir.is_dir():
         raise SystemExit(f"--source-dir is not a directory: {source_dir}")
     determinism.enter(__file__)
-    clips.import_py7zr()
-    for archive, _suffix in cfg.archives:
-        if not archive.is_file():
-            raise SystemExit(f"missing {archive}")
+    archives = [archive for archive, _suffix in cfg.archives if archive.is_file()]
+    missing_archives = [archive for archive, _suffix in cfg.archives if not archive.is_file()]
+    if missing_archives and source_dir is None:
+        raise SystemExit(f"missing {missing_archives[0]}")
+    if archives:
+        clips.import_py7zr()
     ff = clips.ffmpeg_bin()
 
     ids = load_ids(cfg)
@@ -211,23 +218,23 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         raise SystemExit(f"slots without a clip in {cfg.takes_csv.name}: " + ", ".join(unpicked))
     unknown = sorted(vorbis.keys() - {line_id for line_id, _s, _a in ids})
     if unknown:
-        raise SystemExit(f"{cfg.vorbis_csv.name} names ids that are not in the cuts table: "
+        raise SystemExit(f"{_table_name(cfg, cfg.vorbis_csv, cfg.cuts_csv)} names ids that are not in the cuts table: "
                          + ", ".join(unknown))
     slot_of = {line_id: slot for line_id, slot, _also in ids}
     unknown_vanilla = sorted(vanilla.keys() - slot_of.keys())
     if unknown_vanilla:
-        raise SystemExit(f"{cfg.vanilla_csv.name} names ids that are not in the cuts table: "
+        raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} names ids that are not in the cuts table: "
                          + ", ".join(unknown_vanilla))
     # a vanilla id under a removed slot, or a Vorbis id, is already vanilla: the table would
     # claim a decision the pack makes anyway
     redundant = sorted(line_id for line_id in vanilla
                        if line_id in vorbis or slot_of[line_id] in remove_slots)
     if redundant:
-        raise SystemExit(f"{cfg.vanilla_csv.name} names ids the pack already leaves vanilla: "
+        raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} names ids the pack already leaves vanilla: "
                          + ", ".join(redundant))
     silent = sorted(line_id for line_id, reason in vanilla.items() if not reason)
     if silent:
-        raise SystemExit(f"{cfg.vanilla_csv.name} leaves ids without a reason: " + ", ".join(silent))
+        raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} leaves ids without a reason: " + ", ".join(silent))
 
     # Load any auxiliary stream banks (e.g. robbers_mission_gen) and verify their slots/takes.
     extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, list[dict]], dict[str, str]]] = []
@@ -269,25 +276,37 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         all_extra_takes = {slot: t for _eb, _rows, eb_picks, _van in extra_loaded for slot, t in eb_picks.items()}
         members = []
         for archive, suffix in cfg.archives:
-            members += clips.list_7z_members(archive, suffix)
+            if archive in archives:
+                members += clips.list_7z_members(archive, suffix)
         by_base = {base: path for _size, base, path in members}
-        wanted = {by_base[Path(p["source_ogg"]).name]
-                  for pool in (live, all_extra_takes)
-                  for takes in pool.values() for p in takes
-                  if Path(p["source_ogg"]).name in by_base}
+        available = clips.available_by_name(source_dir) if source_dir is not None else {}
+        source_bases = {Path(p["source_ogg"]).name
+                        for pool in (live, all_extra_takes)
+                        for takes in pool.values() for p in takes}
+        unknown = sorted(source_bases - by_base.keys() - available.keys())
+        if unknown:
+            raise SystemExit("source clips not found in the archives or --source-dir: " + ", ".join(unknown))
+        # With --source-dir an absent archive is fine when every wanted clip is
+        # already extracted. Map those basenames directly instead of demanding
+        # the archive merely to learn its member paths.
+        for base in source_bases - by_base.keys():
+            by_base[base] = base
+        wanted = {by_base[base] for base in source_bases}
         # --source-dir: prefer already-extracted files (matched by basename) and only
         # unpack the remaining wanted members from the archives.
         extracted: dict[str, Path] = {}
         remaining = set(wanted)
         if source_dir is not None:
-            available = clips.available_by_name(source_dir)
             for member in sorted(wanted):
                 local = available.get(Path(member).name)
                 if local is not None:
                     extracted[member] = local
                     remaining.discard(member)
-        extracted.update(clips.extract_selected(remaining, stage / "src",
-                                                [a for a, _s in cfg.archives]))
+        if remaining:
+            if not archives:
+                raise SystemExit(f"missing {missing_archives[0]} for clips not present in --source-dir: "
+                                 + ", ".join(sorted(remaining)))
+            extracted.update(clips.extract_selected(remaining, stage / "src", archives))
 
         clip = {}
         pcm_by_key: dict[tuple[str, int], bytes] = {}
@@ -298,16 +317,16 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         vorbis_slot_set = set(vorbis_slots)
         combined_live = {**live, **all_extra_takes}
         for slot in sorted(combined_live):
-            for take_index, take in enumerate(combined_live[slot], 1):
-                dest, start, end = cut_clip(cfg, f"{slot} take {take_index}", take, by_base,
+            for take_number, take in enumerate(combined_live[slot], 1):
+                dest, start, end = cut_clip(cfg, f"{slot} take {take_number}", take, by_base,
                                             extracted, stage, ff, normalize=normalize)
                 pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
                 if slot in vorbis_slot_set:
-                    pcm_by_key[(slot, take_index)] = pcm.tobytes()
+                    pcm_by_key[(slot, take_number)] = pcm.tobytes()
                 blob = wwise_ima.encode(pcm, 1)
                 channels, rate, data = wwise_ima.read(blob)
                 assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
-                clip[(slot, take_index)] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
+                clip[(slot, take_number)] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
                                             pcm.shape[0] // wwise_ima.FRAMES * wwise_ima.FRAMES)
 
         install = cfg.install + "/"
@@ -381,7 +400,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         for line_id, slot, also in ids:
             takes = live.get(slot) or picks.get(slot) or []
             written = slot not in remove_slots and line_id not in vanilla
-            take_index = dealt.get(slot, 0) % len(takes) + 1 if takes and written else ""
+            assigned_take: int | str = dealt.get(slot, 0) % len(takes) + 1 if takes and written else ""
             if takes and written:
                 dealt[slot] = dealt.get(slot, 0) + 1
             if slot in remove_slots:
@@ -395,16 +414,18 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 start, end = 0.0, 0.0
                 clip_s, frames, blob = 0.0, 0, b""
             elif line_id in vorbis and not include_vorbis_ids:
-                blob, start, end, clip_s, frames = clip[(slot, take_index)]
+                assert isinstance(assigned_take, int)
+                blob, start, end, clip_s, frames = clip[(slot, assigned_take)]
                 skipped = "vorbis id left vanilla"
             else:
-                blob, start, end, clip_s, frames = clip[(slot, take_index)]
+                assert isinstance(assigned_take, int)
+                blob, start, end, clip_s, frames = clip[(slot, assigned_take)]
                 skipped = ""
             if not skipped:
                 files[f"{install}{cfg.bank}/{line_id}.stream"] = blob
                 seconds += clip_s
-            src_pick = takes[take_index - 1] if takes and take_index else {}
-            w.writerow([line_id, slot, take_index, also, src_pick.get("cut_line", ""),
+            src_pick = takes[assigned_take - 1] if takes and isinstance(assigned_take, int) else {}
+            w.writerow([line_id, slot, assigned_take, also, src_pick.get("cut_line", ""),
                         src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
                         f"{clip_s:.3f}", frames, len(blob), skipped])
         files[install + cfg.manifest_name] = manifest.getvalue().encode("utf-8")
