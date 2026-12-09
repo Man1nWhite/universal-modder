@@ -1,6 +1,16 @@
 # Agent Implementation Roadmap & Specification
 
-> **How to use this document:** Hand one **Wave** at a time to an agent (e.g., *"Implement Wave 1 from this spec and run all verification gates"*). Wave 1 and Wave 2 are strictly **`ZERO-BYTE-IMPACT`** (none of the 7 shipped ZIPs in `dist/` may change by a single byte). Wave 3 rebuilds only the two explicitly named ZIPs.
+> **Status: complete — kept as the record of how the waves were specified, not as work to pick up.**
+> All three waves shipped: Waves 1 and 2 landed `ZERO-BYTE-IMPACT`, and Wave 3 rebuilt
+> `Miranda_Custom_over_Hila_GLB.zip` and `Geralt_VO_over_Rust.zip` under D121
+> (`tools/pd2-las/MODLOG.md`, 2026-11-30). **Read the spec for the reasoning, not for the file
+> list.** Several files this roadmap names as work items have since been renamed or pruned:
+> `tools/hila_voice_clips.py` and `tools/build_hila_stream_mod.py` (T6) became `tools/vo/` in D131,
+> `tests/test_hila_voice_picks.py` with them, and `dist/Miranda/Miranda_Custom_over_Hila_GLB.zip`
+> (T13) was retired in D127. A live task list would be stale the day it was written; this one is
+> dated, which is why it is allowed to describe the tree it was written against.
+
+> **How to use this document (as it was written):** Hand one **Wave** at a time to an agent (e.g., *"Implement Wave 1 from this spec and run all verification gates"*). Wave 1 and Wave 2 are strictly **`ZERO-BYTE-IMPACT`** (none of the 7 shipped ZIPs in `dist/` may change by a single byte). Wave 3 rebuilds only the two explicitly named ZIPs.
 
 ## Global Agent Guardrails (Read Before Any Edit)
 1. **Environment:** Linux x86-64, Python 3.11+ inside `.venv/`. Always run `make -sC tools/pd2-las status` first.

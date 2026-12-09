@@ -14,7 +14,7 @@ decode sections as written; the last section says what the shipped build takes f
 |---|---|
 | `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` (tracked again since D117) | `86fc084c7310e9cd78bfb39cd4bb15486a15295f1c233c754492e1c4f572e154` |
 | `Honoka_DOAXVV_Secret_Report.TMC` (in the zip above) | `12d4f370ee47a183bfc3ba4792b7fda47b4176b13444a87745c89089cefa129b` |
-| `references/honoka/Honoka_DOAXVV_Secret_Report_ALL_EXPORT.OBJ` (3rd-party dump, historical) | `e6e2529018eff64d84721f1468538abc9750564265ca7ea01b2e0bdebe97f4bd` |
+| `references/honoka/Honoka_DOAXVV_Secret_Report_ALL_EXPORT.OBJ` (3rd-party dump; **deleted from the tree**, hash kept as provenance) | `e6e2529018eff64d84721f1468538abc9750564265ca7ea01b2e0bdebe97f4bd` |
 | `Honoka_DOAXVV_Secret_Report.rigged.glb` (2026-11-15 `tmc_export.py` export with palette-remapped joints; trimmed from git in D120) | `ef23c55e738bf857b2b04ace890c4dffa3413f7d1e831bef7dd438e05940c326` |
 
 ## What the file is

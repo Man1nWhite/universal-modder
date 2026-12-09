@@ -74,8 +74,11 @@ So for the mission bank, id → line **and** length are both known today.
    `packs/rust_geralt/char_rust_ids.csv` holds `1,085` ids over `75` slots, matched to slot
    metadata by `tools/map_char_rust_slots.py`. What D76 leaves open is not the map but whether
    the *game* reads those ids through `char_rust` — an in-game ear check, not an extraction.
-3. The refusal in `tools/build_character_stream_mod.py` already fires when a picked slot lacks a
-   named id, which is the correct behaviour: the mission half cannot ship before the bark half.
+3. **A builder has to be written first.** The one this route was designed against,
+   `tools/build_character_stream_mod.py`, was pruned in D120, so there is no `--bank char_rust`
+   path and no `voices_char_rust` target today. `tools/vo/stream.py` + a `StreamMod` config is the
+   whole mechanism (that is how Miranda's pack builds), so the work is a config and a small entry
+   point, not a new backend — but it is work, and the mission half cannot ship before the bark half.
 4. Either shape works: a second mission-only pack now (recommended — it cannot break the bark
    pack), or one pack with both banks once `char_rust` is ear-checked.
 
@@ -93,5 +96,5 @@ So for the mission bank, id → line **and** length are both known today.
 `tools/geralt_mission_sheet.py`, `voice_lines_vox/geralt_mission_takes.csv`,
 `voice_lines_vox/shared/reference_audio_inventory.csv`, `vo_master/robbers_mission_gen.csv`,
 `packs/hila_miranda/mission_{cuts,takes}.csv`, `tools/vo/{config,stream}.py`,
-`tools/build_character_stream_mod.py`, [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
+the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
 D138, D139.

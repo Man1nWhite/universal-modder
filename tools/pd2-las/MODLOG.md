@@ -1,3 +1,40 @@
+## 2026-12-09 — the sweep: four more stale claims, and a scanner so it stops happening
+
+**The ask.** "Clean the docs."
+
+**A sweep, not an eyeball.** `tools/pd2-port/check_links.py` only validates `[text](target)` links, so
+a bare backticked path is pure prose — nothing fails when it rots. I scanned every backticked repo
+path in the tracked docs and resolved it against the tree, then did the same for quoted counts.
+
+**What it found that the D73/D76 correction had not:**
+
+1. **My own `MISSION_VO_ROUTE.md` cited a builder pruned in D120** as if it existed — the same class
+   of error I had just corrected in D76, one commit later. Rewritten: the route needs a builder
+   *written*, because the one it was scoped against is gone.
+2. **`docs/pd2-las/in-game-checklist.md` was two generations stale on the live pack.** It said 846
+   `.stream` files across "80/80 slots". The tracked pack is **1,062 streams** (860 `regular_vox` +
+   202 `robbers_mission_gen`) across **85/85 slots**, and its "heard in game" line credited a build
+   that has since grown twice. This is the one doc a person reads *before installing*.
+3. **`AGENT-ROADMAP.md` presented 349 lines of finished work as a to-do list** (T1–T14, three
+   waves, all shipped; T13's pack was retired in D127 and T6's files became `tools/vo/`). It now
+   opens with a status banner that says to read it for the reasoning, not the file list.
+4. **Two render-provenance notes named packs that no longer exist**, and `honoka-tmc-format.md`
+   listed a hash for an `.OBJ` that was deleted from the tree. Each now says so on the line.
+
+**The guard.** `tests/test_doc_paths_resolve.py` scans live docs (§ dated records exempt: audits,
+`DECISIONS.md`, `HANDOFF.md`, both MODLOGs, the roadmap, `knowledge/`, and the skill bundles that
+install into other repos) and fails on a cited path that resolves nowhere. A missing path is allowed
+only where **the same line** disowns it — which is how a correction cites a dead path without
+becoming an error itself. `build/` targets are told apart from `build/` claims by whether the line
+tells you to read the file or says a command writes it. A second test reads the quoted counts back
+out of the CSVs. Both have `MIN_` floors, so a broken scanner fails rather than going quiet.
+
+**Rejected:** rewriting the dated records. An audit that says a file existed on its date is evidence,
+not drift; the fix is to mark the path as gone, which is what D73/D76 now do.
+
+**Not claimed:** 331 → 356 backticked refs are checked, not every sentence. A stale *claim* that
+quotes no number and names no path (like "the map is the open input") still needs a reader.
+
 ## 2026-12-09 — the map was filled weeks ago, and the docs kept saying it was empty
 
 **The ask.** "Master VO table doesn't have ID? Rust files don't help?" then "Update misleading docs".
