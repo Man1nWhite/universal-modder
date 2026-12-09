@@ -4858,7 +4858,7 @@ from documents, tests and tools, so they never change; the headings are appendix
     `tools/pd2-las/packs.py`: `packs_for`. `tools/pd2-las/diesel_model.py`: `IDENTITY`.
     `tools/pd2-las/gma.py`: `XZ_MAGIC`. `tools/pd2-las/preview.py`: `VIEW_ORDER`.
 - **Removed — orphan assets:** `references/textures/stylized_anime_female_head.glb`
-  (23.0 MB, Sketchfab CC-BY, no reference in any tracked file, never a pack input) and
+  (24,121,752 B, Sketchfab CC-BY, no reference in any tracked file, never a pack input) and
   nine `docs/media/` images only the upstream README showed (`mods-teaser.gif` 6.1 MB,
   `banner.png`, `pipeline.png`, the two `discord-*` and two `made-with-*` SVGs, the two
   `wordmark*` PNGs; 7.0 MB). `docs/media/` keeps what something reads: `logo.png`,
