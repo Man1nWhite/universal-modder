@@ -207,7 +207,7 @@ Prerequisites
 
 Install (pick ONE folder — do not install in both at once)
 ----------------------------------------------------------
-  1. Recommended (matches `Geralt over Rust` and `Marine VO for Rust`):
+  1. Recommended (matches `Marine VO for Rust`):
        Extract `{MOD_FOLDER}` into `PAYDAY 2/assets/mod_overrides/` so that
        `PAYDAY 2/assets/mod_overrides/{MOD_FOLDER}/main.xml` exists.
      (Alternative: extract `{MOD_FOLDER}` into `PAYDAY 2/mods/` so that
@@ -318,4 +318,5 @@ CONFIG = BeardlibMod(
     render_mod_txt=render_mod_txt,
     render_readme=render_readme,
     render_lua=render_sound_fix_lua,
+    language="ru",
 )

@@ -11,13 +11,14 @@ of them.
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSuite body as a native
 outfit over Hop to It (`OfficeSuite_over_Bunny`), the XPS head pack over Rust
-(`Geralt_Armor_over_Rust`, D113, accepted in game), a Blender-sculpted Miranda v2 head over Hila
-(`Miranda_over_Hila_v2`, D124/D125, accepted in game D126, superseding the v1 XPS head
-`Miranda_Custom_over_Hila`), a head
+(`Geralt_Armor_over_Rust`, D113, accepted in game), the Blender-sculpted Miranda heads over Hila
+(`Miranda_over_Hila_v2`, D124–D126, accepted in game, superseding the v1 XPS head
+`Miranda_Custom_over_Hila`; plus `Miranda_over_Hila_v3` with the owner's custom face-normal tile, D137), a head
 replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
 and the fork's audio — Miranda
-Lawson's barks over Hila's `rb21` voice lines, as one Wwise IMA ADPCM `.stream` per voice-line id
-(`Miranda_Lawson_VO_over_Hila_Stream`, no BeardLib; install contract and
+Lawson's barks and mission callouts over Hila's `rb21` voice lines, as id-keyed Wwise IMA ADPCM `.stream` files
+plus an optional BeardLib `<Sounds prefix="rb21">` Ogg fallback for Wwise Vorbis IDs
+(`Miranda_Lawson_VO_over_Hila_Stream`, BeardLib optional; install contract and
 format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
 `install` and `format` tabs), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
 via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D99).
@@ -30,7 +31,7 @@ pack is installed and what the pipelines share.
 
 - Browse the ZIPs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
-  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` head over Hila,
+  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` and `Miranda_over_Hila_v3` heads over Hila,
   and the voice swap; [Icons](dist/Icons/) holds `Head_Menu_Icons.zip`, the owner-edited
   blackmarket menu icons of the three head packs, unpacked as `.dds` files (D140) — the same
   bytes the three head packs now install in-game (D141). The retired

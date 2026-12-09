@@ -98,11 +98,12 @@ def test_the_bank_module_is_not_the_voice_switch():
 
 
 def test_a_dedicated_table_is_measured_not_generated():
-    """A dedicated bank's ids cannot be derived, so a table only exists with a reference pack.
+    """A dedicated bank's ids cannot be derived, so a table only exists with a reference archive.
 
-    The one tracked is `char_rust`, measured in `references/voice/Marine VO for Rust.7z.001` — the ids
-    of Rust's own bank, which share nothing with the shared `regular_vox` ids: that 0 is the
-    measurement that keeps the two banks from being confused for one another.
+    The one tracked is `char_rust`, measured from `references/voice/Rust-20261204T164847Z-1-001.7z.*`
+    (replacing the retired `Marine VO for Rust.7z.001` list) — the ids of Rust's own bank, which
+    share nothing with the shared `regular_vox` ids: that 0 is the measurement that keeps the two
+    banks from being confused for one another.
     """
     paths = sorted(SHARED.glob("*_dedicated.csv"))
     assert paths, "the measured char_rust table is tracked"
