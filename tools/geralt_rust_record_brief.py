@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Write the Geralt-over-Rust **recording brief**: the table of what still has to be recorded.
 
-The pack `Geralt_VO_over_Rust` ships 36 Geralt takes over 29 bark slots plus 2
-teammate callouts (`voice_lines_vox/packs/rust_geralt/takes.csv`). Every other
-Rust bark event the pack could route stays vanilla. This script joins the
-tracked tables and prints, per slot, what is missing and how long the line
-should be — the shopping list a recording session works from:
+The active pack `Geralt_VO_over_Rust` ships 144 takes from v2 over 67 bark slots
+plus 2 teammate callout slots (`voice_lines_vox/packs/rust_geralt/takes.csv`); the
+43 mission-bank rows of the same archive sit in `mission_takes.csv` (D143).
+Every other Rust bark event the pack could route stays vanilla. This script joins
+the tracked tables and prints, per slot, what is still missing and how long the
+line should be — the shopping list a recording session works from:
 
     voice_lines_vox/shared/slots.csv                      slot -> PD2 bark event names
     voice_lines_vox/vo_master/heister_callouts.csv        event name -> what it means
@@ -57,12 +58,8 @@ CSV_FIELDS = [
     "already_recorded", "shipped_seconds", "cut_line", "suggested_geralt_line", "why",
 ]
 
-#: The 18 teammates Rust calls in vanilla; the `call_teammate.hey_you` lines are the
-#: name alone (Whisper drafts of the 159 IDs: Dallas 9, Bodhi 10, Dragan 12, ...).
-#: Hoxton has his own callout slot, and Rust does not call himself.
-NAMES = ["Bodhi", "Bonnie", "Chains", "Clover", "Dallas", "Dragan", "Houston",
-         "Jacket", "Jimmy", "Jiro", "Sokol", "Sydney", "Tony", "Wick", "Wolf",
-         "Ethan", "Sangres", "Duke"]
+#: The active v2 pack routes one generic `Hey, you!` take, separate from Hila and Old Hoxton.
+#: Personalized name callouts would require distinct event routes and are not part of this pack.
 
 #: Geralt register per slot. The only hand-written column: how to say the line, not
 #: a word-for-word translation of the vanilla one.
@@ -113,9 +110,7 @@ SUGGESTED = {
     "loot.secured": "“Secured!”",
     "move.hold": "“Hold.” / “Hold this position.”",
     "move.on_me": "“On me!” / “Right here!” — the only Rust line is “Right here!”, so both readings work",
-    "call_teammate.hey_you": ("One name per take, the name alone: Bodhi, Bonnie, Chains, Clover, Dallas, "
-                              "Dragan, Houston, Jacket, Jimmy, Jiro, Sokol, Sydney, Tony, Wick, Wolf, "
-                              "Ethan, Sangres, Duke."),
+    "call_teammate.hey_you": "“Hey, you!” — one generic attention call; named callers need separate event routing",
     # slots with no `char_rust` line: BeardLib-only additions
     "ack.copy": "“Copy that.”",
     "civ.nophone": "“No calls.” — already shipped",
@@ -149,10 +144,8 @@ TIER_2 = {
 #: Recommended pools larger than one take: a repeated bark should not repeat one clip.
 #: The depth is set by how many **distinct** lines vanilla Rust has in the slot, because
 #: that is the variety the replacement has to stand in for: `assault.ready` has 73 and
-#: `loot.secured` 2. One take per slot came to 75 takes / 56 slots = 1.34 per slot, below
-#: the Miranda pack (156 / 85 = 1.84), and it means Geralt repeats one clip for 73 lines.
-#: The bands below come to ~2.7 per slot, above Miranda's density, which is the point:
-#: a heister's voice is the loudest thing in the heist.
+#: `loot.secured` 2. The generic `call_teammate.hey_you` callout is the exception: one
+#: attention line is intentional; name-specific variants require separate event routing.
 TAKE_DEPTH_BANDS = ((2, 1), (6, 2), (15, 3), (None, 4))   # (max distinct vanilla lines, takes)
 #: Slot-specific overrides, keyed by slot: a pool that wants more depth than its count says.
 EXTRA_TAKES = {"move.follow": 2}
@@ -187,6 +180,8 @@ ALTERNATES: dict[str, list[str]] = {
     "cop.kneel": ["“Kneel.”", "“Get on your knees.”"],
     "cuffed.pick": ["“Someone get me out of these!”", "“I’m cuffed — a hand?”"],
     "downed.need_help": ["“I’m down!”", "“Help me up!”"],
+    "loot.secured": ["“That’s it, all of it.”", "“Everything’s ours.”", "“Cleaned out.”"],
+    "move.hold": ["“Stay put.”"],
     "drop.medic": ["“Medic bag down.”", "“Medic bag — here!”"],
     "hurt.medic": ["“Medic!”", "“Need a medic bag!”"],
     "mark.camera": ["“Camera, there.”", "“Watch the camera.”"],
@@ -278,7 +273,8 @@ def collect() -> dict:
         elif status == "overlong":
             minimum = recommended = len(overlong)
         elif slot == "call_teammate.hey_you":
-            minimum = recommended = len(NAMES)
+            # This is one generic attention call, not a per-heister name pool.
+            minimum = recommended = 1
         else:
             minimum = 1
             recommended = EXTRA_TAKES.get(slot) or take_depth(len(distinct.get(slot, ())))
@@ -378,8 +374,10 @@ def why(row: dict) -> str:
     if status == "overlong":
         lo = row["vanilla_len_lo_s"] or "?"
         hi = row["vanilla_len_hi_s"] or "?"
-        return (f"shipped, but {', '.join(t['duration_s'] for t in row['shipped'])} s against a "
-                f"{lo}-{hi} s slot: re-trim or re-record for length")
+        flagged = ", ".join(t["duration_s"] for t in row["overlong"])
+        return (f"shipped, but {len(row['overlong'])} of {len(row['shipped'])} take(s) "
+                f"({flagged} s) exceed the {lo}-{hi} s slot window; re-trim or re-record only "
+                "the flagged take(s)")
     return "shipped"
 
 
@@ -403,34 +401,47 @@ def render_markdown(rows: list[dict], data: dict) -> str:
     unrouted = len([e for e in data["meanings"] if e not in routed])
     dedicated = len(data["slots"])
     from_slots = sum(len([e for e in m["event_ids"].split("|") if e]) for m in data["slots"].values())
+    active_takes = [take for group in takes.values() for take in group]
+    active_bark_slots = {take["slot"] for take in active_takes if take["kind"] == "slot"}
+    active_callout_slots = {take["slot"] for take in active_takes if take["kind"] == "callout"}
+    active_events = {event for take in active_takes for event in take["event_ids"].split("|") if event}
     out: list[str] = []
     add = out.append
 
     add("# Geralt over Rust — what still needs recording\n")
     add("> Generated by `python tools/geralt_rust_record_brief.py`; do not hand-edit. "
         "The same rows, spreadsheet-ready: [`geralt_recording_needs.csv`](geralt_recording_needs.csv).\n")
-    shipped_in_slots = counts['done'] + counts['overlong'] - 1   # minus the Hila call, which has no slot row
+    shipped_in_slots = counts['done'] + counts['overlong'] - 1   # minus the Hila call, which has no slots.csv row
     add(f"**Short answer:** Rust's voice is `{dedicated}` slots in `shared/slots.csv` "
-        f"(`{from_slots}` name-checked bark event codes), plus the two shipped teammate callouts "
-        f"(Hila, Hoxton). "
-        f"`{shipped_in_slots}` of the slots already ship a Geralt take; **`{len(todo)}` have no take — "
+        f"(`{from_slots}` name-checked bark event codes). The active v2 pack has "
+        f"`{len(active_bark_slots)}` bark slots + `{len(active_callout_slots)}` callout slots "
+        f"(`{len(active_takes)}` takes / `{len(active_events)}` event redirects). "
+        f"`{shipped_in_slots}` of the shared slots already ship a Geralt take; **`{len(todo)}` have no take — "
         f"`{total}` takes at minimum, `{wanted}` recommended** (plus `{redo_count}` "
         f"re-dos of shipped takes that are too long). "
         f"Of the `{len(todo)}`, `{counts['missing']}` have Rust lines mapped (recording them removes "
         f"that vanilla) and `{counts['addition']}` have no `char_rust` line at all, so they are "
         f"BeardLib-only additions (`<redirect prefix=\"rb16\"/>` reaches the event anyway) rather "
-        f"than replacements. `call_teammate.rust` is deliberately left alone.\n")
+        f"than replacements. The Hila callout has no shared-slot row; `call_teammate.rust` is deliberately left alone.\n")
     add("**IDs are not recordings.** A slot lists the `char_rust` voice-line IDs it answers "
         "(`char_rust_ids.csv`); one new take fills every ID in its slot, because the pack redirects "
         "the *event* per heister, not the file. `Pool` / `Alternatives` is how many takes to "
         "record, set by how many **distinct** lines vanilla Rust has in the slot (2 or fewer -> 1 "
-        "take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the 18 name calls are one take each). One take per slot "
-        "came to 1.34 per slot, below the Miranda pack's 156/85 = 1.84, and left Geralt repeating one "
-        "clip for up to 73 lines. More takes are variety on repeated triggers via `<random>`.\n")
-    add("**Length is what keeps a take whole.** PAYDAY 2 stops a bark when its event ends, so "
-        "record near the vanilla lengths in the table: the 10th–90th percentile of the Rust lines "
-        "already mapped to that slot. The shipped `civ.dontmove` (6.26 s against a 2.0 s slot) is "
-        "the cautionary example — see *Shipped takes worth re-recording* below.\n")
+        "take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4). The generic `call_teammate.hey_you` event is one "
+        "generic attention call, not a set of 18 personalized names. Extra takes create variety on "
+        "repeated triggers via `<random>`.\n")
+    if redo:
+        example = next((r for r in redo if r["slot"] == "civ.down"), redo[0])
+        flagged = ", ".join(example["_overlong"])
+        add("**Length is what keeps a take whole.** PAYDAY 2 stops a bark when its event ends, so "
+            "record near the vanilla lengths in the table: the 10th–90th percentile of the Rust lines "
+            f"already mapped to that slot. The active v2 `{example['slot']}` pool has flagged take(s) "
+            f"at {flagged} s against a {example['vanilla_len_lo_s']}–{example['vanilla_len_hi_s']} s "
+            "window; only those overlong takes need re-recording — see *Shipped takes worth re-recording* below.\n")
+    else:
+        add("**Length is what keeps a take whole.** PAYDAY 2 stops a bark when its event ends, so "
+            "record near the vanilla lengths in the table: the 10th–90th percentile of the Rust lines "
+            "already mapped to that slot.\n")
     add("**How a delivery is wired:** put the takes in a numbered archive under `references/voice/`, "
         "add rows to `voice_lines_vox/packs/rust_geralt/takes.csv` (trim windows, Whisper columns, "
         "routing columns), then `make -sC tools/pd2-las voices_geralt` and "
@@ -446,13 +457,10 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         add(f"| {i} | `{r['slot']}` | {r['rust_line_ids']} | {r['bark_events']} | "
             f"{r['record_recommended']} | {lengths} | {r['suggested_geralt_line']} |")
     add("")
-    add("`call_teammate.hey_you` is the batch that needs the most care: the 18 names "
-        "(" + ", ".join(NAMES) + ") are each a single shouted word in vanilla Rust, 0.5–0.9 s, "
-        "and one recording per name is what the slot split would need (Rust's own mapped calls cover "
-        "15 of the 18; `Ethan`, `Sangres` and `Duke` appear in the game's call set but in none of "
-        "Rust's mapped lines). The `move.*` set is one "
-        "movement batch — record it together so the energy matches; `inspire.*` is the only set "
-        "shouted *while other audio plays*, so give it the most headroom and the shortest words.\n")
+    add("The v2 callout route uses one generic `call_teammate.hey_you` take; it does not try to "
+        "record a separate name for every teammate. The `move.*` set is one movement batch — record "
+        "it together so the energy matches; `inspire.*` is the only set shouted *while other audio "
+        "plays*, so give it the most headroom and the shortest words.\n")
 
     add(f"## Tier 2 — persuasion, medicine, specials ({len([r for r in todo if r['priority'] == '2'])} slots)\n")
     add("| # | Slot | Rust IDs | Events | Pool | Record (vanilla lengths) | Suggested Geralt line |")
@@ -502,12 +510,12 @@ def render_markdown(rows: list[dict], data: dict) -> str:
     add("")
 
     add("## The callouts\n")
-    add("`call_teammate.hila` → `f21ab_sin` (\"Hila.\") and `call_teammate.hoxton` → `f21d_sin` "
-        "(\"Hoxton.\") already ship and prove the mechanism. Every other teammate call is the same "
-        "`f21<code>_sin` family, one code per heister; they all feed `call_teammate.hey_you` today. "
-        "The 18 names above would each need their own slot for the redirect to pick them, which is "
-        "a routing change, not an extra recording — and the game blanks a call a heister makes to "
-        "himself, which is why `call_teammate.rust` is skipped.\n")
+    add("The active v2 pack carries one generic `call_teammate.hey_you` take for `whistling_attention` "
+        "and `f41_any`, two Hila takes on `f21ab_sin`, and two Old Hoxton takes on `f21d_sin`. "
+        "The current map does not create 18 name-specific routes or recordings; any personalized calls "
+        "would need separate event mappings first. Treat these as intended event assignments, not "
+        "in-game-verified behavior. `call_teammate.rust` is skipped because the game blanks a call a "
+        "heister makes to himself.\n")
 
     add("## Events the pack does not route yet\n")
     add(f"The community heister sheet names `{unrouted}` more events with no slot in "

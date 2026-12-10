@@ -249,7 +249,7 @@ def test_tag_pushes_rebuild_packs_and_active_docs_do_not_pin_the_pack_count():
     workflow = yaml.safe_load((REPO / ".github" / "workflows" / "test.yml").read_text())
     condition = workflow["jobs"]["packs"]["if"]
     assert "refs/tags/" in condition and "refs/heads/main" in condition
-    for rel in ("docs/ci.md", "docs/pd2-las/AGENT-ROADMAP.md", "docs/pd2-las/DECISIONS.md",
+    for rel in ("docs/ci.md", "docs/pd2-las/HANDOFF.md", "docs/pd2-las/DECISIONS.md",
                 "tools/pd2-las/README.md", ".github/workflows/test.yml"):
         text = (REPO / rel).read_text()
         assert not re.search(r"\b(?:all|every)\s+(?:seven|8|7)\s+(?:tracked\s+)?(?:packs|ZIPs|zips)\b", text), rel

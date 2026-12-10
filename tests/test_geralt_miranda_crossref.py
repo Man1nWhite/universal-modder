@@ -54,9 +54,14 @@ def test_only_a_recorded_slot_reports_no_reference():
 
 def test_a_generic_miranda_line_is_a_reference_and_a_name_is_not():
     rows = {r["slot"]: r for r in _rows()}
-    # "Move it!" on both sides: the Miranda clip is the take's reference
+    # "Move it!" on both sides of a slot still to record: the Miranda clip is the reference
+    assert rows["move.follow"]["geralt_status"] == "missing"
+    assert rows["move.follow"]["verdict"] == "same line"
+    assert rows["move.follow"]["reference_for_geralt"].startswith("yes")
+    # a slot Geralt already ships needs no reference any more
+    assert rows["inspire.move"]["geralt_status"] == "done"
     assert rows["inspire.move"]["verdict"] == "same line"
-    assert rows["inspire.move"]["reference_for_geralt"].startswith("yes")
+    assert rows["inspire.move"]["reference_for_geralt"] == "—"
     # Miranda names the teammate ("Arivus!"), Geralt names the heister ("Hoxton.")
     assert rows["call_teammate.hoxton"]["verdict"] == "name split"
     assert rows["call_teammate.hoxton"]["reference_for_geralt"] == "—"

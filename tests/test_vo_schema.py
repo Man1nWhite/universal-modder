@@ -46,6 +46,8 @@ EXPECTED_CSVS = {
     "packs/hila_miranda/takes.csv",
     "packs/rust_geralt/char_rust_ids.csv",
     "packs/rust_geralt/takes.csv",
+    # ... and the deferred mission-bank queue for the same archive (D143 route)
+    "packs/rust_geralt/mission_takes.csv",
     "vo_master/char_rust.csv",
     "vo_master/char_sydney.csv",
     "vo_master/coverage.csv",
@@ -166,13 +168,14 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 4753
+    assert len(t_rows) == 4940
     expected_archives = {
         "LAWSON VOICE (PAYDAY 2).7z": "references/voice/LAWSON VOICE (PAYDAY 2).7z",
         "Mira 2026.12.05.7z.001": "references/voice/Mira 2026.12.05.7z.001",
         "Mira 20261205 2.7z": "references/voice/Mira 20261205 2.7z",
         "Mira 20261205 3.7z": "references/voice/Mira 20261205 3.7z",
         "GERALT VOICE (PAYDAY 2).zip": "references/voice/GERALT VOICE (PAYDAY 2).zip",
+        "Geralt-Over-Rust VO v2.zip": "references/voice/Geralt-Over-Rust VO v2.zip",
         "Rust-20261204T164847Z-1-001.7z": "references/voice/Rust-20261204T164847Z-1-001.7z.001",
         "Hila-20261204T164856Z-1-001.7z": "references/voice/Hila-20261204T164856Z-1-001.7z.001",
         "sydney-20261204T164843Z-1-001.7z": "references/voice/sydney-20261204T164843Z-1-001.7z.001",
@@ -180,6 +183,14 @@ def test_shared_sheets_and_dedicated_tables():
         "Clover.7z": "references/voice/Clover.7z.001",
     }
     assert {r["source_archive"] for r in t_rows} == set(expected_archives)
+    geralt_v2_rows = [r for r in t_rows if r["source_archive"] == "Geralt-Over-Rust VO v2.zip"]
+    assert len(geralt_v2_rows) == 187
+    assert len({r["source_file"] for r in geralt_v2_rows}) == 187
+    assert all(r["bank"] == "geralt" and r["fmt"] == "mp3" and r["transcript"].strip()
+               for r in geralt_v2_rows)
+    assert {r["source_file"] for r in _read_csv(VOX / "packs/rust_geralt/takes.csv")[1]} <= {
+        r["source_file"] for r in geralt_v2_rows
+    }
     if (ROOT / "references/voice").is_dir():
         for arch, disk_rel in expected_archives.items():
             assert (ROOT / disk_rel).is_file(), f"transcripts.csv references missing archive {disk_rel}"
@@ -314,6 +325,9 @@ def test_pack_rust_geralt_tables_and_fks():
         ogg_names.add(r["ogg_name"])
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
         _assert_whisper_columns(r, f"geralt:{r['slot']}#{r['take_index']}")
+    assert Counter(r["verdict"] for r in tk_rows) == {
+        "MATCH": 139, "PARTIAL": 5,
+    }
 
     id_fields, id_rows = _read_csv(VOX / "packs/rust_geralt/char_rust_ids.csv")
     assert id_fields == ["slot", "id", "named_by"]
@@ -344,13 +358,44 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 156
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 67
-        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
+        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 144
+        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_mission_takes").fetchone()[0] == 43
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
+        assert conn.execute(
+            "SELECT COUNT(*) FROM view_transcripts WHERE source_archive = 'Geralt-Over-Rust VO v2.zip'"
+        ).fetchone()[0] == 187
+        assert conn.execute(
+            "SELECT COUNT(*) FROM view_transcripts WHERE source_archive = 'GERALT VOICE (PAYDAY 2).zip'"
+        ).fetchone()[0] == 36
+        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes WHERE source_file LIKE '%mission.%'").fetchone()[0] == 0
         bad_takes = conn.execute(
             "SELECT slot, clip_text FROM hila_miranda_takes "
             "WHERE lower(clip_text) LIKE '%thermal clip%' OR lower(cut_line) LIKE '%thermal clip%'"
         ).fetchall()
         assert bad_takes == []
+
+        source_rows = {r["source"]: r for r in _read_csv(out_dir / "sources.csv")[1]}
+        v2_source = source_rows["references/voice/Geralt-Over-Rust VO v2.zip"]
+        assert v2_source["rows"] == "187 MP3s (CP866->UTF-8 names)"
+        assert "144 are used in the event-keyed pack (67 bark slots + 2 callout slots)" in v2_source["what_it_is"]
+        assert "43 sit in packs/rust_geralt/mission_takes.csv" in v2_source["what_it_is"]
+        legacy_source = source_rows["references/voice/GERALT VOICE (PAYDAY 2).zip"]
+        assert legacy_source["rows"] == "36 historical MP3s"
+        assert "excluded from the active pack" in legacy_source["what_it_is"]
+
+        pack_rows = {r["pack"]: r for r in _read_csv(out_dir / "packs.csv")[1]}
+        geralt_pack = pack_rows["Geralt_VO_over_Rust"]
+        assert geralt_pack["source_archive"] == "references/voice/Geralt-Over-Rust VO v2.zip"
+        assert geralt_pack["slots_covered"] == "67 bark slots + 2 callouts (144 OGG takes)"
+        assert geralt_pack["ids_written"] == "121 bark and callout events"
+
+        coverage_rows = {r["metric"]: r for r in _read_csv(out_dir / "coverage.csv")[1]}
+        assert coverage_rows["packs — Geralt_VO_over_Rust"]["value"] == (
+            "144 .ogg files · 67 bark slots + 2 callouts · 121 redirects on rb16"
+        )
+        readme_rows = {r["key"]: r["value"] for r in _read_csv(out_dir / "readme.csv")[1]}
+        assert "Geralt v2 (187, Russian `ru`)" in readme_rows["R5"]
+        assert "retired v1 provenance (36)" in readme_rows["R5"]
     finally:
         conn.close()
 
@@ -427,9 +472,9 @@ def test_vo_master_mirror_consistency_invariants():
     s_cat = {r["slot"]: r["hila_category"] for r in s_rows}
     assert {r["slot"]: r["hila_category"] for r in vm_slots} == s_cat
     vm_by_slot = {r["slot"]: r for r in vm_slots}
-    assert "(+3 takes)" in vm_by_slot["civ.down"]["geralt_take"]
+    assert "(+2 takes)" in vm_by_slot["civ.down"]["geralt_take"]
     assert "(+1 take)" in vm_by_slot["inspire.faster"]["geralt_take"]
-    assert "(+1 take)" in vm_by_slot["mask.go"]["geralt_take"]
+    assert "(+3 takes)" in vm_by_slot["mask.go"]["geralt_take"]
 
     _, vm_syd = _read_csv(VOX / "vo_master/char_sydney.csv")
     assert len(vm_syd) == 1078
