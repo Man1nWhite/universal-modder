@@ -58,9 +58,9 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
   stream IDs from `Rust-20261204T164847Z-1-001.7z.*` (select `Rust` + `char_rust`). All **4,492** supplied WAVs across five archive sets
   (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310, `Hoxton` 472, `Clover` 306)
   have been transcribed locally with Whisper small (`faster-whisper`, int8,
-  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside **261**
+  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside **412**
   Whisper-small rows for the voice-pack MP3 archives (`LAWSON VOICE` 36, `Mira 2026.12.05` 46,
-  `Mira 20261205 2` 112, `Mira 20261205 3` 31 EN + `GERALT VOICE` 36 RU; **4,753** rows total,
+  `Mira 20261205 2` 112, `Mira 20261205 3` 31 EN + `Geralt-Over-Rust VO v2` 187 RU; **4,904** rows total,
   `0` legacy `pocketsphinx` rows). Hoxton/Clover have a dedicated
   [`hoxton_clover` table](vo_master/hoxton_clover.csv), keyed by archive folder + ID.
 - `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 / 85**

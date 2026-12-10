@@ -57,7 +57,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 *Voice lines and the stream packs* — [D61](#d61--only-the-id-keyed-stream-pack-ships-the-beardlib-voice-pack-is-dropped), [D67](#d67--call_teammatehey_you-is-one-shouted-word-not-a-phrase), [D68](#d68--the-hila-stream-pack-ships-61-slots-lawson-voice-takes-in-sub-8-slots-out), [D71](#d71--the-character-packs-write-the-shared-bank-and-only-one-pack-ships-at-a-time), [D73](#d73--the-stream-tables-are-tracked-and-the-rust-bank-question-stays-open), [D75](#d75--the-wrist-twists-on-forearmroll-and-its-ring-is-centred-on-the-glove-officesuites-cuff-fix), [D76](#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input), [D77](#d77--the-community-voice-line-sheet-is-a-shared-bank-source-imported-not-trusted), [D78](#d78--tab-inventory-which-bank-each-community-sheet-actually-covers), [D81](#d81--the-three-sheet-tabs-are-imported-in-full-from-exports-that-were-already-in-the-tree), [D87](#d87--the-three-vo-guides-are-replaced-by-the-vo-workbook), [D88](#d88--the-sydney-docx-has-two-tables-the-second-one-is-her-robbers_mission_gen-lines), [D89](#d89--the-geralt-and-arivus-vo-stream-packs-are-retired-and-deleted), [D99](#d99--geralt_vo_over_rust-ships-via-beardlib-sounds-prefixrb16-plus-a-lua-soundmanager-lifecycle-fix), [D129](#d129--whisper-clip-check-transcribe-the-shipped-hila-clips-record-the-verdicts-recommend-re-cuts), [D130](#d130--apply-the-d129-re-cuts-swap-techfix-add-6-take-pools-generalize-the-whisper-checker), [D131](#d131--one-config-driven-vo-builder-and-a-parametrized-takes-suite-replace-the-per-voice-tools), [D132](#d132--correct-the-hila-slot-routing-re-key-the-sheets-two-mistyped-ids-and-leave-the-colliding-ids-vanilla), [D133](#d133--take-variety-six-more-hila-slots-get-verified-multi-take-pools), [D135](#d135--mira-202612057z001-restores-all-18-removed-hila-slots-and-upgrades-9-me2-slots-8080-slots-846-streams), [D138](#d138--wire-mira-20261205-27z-112112-takes-pure-mira-regular_vox--robbers_mission_gen-expansion), [D139](#d139--wire-mira-20261205-37z-31-files-30-take-rows-robbers_mission_gen-202202-and-the-call_teammateclover-lira-pool)
 , [D142](#d142--the-clover-callout-is-the-generic-hey-you-again-the-lira-takes-do-not-ship),
-  [D143](#d143--the-mission-bank-is-a-second-sheet-keyed-by-id-not-a-gap-in-the-bark-sheet) — **D73, D76, D77, D78 amended 2026-12-09:** the `char_rust`
+  [D143](#d143--the-mission-bank-is-a-second-sheet-keyed-by-id-not-a-gap-in-the-bark-sheet),
+  [D144](#d144--geralt-vo-over-rust-restarts-from-the-v2-russian-take-archive) — **D73, D76, D77, D78 amended 2026-12-09:** the `char_rust`
   map is filled (1,085 rows), the `voice_lines_vox/targets/` path never existed, and the
   re-key's remaining blocker is a builder pruned in D120
 
@@ -2856,6 +2857,62 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/pd2-las/MODLOG.md` ("the mission lines"); D76, D139, D142.
 - **Status:** sheets generated and gated; route documented, pack not built; grouping needs the
   owner's review before any mission slot is wired.
+
+### D144 — Geralt VO over Rust restarts from the v2 Russian take archive
+
+- **Decided:** 2026-12-10, on the user's ask: "Это **полный рестарт работы** над голосом
+  Геральта, так что прошлые звуковые дорожки удаляем. Я многое переместил и переделал, что с
+  прошлой версией не сочетается, или создаст мешанину. Так что тот бросаем, а этот пускаем в
+  работу" and "Реплик действительно больше на каждого из именных противников ... они все годные
+  и выкидывать их бы не стал. Дорожки на русском языке".
+- **Decision:**
+  1. **One source, no mixing.** `references/voice/Geralt-Over-Rust VO v2.zip` (187 Russian MP3s,
+     CP866 Cyrillic member names) replaces `GERALT VOICE (PAYDAY 2).zip` (36 takes), which is
+     deleted from the tree. `tools/vo/geralt.py::GERALT_ZIP` points only at v2; no clip from the
+     old archive ships, is re-cut, or is carried into a v2 pool. The old archive was not a subset
+     of v2: 5 shared names held different audio, 4 old clips vanished, and 3 survived renumbered.
+  2. **Every replica ships or is held, none is dropped.** The 187 files split 140 bark takes
+     across 59 slots + 2 two-take callouts (`f21ab_sin`, `f21d_sin`) and 47 mission takes across
+     23 `mission.*` slots. The bark table (`packs/rust_geralt/takes.csv`) feeds BeardLib
+     `<Sounds>`: 32 `<random>` pools rotate the variants, notably `kill.dozer` x7, `kill.medic`
+     x6, `kill.cloaker` x5, `kill.taser` x5, `kill.sniper` x4, `kill.shield` x3, `spot.place` x7
+     and `pager.clear` x5. 109 bark events redirect on `prefix="rb16"`; uncovered Rust lines stay
+     vanilla. Multi-take OGGs are named `<slot>_<n>.ogg` with one `<sound>` per take and one
+     `<random>` per slot, so the engine picks a different line on repeated triggers.
+  3. **Mission replicas wait in a table, not in the pack.** BeardLib `<Sounds>` cannot reach the
+     numeric-id `robbers_mission_gen` bank (D143), so the 47 mission takes live in
+     `packs/rust_geralt/mission_takes.csv` with `cut_line`s from Hila's `mission_cuts.csv`. They
+     are not shipped, not discarded, and not assigned to a builder that does not exist.
+  4. **Russian throughout.** `takes.csv` and `mission_takes.csv` hold Whisper-small (`ru`)
+     transcripts of every take; `shared/transcripts.csv` now carries all 187 v2 MP3s (36 old rows
+     replaced, 4,904 rows total). Trims are silence-detected at -40 dBFS with 20 ms pad; the
+     clips are mono 44.1 kHz Ogg Vorbis, peak-matched to -1.0 dBFS, byte-exact from the tables.
+  5. **The planning sheets follow the pack, not the old plan.** The recording brief, session
+     sheet and Miranda cross-reference are regenerated from the new takes: 24 slots still have no
+     bark take, 7 shipped takes are flagged overlong, and the old 18-name call batch is gone
+     because v2 ships one generic "Эй, ты!" take. `vo_master.xlsx` + `vo_master/*.csv`,
+     `vo_master/slots.csv`'s Geralt columns and the workbook's prose are rebuilt from the same
+     tracked inputs.
+- **Measured, not asserted:** `dist/Geralt/Geralt_VO_over_Rust.zip` 793,332 -> 2,731,029 B
+  (SHA-256 `f47d9723…`), 140 OGGs / 145 members / 34 `<random>` / 109 redirects / manifest 140
+  rows. Whisper verification of the decoded OGGs: 118 MATCH, 22 PARTIAL (phonetic near-matches),
+  0 DIFFERS after two `clip_text` corrections; the 47 held mission takes are 39 MATCH / 8
+  PARTIAL. LuaJIT fires all 109 redirects in both SuperBLT boots.
+- **Not this:** no mix of the two archives, no sampling a "best" replica per named opponent, no
+  invented mission routing, no new recording session, and no change to Hila's pack. The 6.159 s
+  trimmed `pager.clear` take stays as recorded rather than being cut to a length limit.
+- **Held to:** `tests/test_vo_takes.py` (140 rows / 59 slots / 32 pools + 47 held mission rows),
+  `tests/test_vo_beardlib_pack.py` (140 OGGs, 140 buffers, 109 events, pool rotation),
+  `tests/test_vo_schema.py` (4,904 transcript rows, 140 take rows in SQLite, v2 archive),
+  `tests/test_doc_paths_resolve.py`, `tests/test_dist_layout.py`,
+  `tests/test_geralt_{record_brief,recording_sheet,miranda_crossref}.py`,
+  `tools/build_vo_master.py --check`, and `python tools/build_vo_mod.py --mod geralt`.
+- **Source:** `references/voice/Geralt-Over-Rust VO v2.zip`,
+  `voice_lines_vox/packs/rust_geralt/{takes,mission_takes}.csv`, `tools/vo/geralt.py`,
+  `tools/verify_vo_whisper.py`, `voice_lines_vox/shared/transcripts.csv`; D99, D89, D143.
+- **Status:** shipped in `dist/Geralt/Geralt_VO_over_Rust.zip`; offline verified (LuaJIT,
+  Whisper, byte-exact rebuild); **not yet ear-verified in game**. The mission route remains
+  scoped, not built (D143).
 
 ## Environment, tests and documents
 

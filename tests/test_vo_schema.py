@@ -46,6 +46,8 @@ EXPECTED_CSVS = {
     "packs/hila_miranda/takes.csv",
     "packs/rust_geralt/char_rust_ids.csv",
     "packs/rust_geralt/takes.csv",
+    # v2 mission replicas, held for the id-keyed route (D143)
+    "packs/rust_geralt/mission_takes.csv",
     "vo_master/char_rust.csv",
     "vo_master/char_sydney.csv",
     "vo_master/coverage.csv",
@@ -166,13 +168,13 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 4753
+    assert len(t_rows) == 4904
     expected_archives = {
         "LAWSON VOICE (PAYDAY 2).7z": "references/voice/LAWSON VOICE (PAYDAY 2).7z",
         "Mira 2026.12.05.7z.001": "references/voice/Mira 2026.12.05.7z.001",
         "Mira 20261205 2.7z": "references/voice/Mira 20261205 2.7z",
         "Mira 20261205 3.7z": "references/voice/Mira 20261205 3.7z",
-        "GERALT VOICE (PAYDAY 2).zip": "references/voice/GERALT VOICE (PAYDAY 2).zip",
+        "Geralt-Over-Rust VO v2.zip": "references/voice/Geralt-Over-Rust VO v2.zip",
         "Rust-20261204T164847Z-1-001.7z": "references/voice/Rust-20261204T164847Z-1-001.7z.001",
         "Hila-20261204T164856Z-1-001.7z": "references/voice/Hila-20261204T164856Z-1-001.7z.001",
         "sydney-20261204T164843Z-1-001.7z": "references/voice/sydney-20261204T164843Z-1-001.7z.001",
@@ -344,7 +346,7 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 156
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 67
-        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
+        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 140
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
         bad_takes = conn.execute(
             "SELECT slot, clip_text FROM hila_miranda_takes "
@@ -429,7 +431,9 @@ def test_vo_master_mirror_consistency_invariants():
     vm_by_slot = {r["slot"]: r for r in vm_slots}
     assert "(+3 takes)" in vm_by_slot["civ.down"]["geralt_take"]
     assert "(+1 take)" in vm_by_slot["inspire.faster"]["geralt_take"]
-    assert "(+1 take)" in vm_by_slot["mask.go"]["geralt_take"]
+    assert "(+3 takes)" in vm_by_slot["mask.go"]["geralt_take"]
+    # v2 keeps every replica per named opponent in a <random> pool (D144)
+    assert "(+6 takes)" in vm_by_slot["kill.dozer"]["geralt_take"]
 
     _, vm_syd = _read_csv(VOX / "vo_master/char_sydney.csv")
     assert len(vm_syd) == 1078

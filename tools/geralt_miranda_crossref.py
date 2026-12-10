@@ -22,8 +22,8 @@ Reads only; builds nothing into `dist/` and touches no audio.
 
 Two things this cannot say, and says so in the file:
 
-* Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 36 Russian TTS
-  takes, while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
+* Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 140 shipped Russian
+  TTS takes (v2 restart; 47 more sit in `mission_takes.csv`), while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
   shows Geralt's Russian transcript for shipped takes (or the brief's English
   suggestion for missing ones), and `verdict` compares Miranda's English pool against
   Rust's English vanilla lines. `geralt_wording` marks which source `geralt_line` uses.
@@ -91,8 +91,8 @@ MISLEADING_LABELS = {"spot.generic", "mark.generic"}
 
 #: Hand-written notes for rows a rule cannot explain.
 NOTES = {
-    "call_teammate.hey_you": "Miranda ships the generic \"Hey!\"; the 18 names are a separate, "
-                             "optional batch (one take per name), not what the slot's IDs need today",
+    "call_teammate.hey_you": "Both packs now ship a generic call (Miranda \"Hey!\", v2 "
+                             "\"Эй, ты!\"); the 18-name split was never a routing decision",
     "call_teammate.hoxton": "Miranda names the player's teammate (Arivus = Old Hoxton); Geralt "
                             "ships the name of the heister he is calling (Hoxton)",
     "call_teammate.rust": "Miranda calls \"Geralt!\" when Rust is the teammate; the Geralt pack "
