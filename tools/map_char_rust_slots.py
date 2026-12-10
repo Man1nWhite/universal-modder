@@ -2,15 +2,15 @@
 """Map the 1,085 transcribed ``char_rust`` stream IDs to the 80 slots in ``shared/slots.csv``.
 
 Reads:
-    voice_lines_vox/shared/char_rust_dedicated.csv   (1,085 primary char_rust IDs)
-    voice_lines_vox/shared/transcripts.csv           (Whisper-small transcripts)
-    voice_lines_vox/shared/slots.csv                 (80 canonical bark slots)
+    voice_lines_vox/shared/reference_audio_inventory.csv (primary char_rust IDs)
+    voice_lines_vox/shared/transcripts.csv                (Whisper-small transcripts)
+    voice_lines_vox/shared/slots.csv                      (canonical bark slots)
 
 Writes:
     voice_lines_vox/packs/rust_geralt/char_rust_ids.csv  (slot,id,named_by)
 
 Every mapped ``slot`` is validated against ``shared/slots.csv`` and every ``id`` is validated
-against ``shared/char_rust_dedicated.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
+against the Rust/``char_rust`` slice of ``shared/reference_audio_inventory.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
-DED_CSV = VOX / "shared" / "char_rust_dedicated.csv"
+INVENTORY_CSV = VOX / "shared" / "reference_audio_inventory.csv"
 TRANSCRIPTS_CSV = VOX / "shared" / "transcripts.csv"
 SLOTS_CSV = VOX / "shared" / "slots.csv"
 OUT_CSV = VOX / "packs" / "rust_geralt" / "char_rust_ids.csv"
@@ -436,8 +436,11 @@ def classify(rid: str, transcript: str) -> tuple[str, str]:
 def main() -> int:
     with SLOTS_CSV.open(newline="", encoding="utf-8") as f:
         valid_slots = {r["slot"] for r in csv.DictReader(f)}
-    with DED_CSV.open(newline="", encoding="utf-8") as f:
-        ded_ids = [r["id"] for r in csv.DictReader(f)]
+    with INVENTORY_CSV.open(newline="", encoding="utf-8") as f:
+        ded_ids = [
+            r["id"] for r in csv.DictReader(f)
+            if r["character"] == "Rust" and r["archive_folder"] == "char_rust"
+        ]
     with TRANSCRIPTS_CSV.open(newline="", encoding="utf-8") as f:
         tx_by_id = {
             r["id"]: r["transcript"]

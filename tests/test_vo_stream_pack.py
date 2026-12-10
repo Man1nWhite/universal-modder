@@ -416,7 +416,8 @@ def test_the_source_dir_lookup_is_sorted_so_a_basename_collision_is_stable(tmp_p
 def test_hila_generated_readme_describes_the_single_shipped_route():
     """The install notes inside the zip must not advertise the removed BeardLib pack."""
     readme = hila.readme(860, 887, 27, 1006, 0, 0)
-    assert "This stream pack leaves those lines vanilla" in readme
+    assert "This stream pack leaves those lines vanilla on the .stream layer" in readme
+    assert "BeardLib 5.x (with SuperBLT XAudio) is\noptional" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
     # ... and it documents the removed-slot count from shared/slots.csv
@@ -426,6 +427,12 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
     assert "shared/cuts.csv" in readme
     assert "robbers_mission_gen" in readme
+    assert hila.CONFIG.language == "en"
+    if hila.CONFIG.beardlib_vorbis_prefix:
+        assert hila.CONFIG.beardlib_vorbis_prefix in readme
+        assert "BeardLib" in hila.mod_txt()
+    for extra in hila.CONFIG.extra_banks:
+        assert extra.bank in readme and extra.manifest_name in readme
 
 
 def _minimal_stream_cfg(tmp_path):

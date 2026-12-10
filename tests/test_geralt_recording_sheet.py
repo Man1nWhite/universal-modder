@@ -151,9 +151,16 @@ def test_the_two_narrow_label_slots_do_not_say_the_label():
     assert "that" in rows["spot.generic"]["suggested_geralt_line"].lower()
 
 
-def test_the_csv_is_the_row_list():
+def test_the_combined_csv_contains_shared_and_mission_rows():
     with sheet.OUT_CSV.open(newline="", encoding="utf-8") as f:
-        csv_rows = list(csv.DictReader(f))
-    assert [r["order"] for r in csv_rows] == [r["order"] for r in _rows()]
-    assert set(csv_rows[0]) == set(sheet.CSV_FIELDS)
-    assert len(csv_rows) == len(_rows())
+        all_rows = list(csv.DictReader(f))
+    shared = [r for r in all_rows if r["bank"] == "regular_vox"]
+    mission = [r for r in all_rows if r["bank"] == "robbers_mission_gen"]
+    assert [r["order"] for r in shared] == [r["order"] for r in _rows()]
+    assert set(all_rows[0]) == set(sheet.CSV_FIELDS)
+    assert len(shared) == len(_rows()) == 146
+    assert len(mission) == 230
+    assert len({r["id"] for r in mission}) == 230
+    assert {"caution.watch", "call_teammate.hey_you"} <= {r["slot"] for r in shared}
+    assert all(r["slot"] == "" and r["id"] for r in mission)
+    assert all(r["slot"] and not r["id"] for r in shared)

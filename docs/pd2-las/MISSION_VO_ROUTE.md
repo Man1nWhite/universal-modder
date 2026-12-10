@@ -8,7 +8,7 @@ pack, and what would it take to ship them?"* It does not change the pack. The re
 
 Rust has **230 lines** in `soundbanks/streamed/robbers_mission_gen/`. The shipped
 `Geralt_VO_over_Rust.zip` reaches **none** of them: it is a BeardLib `<Sounds>` pack of 36 OGGs and
-12 `<redirect id=EVENT>` entries, and the mission bank has no events to redirect.
+45 `<redirect id=EVENT prefix="rb16"/>` entries across 31 intents, and the mission bank has no events to redirect.
 
 That is not an oversight in the recording plan — it is a difference in route. `shared/slots.csv`
 slots are keyed by **event code** (`f21d_sin`, `v32`), and one clip fills every ID in the slot. A
@@ -93,7 +93,7 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## Source
 
-`tools/geralt_mission_sheet.py`, `voice_lines_vox/geralt_mission_takes.csv`,
+`tools/geralt_mission_sheet.py`, `voice_lines_vox/geralt_recording_takes.csv` (shared + mission rows),
 `voice_lines_vox/shared/reference_audio_inventory.csv`, `vo_master/robbers_mission_gen.csv`,
 `packs/hila_miranda/mission_{cuts,takes}.csv`, `tools/vo/{config,stream}.py`,
 the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),

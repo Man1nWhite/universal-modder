@@ -180,6 +180,20 @@ COUNTED = [
     ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
      "packs/rust_geralt/char_rust_ids.csv"),
     ("tools/README.md", "1,085 rows over 75/85 slots", "packs/rust_geralt/char_rust_ids.csv"),
+    ("voice_lines_vox/README.md", "Machine transcripts (`4,753` Whisper-small rows",
+     "shared/transcripts.csv"),
+    ("voice_lines_vox/REFERENCE_ANALYSIS.md", "**4,753** rows total",
+     "shared/transcripts.csv"),
+    ("voice_lines_vox/README.md", "`156` pure Mira MP3 rows across all `85` slots",
+     "packs/hila_miranda/takes.csv"),
+    ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
+     "packs/hila_miranda/mission_takes.csv"),
+    ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
+     "packs/hila_miranda/mission_cuts.csv"),
+    ("voice_lines_vox/README.md", "Unified `887`-ID Hila `regular_vox` table",
+     "shared/cuts.csv"),
+    ("voice_lines_vox/README.md", "Authoritative `36` Russian Geralt takes",
+     "packs/rust_geralt/takes.csv"),
 ]
 
 
@@ -207,10 +221,12 @@ def test_the_quoted_counts_are_the_tables_own_counts():
         stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
         assert len(rows) in stated, (
             f"{doc} states {sorted(stated)} where {table} holds {len(rows)} rows")
-        mapped_slots = len({r["slot"] for r in rows})
-        assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
-            f"{doc} does not state the {mapped_slots} mapped slots")
-        assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
+        if "slot" in rows[0] and not table.endswith(("cuts.csv", "rust_geralt/takes.csv")):
+            mapped_slots = len({r["slot"] for r in rows})
+            assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
+                f"{doc} does not state the {mapped_slots} mapped slots")
+            if not table.endswith("mission_takes.csv"):
+                assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
 
 
 # --------------------------------------------------------------------------------------------------
@@ -249,7 +265,40 @@ def test_every_generated_sheet_is_reachable_from_the_readme():
         "GERALT_RECORDING_SHEET.md",
         "GERALT_MIRANDA_CROSSREF.md",
         "GERALT_MISSION_SHEET.md",
-        "MIRANDA_RECORDING_BRIEF.md",
     ):
         assert (ROOT / "voice_lines_vox" / sheet).is_file(), sheet
         assert sheet in readme, f"{sheet} is not linked from voice_lines_vox/README.md"
+
+
+def test_every_references_archive_is_catalogued_in_references_readme():
+    """Every file under references/{characters,templates,textures,voice,sheets}/ must appear in references/README.md."""
+    readme = (ROOT / "references" / "README.md").read_text(encoding="utf-8")
+    ref_root = ROOT / "references"
+    if not ref_root.is_dir():
+        return
+    missing = []
+    for sub in ("characters", "templates", "textures", "voice", "sheets"):
+        folder = ref_root / sub
+        if not folder.is_dir():
+            continue
+        for item in sorted(folder.iterdir()):
+            if item.is_dir():
+                continue
+            name = item.name
+            stem = re.sub(r"\.7z\.00\d$", ".7z.001", name)
+            if name not in readme and stem not in readme:
+                missing.append(f"references/{sub}/{name}")
+    assert not missing, "files in references/ missing from references/README.md:\n  " + "\n  ".join(missing)
+
+
+def test_every_tracked_pack_is_listed_in_tools_readmes():
+    """Every pack in tools/pd2-las/packs.py must appear in both tools/README.md and tools/pd2-las/README.md."""
+    import sys as _sys
+
+    _sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+    import packs as packs_mod
+
+    for doc in ("tools/README.md", "tools/pd2-las/README.md"):
+        text = (ROOT / doc).read_text(encoding="utf-8")
+        missing = [name for name in packs_mod.PACKS if name not in text]
+        assert not missing, f"{doc} omits tracked pack(s) from packs.py: {missing}"

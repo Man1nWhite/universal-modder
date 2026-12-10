@@ -56,33 +56,40 @@ MODEL_PARTS = tuple(
 MODEL_SHA256 = "ca732cb1379efc49417d028465f543d83a39de2c61f3027678de103dc404ce73"
 MODEL_FILES = ("config.json", "tokenizer.json", "vocabulary.json", "preprocessor_config.json")
 
+sys.path.insert(0, str(ROOT / "tools"))
+from vo import geralt as _vo_geralt  # noqa: E402
+from vo import hila as _vo_hila  # noqa: E402
+
 PACKS = {
     "hila": {
-        "pack": ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip",
-        "takes": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
-        "out": ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv",
-        "manifest": "hila_stream_map.csv",
-        "bank": "soundbanks/streamed/regular_vox",
+        "pack": _vo_hila.CONFIG.out_zip,
+        "takes": _vo_hila.CONFIG.takes_csv,
+        "out": _vo_hila.CONFIG.takes_csv,
+        "manifest": _vo_hila.CONFIG.manifest_name,
+        "bank": _vo_hila.CONFIG.bank,
+        "language": _vo_hila.CONFIG.language,
     },
     "hila_mission": {
-        "pack": ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip",
-        "takes": ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv",
-        "out": ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv",
-        "manifest": "hila_mission_stream_map.csv",
-        "bank": "soundbanks/streamed/robbers_mission_gen",
+        "pack": _vo_hila.CONFIG.out_zip,
+        "takes": _vo_hila.CONFIG.extra_banks[0].takes_csv,
+        "out": _vo_hila.CONFIG.extra_banks[0].takes_csv,
+        "manifest": _vo_hila.CONFIG.extra_banks[0].manifest_name,
+        "bank": _vo_hila.CONFIG.extra_banks[0].bank,
+        "language": _vo_hila.CONFIG.language,
     },
     "geralt": {
-        "pack": ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip",
-        "takes": ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv",
-        "out": ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv",
+        "pack": _vo_geralt.CONFIG.out_zip,
+        "takes": _vo_geralt.CONFIG.takes_csv,
+        "out": _vo_geralt.CONFIG.takes_csv,
+        "language": _vo_geralt.CONFIG.language,
     },
 }
 
-_WORD = re.compile(r"[a-z0-9']+")
+_WORD = re.compile(r"[\w']+", re.UNICODE)
 
 
 def norm_words(text: str) -> list[str]:
-    return _WORD.findall(text.lower().replace("’", "'"))
+    return [w for w in _WORD.findall(text.lower().replace("’", "'")) if w.strip("'_")]
 
 
 def fetch_model(dest: Path) -> Path:
@@ -199,7 +206,7 @@ def transcribe(model_dir: Path, clips: list, beam_size: int, language: str) -> d
     return out
 
 
-def verdict_for(take: dict, transcript: str, clip_s: float) -> tuple[str, str]:
+def verdict_for(take: dict, transcript: str, clip_s: float, *, language: str = "en") -> tuple[str, str]:
     """(verdict, note) comparing the clip transcript to the takes table."""
     expected = (take.get("clip_text") or "").strip()
     unverified_take = expected.startswith("(") or not expected
@@ -217,6 +224,9 @@ def verdict_for(take: dict, transcript: str, clip_s: float) -> tuple[str, str]:
         overlap = [w for w in c_words if w in t_words]
         if c_words and len(overlap) == len(c_words):
             return "TRANSCRIBED-INTENT", "; ".join(notes + ["first transcript of this take; wording matches the slot intent"])
+        if language != "en":
+            return "TRANSCRIBED-NEW", "; ".join(
+                notes + [f"Whisper-small ({language}) transcript for English slot intent {cut!r}"])
         return "TRANSCRIBED-NEW", "; ".join(
             notes + [f"first transcript of this take; TTS wording differs from the intent label {cut!r}"])
     e_words = norm_words(expected)
@@ -252,7 +262,8 @@ def main(argv=None) -> int:
     ap.add_argument("--takes", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--beam-size", type=int, default=5)
-    ap.add_argument("--language", default="en")
+    ap.add_argument("--language", default=None,
+                    help="override spoken language code (defaults to the mod's CONFIG.language)")
     args = ap.parse_args(argv)
     if args.fetch_model is not None:
         fetch_model(args.fetch_model)
@@ -260,6 +271,7 @@ def main(argv=None) -> int:
     if args.model_dir is None:
         ap.error("--model-dir is required (or run --fetch-model first)")
     cfg = PACKS[args.pack_type]
+    language = args.language or str(cfg["language"])
     pack = args.pack or cfg["pack"]
     takes_path = args.takes or cfg["takes"]
     out = args.out or cfg["out"]
@@ -275,8 +287,8 @@ def main(argv=None) -> int:
     if args.pack_type == "hila_mission":
         clips = [c for c in clips if c[0] in takes]
     n_files = sum(len(rows) for _key, rows, _audio in clips)
-    print(f"{pack.name}: {n_files} files -> {len(clips)} unique clips", flush=True)
-    results = transcribe(args.model_dir, clips, args.beam_size, args.language)
+    print(f"{pack.name}: {n_files} files -> {len(clips)} unique clips (language={language})", flush=True)
+    results = transcribe(args.model_dir, clips, args.beam_size, language)
 
     updates: dict[tuple[str, str], dict[str, str]] = {}
     for key, rows, _audio in clips:
@@ -288,7 +300,7 @@ def main(argv=None) -> int:
         example = first.get("hila_id") or Path(first.get("ogg_path", "")).name
         clip_s = float(first.get("clip_s") or first.get("duration_s") or 0)
         r = results[key]
-        verdict, note = verdict_for(take, r["transcript"], clip_s)
+        verdict, note = verdict_for(take, r["transcript"], clip_s, language=language)
         updates[key] = {
             "n_ids": str(len(rows)),
             "example_id": str(example),

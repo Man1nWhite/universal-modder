@@ -24,7 +24,7 @@ listening. Counts below are distinct IDs within each listed folder.
 
 | Reference | Archive folders and files | Comparison with current working data |
 |---|---|---|
-| Rust, 3 parts | `char_rust` 1,085; `robbers_mission_gen` 230 | All 1,085 `char_rust` IDs now populate `shared/char_rust_dedicated.csv` and `vo_master/char_rust.csv` (replacing the legacy 1,046 Marine VO list). All 230 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`224` in the kept community slice; `6` archive-only/cross-labeled). |
+| Rust, 3 parts | `char_rust` 1,085; `robbers_mission_gen` 230 | All 1,085 `char_rust` IDs are selected from `shared/reference_audio_inventory.csv` and joined into `vo_master/char_rust.csv` (replacing the legacy 1,046 Marine VO list). All 230 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`224` in the kept community slice; `6` archive-only/cross-labeled). |
 | Sydney, 3 parts | `char_sydney` 1,078; `robbers_mission_gen` 232 | All 1,078 IDs match `vo_master/char_sydney.csv`; the normalized community sheet has 1,037 of them. All 232 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`231` in the kept community slice). |
 | Hila, 2 parts | `char_hila` 887; `robbers_mission_gen` 202 | All 887 IDs match `shared/cuts.csv`; all 202 mission IDs are tracked in `vo_master/robbers_mission_gen.csv` (`196` in the kept community slice). Archive folder `char_hila` differs from the existing pack's `regular_vox` output path: ID equality does not settle the runtime routing. |
 | Hoxton, `.001` | `Hoxton` 472 | All 472 archive IDs have Whisper drafts in `shared/transcripts.csv` and `vo_master/hoxton_clover.csv`; 148 overlap with Hoxton community mission labels; 0 overlap with the Hoxton community `regular_vox` slice. No runtime bank inferred. |
@@ -54,19 +54,21 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
 - `shared/cuts.csv` and `shared/slots.csv` are Hila replacement routing and semantic decisions, not
   transcripts verified against the new archive. `sheet_id`, intentional vanilla exclusions, and
   Vorbis flags describe earlier evidence and pack-specific decisions.
-- `shared/char_rust_dedicated.csv` indexes all 1,085 primary Rust `char_rust` stream IDs from
-  `Rust-20261204T164847Z-1-001.7z.*`. All **4,492** supplied WAVs across five archive sets
+- `shared/reference_audio_inventory.csv` is the canonical index of the primary Rust `char_rust`
+  stream IDs from `Rust-20261204T164847Z-1-001.7z.*` (select `Rust` + `char_rust`). All **4,492** supplied WAVs across five archive sets
   (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310, `Hoxton` 472, `Clover` 306)
   have been transcribed locally with Whisper small (`faster-whisper`, int8,
-  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside 46
-  Whisper-small rows for `Mira 2026.12.05.7z.001` and 91 legacy voice-pack take drafts
-  (**4,629** rows total). Hoxton/Clover have a dedicated
+  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside **261**
+  Whisper-small rows for the voice-pack MP3 archives (`LAWSON VOICE` 36, `Mira 2026.12.05` 46,
+  `Mira 20261205 2` 112, `Mira 20261205 3` 31 EN + `GERALT VOICE` 36 RU; **4,753** rows total,
+  `0` legacy `pocketsphinx` rows). Hoxton/Clover have a dedicated
   [`hoxton_clover` table](vo_master/hoxton_clover.csv), keyed by archive folder + ID.
-- `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 / 80**
+- `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 / 85**
   slots in `shared/slots.csv` via `tools/map_char_rust_slots.py` (`910` `whisper-small-semantic`
-  + `175` `whisper-small-manual`; 5 slots are legitimately empty for Rust: `call_teammate.rust`,
-  `civ.nophone`, `mark.captain`, `mark.medic`, `kill.medic`). In-game bank/event verification is
-  still pending (D76).
+  + `175` `whisper-small-manual`; 10 slots have no Rust `char_rust` line: 5 original slots
+  `call_teammate.rust`, `civ.nophone`, `mark.captain`, `mark.medic`, `kill.medic` + 5 D138 Hila
+  sub-slots `ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`). In-game
+  bank/event verification is still pending (D76).
 - `packs/hila_miranda/` contains Miranda source annotations and replacement takes;
   `packs/rust_geralt/` contains Geralt takes and the `char_rust` slot mapping. These are
   build inputs and decisions, not original character audio. Existing packs are not changed by this

@@ -22,9 +22,11 @@ Reads only; builds nothing into `dist/` and touches no audio.
 
 Two things this cannot say, and says so in the file:
 
-* Geralt's `clip_text` is blank by design (the Russian TTS wording was never
-  verified by ear), so the Geralt side is the slot's `cut_line` for a shipped take
-  and the brief's suggestion for a missing one. `geralt_wording` marks which.
+* Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 36 Russian TTS
+  takes, while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
+  shows Geralt's Russian transcript for shipped takes (or the brief's English
+  suggestion for missing ones), and `verdict` compares Miranda's English pool against
+  Rust's English vanilla lines. `geralt_wording` marks which source `geralt_line` uses.
 * Reuse is *not* shipping a Miranda clip in the Geralt pack: it would put Hila's
   voice (or the other teammate's name) in Geralt's mouth. What a matching Miranda
   line gives you is a **reference**: the same idea already recorded in the slot,
@@ -298,13 +300,10 @@ def collect() -> dict:
             g_line = ""
             g_wording = "vanilla kept"
         elif g_takes or slot == "call_teammate.hey_you":
-            # The shipped take's wording is unverified (clip_text is blank by design), but
-            # the *slot's* wording is on disk: Rust's own lines, which is what the take
-            # replaces. Label only as a last resort.
             spoken = " | ".join(dict.fromkeys(rust_speech.get(slot, []))) or meta["cut_line"]
             g_line = joined(g_clips) or spoken
-            g_wording = ("verified" if any(g_clips)
-                         else "intent only (TTS, unverified)" if rust_speech.get(slot)
+            g_wording = ("whisper-ru" if any(g_clips)
+                         else "intent only (no take)" if rust_speech.get(slot)
                          else "label (no transcript)")
         else:
             g_line = (b.get("suggested_geralt_line") or "").replace("“", "").replace("”", "")

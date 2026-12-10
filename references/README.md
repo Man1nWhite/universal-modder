@@ -9,7 +9,7 @@ source provenance are in the [render index](../docs/renders/README.md).
 |---|---|
 | `characters/` | the XPS sources of the two head-only packs (D113) plus `Miranda.blend` (D124) |
 | `templates/` | the 2B rig donor models, vanilla PD2 unit templates, the Arivus `.blend`, and the Honoka Outfit-109 TMC archive |
-| `textures/` | supplied head/eye texture overrides (`old_hoxton_head_df.dds`, `Miranda_Eyes_Diff.zip`), the 128-byte character icon header, and the owner-edited menu icons of the three head packs (`Head_Menu_Icons_Edited.zip`) |
+| `textures/` | supplied head/eye/face-normal texture overrides (`old_hoxton_head_df.dds`, `Miranda_Eyes_Diff.zip`, `HMF_HED_PROMiranda_Face_Norm.png`), the 128-byte character icon header, the owner-edited menu icons (`Head_Menu_Icons_Edited.zip`), and reference head/render assets (`stylized_anime_female_head.glb`, `image-4.png`) |
 | `honoka/` | the DOAXVV Collada export and the DDS garment/override textures `build_honoko2_dae.py` reads |
 | `voice/` | the packs the two VO routes copy containers, tables and clips from |
 | `sheets/` | the community voice-line sheets, held as the full exports |
@@ -22,15 +22,15 @@ record. The audit that sorted it — what is read, what was removed on 2026-11-2
 move costs — is `docs/audits/2026-11-26-references-inventory.md`. Later sweeps removed the retired
 routes' inputs (the L4D2 outfit, the Geralt port and its v2 NIF, the deleted packs' beard/eye textures,
 the `2b.rar` archive [D92/D117], the glasses prop set, and the retired ARIVUS/Marine voice packs); the
-six tracked packs and their builders keep exactly what follows.
+tracked packs in `dist/` and their builders keep what follows.
 
 ## `characters/` — 19 MB
 
 | Archive | Source Format | Consumed By | Outputs in `dist/` |
 |---|---|---|---|
 | `Geralt armor set.zip` | The XPS Geralt armour set: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`) | `dist/Geralt/Geralt_Armor_over_Rust.zip` |
-| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_xps_head_mods.py` (`build_miranda_custom`) | `dist/Miranda/Miranda_over_Hila_v2.zip` |
-| `Miranda.blend` | Owner's Blender 5.1 scene of Miranda's `g_head` with re-sculpted lower hair draped outside Hila's collar and shoulders | `tools/pd2-las/miranda_v2_from_blend.py` -> `references/miranda_v2/head_v2.json` -> `tools/build_miranda_v2_mod.py` (`miranda_v2`) | `dist/Miranda/Miranda_over_Hila_v2.zip` |
+| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_miranda_v3_mod.py` (`miranda_v3`), `tools/build_xps_head_mods.py` (`build_miranda_custom`) | `dist/Miranda/Miranda_over_Hila_v2.zip`, `dist/Miranda/Miranda_over_Hila_v3.zip` |
+| `Miranda.blend` | Owner's Blender 5.1 scene of Miranda's `g_head` with re-sculpted lower hair draped outside Hila's collar and shoulders | `tools/pd2-las/miranda_v2_from_blend.py` -> `references/miranda_v2/head_v2.json` -> `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_miranda_v3_mod.py` (`miranda_v3`) | `dist/Miranda/Miranda_over_Hila_v2.zip`, `dist/Miranda/Miranda_over_Hila_v3.zip` |
 
 ## `templates/` — 55 MB
 
@@ -44,14 +44,16 @@ six tracked packs and their builders keep exactly what follows.
 | `Arivus Head BLEND.7z` | Owner's Blender 4.2 scene (`Arivus Head GLB/Untitled.blend`) re-sculpting the Arivus crown and back of skull, bundled with the archived v1 GLB/DDS baseline (`Arivus Head GLB/arivus_head_over_old_hoxton.glb`) | `tools/pd2-las/arivus_v2_from_blend.py` -> `references/arivus_v2/head_v2.json` -> `tools/build_arivus_v2_mod.py` -> `dist/Arivus/Arivus_over_Hoxton_v2.zip`; `tests/test_arivus_v2.py` |
 | `ccmt_acc_bunny.7z` | Vanilla **Hop to It** (`player_styles.bunny`) outfit folder (`units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/`): the five third-person body `.model`/`.object`/`.unit` variants (`female_average`, `female_fat`, `male_average`, `male_big`, `male_fat`), first-person `ccmt_acc_fps_bunny_male`, `shared_materials/ccmt_acc_bunny[_fps].material_config`, outfit `.dds` textures and `bunny.dds` menu icon | `tools/pd2-las/build_bunny_body_mod.py` -> `dist/Miranda/OfficeSuite_over_Bunny.zip` (D85) |
 
-## `textures/` — 4.2 MB
+## `textures/` — 29 MB
 
 | File | Purpose | Consumed By |
 |---|---|---|
-| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 97..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) -> `tools/build_miranda_v2_mod.py`, `tools/build_xps_head_mods.py` -> `dist/Miranda/Miranda_over_Hila_v2.zip` (D118) |
+| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 97..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) -> `tools/build_miranda_v2_mod.py`, `tools/build_miranda_v3_mod.py`, `tools/build_xps_head_mods.py` -> `dist/Miranda/Miranda_over_Hila_v2.zip`, `dist/Miranda/Miranda_over_Hila_v3.zip` (D118) |
+| `HMF_HED_PROMiranda_Face_Norm.png` | User-supplied custom Miranda face normal-map tile overriding `HMF_HED_PROMiranda_Face_Norm` in the v3 head atlas (D137) | `tools/build_miranda_v3_mod.py` (`miranda_v3`) -> `dist/Miranda/Miranda_over_Hila_v3.zip` |
 | `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the whole alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton_v2.zip` |
 | `icon_header_128x128_bgra8.dds` | A 128-byte DDS header, no pixels: the header the earlier reference Joy icon carried, which every head pack's 128x128 character icon is written under (extracted once from `Ada Wong over Joy.7z` on 2026-11-27, D91; the archive and one-off extractor are gone, D120) | `tools/build_joy_head_mods.py` (`ICON_HEADER`); `tools/build_xps_head_mods.py` |
-| `Head_Menu_Icons_Edited.zip` | The owner's edited blackmarket character-menu icons of the three head packs — `Arivus_over_Hoxton_v2.dds`, `Geralt_Armor_over_Rust.dds`, `Miranda_over_Hila_v3.dds` — as single-level 128x128 DXT5 DDS files (the packs' own icons were uncompressed BGRA8; PR #148) | `tools/build_head_menu_icons.py` -> `dist/Icons/Head_Menu_Icons.zip` (D140); the three head packs' builders install the same bytes in-game (D141) |
+| `Head_Menu_Icons_Edited.zip` | The owner's edited blackmarket character-menu icons of the three head packs — `Arivus_over_Hoxton_v2.dds`, `Geralt_Armor_over_Rust.dds`, `Miranda_over_Hila_v3.dds` — as single-level 128x128 DXT5 DDS files (the packs' own icons were uncompressed BGRA8; PR #148) | `tools/build_head_menu_icons.py` -> `dist/Icons/Head_Menu_Icons.zip` (D140); the head packs' builders install the same bytes in-game (D141) |
+| `stylized_anime_female_head.glb`, `image-4.png` | Owner-supplied stylized female head `.glb` mesh and reference image kept on the provenance shelf | Provenance / reference (no tracked pack reads them today) |
 
 ## `honoka/` — 13 MB
 
@@ -72,8 +74,9 @@ six tracked packs and their builders keep exactly what follows.
 | `LAWSON VOICE (PAYDAY 2).7z` | Purpose-authored Miranda takes (batch 1, 36 MP3s; `36/36` used) for slots the ME2 barks did not cover | `tools/vo/hila.py` (`MIRA_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Mira 2026.12.05.7z.001` | Purpose-authored Miranda takes (batch 2, 46 mono 44.1 kHz MP3s under `Mira/`, single-volume `.7z.001`; `43/46` used): restores all 18 previously removed Hila slots and upgrades 9 ME2 slots (D135), plus 2 `Target-spotted!` takes reused in `mission_takes.csv` (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Mira 20261205 2.7z` | Purpose-authored Miranda takes (batch 3, 112 mono 44.1 kHz MP3s, `2,377,468` B, SHA-256 `9ff1bd97…`; `112/112` used: `75` `regular_vox` + `37` `robbers_mission_gen`): eliminates all remaining ME2 OGGs and `regular_vox` `left_vanilla` IDs and adds `146/202` mission `.stream`s (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_B2_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
-| `GERALT VOICE (PAYDAY 2).zip` | Geralt's barks (names read as cp866) for the 29 slots the set covers | `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
-| `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv`, `shared/char_rust_dedicated.csv` |
+| `Mira 20261205 3.7z` | Purpose-authored Miranda takes (batch 4, 31 mono 44.1 kHz MP3s; `28/31` used in `mission_takes.csv`): closes the remaining `56` `robbers_mission_gen` IDs (`202/202` active, D139); its `2` `Lira!` callouts and `1` duplicate greeting stay unused per D142 | `tools/vo/hila.py` (`MIRA_2026_12_05_B3_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
+| `GERALT VOICE (PAYDAY 2).zip` | Russian Geralt TTS barks (36 MP3s, CP866 Cyrillic filenames decoded to UTF-8) for the 29 slots + 2 summon callouts the set covers | `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
+| `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` (canonical inventory for both banks) |
 | `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 | `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 | `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | `tools/inventory_voice_references.py` + `tools/transcribe_rust_whisper.py` → [`vo_master/hoxton_clover.csv`](../voice_lines_vox/vo_master/hoxton_clover.csv) (machine drafts; no pack routing change). |
@@ -93,7 +96,6 @@ reference archives). `voice_lines_vox/shared/sheets/README.md` documents the cou
 | `PAYDAY 2 Sound files - char_sydney.csv` | Raw upstream `char_sydney` export: 1,037 rows, all complete, every one Sydney — imported verbatim |
 | `Payday 2 Voiceline IDs - Heister Voice IDs.csv` | The community callout sheet (`g01`–`g92`, `p01`–`p28`, `v04`/`v08`/`v23`/`v32`, the drill and pager lines) carried in the `heister_callouts` tab of `voice_lines_vox/vo_master.xlsx` |
 | `Syndey Voicelines.docx` | Word export of the Sydney sheet with **two tables**: `char_sydney` (1,077 distinct ids against the CSV tab's 1,037) and Sydney's `robbers_mission_gen` chatter (224 ids) (D88) |
-| `Syndey Voicelines.pdf` | The same document printed to 68 pages (both `.docx` tables together, 1,301 ids) |
 
 ## Notes on specific inputs
 
