@@ -184,13 +184,18 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
             assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
             assert not ev.isdigit()
 
-    # Every shared slot uses its canonical redirect list; direct callouts use
-    # a separate event group and cannot silently shadow another redirect.
+    # Every shared slot uses its canonical redirect list, plus only the reviewed
+    # Geralt-specific escort alias: f40_any is the PlayerStandard escort_keep/
+    # escort_go event. The f21* and f38_any squad-follow events stay untouched.
+    # Direct callouts use a separate event group and cannot shadow another route.
+    geralt_slot_aliases = {"move.this_way": ["f40_any"]}
     group_events = set()
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
         assert primary["take_index"] == "1"
-        assert primary["event_ids"] == "|".join(slot_events[slot])
+        expected_events = slot_events[slot] + geralt_slot_aliases.get(slot, [])
+        assert primary["event_ids"] == "|".join(expected_events)
+        assert {r["event_ids"] for r in by_intent[slot]} == {primary["event_ids"]}
         group_events.add(("slot", slot, primary["event_ids"]))
     for slot, rows in by_intent.items():
         if rows[0]["kind"] == "callout":
@@ -201,7 +206,7 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
         for ev in event_ids.split("|"):
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
-    assert len(redirected) == 138
+    assert len(redirected) == 139
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -328,22 +333,38 @@ def test_geralt_drill_events_follow_their_game_phase():
 
 
 def test_geralt_hostage_pools_include_all_recorded_takes():
-    """The hostage shouts are event-scoped for Rust, with every available threat take in its pool."""
+    """Hostage calls use the Rust route; escort events stay separate from squad follow calls."""
     table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
     root = ET.fromstring(geralt.render_main_xml(table.rows))
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
-    assert redirects["f02x_sin"] == ("geralt_civ_dontmove", "rb16")
-    assert redirects["f02x_plu"] == ("geralt_civ_dontmove", "rb16")
-    assert redirects["f03a_sin"] == ("geralt_civ_down", "rb16")
-    assert redirects["f03a_plu"] == ("geralt_civ_down", "rb16")
-    assert redirects["f03b_any"] == ("geralt_civ_nophone", "rb16")
-    assert redirects["g27"] == ("geralt_civ_killthreat", "rb16")
-    pool = root.find("./Sounds/random[@id='geralt_civ_killthreat']")
-    assert pool is not None
-    assert [node.attrib["id"] for node in pool.findall("sound")] == [
-        row["sound_id"] for row in table.by_slot["civ.killthreat"]
-    ]
+
+    # PlayerStandard's f41 events are civilian escort; f40 is the related
+    # escort_keep/escort_go "Get Moving!" event. The general f21*/f38 follow
+    # events summon squadmates, so the Geralt escort take must not claim them.
+    for event in ("f41_sin", "f41_plu", "f40_any"):
+        assert redirects[event] == ("geralt_move_this_way", "rb16")
+    assert "f21a_sin" not in redirects
+    assert "f38_any" not in redirects
+    # Same event family, different suffix/context: the generic whistle call remains separate.
+    assert redirects["f41_any"] == ("geralt_call_teammate_hey_you", "rb16")
+
+    threat_slots = {
+        "civ.dontmove": ("f02x_sin", "f02x_plu"),
+        "civ.down": ("f03a_sin", "f03a_plu"),
+        "civ.nophone": ("f03b_any",),
+        "civ.killthreat": ("g27",),
+    }
+    for slot, events in threat_slots.items():
+        rows = table.by_slot[slot]
+        group_id = rows[0]["group_id"]
+        for event in events:
+            assert redirects[event] == (group_id, "rb16")
+        pool = root.find(f"./Sounds/random[@id='{group_id}']")
+        assert pool is not None, slot
+        assert [node.attrib["id"] for node in pool.findall("sound")] == [
+            row["sound_id"] for row in rows
+        ], slot
 
 
 def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():

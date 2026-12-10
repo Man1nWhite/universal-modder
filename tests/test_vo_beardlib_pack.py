@@ -47,7 +47,7 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    "geralt": {"oggs": 187, "events": 138},
+    "geralt": {"oggs": 187, "events": 139},
 }
 
 CFG = geralt.CONFIG
@@ -673,7 +673,9 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     }
 
     # 3. Every multi-take pool (including all six named-special kill pools)
-    # rotates through every v2 recording with no wait lag.
+    # resolves every v2 recording. The fixture's table.random is deliberately a
+    # deterministic cycle; this proves each member is loadable, not that the game
+    # guarantees round-robin variety (production draws may repeat).
     pool_rows = {}
     for row in takes.load_takes(CFG.takes_csv).rows:
         pool_rows.setdefault(row["slot"], []).append(row)
@@ -718,6 +720,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         VANILLA_POSTED = {}
         hila_src:post_event("g30x_any")
         hila_src:post_event("f21d_sin")
+        hila_src:post_event("f40_any") -- the Rust-only escort alias must not intercept Hila
         hila_src:post_event("p24") -- Hila's Miranda retreat fallback stays on rb21
         hoxton_src:post_event("f03a_sin")
         hoxton_src:post_event("f21ab_sin")
@@ -726,7 +729,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         """
     )
     assert lua.eval("#PLAYED_BUFFERS") == 0
-    assert lua.eval("#VANILLA_POSTED") == 6
+    assert lua.eval("#VANILLA_POSTED") == 7
 
     # 6. Interrupting speech (`PlayerSound:say` calling `_last_speech:stop()`) closes the source cleanly
     lua.execute(

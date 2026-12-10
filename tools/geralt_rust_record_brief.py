@@ -3,7 +3,8 @@
 
 The pack `Geralt_VO_over_Rust` now ships all 187 Russian takes from the v2 archive:
 135 shared-slot takes across 59 `kind=slot` groups plus 52 direct-event takes across 30 groups
-(138 unique event redirects). All six named-special kill pools are retained. Mapping is provisional;
+(139 unique event redirects, including Geralt's confirmed civilian-escort alias). All six named-special
+kill pools are retained. Mapping is provisional;
 listening and in-game verification remain open. The remaining shared slots are still visible in the brief.
 This script joins the tracked tables and prints, per slot, what is missing and how long
 the line should be — the shopping list a recording session works from:
@@ -84,6 +85,7 @@ SUGGESTED = {
     "inspire.move": "“Move it!”",
     "cuffed.pick": "“Get me out of these cuffs!”",
     "move.this_way": "“This way.” / “With me!”",
+    "move.generic": "“Straight ahead!” — the v2 “Следуй за мной!” take belongs to the hostage-escort `move.this_way` slot, not this vanilla g12/g19 direction event.",
     "move.up": "“Up.” / “Climb.” / “Get up there.”",
     "tech.generic": "“It's stuck.” / “Something's wrong.”",
     "civ.talk": "“Talk. Now.” — interrogation, not a question",
@@ -157,6 +159,10 @@ TAKE_DEPTH_BANDS = ((2, 1), (6, 2), (15, 3), (None, 4))   # (max distinct vanill
 #: Slot-specific overrides, keyed by slot: a pool that wants more depth than its count says.
 EXTRA_TAKES = {"move.follow": 2}
 
+#: Geralt-only event aliases: the same recorded escort line answers Rust's f40 event,
+#: although the shared cross-pack catalogue also lists f40_any under civ.talk.
+GERALT_SLOT_ALIASES = {"civ.talk": "move.this_way"}
+
 #: A shipped take more than this multiple of the slot's 90th-percentile vanilla
 #: length is flagged for a re-trim or re-record (heard chopped in game).
 OVERLONG = 1.30
@@ -173,6 +179,7 @@ ALTERNATES: dict[str, list[str]] = {
     "loot.secured": ["“We got it.”"],
     # --- 4-take slots ---
     "assault.ready": ["“Let them come.”", "“Here they come — get ready!”", "“Move, they’re on us!”"],
+    "move.generic": ["“Go straight.”", "“Straight on.”", "“This is the way.”"],
     "caution.watch": ["“Watch out.”", "“Careful — now.”"],
     "curse.shit": ["“Shit!”", "“This is not good.”", "“Bollocks.”"],
     "inspire.get_up": ["“On your feet!”", "“Up — now!”", "“Come on, get up!”"],
@@ -264,6 +271,21 @@ def collect() -> dict:
         if not events:
             continue
         shipped = takes.get(slot, [])
+        route_alias_from = ""
+        route_alias_events: list[str] = []
+        if not shipped and slot in GERALT_SLOT_ALIASES:
+            alias_slot = GERALT_SLOT_ALIASES[slot]
+            slot_event_set = set(events)
+            alias_rows = takes.get(alias_slot, [])
+            shipped = [t for t in alias_rows
+                       if slot_event_set.intersection(t["event_ids"].split("|"))]
+            if shipped:
+                route_alias_from = alias_slot
+                route_alias_events = sorted(slot_event_set.intersection(
+                    e for t in shipped for e in t["event_ids"].split("|") if e))
+                # The brief is event coverage, so show this shared alias on both slot rows;
+                # the source takes.csv still records the one physical take only once.
+                takes[slot] = shipped
         # `call_teammate.hey_you` has a generic direct-event row for
         # `whistling_attention|f41_any`, but that is not verified as a substitute for the
         # shared slot's per-heister name calls. Keep it visible as a direct callout below;
@@ -317,11 +339,13 @@ def collect() -> dict:
             "vanilla_len_hi_s": f"{pctl(span, 0.90):.2f}" if span else "",
             "vanilla_len_max_s": f"{max(span):.2f}" if span else "",
             "cut_line": meta["cut_line"],
-            "suggested": SUGGESTED.get(slot, ""),
+            "suggested": "" if route_alias_from else SUGGESTED.get(slot, ""),
             "distinct": distinct.get(slot, set()),
             "shipped": shipped,
             "overlong": overlong,
             "span": span,
+            "route_alias_from": route_alias_from,
+            "route_alias_events": route_alias_events,
         })
 
     # A take with no `slots.csv` row (the Hila call) is still a shipped callout.
@@ -360,7 +384,8 @@ def table_rows(data: dict) -> list[dict]:
             "record_recommended": str(row["record_recommended"]),
             "vanilla_distinct_lines": str(len(row["distinct"])),
             "alternatives_wanted": str(row["record_recommended"]),
-            "alternate_lines": " | ".join(ALTERNATES.get(row["slot"], [])),
+            "alternate_lines": ("" if row.get("route_alias_from") else
+                                " | ".join(ALTERNATES.get(row["slot"], []))),
             "vanilla_len_lo_s": row["vanilla_len_lo_s"],
             "vanilla_len_hi_s": row["vanilla_len_hi_s"],
             "vanilla_len_max_s": row["vanilla_len_max_s"],
@@ -378,6 +403,10 @@ def table_rows(data: dict) -> list[dict]:
 
 def why(row: dict) -> str:
     status = row["status"]
+    if row.get("route_alias_from"):
+        events = "/".join(row["route_alias_events"])
+        return (f"`{events}` is covered by the `{row['route_alias_from']}` civilian-escort take; "
+                "no separate interrogation/talk take is recorded")
     if status == "missing":
         return (f"{row['rust_line_ids']} Rust line(s) in {row['bark_events']} event(s); "
                 f"shipped {len(row['shipped'])} take(s) — none")

@@ -85,6 +85,16 @@ def test_every_slot_still_to_record_has_a_verdict_note():
         assert row["fit"] in xref.FIT_ORDER, row["slot"]
 
 
+def test_civilian_escort_alias_is_reported_on_civ_talk_without_a_new_take():
+    row = {r["slot"]: r for r in _rows()}["civ.talk"]
+    assert row["geralt_status"] == "done"
+    assert row["geralt_line"] == "Следуй за мной!"
+    assert row["geralt_wording"] == "whisper-ru"
+    assert "f40_any" in row["note"]
+    assert "move.this_way" in row["note"]
+    assert "not a separate interrogation recording" in row["note"]
+
+
 def test_the_rust_call_is_kept_vanilla():
     rows = {r["slot"]: r for r in _rows()}
     row = rows["call_teammate.rust"]

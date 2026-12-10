@@ -168,8 +168,9 @@ the tracked ones.
    Extract `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into
    `PAYDAY 2\assets\mod_overrides\` (or `PAYDAY 2\mods\`, never both; requires SuperBLT + BeardLib).
    The user's first test reported Rust on hostage orders, only some civilian-threat lines heard, a repair
-   bark at drill completion, and Miranda's Hila voice on a retreat line. Installed ZIP hash was not
-   measured; the rebuilt pack needs another in-game pass.
+   bark at drill completion, and Miranda's Hila voice on a retreat line. The installed ZIP hash was not
+   measured. The current candidate is the tracked `dist/Geralt/Geralt_VO_over_Rust.zip`; its adjacent
+   `.sha256` sidecar identifies the build, which still needs an in-game pass.
 
    **Drill fix in this build:** `g21` (drill mounted) uses the two `Сверлим!` takes; `d04_sin` (jammed
    thermal lance) uses the repair pool; `g22` (post-repair) and `v23` (drill done) now use the two-take
@@ -177,10 +178,21 @@ the tracked ones.
 
    **Hostage routes to check separately:** `f02x_sin/plu` (`civ.dontmove`, 3 takes), `f03a_sin/plu`
    (`civ.down`, 3), `f03b_any` (`civ.nophone`, 2), and `g27` (`civ.killthreat`, 3) are redirected for
-   Rust (`rb16`). The `civ.killthreat` takes are a random pool, so a short run need not hear all three;
-   LuaJIT tests exercise every take. There are no Geralt takes for `civ.talk` or `civ.ties` in the v2
-   source, so those actions currently fall through to Rust. If a listed event still plays Rust, enable
-   BeardLib's Log Sounds and record its `Incoming sound check: ID … Prefixes …` line.
+   Rust (`rb16`). The escort orders are now routed too: `f41_sin/plu` are the `PlayerStandard:escort`
+   events, and `f40_any` is the `escort_keep/escort_go` “Get Moving!” event; both play Geralt's
+   “Следуй за мной!” take. The `f21*` family keeps its existing named teammate-call routes (where
+   present), and `f38_any` remains the generic squad-follow event; neither is used as a hostage route.
+   The Geralt redirect is scoped to Rust (`rb16`) and does not change Hila's separate voice route.
+   The take lasts 1.570 s versus `move.this_way`'s measured 0.51–0.79 s vanilla range, so check that
+   the full Russian phrase finishes in game; if it is cut, it needs a shorter recording.
+
+   All four civilian command groups have their recorded take pools in the XML. Each pool is a
+   `<random>` choice, not an enforced round-robin: the LuaJIT test fixture cycles through every member
+   to prove that each file is loadable, but the game may repeat a choice and a short test may miss a
+   variant. When testing, compare repeated triggers of the *same event*; enable BeardLib's Log Sounds
+   and note each `Incoming sound check: ID … Prefixes …` line. The v2 source has no separate
+   interrogation/talk or cable-tie Geralt take; `civ.ties` still falls through to Rust. If any listed
+   escort/threat event still plays Rust, record its ID and prefix too.
 
    A Miranda/Hila retreat bark is expected when **Hila** is the speaker: her existing pack redirects
    `p24` under `rb21`; Geralt's `p24` redirect is scoped to `rb16` and must not intercept Hila. If

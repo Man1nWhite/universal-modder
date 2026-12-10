@@ -82,6 +82,9 @@ NAMES = [
     "sokol", "sydney", "tony", "wick", "wolf",
 ]
 NAME_SLOTS = {"call_teammate.hila", "call_teammate.hoxton", "call_teammate.rust"}
+#: Geralt-only aliases: f40_any is tracked as `civ.talk` in the shared map, but is the
+#: civilian `escort_keep/escort_go` event and routes through the `move.this_way` take.
+GERALT_SLOT_ALIASES = {"civ.talk": "move.this_way"}
 
 #: Slots whose cut_line is narrower than the events they serve. The verdict is computed
 #: against what **vanilla Hila and Rust actually say** in the slot (`shared/cuts.csv`,
@@ -105,6 +108,9 @@ NOTES = {
                     "codes are generic Look Out!/Watch out!, so both a camera warning and a "
                     "generic warning are in-register",
     "revive.critical": "Miranda's clip is a full sentence; the slot's Rust barks run 0.75-1.66 s",
+    "move.this_way": "Geralt's v2 ‘Следуй за мной!’ take now answers the confirmed PlayerStandard civilian-escort events `f41_sin/plu` and `f40_any` (`escort_keep/escort_go`) on Rust only; teammate-follow `f21*` and generic squad `f38_any` remain untouched.",
+    "move.generic": "The v2 source named `move.generic` says ‘Следуй за мной!’ and is routed to the confirmed civilian-escort slot `move.this_way`; the vanilla straight-ahead `g12/g19` slot therefore remains uncovered.",
+    "civ.talk": "The shared slot labels `f40_any` as `civ.talk`, but the event catalogue and PlayerStandard notes identify it as the civilian escort `escort_keep/escort_go` (“Get Moving!”) event. Geralt covers it through the `move.this_way` “Follow me” take on Rust; this is not a separate interrogation recording.",
 }
 
 #: Text normalisation: case, apostrophes, contractions, the packs' spellings.
@@ -298,6 +304,11 @@ def collect() -> dict:
         # shared per-heister name slot until their equivalence is verified.
         if slot == "call_teammate.hey_you":
             g_takes = [t for t in g_takes if t["kind"] == "slot"]
+        if not g_takes and slot in GERALT_SLOT_ALIASES:
+            alias_slot = GERALT_SLOT_ALIASES[slot]
+            event_set = set(events)
+            g_takes = [t for t in geralt.get(alias_slot, [])
+                       if event_set.intersection(t["event_ids"].split("|"))]
         g_clips = [t["clip_text"] for t in g_takes]
         m_clips = [t["clip_text"] for t in m_takes]
         b = brief.get(slot, {})

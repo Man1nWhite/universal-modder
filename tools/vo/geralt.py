@@ -218,8 +218,11 @@ Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark sl
 ---------------------------------------------------------------------------------------------------------------------------------------
   - The v2 archive is the sole active audio source: every source MP3 is included once;
     no takes from the superseded Geralt archive are mixed into this pack.
-  - `<random>` rotates every multi-take pool. The named-special kill pools retain all
-    recordings: Cloaker (5), Dozer (7), Medic (6), Shield (3), Sniper (4), and Taser (5).
+  - `<random>` selects one member of each multi-take pool per trigger; it does not
+    guarantee round-robin variety, so repeats are possible. All named-special kill takes
+    remain in their pools: Cloaker (5), Dozer (7), Medic (6), Shield (3), Sniper (4), Taser (5).
+  - Civilian escort events (`f40_any`, `f41_sin`, `f41_plu`) use Geralt's `Follow me` take;
+    the generic and named teammate-follow routes are kept separate.
   - Additional Rust callouts cover teammate summons, stealth markers, movement, doors,
     search, loot, mission chatter, pagers, and equipment responses.
   - Uncovered Rust lines (including heist-specific chatter without a mapped event) remain

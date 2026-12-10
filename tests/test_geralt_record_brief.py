@@ -31,6 +31,20 @@ def test_the_brief_and_its_csv_are_current(capsys):
     assert brief.main(["--check"]) == 0, capsys.readouterr().out
 
 
+def test_civilian_escort_alias_is_covered_without_a_second_physical_take():
+    data = brief.collect()
+    raw = {r["slot"]: r for r in data["rows"]}["civ.talk"]
+    row = {r["slot"]: r for r in _rows()}["civ.talk"]
+    assert raw["status"] == "done"
+    assert raw["route_alias_from"] == "move.this_way"
+    assert raw["route_alias_events"] == ["f40_any"]
+    assert raw["shipped"][0]["source_file"] == "Геральт-move.generic.mp3"
+    assert row["suggested_geralt_line"] == ""
+    assert row["alternate_lines"] == ""
+    assert "f40_any" in row["why"] and "move.this_way" in row["why"]
+    assert data["takes"]["civ.talk"] == data["takes"]["move.this_way"]
+
+
 def test_every_slot_with_an_event_is_one_row():
     data = brief.collect()
     rows = {r["slot"] for r in data["rows"]}
