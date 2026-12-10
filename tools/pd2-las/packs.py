@@ -53,7 +53,7 @@ PACKS: dict[str, Pack] = {
              "Miranda's voice lines as one id-keyed Wwise .stream per Hila slot"),
         Pack("Geralt_VO_over_Rust", "Geralt", "voices_geralt",
              ("tools/build_vo_mod.py", "--mod", "geralt"),
-             "Geralt's 36 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),
+             "Geralt's v2 Russian takes over Rust (prefix rb16) via BeardLib <Sounds>; every named-specialist variant is retained in a <random> pool"),
         Pack("Head_Menu_Icons", "Icons", "head_icons",
              ("tools/build_head_menu_icons.py",),
              "the owner-edited blackmarket menu icons of the three head packs, unpacked as standalone 128x128 .dds files"),

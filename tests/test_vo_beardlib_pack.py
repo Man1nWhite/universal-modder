@@ -4,9 +4,10 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 36 MP3 takes from `GERALT VOICE (PAYDAY 2).zip` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips covering 29 bark slots (<random> on civ.down x4, inspire.faster x2,
-     mask.go x2) plus `f21ab_sin` (calling Hila) and `f21d_sin` (calling Old Hoxton).
+  1. All 90 active takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
+     Ogg Vorbis clips across 39 bark slots + 3 callout slots. Every Cloaker/Dozer/Medic/
+     Shield/Sniper/Taser kill variant is retained in a `<random>` pool; the v1 archive is
+     not referenced by the active table.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
   3. Without `beardlib_sound_fix.lua`, BeardLib 5.2.0 reproduces all three `<Sounds>` bugs
@@ -47,7 +48,7 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    "geralt": {"oggs": 36},
+    "geralt": {"oggs": 90, "events": 82},
 }
 
 CFG = geralt.CONFIG
@@ -590,7 +591,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("blt.xaudio.issetup()") is True
     assert lua.eval("MixedSoundSource ~= nil") is True
     assert lua.eval("BeardLib.Managers.Sound.Closed") is False
-    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 36
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == EXPECT["geralt"]["oggs"]
     initial_sound_ids = lua.eval("#BeardLib.Managers.Sound.sound_ids")
 
     # Simulate Main Menu -> Heist 1 -> Main Menu -> Heist 2 package unload/reopen cycles
@@ -605,7 +606,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         """
     )
     assert lua.eval("BeardLib.Managers.Sound.Closed") is False
-    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 36
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == EXPECT["geralt"]["oggs"]
     assert lua.eval("#BeardLib.Managers.Sound.sound_ids") == initial_sound_ids
 
     # Create SoundSources for Rust (1st & 3rd person), Hila (rb21), Old Hoxton (rb5), and a Cop (nil)
@@ -646,9 +647,9 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#VANILLA_POSTED") == 0
     assert lua.eval("#PLAYED_BUFFERS") == 2
-    assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith("voicelines/call_hila.ogg")
+    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {"call_hila_1.ogg", "call_hila_2.ogg"}
     assert lua.eval("PLAYED_BUFFERS[1].source:is_relative()") is True  # 1st-person Rust (already on frame 1!)
-    assert str(lua.eval("PLAYED_BUFFERS[2].path")).endswith("voicelines/call_hoxton.ogg")
+    assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name in {"call_hoxton_1.ogg", "call_hoxton_2.ogg"}
     assert lua.eval("PLAYED_BUFFERS[2].source:is_relative()") is False  # 3rd-person/AI 3D spatialized
     assert lua.eval("PLAYED_BUFFERS[2].source._pos.x") == 150
 
@@ -662,13 +663,14 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         """
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
-    assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith("voicelines/kill_dozer.ogg")
+    dozer_take = Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name
+    assert dozer_take in {f"kill_dozer_{i}.ogg" for i in range(1, 8)}
 
-    # 3. <random> multi-take pools rotate through all takes with zero wait lag
+    # 3. <random> pools retain every authored alternative, including all six specialist kills.
     lua.execute(
         """
         PLAYED_BUFFERS = {}
-        for i = 1, 4 do
+        for i = 1, 3 do
             rust_fp:post_event("f03a_sin")
             tick_audio(3.0 + i * 0.1, 0.016)
         end
@@ -676,30 +678,60 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
             rust_fp:post_event("g18")
             tick_audio(4.0 + i * 0.1, 0.016)
         end
-        for i = 1, 2 do
+        for i = 1, 4 do
             rust_fp:post_event("a01x_any")
             tick_audio(5.0 + i * 0.1, 0.016)
         end
         """
     )
-    played_paths = [Path(str(lua.eval(f"PLAYED_BUFFERS[{i}].path"))).name for i in range(1, 9)]
-    assert set(played_paths[:4]) == {"civ_down_1.ogg", "civ_down_2.ogg", "civ_down_3.ogg", "civ_down_4.ogg"}
-    assert set(played_paths[4:6]) == {"inspire_faster_1.ogg", "inspire_faster_2.ogg"}
-    assert set(played_paths[6:8]) == {"mask_go_1.ogg", "mask_go_2.ogg"}
+    played_paths = [Path(str(lua.eval(f"PLAYED_BUFFERS[{i}].path"))).name for i in range(1, 10)]
+    assert set(played_paths[:3]) == {"civ_down_1.ogg", "civ_down_2.ogg", "civ_down_3.ogg"}
+    assert set(played_paths[3:5]) == {"inspire_faster_1.ogg", "inspire_faster_2.ogg"}
+    assert set(played_paths[5:9]) == {"mask_go_1.ogg", "mask_go_2.ogg", "mask_go_3.ogg", "mask_go_4.ogg"}
 
-    # 4. Uncovered Rust lines remain vanilla
+    from vo import takes as takes_mod
+    rows_by_slot = {}
+    for row in takes_mod.load_takes(CFG.takes_csv).rows:
+        rows_by_slot.setdefault(row["slot"], []).append(row)
+    for slot in ("kill.cloaker", "kill.dozer", "kill.medic", "kill.shield", "kill.sniper", "kill.taser"):
+        rows = rows_by_slot[slot]
+        event = rows[0]["event_ids"].split("|")[0]
+        lua.globals()["event_to_rotate"] = event
+        lua.globals()["pool_size"] = len(rows)
+        lua.execute(
+            """
+            PLAYED_BUFFERS = {}
+            for i = 1, pool_size do
+                rust_fp:post_event(event_to_rotate)
+                tick_audio(6.0 + i * 0.1, 0.016)
+            end
+            """
+        )
+        names = {Path(str(lua.eval(f"PLAYED_BUFFERS[{i}].path"))).name
+                 for i in range(1, len(rows) + 1)}
+        expected_names = {row["ogg_name"] for row in rows}
+        assert names == expected_names, f"{slot}: random pool did not retain all takes"
+
+    # 4. Rust events from slots not covered by this pack remain vanilla. v2 adds
+    # many event IDs, so derive the uncovered sample from the shared event map.
+    slot_event_ids = {ev for slot_events in takes.load_slot_events().values() for ev in slot_events}
+    active_event_ids = {ev for pool in rows_by_slot.values() for row in pool
+                        for ev in row["event_ids"].split("|") if ev}
+    uncovered_events = sorted(slot_event_ids - active_event_ids)[:3]
+    assert uncovered_events
+    lua_events = ", ".join(repr(ev) for ev in uncovered_events)
     lua.execute(
-        """
-        PLAYED_BUFFERS = {}
-        VANILLA_POSTED = {}
-        rust_fp:post_event("g90")
-        rust_fp:post_event("f47x_any")
-        rust_fp:post_event("dsp_radio_checking_1")
+        f"""
+        PLAYED_BUFFERS = {{}}
+        VANILLA_POSTED = {{}}
+        for _, event in ipairs({{{lua_events}}}) do
+            rust_fp:post_event(event)
+        end
         tick_audio(6.0, 0.016)
         """
     )
     assert lua.eval("#PLAYED_BUFFERS") == 0
-    assert lua.eval("#VANILLA_POSTED") == 3
+    assert lua.eval("#VANILLA_POSTED") == len(uncovered_events)
 
     # 5. Other heisters (Hila rb21, Old Hoxton rb5) and Cops (nil) are never intercepted
     lua.execute(
@@ -731,7 +763,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
 
 
 def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit():
-    """Exhaustively fire all 45 redirected bark events on Rust (`rb16`) inside BeardLib LuaJIT."""
+    """Exhaustively fire all v2 redirected event codes on Rust (`rb16`) inside BeardLib LuaJIT."""
     lua, _ = _boot_beardlib_sound_vm("modern", with_fix=True)
     lua.execute(
         """
@@ -746,7 +778,7 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
     )
     rows = takes.load_takes(CFG.takes_csv).rows
     all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
-    assert len(all_events) == 45
+    assert len(all_events) == EXPECT["geralt"]["events"]
     for idx, ev in enumerate(all_events, 1):
         lua.execute(
             f"""

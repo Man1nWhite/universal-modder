@@ -1,5 +1,7 @@
 # Tools that do one job in more than one place
 
+> Supporting command outputs from the 2026-11-13 agent-entry audit were not retained here; their paths below are provenance references.
+
 This file is written in the order of the work. The section "What is expected" was
 written and committed before any copy was run against a real file. What was
 measured, the table of differences and what was merged follow it.
@@ -416,7 +418,7 @@ They were three of the eight that did not end with exit 0, which leaves five, an
 `python tools/pd2-las/copies.py after` on the tree without that code: 16 of 16 zips are the tracked bytes
 after a fresh build; the report on every builder's trace is line for line the one above, with no function
 that returns something else; 26 of 26 tools give what they gave
-([`2026-11-13-agent-entry/deleted/copies-after.txt`](2026-11-13-agent-entry/deleted/copies-after.txt)).
+(`2026-11-13-agent-entry/deleted/copies-after.txt`).
 `MODEL_TESTS` and `SWAPS` in `copies.py` still name test files that are gone from the tree: `compare` runs
 them in a worktree of `26fce3e`, where they are.
 
@@ -434,7 +436,7 @@ changed.
 | `outputs.check_guide_compliance_self_test` | "(39 checks)", "(38 checks)" | the new text with 39 put back has the recorded checksum |
 | `outputs.check_test_suite_mutations` | prints the same; the pack it writes has the new sha256 | the recorded text is unchanged |
 | `trace/lawson.txt`, `build_las_pack.credits_txt` | gone | the function is deleted |
-| `trace/lawson.txt`, `build_las_pack.assemble` | returns the pack's files, one fewer | the 28 files left are byte for byte the old ones ([`pack-diff.txt`](2026-11-13-agent-entry/answers/pack-diff.txt)) |
+| `trace/lawson.txt`, `build_las_pack.assemble` | returns the pack's files, one fewer | the 28 files left are byte for byte the old ones (`2026-11-13-agent-entry/answers/pack-diff.txt`) |
 | `trace/lawson.txt`, `build_las_pack.sha256` | called 30 times, was 31; 28 different values, were 29 | the 28 values, with the new zip's hash taken out and the hashes of the old zip and of the old `CREDITS.txt` put in, have the recorded checksum of the 29 |
 
 The last row says that every hash the builder computes, of its source archive and of each of the 28 files, is
@@ -450,4 +452,4 @@ five other builders' reports are line for line what they were: no function retur
 That evening an eleventh went by the same rule, `compute_uv_directions` with the function inside it; both
 stand in the same record under "neither". `copies.py after` on the tree without them: exit 0, every
 builder's report line for line the one above, 26 of 26 tools
-([`after-confirmation/copies-after.txt`](2026-11-13-agent-entry/answers/after-confirmation/copies-after.txt)).
+(`2026-11-13-agent-entry/answers/after-confirmation/copies-after.txt`).
