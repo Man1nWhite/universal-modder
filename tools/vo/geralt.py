@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from .config import BeardlibMod  # noqa: E402
 
-GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
+GERALT_ZIP = ROOT / "references/voice/Geralt-Over-Rust VO v2.zip"
 TAKES_CSV = ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
@@ -216,15 +216,20 @@ Install (pick ONE folder — do not install in both at once)
 
 What is covered ({num_clips} clips across {num_slots} bark slots + 2 teammate callouts = {num_events} events)
 -------------------------------------------------------------------------------------------------------------
-  - 29 combat/stealth bark slots mapped to Rust (`prefix="rb16"`), including `<random>`
-    multi-take rotation on:
-      * `civ.down` (4 takes)
-      * `inspire.faster` (2 takes)
-      * `mask.go` (2 takes)
-  - 2 character-specific teammate summon shouts (`PlayerStandard` `come` shout):
-      * `f21ab_sin` — Geralt calls Hila ("Hila.")
-      * `f21d_sin`  — Geralt calls Old Hoxton ("Hoxton.")
-  - Uncovered Rust lines (heist-specific mission chatter, pagers, etc.) remain vanilla Rust.
+  - {num_slots} combat/stealth bark slots mapped to Rust (`prefix="rb16"`), including `<random>`
+    multi-take rotation on 32 slots, notably the named-opponent kill pools:
+      * `kill.dozer` (7 takes), `kill.medic` (6), `kill.cloaker` (5), `kill.taser` (5),
+        `kill.sniper` (4), `kill.shield` (3)
+      * `spot.place` (7), `pager.clear` (5), `assault.incoming` (4), `civ.dontmove` (4),
+        `civ.down` (4), `curse.shit` (4), `mask.go` (4), `move.go` (4), `move.up` (4),
+        `cop.drop` (3), `cop.hands` (3), `mark.camera` (3), `mark.guard` (3),
+        `win.generic` (3), plus 12 two-take pools
+  - 2 character-specific teammate summon shouts (`PlayerStandard` `come` shout, 2 takes each):
+      * `f21ab_sin` — Geralt calls Hila (2 takes)
+      * `f21d_sin`  — Geralt calls Old Hoxton (2 takes)
+  - Uncovered Rust lines (heist-specific mission chatter, unrouted bark events, etc.) remain
+    vanilla Rust. The v2 archive also holds 47 mission replicas that this route cannot reach;
+    they are kept, not shipped, in `packs/rust_geralt/mission_takes.csv` (D143).
   - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched even
     when posting the same bark event names.
 

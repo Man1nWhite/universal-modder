@@ -71,8 +71,10 @@ def test_the_totals_match_the_tables():
     todo = [r for r in rows if r["status"] in {"missing", "addition"}]
     shipping = {s for s in set(data["takes"]) & set(data["slots"])}
     assert len(todo) == len(data["slots"]) - len(shipping) - 1   # minus call_teammate.rust
-    # 18 named teammate calls are one take each; every other slot is at least one take
-    assert sum(int(r["record_min"]) for r in todo) >= len(todo) - 1 + 18
+    # v2 ships one generic "Hey, you." take instead of 18 name calls; every slot left
+    # still needs at least one take.
+    assert sum(int(r["record_min"]) for r in todo) >= len(todo)
+    assert {r["slot"]: r for r in _rows()}["call_teammate.hey_you"]["status"] == "done"
 
 
 def test_no_recording_advice_is_missing():
@@ -85,17 +87,21 @@ def test_no_recording_advice_is_missing():
     assert not unexplained, unexplained
 
 
-def test_every_name_call_is_one_take_each():
+def test_v2_ships_one_generic_hey_you_call():
+    """v2 replaced the planned 18 name calls with one Russian "Эй, ты!" take."""
     rows = {r["slot"]: r for r in _rows()}
-    assert int(rows["call_teammate.hey_you"]["record_min"]) == len(brief.NAMES)
+    assert rows["call_teammate.hey_you"]["status"] == "done"
+    assert int(rows["call_teammate.hey_you"]["record_min"]) == 0
+    # the vanilla vocabulary the old plan split into 18 takes is still 18 names
     assert len(set(brief.NAMES)) == len(brief.NAMES) == 18
 
 
 def test_an_overlong_take_is_flagged_for_a_redo():
     """A shipped take well past its slot's vanilla length is a recording to redo."""
     rows = {r["slot"]: r for r in _rows()}
-    assert rows["civ.dontmove"]["status"] == "overlong"
-    assert rows["civ.down"]["status"] == "overlong"
+    assert rows["move.hold"]["status"] == "overlong"
+    assert rows["spot.place"]["status"] == "overlong"
+    assert int(rows["move.hold"]["record_min"]) >= 1
     assert rows["ammo.low"]["status"] == "done"
 
 

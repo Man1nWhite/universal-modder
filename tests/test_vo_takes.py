@@ -45,8 +45,18 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 36, "slots": 29,
-               "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
+    "geralt": {"rows": 140, "slots": 59,
+               "pools": {"assault.incoming": 4, "civ.dontmove": 4, "civ.down": 4,
+                         "civ.killthreat": 2, "civ.nophone": 2, "cop.cuffs": 2,
+                         "cop.drop": 3, "cop.hands": 3, "curse.shit": 4,
+                         "inspire.faster": 2, "kill.cloaker": 5, "kill.dozer": 7,
+                         "kill.medic": 6, "kill.shield": 3, "kill.sniper": 4,
+                         "kill.taser": 5, "loot.secured": 2, "mark.camera": 3,
+                         "mark.guard": 3, "mask.go": 4, "move.go": 4, "move.hold": 2,
+                         "move.left": 2, "move.right": 2, "move.up": 4,
+                         "pager.clear": 5, "spot.place": 7, "tech.comp": 2,
+                         "tech.drill_jam": 2, "tech.drilling": 2, "tech.fix": 2,
+                         "win.generic": 3}},
 }
 
 
@@ -139,20 +149,26 @@ def test_hila_rows_join_the_shared_event_table():
 def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv)
-    assert len(table.rows) == 36
+    assert len(table.rows) == 140
 
     import zipfile
 
     with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zf:
         archive_mp3s = set(zf.namelist())
-    assert len(archive_mp3s) == 36
-    assert {r["source_file"] for r in table.rows} == archive_mp3s
+    assert len(archive_mp3s) == 187
+    # Bark takes ship in Geralt_VO_over_Rust; mission takes are held in
+    # mission_takes.csv (pending owner review of Rust id grouping, D143).
+    mission_table = takes.load_takes(
+        cfg.takes_csv.parent / "mission_takes.csv")
+    assert len(mission_table.rows) == 47
+    assert {r["source_file"] for r in table.rows} | {
+        r["source_file"] for r in mission_table.rows} == archive_mp3s
 
     slot_events = takes.load_slot_events()
 
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len({r["slot"] for r in slot_rows}) == 29
-    assert len(table.callouts) == 2
+    assert len({r["slot"] for r in slot_rows}) == 59
+    assert len(table.callouts) == 4
 
     by_intent: dict[str, list[dict]] = {}
     for r in table.rows:
@@ -173,8 +189,8 @@ def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
     assert by_intent["call_teammate.hila"][0]["event_ids"] == "f21ab_sin"
     assert by_intent["call_teammate.hoxton"][0]["event_ids"] == "f21d_sin"
 
-    # 45 bark events redirected at Rust in all (the LuaJIT suite fires each one)
-    assert len({ev for r in table.rows for ev in r["event_ids"].split("|") if ev}) == 45
+    # 109 bark events redirected at Rust in all (the LuaJIT suite fires each one)
+    assert len({ev for r in table.rows for ev in r["event_ids"].split("|") if ev}) == 109
 
 
 def test_hila_whisper_report_is_recorded_per_take():

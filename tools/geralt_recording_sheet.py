@@ -5,8 +5,9 @@ The recording brief (`tools/geralt_rust_record_brief.py`) answers *coverage* —
 take and which does not. This sheet answers the session's question instead: **pick up a mic, what
 do I say, how long, and how many times.** They are different tables on purpose:
 
-* one row per **take**, not per slot, so `call_teammate.hey_you` is 18 rows and a two-take
-  redo is two rows;
+* one row per **take**, not per slot, so a 4-take pool is four rows and a two-take redo
+  is two rows (the v2 restart shipped the generic "Hey, you." call, so the old 18-name
+  batch is no longer in the session);
 * `rust_line_examples` is what vanilla Rust actually says in that slot (Whisper drafts from
   `vo_master/char_rust.csv`) — the intent to beat, not the slot's label;
 * `suggested_geralt_line` is written against those lines, not against the label, because the

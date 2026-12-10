@@ -4,9 +4,10 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 36 MP3 takes from `GERALT VOICE (PAYDAY 2).zip` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips covering 29 bark slots (<random> on civ.down x4, inspire.faster x2,
-     mask.go x2) plus `f21ab_sin` (calling Hila) and `f21d_sin` (calling Old Hoxton).
+  1. All 140 shipped MP3 takes from `Geralt-Over-Rust VO v2.zip` are trimmed mono
+     44.1 kHz Ogg Vorbis clips covering 59 bark slots (32 <random> pools, including the
+     named-opponent kill.dozer x7 / kill.medic x6 / kill.cloaker x5 / kill.taser x5
+     pools) plus 2-take `f21ab_sin` (Hila) and `f21d_sin` (Old Hoxton) callouts.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
   3. Without `beardlib_sound_fix.lua`, BeardLib 5.2.0 reproduces all three `<Sounds>` bugs
@@ -47,7 +48,7 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    "geralt": {"oggs": 36},
+    "geralt": {"oggs": 140},
 }
 
 CFG = geralt.CONFIG
@@ -590,7 +591,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("blt.xaudio.issetup()") is True
     assert lua.eval("MixedSoundSource ~= nil") is True
     assert lua.eval("BeardLib.Managers.Sound.Closed") is False
-    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 36
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 140
     initial_sound_ids = lua.eval("#BeardLib.Managers.Sound.sound_ids")
 
     # Simulate Main Menu -> Heist 1 -> Main Menu -> Heist 2 package unload/reopen cycles
@@ -605,7 +606,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         """
     )
     assert lua.eval("BeardLib.Managers.Sound.Closed") is False
-    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 36
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 140
     assert lua.eval("#BeardLib.Managers.Sound.sound_ids") == initial_sound_ids
 
     # Create SoundSources for Rust (1st & 3rd person), Hila (rb21), Old Hoxton (rb5), and a Cop (nil)
@@ -646,9 +647,9 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#VANILLA_POSTED") == 0
     assert lua.eval("#PLAYED_BUFFERS") == 2
-    assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith("voicelines/call_hila.ogg")
+    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {"call_hila_1.ogg", "call_hila_2.ogg"}
     assert lua.eval("PLAYED_BUFFERS[1].source:is_relative()") is True  # 1st-person Rust (already on frame 1!)
-    assert str(lua.eval("PLAYED_BUFFERS[2].path")).endswith("voicelines/call_hoxton.ogg")
+    assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name in {"call_hoxton_1.ogg", "call_hoxton_2.ogg"}
     assert lua.eval("PLAYED_BUFFERS[2].source:is_relative()") is False  # 3rd-person/AI 3D spatialized
     assert lua.eval("PLAYED_BUFFERS[2].source._pos.x") == 150
 
@@ -662,7 +663,8 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         """
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
-    assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith("voicelines/kill_dozer.ogg")
+    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
+        f"kill_dozer_{i}.ogg" for i in range(1, 8)}
 
     # 3. <random> multi-take pools rotate through all takes with zero wait lag
     lua.execute(
@@ -676,16 +678,16 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
             rust_fp:post_event("g18")
             tick_audio(4.0 + i * 0.1, 0.016)
         end
-        for i = 1, 2 do
+        for i = 1, 4 do
             rust_fp:post_event("a01x_any")
             tick_audio(5.0 + i * 0.1, 0.016)
         end
         """
     )
-    played_paths = [Path(str(lua.eval(f"PLAYED_BUFFERS[{i}].path"))).name for i in range(1, 9)]
+    played_paths = [Path(str(lua.eval(f"PLAYED_BUFFERS[{i}].path"))).name for i in range(1, 11)]
     assert set(played_paths[:4]) == {"civ_down_1.ogg", "civ_down_2.ogg", "civ_down_3.ogg", "civ_down_4.ogg"}
     assert set(played_paths[4:6]) == {"inspire_faster_1.ogg", "inspire_faster_2.ogg"}
-    assert set(played_paths[6:8]) == {"mask_go_1.ogg", "mask_go_2.ogg"}
+    assert set(played_paths[6:10]) == {"mask_go_1.ogg", "mask_go_2.ogg", "mask_go_3.ogg", "mask_go_4.ogg"}
 
     # 4. Uncovered Rust lines remain vanilla
     lua.execute(
@@ -693,8 +695,8 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         PLAYED_BUFFERS = {}
         VANILLA_POSTED = {}
         rust_fp:post_event("g90")
-        rust_fp:post_event("f47x_any")
-        rust_fp:post_event("dsp_radio_checking_1")
+        rust_fp:post_event("f13a_sin")
+        rust_fp:post_event("dsp_stop_all")
         tick_audio(6.0, 0.016)
         """
     )
@@ -731,7 +733,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
 
 
 def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit():
-    """Exhaustively fire all 45 redirected bark events on Rust (`rb16`) inside BeardLib LuaJIT."""
+    """Exhaustively fire all 109 redirected bark events on Rust (`rb16`) inside BeardLib LuaJIT."""
     lua, _ = _boot_beardlib_sound_vm("modern", with_fix=True)
     lua.execute(
         """
@@ -746,7 +748,7 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
     )
     rows = takes.load_takes(CFG.takes_csv).rows
     all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
-    assert len(all_events) == 45
+    assert len(all_events) == 109
     for idx, ev in enumerate(all_events, 1):
         lua.execute(
             f"""

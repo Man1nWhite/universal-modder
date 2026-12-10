@@ -68,14 +68,16 @@ def test_a_narrow_label_is_judged_on_the_lines_not_the_label():
     Judging these on the label is what made an earlier version of this table call them
     "wrong slot": `spot.generic`'s label is "There." but both packs say a reaction, and
     `mark.generic`'s label is "Camera." while its events are generic warnings.
+    The v2 restart shipped a Russian reaction for `spot.generic`, so only `mark.generic`
+    is still a recording to plan.
     """
     rows = {r["slot"]: r for r in _rows()}
     spot, mark = rows["spot.generic"], rows["mark.generic"]
     assert spot["verdict"] != "wrong slot" and spot["verdict"] != "one side only", spot
     assert mark["verdict"] != "wrong slot" and mark["verdict"] != "one side only", mark
-    # both are still to record, and both have a reference
-    assert spot["geralt_status"] in {"missing", "addition"}
-    assert spot["reference_for_geralt"].startswith(("yes", "partly"))
+    assert spot["geralt_status"] == "done"          # v2's reaction, not the label
+    assert spot["reference_for_geralt"] == "—"
+    assert mark["geralt_status"] == "missing"
     assert mark["reference_for_geralt"].startswith(("yes", "partly"))
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Write the Geralt-over-Rust **recording brief**: the table of what still has to be recorded.
 
-The pack `Geralt_VO_over_Rust` ships 36 Geralt takes over 29 bark slots plus 2
-teammate callouts (`voice_lines_vox/packs/rust_geralt/takes.csv`). Every other
+The pack `Geralt_VO_over_Rust` ships 140 Geralt takes over 59 bark slots plus 2
+two-take teammate callouts (`voice_lines_vox/packs/rust_geralt/takes.csv`). Every other
 Rust bark event the pack could route stays vanilla. This script joins the
 tracked tables and prints, per slot, what is missing and how long the line
 should be — the shopping list a recording session works from:
@@ -199,6 +199,7 @@ ALTERNATES: dict[str, list[str]] = {
     "tech.generic": ["“Something’s wrong.”", "“It won’t budge.”"],
     # --- 2-take slots ---
     "move.follow": ["“With me.”"],
+    "move.hold": ["“Hold this position.”"],
     "move.in": ["“Inside.”"],
     "move.left": ["“To the left!”"],
     "move.right": ["“To the right!”"],
@@ -424,13 +425,13 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         "(`char_rust_ids.csv`); one new take fills every ID in its slot, because the pack redirects "
         "the *event* per heister, not the file. `Pool` / `Alternatives` is how many takes to "
         "record, set by how many **distinct** lines vanilla Rust has in the slot (2 or fewer -> 1 "
-        "take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the 18 name calls are one take each). One take per slot "
+        "take, 3-6 -> 2, 7-15 -> 3, 16+ -> 4; the v2 restart ships one generic `Hey, you.` take instead of splitting the 18 name calls). One take per slot "
         "came to 1.34 per slot, below the Miranda pack's 156/85 = 1.84, and left Geralt repeating one "
         "clip for up to 73 lines. More takes are variety on repeated triggers via `<random>`.\n")
     add("**Length is what keeps a take whole.** PAYDAY 2 stops a bark when its event ends, so "
         "record near the vanilla lengths in the table: the 10th–90th percentile of the Rust lines "
-        "already mapped to that slot. The shipped `civ.dontmove` (6.26 s against a 2.0 s slot) is "
-        "the cautionary example — see *Shipped takes worth re-recording* below.\n")
+        "already mapped to that slot. The v2 takes flagged in *Shipped takes worth re-recording* below are "
+        "the cautionary examples — see that table.\n")
     add("**How a delivery is wired:** put the takes in a numbered archive under `references/voice/`, "
         "add rows to `voice_lines_vox/packs/rust_geralt/takes.csv` (trim windows, Whisper columns, "
         "routing columns), then `make -sC tools/pd2-las voices_geralt` and "
@@ -446,9 +447,9 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         add(f"| {i} | `{r['slot']}` | {r['rust_line_ids']} | {r['bark_events']} | "
             f"{r['record_recommended']} | {lengths} | {r['suggested_geralt_line']} |")
     add("")
-    add("`call_teammate.hey_you` is the batch that needs the most care: the 18 names "
+    add("`call_teammate.hey_you` no longer needs a name batch: v2 ships one generic Russian `Эй, ты!` take. The 18 vanilla names "
         "(" + ", ".join(NAMES) + ") are each a single shouted word in vanilla Rust, 0.5–0.9 s, "
-        "and one recording per name is what the slot split would need (Rust's own mapped calls cover "
+        "and splitting them into 18 slots would be a routing change, not an extra recording (Rust's own mapped calls cover "
         "15 of the 18; `Ethan`, `Sangres` and `Duke` appear in the game's call set but in none of "
         "Rust's mapped lines). The `move.*` set is one "
         "movement batch — record it together so the energy matches; `inspire.*` is the only set "
@@ -502,10 +503,10 @@ def render_markdown(rows: list[dict], data: dict) -> str:
     add("")
 
     add("## The callouts\n")
-    add("`call_teammate.hila` → `f21ab_sin` (\"Hila.\") and `call_teammate.hoxton` → `f21d_sin` "
-        "(\"Hoxton.\") already ship and prove the mechanism. Every other teammate call is the same "
-        "`f21<code>_sin` family, one code per heister; they all feed `call_teammate.hey_you` today. "
-        "The 18 names above would each need their own slot for the redirect to pick them, which is "
+    add("`call_teammate.hila` → `f21ab_sin` and `call_teammate.hoxton` → `f21d_sin` "
+        "(two takes each in v2) already ship and prove the mechanism. Every other teammate call is the same "
+        "`f21<code>_sin` family, one code per heister; they all feed `call_teammate.hey_you` today, now answered by the generic v2 take. "
+        "Splitting the 18 names above into their own slots would need a redirect each, which is "
         "a routing change, not an extra recording — and the game blanks a call a heister makes to "
         "himself, which is why `call_teammate.rust` is skipped.\n")
 
