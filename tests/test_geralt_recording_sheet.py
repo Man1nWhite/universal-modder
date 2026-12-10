@@ -72,19 +72,24 @@ def test_a_slot_with_lots_of_vanilla_variety_gets_several_takes():
     counts: dict[str, int] = {}
     for row in _rows():
         counts[row["slot"]] = counts.get(row["slot"], 0) + 1
-    for slot in ("assault.ready", "pager.clear", "curse.shit", "inspire.get_up", "hurt.hit"):
-        assert counts[slot] >= 4, (slot, counts[slot])
+    for slot in ("assault.ready", "hurt.hit", "loot.secured"):
+        assert counts[slot] >= 4, (slot, counts.get(slot, 0))
     for slot in ("move.left", "move.in", "mark.generic"):
-        assert counts[slot] >= 2, (slot, counts[slot])
+        assert counts[slot] >= 2, (slot, counts.get(slot, 0))
+    # Covered, in-range v2 pools are not sent back to the microphone.
+    assert "pager.clear" not in counts
+    assert "inspire.get_up" not in counts
 
 
-def test_no_slot_asks_for_the_same_line_twice():
-    """A pool of one line recorded N times is one take and N-1 wasted trips."""
+def test_new_pools_do_not_ask_for_the_same_line_twice():
+    """A new pool needs distinct lines; a length redo may repeat wording for separate variants."""
     seen: dict[tuple[str, str], int] = {}
     for row in _rows():
+        assert "(alt" not in row["suggested_geralt_line"], row
+        if row["status"] == "overlong":
+            continue
         key = (row["slot"], row["suggested_geralt_line"])
         seen[key] = seen.get(key, 0) + 1
-        assert "(alt" not in row["suggested_geralt_line"], row
     assert {k: v for k, v in seen.items() if v > 1} == {}
 
 
@@ -158,9 +163,10 @@ def test_the_combined_csv_contains_shared_and_mission_rows():
     mission = [r for r in all_rows if r["bank"] == "robbers_mission_gen"]
     assert [r["order"] for r in shared] == [r["order"] for r in _rows()]
     assert set(all_rows[0]) == set(sheet.CSV_FIELDS)
-    assert len(shared) == len(_rows()) == 146
+    assert len(shared) == len(_rows())
+    assert len(shared) >= 100
     assert len(mission) == 230
     assert len({r["id"] for r in mission}) == 230
-    assert {"caution.watch", "call_teammate.hey_you"} <= {r["slot"] for r in shared}
+    assert {"civ.down", "call_teammate.hey_you"} <= {r["slot"] for r in shared}
     assert all(r["slot"] == "" and r["id"] for r in mission)
     assert all(r["slot"] and not r["id"] for r in shared)

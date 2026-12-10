@@ -94,17 +94,29 @@ def test_the_rust_call_is_kept_vanilla():
 
 
 def test_every_status_comes_from_the_brief():
-    """The cross-reference reads the brief's status, it does not count coverage of its own.
+    """The cross-reference reads slot status from the brief, not direct-callout rows.
 
-    `call_teammate.hila` is the one brief row with no `slots.csv` line, so the table is the
-    brief minus that slot — never a different status for a slot both have.
+    The brief also lists direct-event groups, but this table is one row per shared slot.
     """
     data = xref.collect()
     rows = {r["slot"]: r["geralt_status"] for r in data["rows"]}
     for slot, brief_row in data["brief"].items():
         if slot in rows:
             assert rows[slot] == brief_row["status"], slot
-    assert set(data["brief"]) - set(rows) == {"call_teammate.hila"}
+    shared = {slot for slot, meta in data["slots"].items() if meta["event_ids"]}
+    assert set(rows) == shared
+    assert set(data["brief"]) - set(rows) == set(data["brief"]) - set(data["slots"])
+
+
+def test_the_generic_hey_you_callout_is_not_presented_as_the_name_slot():
+    row = {r["slot"]: r for r in _rows()}["call_teammate.hey_you"]
+    assert row["geralt_status"] == "missing"
+    assert row["geralt_line"] == "18 name takes pending; generic direct callout is separate"
+    assert row["geralt_wording"] == "unverified shared-slot mapping"
+    assert not row["geralt_seconds"]
+    assert "159 Rust IDs" in row["note"]
+    assert "18 name takes" in row["note"]
+    assert "unverified" in row["note"]
 
 
 def test_the_csv_is_the_sorted_row_list():

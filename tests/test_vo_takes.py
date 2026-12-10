@@ -45,8 +45,21 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 36, "slots": 29,
-               "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
+    "geralt": {"rows": 187, "slots": 59,
+               "pools": {
+                   "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 3,
+                   "civ.down": 3, "civ.killthreat": 3, "civ.nophone": 2,
+                   "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
+                   "curse.shit": 4, "inspire.faster": 2, "kill.cloaker": 5,
+                   "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
+                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 8,
+                   "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
+                   "move.go": 3, "move.hold": 2, "move.in": 2,
+                   "move.left": 2, "move.right": 2, "move.up": 2,
+                   "pager.clear": 5, "spot.place": 3, "tech.comp": 2,
+                   "tech.drilling": 2, "tech.fix": 2, "win.generic": 4,
+               }},
+
 }
 
 
@@ -136,23 +149,29 @@ def test_hila_rows_join_the_shared_event_table():
     assert sum(len(v) for v in picks.values()) == len(rows)
 
 
-def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
+def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv)
-    assert len(table.rows) == 36
+    assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
+    assert len(table.rows) == 187
 
     import zipfile
 
     with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zf:
-        archive_mp3s = set(zf.namelist())
-    assert len(archive_mp3s) == 36
+        archive_mp3s = {n for n in zf.namelist() if n.lower().endswith(".mp3")}
+    assert len(archive_mp3s) == 187
     assert {r["source_file"] for r in table.rows} == archive_mp3s
+    assert len({r["source_file"] for r in table.rows}) == 187
+    assert all("Geralt-Over-Rust VO v2.zip" in r["note"] for r in table.rows)
+    assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
+    assert sum("-2026-" in r["source_file"] for r in table.rows) == 93
 
     slot_events = takes.load_slot_events()
-
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len({r["slot"] for r in slot_rows}) == 29
-    assert len(table.callouts) == 2
+    assert len(slot_rows) == 135
+    assert len({r["slot"] for r in slot_rows}) == 59
+    assert len(table.callouts) == 52
+    assert len({r["slot"] for r in table.callouts}) == 30
 
     by_intent: dict[str, list[dict]] = {}
     for r in table.rows:
@@ -164,17 +183,35 @@ def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
             assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
             assert not ev.isdigit()
 
+    # Every shared slot uses its canonical redirect list; direct callouts use
+    # a separate event group and cannot silently shadow another redirect.
+    group_events = set()
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
         assert primary["take_index"] == "1"
         assert primary["event_ids"] == "|".join(slot_events[slot])
+        group_events.add(("slot", slot, primary["event_ids"]))
+    for slot, rows in by_intent.items():
+        if rows[0]["kind"] == "callout":
+            assert len({r["event_ids"] for r in rows}) == 1, slot
+            group_events.add(("callout", slot, rows[0]["event_ids"]))
+    redirected = {}
+    for _kind, slot, event_ids in group_events:
+        for ev in event_ids.split("|"):
+            assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
+            redirected[ev] = slot
+    assert len(redirected) == 138
 
-    # Character-specific summon callouts (PlayerStandard voice_type == "come")
+    # Keep every recorded variation for the six named-special opponents.
+    assert {slot: len(table.by_slot[slot]) for slot in
+            ("kill.cloaker", "kill.dozer", "kill.medic", "kill.shield", "kill.sniper", "kill.taser")} == {
+                "kill.cloaker": 5, "kill.dozer": 7, "kill.medic": 6,
+                "kill.shield": 3, "kill.sniper": 4, "kill.taser": 5,
+            }
+
+    # Character-specific summon callouts (PlayerStandard voice_type == "come").
     assert by_intent["call_teammate.hila"][0]["event_ids"] == "f21ab_sin"
     assert by_intent["call_teammate.hoxton"][0]["event_ids"] == "f21d_sin"
-
-    # 45 bark events redirected at Rust in all (the LuaJIT suite fires each one)
-    assert len({ev for r in table.rows for ev in r["event_ids"].split("|") if ev}) == 45
 
 
 def test_hila_whisper_report_is_recorded_per_take():
