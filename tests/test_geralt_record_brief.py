@@ -71,8 +71,8 @@ def test_the_totals_match_the_tables():
     todo = [r for r in rows if r["status"] in {"missing", "addition"}]
     shipping = {s for s in set(data["takes"]) & set(data["slots"])}
     assert len(todo) == len(data["slots"]) - len(shipping) - 1   # minus call_teammate.rust
-    # 18 named teammate calls are one take each; every other slot is at least one take
-    assert sum(int(r["record_min"]) for r in todo) >= len(todo) - 1 + 18
+    # Every still-missing slot needs at least one take; the active generic callout is done.
+    assert sum(int(r["record_min"]) for r in todo) >= len(todo)
 
 
 def test_no_recording_advice_is_missing():
@@ -85,17 +85,25 @@ def test_no_recording_advice_is_missing():
     assert not unexplained, unexplained
 
 
-def test_every_name_call_is_one_take_each():
-    rows = {r["slot"]: r for r in _rows()}
-    assert int(rows["call_teammate.hey_you"]["record_min"]) == len(brief.NAMES)
-    assert len(set(brief.NAMES)) == len(brief.NAMES) == 18
+def test_v2_generic_callout_is_not_a_per_name_recording_batch():
+    data = brief.collect()
+    row = {r["slot"]: r for r in _rows()}["call_teammate.hey_you"]
+    assert row["status"] == "done"
+    assert row["record_min"] == row["record_recommended"] == "0"
+    assert row["already_recorded"] == "true"
+    assert len(data["takes"]["call_teammate.hey_you"]) == 1
+    assert data["takes"]["call_teammate.hey_you"][0]["event_ids"] == "whistling_attention|f41_any"
+    assert "Hey, you!" in row["suggested_geralt_line"]
+    assert "name per take" not in row["suggested_geralt_line"]
 
 
 def test_an_overlong_take_is_flagged_for_a_redo():
-    """A shipped take well past its slot's vanilla length is a recording to redo."""
+    """Only overlong v2 clips are sent back for a redo."""
     rows = {r["slot"]: r for r in _rows()}
-    assert rows["civ.dontmove"]["status"] == "overlong"
+    assert rows["civ.dontmove"]["status"] == "done"
     assert rows["civ.down"]["status"] == "overlong"
+    assert rows["downed.need_help"]["status"] == "overlong"
+    assert rows["kill.cloaker"]["status"] == "overlong"
     assert rows["ammo.low"]["status"] == "done"
 
 
@@ -140,8 +148,12 @@ def test_the_alternates_are_different_lines():
         assert not overlap, (slot, overlap)
 
 
-def test_the_brief_is_denser_than_the_miranda_pack():
-    """Miranda: 156 takes / 85 slots = 1.84. One take per slot was 1.34 — too thin."""
-    rows = [r for r in _rows() if r["status"] in {"missing", "addition"}]
-    takes = sum(int(r["alternatives_wanted"]) for r in rows)
-    assert takes / len(rows) > 1.84, (takes, len(rows))
+def test_the_brief_keeps_pool_density_above_the_active_v2_pack():
+    """Pending recordings should keep more variety than the already shipped v2 pools."""
+    data = brief.collect()
+    rows = [r for r in brief.table_rows(data) if r["status"] in {"missing", "addition"}]
+    planned_takes = sum(int(r["alternatives_wanted"]) for r in rows)
+    active_slots = len(data["takes"])
+    active_takes = sum(len(takes) for takes in data["takes"].values())
+    assert planned_takes / len(rows) > active_takes / active_slots, (
+        planned_takes, len(rows), active_takes, active_slots)

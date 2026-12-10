@@ -5,8 +5,8 @@ The recording brief (`tools/geralt_rust_record_brief.py`) answers *coverage* —
 take and which does not. This sheet answers the session's question instead: **pick up a mic, what
 do I say, how long, and how many times.** They are different tables on purpose:
 
-* one row per **take**, not per slot, so `call_teammate.hey_you` is 18 rows and a two-take
-  redo is two rows;
+* one row per **take**, not per slot, so a slot with four alternatives is four rows and a
+  one-take `call_teammate.hey_you` is one row if it ever needs recording;
 * `rust_line_examples` is what vanilla Rust actually says in that slot (Whisper drafts from
   `vo_master/char_rust.csv`) — the intent to beat, not the slot's label;
 * `suggested_geralt_line` is written against those lines, not against the label, because the
@@ -21,8 +21,8 @@ do I say, how long, and how many times.** They are different tables on purpose:
     python tools/geralt_recording_sheet.py            # write both files
     python tools/geralt_recording_sheet.py --check    # exit 1 if they are stale
 
-Reads `geralt_recording_needs.csv` (the brief's table) and the Rust lines; the per-slot wording
-lives in `SUGGESTED_TWEAKS` below and is the only hand-written part. Nothing is built into
+Reads `geralt_recording_needs.csv` (the brief's table) and the Rust lines; per-slot wording
+comes from `SUGGESTED` in the brief generator. Nothing is built into
 `dist/` and no audio is touched.
 """
 from __future__ import annotations
@@ -54,13 +54,9 @@ CSV_FIELDS = [
     "suggested_geralt_line", "delivery", "heard", "why",
 ]
 
-#: The brief's 18 names, in the order the game lists them.
-NAMES = ["Bodhi", "Bonnie", "Chains", "Clover", "Dallas", "Dragan", "Houston", "Jacket",
-         "Jimmy", "Jiro", "Sokol", "Sydney", "Tony", "Wick", "Wolf", "Ethan", "Sangres", "Duke"]
-
 #: Recording order: a set that is shot in one sitting keeps its energy consistent. The `move.*`
-#: batch is one movement session, `inspire.*` is the only set shouted over gunfire, the calls
-#: are a name-reading session.
+#: batch is one movement session, `inspire.*` is the only set shouted over gunfire, and Calls is
+#: reserved for the generic attention line if a future build needs a replacement.
 BATCHES = [
     ("Calls", ["call_teammate.hey_you"]),
     ("Movement", ["move.follow", "move.go", "move.left", "move.right", "move.in", "move.up",
@@ -81,11 +77,7 @@ BATCHES = [
 
 #: The sheet does not hold a second copy of the wording: `SUGGESTED` in
 #: `tools/geralt_rust_record_brief.py` is the one source, and this sheet reads it through
-#: `geralt_recording_needs.csv`. This dict only adds a session note where the brief has none.
-RECORDING_NOTES: dict[str, str] = {
-    "civ.down": "the four shipped takes run 1.9-3.6 s against a 0.57-1.82 s slot; two are re-dos",
-    "civ.dontmove": "the shipped take is 6.26 s (a whole speech) against a 0.76-2.00 s slot",
-}
+#: `geralt_recording_needs.csv`; overlong-take notes are generated from that brief's rows.
 
 #: Slots where the brief's suggested line already matches Rust's lines; used as the fallback.
 DEFAULT_DELIVERY = "shouted, one breath"
@@ -113,11 +105,13 @@ def first_examples(lines: list[str], limit: int = 3) -> str:
     return " / ".join(seen[:limit])
 
 
-def recording_why(row: dict, base: str) -> str:
+def recording_why(row: dict) -> str:
     """The brief's `why` is written for a coverage ledger; this one is read at a mic."""
     status, n_ids, events = row["status"], int(row["rust_line_ids"] or 0), row["bark_events"]
-    if row["slot"].startswith("call_teammate"):
-        return "a name call, nothing else; the routing needs one slot per name"
+    if row["slot"] == "call_teammate.hey_you":
+        return "one generic attention call; no per-heister name routing is in this pack"
+    if status == "overlong":
+        return clean(row.get("why", "")) or "a shipped take exceeds the slot window; re-record it shorter"
     if status == "addition":
         return "Rust has no line here, but the event fires on him: nothing is being replaced"
     if not n_ids:
@@ -136,7 +130,6 @@ def variant_lines(row: dict) -> list[str]:
     em dash, alternates split by a quoted "/") and the rest in `alternate_lines`. The sheet
     needs them flat: one entry per take, never the same words twice.
     """
-    note = RECORDING_NOTES.get(row["slot"])
     text = clean(row["suggested_geralt_line"])
     if not text:
         # a re-done slot has no suggestion: it re-says what vanilla says, shorter
@@ -145,10 +138,7 @@ def variant_lines(row: dict) -> list[str]:
         return alts or [f"{row['cut_line'].rstrip('.')} — shorter this time"]
     # the line itself may contain an em dash ("Cameras — stay off them"), so split on the last
     line, dash, reason = text.rpartition(" — ")
-    if dash and RECORDING_NOTES.get(row["slot"]):
-        line = text                     # a recording note replaces the brief's reason
-    else:
-        line = line if dash else text
+    line = line if dash else text
     # A "/" in the brief is "either wording will do for take 1": a hint, not two recordings.
     # Take the first, so take 1 is one line and the added alternates are the later rows.
     line = line.split(" / ")[0]
@@ -159,14 +149,14 @@ def variant_lines(row: dict) -> list[str]:
         if alt and alt not in out:
             out.append(alt)
     # de-duplicate while keeping order: two takes of the same words are a wasted take
-    return list(dict.fromkeys(out)) or ([note] if note else [])
+    return list(dict.fromkeys(out))
 
 
 def suggested(row: dict) -> tuple[list[str], str]:
     """The slot's lines (first = the brief's suggestion) and the reason to show."""
     text = clean(row["suggested_geralt_line"])
     _, dash, reason = text.rpartition(" — ")
-    note = RECORDING_NOTES.get(row["slot"]) or (reason if dash else "") or clean(row.get("why", ""))
+    note = (reason if dash else "") or clean(row.get("why", ""))
     return variant_lines(row), note
 
 
@@ -189,7 +179,7 @@ def collect() -> dict:
         if status == "done" or status == "skip":
             continue
         lines, _ = suggested(row)
-        why = RECORDING_NOTES.get(slot) or recording_why(row, "")
+        why = recording_why(row)
         if not lines:
             lines = [f"{row['cut_line'].rstrip('.')} — shorter this time (redo)"]
         examples = first_examples(rust.get(slot, []))
@@ -213,25 +203,16 @@ def collect() -> dict:
             "delivery": DEFAULT_DELIVERY,
             "why": why,
         }
-        if slot == "call_teammate.hey_you":
-            for i, name in enumerate(NAMES, 1):
-                rows.append({**base,
-                             "rust_line_examples": name,   # the ID is the name alone
-                             "take": f"{i}/18 {name}",
-                             "suggested_geralt_line": f"{name}!",
-                             "why": "the name alone, one take per name; a routing split per "
-                                    "name, not an extra recording"})
-        else:
-            n = int(row["record_recommended"]) or 1
-            # one row per take, each with its own line: a pool of the same words is a wasted take
-            for i in range(n):
-                if i >= len(lines):
-                    raise SystemExit(
-                        f"{slot} wants {n} takes but has {len(lines)} lines: add alternates "
-                        f"to ALTERNATES in tools/geralt_rust_record_brief.py")
-                said = lines[i]
-                take = f"{i + 1}/{n}" + (" (redo)" if status == "overlong" else "")
-                rows.append({**base, "take": take, "suggested_geralt_line": said})
+        n = int(row["record_recommended"]) or 1
+        # one row per take, each with its own line: a pool of the same words is a wasted take
+        for i in range(n):
+            if i >= len(lines):
+                raise SystemExit(
+                    f"{slot} wants {n} takes but has {len(lines)} lines: add alternates "
+                    f"to ALTERNATES in tools/geralt_rust_record_brief.py")
+            said = lines[i]
+            take = f"{i + 1}/{n}" + (" (redo)" if status == "overlong" else "")
+            rows.append({**base, "take": take, "suggested_geralt_line": said})
 
     rows.sort(key=lambda r: (order_of.get(r["slot"], ("Other", 99))))
     for i, r in enumerate(rows, 1):
@@ -281,15 +262,17 @@ def render(rows: list[dict]) -> str:
     lines: list[str] = []
     add = lines.append
     batches = Counter(r["batch"] for r in rows)
+    active_pack = read_csv(VOX / "packs" / "rust_geralt" / "takes.csv")
+    active_pack_slots = {r["slot"] for r in active_pack}
     add("# What to record for Geralt\n")
     add("> Generated by `python tools/geralt_recording_sheet.py`; do not hand-edit. "
         "The combined [`geralt_recording_takes.csv`](geralt_recording_takes.csv) has the shared-bank "
         "take plan and the mission-bank ID queue.\n")
     slots = len({r["slot"] for r in rows})
     add(f"`{len(rows)}` takes across `{slots}` slots and `{sum(1 for b in batches if b)}` batches — "
-        f"`{len(rows) / slots:.2f}` per slot, above the Miranda pack's `156 / 85 = 1.84`, because the "
-        f"variety is the point: one take per slot came to `75`, and it left Geralt repeating a single "
-        f"clip for up to `73` vanilla lines (`assault.ready`). The companion "
+        f"`{len(rows) / slots:.2f}` per slot. Pool depth follows the variety in vanilla Rust, while "
+        f"the active v2 pack already has `{len(active_pack)}` takes across "
+        f"`{len(active_pack_slots)}` bark/callout slots. The companion "
         f"[recording brief](GERALT_RECORDING_BRIEF.md) answers *coverage*; this answers *the "
         f"session*: what to say, how long, how often the take will be heard.\n")
     add("`Alternatives wanted` is how many takes the slot asks for — the band rule that sets it "
@@ -304,7 +287,7 @@ def render(rows: list[dict]) -> str:
     add("| Batch | Takes | Slots | Notes |")
     add("|---|---:|---:|---|")
     notes = {
-        "Calls": "one name per take, one session, keep them short and flat",
+        "Calls": "one generic attention line; named callers need separate event routes",
         "Movement": "one session so the energy matches; the biggest set",
         "Inspire": "shouted over gunfire — most headroom, shortest words",
         "Combat marks": "the shout is the content; these are heard under fire",
@@ -315,8 +298,8 @@ def render(rows: list[dict]) -> str:
     }
     for batch, _ in BATCHES:
         if batch in batches:
-            slots = len({r["slot"] for r in rows if r["batch"] == batch})
-            add(f"| {batch} | {batches[batch]} | {slots} | {notes.get(batch, '')} |")
+            batch_slots = len({r["slot"] for r in rows if r["batch"] == batch})
+            add(f"| {batch} | {batches[batch]} | {batch_slots} | {notes.get(batch, '')} |")
     add("")
     for batch, _ in BATCHES:
         members = [r for r in rows if r["batch"] == batch]

@@ -7,8 +7,11 @@ pack, and what would it take to ship them?"* It does not change the pack. The re
 ## What is missing
 
 Rust has **230 lines** in `soundbanks/streamed/robbers_mission_gen/`. The shipped
-`Geralt_VO_over_Rust.zip` reaches **none** of them: it is a BeardLib `<Sounds>` pack of 36 OGGs and
-45 `<redirect id=EVENT prefix="rb16"/>` entries across 31 intents, and the mission bank has no events to redirect.
+`Geralt_VO_over_Rust.zip` reaches **none** of them: the active v2 BeardLib `<Sounds>` pack ships 90 OGGs
+and 82 `<redirect id=EVENT prefix="rb16"/>` entries across 39 bark slots + 3 callout slots; the
+numeric mission bank has no event codes to redirect. The v2 source has 187 MP3s: the other 93
+timestamped/tagged custom recordings and 4 `mission.*` candidates stay inventoried, not routed into
+the event-keyed pack.
 
 That is not an oversight in the recording plan — it is a difference in route. `shared/slots.csv`
 slots are keyed by **event code** (`f21d_sin`, `v32`), and one clip fills every ID in the slot. A

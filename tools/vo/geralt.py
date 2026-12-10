@@ -1,9 +1,9 @@
 """Geralt of Rivia's voice over Rust: paths and the BeardLib text renderers.
 
-Everything in this module is Geralt's own: his takes table, his source archive,
-and the main.xml / mod.txt / README / lifecycle-hook text of his pack. The
-BeardLib backend in `vo.beardlib` does the trimming and packaging from `CONFIG`
-without knowing whose voice it is.
+Everything in this module is Geralt's own: his v2 takes table, the v2 source
+archive, and the main.xml / mod.txt / README / lifecycle-hook text of his pack.
+The BeardLib backend in `vo.beardlib` does the trimming and packaging from
+`CONFIG` without knowing whose voice it is.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from .config import BeardlibMod  # noqa: E402
 
-GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
+GERALT_ZIP = ROOT / "references/voice/Geralt-Over-Rust VO v2.zip"
 TAKES_CSV = ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
@@ -214,19 +214,22 @@ Install (pick ONE folder — do not install in both at once)
       `PAYDAY 2/mods/{MOD_FOLDER}/main.xml` exists.)
   2. Start PAYDAY 2 and play a heist as Rust (or with Rust as an AI / co-op teammate).
 
-What is covered ({num_clips} clips across {num_slots} bark slots + 2 teammate callouts = {num_events} events)
--------------------------------------------------------------------------------------------------------------
-  - 29 combat/stealth bark slots mapped to Rust (`prefix="rb16"`), including `<random>`
-    multi-take rotation on:
-      * `civ.down` (4 takes)
-      * `inspire.faster` (2 takes)
-      * `mask.go` (2 takes)
-  - 2 character-specific teammate summon shouts (`PlayerStandard` `come` shout):
-      * `f21ab_sin` — Geralt calls Hila ("Hila.")
-      * `f21d_sin`  — Geralt calls Old Hoxton ("Hoxton.")
-  - Uncovered Rust lines (heist-specific mission chatter, pagers, etc.) remain vanilla Rust.
-  - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched even
-    when posting the same bark event names.
+What is covered ({num_clips} takes across {num_slots} bark slots and teammate callouts; {num_events} Rust event redirects)
+-----------------------------------------------------------------------------------------------------------------------
+  - Rust's v2 takes from `Geralt-Over-Rust VO v2.zip`; the retired 36-take archive is not
+    read or mixed into this pack.
+  - All six named-specialist kill pools retain every recorded v2 variant and use BeardLib
+    `<random>`: Cloaker 5, Bulldozer 7, Medic 6, Shield 3, Sniper 4, and Taser 5.
+  - Other multi-take bark slots also use `<random>`; no alternate take is silently replaced.
+  - 3 teammate callout slots:
+      * `f21ab_sin` — Hila (2 takes)
+      * `f21d_sin` — Old Hoxton (2 takes)
+      * `whistling_attention` / `f41_any` — generic "Hey, you!"
+  - The timestamped custom lines and `mission.*` numeric-ID recordings are retained in the
+    v2 source archive but are not routed through this event-keyed pack. Mission-bank speech
+    requires the separate ID-keyed route; it is not folded into these bark redirects.
+  - Uncovered Rust lines remain vanilla Rust. Other heisters (`rb21`, `rb5`, `rb4`, etc.) are
+    untouched even when they post the same bark event names.
 
 Why `hooks/beardlib_sound_fix.lua` is included
 ----------------------------------------------
