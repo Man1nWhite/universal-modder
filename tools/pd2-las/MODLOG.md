@@ -1,3 +1,29 @@
+## 2026-12-10 — Geralt voice restarts on Geralt-Over-Rust VO v2
+
+**The ask.** "полный рестарт" — rebuild the Geralt voice work on the new
+`references/voice/Geralt-Over-Rust VO v2.zip` (187 Russian MP3s, cp866 names), drop the
+previous audio-track work so the versions never mix, and keep every usable line —
+"выкидывать их бы не стал". The surplus takes per named opponent were left to the
+implementation.
+
+**What happened.** `tools/vo/geralt.py` now reads the v2 archive (`zip_encoding="cp866"`,
+`language="ru"`); v1 is provenance-only. Every one of the 187 files is routed: 144
+event-keyed takes ship in `Geralt_VO_over_Rust.zip` (67 slots + 2 callout slots, 121
+`<redirect>` events on `prefix="rb16"`, 34 `<random>` pools up to 7 takes deep — all six
+named-specialist kill variants retained), and the 43 mission-bank rows are inventoried in
+`packs/rust_geralt/mission_takes.csv` for the deferred D143 ID-keyed route. The pack was
+rebuilt byte-reproducibly (2,875,658 B, 144 mono 44.1 kHz Ogg Vorbis clips; sha256
+rewritten), and Whisper-small (`ru`) verification per take reads 139 MATCH / 5 PARTIAL.
+The recording brief, session sheet, Miranda crossref and the workbook were regenerated
+against the new tables; `shared/transcripts.csv` gained the 187 v2 source rows (4,940
+total) via `tools/transcribe_geralt_v2.py`.
+
+**The guard.** `tests/test_vo_takes.py` proves the shipped sources plus the mission queue
+equal the archive with no overlap (nothing dropped, nothing double-shipped);
+`tests/test_vo_beardlib_pack.py` fires all 121 redirected events in LuaJIT and rotates
+every specialist pool; `tests/test_vo_schema.py` pins both Geralt tables in
+`EXPECTED_CSVS` and in the sqlite export. Decision: D144.
+
 ## 2026-12-09 — redundancy: one fact, one owner
 
 **The ask.** "Double check for redundant docs."

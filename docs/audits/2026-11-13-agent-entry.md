@@ -1,8 +1,8 @@
 # What an agent pays to start here, before and after
 
 Goal: an agent that opens this repository cold reaches the right action in fewer calls and fewer tokens, and
-no fact is written in two places. This page gives the numbers and says how each was obtained. Everything it
-cites is under [`2026-11-13-agent-entry/`](2026-11-13-agent-entry/).
+no fact is written in two places. This page gives the numbers and says how each was obtained. Its supplementary
+command-output bundle is not retained in this checkout; the paths below are provenance references.
 
 - **Before:** `19ca55a` (main). **After:** `df3fe8c`. `98defe1` and `68272ba` add this page and its evidence,
   nothing else. The commits after `68272ba` fix what the report left open:
@@ -48,8 +48,8 @@ What the table hides:
   T6 found nothing about the nine head packs.
 - T5 and T6 are still one whole file each, 16 kB and 12 kB. They are 81 % of what the eight tasks cost now.
 
-Files: [`before/walk.json`](2026-11-13-agent-entry/before/walk.json),
-[`after/walk.json`](2026-11-13-agent-entry/after/walk.json).
+Files: `2026-11-13-agent-entry/before/walk.json`,
+`2026-11-13-agent-entry/after/walk.json`.
 
 ## What loads at the start of a session
 
@@ -69,15 +69,15 @@ are not counted: this work did not touch them. In Codex the list of skills is 9.
 
 - "Measured" is which files the harness itself reported to `probe_harness.sh`, with no account, in an empty
   home directory and with nothing of the caller's environment but `PATH`
-  ([`before/harness.txt`](2026-11-13-agent-entry/before/harness.txt),
-  [`after/harness.txt`](2026-11-13-agent-entry/after/harness.txt)). The bytes and tokens are those of the
-  files ([`before/start.json`](2026-11-13-agent-entry/before/start.json),
-  [`after/start.json`](2026-11-13-agent-entry/after/start.json)).
+  (`2026-11-13-agent-entry/before/harness.txt`,
+  `2026-11-13-agent-entry/after/harness.txt`). The bytes and tokens are those of the
+  files (`2026-11-13-agent-entry/before/start.json`,
+  `2026-11-13-agent-entry/after/start.json`).
 - The two 26,018 figures assume the harness does not drop the second, identical file. Neither's
   documentation says it does.
 - The source for every row, what a plugin install loads (no instruction file, except in Gemini CLI), the
   decision on `CLAUDE.md` and `GEMINI.md` with what it costs, and the command that makes each harness list
-  what it loaded: [`harness-loaders.md`](2026-11-13-agent-entry/harness-loaders.md).
+  what it loaded: `2026-11-13-agent-entry/harness-loaders.md`.
 
 ## What changed
 
@@ -96,7 +96,7 @@ are not counted: this work did not touch them. In Codex the list of skills is 9.
 - `env` no longer needs `git checkout -- dist build` first, which also discards a pack that was rebuilt and
   not committed. It puts back only files that are missing.
 - Targets `lawson` and `heads` are new, so every pack has one. The Makefile names 11 of the 70 scripts under
-  `tools/` and reaches 48 (before: 8 and 42; [`after/graph.tsv`](2026-11-13-agent-entry/after/graph.tsv)).
+  `tools/` and reaches 48 (before: 8 and 42; `2026-11-13-agent-entry/after/graph.tsv`).
 - No entry point that CI or a test calls was removed. `status.PACKS` became `status.TARGETS`, with the one
   test that read it.
 
@@ -114,15 +114,15 @@ are not counted: this work did not touch them. In Codex the list of skills is 9.
 | `tools/pd2-port/README.md` | 22,161 B | 22,109 B |
 
 - Of 671 non-blank lines removed, 506 were dropped and 165 moved; 226 of the dropped lines are the two
-  copies. Each is in [`ledger.tsv`](2026-11-13-agent-entry/ledger.tsv) with what became of it, and
+  copies. Each is in `2026-11-13-agent-entry/ledger.tsv` with what became of it, and
   `measure.py ledger` stops with an error when a removed line has no entry. The file is the ledger of the
   head: with the fixes it has 982 lines, 664 dropped and 318 moved.
 - Sizes and hashes of packs in documents: 14 sizes in four documents and 14 hashes in one → none, apart from
-  `tools/pd2-port/STATUS.md` (below). [`before/facts.tsv`](2026-11-13-agent-entry/before/facts.tsv),
-  [`after/facts.tsv`](2026-11-13-agent-entry/after/facts.tsv).
+  `tools/pd2-port/STATUS.md` (below). `2026-11-13-agent-entry/before/facts.tsv`,
+  `2026-11-13-agent-entry/after/facts.tsv`.
 - Against the merge base with upstream (`23902ef`), `README.md` had 244 of upstream's lines and 61 of this
   fork's; it has 11 and 26. `AGENTS.md`: 68 and 59 → 27 and 41
-  ([`after/lines.tsv`](2026-11-13-agent-entry/after/lines.tsv)).
+  (`2026-11-13-agent-entry/after/lines.tsv`).
 - **That costs two merge conflicts with upstream.** A trial merge of upstream's `main`
   (`rehan-remade/universal-modder` at `3c4ac6c`; `git merge --no-commit` in a scratch worktree) into
   `19ca55a` conflicts in four files: `.github/workflows/test.yml`, `knowledge/INDEX.md`,
@@ -149,7 +149,7 @@ is removed, and `test_pd2_las_has_one_entry_point` no longer asserts that `CLAUD
 `AGENTS.md`.
 
 Each new test fails when the defect is put back, and no other test of the file does
-([`after/mutations.txt`](2026-11-13-agent-entry/after/mutations.txt)):
+(`2026-11-13-agent-entry/after/mutations.txt`):
 
 | Put back | Fails |
 | --- | --- |
@@ -164,13 +164,13 @@ Each new test fails when the defect is put back, and no other test of the file d
 
 | Check | Result |
 | --- | --- |
-| `make -sC tools/pd2-las green` on `df3fe8c` | 13 of 13 stages; 800 passed, 29 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build ([`after/green.txt`](2026-11-13-agent-entry/after/green.txt)) |
+| `make -sC tools/pd2-las green` on `df3fe8c` | 13 of 13 stages; 800 passed, 29 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build (`2026-11-13-agent-entry/after/green.txt`) |
 | the `test` workflow on GitHub, `df3fe8c` and `98defe1` | every step passed on both; the notice of each: "16 of 16 tracked zips are the tracked bytes after a fresh build", the first on a runner without AVX-512 (EPYC 7763), the second on one with it (EPYC 9V45). The pass counts are in the logs, which this sandbox could not download |
-| `copies.py after` on `19ca55a` | exit 0: 16 of 16 zips, 794 passed, 30 of 30 recorded outputs ([`before/copies-after.txt`](2026-11-13-agent-entry/before/copies-after.txt)) |
-| `copies.py after` on the tree that became `62f919e` | 16 of 16 zips; the report on every builder's trace is line for line the one from `19ca55a`; 29 of 30 outputs, the one being `status.py`, changed on purpose. Its entry in `docs/audits/2026-11-12-tool-merge/reference.json` was recorded again (two lines), and `copies.py after recheck` gives 30 of 30 ([`after/copies-after.txt`](2026-11-13-agent-entry/after/copies-after.txt)). Not run again on `df3fe8c`, which changes no builder and nothing `status.py` prints |
+| `copies.py after` on `19ca55a` | exit 0: 16 of 16 zips, 794 passed, 30 of 30 recorded outputs (`2026-11-13-agent-entry/before/copies-after.txt`) |
+| `copies.py after` on the tree that became `62f919e` | 16 of 16 zips; the report on every builder's trace is line for line the one from `19ca55a`; 29 of 30 outputs, the one being `status.py`, changed on purpose. Its entry in `docs/audits/2026-11-12-tool-merge/reference.json` was recorded again (two lines), and `copies.py after recheck` gives 30 of 30 (`2026-11-13-agent-entry/after/copies-after.txt`). Not run again on `df3fe8c`, which changes no builder and nothing `status.py` prints |
 | T8 against the whole suite | the slim pack changed, nothing edited: at `19ca55a` the suite fails in `test_handoff_and_agents_quote_the_tracked_pack_bytes` and passes once four documents are edited; at `df3fe8c` it passes as it is |
 | `env` on a checkout with one pack changed and one deleted | the deleted one is put back, the changed one stays `changed` |
-| the answer key on both commits | identical ([`before/key.json`](2026-11-13-agent-entry/before/key.json), [`after/key.json`](2026-11-13-agent-entry/after/key.json)) |
+| the answer key on both commits | identical (`2026-11-13-agent-entry/before/key.json`, `2026-11-13-agent-entry/after/key.json`) |
 | four harnesses asked what they load, both commits | the table above |
 
 ## Corrected while checking
@@ -212,7 +212,7 @@ Each new test fails when the defect is put back, and no other test of the file d
 
 - **The skills.** Twelve skills in three identical trees (`skills/`, `.claude/skills/`, `.agents/skills/`),
   the layout upstream has. Codex puts their names and descriptions in every session: 7,108 B, where the block
-  that holds `AGENTS.md` is 4,763 B ([`after/harness.txt`](2026-11-13-agent-entry/after/harness.txt)). The
+  that holds `AGENTS.md` is 4,763 B (`2026-11-13-agent-entry/after/harness.txt`). The
   other harnesses were not asked. This work was not to change them.
 - The report listed six more points here: the `lawson LAS pack` workflow, `tools/pd2-port/STATUS.md`, two
   READMEs, the suite run twice by `green`, the star chart, and `"runtime_verified": true` in the Christie
@@ -231,7 +231,7 @@ section has both.
 | Open point | Fix | How it was checked |
 | --- | --- | --- |
 | The `lawson LAS pack` workflow fails for want of scipy | `92c9758`: its install line has scipy. `test_a_workflow_that_runs_the_suite_installs_what_the_test_workflow_installs` fails when a workflow that runs the suite installs less than `test.yml` does | started by hand on this branch, the workflow passes: run 43394621347 on `92c9758`, run 43405121829 on `48b26a2`. Its last step, the publish, runs on a tag only and was skipped both times. With `tests` passing, that step can be reached again |
-| `"runtime_verified": true` in both Christie packs | `292c5cf`: the builder writes `false`, and both packs are rebuilt | one line of `BUILD_INFO.json` differs in each pack; the names, the order and the zip fields of every member are those of the old zips ([`fixes/christie-packs.txt`](2026-11-13-agent-entry/fixes/christie-packs.txt)); the other 12 packs are untouched. `HANDOFF.md` and `DECISIONS.md` (D31) record it |
+| `"runtime_verified": true` in both Christie packs | `292c5cf`: the builder writes `false`, and both packs are rebuilt | one line of `BUILD_INFO.json` differs in each pack; the names, the order and the zip fields of every member are those of the old zips (`2026-11-13-agent-entry/fixes/christie-packs.txt`); the other 12 packs are untouched. `HANDOFF.md` and `DECISIONS.md` (D31) record it |
 | `star-chart.yml` draws a chart no page shows | `38df6d9`: the workflow and its script are removed | no file names either; one journal entry names the branch. The `star-chart` branch on GitHub, where the workflow pushed its chart, is still there |
 | `green` runs the suite twice | `d605e4f`: the skip budget judges the report that the suite stage wrote | the verdict from the report is the one from a run of its own: 29 skips across 9 reasons, 2 expected failures. T3 takes 293 s where it took 431 s |
 | `STATUS.md` quotes the size and sha256 of `lawson_las`; two READMEs were not gone through | `15c9e7d`, `48b26a2`, `b47635d` | below |
@@ -249,7 +249,7 @@ section has both.
 - **`tools/pd2-port/STATUS.md`** is now the dated record of that port: 244 → 101 lines, 14,456 → 7,530 B.
   It says what the release serves and that the tracked pack is another one, that nothing records the pack in
   game, what was found and settled, which transfers failed, and what the page and the README used to claim.
-  It quotes no tracked size or sha256 and no count ([`fixes/facts.tsv`](2026-11-13-agent-entry/fixes/facts.tsv): no document
+  It quotes no tracked size or sha256 and no count (`2026-11-13-agent-entry/fixes/facts.tsv`: no document
   quotes one now). It also said "the v1 release stays up": there is a tag and no release.
 - **The test that kept the figures current is replaced.**
   `test_the_status_page_says_whether_the_release_serves_the_tracked_pack` compares the newest release notes
@@ -270,8 +270,8 @@ section has both.
   T6 is answered.
 - **`AGENTS.md`**: 4,682 → 4,632 B. The exception for `lawson_las` is one clause now.
 
-**The eight tasks on `b47635d`**, the same walk ([`fixes/walk.json`](2026-11-13-agent-entry/fixes/walk.json),
-[`fixes/start.json`](2026-11-13-agent-entry/fixes/start.json), [`fixes/key.json`](2026-11-13-agent-entry/fixes/key.json)).
+**The eight tasks on `b47635d`**, the same walk (`2026-11-13-agent-entry/fixes/walk.json`,
+`2026-11-13-agent-entry/fixes/start.json`, `2026-11-13-agent-entry/fixes/key.json`).
 The commits after `b47635d` change `tools/pd2-port/README.md`, `tools/pd2-port/STATUS.md`, one test and this
 page with its evidence; no route of the walk reads any of them.
 
@@ -296,7 +296,7 @@ page with its evidence; no route of the walk reads any of them.
   `HANDOFF.md` of `df3fe8c` gives 4,582 again.
 
 **Tests of the fixes.** Each fails when its defect is put back, on `b47635d`
-([`fixes/mutations.txt`](2026-11-13-agent-entry/fixes/mutations.txt)); the eleven cases
+(`2026-11-13-agent-entry/fixes/mutations.txt`); the eleven cases
 of the table under "What changed" still fail theirs.
 
 | Put back | Fails |
@@ -315,10 +315,10 @@ in the one state where `status` names it as the next command.
 
 | Check | Result |
 | --- | --- |
-| `make -sC tools/pd2-las green` on the tree that became `15c9e7d` | 13 of 13 stages; 805 passed, 29 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build ([`fixes/green.txt`](2026-11-13-agent-entry/fixes/green.txt)) |
+| `make -sC tools/pd2-las green` on the tree that became `15c9e7d` | 13 of 13 stages; 805 passed, 29 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build (`2026-11-13-agent-entry/fixes/green.txt`) |
 | the same with both Christie packs rebuilt and not committed | 13 of 13 stages |
 | the `test` workflow on GitHub | every step passed on each of the six pushes from `92c9758` to `b47635d` (`38df6d9` went up with `d605e4f`); the notice each time: "16 of 16 tracked zips are the tracked bytes after a fresh build". Since the Christie rebuild, four times on a runner without AVX-512 (EPYC 7763) and once with it (Xeon Platinum 8573C, `15c9e7d`) |
-| `copies.py after` on the tree that became `48b26a2` | 16 of 16 zips; 805 passed; the report on every builder's trace is line for line the one from `19ca55a`, with no function that returns something else; 29 of 30 outputs, the one being `status.py`, which prints the rebuilt packs' sizes and hashes. Its entry in `docs/audits/2026-11-12-tool-merge/reference.json` was recorded again: 30 of 30 ([`fixes/copies-after.txt`](2026-11-13-agent-entry/fixes/copies-after.txt)) |
+| `copies.py after` on the tree that became `48b26a2` | 16 of 16 zips; 805 passed; the report on every builder's trace is line for line the one from `19ca55a`, with no function that returns something else; 29 of 30 outputs, the one being `status.py`, which prints the rebuilt packs' sizes and hashes. Its entry in `docs/audits/2026-11-12-tool-merge/reference.json` was recorded again: 30 of 30 (`2026-11-13-agent-entry/fixes/copies-after.txt`) |
 
 **Not checked.**
 
@@ -409,7 +409,7 @@ it):
   528 → 380: the outfit's own registration and its `write_pack`. The commands of `preview_textured.py` and
   `pose_preview.py`, which read that outfit's build or its texture names; the modules stay, because
   `glove_check.py` and `pose_zoom.py` render with them.
-- **Tests, 836 ids → 705** ([`deleted/tests.txt`](2026-11-13-agent-entry/deleted/tests.txt)): 156 went, 25
+- **Tests, 836 ids → 705** (`2026-11-13-agent-entry/deleted/tests.txt`): 156 went, 25
   are new. Of the 156, 21 could only skip. What the outfit's test files asserted about functions that
   stay was kept and moved: `tests/test_las_outfit_pack.py` (13 tests of the writer of the registration files
   of the four Christie and Miranda packs), and seven tests of `boundary_loops`, `extract_bones`, the render
@@ -425,14 +425,14 @@ it):
 
 | Check | Result |
 | --- | --- |
-| `make -sC tools/pd2-las green` on the tree that became `f6264ae` | 13 of 13 stages; 696 passed, 8 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build ([`deleted/green.txt`](2026-11-13-agent-entry/deleted/green.txt)). No tracked pack changed |
-| `copies.py after` on the same tree | no builder function returns something else; 26 of 26 recorded tools give what they gave ([`deleted/copies-after.txt`](2026-11-13-agent-entry/deleted/copies-after.txt)). The four entries that recorded the outfit's tools are out of the reference; three of them recorded a failure ([the tool-merge audit](2026-11-12-tool-merge.md), last section) |
+| `make -sC tools/pd2-las green` on the tree that became `f6264ae` | 13 of 13 stages; 696 passed, 8 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build (`2026-11-13-agent-entry/deleted/green.txt`). No tracked pack changed |
+| `copies.py after` on the same tree | no builder function returns something else; 26 of 26 recorded tools give what they gave (`2026-11-13-agent-entry/deleted/copies-after.txt`). The four entries that recorded the outfit's tools are out of the reference; three of them recorded a failure ([the tool-merge audit](2026-11-12-tool-merge.md), last section) |
 | `pose_zoom.py` and `glove_check.py` on `christie.model` and `miranda.model`, before the edits to the two modules they render with and on `b3b6966` | the same four PNGs, by sha256 (`38ee41e7…`, `13147db1…`, `494c9649…`, `5b85e89e…`) |
 | `tests/test_glove_behavior_lua.py`, which runs the hook's Lua through `lupa` | 10 passed in an environment with lupa 2.8, set up aside; its runtime there is Lua 5.5, and the game's is 5.1. The pinned environment and CI have no `lupa`: there the file skips, as it did before |
-| the eight tasks on `b3b6966` ([`deleted/walk.json`](2026-11-13-agent-entry/deleted/walk.json)) | 7 calls, 34,887 B, 10,140 tokens, 423 s; every answer reached. T6 reads 387 B less and has five items again: there is no release to be behind. T8 prints 161 B less: `pytest -q` prints a character for each test, and there are fewer. What loads at start is unchanged: 4,632 B |
-| sizes and hashes quoted in documents ([`deleted/facts.tsv`](2026-11-13-agent-entry/deleted/facts.tsv)) | none |
-| the ledger against `19ca55a` ([`ledger.tsv`](2026-11-13-agent-entry/ledger.tsv)) | 1,053 removed lines then, each with where it went: 739 dropped, 314 moved. The file has five more since the credits file went (next section) |
-| defects put back on `b3b6966` ([`deleted/mutations.txt`](2026-11-13-agent-entry/deleted/mutations.txt)) | 30 cases: 29 fail their test, and the one that is a correct release passes. Six are new: a README row for the deleted tools, a stale skip budget, a glove adapter enabled with a boolean, a unit path without its file stem, a texture pair with its suffix, default sleeve targets for the outfit's materials. Cases 9e and 10 used to write into `tools/skyrim-nif/README.md` and write into two other READMEs now |
+| the eight tasks on `b3b6966` (`2026-11-13-agent-entry/deleted/walk.json`) | 7 calls, 34,887 B, 10,140 tokens, 423 s; every answer reached. T6 reads 387 B less and has five items again: there is no release to be behind. T8 prints 161 B less: `pytest -q` prints a character for each test, and there are fewer. What loads at start is unchanged: 4,632 B |
+| sizes and hashes quoted in documents (`2026-11-13-agent-entry/deleted/facts.tsv`) | none |
+| the ledger against `19ca55a` (`2026-11-13-agent-entry/ledger.tsv`) | 1,053 removed lines then, each with where it went: 739 dropped, 314 moved. The file has five more since the credits file went (next section) |
+| defects put back on `b3b6966` (`2026-11-13-agent-entry/deleted/mutations.txt`) | 30 cases: 29 fail their test, and the one that is a correct release passes. Six are new: a README row for the deleted tools, a stale skip budget, a glove adapter enabled with a boolean, a unit path without its file stem, a texture pair with its suffix, default sleeve targets for the outfit's materials. Cases 9e and 10 used to write into `tools/skyrim-nif/README.md` and write into two other READMEs now |
 | the `test` workflow on GitHub | every step passed on `cf56805`, `f6264ae` and `b3b6966`; "16 of 16 tracked zips are the tracked bytes after a fresh build" each time, twice without AVX-512 (EPYC 7763) and once with it (EPYC 9V45) |
 | the `lawson LAS pack` workflow, started by hand on `b3b6966` (run 43423900084) | the pack it builds is the tracked one and its suite passes; the publish step was skipped, as on any run that is not a tag |
 
@@ -471,7 +471,7 @@ it):
 The report of the deletions ended with two questions, and the owner answered both: "CREDITS - remove", and
 "Are you sure they are not used? maybe it's the starting .py". The decisions are D34 and the last item of D33
 in [`DECISIONS.md`](../pd2-las/DECISIONS.md). The evidence is in
-[`answers/`](2026-11-13-agent-entry/answers/).
+`2026-11-13-agent-entry/answers/`.
 
 **`lawson_las` ships no `CREDITS.txt`.** The answer was read as: the file goes, and not only its sentence
 about redistribution. The builder no longer writes it, the compliance check that looked for it (`N2`) is
@@ -484,7 +484,7 @@ gone, and `test_pack_layout_matches_2b_contract` fails on a pack that has one.
 
 - Only `Lawson_LAS/CREDITS.txt` went. The other 28 files are byte for byte what they were, in the same order,
   and the manifest lost its line for the file and nothing else
-  ([`answers/pack-diff.txt`](2026-11-13-agent-entry/answers/pack-diff.txt)). The version stays 0.1.2.
+  (`2026-11-13-agent-entry/answers/pack-diff.txt`). The version stays 0.1.2.
 - **What went with it:** the file was the one place in the pack that said where the model comes from in
   words (Mass Effect 2, BioWare/EA, The Models Resource, the 2B reference pack). The manifest still names the
   source archive with its sha256 and says `"runtime_verified": false`; the menu text says "Mass Effect 2
@@ -506,14 +506,14 @@ process that a command starts.
 | a build | every tracked pack built again: 16 of 16 the tracked bytes | none |
 | a tool | each of the 26 tools with a recorded output, started with its recorded arguments | none |
 | the file itself | each of the five started with no argument and with `--help` | none |
-| a call by name | a whole-word search of every tracked file ([`answers/names.txt`](2026-11-13-agent-entry/answers/names.txt)) | in `tools/`, `tests/` and `um/` each name is written once, at its own `def`; `_rgb565` twice more, in `_encode_block`, which is one of the ten. Elsewhere: the records under `docs/audits/` that list them as unreached, and `examples/aoe2-de-civ/sld.py`, which has a function of its own called `_rgb565` and imports nothing from `tools/` |
+| a call by name | a whole-word search of every tracked file (`2026-11-13-agent-entry/answers/names.txt`) | in `tools/`, `tests/` and `um/` each name is written once, at its own `def`; `_rgb565` twice more, in `_encode_block`, which is one of the ten. Elsewhere: the records under `docs/audits/` that list them as unreached, and `examples/aoe2-de-civ/sld.py`, which has a function of its own called `_rgb565` and imports nothing from `tools/` |
 | a call by a name built at run time | the coverage rows above see a call however it is spelled | none |
-| a caller in the past | every line ever added or removed that names one ([`answers/history.txt`](2026-11-13-agent-entry/answers/history.txt)) | five never had a caller. Four lost theirs between 2026-10-18 and 2026-10-21, and `_rgb565` served one of those four |
+| a caller in the past | every line ever added or removed that names one (`2026-11-13-agent-entry/answers/history.txt`) | five never had a caller. Four lost theirs between 2026-10-18 and 2026-10-21, and `_rgb565` served one of those four |
 | upstream | the same search in upstream's `main` | upstream has no `tools/` directory |
 | an earlier measurement, with another tool | `record.txt` of the tool merge, taken at `26fce3e` on 2026-11-12 by `copies.py record` | the eight of the ten that are in the three files it measured stand there as reached by neither a build nor a test |
 
 Of 146 functions in the five files, 13 ran in no phase
-([`answers/reach-before.txt`](2026-11-13-agent-entry/answers/reach-before.txt)): the ten, and three more.
+(`2026-11-13-agent-entry/answers/reach-before.txt`): the ten, and three more.
 
 - **Deleted:** the ten, 163 lines with the blank lines around them, and nothing else in the five files.
   The owner's word on these ten is the question; they went on "Delete stale things" and on this
@@ -524,7 +524,7 @@ Of 146 functions in the five files, 13 ran in no phase
   group that does not come with one normal per vertex. Live code names them. No test and no tracked input
   runs them. (The second went later that day: the end of this section.)
 - **After the deletion** the same measurement, on all 57 Python files of `tools/` this time
-  ([`answers/reach-after.txt`](2026-11-13-agent-entry/answers/reach-after.txt)): in the five files the three
+  (`2026-11-13-agent-entry/answers/reach-after.txt`): in the five files the three
   kept functions are the only ones that ran nowhere. Over the 57 files it is 131, in 23 files, and other
   code names 129 of them. 61 are the whole of `copies.py` and 7 the whole of `inspect_gma.py`, two commands
   that this run does not start; the other 63 are spread over 21 files. The two that no other code names are
@@ -537,11 +537,11 @@ Of 146 functions in the five files, 13 ran in no phase
 
 | Check | Result |
 | --- | --- |
-| `make -sC tools/pd2-las green` | 13 of 13 stages; 698 passed, 8 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build ([`answers/green.txt`](2026-11-13-agent-entry/answers/green.txt)) |
-| `copies.py after` | against the reference of `4e15ed6`, exit 1 for the entries that follow the pack; with those recorded again, exit 0: no builder function returns something else, 26 of 26 tools give what they gave ([`answers/copies-after.txt`](2026-11-13-agent-entry/answers/copies-after.txt)) |
+| `make -sC tools/pd2-las green` | 13 of 13 stages; 698 passed, 8 skipped, 2 xfailed; 16 of 16 zips are the tracked bytes after a fresh build (`2026-11-13-agent-entry/answers/green.txt`) |
+| `copies.py after` | against the reference of `4e15ed6`, exit 1 for the entries that follow the pack; with those recorded again, exit 0: no builder function returns something else, 26 of 26 tools give what they gave (`2026-11-13-agent-entry/answers/copies-after.txt`) |
 | that nothing in the pack points at the file that went | no file of the 29 has the word "credits" in it, in any case |
 | the suite on `717fb55` alone, where the ten functions still are | 697 passed and 1 failed, in a side worktree whose 2B templates were a symbolic link: `test_the_2b_templates_have_one_home_inside_the_repo` asks `git check-ignore`, which refuses a path behind a link. With a copy in place of the link its file passes, 16 of 16 |
-| defects put back on `51c9754` ([`answers/mutations.txt`](2026-11-13-agent-entry/answers/mutations.txt)) | 31 cases: 30 fail their test, and the one that is a correct release passes. The new one, 15, writes a credits file into the pack again. The other 30 read as they did on `b3b6966` |
+| defects put back on `51c9754` (`2026-11-13-agent-entry/answers/mutations.txt`) | 31 cases: 30 fail their test, and the one that is a correct release passes. The new one, 15, writes a credits file into the pack again. The other 30 read as they did on `b3b6966` |
 | the ledger against `19ca55a` | 1,058 removed lines: 739 dropped, 319 moved. The five new ones are the lines of `tools/pd2-port/README.md` that named the file |
 | `um publish check` on the unpacked pack, before and after | the same one warning both times: no README. It asks for a credit line only where a `fal_manifest.jsonl` lists generated assets |
 | the `test` workflow on GitHub, `51c9754` (run 43444541219) | every step passed; "16 of 16 tracked zips are the tracked bytes after a fresh build", on an EPYC 7763 without AVX-512 |
@@ -569,14 +569,14 @@ below goes beyond what was asked, and `git revert 27fec1d` undoes it.
 | `render_source`, the `--source` mode of `render_mesh_skeleton.py` | a person does. `CHRISTIE.md` documents the mode, and run on `references/Christie.zip` it exits 0 and writes the five tracked `christie_source_*.png`, byte for byte. No test and no recorded tool runs it, which is why the measurement did not see it | kept |
 | `diesel_model.compute_uv_directions`, the `else` of `build_models.author_group_sections` since `e5eb882` (2026-11-12), for a group without one normal per vertex or without a vertex | nothing does, and nothing could to any use. A group without a vertex gets the same two empty lists from `tangents.tangent_frames`. A group with vertices and fewer normals was written with a geometry section shorter than its header says, which `decode_geometry` cannot read | deleted with the constant only it used, 32 lines. The builder refuses such a group by name; `test_a_group_without_a_normal_for_every_vertex_is_refused` is new |
 
-Checked on that tree ([`answers/after-confirmation/`](2026-11-13-agent-entry/answers/after-confirmation/)):
+Checked on that tree (`2026-11-13-agent-entry/answers/after-confirmation/`):
 
 | Check | Result |
 | --- | --- |
-| the old code and the new on three groups ([`kept-two.txt`](2026-11-13-agent-entry/answers/after-confirmation/kept-two.txt)) | a triangle with its normals and an empty group: the same sections, byte for byte. A triangle without normals: the old code wrote a geometry section that does not read back, the new code refuses the group |
-| `copies.py after` ([`copies-after.txt`](2026-11-13-agent-entry/answers/after-confirmation/copies-after.txt)) | exit 0: 16 of 16 zips are the tracked bytes after a fresh build; no builder function returns something else; 26 of 26 tools give what they gave |
-| `make -sC tools/pd2-las green` ([`green.txt`](2026-11-13-agent-entry/answers/after-confirmation/green.txt)) | 13 of 13 stages; 699 passed, 8 skipped, 2 xfailed |
-| defects put back on `27fec1d` ([`mutations.txt`](2026-11-13-agent-entry/answers/after-confirmation/mutations.txt)) | 32 cases: 31 fail their test, and the one that is a correct release passes. The new one, 16, switches the refusal off. The other 31 read as they did on `51c9754` |
+| the old code and the new on three groups (`2026-11-13-agent-entry/answers/after-confirmation/kept-two.txt`) | a triangle with its normals and an empty group: the same sections, byte for byte. A triangle without normals: the old code wrote a geometry section that does not read back, the new code refuses the group |
+| `copies.py after` (`2026-11-13-agent-entry/answers/after-confirmation/copies-after.txt`) | exit 0: 16 of 16 zips are the tracked bytes after a fresh build; no builder function returns something else; 26 of 26 tools give what they gave |
+| `make -sC tools/pd2-las green` (`2026-11-13-agent-entry/answers/after-confirmation/green.txt`) | 13 of 13 stages; 699 passed, 8 skipped, 2 xfailed |
+| defects put back on `27fec1d` (`2026-11-13-agent-entry/answers/after-confirmation/mutations.txt`) | 32 cases: 31 fail their test, and the one that is a correct release passes. The new one, 16, switches the refusal off. The other 31 read as they did on `51c9754` |
 | the `test` workflow on GitHub, `27fec1d` (run 43455375313) | every step passed; "16 of 16 tracked zips are the tracked bytes after a fresh build" |
 
 Not checked: nothing in game, as before. Of the 131 functions that the second measurement saw in no phase,

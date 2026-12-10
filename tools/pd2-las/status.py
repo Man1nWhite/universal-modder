@@ -87,7 +87,7 @@ INPUTS = (
     "references/voice/LAWSON VOICE (PAYDAY 2).7z",
     "references/voice/Mira 2026.12.05.7z.001",
     "references/voice/Mira 20261205 2.7z",
-    "references/voice/GERALT VOICE (PAYDAY 2).zip",
+    "references/voice/Geralt-Over-Rust VO v2.zip",
 )
 
 #: pack -> make target, from the one table (`packs.py`)

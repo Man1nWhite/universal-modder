@@ -58,10 +58,11 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
   stream IDs from `Rust-20261204T164847Z-1-001.7z.*` (select `Rust` + `char_rust`). All **4,492** supplied WAVs across five archive sets
   (`Rust` 1,315, `Hila` 1,089, `Sydney` 1,310, `Hoxton` 472, `Clover` 306)
   have been transcribed locally with Whisper small (`faster-whisper`, int8,
-  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside **261**
-  Whisper-small rows for the voice-pack MP3 archives (`LAWSON VOICE` 36, `Mira 2026.12.05` 46,
-  `Mira 20261205 2` 112, `Mira 20261205 3` 31 EN + `GERALT VOICE` 36 RU; **4,753** rows total,
-  `0` legacy `pocketsphinx` rows). Hoxton/Clover have a dedicated
+  `tools/transcribe_rust_whisper.py`) and stored in `shared/transcripts.csv` alongside **448**
+  voice-pack MP3 rows (`LAWSON VOICE` 36; Mira batches 1–3: 46 + 112 + 31 EN; active Geralt v2
+  187 RU; retained Geralt v1 provenance 36 RU; **4,940** rows total, `0` legacy `pocketsphinx`
+  rows). Geralt v2's source inventory and event-keyed pack selection are documented in
+  [`README.md`](README.md); Whisper drafts are not ear-verified. Hoxton/Clover have a dedicated
   [`hoxton_clover` table](vo_master/hoxton_clover.csv), keyed by archive folder + ID.
 - `packs/rust_geralt/char_rust_ids.csv` maps all **1,085** `char_rust` IDs across **75 / 85**
   slots in `shared/slots.csv` via `tools/map_char_rust_slots.py` (`910` `whisper-small-semantic`
@@ -70,9 +71,10 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
   sub-slots `ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`). In-game
   bank/event verification is still pending (D76).
 - `packs/hila_miranda/` contains Miranda source annotations and replacement takes;
-  `packs/rust_geralt/` contains Geralt takes and the `char_rust` slot mapping. These are
-  build inputs and decisions, not original character audio. Existing packs are not changed by this
-  inventory.
+  `packs/rust_geralt/` contains the active Geralt v2 event-keyed takes and the separate `char_rust`
+  slot mapping. These are build inputs and decisions, not original character audio. This primary
+  bank-ID inventory does not alter those mappings; the Geralt v2 BeardLib rebuild is an independent
+  route documented in [`README.md`](README.md).
 - `vo_master.xlsx` is the **secondary source of truth** for consolidated VO working data (15 tabs);
   `vo_master/*.csv` are generated mirrors (13 CSVs). Both are subordinate to the primary reference
   audio and join the primary reference inventory and Whisper-small transcripts into `char_rust`
@@ -90,5 +92,6 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
 2. Compare verified text against sheets and distinguish missing IDs from missing text.
 3. Independently confirm game bank paths and event mappings before changing builders or installed
    packs; compare Hila's `char_hila` archive folder with the `regular_vox` install route in game.
-4. Integrate verified transcripts into the workbook generator and regenerate workbook and CSV
-   mirrors together. No claim of complete semantic analysis or in-game verification is made here.
+4. Continue the human listening audit where needed; Whisper transcripts and pack checks are machine
+   evidence, not ear verification. Rebuild the workbook and CSV mirrors only via
+   `tools/build_vo_master.py`. No claim of complete semantic analysis or in-game verification is made here.
