@@ -23,7 +23,7 @@ import build_vo_master as master  # noqa: E402
 from vo import takes  # noqa: E402
 
 BOOLS = {"true", "false"}
-VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
+VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW", "UNVERIFIED"}
 
 EXPECTED_CSVS = {
     # the generated recording brief's table: out of a spreadsheet, one row per slot
@@ -74,11 +74,16 @@ def _assert_whisper_columns(row: dict[str, str], label: str) -> None:
     assert int(row["n_ids"]) >= 1, label
     assert row["example_id"], label
     assert float(row["duration_s"]) > 0.0, label
-    assert row["whisper_transcript"], label
-    assert float(row["avg_logprob"]) <= 0.0, label
-    assert 0.0 <= float(row["no_speech_prob"]) <= 1.0, label
     assert row["verdict"] in VERDICTS, f"{label}: unexpected verdict {row['verdict']!r}"
     assert row["whisper_note"], label
+    if row["verdict"] == "UNVERIFIED":
+        assert not row["whisper_transcript"], label
+        assert not row["avg_logprob"] and not row["no_speech_prob"], label
+        assert "not claimed" in row["whisper_note"].lower(), label
+    else:
+        assert row["whisper_transcript"], label
+        assert float(row["avg_logprob"]) <= 0.0, label
+        assert 0.0 <= float(row["no_speech_prob"]) <= 1.0, label
 
 
 def test_expected_csv_layout():
@@ -344,7 +349,7 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 156
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 67
-        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 36
+        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 187
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
         bad_takes = conn.execute(
             "SELECT slot, clip_text FROM hila_miranda_takes "
@@ -427,9 +432,9 @@ def test_vo_master_mirror_consistency_invariants():
     s_cat = {r["slot"]: r["hila_category"] for r in s_rows}
     assert {r["slot"]: r["hila_category"] for r in vm_slots} == s_cat
     vm_by_slot = {r["slot"]: r for r in vm_slots}
-    assert "(+3 takes)" in vm_by_slot["civ.down"]["geralt_take"]
+    assert "(+2 takes)" in vm_by_slot["civ.down"]["geralt_take"]
     assert "(+1 take)" in vm_by_slot["inspire.faster"]["geralt_take"]
-    assert "(+1 take)" in vm_by_slot["mask.go"]["geralt_take"]
+    assert "(+3 takes)" in vm_by_slot["mask.go"]["geralt_take"]
 
     _, vm_syd = _read_csv(VOX / "vo_master/char_sydney.csv")
     assert len(vm_syd) == 1078

@@ -192,7 +192,7 @@ COUNTED = [
      "packs/hila_miranda/mission_cuts.csv"),
     ("voice_lines_vox/README.md", "Unified `887`-ID Hila `regular_vox` table",
      "shared/cuts.csv"),
-    ("voice_lines_vox/README.md", "Authoritative `36` Russian Geralt takes",
+    ("voice_lines_vox/README.md", "all `187` Russian MP3 tracks",
      "packs/rust_geralt/takes.csv"),
 ]
 

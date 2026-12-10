@@ -71,8 +71,9 @@ def test_the_totals_match_the_tables():
     todo = [r for r in rows if r["status"] in {"missing", "addition"}]
     shipping = {s for s in set(data["takes"]) & set(data["slots"])}
     assert len(todo) == len(data["slots"]) - len(shipping) - 1   # minus call_teammate.rust
-    # 18 named teammate calls are one take each; every other slot is at least one take
-    assert sum(int(r["record_min"]) for r in todo) >= len(todo) - 1 + 18
+    # Remaining slots need at least one take; the new source uses generic callouts,
+    # not a mandatory one-recording-per-teammate name batch.
+    assert sum(int(r["record_min"]) for r in todo) >= len(todo)
 
 
 def test_no_recording_advice_is_missing():
@@ -85,18 +86,22 @@ def test_no_recording_advice_is_missing():
     assert not unexplained, unexplained
 
 
-def test_every_name_call_is_one_take_each():
+def test_generic_teammate_callout_does_not_require_a_per_name_batch():
     rows = {r["slot"]: r for r in _rows()}
-    assert int(rows["call_teammate.hey_you"]["record_min"]) == len(brief.NAMES)
-    assert len(set(brief.NAMES)) == len(brief.NAMES) == 18
+    assert rows["call_teammate.hey_you"]["status"] == "done"
+    assert int(rows["call_teammate.hey_you"]["record_min"]) == 0
+    assert len(brief.collect()["takes"]["call_teammate.hey_you"]) == 2
 
 
-def test_an_overlong_take_is_flagged_for_a_redo():
-    """A shipped take well past its slot's vanilla length is a recording to redo."""
+def test_unverified_new_source_is_not_auto_rejected_by_duration_heuristics():
+    """All v2 clips stay in scope until ASR/listening QA; filenames are not transcripts."""
     rows = {r["slot"]: r for r in _rows()}
-    assert rows["civ.dontmove"]["status"] == "overlong"
-    assert rows["civ.down"]["status"] == "overlong"
+    assert rows["civ.dontmove"]["status"] == "done"
+    assert rows["civ.down"]["status"] == "done"
     assert rows["ammo.low"]["status"] == "done"
+    assert rows["loot.secured"]["status"] == "done"
+    assert all(t["verdict"] == "UNVERIFIED"
+               for takes in brief.collect()["takes"].values() for t in takes)
 
 
 def test_the_csv_carries_the_same_rows_as_the_table():
@@ -122,7 +127,7 @@ def test_every_slot_that_wants_several_takes_has_that_many_lines():
     """`SUGGESTED` is take 1; `ALTERNATES` must supply the rest, or the sheet cannot fill a row."""
     rows = {r["slot"]: r for r in _rows()}
     for slot, row in rows.items():
-        if slot == "call_teammate.hey_you":
+        if row["status"] not in {"missing", "addition"}:
             continue
         wanted = int(row["alternatives_wanted"])
         if wanted <= 1:

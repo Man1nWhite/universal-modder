@@ -46,20 +46,22 @@ def test_every_verdict_is_one_of_the_known_kinds():
 def test_only_a_recorded_slot_reports_no_reference():
     """A shipped or skipped slot needs no reference; every slot still to record gets a verdict."""
     for row in _rows():
-        if row["geralt_status"] in {"done", "overlong", "skip"}:
+        if row["verdict"] == "unverified":
+            assert row["reference_for_geralt"].startswith("pending"), row["slot"]
+        elif row["geralt_status"] in {"done", "overlong", "skip"}:
             assert row["reference_for_geralt"] == "—", row["slot"]
         else:
             assert row["reference_for_geralt"] != "—", row["slot"]
 
 
-def test_a_generic_miranda_line_is_a_reference_and_a_name_is_not():
+def test_verified_miranda_reference_and_unverified_geralt_callout_are_separate():
     rows = {r["slot"]: r for r in _rows()}
-    # "Move it!" on both sides: the Miranda clip is the take's reference
+    # The missing Geralt line can use Miranda's existing English line as a reference.
     assert rows["inspire.move"]["verdict"] == "same line"
     assert rows["inspire.move"]["reference_for_geralt"].startswith("yes")
-    # Miranda names the teammate ("Arivus!"), Geralt names the heister ("Hoxton.")
-    assert rows["call_teammate.hoxton"]["verdict"] == "name split"
-    assert rows["call_teammate.hoxton"]["reference_for_geralt"] == "—"
+    # New Geralt callout tracks are explicitly pending transcript/listening QA.
+    assert rows["call_teammate.hoxton"]["verdict"] == "unverified"
+    assert rows["call_teammate.hoxton"]["reference_for_geralt"].startswith("pending")
 
 
 def test_a_narrow_label_is_judged_on_the_lines_not_the_label():
@@ -73,10 +75,11 @@ def test_a_narrow_label_is_judged_on_the_lines_not_the_label():
     spot, mark = rows["spot.generic"], rows["mark.generic"]
     assert spot["verdict"] != "wrong slot" and spot["verdict"] != "one side only", spot
     assert mark["verdict"] != "wrong slot" and mark["verdict"] != "one side only", mark
-    # both are still to record, and both have a reference
-    assert spot["geralt_status"] in {"missing", "addition"}
-    assert spot["reference_for_geralt"].startswith(("yes", "partly"))
-    assert mark["reference_for_geralt"].startswith(("yes", "partly"))
+    # Both slots have v2 audio, but no filename-derived text is compared before QA.
+    assert spot["geralt_status"] == "done"
+    assert mark["geralt_status"] == "done"
+    assert spot["reference_for_geralt"].startswith("pending")
+    assert mark["reference_for_geralt"].startswith("pending")
 
 
 def test_every_slot_still_to_record_has_a_verdict_note():

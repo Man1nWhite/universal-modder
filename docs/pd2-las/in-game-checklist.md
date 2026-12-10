@@ -164,20 +164,20 @@ the tracked ones.
    `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the
    `27` Wwise Vorbis IDs remain skipped on the `.stream` layer (covered by the bundled BeardLib
    `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed; `0` `left_vanilla` IDs remain).
-1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
-   2026-11-30, D121).** Extract
+1e. **`Geralt_VO_over_Rust` — full Russian VO restart (rebuilt 2026-12-10).** Extract
    `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`
-   (or `PAYDAY 2\mods\`, never both at once; requires SuperBLT + BeardLib). Play a heist as Rust (or with
-   Rust + Hila + Old Hoxton in the squad): verify Geralt speaks on mask-on (`a01x_any` / `p01`), civilian
-   shouts (`f02x_sin`, 4-take rotation on `f03a_sin`), Inspire (`g18`, 2-take rotation), special marks/kills,
-   calling Hila (`f21ab_sin` -> "Hila.") and calling Old Hoxton (`f21d_sin` -> "Hoxton."), that uncovered
-   Rust lines stay vanilla Rust, that Hila/Old Hoxton keep their own voices, and that Geralt still plays
-   after returning to the main menu and starting a second heist (`Setup:unload_packages` -> `Sound:Open()`).
+   (or `PAYDAY 2\mods\`, never both at once; requires SuperBLT + BeardLib). The pack now uses all
+   187 MP3s from `references/voice/Geralt-Over-Rust VO v2.zip`: 63 bark intents, two teammate-callout
+   intents, 115 event IDs, and every named-enemy take in random pools. The old 36-clip set is no longer
+   shipped. All new rows are `UNVERIFIED`; filename labels are routing hints, not transcript claims.
+   Play as Rust (or with Rust as an AI teammate) and verify the lines are Russian, assignments fit their
+   event contexts, and repeated kills rotate through the Dozer, Cloaker, Medic, Shield, Sniper and Taser
+   pools without losing any recorded variants. Check uncovered Rust events remain vanilla and other
+   heisters keep their own voices.
    **Do at least three menu -> heist -> menu cycles, not one** (D121): BeardLib wraps
-   `SoundDevice.create_source` and `Unit.sound_source` with no guard of its own, so before the fix each
-   cycle stacked another closure and every bark ran the source hooks again per cycle. Listen for a bark
-   that grows louder, doubled or delayed the longer the session runs, and check `mods/logs/` for the same
-   line repeated per cycle. One transition alone cannot show this.
+   `SoundDevice.create_source` and `Unit.sound_source` with no guard of its own. The shipped hook should
+   prevent stacked closures and repeated/doubled barks after transitions. Listen for barks growing louder,
+   doubled or delayed, and check `mods/logs/` for repeated callbacks.
    (The earlier shared-bank `Geralt_VO_over_Rust_Stream` pack was retired and deleted 2026-11-28, D89.)
 1g. **Take variety (D133, updated to exclude `"thermal clip"`).** Eight slots now rotate their
    takes round-robin across their ids, so the same bark triggered repeatedly plays a different clip

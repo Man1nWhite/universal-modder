@@ -56,26 +56,23 @@ def test_the_take_count_matches_the_brief():
             slot, counts[slot], brief_row["record_recommended"])
 
 
-def test_the_sheet_is_not_thinner_than_the_pack_it_imitates():
-    """One take per slot was 75 takes / 56 slots = 1.34, below Miranda's 156 / 85 = 1.84.
-
-    The density is the whole point of a pool: a slot with 73 distinct vanilla lines should
-    not fall back to one clip. Hold the sheet above the Miranda pack's density.
-    """
+def test_the_sheet_is_a_gap_list_not_a_take_density_target():
+    """The new archive already supplies variety; this sheet only plans still-missing slots."""
     rows = _rows()
-    slots = {r["slot"] for r in rows}
-    assert len(rows) / len(slots) >= 1.84, (len(rows), len(slots))
-    assert len(rows) >= 100, len(rows)
+    required = [r for r in brief.table_rows(brief.collect())
+                if r["status"] in {"missing", "addition"}]
+    assert len(rows) == sum(int(r["record_recommended"]) for r in required)
+    assert {r["status"] for r in rows} <= {"missing", "addition"}
 
 
-def test_a_slot_with_lots_of_vanilla_variety_gets_several_takes():
+def test_covered_high_variety_slots_are_not_queued_again():
     counts: dict[str, int] = {}
     for row in _rows():
         counts[row["slot"]] = counts.get(row["slot"], 0) + 1
-    for slot in ("assault.ready", "pager.clear", "curse.shit", "inspire.get_up", "hurt.hit"):
-        assert counts[slot] >= 4, (slot, counts[slot])
-    for slot in ("move.left", "move.in", "mark.generic"):
-        assert counts[slot] >= 2, (slot, counts[slot])
+    assert counts["hurt.hit"] == 4
+    assert counts["inspire.move"] == 3
+    for slot in ("assault.ready", "pager.clear", "curse.shit", "mark.generic"):
+        assert slot not in counts, slot
 
 
 def test_no_slot_asks_for_the_same_line_twice():
@@ -100,13 +97,9 @@ def test_the_alternatives_column_says_how_many_takes_the_slot_wants():
         assert sum(1 for r in _rows() if r["slot"] == slot) == n, slot
 
 
-def test_the_eighteen_names_are_eighteen_takes():
-    names = [r["take"] for r in _rows() if r["slot"] == "call_teammate.hey_you"]
-    assert len(names) == 18
-    assert sorted(names) == sorted(f"{i}/18 {n}" for i, n in enumerate(sheet.NAMES, 1))
-    # the take says the name and nothing else
-    said = {r["suggested_geralt_line"] for r in _rows() if r["slot"] == "call_teammate.hey_you"}
-    assert said == {f"{n}!" for n in sheet.NAMES}
+def test_generic_teammate_callout_is_not_split_into_names():
+    assert not [r for r in _rows() if r["slot"] == "call_teammate.hey_you"]
+    assert len(brief.collect()["takes"]["call_teammate.hey_you"]) == 2
 
 
 def test_every_row_can_be_read_at_a_mic():
@@ -127,28 +120,21 @@ def test_the_why_column_reads_at_a_mic_not_like_a_log():
         assert row["why"], row["slot"]
 
 
-def test_the_eighteen_name_takes_are_not_split_into_alternatives():
-    """A name call is one take per name; the depth bands do not apply."""
-    rows = [r for r in _rows() if r["slot"] == "call_teammate.hey_you"]
-    assert len(rows) == 18
-    assert {r["alternatives_needed"] for r in rows} == {"18"}
-
-
 def test_the_wording_comes_from_the_brief_not_a_copy():
     """No second `SUGGESTED`: the sheet reads the brief's CSV."""
     assert not hasattr(sheet, "SUGGESTED_TWEAKS")
     rows = {r["slot"]: r for r in _rows()}
-    for slot in ("spot.generic", "mark.generic", "assault.ready", "move.on_me"):
+    for slot in ("hurt.hit", "inspire.move", "move.on_me"):
         assert rows[slot]["suggested_geralt_line"], slot
 
 
-def test_the_two_narrow_label_slots_do_not_say_the_label():
-    """`spot.generic` is a reaction and `mark.generic` is about cameras — not "There."/"Camera."."""
+def test_covered_label_sensitive_slots_are_not_requeued_as_new_recordings():
+    """Filename-derived takes remain in the pack; their wording is unverified, not a new script."""
     rows = {r["slot"]: r for r in _rows()}
-    assert "There" not in rows["spot.generic"]["suggested_geralt_line"]
-    assert rows["mark.generic"]["suggested_geralt_line"] != "Camera."
-    assert "camera" in rows["mark.generic"]["suggested_geralt_line"].lower()
-    assert "that" in rows["spot.generic"]["suggested_geralt_line"].lower()
+    assert "spot.generic" not in rows
+    assert "mark.generic" not in rows
+    current = brief.collect()["takes"]
+    assert current["spot.generic"] and current["mark.generic"]
 
 
 def test_the_combined_csv_contains_shared_and_mission_rows():
@@ -158,9 +144,11 @@ def test_the_combined_csv_contains_shared_and_mission_rows():
     mission = [r for r in all_rows if r["bank"] == "robbers_mission_gen"]
     assert [r["order"] for r in shared] == [r["order"] for r in _rows()]
     assert set(all_rows[0]) == set(sheet.CSV_FIELDS)
-    assert len(shared) == len(_rows()) == 146
+    assert len(shared) == len(_rows())
+    assert len(shared) == 44
     assert len(mission) == 230
     assert len({r["id"] for r in mission}) == 230
-    assert {"caution.watch", "call_teammate.hey_you"} <= {r["slot"] for r in shared}
+    assert "caution.wait" in {r["slot"] for r in shared}
+    assert "call_teammate.hey_you" not in {r["slot"] for r in shared}
     assert all(r["slot"] == "" and r["id"] for r in mission)
     assert all(r["slot"] and not r["id"] for r in shared)
