@@ -211,6 +211,8 @@ ALTERNATES: dict[str, list[str]] = {
     "mark.generic": ["“Stay off the cameras.”"],
     "tech.comp": ["“The computer’s down.”"],
     "civ.down": ["“On the floor — now!”", "“Get down on the floor!”"],
+    "loot.secured": ["“Another bag secured!”", "“Got it to the van!”", "“Package is safe!”",
+                     "“That one’s delivered!”", "“Loot’s in!”", "“Secured — next one!”"],
 }
 
 
@@ -262,8 +264,13 @@ def collect() -> dict:
         shipped = takes.get(slot, [])
         span = [d for d in spans.get(slot, []) if d > 0]
 
-        overlong = [t for t in shipped
-                    if span and float(t["duration_s"]) > OVERLONG * pctl(span, 0.90)]
+        # The restarted source set is explicitly unverified. Do not downgrade a take
+        # to "overlong" from duration-only comparisons until its words/intent are
+        # checked; keep the whole pool available for in-game listening review.
+        transcript_verified = all(t["verdict"] != "UNVERIFIED" for t in shipped)
+        overlong = ([t for t in shipped
+                     if span and float(t["duration_s"]) > OVERLONG * pctl(span, 0.90)]
+                    if transcript_verified else [])
         if shipped:
             status = "overlong" if overlong else "done"
         elif ids.get(slot):

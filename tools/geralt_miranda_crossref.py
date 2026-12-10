@@ -22,11 +22,9 @@ Reads only; builds nothing into `dist/` and touches no audio.
 
 Two things this cannot say, and says so in the file:
 
-* Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 36 Russian TTS
-  takes, while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
-  shows Geralt's Russian transcript for shipped takes (or the brief's English
-  suggestion for missing ones), and `verdict` compares Miranda's English pool against
-  Rust's English vanilla lines. `geralt_wording` marks which source `geralt_line` uses.
+* The restarted 187-take Geralt set is explicitly `UNVERIFIED`: `clip_text` is a
+  filename-derived routing hint, not a transcript. Those rows are marked `unverified`
+  here and are never compared with Miranda or Rust wording until ASR/listening QA.
 * Reuse is *not* shipping a Miranda clip in the Geralt pack: it would put Hila's
   voice (or the other teammate's name) in Geralt's mouth. What a matching Miranda
   line gives you is a **reference**: the same idea already recorded in the slot,
@@ -240,7 +238,7 @@ def reference(slot: str, mira_clips: list[str], rust_clips: list[str],
 
 
 VERDICT_ORDER = ["same line", "same idea", "different words", "name split",
-                 "too long", "one side only"]
+                 "too long", "one side only", "unverified"]
 #: verdict -> can Miranda's clip serve as the reference for the next Geralt take?
 REFERENCE = {
     "same line": "yes — the same words, already recorded in the slot",
@@ -249,6 +247,7 @@ REFERENCE = {
     "name split": "no — the name belongs to the speaker",
     "too long": "no — it runs past the slot's vanilla barks",
     "one side only": "—",
+    "unverified": "pending — transcribe/listen before comparing",
 }
 FIT_ORDER = ["her line", "reworded", "new script", "rename", "untested"]
 
@@ -293,12 +292,16 @@ def collect() -> dict:
         if not events:
             continue
         g_takes, m_takes = geralt.get(slot, []), miranda.get(slot, [])
+        g_unverified = any(t.get("verdict") == "UNVERIFIED" for t in g_takes)
         g_clips = [t["clip_text"] for t in g_takes]
         m_clips = [t["clip_text"] for t in m_takes]
         b = brief.get(slot, {})
         if slot == "call_teammate.rust":
             g_line = ""
             g_wording = "vanilla kept"
+        elif g_unverified:
+            g_line = f"{len(g_takes)} take(s); words unverified — filename labels only"
+            g_wording = "unverified filename hint"
         elif g_takes or slot == "call_teammate.hey_you":
             spoken = " | ".join(dict.fromkeys(rust_speech.get(slot, []))) or meta["cut_line"]
             g_line = joined(g_clips) or spoken
@@ -327,13 +330,18 @@ def collect() -> dict:
         # (`reference`, what the session needs). Judged on what the vanilla packs say, never
         # on the cut_line, which is shorthand and narrow (see MISLEADING_LABELS).
         fit_verdict = fit(slot, " | ".join(dict.fromkeys(hila_speech.get(slot, []))), m_line)
-        if status == "skip":
+        if g_unverified:
+            verdict = "unverified"
+            verdict_note = "filename-derived labels are not transcripts; ASR/listening QA is pending"
+        elif status == "skip":
             verdict, verdict_note = "one side only", "one pack has no line in this slot"
         else:
             verdict, verdict_note = reference(slot, m_clips, rust_speech.get(slot, []),
                                              hila_speech.get(slot, []), pool_long)
 
-        if status in {"done"}:
+        if g_unverified:
+            recommendation = "transcribe/listen before comparing with Miranda or Rust"
+        elif status in {"done"}:
             recommendation = "nothing to record — Geralt already ships this slot"
         elif status in {"overlong"}:
             recommendation = "re-record the flagged take for length"
@@ -370,7 +378,8 @@ def collect() -> dict:
             "fit": fit_verdict,
             "verdict": verdict,
             "verdict_note": verdict_note,
-            "reference_for_geralt": ("—" if status in {"done", "overlong", "skip"}
+            "reference_for_geralt": (REFERENCE[verdict] if g_unverified else
+                                     "—" if status in {"done", "overlong", "skip"}
                                      else REFERENCE[verdict]),
             "recommendation": recommendation,
             "note": "; ".join(x for x in (
@@ -467,6 +476,7 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         "name split": "the name belongs to the speaker, not the slot",
         "too long": "every take in the pool runs past the slot's longest bark",
         "one side only": "one pack has no line here",
+        "unverified": "filename hints only; do not compare before transcription/listening QA",
     }
     for v in VERDICT_ORDER:
         add(f"| {v} | {verdicts.get(v, 0)} | {verdict_means[v]} |")

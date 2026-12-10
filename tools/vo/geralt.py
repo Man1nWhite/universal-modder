@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from .config import BeardlibMod  # noqa: E402
 
-GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
+GERALT_ZIP = ROOT / "references/voice/Geralt-Over-Rust VO v2.zip"
 TAKES_CSV = ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
@@ -197,8 +197,7 @@ def render_readme(num_clips: int, num_slots: int, num_events: int) -> str:
     return f"""{MOD_NAME} — PAYDAY 2 Voice Pack
 =================================
 
-Replaces Rust's (`rb16`) combat barks and squad summon callouts with Geralt of Rivia's
-voice while leaving uncovered Rust lines as vanilla Rust audio.
+The restarted Russian Geralt VO pack for Rust (`rb16`), replacing the previous recording set wholesale. It uses all takes from `Geralt-Over-Rust VO v2.zip`; uncovered Rust lines remain vanilla.
 
 Prerequisites
 -------------
@@ -214,19 +213,16 @@ Install (pick ONE folder — do not install in both at once)
       `PAYDAY 2/mods/{MOD_FOLDER}/main.xml` exists.)
   2. Start PAYDAY 2 and play a heist as Rust (or with Rust as an AI / co-op teammate).
 
-What is covered ({num_clips} clips across {num_slots} bark slots + 2 teammate callouts = {num_events} events)
--------------------------------------------------------------------------------------------------------------
-  - 29 combat/stealth bark slots mapped to Rust (`prefix="rb16"`), including `<random>`
-    multi-take rotation on:
-      * `civ.down` (4 takes)
-      * `inspire.faster` (2 takes)
-      * `mask.go` (2 takes)
-  - 2 character-specific teammate summon shouts (`PlayerStandard` `come` shout):
-      * `f21ab_sin` — Geralt calls Hila ("Hila.")
-      * `f21d_sin`  — Geralt calls Old Hoxton ("Hoxton.")
-  - Uncovered Rust lines (heist-specific mission chatter, pagers, etc.) remain vanilla Rust.
-  - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched even
-    when posting the same bark event names.
+What is covered ({num_clips} Russian takes across {num_slots} bark slots + teammate callouts; {num_events} event IDs)
+-----------------------------------------------------------------------------------------------------------------
+  - Action and mission callouts from the new recording batch are routed to their closest
+    existing PAYDAY 2 bark intents; every source take is retained in an event pool.
+  - Multi-take pools include Cloaker, Dozer, Medic, Shield, Sniper, and Taser kill callouts.
+  - Four character-targeted callout takes cover Hila and Old Hoxton; a separate two-take
+    generic attention pool handles the other teammates.
+  - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched.
+  - Takes with `verdict=UNVERIFIED` are not yet ASR/listening-checked; filename labels are
+    routing hints, not claims about exact spoken words.
 
 Why `hooks/beardlib_sound_fix.lua` is included
 ----------------------------------------------
@@ -276,10 +272,17 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
     ]
     seen_redirects: set[tuple[str, str]] = set()
     for group_id, group_rows in groups.items():
-        for row in group_rows:
-            sid = saxutils.quoteattr(row["sound_id"])
+        if len(group_rows) == 1:
+            # A redirect targets the group id; a lone take still needs that alias.
+            row = group_rows[0]
+            sid = saxutils.quoteattr(group_id)
             opath = saxutils.quoteattr(row["ogg_name"])
             lines.append(f"\t\t<sound id={sid} path={opath}/>")
+        else:
+            for row in group_rows:
+                sid = saxutils.quoteattr(row["sound_id"])
+                opath = saxutils.quoteattr(row["ogg_name"])
+                lines.append(f"\t\t<sound id={sid} path={opath}/>")
         if len(group_rows) > 1:
             lines.append(f"\t\t<random id={saxutils.quoteattr(group_id)}>")
             for row in group_rows:
