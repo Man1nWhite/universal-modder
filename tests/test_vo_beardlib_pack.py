@@ -718,6 +718,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         VANILLA_POSTED = {}
         hila_src:post_event("g30x_any")
         hila_src:post_event("f21d_sin")
+        hila_src:post_event("p24") -- Hila's Miranda retreat fallback stays on rb21
         hoxton_src:post_event("f03a_sin")
         hoxton_src:post_event("f21ab_sin")
         cop_src:post_event("g30x_any")
@@ -725,7 +726,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         """
     )
     assert lua.eval("#PLAYED_BUFFERS") == 0
-    assert lua.eval("#VANILLA_POSTED") == 5
+    assert lua.eval("#VANILLA_POSTED") == 6
 
     # 6. Interrupting speech (`PlayerSound:say` calling `_last_speech:stop()`) closes the source cleanly
     lua.execute(

@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -303,6 +304,46 @@ def test_event_ids_are_wwise_event_names_not_voice_line_ids():
     assert [ev for ev in ids if not EVENT_NAME.fullmatch(ev)] == []
     assert [ev for ev in ids if ev.isdigit()] == [], "numeric ids are .stream file names"
     assert [ev for ev in ids if ev in hila_ids] == []
+
+
+def test_geralt_drill_events_follow_their_game_phase():
+    """Completion events must not replay a bark telling the crew to repair or drill."""
+    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
+    by_slot: dict[str, list[dict]] = {}
+    for row in table.rows:
+        by_slot.setdefault(row["slot"], []).append(row)
+
+    assert {r["event_ids"] for r in by_slot["tech.drilling"]} == {"g21"}
+    assert {r["event_ids"] for r in by_slot["tech.fix"]} == {"d04_sin"}
+    assert {r["event_ids"] for r in by_slot["callout.done"]} == {"g22|v07|v23"}
+
+    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
+                 for node in root.findall("./Sounds/redirect")}
+    assert redirects["g21"] == ("geralt_tech_drilling", "rb16")
+    assert redirects["d04_sin"] == ("geralt_tech_fix", "rb16")
+    assert redirects["g22"] == ("geralt_callout_done", "rb16")
+    assert redirects["v07"] == ("geralt_callout_done", "rb16")
+    assert redirects["v23"] == ("geralt_callout_done", "rb16")
+
+
+def test_geralt_hostage_pools_include_all_recorded_takes():
+    """The hostage shouts are event-scoped for Rust, with every available threat take in its pool."""
+    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
+    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
+                 for node in root.findall("./Sounds/redirect")}
+    assert redirects["f02x_sin"] == ("geralt_civ_dontmove", "rb16")
+    assert redirects["f02x_plu"] == ("geralt_civ_dontmove", "rb16")
+    assert redirects["f03a_sin"] == ("geralt_civ_down", "rb16")
+    assert redirects["f03a_plu"] == ("geralt_civ_down", "rb16")
+    assert redirects["f03b_any"] == ("geralt_civ_nophone", "rb16")
+    assert redirects["g27"] == ("geralt_civ_killthreat", "rb16")
+    pool = root.find("./Sounds/random[@id='geralt_civ_killthreat']")
+    assert pool is not None
+    assert [node.attrib["id"] for node in pool.findall("sound")] == [
+        row["sound_id"] for row in table.by_slot["civ.killthreat"]
+    ]
 
 
 def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():

@@ -164,21 +164,31 @@ the tracked ones.
    `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the
    `27` Wwise Vorbis IDs remain skipped on the `.stream` layer (covered by the bundled BeardLib
    `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed; `0` `left_vanilla` IDs remain).
-1e. **`Geralt_VO_over_Rust` — BeardLib `<Sounds>` + XAudio lifecycle fix (2026-11-28, D99; rebuilt
-   2026-11-30, D121).** Extract
-   `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into `PAYDAY 2\assets\mod_overrides\`
-   (or `PAYDAY 2\mods\`, never both at once; requires SuperBLT + BeardLib). Play a heist as Rust (or with
-   Rust + Hila + Old Hoxton in the squad): verify Geralt speaks on mask-on (`a01x_any` / `p01`), civilian
-   shouts (`f02x_sin`, 4-take rotation on `f03a_sin`), Inspire (`g18`, 2-take rotation), special marks/kills,
-   calling Hila (`f21ab_sin` -> "Hila.") and calling Old Hoxton (`f21d_sin` -> "Hoxton."), that uncovered
-   Rust lines stay vanilla Rust, that Hila/Old Hoxton keep their own voices, and that Geralt still plays
-   after returning to the main menu and starting a second heist (`Setup:unload_packages` -> `Sound:Open()`).
-   **Do at least three menu -> heist -> menu cycles, not one** (D121): BeardLib wraps
-   `SoundDevice.create_source` and `Unit.sound_source` with no guard of its own, so before the fix each
-   cycle stacked another closure and every bark ran the source hooks again per cycle. Listen for a bark
-   that grows louder, doubled or delayed the longer the session runs, and check `mods/logs/` for the same
-   line repeated per cycle. One transition alone cannot show this.
-   (The earlier shared-bank `Geralt_VO_over_Rust_Stream` pack was retired and deleted 2026-11-28, D89.)
+1e. **`Geralt_VO_over_Rust` v2 — user-tested 2026-12-10; drill routes corrected in the follow-up build.**
+   Extract `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into
+   `PAYDAY 2\assets\mod_overrides\` (or `PAYDAY 2\mods\`, never both; requires SuperBLT + BeardLib).
+   The user's first test reported Rust on hostage orders, only some civilian-threat lines heard, a repair
+   bark at drill completion, and Miranda's Hila voice on a retreat line. Installed ZIP hash was not
+   measured; the rebuilt pack needs another in-game pass.
+
+   **Drill fix in this build:** `g21` (drill mounted) uses the two `Сверлим!` takes; `d04_sin` (jammed
+   thermal lance) uses the repair pool; `g22` (post-repair) and `v23` (drill done) now use the two-take
+   `Готово!` pool, shared with `v07`. Verify all three phases in game.
+
+   **Hostage routes to check separately:** `f02x_sin/plu` (`civ.dontmove`, 3 takes), `f03a_sin/plu`
+   (`civ.down`, 3), `f03b_any` (`civ.nophone`, 2), and `g27` (`civ.killthreat`, 3) are redirected for
+   Rust (`rb16`). The `civ.killthreat` takes are a random pool, so a short run need not hear all three;
+   LuaJIT tests exercise every take. There are no Geralt takes for `civ.talk` or `civ.ties` in the v2
+   source, so those actions currently fall through to Rust. If a listed event still plays Rust, enable
+   BeardLib's Log Sounds and record its `Incoming sound check: ID … Prefixes …` line.
+
+   A Miranda/Hila retreat bark is expected when **Hila** is the speaker: her existing pack redirects
+   `p24` under `rb21`; Geralt's `p24` redirect is scoped to `rb16` and must not intercept Hila. If
+   Miranda was heard as Rust/the player instead, record which character was speaking and the log line.
+   Also verify mask-on (`a01x_any` / `p01`), Inspire (`g18`), special marks/kills, calls to Hila
+   (`f21ab_sin`) and Old Hoxton (`f21d_sin`), uncovered Rust barks, and three menu → heist → menu
+   cycles to check the BeardLib `Sound:Open()` lifecycle fix. The earlier shared-bank stream pack was
+   retired and deleted 2026-11-28 (D89).
 1g. **Take variety (D133, updated to exclude `"thermal clip"`).** Eight slots now rotate their
    takes round-robin across their ids, so the same bark triggered repeatedly plays a different clip
    each time: `call_teammate.hey_you` (6 x "You"), `move.generic` ("Follow me!" / "Moving out." /

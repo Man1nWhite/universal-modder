@@ -43,7 +43,7 @@ priority,status,slot,slot_uses,rust_line_ids,bark_events,event_means,candidates,
 —,overlong,revive.critical,10,5,1,"s08x_sin = Hang on, I'm reviving you",Reviving,1,1,5,1,,0.75,1.66,1.66,true,2.249,Stay with me.,,"shipped, but 2.249 s against a 0.75-1.66 s slot: re-trim or re-record for length"
 —,overlong,spot.place,5,6,3,"g14 = This is the place; g92 = Found it (Gage Package); v04 = Found it, It's here",This is the place,1,1,4,1,“Here it is.”,0.43,1.01,1.01,true,"1.223, 1.120, 2.584",This is it.,“This is it.” / “Here it is.”,"shipped, but 1.223, 1.120, 2.584 s against a 0.43-1.01 s slot: re-trim or re-record for length"
 —,overlong,tech.drill_jam,11,6,2,d01x_sin = Hear a Drill Jammed; d02x_sin = Drill Jammed again,Drill jam,1,1,6,1,,0.98,2.01,2.01,true,2.659,Drill jammed.,,"shipped, but 2.659 s against a 0.98-2.01 s slot: re-trim or re-record for length"
-—,overlong,tech.fix,8,9,2,g22 = POS Drill (Post drill repair); d04_sin = Thermal Lance Jammed Again,Drill jam/hack pause followup,1,1,9,1,“Someone fix this!” | “Get it working!”,0.45,1.92,1.92,true,"3.037, 1.442",Fix it.,“Fix it!” / “Someone fix this!”,"shipped, but 3.037, 1.442 s against a 0.45-1.92 s slot: re-trim or re-record for length"
+—,overlong,tech.fix,8,9,1,d04_sin = Thermal Lance Jammed Again,Drill jam/hack pause followup,1,1,9,1,“Someone fix this!” | “Get it working!”,0.45,1.92,1.92,true,"3.037, 1.442",Fix it.,“Fix it!” / “Someone fix this!”,"shipped, but 3.037, 1.442 s against a 0.45-1.92 s slot: re-trim or re-record for length"
 —,done,ammo.low,16,14,1,g81x_plu = Need Ammo Bag!,Low ammo,0,0,12,0,,0.84,1.92,1.94,true,2.091,Low ammo.,,shipped
 —,done,assault.incoming,11,7,3,p22 = Police Assault Incoming; g70 = Cops just got here (Third Person); p05 = Cops just got here,Cops arriving,0,0,7,0,,1.06,2.94,2.94,true,"2.094, 2.882, 3.250, 2.277",Cops incoming.,,shipped
 —,done,assault.retreat,5,7,1,"p24 = Alright, back to work (Police assault over)",Cops leaving,0,0,7,0,,0.83,2.19,2.19,true,"1.724, 2.335",They are pulling back.,,shipped
@@ -53,7 +53,7 @@ priority,status,slot,slot_uses,rust_line_ids,bark_events,event_means,candidates,
 —,done,callout.breach,2,0,1,"v14 = Knock Knock, We make our own doors (Blow mission C4)",teammate callout,0,0,0,0,,,,,true,"2.927, 3.207",We make our own doors.,,shipped
 —,done,callout.computer_done,1,0,1,v24 = The Computer is done,teammate callout,0,0,0,0,,,,,true,1.786,The computer is done.,,shipped
 —,done,callout.crowbar_found,2,0,1,v57 = Found Crowbar,teammate callout,0,0,0,0,,,,,true,"1.855, 1.743",Found a crowbar.,,shipped
-—,done,callout.done,2,0,1,"v07 = It's Done, It's finished",teammate callout,0,0,0,0,,,,,true,"1.139, 1.166",It's done.,,shipped
+—,done,callout.done,2,0,3,"g22 = POS Drill (Post drill repair); v07 = It's Done, It's finished; v23 = The Drill is done",teammate callout,0,0,0,0,,,,,true,"1.139, 1.166",It's done.,,shipped
 —,done,callout.door_opened,2,0,1,"v03 = We're in, We're Through",teammate callout,0,0,0,0,,,,,true,"1.259, 1.404","We're in, we're through.",,shipped
 —,done,callout.enough,1,0,1,v47 = Is that enough?,teammate callout,0,0,0,0,,,,,true,1.503,Is that enough?,,shipped
 —,done,callout.escape,1,0,1,"v26 = There's our ride, There's our escape",teammate callout,0,0,0,0,,,,,true,2.223,"There's our ride, our escape.",,shipped
@@ -108,7 +108,7 @@ priority,status,slot,slot_uses,rust_line_ids,bark_events,event_means,candidates,
 —,done,revive.hold,23,27,1,r02a_sin = (Delayed) I'm on my way! (Bot Rescue response),Reviving,0,0,26,0,,0.63,2.37,3.97,true,2.857,I have you.,,shipped
 —,done,revived.thanks,8,8,2,"s05x_sin = Thanks (Helped up); s05b_sin = (Whew, Thanks. You revived me right on time)",Revived,0,0,8,0,,1.12,2.88,2.88,true,1.142,Thank you.,,shipped
 —,done,tech.comp,8,4,2,d03_plu = Hear a Jammed Computer; d04_plu = Computer Jammed Again,Hack paused,0,0,4,0,“The computer’s down.”,1.65,2.71,2.71,true,"2.333, 1.634",Computer jammed.,“Computer's jammed!” / “The computer's down.” — Rust states the fault,shipped
-—,done,tech.drilling,8,8,2,g21 = Drill Mounted; v23 = The Drill is done,Place drill,0,0,8,0,“Drills up.” | “We’re drilling.”,0.43,1.23,1.23,true,"1.230, 1.245",We can cut through,“Drilling.” / “Drill's up.”,shipped
+—,done,tech.drilling,8,8,1,g21 = Drill Mounted,Place drill,0,0,8,0,“Drills up.” | “We’re drilling.”,0.43,1.23,1.23,true,"1.230, 1.245",We can cut through,“Drilling.” / “Drill's up.”,shipped
 —,done,tech.generic,3,10,1,d05 = Generic Shit's broke,Drill jam,0,0,10,0,“Something’s wrong.” | “It won’t budge.”,0.81,3.34,3.34,true,2.454,Something is wrong.,“It's stuck.” / “Something's wrong.”,shipped
 —,done,win.generic,21,28,2,"g24 = Mission Success Lines; v08 = DONE, We're done",Victory,0,0,27,0,,0.86,3.53,4.69,true,"1.897, 2.358, 3.204, 1.834",Clean work.,,shipped
 —,skip,call_teammate.rust,8,0,1,f21w_sin = ?,Call Rust,0,0,0,0,,,,,false,,Rust.,,"the player is Rust, and the game blanks a heister's call to himself"
