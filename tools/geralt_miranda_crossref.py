@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Write the **Miranda ↔ Geralt cross-reference**: Rust's barks against Miranda's.
 
-Rust (`Geralt_VO_over_Rust`) and Hila (`Miranda_Lawson_VO_over_Hila_Stream`) answer
-one slot table (`voice_lines_vox/shared/slots.csv`), so every slot has two answers
-already on disk. This script puts them side by side and writes the table a
-recording session works from:
+Rust (`Geralt_VO_over_Rust`) and Hila (`Miranda_Lawson_VO_over_Hila_Stream`) share
+`voice_lines_vox/shared/slots.csv`, so their existing takes can be compared slot by slot;
+missing Geralt takes remain explicit. This script puts them side by side and writes the table
+a recording session works from:
 
     voice_lines_vox/miranda_geralt_crossref.csv    one row per slot
     voice_lines_vox/GERALT_MIRANDA_CROSSREF.md     the same, grouped, with what to do
@@ -22,11 +22,12 @@ Reads only; builds nothing into `dist/` and touches no audio.
 
 Two things this cannot say, and says so in the file:
 
-* Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 36 Russian TTS
+* Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 187 Russian v2
   takes, while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
   shows Geralt's Russian transcript for shipped takes (or the brief's English
   suggestion for missing ones), and `verdict` compares Miranda's English pool against
-  Rust's English vanilla lines. `geralt_wording` marks which source `geralt_line` uses.
+  Rust's English vanilla lines. These are machine transcripts, not ear verification;
+  `geralt_wording` marks which source `geralt_line` uses.
 * Reuse is *not* shipping a Miranda clip in the Geralt pack: it would put Hila's
   voice (or the other teammate's name) in Geralt's mouth. What a matching Miranda
   line gives you is a **reference**: the same idea already recorded in the slot,
@@ -81,6 +82,9 @@ NAMES = [
     "sokol", "sydney", "tony", "wick", "wolf",
 ]
 NAME_SLOTS = {"call_teammate.hila", "call_teammate.hoxton", "call_teammate.rust"}
+#: Geralt-only aliases: f40_any is tracked as `civ.talk` in the shared map, but is the
+#: civilian `escort_keep/escort_go` event and routes through the `move.this_way` take.
+GERALT_SLOT_ALIASES = {"civ.talk": "move.this_way"}
 
 #: Slots whose cut_line is narrower than the events they serve. The verdict is computed
 #: against what **vanilla Hila and Rust actually say** in the slot (`shared/cuts.csv`,
@@ -91,8 +95,8 @@ MISLEADING_LABELS = {"spot.generic", "mark.generic"}
 
 #: Hand-written notes for rows a rule cannot explain.
 NOTES = {
-    "call_teammate.hey_you": "Miranda ships the generic \"Hey!\"; the 18 names are a separate, "
-                             "optional batch (one take per name), not what the slot's IDs need today",
+    "call_teammate.hey_you": "Hila has a generic shared-slot take (\"Hey!\"); Geralt v2 has a separate generic direct-event take (\"Эй, ты!\") for `whistling_attention|f41_any`. "
+                             "It is not counted as covering the shared slot's 159 Rust IDs or 18 name takes; that mapping is unverified and needs review before any routing change.",
     "call_teammate.hoxton": "Miranda names the player's teammate (Arivus = Old Hoxton); Geralt "
                             "ships the name of the heister he is calling (Hoxton)",
     "call_teammate.rust": "Miranda calls \"Geralt!\" when Rust is the teammate; the Geralt pack "
@@ -104,6 +108,9 @@ NOTES = {
                     "codes are generic Look Out!/Watch out!, so both a camera warning and a "
                     "generic warning are in-register",
     "revive.critical": "Miranda's clip is a full sentence; the slot's Rust barks run 0.75-1.66 s",
+    "move.this_way": "Geralt's v2 ‘Следуй за мной!’ take now answers the confirmed PlayerStandard civilian-escort events `f41_sin/plu` and `f40_any` (`escort_keep/escort_go`) on Rust only; teammate-follow `f21*` and generic squad `f38_any` remain untouched.",
+    "move.generic": "The v2 source named `move.generic` says ‘Следуй за мной!’ and is routed to the confirmed civilian-escort slot `move.this_way`; the vanilla straight-ahead `g12/g19` slot therefore remains uncovered.",
+    "civ.talk": "The shared slot labels `f40_any` as `civ.talk`, but the event catalogue and PlayerStandard notes identify it as the civilian escort `escort_keep/escort_go` (“Get Moving!”) event. Geralt covers it through the `move.this_way` “Follow me” take on Rust; this is not a separate interrogation recording.",
 }
 
 #: Text normalisation: case, apostrophes, contractions, the packs' spellings.
@@ -293,13 +300,25 @@ def collect() -> dict:
         if not events:
             continue
         g_takes, m_takes = geralt.get(slot, []), miranda.get(slot, [])
+        # Keep the generic `whistling_attention|f41_any` direct callout separate from the
+        # shared per-heister name slot until their equivalence is verified.
+        if slot == "call_teammate.hey_you":
+            g_takes = [t for t in g_takes if t["kind"] == "slot"]
+        if not g_takes and slot in GERALT_SLOT_ALIASES:
+            alias_slot = GERALT_SLOT_ALIASES[slot]
+            event_set = set(events)
+            g_takes = [t for t in geralt.get(alias_slot, [])
+                       if event_set.intersection(t["event_ids"].split("|"))]
         g_clips = [t["clip_text"] for t in g_takes]
         m_clips = [t["clip_text"] for t in m_takes]
         b = brief.get(slot, {})
         if slot == "call_teammate.rust":
             g_line = ""
             g_wording = "vanilla kept"
-        elif g_takes or slot == "call_teammate.hey_you":
+        elif slot == "call_teammate.hey_you" and not g_takes:
+            g_line = "18 name takes pending; generic direct callout is separate"
+            g_wording = "unverified shared-slot mapping"
+        elif g_takes:
             spoken = " | ".join(dict.fromkeys(rust_speech.get(slot, []))) or meta["cut_line"]
             g_line = joined(g_clips) or spoken
             g_wording = ("whisper-ru" if any(g_clips)
@@ -434,8 +453,8 @@ def render_markdown(rows: list[dict], data: dict) -> str:
         "The table is [`miranda_geralt_crossref.csv`](miranda_geralt_crossref.csv) — one row per "
         "slot, Miranda's clips beside Geralt's.\n")
     shipping = by_status.get("done", 0) + by_status.get("overlong", 0)
-    add(f"Rust and Hila answer the same `shared/slots.csv`, so every slot already has two answers on "
-        f"disk. `{shipping}` slots ship a Geralt take; **`{len(todo)}` still need one — "
+    add(f"Rust and Hila share the same `shared/slots.csv`; coverage differs by slot. "
+        f"`{shipping}` slots now have a Geralt take; **`{len(todo)}` still need one — "
         f"`{len(with_ref)}` of them have a Miranda clip worth playing as the reference, "
         f"`{len(no_ref)}` have none.**\n")
 

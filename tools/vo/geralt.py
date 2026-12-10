@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from .config import BeardlibMod  # noqa: E402
 
-GERALT_ZIP = ROOT / "references/voice/GERALT VOICE (PAYDAY 2).zip"
+GERALT_ZIP = ROOT / "references/voice/Geralt-Over-Rust VO v2.zip"
 TAKES_CSV = ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
@@ -214,19 +214,21 @@ Install (pick ONE folder — do not install in both at once)
       `PAYDAY 2/mods/{MOD_FOLDER}/main.xml` exists.)
   2. Start PAYDAY 2 and play a heist as Rust (or with Rust as an AI / co-op teammate).
 
-What is covered ({num_clips} clips across {num_slots} bark slots + 2 teammate callouts = {num_events} events)
--------------------------------------------------------------------------------------------------------------
-  - 29 combat/stealth bark slots mapped to Rust (`prefix="rb16"`), including `<random>`
-    multi-take rotation on:
-      * `civ.down` (4 takes)
-      * `inspire.faster` (2 takes)
-      * `mask.go` (2 takes)
-  - 2 character-specific teammate summon shouts (`PlayerStandard` `come` shout):
-      * `f21ab_sin` — Geralt calls Hila ("Hila.")
-      * `f21d_sin`  — Geralt calls Old Hoxton ("Hoxton.")
-  - Uncovered Rust lines (heist-specific mission chatter, pagers, etc.) remain vanilla Rust.
+Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots plus direct Rust callouts; {num_events} event redirects)
+---------------------------------------------------------------------------------------------------------------------------------------
+  - The v2 archive is the sole active audio source: every source MP3 is included once;
+    no takes from the superseded Geralt archive are mixed into this pack.
+  - `<random>` selects one member of each multi-take pool per trigger; it does not
+    guarantee round-robin variety, so repeats are possible. All named-special kill takes
+    remain in their pools: Cloaker (5), Dozer (7), Medic (6), Shield (3), Sniper (4), Taser (5).
+  - Civilian escort events (`f40_any`, `f41_sin`, `f41_plu`) use Geralt's `Follow me` take;
+    the generic and named teammate-follow routes are kept separate.
+  - Additional Rust callouts cover teammate summons, stealth markers, movement, doors,
+    search, loot, mission chatter, pagers, and equipment responses.
+  - Uncovered Rust lines (including heist-specific chatter without a mapped event) remain
+    vanilla Rust audio.
   - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched even
-    when posting the same bark event names.
+    when posting an event also redirected for Rust.
 
 Why `hooks/beardlib_sound_fix.lua` is included
 ----------------------------------------------

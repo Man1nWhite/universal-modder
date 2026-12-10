@@ -6,9 +6,12 @@ pack, and what would it take to ship them?"* It does not change the pack. The re
 
 ## What is missing
 
-Rust has **230 lines** in `soundbanks/streamed/robbers_mission_gen/`. The shipped
-`Geralt_VO_over_Rust.zip` reaches **none** of them: it is a BeardLib `<Sounds>` pack of 36 OGGs and
-45 `<redirect id=EVENT prefix="rb16"/>` entries across 31 intents, and the mission bank has no events to redirect.
+Rust has **230 numeric IDs** in `soundbanks/streamed/robbers_mission_gen/`. The active
+`Geralt_VO_over_Rust.zip` is now built from all 187 MP3s in `Geralt-Over-Rust VO v2.zip` and has
+139 unique BeardLib event redirects across 59 shared-slot groups and 30 direct-event groups.
+Two direct groups have mission labels (`v50`, `v56`), but those are event-level callouts, not writes
+to the 230 numeric IDs; the `robbers_mission_gen` files remain uncovered. That bank has no event
+names to redirect by ID.
 
 That is not an oversight in the recording plan — it is a difference in route. `shared/slots.csv`
 slots are keyed by **event code** (`f21d_sin`, `v32`), and one clip fills every ID in the slot. A
@@ -26,7 +29,7 @@ D138, and the Hila pack uses it:
 | bark bank | `char_hila` | `char_rust` |
 | mission bank | `robbers_mission_gen` | `robbers_mission_gen` |
 | mission ids written | **202** | **0** |
-| mission takes | 67 over 41 slots | 0 |
+| `robbers_mission_gen` ID-keyed takes | 67 over 41 slots | 0 (the 187-OGG v2 pack separately redirects 2 event-level mission-labeled callouts) |
 
 Adding a second `ExtraStreamBank(bank="soundbanks/streamed/robbers_mission_gen", …)` to a Rust
 `StreamMod` is the same wiring the Hila pack already does. **No new mechanism is needed.**

@@ -6,8 +6,8 @@ columns (`AUTHORING_SCHEMA`) plus 8 shipped-clip Whisper verification columns
 packs append the 5 routing columns in `BEARDLIB_COLS`). A slot may carry
 several takes (`take_index` 1..N, gapless, in row order); the builders cycle
 them for variety (round-robin across ids on the stream route, `<random>` on the
-BeardLib route). Rows whose `kind` is not `slot` (Geralt's two summon callouts)
-are carried through as callouts instead of takes.
+BeardLib route). Rows whose `kind` is not `slot` (Geralt's direct event-callout pools)
+are carried through as callouts instead of shared-slot takes.
 """
 from __future__ import annotations
 

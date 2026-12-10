@@ -5,8 +5,7 @@ The recording brief (`tools/geralt_rust_record_brief.py`) answers *coverage* —
 take and which does not. This sheet answers the session's question instead: **pick up a mic, what
 do I say, how long, and how many times.** They are different tables on purpose:
 
-* one row per **take**, not per slot, so `call_teammate.hey_you` is 18 rows and a two-take
-  redo is two rows;
+* one row per **take**, not per slot; a pool redo is split into one row per flagged take;
 * `rust_line_examples` is what vanilla Rust actually says in that slot (Whisper drafts from
   `vo_master/char_rust.csv`) — the intent to beat, not the slot's label;
 * `suggested_geralt_line` is written against those lines, not against the label, because the
@@ -81,12 +80,7 @@ BATCHES = [
 
 #: The sheet does not hold a second copy of the wording: `SUGGESTED` in
 #: `tools/geralt_rust_record_brief.py` is the one source, and this sheet reads it through
-#: `geralt_recording_needs.csv`. This dict only adds a session note where the brief has none.
-RECORDING_NOTES: dict[str, str] = {
-    "civ.down": "the four shipped takes run 1.9-3.6 s against a 0.57-1.82 s slot; two are re-dos",
-    "civ.dontmove": "the shipped take is 6.26 s (a whole speech) against a 0.76-2.00 s slot",
-}
-
+#: `geralt_recording_needs.csv`. Length-redo notes are derived from that table, not hard-coded.
 #: Slots where the brief's suggested line already matches Rust's lines; used as the fallback.
 DEFAULT_DELIVERY = "shouted, one breath"
 
@@ -116,8 +110,12 @@ def first_examples(lines: list[str], limit: int = 3) -> str:
 def recording_why(row: dict, base: str) -> str:
     """The brief's `why` is written for a coverage ledger; this one is read at a mic."""
     status, n_ids, events = row["status"], int(row["rust_line_ids"] or 0), row["bark_events"]
+    if status == "overlong":
+        lo, hi = row["vanilla_len_lo_s"] or "?", row["vanilla_len_hi_s"] or "?"
+        return (f"the active takes exceed the {lo}-{hi} s slot window; re-trim or re-record "
+                "only the variants flagged for length")
     if row["slot"].startswith("call_teammate"):
-        return "a name call, nothing else; the routing needs one slot per name"
+        return "a name call, nothing else; a per-heister split needs its own routing"
     if status == "addition":
         return "Rust has no line here, but the event fires on him: nothing is being replaced"
     if not n_ids:
@@ -132,41 +130,49 @@ def _strip_quotes(text: str) -> str:
 def variant_lines(row: dict) -> list[str]:
     """Every line the slot should be recorded with, in recording order.
 
-    The brief writes the first take in `suggested_geralt_line` (opinion first, reason after an
-    em dash, alternates split by a quoted "/") and the rest in `alternate_lines`. The sheet
-    needs them flat: one entry per take, never the same words twice.
+    The brief writes the suggestion in `suggested_geralt_line` (reason after an em dash) and
+    other pool lines in `alternate_lines`. For new pools, the sheet uses distinct wording. A
+    length-redo row refers to a specific active variant, so its approved suggestion may repeat
+    when there are more flagged variants than available short alternatives.
     """
-    note = RECORDING_NOTES.get(row["slot"])
     text = clean(row["suggested_geralt_line"])
     if not text:
-        # a re-done slot has no suggestion: it re-says what vanilla says, shorter
+        # A re-done slot can have no authored suggestion. Reuse its short vanilla cue, not a
+        # production note such as "shorter this time" in the words spoken at the mic.
         alts = [_strip_quotes(clean(a)) for a in (row.get("alternate_lines") or "").split(" | ")]
-        alts = [a for a in alts if a]
-        return alts or [f"{row['cut_line'].rstrip('.')} — shorter this time"]
-    # the line itself may contain an em dash ("Cameras — stay off them"), so split on the last
-    line, dash, reason = text.rpartition(" — ")
-    if dash and RECORDING_NOTES.get(row["slot"]):
-        line = text                     # a recording note replaces the brief's reason
+        out = [a for a in alts if a]
+        if not out:
+            cue = _strip_quotes(clean(row["cut_line"].rstrip(".")))
+            out = [cue] if cue else []
     else:
-        line = line if dash else text
-    # A "/" in the brief is "either wording will do for take 1": a hint, not two recordings.
-    # Take the first, so take 1 is one line and the added alternates are the later rows.
-    line = line.split(" / ")[0]
-    out = [_strip_quotes(line)] if _strip_quotes(line) else []
-    for alt in (row.get("alternate_lines") or "").split(" | "):
-        alt = _strip_quotes(clean(alt))
-        # take 1 may already be this line (the brief's "A / B" and the alternates overlap)
-        if alt and alt not in out:
-            out.append(alt)
-    # de-duplicate while keeping order: two takes of the same words are a wasted take
-    return list(dict.fromkeys(out)) or ([note] if note else [])
+        # The line may contain an em dash ("Cameras — stay off them"), so split at the last
+        # em dash, where the brief puts any explanation. A pure line with no explanation stays whole.
+        line, dash, _reason = text.rpartition(" — ")
+        if not dash:
+            line = text
+        options = line.split(" / ") if row.get("status") == "overlong" else [line.split(" / ")[0]]
+        out = [_strip_quotes(clean(option)) for option in options]
+        out = [line for line in out if line]
+        for alt in (row.get("alternate_lines") or "").split(" | "):
+            alt = _strip_quotes(clean(alt))
+            # take 1 may already be this line (the brief's "A / B" and the alternates overlap)
+            if alt and alt not in out:
+                out.append(alt)
+    # New pools require distinct lines. For an overlong pool, each numbered row replaces a
+    # particular active variant; if the slot has fewer short wordings than flagged variants,
+    # repeat the approved suggestion rather than fabricate a second source of copy.
+    out = list(dict.fromkeys(out))
+    wanted = int(row.get("record_recommended") or 0)
+    if row.get("status") == "overlong" and wanted > len(out) and out:
+        out.extend(out[i % len(out)] for i in range(wanted - len(out)))
+    return out
 
 
 def suggested(row: dict) -> tuple[list[str], str]:
     """The slot's lines (first = the brief's suggestion) and the reason to show."""
     text = clean(row["suggested_geralt_line"])
     _, dash, reason = text.rpartition(" — ")
-    note = RECORDING_NOTES.get(row["slot"]) or (reason if dash else "") or clean(row.get("why", ""))
+    note = (reason if dash else "") or clean(row.get("why", ""))
     return variant_lines(row), note
 
 
@@ -189,9 +195,9 @@ def collect() -> dict:
         if status == "done" or status == "skip":
             continue
         lines, _ = suggested(row)
-        why = RECORDING_NOTES.get(slot) or recording_why(row, "")
+        why = recording_why(row, "")
         if not lines:
-            lines = [f"{row['cut_line'].rstrip('.')} — shorter this time (redo)"]
+            lines = [_strip_quotes(clean(row["cut_line"].rstrip(".")))]
         examples = first_examples(rust.get(slot, []))
         events = clean(row["event_means"]).replace("; ", " / ")
         if why and why[0].islower():
@@ -219,8 +225,8 @@ def collect() -> dict:
                              "rust_line_examples": name,   # the ID is the name alone
                              "take": f"{i}/18 {name}",
                              "suggested_geralt_line": f"{name}!",
-                             "why": "the name alone, one take per name; a routing split per "
-                                    "name, not an extra recording"})
+                             "why": "the name alone, one take per heister; keep this open "
+                                    "until the shared-slot mapping is verified and route each name"})
         else:
             n = int(row["record_recommended"]) or 1
             # one row per take, each with its own line: a pool of the same words is a wasted take
@@ -286,16 +292,17 @@ def render(rows: list[dict]) -> str:
         "The combined [`geralt_recording_takes.csv`](geralt_recording_takes.csv) has the shared-bank "
         "take plan and the mission-bank ID queue.\n")
     slots = len({r["slot"] for r in rows})
-    add(f"`{len(rows)}` takes across `{slots}` slots and `{sum(1 for b in batches if b)}` batches — "
-        f"`{len(rows) / slots:.2f}` per slot, above the Miranda pack's `156 / 85 = 1.84`, because the "
-        f"variety is the point: one take per slot came to `75`, and it left Geralt repeating a single "
-        f"clip for up to `73` vanilla lines (`assault.ready`). The companion "
-        f"[recording brief](GERALT_RECORDING_BRIEF.md) answers *coverage*; this answers *the "
-        f"session*: what to say, how long, how often the take will be heard.\n")
+    add(f"`{len(rows)}` takes across `{slots}` slots and `{sum(1 for b in batches if b)}` batches are "
+        f"still missing or flagged for length. The active v2 archive already supplies 187 takes; "
+        f"this sheet only plans gaps and specific overlong variants, not extra recordings for slots "
+        f"the source already covers. The companion [recording brief](GERALT_RECORDING_BRIEF.md) "
+        f"answers *coverage*; this answers *the session*: what to say, how long, and how often the "
+        f"take will be heard.\n")
     add("`Alternatives wanted` is how many takes the slot asks for — the band rule that sets it "
         "lives in [the brief](GERALT_RECORDING_BRIEF.md) and is not repeated here, so the two cannot "
-        "disagree. Each take is a *different line*: a pool of the same words recorded twice is one "
-        "take and one wasted trip.\n")
+        "disagree. New pools use distinct lines. A `(redo)` row replaces one active variant flagged "
+        "for length; when the slot has fewer short suggestions than flagged variants, the wording "
+        "may repeat, but each row is a separate variant to shorten or re-record.\n")
     add("**Read `rust_line_examples` before `suggested_geralt_line`.** It is what vanilla Rust says "
         "in the slot (Whisper drafts), and on a handful of slots the label is a worse guide than the "
         "lines — `spot.generic` is a reaction (`What's that?`), not a spot call, and "

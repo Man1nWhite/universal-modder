@@ -31,6 +31,20 @@ def test_the_brief_and_its_csv_are_current(capsys):
     assert brief.main(["--check"]) == 0, capsys.readouterr().out
 
 
+def test_civilian_escort_alias_is_covered_without_a_second_physical_take():
+    data = brief.collect()
+    raw = {r["slot"]: r for r in data["rows"]}["civ.talk"]
+    row = {r["slot"]: r for r in _rows()}["civ.talk"]
+    assert raw["status"] == "done"
+    assert raw["route_alias_from"] == "move.this_way"
+    assert raw["route_alias_events"] == ["f40_any"]
+    assert raw["shipped"][0]["source_file"] == "Геральт-move.generic.mp3"
+    assert row["suggested_geralt_line"] == ""
+    assert row["alternate_lines"] == ""
+    assert "f40_any" in row["why"] and "move.this_way" in row["why"]
+    assert data["takes"]["civ.talk"] == data["takes"]["move.this_way"]
+
+
 def test_every_slot_with_an_event_is_one_row():
     data = brief.collect()
     rows = {r["slot"] for r in data["rows"]}
@@ -54,9 +68,21 @@ def test_a_slot_with_rust_lines_and_no_take_is_missing():
     data = brief.collect()
     by_slot = {r["slot"]: r for r in data["rows"]}
     for slot, meta in data["slots"].items():
-        if slot in data["takes"] or not meta["event_ids"]:
+        if not meta["event_ids"]:
             continue
         row = by_slot[slot]
+        # The v2 direct generic take is kept as a callout, not used as evidence that the
+        # shared name slot's 159 Rust IDs are covered by the 18 per-heister variants.
+        if slot == "call_teammate.hey_you":
+            assert row["status"] == "missing"
+            assert int(row["record_min"]) == int(row["record_recommended"]) == 18
+            assert not row["shipped"]
+            direct = [r for r in data["takes"][slot] if r["kind"] == "callout"]
+            assert len(direct) == 1
+            assert direct[0]["event_ids"] == "whistling_attention|f41_any"
+            continue
+        if slot in data["takes"]:
+            continue
         if row["rust_line_ids"]:
             assert row["status"] == "missing", slot
         elif slot == "call_teammate.rust":
@@ -69,9 +95,10 @@ def test_the_totals_match_the_tables():
     data = brief.collect()
     rows = _rows()
     todo = [r for r in rows if r["status"] in {"missing", "addition"}]
-    shipping = {s for s in set(data["takes"]) & set(data["slots"])}
-    assert len(todo) == len(data["slots"]) - len(shipping) - 1   # minus call_teammate.rust
-    # 18 named teammate calls are one take each; every other slot is at least one take
+    covered = {r["slot"] for r in data["rows"]
+               if r["slot"] in data["slots"] and r["status"] in {"done", "overlong"}}
+    assert len(todo) == len(data["slots"]) - len(covered) - 1   # minus call_teammate.rust
+    # 18 named teammate calls are one take each; every other missing/addition slot is at least one.
     assert sum(int(r["record_min"]) for r in todo) >= len(todo) - 1 + 18
 
 
@@ -92,10 +119,10 @@ def test_every_name_call_is_one_take_each():
 
 
 def test_an_overlong_take_is_flagged_for_a_redo():
-    """A shipped take well past its slot's vanilla length is a recording to redo."""
+    """Only active v2 takes beyond the slot window are queued for a length redo."""
     rows = {r["slot"]: r for r in _rows()}
-    assert rows["civ.dontmove"]["status"] == "overlong"
     assert rows["civ.down"]["status"] == "overlong"
+    assert rows["civ.dontmove"]["status"] == "done"
     assert rows["ammo.low"]["status"] == "done"
 
 
@@ -122,7 +149,7 @@ def test_every_slot_that_wants_several_takes_has_that_many_lines():
     """`SUGGESTED` is take 1; `ALTERNATES` must supply the rest, or the sheet cannot fill a row."""
     rows = {r["slot"]: r for r in _rows()}
     for slot, row in rows.items():
-        if slot == "call_teammate.hey_you":
+        if row["status"] not in {"missing", "addition"} or slot == "call_teammate.hey_you":
             continue
         wanted = int(row["alternatives_wanted"])
         if wanted <= 1:

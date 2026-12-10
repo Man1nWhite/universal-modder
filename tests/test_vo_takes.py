@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -45,8 +46,21 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 36, "slots": 29,
-               "pools": {"civ.down": 4, "inspire.faster": 2, "mask.go": 2}},
+    "geralt": {"rows": 187, "slots": 59,
+               "pools": {
+                   "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 3,
+                   "civ.down": 3, "civ.killthreat": 3, "civ.nophone": 2,
+                   "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
+                   "curse.shit": 4, "inspire.faster": 2, "kill.cloaker": 5,
+                   "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
+                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 8,
+                   "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
+                   "move.go": 3, "move.hold": 2, "move.in": 2,
+                   "move.left": 2, "move.right": 2, "move.up": 2,
+                   "pager.clear": 5, "spot.place": 3, "tech.comp": 2,
+                   "tech.drilling": 2, "tech.fix": 2, "win.generic": 4,
+               }},
+
 }
 
 
@@ -136,23 +150,29 @@ def test_hila_rows_join_the_shared_event_table():
     assert sum(len(v) for v in picks.values()) == len(rows)
 
 
-def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
+def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv)
-    assert len(table.rows) == 36
+    assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
+    assert len(table.rows) == 187
 
     import zipfile
 
     with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zf:
-        archive_mp3s = set(zf.namelist())
-    assert len(archive_mp3s) == 36
+        archive_mp3s = {n for n in zf.namelist() if n.lower().endswith(".mp3")}
+    assert len(archive_mp3s) == 187
     assert {r["source_file"] for r in table.rows} == archive_mp3s
+    assert len({r["source_file"] for r in table.rows}) == 187
+    assert all("Geralt-Over-Rust VO v2.zip" in r["note"] for r in table.rows)
+    assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
+    assert sum("-2026-" in r["source_file"] for r in table.rows) == 93
 
     slot_events = takes.load_slot_events()
-
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len({r["slot"] for r in slot_rows}) == 29
-    assert len(table.callouts) == 2
+    assert len(slot_rows) == 135
+    assert len({r["slot"] for r in slot_rows}) == 59
+    assert len(table.callouts) == 52
+    assert len({r["slot"] for r in table.callouts}) == 30
 
     by_intent: dict[str, list[dict]] = {}
     for r in table.rows:
@@ -164,17 +184,40 @@ def test_geralt_takes_cover_the_source_archive_and_join_slot_events():
             assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
             assert not ev.isdigit()
 
+    # Every shared slot uses its canonical redirect list, plus only the reviewed
+    # Geralt-specific escort alias: f40_any is the PlayerStandard escort_keep/
+    # escort_go event. The f21* and f38_any squad-follow events stay untouched.
+    # Direct callouts use a separate event group and cannot shadow another route.
+    geralt_slot_aliases = {"move.this_way": ["f40_any"]}
+    group_events = set()
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
         assert primary["take_index"] == "1"
-        assert primary["event_ids"] == "|".join(slot_events[slot])
+        expected_events = slot_events[slot] + geralt_slot_aliases.get(slot, [])
+        assert primary["event_ids"] == "|".join(expected_events)
+        assert {r["event_ids"] for r in by_intent[slot]} == {primary["event_ids"]}
+        group_events.add(("slot", slot, primary["event_ids"]))
+    for slot, rows in by_intent.items():
+        if rows[0]["kind"] == "callout":
+            assert len({r["event_ids"] for r in rows}) == 1, slot
+            group_events.add(("callout", slot, rows[0]["event_ids"]))
+    redirected = {}
+    for _kind, slot, event_ids in group_events:
+        for ev in event_ids.split("|"):
+            assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
+            redirected[ev] = slot
+    assert len(redirected) == 139
 
-    # Character-specific summon callouts (PlayerStandard voice_type == "come")
+    # Keep every recorded variation for the six named-special opponents.
+    assert {slot: len(table.by_slot[slot]) for slot in
+            ("kill.cloaker", "kill.dozer", "kill.medic", "kill.shield", "kill.sniper", "kill.taser")} == {
+                "kill.cloaker": 5, "kill.dozer": 7, "kill.medic": 6,
+                "kill.shield": 3, "kill.sniper": 4, "kill.taser": 5,
+            }
+
+    # Character-specific summon callouts (PlayerStandard voice_type == "come").
     assert by_intent["call_teammate.hila"][0]["event_ids"] == "f21ab_sin"
     assert by_intent["call_teammate.hoxton"][0]["event_ids"] == "f21d_sin"
-
-    # 45 bark events redirected at Rust in all (the LuaJIT suite fires each one)
-    assert len({ev for r in table.rows for ev in r["event_ids"].split("|") if ev}) == 45
 
 
 def test_hila_whisper_report_is_recorded_per_take():
@@ -266,6 +309,62 @@ def test_event_ids_are_wwise_event_names_not_voice_line_ids():
     assert [ev for ev in ids if not EVENT_NAME.fullmatch(ev)] == []
     assert [ev for ev in ids if ev.isdigit()] == [], "numeric ids are .stream file names"
     assert [ev for ev in ids if ev in hila_ids] == []
+
+
+def test_geralt_drill_events_follow_their_game_phase():
+    """Completion events must not replay a bark telling the crew to repair or drill."""
+    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
+    by_slot: dict[str, list[dict]] = {}
+    for row in table.rows:
+        by_slot.setdefault(row["slot"], []).append(row)
+
+    assert {r["event_ids"] for r in by_slot["tech.drilling"]} == {"g21"}
+    assert {r["event_ids"] for r in by_slot["tech.fix"]} == {"d04_sin"}
+    assert {r["event_ids"] for r in by_slot["callout.done"]} == {"g22|v07|v23"}
+
+    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
+                 for node in root.findall("./Sounds/redirect")}
+    assert redirects["g21"] == ("geralt_tech_drilling", "rb16")
+    assert redirects["d04_sin"] == ("geralt_tech_fix", "rb16")
+    assert redirects["g22"] == ("geralt_callout_done", "rb16")
+    assert redirects["v07"] == ("geralt_callout_done", "rb16")
+    assert redirects["v23"] == ("geralt_callout_done", "rb16")
+
+
+def test_geralt_hostage_pools_include_all_recorded_takes():
+    """Hostage calls use the Rust route; escort events stay separate from squad follow calls."""
+    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
+    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
+                 for node in root.findall("./Sounds/redirect")}
+
+    # PlayerStandard's f41 events are civilian escort; f40 is the related
+    # escort_keep/escort_go "Get Moving!" event. The general f21*/f38 follow
+    # events summon squadmates, so the Geralt escort take must not claim them.
+    for event in ("f41_sin", "f41_plu", "f40_any"):
+        assert redirects[event] == ("geralt_move_this_way", "rb16")
+    assert "f21a_sin" not in redirects
+    assert "f38_any" not in redirects
+    # Same event family, different suffix/context: the generic whistle call remains separate.
+    assert redirects["f41_any"] == ("geralt_call_teammate_hey_you", "rb16")
+
+    threat_slots = {
+        "civ.dontmove": ("f02x_sin", "f02x_plu"),
+        "civ.down": ("f03a_sin", "f03a_plu"),
+        "civ.nophone": ("f03b_any",),
+        "civ.killthreat": ("g27",),
+    }
+    for slot, events in threat_slots.items():
+        rows = table.by_slot[slot]
+        group_id = rows[0]["group_id"]
+        for event in events:
+            assert redirects[event] == (group_id, "rb16")
+        pool = root.find(f"./Sounds/random[@id='{group_id}']")
+        assert pool is not None, slot
+        assert [node.attrib["id"] for node in pool.findall("sound")] == [
+            row["sound_id"] for row in rows
+        ], slot
 
 
 def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():

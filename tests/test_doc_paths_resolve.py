@@ -180,9 +180,9 @@ COUNTED = [
     ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
      "packs/rust_geralt/char_rust_ids.csv"),
     ("tools/README.md", "1,085 rows over 75/85 slots", "packs/rust_geralt/char_rust_ids.csv"),
-    ("voice_lines_vox/README.md", "Machine transcripts (`4,753` Whisper-small rows",
+    ("voice_lines_vox/README.md", "Machine transcripts (`4,904` Whisper-small rows",
      "shared/transcripts.csv"),
-    ("voice_lines_vox/REFERENCE_ANALYSIS.md", "**4,753** rows total",
+    ("voice_lines_vox/REFERENCE_ANALYSIS.md", "**4,904** rows total",
      "shared/transcripts.csv"),
     ("voice_lines_vox/README.md", "`156` pure Mira MP3 rows across all `85` slots",
      "packs/hila_miranda/takes.csv"),
@@ -192,7 +192,7 @@ COUNTED = [
      "packs/hila_miranda/mission_cuts.csv"),
     ("voice_lines_vox/README.md", "Unified `887`-ID Hila `regular_vox` table",
      "shared/cuts.csv"),
-    ("voice_lines_vox/README.md", "Authoritative `36` Russian Geralt takes",
+    ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
      "packs/rust_geralt/takes.csv"),
 ]
 
