@@ -42,7 +42,7 @@ INTENTS: dict[str, str] = {
     "mask_up": "The mask-on line at heist start",
     "objective_tech": "Reporting on objective hardware — drill, hack or computer: mounted, jammed, fixed or done",
     "pager": "Talking down a pager",
-    "pickup": "Securing or announcing loot; can also order the crew to grab it",
+    "pickup": "Securing or announcing loot",
     "revived": "Thanks after being revived",
     "reviving": "Actually reviving a teammate",
     "spot_comment": "A comment about a place or thing seen",

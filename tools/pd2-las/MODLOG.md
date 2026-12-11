@@ -2263,3 +2263,33 @@ unchanged (`80e57e726d3a…`).
 member), `tests/test_miranda_v3.py` (only the face-normal tile and the icon differ from
 v2), `tests/test_icon_header.py`, each builder's `--check`, `fresh.py check`,
 `python tools/check_decisions_index.py`.
+
+## 2026-12-11 — a take that answers another event moves (D149)
+
+**The ask.** "I want you to fix intent and provided mirand and geralv voiceline mapping and create
+new dists" — with "the existing mapping is wrong — fix it" and "both VO packs" as the scope. No
+mapping sheet was attached; the correction is to the take→slot assignments already tracked.
+
+**What changed.** `tools/vo/pack_slots.py` declares the moves and
+`tools/vo/remap_pack_slots.py` applies them. Three of Geralt's `loot.secured` takes were orders to
+grab the loot — «Хватай это всё!», «Хватай это дерьмо!», «Вынесем это дерьмо!» — so they played on
+p27 "Loot Bag Secured" / p28 "That's all the loot bags". They now answer v51 on
+`callout.loot_move`, whose five takes had been the same order twice. Each moved BeardLib row has its
+`kind`, `group_id`, `sound_id`, `ogg_name` and `event_ids` re-derived, so no take keeps answering the
+event it was moved off and no two rows claim one Ogg.
+
+Four Miranda recordings that ship under two slots each (`downed.want_fight` + `downed.need_help`,
+`inspire.move` + `inspire.run`, `mark.camera` + `mark.generic`) were **not** moved: those slots carry
+their own ids and the builder deals them across the pool, so dropping the duplicate ships the emptied
+slot's ids silent. Four other candidate fixes were reversed against the reference sheet and the
+archive filenames — `spot.place` «Нашел!», `civ.down` "On the floor!", `move.this_way` «Следуй за
+мной!» and `mark.generic`'s camera lines are all in the slot their event names.
+
+**New shas:** `Geralt_VO_over_Rust.zip` 4,269,113 B `a9b707bfe655…` (was `7b7a13b3c52a…`).
+`Miranda_Lawson_VO_over_Hila_Stream.zip` rebuilt byte-identically at `beea2b001104…` (28,046,609 B) —
+no Miranda take changed slot, so the rebuild is real and the content is the same.
+
+**Held to:** `tools/vo/remap_pack_slots.py --check` (idempotent), `tools/build_big_table.py --check`,
+`tools/audit_intents.py --check`, `tests/test_vo_takes.py` (two new guards: a take answers the event
+its slot names, and a duplicate take is not a mis-file), `tests/test_big_table.py`,
+`python tools/check_decisions_index.py`.

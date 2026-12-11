@@ -29,7 +29,7 @@ gives that event — not against the slot's name and not against English vocabul
 ## The numbers
 
 - `152` slots read; `59` voiced by **both** Miranda and Geralt.
-- `133` slots `match`; `19` carry a note:
+- `134` slots `match`; `18` carry a note:
 
 | slot | intent | verdict | note |
 | --- | --- | --- | --- |
@@ -43,7 +43,6 @@ gives that event — not against the slot's name and not against English vocabul
 | `kill.medic` | `killed_special` | sarcasm | «Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm |
 | `kill.shield` | `killed_special` | sarcasm | «Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude |
 | `kill.taser` | `killed_special` | sarcasm | «Вжопу себе свой шокер засунь!» names the taser's own weapon |
-| `loot.secured` | `pickup` | register | p27/p28 are a securing cue and a bag count; «Хватай это всё!» is the same slot spoken as an order — the gloss now says so |
 | `mark.dozer` | `mark_special` | register | the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — Miranda's shared clip_text ('Take out the armor') is a paraphrase |
 | `mark.generic` | `mark_special` | mismatch | f42/f45 are generic 'look out' shouts; the pools hold camera lines, so the token `mark_special` is truthful but the slot is misnamed upstream |
 | `mission.oneoff_why` | `mission_why` | mismatch | the slot name implies v56 'Hey' (a greeting); the line is 'Why am I doing this?'. Split as `mission_why`, and Rust's f21ab 'Hila' is a `call_teammate`, not this slot |

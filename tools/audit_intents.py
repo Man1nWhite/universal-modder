@@ -57,8 +57,12 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "kill.medic": ("sarcasm", "«Подорожник приложи!» ('put a plantain on it') is sarcasm, still a "
                               "medic kill confirm"),
     "kill.taser": ("sarcasm", "«Вжопу себе свой шокер засунь!» names the taser's own weapon"),
-    "loot.secured": ("register", "p27/p28 are a securing cue and a bag count; «Хватай это всё!» is "
-                                 "the same slot spoken as an order — the gloss now says so"),
+    # D149: three of this slot's seven takes were orders to grab the loot («Хватай это всё!»,
+    # «Хватай это дерьмо!», «Вынесем это дерьмо!»), which answer v51 — they moved to
+    # `callout.loot_move` (`tools/vo/pack_slots.py`), which had the same order twice and nothing
+    # else. p27/p28 are a securing cue and a bag count, so the four that remain are a plain match.
+    "loot.secured": ("match", "p27/p28 are a securing cue and a bag count; the three grab orders "
+                              "that were filed here now answer v51 on `callout.loot_move`"),
     "inspire.get_up": ("homonym", "'Don't you fucking dare!' is the f36x Inspire surge, not a "
                                   "refusal: same intent as 'Get up!'"),
     "downed.want_fight": ("register", "s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks "

@@ -24,7 +24,7 @@ callout.found_another,mission_found_another,Found one more of something,v06,"v06
 callout.keep_looking,mission_search,Searching / keep looking,v44,v44 Keep looking,Keep looking!,,Ни хуя не вижу! | Продолжаем искать!,,match,
 callout.key_found,mission_keycard_found,A keycard was found (seen),v10,v10 Found a Keycard (See),I found a keycard!,,Нашел ключ! | КЛЮЧЬ ЗДЕСЬ!,,match,
 callout.key_pickup,mission_keycard_pickup,I picked the keycard up,v11,v11 I got the Keycard (Pickup),,,Ключ у меня!,,match,
-callout.loot_move,mission_loot_move,Move the loot,v51,v51 Let's get this loot moving,,,Заставим это двигаться!,,match,
+callout.loot_move,mission_loot_move,Move the loot,v51,v51 Let's get this loot moving,,,Хватай это всё! | Хватай это дерьмо! | Заставим это двигаться! | Вынесем это дерьмо!,,match,
 callout.loot_stolen,mission_loot_stolen,Cops are stealing the loot,p31,p31 Cops are stealing our loot,Those fuckwits are stealing our loot!,,Копы хватают наши сумки!,,match,
 callout.manager,mission_manager,Asking where the manager is,v33,v33 Where's the manager!?,,,Вот халера! Где этот менеджер?,,match,
 callout.next_objective,mission_next_obj,On to the next objective,v09,v09 C'mon onto the next objective,,,Что там дальше? | Двигаемся дальше!,,match,
@@ -66,7 +66,7 @@ kill.medic,killed_special,Confirming a special unit is dead,g36x_any,g36x_any Me
 kill.shield,killed_special,Confirming a special unit is dead,g31x_any,g31x_any Sheild Killed (Delayed),Shield down.,SHIELD NEUTRALIZED!,"Считу, пизда! | Щитовик труп! | Щитовик мёртв!",,sarcasm,"«Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude"
 kill.sniper,killed_special,Confirming a special unit is dead,g35x_any,g35x_any Sniper Killed,Sniper down.,The Sniper is no more!,Снайперу конец! | Снайпер да выёбывался! | СНАЙПЕР МЕРТ!,,match,
 kill.taser,killed_special,Confirming a special unit is dead,g32x_any,g32x_any Tazer Killed (Delayed),Taser down.,Taser down!,Минус Тейзер! | Захуярил Тейзера! | Тейзер труп! | Вжопу себе свой шокер засунь! | Тейзер мертв!,,sarcasm,«Вжопу себе свой шокер засунь!» names the taser's own weapon
-loot.secured,pickup,Securing or announcing loot; can also order the crew to grab it,p27|p28,p27 Loot Bag Secured / p28 That's all the loot bags,Secured.,Loot secured!,Это всё! | Хватай это всё! | Хватай это дерьмо! | Вынесем это дерьмо! | Это все сумки! | Доставлено!,,register,p27/p28 are a securing cue and a bag count; «Хватай это всё!» is the same slot spoken as an order — the gloss now says so
+loot.secured,pickup,Securing or announcing loot,p27|p28,p27 Loot Bag Secured / p28 That's all the loot bags,Secured.,Loot secured!,Это всё! | Это все сумки! | Доставлено!,,match,p27/p28 are a securing cue and a bag count; the three grab orders that were filed here now answer v51 on `callout.loot_move`
 mark.camera,mark_special,"Spotting a special unit, guard, camera or turret — a shout, not the camera feed",f39_any,f39_any Mark Camera Line,Camera.,Camera! Watch it!,КАМЕРА | Осторожно! Камера! | Вижу камеру.,,match,
 mark.captain,mark_special,"Spotting a special unit, guard, camera or turret — a shout, not the camera feed",,,Captain.,Captain Winters!,,,match,
 mark.cloaker,mark_special,"Spotting a special unit, guard, camera or turret — a shout, not the camera feed",f33x_any|f33y_any,f33x_any Spot Cloaker / f33y_any Oh Shit Cloaker!,Cloaker.,Cloaker spotted! | It's Cloaker!,КЛОКЕР!,,match,

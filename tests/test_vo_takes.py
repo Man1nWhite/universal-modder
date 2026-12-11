@@ -56,7 +56,7 @@ EXPECT = {
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
-                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 7,
+                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 4,
                    "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
                    "move.go": 3, "move.hold": 2, "move.in": 2,
                    "move.left": 2, "move.right": 2, "move.up": 2,
@@ -174,10 +174,14 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     assert sum("-2026-" in r["source_file"] for r in table.rows) == 93
 
     slot_events = takes.load_slot_events()
+    # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as
+    # BeardLib callout groups (the event v51 they answer is a group, not a numeric id)
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len(slot_rows) == 135
+    assert len(slot_rows) == 132
+    # `loot.secured` still has four takes, so the distinct shared-slot count does not move
     assert len({r["slot"] for r in slot_rows}) == 58
-    assert len(table.callouts) == 52
+    # ... and the three that left it became callout rows, so the callout pools all keep their size
+    assert len(table.callouts) == 55
     assert len({r["slot"] for r in table.callouts}) == 30
 
     by_intent: dict[str, list[dict]] = {}
@@ -426,3 +430,58 @@ def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
     assert not [r for r in picks["call_teammate.hey_you"] if "Lira" in (r["clip_text"] or "")]
     assert "call_teammate.clover" not in hila.PATTERNS
     assert "f21n_sin" in takes.load_slot_events()["move.follow"]
+
+
+def test_a_take_answers_the_event_its_slot_names_not_only_its_pool():
+    """D149: a line filed under a slot whose event it does not answer is moved, not documented.
+
+    `loot.secured` is p27 "Loot Bag Secured" / p28 "That's all the loot bags", so it may confirm a
+    bag; ordering the crew to grab one answers v51 and belongs to `callout.loot_move`. The three
+    «Хватай это…» takes used to ship as p27/p28 confirmations, so a secured-bag event played
+    "Grab this shit!".
+    """
+    from vo.pack_slots import MOVES, apply_moves  # noqa: E402
+
+    rows = takes.load_takes(geralt.CONFIG.takes_csv).rows
+    confirmed = {r["clip_text"] for r in rows if r["slot"] == "loot.secured"}
+    assert confirmed == {"Это всё!", "Это все сумки!", "Доставлено!"}
+    moved = {r["clip_text"] for r in rows if r["slot"] == "callout.loot_move"}
+    assert {"Хватай это всё!", "Хватай это дерьмо!", "Вынесем это дерьмо!"} <= moved
+
+    # a BeardLib callout row is routed by its own event, and a move must re-derive that plus the
+    # sound id / ogg name, or the take keeps answering the event it was moved off
+    for row in rows:
+        if row["slot"] in ("loot.secured", "callout.loot_move"):
+            expected = "v51" if row["slot"] == "callout.loot_move" else "p27|p28"
+            assert row["event_ids"] == expected, row["source_file"]
+            assert row["kind"] == ("callout" if row["slot"] == "callout.loot_move" else "slot")
+
+    # the remap is idempotent, and every declared move names a real row
+    live = {(r["slot"], r["source_file"]) for r in rows}
+    slot_events = takes.load_slot_events()
+    for (slot, source), dest in MOVES["rust_geralt"].items():
+        # applied or not, the recording has to exist on exactly one of the two sides
+        assert (slot, source) in live or (dest, source) in live, \
+            f"declared move names a recording that is in neither slot: {source}"
+        assert dest in slot_events or dest.startswith(("callout.", "mission."))
+    assert apply_moves("rust_geralt", [dict(r) for r in rows], slot_events) == 0
+
+
+def test_a_duplicate_take_is_not_a_mis_file_and_must_not_be_dropped():
+    """D149: four Miranda recordings ship under two slots each, on purpose.
+
+    They look like mis-files, but each of those slots carries its own ids and the builder deals
+    them across the pool. Dropping the duplicate was tried: the emptied slot emitted id rows with
+    no take and the builder shipped those ids silent. So the duplicate stays, and the audit says so.
+    """
+    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
+    by_source: dict[str, set[str]] = {}
+    for row in rows:
+        by_source.setdefault(row["source_file"], set()).add(row["slot"])
+    shared = {src: slots for src, slots in by_source.items() if len(slots) > 1}
+    assert len(shared) == 4
+    assert {frozenset(v) for v in shared.values()} == {
+        frozenset({"downed.need_help", "downed.want_fight"}),
+        frozenset({"inspire.move", "inspire.run"}),
+        frozenset({"mark.camera", "mark.generic"}),
+    }

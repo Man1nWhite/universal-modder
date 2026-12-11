@@ -65,6 +65,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D146](#d146--intent-is-one-closed-vocabulary-every-heister-speaks-and-both-packs-follow-it) — 62 tokens declared once, filled for Hila/Rust/Sydney, and Miranda and Geralt follow the slot they voice
 , [D147](#d147--intent-is-the-events-meaning-not-the-slots-name-every-take-is-read-against-the-sheet) — 86 tokens, one per event; the vents/van/wave split; every take read against the reference sheet
 , [D148](#d148--a-mishearing-is-not-a-bad-take-and-no-recovery-path-throws-work-away) — HOMOPHONE verdicts (щиту/пизда/SWAT), unit naming measured per take, and no `reset --hard` recovery
+, [D149](#d149--a-take-that-answers-another-event-moves-and-a-duplicate-does-not) — three «Хватай это…» orders leave `loot.secured` for `callout.loot_move`, and the duplicate takes that must stay
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5109,3 +5110,64 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/render_mod_previews.py`; D91, D123, D140.
 - **Status:** shipped in the three packs (new shas in `tools/pd2-las/MODLOG.md`);
   offline verified; in-game menu-icon check pending.
+
+### D149 — A take that answers another event moves, and a duplicate does not
+
+- **Decided:** 2026-12-11, on the user's ask: "I want you to fix intent and provided mirand and geralv
+  voiceline mapping and create new dists" — answered with "the existing mapping is wrong — fix it" and
+  "both VO packs" (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`,
+  `dist/Geralt/Geralt_VO_over_Rust.zip`). No mapping sheet was ever attached; the work is a correction
+  of the take→slot assignments already in the tracked tables.
+- **Decision:**
+  1. **A take is filed by the event it answers, not by the pool it was convenient to put it in.**
+     D147 named this class in `voice_lines_vox/intent_audit.csv` (six `mismatch` rows) but only wrote
+     the finding down; the rows stayed where they were. `tools/vo/pack_slots.py` now holds the moves
+     and `tools/vo/remap_pack_slots.py` applies them, so a correction is a declaration plus a diff
+     rather than a hand edit.
+  2. **Two pieces of ground truth decide a move, in this order.** (a) The English event the
+     destination slot answers, from `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv`
+     through `shared/slots.csv`'s `event_ids`. (b) The pool the take sits in — a line is wrong when it
+     is the odd one out of its own pool.
+  3. **The archive filename is not authority.** It records what a take was recorded *for*, and
+     several were recorded under a working name that no longer matches where they were filed. This
+     reversed four of my own candidate fixes: Geralt's `move.this_way` take is named
+     `move.generic.mp3` but says «Следуй за мной!» ("follow me"), which is f21a — the right slot;
+     `spot.place` is g14/g92/v04 "this is the place / found it", so «Нашел!» belongs there;
+     `civ.down` is f03a "Stay Down!", so "On the floor!" belongs there; and Miranda's
+     `mark.generic` takes are f42/f45 "look out" delivered as "Camera! Watch it!", which the audit had
+     already judged truthful. None of the four was moved.
+  4. **A duplicate take is not a mis-file.** Four Miranda recordings ship under two slots each
+     (`downed.want_fight` + `downed.need_help`, `inspire.move` + `inspire.run`, `mark.camera` +
+     `mark.generic` ×2). Removing the duplicate was tried and reverted: `tools/build_big_table.py`
+     deals a slot's own ids across its pool, so an emptied slot emits id rows with no take and the
+     builder ships those ids silent — a wrong mapping would have become missing audio.
+  5. **The moves that shipped.** Geralt: `loot.secured` held four "secured / that's all" lines (p27
+     "Loot Bag Secured", p28 "That's all the loot bags") and three orders to grab it — «Хватай это
+     всё!», «Хватай это дерьмо!», «Вынесем это дерьмо!» — which answer v51 "Let's get this loot
+     moving". Those three moved to `callout.loot_move`, whose five takes had been the same order twice
+     and nothing else. A moved BeardLib row has its `kind`, `group_id`, `sound_id`, `ogg_name` and
+     `event_ids` re-derived, or the take would keep answering the event it was moved off.
+- **Measured, not asserted:**
+  - `python tools/build_big_table.py` → 4,677 rows; Rust `loot.secured` now names the four securing
+    takes, `callout.loot_move` the five orders.
+  - `python tools/build_vo_mod.py --mod geralt` → 185 OGG clips, 57 slots + 30 callouts, 117 events;
+    the shipped `geralt_rust_vo_map.csv` carries `loot.secured` on p27|p28 and `callout.loot_move`
+    on v51. New digest `a9b707bfe655…` (was `7b7a13b3c52a…`).
+  - `python tools/build_vo_mod.py --mod hila` → 1,062 streams (860/887 primary, 202/202 mission),
+    251 takes. Digest unchanged at `beea2b001104…`: no Miranda take changed slot, so its zip is
+    legitimately byte-identical. **The rebuild is real, the content is the same.**
+  - `python tools/remap_pack_slots.py --check` → up to date (idempotent; keyed by `source_file`, not
+    `take_index`, which a move renumbers).
+  - `pytest tests/` → 1,174 passed, 40 skipped, and the 3 pre-existing failures (a missing
+    `docs/pd2-las/AGENT-ROADMAP.md`, a stale `docs/audits/…` link, and the render-policy home).
+- **Not this:** no take is re-recorded or re-cut (the audio was already right); the Miranda zip is not
+  re-versioned; the id-level splits D147 proposed for `nade.generic` (g41x is the flashbang
+  *reaction*, not a throw) and `mark.generic` (f42/f45 "look out" under the name "Camera") are left
+  as audit findings, because both would need a new token in the closed vocabulary and ids moved
+  between `shared/cuts.csv` rows — a different change from a take-level mis-file.
+- **Held to:** `tools/vo/remap_pack_slots.py --check`, `tests/test_vo_takes.py` (the pool pins),
+  `tests/test_big_table.py`, `tests/test_intent_vocabulary.py`, and `tools/audit_intents.py --check`.
+- **Source:** `tools/vo/pack_slots.py`, `tools/vo/remap_pack_slots.py`,
+  `voice_lines_vox/packs/rust_geralt/takes.csv`, `voice_lines_vox/big_table_rust.csv`,
+  `voice_lines_vox/intent_audit.csv`; D145, D146, D147, D148.
+- **Status:** ledgers, audit and the Geralt zip rebuilt; offline verified; no in-game change.
