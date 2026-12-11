@@ -306,6 +306,7 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
 
 CONFIG = BeardlibMod(
     name="geralt",
+    ledger_csv=ROOT / "voice_lines_vox/big_table_rust.csv",
     takes_csv=TAKES_CSV,
     out_zip=DEFAULT_OUT,
     source_zip=GERALT_ZIP,

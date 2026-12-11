@@ -60,6 +60,11 @@ from documents, tests and tools, so they never change; the headings are appendix
   [D143](#d143--the-mission-bank-is-a-second-sheet-keyed-by-id-not-a-gap-in-the-bark-sheet) — **D73, D76, D77, D78 amended 2026-12-09:** the `char_rust`
   map is filled (1,085 rows), the `voice_lines_vox/targets/` path never existed, and the
   re-key's remaining blocker is a builder pruned in D120
+, [D144](#d144--the-ledgers-say-what-the-pack-does-rust-state-and-pack_line-are-audited-and-corrected) — the ledgers' Rust `state` and `pack_line` now report what the pack ships
+, [D145](#d145--the-ledgers-are-the-build-input-one-file-per-heister-states-every-ids-take-and-route) — every bank in one ledger, the per-id take is exact, and both packs build from it byte for byte
+, [D146](#d146--intent-is-one-closed-vocabulary-every-heister-speaks-and-both-packs-follow-it) — 62 tokens declared once, filled for Hila/Rust/Sydney, and Miranda and Geralt follow the slot they voice
+, [D147](#d147--intent-is-the-events-meaning-not-the-slots-name-every-take-is-read-against-the-sheet) — 86 tokens, one per event; the vents/van/wave split; every take read against the reference sheet
+, [D148](#d148--a-mishearing-is-not-a-bad-take-and-no-recovery-path-throws-work-away) — HOMOPHONE verdicts (щиту/пизда/SWAT), unit naming measured per take, and no `reset --hard` recovery
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -2856,6 +2861,278 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/pd2-las/MODLOG.md` ("the mission lines"); D76, D139, D142.
 - **Status:** sheets generated and gated; route documented, pack not built; grouping needs the
   owner's review before any mission slot is wired.
+
+### D144 — The ledgers say what the pack does: Rust `state` and `pack_line` are audited and corrected
+
+- **Decided:** 2026-12-11, on the user's ask: "search for mistakes in" the five
+  `voice_lines_vox/big_table_*.csv` ledgers, then "fix everything".
+- **Decision:**
+  1. **Rust `state` is derived from the pack, not from the slot's event list.** It used to say
+     `shipped (BeardLib)` whenever `shared/slots.csv` carried an event name, so 237 ids in 17 slots
+     claimed a shipped line while their `mp3`/`take_index`/`t_start`/`t_end`/`verdict` were all empty
+     and the zip holds no `.ogg` for them. Now a slot ships only if it has a **routable** take
+     (`event_ids` non-empty — the same filter `vo.takes.load_takes(beardlib=True)` applies); the rest
+     are `mapped, no take (vanilla audio)` with a `notes` line naming the slot's events. `event-less
+     (unshipped)` stays for the 8 recorded-but-unroutable `cop.drop` ids. Split: **840 shipped / 237
+     mapped / 8 event-less**.
+  2. **`pack_line` is the line the pack plays, in both packs.** Hila already was (assigned Miranda
+     take `clip_text`, 887/887). Rust was the English reference line (`shared/slots.csv.clip_text`,
+     1,085/1,085) — a different meaning under the same column name. It is now the slot's Russian take
+     pool joined by ` | `, blank when the slot ships nothing. `shared/slots.csv` remains the place the
+     English reference line lives.
+  3. **Sydney's silent source preferences are recorded.** Four ids where the `.docx` and the community
+     CSV name different heisters ("Bonnie" vs "Bodhi" — both real) now say so in `notes` with the
+     Whisper draft's reading, and the 64 ids whose category is empty in both sources say
+     `category empty in the .docx and in the community CSV (unclassified upstream)` instead of
+     looking unclassified.
+  4. **The prose stops saying "57 shared slots + 30 direct groups".** The shipped zip holds 185 takes
+     over **87 slots = 59 named in `shared/slots.csv` + 28 direct callout groups** (117 redirects).
+     `kill.medic` and `mark.medic` are in `slots.csv`, hence shared, not direct; the total already
+     reconciled (57 + 2 = 59, 30 - 2 = 28), so this is a bucket label, not a count. Fixed in
+     `voice_lines_vox/REFERENCE.md`, `docs/pd2-las/MISSION_VO_ROUTE.md`, `voice_lines_vox/README.md`
+     and `tests/test_vo_beardlib_pack.py`'s docstring.
+- **Measured, not asserted:**
+  - `python tools/build_big_table.py --check` → `up to date (3828 rows)` after the rebuild; only
+    `big_table_rust.csv` and `big_table_sydney.csv` changed. Rebuilds byte-identically.
+  - `tests/test_big_table.py` (10 tests, two new: `test_pack_line_names_the_line_that_actually_ships`,
+    `test_sydney_unclassified_and_name_disagreement_rows_are_marked`) + `tests/test_vo_schema.py`
+    (25) + `tests/test_stream_tables.py` + `tests/test_decisions_index.py` pass.
+  - Clean on re-audit and unchanged by this decision: Hila 887/887 against `shared/cuts.csv`,
+    `packs/hila_miranda/takes.csv` and the shipped `hila_stream_map.csv` manifest; Rust 1:1 with
+    `packs/rust_geralt/char_rust_ids.csv`; byte-exact `whisper_line`; unique sorted ids; the
+    Hoxton/Clover "243 of 244" note in `voice_lines_vox/README.md` reconstructs (96 + 148 community
+    lines, `87311280` the one summary).
+- **Not this:** no pack is rebuilt (the zips are untouched — the ledgers describe them), no take is
+  re-cut, and the Sydney `.docx`/CSV text is not edited: the ledger records the disagreement, it does
+  not resolve which heister the line names (that is an ear check).
+- **Held to:** `tests/test_big_table.py`, `tests/test_vo_schema.py`, and the builder's `--check`.
+- **Source:** `tools/build_big_table.py` (`SYDNEY_NAME_DISAGREEMENTS`, `SYDNEY_UNCATEGORISED`),
+  `voice_lines_vox/big_table_{rust,sydney}.csv`, `voice_lines_vox/REFERENCE.md`,
+  `docs/pd2-las/MISSION_VO_ROUTE.md`; D76, D99, D131.
+- **Status:** ledgers and prose corrected; offline verified; no in-game change.
+
+### D145 — The ledgers are the build input: one file per heister states every id's take and route
+
+- **Decided:** 2026-12-11, on the user's ask: "I want `event_ids`, `sound_id`, `group_id`,
+  `prefix` or `ogg_name` in every big table for consistency … I really want as little documents
+  as possible and ready to redo tools. So I want big table to serve that purpose" — answered with
+  scope "the ledger is what the builder reads", "one ledger, all banks", and "one exact take per id".
+- **Decision:**
+  1. **One row per (bank, id), every bank a pack touches.** `kind=id` rows carry a
+     `stream_id`; `kind=clip` rows (Rust only) carry no id and exist because a BeardLib pack
+     ships clips grouped by event, and 30 of its groups are reached by no numeric id. New
+     rows: Hila `robbers_mission_gen` (202), Rust `robbers_mission_gen` (230, all vanilla),
+     Sydney `robbers_mission_gen` (232, the .docx's second table). Totals: Clover 306,
+     Hila 1,089, Hoxton 472, Rust 1,500, Sydney 1,310 — **4,677 rows**.
+  2. **The schema gains the routing columns** (`bank, state, route, event_ids, prefix,
+     take_index, source_file, sound_id, group_id, ogg_name, cut_line, kind`) next to the
+     reference ones; `whisper_line`/`community_line` stay. `pack_line` still means "the line
+     the pack plays".
+  3. **`take_index` is exact and per id.** The ledger computes the round-robin deal itself
+     (`deal()`: the id files' lexicographic order, a pool cycling, only a written id consuming
+     one) and `vo.stream` now *applies* it instead of re-deriving it. For Hila that means the
+     ledger reproduces all 1,089 shipped manifest rows (take, source, t_start, t_end) exactly.
+  4. **`vo.stream` and `vo.beardlib` read the ledger** (`tools/vo/ledger.py`): ids, slots,
+     vanilla/Vorbis flags and the per-id take come from it; `packs/*/takes.csv` keeps the clip
+     metadata (source, trim, splits) and the clip ORDER. The BeardLib builder walks the
+     ledger's 185 `kind=clip` rows and refuses to build if `takes.csv` records a sound the
+     ledger does not ship, or the reverse.
+  5. **The `.stream` config loses its sidecars.** `StreamMod.cuts_csv`/`vorbis_csv`/
+     `vanilla_csv`/`removed_csv` are gone; `ledger_csv` replaces them, and an
+     `ExtraStreamBank` names a ledger `bank` instead of a cuts table. `shared/cuts.csv`,
+     `slots.csv` and `packs/hila_miranda/mission_cuts.csv` are still tracked as the ledger's
+     sources (and `cuts.csv` feeds the intent fitter), but no builder reads them.
+- **Measured, not asserted:**
+  - **Both packs rebuild byte-identically from the ledgers**, on this machine, from the
+    tracked archives: `dist/Geralt/Geralt_VO_over_Rust.zip` `7b7a13b3c52a…` and
+    `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` `beea2b001104…` — the same digests
+    as before the change, so nothing in `dist/` moves.
+  - `python tools/build_big_table.py --check` → up to date (4,677 rows; banks: Clover 306,
+    Hoxton 472, char_rust 1,270, char_sydney 1,078, regular_vox 887, robbers_mission_gen 664).
+  - `tests/test_big_table.py` (11 tests) now reads the shipped manifests and `main.xml` as the
+    oracle for routes, names and takes; `tests/test_vo_stream_pack.py` (33) drives the builder
+    from a ledger fixture and pins the ledger-schema refusal.
+- **Not this:** no pack is rebuilt into `dist/` (the digests prove the builds agree, so there
+  is nothing to change); the take-level metadata tables stay as they are; and the ledgers are
+  still *generated* by `tools/build_big_table.py` from the tracked sources — they are the build
+  input, not the hand-edited source.
+- **Held to:** `tools/build_big_table.py --check`, `tests/test_big_table.py`,
+  `tests/test_vo_stream_pack.py`, `tests/test_vo_beardlib_pack.py`, and equality of the two
+  rebuilt packs' SHA-256 with the tracked ones.
+- **Source:** `tools/vo/{ledger,stream,beardlib,config,hila,geralt}.py`,
+  `tools/build_big_table.py`, `voice_lines_vox/big_table_*.csv`; D76, D99, D131, D144.
+- **Status:** builders driven by the ledgers; both packs reproduce byte for byte; offline
+  verified; no in-game change.
+
+### D146 — `intent` is one closed vocabulary every heister speaks, and both packs follow it
+
+- **Decided:** 2026-12-11, on the user's ask after the D145 audit: "Yes, add intent for
+  everyone. Then check if Miranda and Geralt follow it" — answered for Sydney with "map her
+  categories to the shared tokens" and for mission slots with "one token per mission slot".
+- **Decision:**
+  1. **One declared list, `tools/vo/intents.py`.** 28 base tokens (the 27 the builder had been
+     emitting on Hila's `regular_vox` rows, plus `unclassified`) and 34 `mission_*` tokens, one
+     per mission/callout slot, **62 in all**. The list is the only place a token is spelled; a
+     gloss per base token says what it is for. `tools/build_big_table.py` raises `SystemExit` on
+     a token that is not in it, so a typo in `shared/cuts.csv` fails the build, not the pack.
+  2. **Hila is complete (1,089/1,089).** `regular_vox` takes its slot's token via
+     `shared/cuts.csv`; `robbers_mission_gen` takes one `mission_*` per slot — including the 8
+     mission slots she shares with Rust, which is why the token is per slot and not grouped.
+  3. **Rust inherits, it does not author (1,268/1,500).** A `char_rust` row carries the token of
+     the shared slot it re-voices, so an intent comparison between the packs is a comparison of
+     the same barks. Its own `callout.*` slots get their own token. The 230 vanilla
+     mission-bank ids and 2 ids of the event-less `call_teammate.hila` group stay blank: they
+     ship nothing, and a token there would describe a line nobody hears.
+  4. **Sydney is mapped, not copied (1,310/1,310).** Her 280 distinct free-text `.docx` labels
+     reduce to a stem (every `(A)`/`(C)`/`(?)` marker anywhere in the string, every `?`, the
+     second half of `X/Y` and `X or Y`, a leading `cop `) and resolve through
+     `SYDNEY_CATEGORY_INTENTS` (130 stems) then `SYDNEY_MISSION_INTENTS` (39 second-table
+     labels), with a longest-prefix fallback and the 16 crew names → `call_teammate`. The bare
+     pointer label `Command` resolves to `inspire`; `Name` is not an intent and stays blank —
+     no row has it as its category.
+  5. **Hoxton and Clover stay blank.** Their ledgers have no category upstream at all, and no
+     pack ships. An invented token would be a claim about a line that does not exist.
+- **Measured, not asserted — Miranda and Geralt follow their intent.** Over the 59
+  `regular_vox` slots both packs voice, every take carries the slot's token and every take of a
+  `.unit` slot names that unit in its own language (Taser/Тейзер, shield/Щитовик, …). The two
+  packs diverge in register, not in meaning: `kill.medic` Miranda "MEDIC DOWN!" vs. Geralt
+  "Подорожник приложи!" (sarcasm, still a medic kill confirm); `assault.incoming` "Well, let's
+  show them what we're capable of." vs. "SWAT подкатил!"; `win.generic` "Nicely done!" vs.
+  "Вот так-то, блять!". Four Russian kill confirms name the unit only by insult
+  ("Изда жирному!", "Считу, пизда!") and are pinned as such, not hidden.
+  - A keyword-overlap audit ("does the line's vocabulary match its token?") was tried and
+    **abandoned as a gate**: it scores `Down!` as a downed state, `Hold on!` as a revive and
+    `Appreciate it!` as not a thank-you. Slot semantics, not word lists, decide, so the tests
+    check structure and unit naming.
+  - A test is deliberately absent: nothing compares the *words* of the two packs. They are
+    allowed to sound different; they must not mean different.
+- **Not this:** `intent` is metadata — no builder reads it, no pack byte changes (the two
+  digests below are unchanged); rows are not re-keyed; and Sydney's `.docx` labels are not
+  rewritten upstream.
+- **Held to:** `tests/test_intent_vocabulary.py` (10 tests: closed list, ledger tokens ⊆
+  vocabulary, one token per slot across heisters, coverage per bank, Rust inherits the slot
+  token, Sydney's spellings collapse, unit slots name their unit, one-sided slots are
+  `callout.*`/`mission.*` only), `tools/build_big_table.py --check`, and the two packs'
+  SHA-256.
+- **Source:** `tools/vo/intents.py`, `tools/build_big_table.py`, `voice_lines_vox/REFERENCE.md`
+  §4, `voice_lines_vox/big_table_*.csv`; D76, D99, D131, D144, D145.
+- **Status:** all five ledgers carry the column; both packs reproduce byte for byte; offline
+  verified; no in-game change.
+
+### D147 — `intent` is the event's meaning, not the slot's name: every take is read against the sheet
+
+- **Decided:** 2026-12-11, on the owner's correction after D146: "SWAT подкатил! = swat van line.
+  Считу = щиту. Изда = пизда. Check every line for intent closer." Answered with "give vents its own
+  token", "split every distinct event", "its own token calling Miranda" for `call_teammate.hila`,
+  and a tracked audit table **plus** tests.
+- **Decision:**
+  1. **One token per distinct event, 86 in all** (`tools/vo/intents.py`: 31 base + 55 mission).
+     The event decides, not the slot's name: `v07` "It's Done" (`mission_done`), `v23` "The Drill is
+     done" (`mission_drill_done`) and `v24` "The Computer is done" (`mission_obj_done`) were one
+     token; so were found-it/found-another, keycard needed/seen/picked-up, search/keep-looking/
+     search-the-place/find-him, one-bag/all-bags, `v26` escape-vehicle/`g07` "we gotta get out",
+     `v50` Murkies/`v35` Bain/`v33` manager (all `mission_contact`), and the four question barks
+     `v47` "is that enough"/`v56` "Hey"/`v53` smell/`v36` "Now what" (all `mission_question`).
+     `mission_question` survives only for Sydney's unmatched labels.
+  2. **The vents are not the assault wave.** `v27` "There are cops in the vents" is a route, and
+     the owner's reading of «SWAT подкатил!» as the van (not the wave) is the same distinction:
+     `mission_vents`, `mission_swat_van` and `assault_state` are three tokens. The wave splits by
+     end as well — `assault_start`/`assault_advice`/`assault_end` — because `g70` "Cops just got
+     here", `g27` "Watch the Civilians" and `p24` "back to work" are three different barks.
+  3. **The glosses were narrowed to the English takes and are now written from the events.**
+     `assault_state`, `inspire`, `inspire_revive`, `downed_help`, `mark_special`, `pickup` and
+     `objective_tech` each described only Miranda's line, which is why four correct Russian takes
+     read as violations.
+  4. **Two real mislabels, found by reading:** Hila's `mission.oneoff_why` is "Why am I doing
+     this?", while the event its name implies (`v56` "Hey") is the greeting — split as
+     `mission_why`; and `mission.generic`/`nade.generic` hold camera and flashbang **reactions**
+     under names that promise a mark and a throw. The slots stay (a pack ships them) and the audit
+     records the mismatch.
+  5. **`call_teammate.hila` is no longer blank.** It is `f21ab_sin`, a call by name like its
+     `f21d_sin` sibling — the token is `call_teammate`, and no id in the shared table reaches it.
+  6. **Sydney's labels follow the same rule.** `Escape Here` → `mission_escape` (not a movement
+     bark), `Objective Here` → `mission_found_it` (not a place comment), `Crowbar Obtained` →
+     `mission_crowbar`, `Keycard Obtained` → `mission_keycard_found` (not pickup, not needed),
+     `Murkywater Enemy Spotted` → `mission_murkies` (not a mark), `Taxman Limo Stuck` →
+     `mission_engage` ("Shoot it down."), and a heist-`start` note → `mission_bad_feeling` (her line
+     is "I'm getting a bad feeling about this.", the same bark as `mission.bad_feeling`).
+- **Measured, and the answer to the owner's question:** every take in both packs was read against
+  its slot's **event**, not against English vocabulary — 152 slots, 59 voiced by both heisters.
+  **Both packs follow their intent.** The divergences are register and sarcasm, and each is
+  recorded in `voice_lines_vox/intent_audit.csv`:
+  - «Считу, пизда!» is «щиту» (dative of щит) — it **does** name the shield; my earlier reading of
+    it as unit-less sarcasm was wrong, and so was «Изда жирному!» = «пизда жирному», which is a
+    dozer kill confirm by insult (the one take with no unit word).
+  - «SWAT подкатил!» is the van line (the owner's correction); «Никак они, блять, не научатся!» and
+    «Сейчас явятся копы!» are wave-start, «Сейчас новых пришлют пизды получить» is wave advice.
+  - «Назад к работе!» is `p24`'s own event text, so it is the same intent as Miranda's retreat line.
+  - `kill.medic` «Подорожник приложи!» (plantain joke), `win.generic` «Теперь мне нужна шлюха»,
+    `loot.secured` «Хватай это всё!» (the slot spoken as an order) — register, not meaning.
+  - `inspire.get_up` "Don't you fucking dare!" is the `f36x` Inspire surge, not a refusal.
+- **Not this:** no take is re-recorded, no slot is renamed in a pack, and `intent` is still
+  metadata — the packs rebuild byte for byte (digests below). The audit's `mismatch` notes against
+  `nade.generic`/`mark.generic` are recorded for a future rename, not fixed here.
+- **Held to:** `tests/test_intent_vocabulary.py` (13 tests: closed and glossed vocabulary, ledger
+  tokens ⊆ it, one token per slot, coverage per bank, Rust inherits the event's token, Sydney's
+  spellings collapse, the D147 splits stay split, «щиту»/«пизда» pinned, the audit table current),
+  `tools/audit_intents.py --check`, `tools/build_big_table.py --check`, and both packs' SHA-256.
+- **Source:** `tools/vo/intents.py`, `tools/audit_intents.py`, `tools/build_big_table.py`,
+  `voice_lines_vox/{REFERENCE.md,intent_audit.csv,intent_audit.md}`,
+  `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv`; D144, D145, D146.
+- **Status:** all five ledgers carry it (Hila 1,089/1,089, Rust 1,270/1,500, Sydney 1,310/1,310,
+  Hoxton/Clover blank by absence); both packs reproduce byte for byte; offline verified.
+
+### D148 — A mishearing is not a bad take, and no recovery path throws work away
+
+- **Decided:** 2026-12-11, on the owner's ask: "update history. Remove hard. Then do another round of
+  checking intent. And fix homophons" — answered with "both" for history and "both" for homophones.
+- **Decision:**
+  1. **`HOMOPHONE` is a verdict, not a defect** (`tools/vo/homophones.py`, wired into
+     `verdict_for`). `whisper_transcript` is evidence and is never rewritten; instead both the
+     expected and the heard words go through one table of known mishearings (per language, plus
+     multi-word phrases), so a consistent mishearing cancels out. `whisper_note` names every
+     respelling applied. The three the owner named are the pattern: «Считу»→«щиту»,
+     «Изда»→«пизда», «Свод подкатил»→«SWAT подкатил».
+  2. **The existing verdicts are re-judged from the stored transcripts** —
+     `python3 tools/verify_vo_whisper.py --pack-type <hila|hila_mission|geralt> --recheck-verdicts`,
+     which needs no audio and no model. 48 rows move `PARTIAL`→`HOMOPHONE` (Miranda 25 + 9,
+     Geralt 14); nothing moves to or from `MATCH` except through the same rule, and the three
+     tables now read `159 MATCH / 25 HOMOPHONE`, `58 / 9`, `173 / 14`.
+  3. **The intent pass was re-run against those readings, and one of my own verdicts was wrong
+     again.** `vo.homophones.names_unit()` is now the measurable form of "does this take name its
+     unit": inflections, nicknames and the corrected homophones all count. «Изда жирному» names
+     the dozer («жирный», the fat one) and «Считу» names the shield, so both are `sarcasm` on
+     register and **not** unit-less; exactly **one** take in either pack names no unit word —
+     «Подорожник приложи!» on `kill.medic`. `intent_audit.csv` gains a `unit_named` column (15
+     unit slots, 14 `yes`, 1 with the miss spelled out) so the claim is measured per take, not
+     asserted in prose.
+  4. **The recovery path no longer discards work.** `AGENTS.md` and the PAYDAY 2 field note told a
+     restarted sandbox to `git fetch && git reset --hard origin/<branch>`; that is what wiped this
+     session's D146 commit locally — the commit existed on the remote but not in the worktree,
+     and the advice presents the reset as "the way back". Both now say **never** without proof, and
+     give the non-destructive path: `fetch`, `git stash push -u`, `git rebase origin/<branch>`,
+     `stash pop`, regenerate the generated tables, `make -sC tools/pd2-las env`.
+  5. **The branch history is one commit.** The owner asked for it plainly: "I want to delete history
+     hard, because often agents read old information." Five commits on this branch
+     (D144 → D145 → D146 → D147 → D148) are squashed into one on top
+     of `340f4cd`, so an agent that reads `git log` sees the current state and not a series of
+     corrections to it. What is preserved is the part worth keeping and the part a reader can still
+     act on: `DECISIONS.md` (D144–D148, in this same commit, so `git log -1` finds it), the ledgers,
+     the audit table and the tests — the *records*, not the commit trail that produced them. A
+     document that quotes a commit hash from that trail would now be pointing at a commit that no
+     longer exists, so the D144–D148 entries name the files and the decisions instead.
+- **Not this:** no take is re-recorded, no transcript is edited, and no pack byte changes (both
+  packs rebuild to the same digests). The homophone table is evidence *about the transcription*,
+  so a take that really is wrong still scores `DIFFERS`.
+- **Held to:** `tests/test_intent_vocabulary.py` (15 tests: the unit-naming measurement, the
+  «щиту»/«пизда»/«SWAT» canonicalisations, no residual `PARTIAL`, the audit column),
+  `tests/test_vo_takes.py` (the takes-table contract), `tools/audit_intents.py --check`,
+  `tests/test_um.py` for the knowledge note, and both packs' SHA-256.
+- **Source:** `tools/vo/homophones.py`, `tools/verify_vo_whisper.py`, `tools/audit_intents.py`,
+  `AGENTS.md`, `knowledge/games/payday-2/las-armor-skin-outfit.md`,
+  `voice_lines_vox/{REFERENCE.md,intent_audit.csv}`; D22, D146, D147.
+- **Status:** verdicts re-judged; intent re-checked per take; recovery advice replaced; offline
+  verified; no in-game change.
 
 ## Environment, tests and documents
 

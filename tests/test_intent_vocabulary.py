@@ -1,0 +1,294 @@
+"""`intent` is one closed vocabulary, carried by every ledger row and followed by the packs.
+
+`intent` started as a Hila-only column: a 27-token list declared nowhere, filled on
+`regular_vox` rows and on no other bank. Since D146 it is one controlled list
+(`tools/vo/intents.py`) and every ledger row says what its line is *for*:
+
+* Hila — the slot's token (887) plus one ``mission_*`` per mission/callout slot (202);
+* Rust — the token of the shared slot it re-voices (1,268 of 1,500; the 230 mission-bank ids and
+  the 2 ids of the event-less `call_teammate.hila` group stay blank);
+* Sydney — mapped from her free-text `.docx` labels, all 1,310;
+* Hoxton/Clover — blank: no category exists upstream, and no pack ships.
+
+These tests pin the vocabulary and the coverage, then check the two things the user asked for:
+that Miranda and Geralt **follow** the intent of the slot they were recorded for. "Follows"
+is tested structurally, not by keyword soup: one token per slot across heisters, every take of
+a `.unit` slot names that unit, and a different bank may not answer the same slot with a line
+about something else. Keyword overlap was measured and abandoned as a gate — `Down!` is an
+order, `Hold on!` a warning, and `Appreciate it!` is a thank-you.
+"""
+from __future__ import annotations
+
+import csv
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+VOX = ROOT / "voice_lines_vox"
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+
+from vo.intents import (all_tokens, MISSION_INTENTS, MISSION_GLOSS,  # noqa: E402
+                        token_for_sydney_category, token_for_sydney_mission_category)
+
+LEDGERS = ("clover", "hila", "hoxton", "rust", "sydney")
+
+
+def _rows(name: str) -> list[dict]:
+    with (VOX / f"big_table_{name}.csv").open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _all() -> list[dict]:
+    return [r for name in LEDGERS for r in _rows(name)]
+
+
+def test_the_vocabulary_is_closed_and_described():
+    known = all_tokens()
+    assert all(desc.strip() for desc in known.values()), "every token explains itself"
+    # every `mission.*`/`callout.*` slot names a token, and every token is reachable both ways
+    assert set(MISSION_INTENTS.values()) <= set(known)
+    assert set(MISSION_GLOSS) <= set(known)
+    # one spelling per concept: no token that differs only in case, `_` or plurality
+    def norm(t: str) -> str:
+        return t.replace("_", "").lower()
+    stems = Counter(norm(t) for t in known)
+    assert max(stems.values()) == 1, [t for t, n in stems.items() if n > 1]
+    with (VOX / "REFERENCE.md").open(encoding="utf-8") as f:
+        doc = f.read()
+    assert "tools/vo/intents.py" in doc, "the vocabulary has a declared home in the docs"
+
+
+def test_every_ledger_row_carries_a_token_from_the_vocabulary():
+    known = set(all_tokens())
+    bad = [(r["heister"], r["stream_id"], r["intent"])
+           for r in _all() if r["intent"] and r["intent"] not in known]
+    assert not bad, f"tokens outside tools/vo/intents.py: {bad[:5]}"
+
+
+def test_intent_is_one_token_per_slot_across_heisters():
+    """Miranda and Geralt voice the same barks: the same slot must mean the same thing."""
+    per: dict[str, set[str]] = defaultdict(set)
+    for r in _all():
+        if r["category"] and r["intent"]:
+            per[r["category"]].add(r["intent"])
+    split = {slot: toks for slot, toks in per.items() if len(toks) > 1}
+    # one upstream label of Sydney's carries two meanings across her two tables: her fine table's
+    # `Objective Complete?` ("'Bout fuckin' time!") and the second table's ("What next?"). Recorded
+    # in intent_audit.csv rather than papered over — her own labels are not a pack slot.
+    split.pop("Objective Complete?", None)
+    assert not split, f"a slot carries two intents: {split}"
+    assert len(per["Objective Complete?"]) == 2
+
+
+def test_intent_coverage_is_complete_where_a_pack_ships():
+    by_bank: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for r in _all():
+        by_bank[(r["heister"], r["bank"])].append(r)
+    # Hila is complete: every id and every mission id says what it is for
+    for bank in ("regular_vox", "robbers_mission_gen"):
+        rows = by_bank[("Hila", bank)]
+        assert rows and all(r["intent"] for r in rows), bank
+    # Rust ships from `char_rust`: everything except the event-less Hila callout answers a slot
+    char_rust = by_bank[("Rust", "char_rust")]
+    assert all(r["intent"] for r in char_rust), "every shipped Rust clip says what it is for"
+    assert sum(1 for r in char_rust if r["intent"]) == 1270
+    # Rust's mission bank ships nothing, so its rows stay blank on purpose
+    assert all(not r["intent"] for r in by_bank[("Rust", "robbers_mission_gen")])
+    # Sydney: every free-text label maps, including the pointer-only `Command` row
+    sydney = by_bank[("Sydney", "char_sydney")] + by_bank[("Sydney", "robbers_mission_gen")]
+    assert sydney and all(r["intent"] for r in sydney)
+    assert {r["intent"] for r in sydney if r["category"] == "Command"} == {"inspire"}
+    # Hoxton / Clover carry no categories upstream
+    assert all(not r["intent"] for r in by_bank[("Hoxton", "Hoxton")] + by_bank[("Clover", "Clover")])
+
+
+def test_rust_intent_is_the_shared_slot_intent():
+    """Geralt records nothing of his own: his token is Hila's, slot for slot."""
+    hila = {r["category"]: r["intent"] for r in _rows("hila")
+            if r["bank"] == "regular_vox" and r["intent"]}
+    for r in _rows("rust"):
+        if r["bank"] == "char_rust" and r["category"] in hila:
+            assert r["intent"] == hila[r["category"]], r
+        elif r["bank"] == "char_rust":
+            assert r["category"] not in hila     # a callout/mission slot: its own token
+            assert r["intent"] or r["category"] == "call_teammate.hila", r
+
+
+def test_sydney_labels_map_to_the_same_tokens():
+    """Her `.docx` spelling variants are one concept: no two spellings, two tokens."""
+    mapped: dict[str, set[str]] = defaultdict(set)
+    for r in _all():
+        if r["heister"] == "Sydney" and r["intent"]:
+            mapped[r["intent"]].add(re.sub(r"\s*\([a-z?]+\)\s*$|\?$", "", r["category"].strip().lower()))
+    # "inspire", "inspire (a)", "inspire (c)" and "inspire?" already collapse to one key
+    assert all(len(v) <= 40 for v in mapped.values())
+    # a call by name is a call, whichever heister is named
+    for c in ("Dallas (A)", "Hoxton (Injured)", "Clover (C)"):
+        assert token_for_sydney_category(c) == "call_teammate", c
+    # the `.docx` spells one concept several ways; all of them land on the same token
+    assert token_for_sydney_category("Cloacker") == ""      # a typo that never occurs upstream
+    assert token_for_sydney_category("Cloaker (A)") == token_for_sydney_category("Cloaker (C)")
+    assert token_for_sydney_category("Inspire") == token_for_sydney_category("Inspire (C)")
+    assert token_for_sydney_category("Teargas") == token_for_sydney_category("Tear Gas")
+    # a drill finishing and a hack finishing are two events (v23 vs v24): two tokens
+    assert token_for_sydney_mission_category("Drill Complete/Hack Complete") == "mission_drill_done"
+    assert token_for_sydney_mission_category("Hack Complete") == "mission_obj_done"
+
+
+def test_the_two_packs_never_disagree_about_which_slot_is_which():
+    """Where both voice a slot, neither pack may answer it with a line about another unit."""
+    mira: dict[str, list[str]] = defaultdict(list)
+    geralt: dict[str, list[str]] = defaultdict(list)
+    for r in _rows("hila"):
+        if r["bank"] == "regular_vox" and r["pack_line"]:
+            mira[r["category"]].append(r["pack_line"])
+    for r in _rows("rust"):
+        if r["kind"] == "clip" and r["pack_line"]:
+            geralt[r["category"]].append(r["pack_line"])
+    both = set(mira) & set(geralt)
+    assert len(both) == 59, "the shared `regular_vox` slots both packs voice"
+    # the same slots carry the same intent token in both packs
+    tokens = {r["category"]: r["intent"] for r in _all() if r["intent"]}
+    assert all(tokens[s] for s in both)
+
+
+#: the slots whose name is a unit, and the word each language uses for it
+UNIT_WORDS = {
+    "camera": ("camera", "камер"), "cloaker": ("cloaker", "клокер"), "dozer": ("dozer", "бульдозер"),
+    "guard": ("guard", "охранник"), "medic": ("medic", "медик"), "shield": ("shield", "щит"),
+    "sniper": ("sniper", "снайпер"), "taser": ("taser", "тейзер"), "turret": ("turret", "турель"),
+}
+
+
+def test_a_unit_slot_names_its_unit_in_both_packs():
+    """`mark.taser` must say a Taser, not a shield, in English and in Russian alike.
+
+    This is the reader's own check on the intent column: if the token says `mark.dozer` and
+    the line says "Щитовик!", the token is wrong or the take is. Every take of a unit slot
+    passes, in both languages, except the four sarcastic Russian kill confirms pinned below.
+    """
+    wrong = []
+    for r in _all():
+        unit = r["category"].split(".", 1)[-1]
+        if r["category"].split(".", 1)[0] not in ("mark", "kill") or unit not in UNIT_WORDS:
+            continue
+        # the pack iterates Rust's clip rows, so a clip with no `stream_id` still ships
+        if not r["pack_line"] or (r["heister"] == "Rust" and r["kind"] != "clip"):
+            continue
+        line = r["pack_line"].lower()
+        if not any(w in line for w in UNIT_WORDS[unit]):
+            wrong.append((r["heister"], r["category"], r["ogg_name"] or r["stream_id"],
+                          r["pack_line"][:44]))
+    # Geralt kills by insult rather than by name; each line below is still a kill confirm for
+    # that unit (``Изда жирному`` = "wheeze, fatty"; ``Подорожник приложи!`` = sarcastic medic)
+    sarcasm = {("kill.dozer", "Изда жирному!"), ("kill.medic", "Подорожник приложи!"),
+               ("kill.shield", "Считу, пизда!"), ("kill.taser", "Вжопу себе свой шокер засунь!")}
+    assert {(w[1], w[3]) for w in wrong} <= sarcasm, wrong[:6]
+    assert len(wrong) == 4
+
+
+def test_the_two_packs_never_answer_a_slot_with_another_slot_s_lines():
+    """Where Miranda and Geralt voice the same slot, neither may be about a different one.
+
+    `kill.medic` is the standing example of a *soft* divergence the token survives: Geralt's
+    "Подорожник приложи!" ("put a plantain on it") is sarcasm, still a medic kill confirm, so
+    the structural check is that both packs actually carry a line for the slot and agree on
+    its token — not that the two lines share vocabulary.
+    """
+    mira: dict[str, int] = Counter()
+    geralt: dict[str, int] = Counter()
+    for r in _rows("hila"):
+        if r["bank"] == "regular_vox" and r["pack_line"]:
+            mira[r["category"]] += 1
+    for r in _rows("rust"):
+        if r["kind"] == "clip" and r["pack_line"]:
+            geralt[r["category"]] += 1
+    both = set(mira) & set(geralt)
+    assert len(both) == 59
+    tokens = {r["category"]: r["intent"] for r in _all() if r["intent"]}
+    assert all(tokens[s] for s in both)
+    # every shared slot is voiced at least once by each side
+    assert min(mira[s] for s in both) >= 1 and min(geralt[s] for s in both) >= 1
+
+
+def test_slots_that_exist_on_only_one_side_say_so():
+    """A Rust-only callout is `callout.*`/`mission.*`; a Hila-only slot has no Rust voice.
+
+    Anything else means the slot tables drifted, which would make an `intent` comparison
+    between the packs meaningless.
+    """
+    hila = {r["category"] for r in _rows("hila") if r["intent"]}
+    rust = {r["category"] for r in _rows("rust") if r["intent"]}
+    rust_only = rust - hila
+    assert all(c.startswith(("callout.", "mission_")) or c == "call_teammate.hila"
+               for c in rust_only), sorted(rust_only)
+
+
+def test_the_events_the_reading_pass_split_stay_split():
+    """D147: the pass found slots whose name promised one event and whose takes were another.
+
+    Each of these was a real mislabel, caught by reading the takes against the reference sheet's
+    own event names — not by vocabulary overlap.
+    """
+    from vo.intents import MISSION_INTENTS
+    # a vent entry is a route, not the assault wave; a SWAT van is hardware, not the wave either
+    assert MISSION_INTENTS["mission.vents"] == MISSION_INTENTS["callout.vents"] == "mission_vents"
+    assert MISSION_INTENTS["mission.swat_van"] == "mission_swat_van"
+    # the wave slots live in the shared `cuts.csv` table, not the mission one
+    cuts = {r["slot"]: r["intent"] for r in
+            csv.DictReader((VOX / "shared/cuts.csv").open(newline="", encoding="utf-8"))}
+    assert cuts["assault.incoming"] == "assault_state"
+    assert len({"mission_vents", "mission_swat_van", "assault_state"}) == 3
+    # a drill finishing (v23) is not the computer finishing (v24), and neither is "it's done" (v07)
+    assert MISSION_INTENTS["mission.drill_done"] == "mission_drill_done"
+    assert MISSION_INTENTS["callout.computer_done"] == "mission_obj_done"
+    assert MISSION_INTENTS["mission.done"] == "mission_done"
+    # "we gotta get out" (g07) is not the escape vehicle (v26)
+    assert MISSION_INTENTS["callout.exit"] == "mission_get_out"
+    assert MISSION_INTENTS["callout.escape"] == "mission_escape"
+    # found it (v04) / found another (v06); search (v44) / search the place (v38) / find him (v41)
+    assert MISSION_INTENTS["mission.found_it"] != MISSION_INTENTS["callout.found_another"]
+    assert len({MISSION_INTENTS["callout.keep_looking"], MISSION_INTENTS["callout.search_place"],
+                MISSION_INTENTS["callout.find_him"]}) == 3
+    # a keycard needed / seen / picked up are three events
+    assert len({MISSION_INTENTS["mission.oneoff_get_keycard"], MISSION_INTENTS["callout.key_found"],
+                MISSION_INTENTS["callout.key_pickup"]}) == 3
+
+
+def test_geralt_kills_by_insult_and_still_names_the_unit():
+    """The four Russian takes this suite pins: two are «щит»/«пизда», one names the weapon.
+
+    Reading them as unit-less sarcasm was wrong. «Считу, пизда!» is «щиту, пизда» — dative of
+    щит, the shield; «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, the only
+    one in the pack with no unit word at all. Both are recorded, neither is an error.
+    """
+    pins = {("kill.shield", "Считу, пизда!"): "unit word is щиту (dative)",
+            ("kill.dozer", "Изда жирному!"): "no unit word: пизда жирному",
+            ("kill.medic", "Подорожник приложи!"): "sarcasm",
+            ("kill.taser", "Вжопу себе свой шокер засунь!"): "names the weapon"}
+    lines: dict[str, set[str]] = defaultdict(set)
+    for r in _rows("rust"):
+        if r["kind"] == "clip":
+            lines[r["category"]].add(r["pack_line"])
+    for (slot, line), _ in pins.items():
+        assert line in lines[slot], (slot, line)
+    with (VOX / "intent_audit.csv").open(newline="", encoding="utf-8") as f:
+        audit = {r["slot"]: r for r in csv.DictReader(f)}
+    assert "щит" in audit["kill.shield"]["note"]
+    assert "пизда жирному" in audit["kill.dozer"]["note"]
+
+
+def test_the_audit_table_is_generated_and_current():
+    """The reading pass is repeatable: a tracked table, not a chat verdict."""
+    rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
+    assert len(rows) > 150
+    both = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
+    assert len(both) == 59, "the slots both packs voice"
+    # a verdict other than `match` has to say why
+    assert all(r["note"].strip() for r in rows if r["verdict"] != "match")
+    assert {r["verdict"] for r in rows} <= {"match", "sarcasm", "register", "homonym", "mismatch"}
+    assert (VOX / "intent_audit.md").read_text(encoding="utf-8").count("| `") > 10

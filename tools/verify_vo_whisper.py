@@ -58,6 +58,7 @@ MODEL_FILES = ("config.json", "tokenizer.json", "vocabulary.json", "preprocessor
 
 sys.path.insert(0, str(ROOT / "tools"))
 from vo import geralt as _vo_geralt  # noqa: E402
+from vo.homophones import canon, respellings  # noqa: E402
 from vo import hila as _vo_hila  # noqa: E402
 
 PACKS = {
@@ -250,12 +251,24 @@ def verdict_for(take: dict, transcript: str, clip_s: float, *, language: str = "
     e_words = norm_words(expected)
     if t_words == e_words:
         return "MATCH", "; ".join(notes + ["clip transcript equals the takes table"]) if notes else "clip transcript equals the takes table"
+    # A consistent mishearing is a transcription artefact, not a bad take: canonicalise BOTH sides
+    # through `vo.homophones` and judge again. The raw transcript stays in the table as evidence,
+    # the note names every respelling applied, and `HOMOPHONE` keeps it distinguishable from a
+    # clean MATCH (D148).
+    c_expected, c_heard = canon(expected, language), canon(transcript, language)
+    if c_expected and c_expected == c_heard:
+        fixed = "; ".join(f"{a!r}->{b!r}" for a, b in respellings(transcript, language))
+        return "HOMOPHONE", "; ".join(
+            notes + ["heard as a homophone of the clip text; raw transcript kept as evidence",
+                     f"respellings: {fixed}"])
     # Ordered containment of the expected words in the transcript.
     it = iter(t_words)
     contained = all(any(w == t for t in it) for w in e_words)
     if contained:
         extra = " ".join(w for w in t_words if w not in e_words)
         return "CONTAINS", "; ".join(notes + [f"expected words present in order; whisper adds: {extra!r}"])
+    # from here on the words are compared canonically, so a homophone cannot sink a take
+    e_words, t_words = c_expected, c_heard
     hit = sum(1 for w in e_words if w in t_words)
     if hit / max(len(e_words), 1) >= 0.5:
         return "PARTIAL", "; ".join(notes + [f"{hit}/{len(e_words)} expected words heard"])
@@ -267,6 +280,39 @@ def verdict_for(take: dict, transcript: str, clip_s: float, *, language: str = "
                 notes + [f"phonetic near-match on single word: expected {expected!r}"]
             )
     return "DIFFERS", "; ".join(notes + [f"expected {expected!r}"])
+
+
+def recheck_verdicts(args) -> int:
+    """Re-judge the stored transcripts. The evidence does not change; only the verdict does."""
+    from collections import Counter
+
+    cfg = PACKS[args.pack_type]
+    takes_path = args.takes or cfg["takes"]
+    language = args.language or str(cfg["language"])
+    with takes_path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    fieldnames = list(rows[0]) if rows else []
+    before = Counter(r["verdict"] for r in rows)
+    changed = []
+    for r in rows:
+        if not (r.get("whisper_transcript") or "").strip():
+            continue
+        clip_s = float(r.get("duration_s") or 0)
+        verdict, note = verdict_for(r, r["whisper_transcript"], clip_s, language=language)
+        if verdict != r["verdict"]:
+            changed.append((r["slot"], r["take_index"], r["verdict"], verdict))
+            r["verdict"], r["whisper_note"] = verdict, note
+    with takes_path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n", extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    after = Counter(r["verdict"] for r in rows)
+    print(f"{takes_path.name}: {len(changed)} verdict(s) re-judged")
+    for slot, take, was, now in changed:
+        print(f"  {slot} take {take}: {was} -> {now}")
+    for verdict in sorted(set(before) | set(after)):
+        print(f"  {verdict:16} {before[verdict]:3} -> {after[verdict]:3}")
+    return 0
 
 
 def main(argv=None) -> int:
@@ -282,10 +328,16 @@ def main(argv=None) -> int:
     ap.add_argument("--beam-size", type=int, default=5)
     ap.add_argument("--language", default=None,
                     help="override spoken language code (defaults to the mod's CONFIG.language)")
+    ap.add_argument("--recheck-verdicts", action="store_true",
+                    help="re-judge the stored whisper_transcript against clip_text (no audio, no "
+                         "model needed): for when the verdict rules change, e.g. the D148 "
+                         "homophone table. Rewrites only verdict/whisper_note.")
     args = ap.parse_args(argv)
     if args.fetch_model is not None:
         fetch_model(args.fetch_model)
         return 0
+    if args.recheck_verdicts:
+        return recheck_verdicts(args)
     if args.model_dir is None:
         ap.error("--model-dir is required (or run --fetch-model first)")
     cfg = PACKS[args.pack_type]

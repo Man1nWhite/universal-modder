@@ -8,8 +8,8 @@ pack, and what would it take to ship them?"* It does not change the pack.
 Rust has **230 numeric IDs** in `soundbanks/streamed/robbers_mission_gen/`. The active
 `Geralt_VO_over_Rust.zip` is now built from the 187 MP3s in `Geralt-Over-Rust VO v2.zip` and ships
 185 Ogg Vorbis takes (the 2 event-less `cop.drop` takes ship nowhere) with 117 unique BeardLib
-event redirects across 57 shared-slot groups that carry redirects (58 slot groups in the takes
-table, one of which — `cop.drop` — ships none) and 30 direct-event groups.
+event redirects across 87 bark slots: 59 groups named in `shared/slots.csv` (60 slot groups in the
+takes table, one of which — `cop.drop` — ships none) and 28 direct-event groups.
 Two direct groups have mission labels (`v50`, `v56`), but those are event-level callouts, not writes
 to the 230 numeric IDs; the `robbers_mission_gen` files remain uncovered. That bank has no event
 names to redirect by ID.

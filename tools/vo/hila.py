@@ -39,6 +39,7 @@ MISSION_PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv"
 SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv"
+LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
 FIT = ROOT / "build/vo/hila_intent_fit.csv"
 TR = ROOT / "voice_lines_vox/packs/hila_miranda/source_transcripts.csv"
 BARK_MIN = 0.28
@@ -146,6 +147,7 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
 
 
 def load_cuts():
+    """The id -> slot table. Kept for the fitting step; the build reads the ledger."""
     with CUTS.open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -166,38 +168,6 @@ def load_picks() -> dict[str, list[dict]]:
     return table.by_slot
 
 
-def load_removed():
-    """slots the pack does not answer: semantic fit < 8, no take in either archive.
-
-    Stored as `status == "removed"` in `shared/slots.csv`; the builders refuse
-    to write those ids and leave them for the vanilla Hila line.
-    """
-    out = {}
-    if not SLOTS.is_file():
-        return out
-    with SLOTS.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r.get("slot") and (r.get("status") or "").strip() == "removed":
-                out[r["slot"]] = {**r, "reason": r.get("removed_reason", ""), "date": r.get("removed_date", "")}
-    return out
-
-
-def load_vanilla_ids() -> dict[str, str]:
-    """ids the pack leaves vanilla although their slot ships: id -> the reason.
-
-    The mirror of `vo.stream.load_vanilla_ids` for direct use (the workbook reads
-    the table through this); the suite pins the two as equal.
-    """
-    out: dict[str, str] = {}
-    for r in load_cuts():
-        if (r.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1"):
-            hila_id = r["id"].strip()
-            if hila_id in out:
-                raise SystemExit(f"{CUTS.name} names {hila_id} as left_vanilla twice")
-            out[hila_id] = (r.get("vanilla_reason") or "").strip()
-    return out
-
-
 def load_splits():
     """source_file -> list of (start, end) phrases. Missing files treated as one piece."""
     out = {}
@@ -216,36 +186,31 @@ def load_splits():
 
 
 def load_ids() -> list[tuple[str, str, str]]:
-    """(id, slot, also_slots) per voice-line id, in id order.
+    """(id, slot, also_slots) per `regular_vox` id — the backend reader (D145).
 
-    Two ids answer two slots in the table; a file can only hold one line, so the
-    first row wins and the other slots are recorded in the manifest.
+    One implementation: this is `vo.stream.load_ids` on Hila's config, so the module
+    and the builder cannot read the table differently.
     """
-    rows = load_cuts()
-    if not rows:
-        raise SystemExit(f"no rows in {CUTS}")
-    chosen: dict[str, tuple[str, list[str]]] = {}
-    for r in rows:
-        hila_id, slot = r["id"].strip(), r["slot"].strip()
-        if not hila_id.isdigit():
-            raise SystemExit(f"not a numeric voice-line id: {hila_id!r}")
-        if not slot:
-            raise SystemExit(f"voice-line id {hila_id} names no slot")
-        if hila_id in chosen:
-            if slot not in chosen[hila_id][1]:
-                chosen[hila_id][1].append(slot)
-            continue
-        chosen[hila_id] = (slot, [])
-    return [(hila_id, slot, "|".join(also)) for hila_id, (slot, also) in sorted(chosen.items())]
+    from . import stream as stream_mod
+    return stream_mod.load_ids(CONFIG)
 
 
 def load_vorbis_ids() -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
-    return {
-        r["id"].strip(): (r.get("vorbis_note") or "").strip()
-        for r in load_cuts()
-        if (r.get("vorbis") or "").strip().lower() in ("true", "yes", "1")
-    }
+    from . import stream as stream_mod
+    return stream_mod.load_vorbis_ids(CONFIG)
+
+
+def load_vanilla_ids() -> dict[str, str]:
+    """ids the pack leaves vanilla although their slot ships: id -> the reason."""
+    from . import stream as stream_mod
+    return stream_mod.load_vanilla_ids(CONFIG)
+
+
+def load_removed() -> dict[str, dict]:
+    """Slots the pack does not answer (the ledger carries none)."""
+    from . import stream as stream_mod
+    return stream_mod.load_removed(CONFIG)
 
 
 def tokens_from_hint(hint: str):
@@ -921,9 +886,9 @@ def refresh_pieces(out: Path | None = None) -> int:
 
 CONFIG = StreamMod(
     name="hila",
+    ledger_csv=LEDGER,
     takes_csv=PICKS,
     out_zip=DEFAULT_OUT,
-    cuts_csv=CUTS,
     slots_csv=SLOTS,
     pieces_csv=PIECES,
     fit_csv=FIT,
@@ -953,7 +918,6 @@ CONFIG = StreamMod(
     extra_banks=(
         ExtraStreamBank(
             bank="soundbanks/streamed/robbers_mission_gen",
-            cuts_csv=MISSION_CUTS,
             takes_csv=MISSION_PICKS,
             manifest_name="hila_mission_stream_map.csv",
         ),

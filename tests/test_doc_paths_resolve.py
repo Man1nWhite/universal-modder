@@ -190,7 +190,7 @@ COUNTED = [
      "packs/hila_miranda/mission_takes.csv"),
     ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
      "packs/hila_miranda/mission_cuts.csv"),
-    ("voice_lines_vox/README.md", "Unified `887`-ID Hila `regular_vox` table",
+    ("voice_lines_vox/README.md", "The ledger's source for Hila's `regular_vox` 887 ids",
      "shared/cuts.csv"),
     ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
      "packs/rust_geralt/takes.csv"),

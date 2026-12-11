@@ -20,7 +20,8 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import takes  # noqa: E402
 
 BOOLS = {"true", "false"}
-VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
+VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
+            "HOMOPHONE"}
 
 EXPECTED_CSVS = {
     # the per-id ledger, one file per kept heister (the combined ledger is retired)
@@ -29,6 +30,8 @@ EXPECTED_CSVS = {
     "big_table_hoxton.csv",
     "big_table_rust.csv",
     "big_table_sydney.csv",
+    # the per-slot reading of every take against its event (D147), generated not hand-edited
+    "intent_audit.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",

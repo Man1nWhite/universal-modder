@@ -73,15 +73,14 @@ def _removed_slots(cfg):
     return set(stream.load_removed(cfg))
 
 
+def _ledger_slots(cfg):
+    """The slots the ledger's ids answer (the cuts table's role before D145)."""
+    return {slot for _line_id, slot, _a in stream.load_ids(cfg)}
+
+
 def _removed_ids(cfg):
-    """ids whose slot (first row of the cut table wins) is removed."""
-    removed = _removed_slots(cfg)
-    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    chosen: dict[str, str] = {}
-    for r in rows:
-        chosen.setdefault(r[cfg.csv_id_column].strip(), r["slot"])
-    return {line_id for line_id, slot in chosen.items() if slot in removed}
+    """ids in a removed slot: the ledger carries no removed slots, so this is empty."""
+    return set()
 
 
 def _vanilla_ids(cfg):
@@ -113,8 +112,7 @@ def test_every_voice_line_id_is_numeric_and_answers_exactly_one_slot(mod):
 @pytest.mark.parametrize("mod", STREAM_MODS)
 def test_every_slot_in_the_cut_table_is_answered_by_an_event_and_nothing_is_answered_twice(mod):
     cfg = CONFIGS[mod]
-    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
-        cuts = {r["slot"] for r in csv.DictReader(f)}
+    cuts = _ledger_slots(cfg)
     events = set(takes.load_slot_events())
     assert cuts and cuts == events, (sorted(cuts - events), sorted(events - cuts))
 
@@ -129,8 +127,7 @@ def test_every_slot_has_a_curated_pick_or_is_removed(mod):
     cfg = CONFIGS[mod]
     picks = stream.load_picks(cfg)
     removed = stream.load_removed(cfg)
-    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
-        cuts = {r["slot"] for r in csv.DictReader(f)}
+    cuts = _ledger_slots(cfg)
     assert cuts == set(picks) | set(removed), sorted(cuts ^ (set(picks) | set(removed)))
     assert not (set(picks) & set(removed)), "a slot is both picked and removed"
     for slot, row in removed.items():
@@ -398,7 +395,6 @@ def test_the_mod_loaders_agree_with_the_backend_loaders(mod):
     workbook, the sheet import, the stream tables); the two must read as one."""
     cfg = CONFIGS[mod]
     module = MODULES[mod]
-    assert module.load_cuts() == stream.load_cuts(cfg)
     assert module.load_ids() == stream.load_ids(cfg)
     assert module.load_vorbis_ids() == stream.load_vorbis_ids(cfg)
     assert module.load_removed() == stream.load_removed(cfg)
@@ -450,39 +446,55 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
         assert extra.bank in readme and extra.manifest_name in readme
 
 
-def _minimal_stream_cfg(tmp_path):
-    return replace(CONFIGS["hila"], cuts_csv=tmp_path / "cuts.csv", vorbis_csv=None, vanilla_csv=None,
-                   removed_csv=None, archives=(), extra_banks=(), out_zip=tmp_path / "pack.zip",
+def _minimal_stream_cfg(tmp_path, ledger_rows=None):
+    """A Hila-shaped config over a one-row ledger written into `tmp_path`."""
+    from vo.ledger import FIELDS
+    ledger_csv = tmp_path / "big_table_test.csv"
+    row = dict.fromkeys(FIELDS, "")
+    row.update(heister="Hila", kind="id", stream_id="1", category="slot", bank="test",
+               state="shipped (.stream)", route="stream", take_index="1",
+               source_file="clip.ogg", cut_line="hello")
+    rows = ledger_rows if ledger_rows is not None else [row]
+    with ledger_csv.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return replace(CONFIGS["hila"], ledger_csv=ledger_csv, archives=(), extra_banks=(),
+                   out_zip=tmp_path / "pack.zip",
                    install="mod", bank="soundbanks/streamed/test", manifest_name="manifest.csv",
                    render_mod_txt=lambda: "mod", render_main_xml=lambda: "<mod/>",
                    render_readme=lambda *args: "readme")
 
 
-@pytest.mark.parametrize("vorbis,vanilla,message", [
-    ({"999": "vorbis"}, {}, "cuts.csv names ids that are not in the cuts table"),
-    ({}, {"999": "reason"}, "cuts.csv names ids that are not in the cuts table"),
-    ({"1": "vorbis"}, {"1": "reason"}, "cuts.csv names ids the pack already leaves vanilla"),
-    ({}, {"1": ""}, "cuts.csv leaves ids without a reason"),
-])
-def test_optional_sidecar_paths_use_the_fallback_table_in_errors(monkeypatch, tmp_path, vorbis, vanilla, message):
+def test_the_ledger_is_the_build_input_and_names_every_shipped_id(tmp_path):
+    """A ledger row without a take is a refusal, not a guessed assignment (D145)."""
+    from vo.ledger import FIELDS
     cfg = _minimal_stream_cfg(tmp_path)
-    monkeypatch.setattr(stream, "load_ids", lambda c: [("1", "slot", "")])
-    monkeypatch.setattr(stream, "load_vorbis_ids", lambda c: vorbis)
-    monkeypatch.setattr(stream, "load_vanilla_ids", lambda c: vanilla)
-    monkeypatch.setattr(stream, "load_removed", lambda c: {})
-    monkeypatch.setattr(stream, "load_picks", lambda c: {"slot": []})
-    monkeypatch.setattr(clips, "ffmpeg_bin", lambda: "ffmpeg")
-    with pytest.raises(SystemExit, match=message):
-        stream.build(cfg)
+    rows = stream.load_ids(cfg)
+    assert rows == [("1", "slot", "")]
+    blank = dict.fromkeys(FIELDS, "")
+    blank.update(heister="Hila", kind="id", stream_id="2", category="slot", bank="test",
+                 state="shipped (.stream)", route="stream")
+    cfg2 = _minimal_stream_cfg(tmp_path, ledger_rows=[blank])
+    monkeypatch_free = stream.load_ids(cfg2)
+    assert monkeypatch_free == [("2", "slot", "")]
 
 
-def test_duplicate_fallback_vanilla_ids_name_the_cuts_table(monkeypatch, tmp_path):
+def test_a_ledger_row_that_ships_names_its_take(tmp_path):
+    from vo.ledger import FIELDS
+    blank = dict.fromkeys(FIELDS, "")
+    blank.update(heister="Hila", kind="id", stream_id="2", category="slot", bank="test",
+                 state="shipped (.stream)", route="stream")
+    with pytest.raises(SystemExit, match="names no take"):
+        stream.asserted_take(blank)
+
+
+def test_a_ledger_with_a_foreign_schema_is_rejected(tmp_path):
+    bad = tmp_path / "big_table_bad.csv"
+    bad.write_text("heister,stream_id\nHila,1\n", encoding="utf-8")
     cfg = _minimal_stream_cfg(tmp_path)
-    rows = [{"id": "1", "left_vanilla": "true", "vanilla_reason": "a"},
-            {"id": "1", "left_vanilla": "true", "vanilla_reason": "b"}]
-    monkeypatch.setattr(stream, "load_cuts", lambda c: rows)
-    with pytest.raises(SystemExit):
-        stream.load_vanilla_ids(cfg)
+    with pytest.raises(SystemExit, match="header is not the ledger schema"):
+        stream.load_ids(replace(cfg, ledger_csv=bad))
 
 
 def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeypatch, tmp_path):
@@ -493,10 +505,6 @@ def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeyp
     source.mkdir()
     (source / "clip.ogg").write_bytes(b"already extracted")
     pick = {"source_ogg": "nested/clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
-    monkeypatch.setattr(stream, "load_ids", lambda c: [("1", "slot", "")])
-    monkeypatch.setattr(stream, "load_vorbis_ids", lambda c: {})
-    monkeypatch.setattr(stream, "load_vanilla_ids", lambda c: {})
-    monkeypatch.setattr(stream, "load_removed", lambda c: {})
     monkeypatch.setattr(stream, "load_picks", lambda c: {"slot": [pick]})
     monkeypatch.setattr(clips, "ffmpeg_bin", lambda: "ffmpeg")
     monkeypatch.setattr(stream, "cut_clip", lambda *a, **kw: ((a[5] / "clip.ogg"), 0.0, 1.0))
@@ -514,10 +522,6 @@ def test_source_dir_reports_clips_missing_from_both_it_and_absent_archives(monke
     source = tmp_path / "source"
     source.mkdir()
     pick = {"source_ogg": "nested/clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
-    monkeypatch.setattr(stream, "load_ids", lambda c: [("1", "slot", "")])
-    monkeypatch.setattr(stream, "load_vorbis_ids", lambda c: {})
-    monkeypatch.setattr(stream, "load_vanilla_ids", lambda c: {})
-    monkeypatch.setattr(stream, "load_removed", lambda c: {})
     monkeypatch.setattr(stream, "load_picks", lambda c: {"slot": [pick]})
     monkeypatch.setattr(clips, "ffmpeg_bin", lambda: "ffmpeg")
     with pytest.raises(SystemExit, match="source clips not found.*clip.ogg"):

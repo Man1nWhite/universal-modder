@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
 from pack_checksum import write_pack_checksum  # noqa: E402
 
-from . import clips
+from . import clips, ledger
 from . import takes as takes_mod
 from .config import BeardlibMod
 
@@ -43,7 +43,28 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     if not cfg.source_zip.is_file():
         raise SystemExit(f"missing source archive {cfg.source_zip}")
     ff = clips.ffmpeg_bin()
-    takes = takes_mod.load_takes(cfg.takes_csv, beardlib=True).rows
+    # The ledger is the build input: its `beardlib` rows are one per clip and name the Ogg,
+    # the sound/group ids, the prefix and the events to redirect. `takes.csv` owns the clip
+    # metadata (source, trim, splits); the two must agree on which sounds ship and in what
+    # order, or the build stops.
+    ledger_clips = [r for r in ledger.read_ledger(cfg.ledger_csv)
+                    if ledger.route_of(r) == "beardlib" and r["kind"] == "clip"]
+    if not ledger_clips:
+        raise SystemExit(f"no beardlib clip rows in {cfg.ledger_csv.name}")
+    meta = {t["sound_id"]: t for t in takes_mod.load_takes(cfg.takes_csv, beardlib=True).rows}
+    takes = []
+    for clip in ledger_clips:
+        t = meta.get(clip["sound_id"])
+        if t is None:
+            raise SystemExit(f"{cfg.ledger_csv.name} names clip {clip['sound_id']!r} "
+                             f"that {cfg.takes_csv.name} does not record")
+        takes.append({**t, "prefix": clip["prefix"], "sound_id": clip["sound_id"],
+                      "group_id": clip["group_id"], "ogg_name": clip["ogg_name"],
+                      "event_ids": "|".join(e for e in clip["event_ids"].split("|") if e)})
+    extra = sorted(set(meta) - {c["sound_id"] for c in ledger_clips})
+    if extra:
+        raise SystemExit(f"{cfg.takes_csv.name} records sounds the ledger does not ship: "
+                         + ", ".join(extra))
 
     files_to_pack: dict[str, bytes] = {}
     manifest_rows: list[list[str]] = [

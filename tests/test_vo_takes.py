@@ -249,7 +249,8 @@ def test_hila_whisper_report_is_recorded_per_take():
             key = (slot, str(take_index))
             # three D141 Dozer takes are hand-held at PARTIAL with the machine's
             # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
-            assert row["verdict"] in {"MATCH", "PARTIAL"}, key
+            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
+            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             heard = row["whisper_transcript"]
             source = transcripts.get(row["source_file"])
             if source:
@@ -316,7 +317,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in mission_table.by_slot.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            assert row["verdict"] in {"MATCH", "PARTIAL"}, key
+            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
+            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             assert row["clip_text"] == mis_homophones.get(key, row["whisper_transcript"]), key
 
 
