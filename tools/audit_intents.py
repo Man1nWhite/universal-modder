@@ -165,7 +165,8 @@ def build() -> list[dict[str, str]]:
             "sheet_event_names": names,
             "en_reference": (h[0]["cut_line"] if h else "") or (s[0]["community_line"] if s else ""),
             "hila_takes": takes(h, lambda r: r["bank"] == "regular_vox"),
-            "rust_takes": takes(r_, lambda r: r["kind"] == "clip"),
+            # D151: a BeardLib take is a `slot`/`callout` row now, not the old flat `clip`
+            "rust_takes": takes(r_, lambda r: r["kind"] in ("slot", "callout")),
             "sydney_same_intent": takes(s, lambda r: True),
             "verdict": verdict,
             "note": note,

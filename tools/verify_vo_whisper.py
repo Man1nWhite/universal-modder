@@ -11,10 +11,13 @@ Two pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
-  in-place into ``voice_lines_vox/packs/hila_miranda/takes.csv``.
+  in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/big_table_hila.csv``.
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
-  ``<random>`` pools), checked and written in-place into
-  ``voice_lines_vox/packs/rust_geralt/takes.csv``.
+  ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
+  ``voice_lines_vox/big_table_rust.csv``.
+
+D151: ``packs/`` is retired. Every verdict column lives on the ledger row now, so a write fans
+out to every ledger row that deals the judged (slot, take) — one per id in that pool.
 
 The model is OpenAI Whisper **small** in CTranslate2 int8 format, run locally via
 ``faster-whisper`` — no API, no Hugging Face, no Azure. The weights ship split over
@@ -66,23 +69,25 @@ PACKS = {
         "pack": _vo_hila.CONFIG.out_zip,
         "takes": _vo_hila.CONFIG.takes_csv,
         "out": _vo_hila.CONFIG.takes_csv,
+        "bank": "regular_vox",
         "manifest": _vo_hila.CONFIG.manifest_name,
-        "bank": _vo_hila.CONFIG.bank,
         "language": _vo_hila.CONFIG.language,
         "prefix": _vo_hila.CONFIG.beardlib_sound_prefix,
     },
     "hila_mission": {
         "pack": _vo_hila.CONFIG.out_zip,
-        "takes": _vo_hila.CONFIG.extra_banks[0].takes_csv,
-        "out": _vo_hila.CONFIG.extra_banks[0].takes_csv,
+        # D151: one ledger feeds both Hila banks; `bank` picks which rows
+        "takes": _vo_hila.CONFIG.ledger_csv,
+        "out": _vo_hila.CONFIG.ledger_csv,
+        "bank": "robbers_mission_gen",
         "manifest": _vo_hila.CONFIG.extra_banks[0].manifest_name,
-        "bank": _vo_hila.CONFIG.extra_banks[0].bank,
         "language": _vo_hila.CONFIG.language,
     },
     "geralt": {
         "pack": _vo_geralt.CONFIG.out_zip,
         "takes": _vo_geralt.CONFIG.takes_csv,
         "out": _vo_geralt.CONFIG.takes_csv,
+        "bank": "char_rust",
         "language": _vo_geralt.CONFIG.language,
     },
 }
@@ -117,12 +122,46 @@ def fetch_model(dest: Path) -> Path:
     return dest
 
 
-def load_takes(path: Path) -> tuple[list[str], list[dict], dict[tuple[str, str], dict]]:
+def _is_ledger(fieldnames: list[str]) -> bool:
+    return bool(fieldnames) and fieldnames[0] == "heister"
+
+
+def load_takes(path: Path, bank: str | None = None
+               ) -> tuple[list[str], list[dict], dict[tuple[str, str], dict]]:
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         fieldnames = list(reader.fieldnames or [])
         rows = list(reader)
+    if _is_ledger(fieldnames):
+        from vo import ledger as ledger_mod
+        rows = ledger_mod.as_takes_table(rows, bank or "regular_vox")
+        fieldnames = list(ledger_mod.TAKES_FIELDS[bank or "regular_vox"])
     return fieldnames, rows, {(r["slot"], r["take_index"]): r for r in rows}
+
+
+def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str | None = None) -> None:
+    """Write the judged rows back: onto a takes table, or onto the ledger rows they came from."""
+    with path.open(newline="", encoding="utf-8") as f:
+        header = next(csv.reader(f), [])
+    if _is_ledger(header):
+        from vo import ledger as ledger_mod
+        by_key = {(r["slot"], r["take_index"]): r for r in rows}
+        ledger_rows = ledger_mod.read_ledger(path)
+        columns = [c for c in by_key[next(iter(by_key))] if c in ledger_mod.FIELDS]
+        for row in ledger_rows:
+            if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
+                continue
+            judged = by_key.get((row["category"], row["take_index"]))
+            if judged is None:
+                continue
+            for col in columns:
+                row[col] = judged.get(col, "")
+        ledger_mod.write_ledger(path, ledger_rows)
+        return
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n", extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
 
 
 def _to_16k_mono(rate: int, pcm):
@@ -289,9 +328,7 @@ def recheck_verdicts(args) -> int:
     cfg = PACKS[args.pack_type]
     takes_path = args.takes or cfg["takes"]
     language = args.language or str(cfg["language"])
-    with takes_path.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    fieldnames = list(rows[0]) if rows else []
+    fieldnames, rows, _by_key = load_takes(takes_path, cfg.get("bank"))
     before = Counter(r["verdict"] for r in rows)
     changed = []
     for r in rows:
@@ -302,10 +339,7 @@ def recheck_verdicts(args) -> int:
         if verdict != r["verdict"]:
             changed.append((r["slot"], r["take_index"], r["verdict"], verdict))
             r["verdict"], r["whisper_note"] = verdict, note
-    with takes_path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n", extrasaction="ignore")
-        w.writeheader()
-        w.writerows(rows)
+    write_takes(takes_path, fieldnames, rows, cfg.get("bank"))
     after = Counter(r["verdict"] for r in rows)
     print(f"{takes_path.name}: {len(changed)} verdict(s) re-judged")
     for slot, take, was, now in changed:
@@ -347,7 +381,7 @@ def main(argv=None) -> int:
     out = args.out or cfg["out"]
     if not pack.is_file():
         raise SystemExit(f"missing pack: {pack}")
-    fieldnames, take_rows, takes = load_takes(takes_path)
+    fieldnames, take_rows, takes = load_takes(takes_path, cfg.get("bank"))
     whisper_cols = ["n_ids", "example_id", "duration_s", "whisper_transcript",
                     "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
     for col in whisper_cols:
@@ -388,10 +422,7 @@ def main(argv=None) -> int:
         raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
     merged_rows = [{**r, **updates[(r["slot"], r["take_index"])]} for r in take_rows]
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator="\n", extrasaction="ignore")
-        w.writeheader()
-        w.writerows(merged_rows)
+    write_takes(out, fieldnames, merged_rows, cfg.get("bank"))
     from collections import Counter
     print(f"wrote {out}")
     for verdict, n in sorted(Counter(r["verdict"] for r in merged_rows).items()):

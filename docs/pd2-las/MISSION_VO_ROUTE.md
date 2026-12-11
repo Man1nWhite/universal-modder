@@ -71,11 +71,11 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## The build, if it is picked up
 
-1. A Rust `mission.*` table (`slots` + `takes`) modelled on `packs/hila_miranda/mission_takes.csv`,
+1. A Rust `mission.*` table (`slots` + `takes`) modelled on Hila's mission-bank ledger rows (`big_table_hila.csv`, `bank=robbers_mission_gen`),
    covering the 104 grouped lines now and the 126 decision lines after a curation pass.
 2. `StreamMod` config for Rust: `bank="soundbanks/streamed/char_rust"`, `extra_banks=(… 
    robbers_mission_gen …)`, `id_column="id"`. The slot map is **already filled**:
-   `packs/rust_geralt/char_rust_ids.csv` holds `1,085` ids over `75` slots, matched to slot
+   `big_table_rust.csv`'s `char_rust` id rows hold `1,085` ids over `75` slots, matched to slot
    metadata by `tools/map_char_rust_slots.py`. What D76 leaves open is not the map but whether
    the *game* reads those ids through `char_rust` — an in-game ear check, not an extraction.
 3. **A builder has to be written first.** The one this route was designed against,

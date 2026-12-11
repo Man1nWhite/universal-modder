@@ -26,7 +26,9 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.ledger import FIELDS  # noqa: E402
 
-EXPECTED = {"Clover": 306, "Hila": 1089, "Hoxton": 472, "Rust": 1500, "Sydney": 1310}
+#: D151: a bank's takes are ledger clip rows now, so the two banks that own pools carry more rows
+#: than they have ids: Hila +67 mission takes, Rust +2 event-less `cop.drop`.
+EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 472, "Rust": 1502, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
     "Clover": {"Clover"}, "Hoxton": {"Hoxton"},
@@ -58,7 +60,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 4677
+    assert len(rows) == sum(EXPECTED.values()) == 4746
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -67,10 +69,17 @@ def test_schema_totals_and_kinds():
     keys = [(r["bank"], r["stream_id"]) for r in rows if r["kind"] == "id"]
     assert len(keys) == len(set(keys))
     assert all(r["stream_id"].isdigit() for r in rows if r["kind"] == "id")
-    assert all(not r["stream_id"] for r in rows if r["kind"] == "clip")
-    assert {r["kind"] for r in rows} == {"id", "clip"}
-    # a clip row exists only where a BeardLib group has to ship: Rust's pack
-    assert {(r["heister"], r["bank"]) for r in rows if r["kind"] == "clip"} == {("Rust", "char_rust")}
+    # D151: a BeardLib row says which kind of group it builds as — a shared `slot` pool that
+    # cycles its ids, or a `callout` that answers its own event — instead of one flat "clip"
+    beardlib_kinds = {"slot", "callout"}
+    assert all(not r["stream_id"] for r in rows if r["kind"] in beardlib_kinds)
+    assert {r["kind"] for r in rows} == {"id", "slot", "callout"}
+    assert any(c["kind"] == "slot" for c in rows if c["heister"] == "Rust")
+    assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
+    # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack and Hila's
+    # id-keyed mission bank (D151 — the takes a `.stream` bank deals live in its ledger too)
+    assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
+        ("Rust", "char_rust"), ("Hila", "robbers_mission_gen")}
 
 
 def test_one_file_per_heister_and_no_combined_ledger():
@@ -81,10 +90,16 @@ def test_one_file_per_heister_and_no_combined_ledger():
 def test_categories_and_lines_match_the_source_tables():
     slots = {r["slot"]: r for r in _read_csv(VOX / "shared/slots.csv")}
     cuts = {r["id"]: r for r in _read_csv(VOX / "shared/cuts.csv")}
-    char_rust_ids = {r["id"]: r for r in _read_csv(VOX / "packs/rust_geralt/char_rust_ids.csv")}
-    mission_cuts = {r["id"]: r for r in _read_csv(VOX / "packs/hila_miranda/mission_cuts.csv")}
+    # D151: `char_rust_ids.csv` was a projection of the ledger; read it back from there
+    ledger_rows = _rows()
+    char_rust_ids = {r["stream_id"]: {"slot": r["category"], "named_by": r["named_by"]}
+                     for r in ledger_rows if r["bank"] == "char_rust" and r["stream_id"]}
+    # D151: `mission_cuts.csv` too — the mission bank's own id rows
+    mission_cuts = {r["stream_id"]: {"slot": r["category"]}
+                    for r in ledger_rows
+                    if r["bank"] == "robbers_mission_gen" and r["stream_id"]}
     for r in _rows():
-        if r["kind"] == "clip":
+        if r["kind"] in {"slot", "callout"}:
             continue
         if r["heister"] == "Hila" and r["bank"] == "regular_vox":
             cut = cuts[r["stream_id"]]
@@ -136,10 +151,16 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
         oggs = {n.rsplit("/", 1)[-1] for n in zf.namelist() if n.endswith(".ogg")}
 
     rows = _rust()
-    clips = [r for r in rows if r["kind"] == "clip"]
-    assert len(clips) == 185 and {r["ogg_name"] for r in clips} == oggs
-    assert len({r["sound_id"] for r in clips}) == 185
-    assert len({r["group_id"] for r in clips}) == 87   # the pack's 87 shipping slots
+    clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
+    # D151: 187 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
+    # appear in no manifest — the archive ships 185
+    assert len(clips) == 187
+    assert {r["ogg_name"] for r in clips if r["route"]} == oggs
+    assert {r["ogg_name"] for r in clips if not r["route"]} == {"cop_drop_1.ogg", "cop_drop_2.ogg"}
+    assert len({r["sound_id"] for r in clips}) == 187
+    # 88 groups in the ledger: the pack's 87 shipping slots plus event-less `cop.drop`, which
+    # is recorded but posts no event (D151)
+    assert len({r["group_id"] for r in clips}) == 88
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
@@ -170,7 +191,7 @@ def test_rust_states_say_what_the_pack_does():
 
 def test_every_row_that_names_a_line_has_one():
     for r in _rows():
-        if r["kind"] == "clip":
+        if r["kind"] in {"slot", "callout"}:
             continue   # a clip row carries the take's line, not a draft of the vanilla id
         assert r["whisper_line"].strip() or r["state"].startswith("left vanilla"), r
 
@@ -179,13 +200,20 @@ def test_cop_drop_is_event_less_and_undirected():
     rows = _rows()
     hila_drop = [r for r in rows if r["heister"] == "Hila" and r["category"] == "cop.drop"]
     rust_drop = [r for r in rows if r["heister"] == "Rust" and r["category"] == "cop.drop"]
-    assert len(hila_drop) == 7 and len(rust_drop) == 8
+    # D151: the two event-less takes ship nowhere, but are now ledger clip rows (so the pack
+    # builder can still see every recorded source file), alongside the 8 unshipped ids.
+    rust_ids = [r for r in rust_drop if r["kind"] == "id"]
+    rust_clips = [r for r in rust_drop if r["kind"] == "slot"]
+    assert len(hila_drop) == 7 and len(rust_ids) == 8 and len(rust_clips) == 2
     for r in hila_drop:
         assert r["state"] == "shipped (.stream)" and "no drop-weapon event" in r["notes"]
         assert r["mp3"] and r["t_start"] and r["t_end"]
-    for r in rust_drop:
+    for r in rust_ids:
         assert r["state"] == "event-less (unshipped)" and "no drop-weapon event" in r["notes"]
         assert r["mp3"] and r["verdict"] and not r["route"]
+    for r in rust_clips:
+        assert r["state"] == "recorded (no event, unshipped)" and not r["route"]
+        assert r["source_file"] and r["take_index"]
 
 
 def test_sydney_rows_errata_and_banks():

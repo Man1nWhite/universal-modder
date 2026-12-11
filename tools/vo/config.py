@@ -17,7 +17,6 @@ class ExtraStreamBank:
     """An auxiliary id-keyed `.stream` bank bundled in the same `StreamMod` pack."""
 
     bank: str           # soundbanks/... folder; its basename is the ledger's `bank` value
-    takes_csv: Path     # extra slot takes in CORE_SCHEMA (slots absent here fall back to parent takes_csv)
     manifest_name: str  # in-pack build manifest for this auxiliary bank
 
 
@@ -27,7 +26,7 @@ class StreamMod:
 
     name: str                    # the --mod value
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
-    takes_csv: Path              # the mod's takes table (clip metadata the ledger omits)
+    takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
     slots_csv: Path              # slot metadata (semantic fit, removed slots, event_ids)
     pieces_csv: Path             # per-take build record (scratch/on-demand, not tracked)
@@ -60,7 +59,7 @@ class BeardlibMod:
 
     name: str                    # the --mod value
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
-    takes_csv: Path              # the mod's takes table (clip metadata the ledger omits)
+    takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
     source_zip: Path             # the purpose-authored takes archive
     zip_encoding: str            # the archive's filename encoding (Geralt's is cp866)

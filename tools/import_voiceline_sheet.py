@@ -7,7 +7,7 @@ streamed file, so a sheet like this is what turns measured ids into "these ids s
 
 **A sheet names its own bank, so this does not fill the Rust map.** These exports are the shared
 `regular_vox` bank the original crew streams from and carry no Rust rows; the dedicated
-`char_rust` map (`voice_lines_vox/packs/rust_geralt/char_rust_ids.csv`) was filled by transcribing
+`char_rust` map (`big_table_rust.csv`'s `char_rust` id rows, D151) was filled by transcribing
 the reference bank instead (`tools/map_char_rust_slots.py`, D76 as amended 2026-12-09).
 
 What it does, in one pass:

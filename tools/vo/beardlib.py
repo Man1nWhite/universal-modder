@@ -43,28 +43,34 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     if not cfg.source_zip.is_file():
         raise SystemExit(f"missing source archive {cfg.source_zip}")
     ff = clips.ffmpeg_bin()
-    # The ledger is the build input: its `beardlib` rows are one per clip and name the Ogg,
-    # the sound/group ids, the prefix and the events to redirect. `takes.csv` owns the clip
-    # metadata (source, trim, splits); the two must agree on which sounds ship and in what
-    # order, or the build stops.
+    # The ledger is the build input, and since D151 it carries the clip metadata too: its
+    # `beardlib` rows are one per clip and name the Ogg, the sound/group ids, the prefix, the
+    # events to redirect AND the source/trim/splits a build needs. Nothing else is consulted.
     ledger_clips = [r for r in ledger.read_ledger(cfg.ledger_csv)
-                    if ledger.route_of(r) == "beardlib" and r["kind"] == "clip"]
+                    if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
     if not ledger_clips:
-        raise SystemExit(f"no beardlib clip rows in {cfg.ledger_csv.name}")
-    meta = {t["sound_id"]: t for t in takes_mod.load_takes(cfg.takes_csv, beardlib=True).rows}
+        raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")
     takes = []
     for clip in ledger_clips:
-        t = meta.get(clip["sound_id"])
-        if t is None:
-            raise SystemExit(f"{cfg.ledger_csv.name} names clip {clip['sound_id']!r} "
-                             f"that {cfg.takes_csv.name} does not record")
-        takes.append({**t, "prefix": clip["prefix"], "sound_id": clip["sound_id"],
-                      "group_id": clip["group_id"], "ogg_name": clip["ogg_name"],
-                      "event_ids": "|".join(e for e in clip["event_ids"].split("|") if e)})
-    extra = sorted(set(meta) - {c["sound_id"] for c in ledger_clips})
-    if extra:
-        raise SystemExit(f"{cfg.takes_csv.name} records sounds the ledger does not ship: "
-                         + ", ".join(extra))
+        if not (clip.get("mp3") or clip.get("source_file")):
+            raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['sound_id']!r} names no source")
+        takes.append({
+            "slot": clip["category"],
+            "kind": clip["kind"],
+            "take_index": clip["take_index"],
+            "source_file": clip["mp3"] or clip["source_file"],
+            "t_start": clip["t_start"],
+            "t_end": clip["t_end"],
+            "splits": clip.get("splits", ""),
+            "cut_line": clip["cut_line"],
+            "clip_text": clip.get("clip_text", ""),
+            "note": clip.get("takes_note", ""),
+            "prefix": clip["prefix"],
+            "sound_id": clip["sound_id"],
+            "group_id": clip["group_id"],
+            "ogg_name": clip["ogg_name"],
+            "event_ids": "|".join(e for e in clip["event_ids"].split("|") if e),
+        })
 
     files_to_pack: dict[str, bytes] = {}
     manifest_rows: list[list[str]] = [

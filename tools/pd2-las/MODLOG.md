@@ -2294,6 +2294,42 @@ no Miranda take changed slot, so the rebuild is real and the content is the same
 its slot names, and a duplicate take is not a mis-file), `tests/test_big_table.py`,
 `python tools/check_decisions_index.py`.
 
+## 2026-12-11 — `packs/` is retired; the ledger carries every take (D151)
+
+**The ask.** "I recomend ditching `voice_lines_vox/packs` and only to build from
+`big_table_hila.csv` and `big_table_rust.csv`. If you need to expand, to add new columns — sure. But
+do that uniformely on every big table."
+
+**What changed.** All five big tables grew from 24 to 36 the same 12 columns — `clip_text`,
+`splits`, `takes_note`, `whisper_transcript`, `duration_s`, `n_ids`, `example_id`, `avg_logprob`,
+`no_speech_prob`, `whisper_note`, `source_row`, `named_by` — seeded once from the takes tables (and,
+for `named_by`, from `char_rust_ids.csv`) and hand-editable from then on. `kind` was rewritten from
+the flat `clip` to `id` / `slot` / `callout`, so a BeardLib take pool can be told from a group that
+answers its own event. `tools/vo/ledger.py` grew the readers the builders need (`pools`,
+`callout_pools`, `takes_of`, `pool_meta`, `as_takes_table`), `vo.stream` and `vo.beardlib` read the
+ledger and nothing else, and `build_big_table.py` can now regenerate its own seed from the ledgers
+(`read_pack_csv`, `ledger_takes_table`) — so deleting the directory is not a one-way door.
+
+**Three real decisions inside the work.** (1) The generator's route columns win over a hand edit
+(`SEED_AUTHORITATIVE`), because `event_ids` and the pack builder must agree; the take-level columns
+only fill where the ledger is empty. (2) a bank's takes are ledger clip rows
+(`kind=slot`) even on a `.stream` route — Rust's `cop.drop` (shipped nowhere, kept so its source and
+trim survive) and Hila's 67 mission takes. (3) A slot both banks voice is one pool, not two:
+Hila's mission bank borrows the primary bank's pool for eight slots and deals a *prefix* of it, so
+the combined pool is the longer of the two and the overlap check compares prefixes, not equality.
+
+**Measured.** `build_big_table.py` twice → identical bytes; with `packs/` deleted → the same five
+files. `--mod geralt` → 4,269,122 B, `69d942100055…`, byte-identical to the D150 pack. `--mod hila`
+→ one line of `README.txt` changed (it cited `packs/hila_miranda/mission_cuts.csv`), so the digest
+moves to `58cc9bdc736b…` and nothing else in 28 MB moves. `pytest tests/` → the 3 pre-existing
+failures only. Counts that legitimately moved: Rust 1,500 → 1,502 rows (185 → 187 clip rows), Hila 1,089 → 1,156
+(67 mission takes become clip rows), "both packs voice this slot" 59 → 60, Rust shipped intents
+1,270 → 1,272.
+
+**Held to.** `tests/test_vo_takes.py`, `tests/test_vo_schema.py` (both now read the ledger's
+projection of each retired table), `tests/test_big_table.py`, `tests/test_stream_tables.py`,
+`tests/test_doc_paths_resolve.py`, `tools/audit_intents.py`, `python tools/check_decisions_index.py`.
+
 ## 2026-12-11 — the second reading pass: a misnamed slot is renamed (D150)
 
 **The ask.** "Fix it, yes. And another round of remaping both for good measure" — the two id-level

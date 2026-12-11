@@ -42,7 +42,7 @@ civ.talk,intimidate_civilian,"Ordering civilians to stay down, move or talk",,,T
 civ.ties,watch_civs,Watching or managing civilians,g26,g26 Use Cable Ties,Tie them.,Tie them up!,,,match,
 civ.watch,watch_civs,Watching or managing civilians,g27,g27 Watch the Civilians,Watch the civilians.,Stop staring at my tits and hit the fucking ground!,"Смотрите за гражданскими, чтобы без хуйни. | никому не вставать | Шевельнёшься пристрелю нахуй!",,match,"g27 is 'Watch the Civilians' (was named `civ.killthreat` with the `cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, the same intent as `civ.ties`"
 cop.cuffs,intimidate_cop,Ordering a cop to surrender or kneel,l03x_plu|l03x_sin,"l03x_sin Cuffs, Now. (Intimidate ""L""03x)",Cuffs. Now.,Cuffs! Now!,НАХУЙ НАРОЧНИКИ! | Наручники! Живо!,,match,
-cop.drop,intimidate_cop,Ordering a cop to surrender or kneel,,,Don't.,Drop your gun!,,,match,
+cop.drop,intimidate_cop,Ordering a cop to surrender or kneel,,,Don't.,Drop your gun!,Оружие на землю! | Бросай оружие!,,match,
 cop.hands,intimidate_cop,Ordering a cop to surrender or kneel,l01x_plu|l01x_sin,"l01x_sin Hands up! (Intimidate, ""L""01x)",Stop.,Hands up! | Hands up.,"Даже не думай! | Сдавайся, Пидор! | Сдавайся или пристрелю!",,match,
 cop.kneel,intimidate_cop,Ordering a cop to surrender or kneel,,,On your knees.,On your knees!,,,match,
 cuffed.pick,cuffed_help,Asking for help while handcuffed,,,Pick these cuffs.,Help me with these cuffs!,,,match,

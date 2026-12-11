@@ -27,7 +27,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import build_vo_mod as vo_mod  # noqa: E402
 import wwise_ima  # noqa: E402
-from vo import clips, hila, stream, takes  # noqa: E402
+from vo import clips, hila, ledger, stream, takes  # noqa: E402
 from vo.config import StreamMod  # noqa: E402
 from vo.mods import CONFIGS, MODULES  # noqa: E402
 
@@ -364,7 +364,9 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
         if written:
             assert streams[row[cfg.id_column]] == int(row["stream_bytes"]), row
     # Every mission pool take is dealt at least once and never repeated back to back
-    mis_picks = takes.load_takes(eb.takes_csv).by_slot
+    # D151: the mission bank's pools come from the ledger's own rows for that bank
+    mis_picks = ledger.pools([r for r in ledger.read_ledger(cfg.ledger_csv)
+                              if r["bank"] == Path(eb.bank).name])
     live = [r for r in rows if not r["skipped"]]
     for slot, take_list in mis_picks.items():
         if len(take_list) > 1:
@@ -493,7 +495,8 @@ def test_a_ledger_with_a_foreign_schema_is_rejected(tmp_path):
     bad = tmp_path / "big_table_bad.csv"
     bad.write_text("heister,stream_id\nHila,1\n", encoding="utf-8")
     cfg = _minimal_stream_cfg(tmp_path)
-    with pytest.raises(SystemExit, match="header is not the ledger schema"):
+    # D151: a narrow header is now "predates the current schema" (with the `--migrate` hint)
+    with pytest.raises(SystemExit, match="predates the current schema"):
         stream.load_ids(replace(cfg, ledger_csv=bad))
 
 
@@ -559,16 +562,16 @@ def test_hila_picks_and_removed_tables_name_no_rank():
             assert not LORE_TERMS.search(row.get(column) or ""), (slot, column)
 
 
-def test_hila_rejects_forbidden_phrases_in_takes(tmp_path, monkeypatch):
-    bad_takes = tmp_path / "takes.csv"
-    bad_takes.write_text(
-        ",".join(takes.CORE_SCHEMA) + "\n"
-        "ammo.low,slot,1,fake.ogg,0.000,1.000,,Low ammo.,Load up a thermal clip!,test,1,1,1.000,x,-0.2,0.01,MATCH,ok\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(hila, "PICKS", bad_takes)
+def test_hila_rejects_forbidden_phrases_in_takes():
+    """D151: `load_picks` reads the ledger, so the forbidden phrase is fed in as ledger rows."""
+    from vo.ledger import FIELDS
+
+    row = dict.fromkeys(FIELDS, "")
+    row.update(heister="Hila", kind="id", stream_id="1", category="ammo.low", bank="regular_vox",
+               state="shipped (.stream)", route="stream", take_index="1", source_file="fake.ogg",
+               mp3="fake.ogg", clip_text="Load up a thermal clip!")
     with pytest.raises(ValueError, match="forbidden phrase"):
-        hila.load_picks()
+        hila.load_picks([row])
 
 
 def test_only_the_stream_pack_ships():
@@ -674,7 +677,8 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         assert len({ev for ev, _to, _p in redirects}) == 12
         assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
-        geralt_takes = takes.load_takes(CONFIGS["geralt"].takes_csv).rows
-        geralt_ids = {r["sound_id"] for r in geralt_takes}
+        # D151: Geralt's take rows are the ledger's BeardLib lives, no takes table
+        geralt_ids = {r["sound_id"] for r in ledger.read_ledger(CONFIGS["geralt"].ledger_csv)
+                      if r["kind"] in {"slot", "callout"} and r["sound_id"]}
         assert not (set(sounds) & geralt_ids)
 

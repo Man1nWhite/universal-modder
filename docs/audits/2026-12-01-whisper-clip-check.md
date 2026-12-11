@@ -235,8 +235,8 @@ three most-used slots. All 24 changed/new cuts were Whisper-verified before the 
 - **Checker**: renamed to `tools/verify_vo_whisper.py` with `--pack-type hila|geralt`;
   the Geralt BeardLib OGG proof run transcribed all 36 takes
   (path since moved: `voice_lines_vox/geralt/` no longer exists, and the per-take Whisper verdict
-  columns now live in `voice_lines_vox/packs/hila_miranda/takes.csv` — see `WHISPER_SCHEMA` in
-  `tools/vo/takes.py`).
+  columns now live on the ledger's own rows (`voice_lines_vox/big_table_hila.csv`, D151) — see
+  `WHISPER_SCHEMA` in `tools/vo/takes.py`).
 
 **Update 2026-12-02:** per the owner's "trust Whisper more", the `caution.wait`
 NO-SPEECH was re-cut instead of ear-checked: 0.55–0.95 held only a breath, the word

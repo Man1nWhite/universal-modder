@@ -28,7 +28,7 @@ gives that event — not against the slot's name and not against English vocabul
 
 ## The numbers
 
-- `152` slots read; `59` voiced by **both** Miranda and Geralt.
+- `152` slots read; `60` voiced by **both** Miranda and Geralt.
 - `135` slots `match`; `17` carry a note:
 
 | slot | intent | verdict | note |

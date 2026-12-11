@@ -23,7 +23,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo import geralt, hila, takes  # noqa: E402
+from vo import geralt, hila, ledger, takes  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
 
 #: a Wwise event name: lowercase, no spaces, may carry a `_sin`/`_plu`/`_any` suffix
@@ -74,22 +74,28 @@ def _columns_and_rows(path: Path):
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
-def test_every_takes_table_starts_with_the_core_columns(mod):
-    columns, _rows = _columns_and_rows(CONFIGS[mod].takes_csv)
-    assert columns[:len(takes.CORE_SCHEMA)] == takes.CORE_SCHEMA
+def test_every_mod_reads_its_takes_off_the_ledger(mod):
+    """D151: `packs/` is retired, so `takes_csv` names the ledger, not a takes table."""
+    cfg = CONFIGS[mod]
+    assert cfg.takes_csv == cfg.ledger_csv
+    assert cfg.takes_csv.name == f"big_table_{mod if mod != 'geralt' else 'rust'}.csv"
+    columns, _rows = _columns_and_rows(cfg.takes_csv)
+    assert columns == ledger.FIELDS
 
 
-def test_hila_and_geralt_keep_their_route_schemas():
-    """Hila uses the 18-col core stream schema; Geralt uses the 23-col BeardLib schema."""
-    hila_cols, _ = _columns_and_rows(hila.CONFIG.takes_csv)
-    geralt_cols, _ = _columns_and_rows(geralt.CONFIG.takes_csv)
-    assert hila_cols == takes.CORE_SCHEMA
-    assert geralt_cols == takes.BEARDLIB_SCHEMA
+def test_hila_and_geralt_project_onto_their_route_schemas():
+    """Hila projects onto the 18-col core stream schema; Geralt onto the 23-col BeardLib one."""
+    assert list(takes.load_takes(hila.CONFIG.takes_csv).rows[0])[:len(takes.CORE_SCHEMA)] \
+        == takes.CORE_SCHEMA
+    geralt_rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
+    assert list(geralt_rows[0])[:len(takes.BEARDLIB_SCHEMA)] == takes.BEARDLIB_SCHEMA
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
 def test_row_slot_and_pool_counts(mod):
-    table = takes.load_takes(CONFIGS[mod].takes_csv)
+    # every recorded take, including the BeardLib ones no event reaches (`cop.drop`)
+    table = (takes.load_takes(CONFIGS[mod].takes_csv, bank="char_rust") if mod == "geralt"
+             else takes.load_takes(CONFIGS[mod].takes_csv))
     want = EXPECT[mod]
     assert len(table.rows) == want["rows"]
     assert len(table.by_slot) == want["slots"]
@@ -102,7 +108,7 @@ def test_row_slot_and_pool_counts(mod):
 def test_take_index_is_gapless_per_slot_in_row_order(mod):
     """`load_takes` raises on a gap, so a loaded table proves it; the take dicts
     still have to join back to their rows (source, window, wording)."""
-    table = takes.load_takes(CONFIGS[mod].takes_csv)
+    table = takes.load_takes(CONFIGS[mod].takes_csv, beardlib=(mod == "geralt"))
     for row in table.rows:
         if row["kind"] != "slot":
             continue
@@ -118,7 +124,7 @@ def test_a_take_window_is_a_positive_window(mod):
     A spliced take leaves `t_start`/`t_end` empty: the window is the span its
     splits cover, which is what the builders cut. Both forms have to be real.
     """
-    table = takes.load_takes(CONFIGS[mod].takes_csv)
+    table = takes.load_takes(CONFIGS[mod].takes_csv, beardlib=(mod == "geralt"))
     for row in table.rows:
         slot = row["slot"]
         ranges = takes.parse_splits(row.get("splits") or "")
@@ -135,10 +141,9 @@ def test_a_take_window_is_a_positive_window(mod):
 
 def test_hila_rows_join_the_shared_event_table():
     """Hila's core takes table carries no BeardLib routing and every slot resolves in shared/slots.csv."""
-    columns, rows = _columns_and_rows(hila.CONFIG.takes_csv)
-    assert columns == takes.CORE_SCHEMA
     events = takes.load_slot_events()
     picks = hila.load_picks()
+    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
     assert not takes.load_takes(hila.CONFIG.takes_csv).callouts
     for row in rows:
         assert row["kind"] == "slot"
@@ -158,7 +163,7 @@ def test_hila_rows_join_the_shared_event_table():
 
 def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     cfg = geralt.CONFIG
-    table = takes.load_takes(cfg.takes_csv)
+    table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
     assert len(table.rows) == 187
 
@@ -241,8 +246,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     """Every take carries its in-table Whisper verification columns and source transcript cleanly.
 
     `tools/verify_vo_whisper.py` decoded every `.stream` in the tracked pack and
-    wrote Whisper small verification columns directly into
-    `voice_lines_vox/packs/hila_miranda/takes.csv`.
+    wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
+    (D151; the verdicts now live in `voice_lines_vox/big_table_hila.csv`).
     """
     with hila.TR.open(newline="", encoding="utf-8") as f:
         transcripts = {r["source_file"]: r for r in csv.DictReader(f)}
@@ -301,7 +306,7 @@ def test_hila_whisper_report_is_recorded_per_take():
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key
 
-    mission_table = takes.load_takes(hila.MISSION_PICKS)
+    mission_table = takes.load_takes(hila.CONFIG.ledger_csv, bank="robbers_mission_gen")
     assert len(mission_table.rows) == 67
     assert len(mission_table.by_slot) == 41
     mis_homophones = {
@@ -442,7 +447,7 @@ def test_a_take_answers_the_event_its_slot_names_not_only_its_pool():
     """
     from vo.pack_slots import MOVES, apply_moves  # noqa: E402
 
-    rows = takes.load_takes(geralt.CONFIG.takes_csv).rows
+    rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
     confirmed = {r["clip_text"] for r in rows if r["slot"] == "loot.secured"}
     assert confirmed == {"Это всё!", "Это все сумки!", "Доставлено!"}
     moved = {r["clip_text"] for r in rows if r["slot"] == "callout.loot_move"}
@@ -509,7 +514,7 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
 
     # both packs and the Rust id table were re-keyed together: no row is left on the old name
     for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv,
-                 ROOT / "voice_lines_vox/packs/rust_geralt/char_rust_ids.csv"):
+                 ROOT / "voice_lines_vox/big_table_rust.csv"):
         with path.open(newline="", encoding="utf-8") as f:
             names = {r.get("slot") for r in csv.DictReader(f)}
         assert not names & {"civ.killthreat", "nade.generic"}, path.name

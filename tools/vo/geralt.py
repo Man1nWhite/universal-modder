@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 from .config import BeardlibMod  # noqa: E402
 
 GERALT_ZIP = ROOT / "references/voice/Geralt-Over-Rust VO v2.zip"
-TAKES_CSV = ROOT / "voice_lines_vox/packs/rust_geralt/takes.csv"
+#: D151: the takes table is retired; the ledger's Rust rows carry every clip's metadata
+LEDGER = ROOT / "voice_lines_vox/big_table_rust.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
 
 MOD_FOLDER = "Geralt VO over Rust"
@@ -306,8 +307,8 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
 
 CONFIG = BeardlibMod(
     name="geralt",
-    ledger_csv=ROOT / "voice_lines_vox/big_table_rust.csv",
-    takes_csv=TAKES_CSV,
+    ledger_csv=LEDGER,
+    takes_csv=LEDGER,  # D151: derived
     out_zip=DEFAULT_OUT,
     source_zip=GERALT_ZIP,
     zip_encoding="cp866",

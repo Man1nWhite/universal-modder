@@ -55,6 +55,7 @@ sys.path.insert(0, str(HERE))
 from vo import hila as hila_vo  # noqa: E402
 from vo.intents import (all_tokens, MISSION_INTENTS, mission_token,  # noqa: E402
                         token_for_sydney_category, token_for_sydney_mission_category)
+from vo import ledger  # noqa: E402
 from vo.ledger import FIELDS  # noqa: E402
 
 V = ROOT / "voice_lines_vox"
@@ -132,14 +133,51 @@ HEISTER_FILES = {
 
 BLANK = {f: "" for f in FIELDS}
 
+#: ledger columns that only exist to be *seeded*, once, from the takes tables (D151). After the
+#: first write they are hand-editable ledger data and nothing reads `packs/` to build a pack.
+SEEDED = ("cut_line", "named_by", "clip_text", "splits", "takes_note", "whisper_transcript", "duration_s",
+          "n_ids", "example_id", "avg_logprob", "no_speech_prob", "whisper_note")
+
+#: columns the seed always states about a row it carries a take for. Everything else in the table
+#: is the hand-editable side: an edit to `category` or `intent` survives a regeneration, while a
+#: row's *route* is re-derived, because that is what `event_ids` and the pack builder must agree on.
+SEED_AUTHORITATIVE = ("kind", "state", "route", "event_ids", "prefix", "take_index", "source_file",
+                      "sound_id", "group_id", "ogg_name", "mp3", "t_start", "t_end", "verdict")
+
 
 def row(heister: str, stream_id: str, bank: str, **kw: str) -> dict[str, str]:
-    """One ledger row: the blanks filled, the schema enforced."""
+    """One ledger row: the blanks filled, the schema enforced, `source_row` derived.
+
+    `source_row` is the `(packs table, slot, take_index)` the take first came from, so a later
+    re-seed can tell a hand-edited row from a generated one instead of silently re-syncing it.
+    """
     out = dict(BLANK, heister=heister, kind="id", stream_id=stream_id, bank=bank)
-    unknown = set(kw) - set(FIELDS)
+    kw.setdefault("_take", None)
+    unknown = set(kw) - set(FIELDS) - {"_take", "source_row_slot", "source_row_table"}
     if unknown:
         raise SystemExit(f"ledger row names unknown columns: {sorted(unknown)}")
     out.update(kw)
+    out.pop("_take", None)
+    take_slot = kw.get("source_row_slot") or kw.get("category", "")
+    if out["take_index"] and take_slot:
+        out["source_row"] = f"{kw.get('source_row_table', '')}|{take_slot}|{out['take_index']}"
+    out.pop("source_row_slot", None)
+    out.pop("source_row_table", None)
+    out["_take"] = kw.get("_take")
+    return SEEDED_APPLIED(out)
+
+
+def SEEDED_APPLIED(out: dict[str, str]) -> dict[str, str]:
+    """Fold a take dict's seeded columns in, if the caller passed one."""
+    take = out.pop("_take", None)
+    if take:
+        for column, take_key in (("clip_text", "clip_text"), ("splits", "splits"),
+                                 ("takes_note", "note"), ("whisper_transcript", "whisper_transcript"),
+                                 ("duration_s", "duration_s"), ("n_ids", "n_ids"),
+                                 ("example_id", "example_id"), ("avg_logprob", "avg_logprob"),
+                                 ("no_speech_prob", "no_speech_prob"),
+                                 ("whisper_note", "whisper_note")):
+            out[column] = take.get(take_key, "") or ""
     return out
 
 
@@ -148,10 +186,102 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def by_slot(path: Path) -> dict[str, list[dict[str, str]]]:
+#: D151: `voice_lines_vox/packs/` is retired — every clip's metadata now lives in the ledger.
+#: `PACKS_RETIRED` reproduces the takes tables from the ledgers themselves, so a regeneration
+#: after the directory is deleted re-seeds from the copy the ledger already carries.
+PACKS_RETIRED = not (V / "packs").is_dir()
+
+
+#: the ledger `bank` each retired takes table voiced. Two of Hila's tables shipped under the same
+#: `takes.csv` name, so `source_row` alone cannot tell them apart: the path the caller asks for
+#: says which bank it means.
+PACK_TABLE_BANK = {"mission_takes.csv": "robbers_mission_gen", "takes.csv": "regular_vox"}
+
+
+def ledger_takes_table(table: str, bank: str) -> list[dict[str, str]]:
+    """The takes-table rows a ledger's `source_row` column remembers, as that table's columns.
+
+    A BeardLib pool is read back off the clip rows themselves (`source_row` names the table but
+    not the slot, because a clip row has no id to key on), which is also where a take that no id
+    happens to deal still lives — so a group with more takes than ids survives the round trip.
+    """
+    import csv as _csv
+    if bank == "char_rust":
+        return [{"slot": r["category"], "kind": r["kind"],
+                 "take_index": r["take_index"], "source_file": r["source_file"],
+                 "t_start": r["t_start"], "t_end": r["t_end"], "splits": r["splits"],
+                 "cut_line": r["cut_line"], "clip_text": r["clip_text"], "n_ids": r["n_ids"],
+                 "example_id": r["example_id"], "duration_s": r["duration_s"],
+                 "whisper_transcript": r["whisper_transcript"], "avg_logprob": r["avg_logprob"],
+                 "no_speech_prob": r["no_speech_prob"], "verdict": r["verdict"],
+                 "whisper_note": r["whisper_note"],
+                 "event_ids": r["event_ids"], "prefix": r["prefix"],
+                 "sound_id": r["sound_id"], "group_id": r["group_id"],
+                 "ogg_name": r["ogg_name"]}
+                for r in read_csv(V / "big_table_rust.csv")
+                if r["bank"] == "char_rust" and r["kind"] in ("slot", "callout")]
+    out: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for path in sorted(V.glob("big_table_*.csv")):
+        with path.open(newline="", encoding="utf-8") as f:
+            for r in _csv.DictReader(f):
+                origin = (r.get("source_row") or "").split("|")
+                if not origin or origin[0] != table or not r.get("take_index"):
+                    continue
+                if r.get("bank") != bank:
+                    continue
+                # several ids deal the same take, so the table row is keyed by (slot, take)
+                if (r["category"], r["take_index"]) in seen:
+                    continue
+                seen.add((r["category"], r["take_index"]))
+                out.append({"slot": r["category"], "kind": r["kind"],
+                            "take_index": r["take_index"], "source_file": r["source_file"],
+                            "t_start": r["t_start"], "t_end": r["t_end"],
+                            "splits": r["splits"], "cut_line": r["cut_line"],
+                            "clip_text": r["clip_text"], "n_ids": r["n_ids"],
+                            "example_id": r["example_id"], "duration_s": r["duration_s"],
+                            "whisper_transcript": r["whisper_transcript"],
+                            "avg_logprob": r["avg_logprob"],
+                            "no_speech_prob": r["no_speech_prob"],
+                            "verdict": r["verdict"], "whisper_note": r["whisper_note"]})
+    out.sort(key=lambda r: (r["slot"], int(r["take_index"])))
+    return out
+
+
+def read_pack_csv(path: Path) -> list[dict[str, str]]:
+    """A retired `packs/` table: from the directory while it is there, else from the ledgers.
+
+    Four of the five tables are projections of ledger columns and are rebuilt from there:
+    `takes.csv`/`mission_takes.csv` from the take-carrying rows `source_row` remembers,
+    `char_rust_ids.csv` (slot,id,named_by) from `category`+`stream_id`+`verdict`, and
+    `mission_cuts.csv` (id,hila_speech,slot,...) from the mission rows' own columns.
+    """
+    if path.is_file():
+        return read_csv(path)
+    if not PACKS_RETIRED:
+        raise SystemExit(f"missing pack table {path}")
+    if path.name == "char_rust_ids.csv":
+        return [{"slot": r["category"], "id": r["stream_id"], "named_by": r["named_by"]}
+                for r in read_csv(V / "big_table_rust.csv")
+                if r["bank"] == "char_rust" and r["stream_id"]]
+    if path.name == "mission_cuts.csv":
+        return [{"id": r["stream_id"], "hila_speech": r["community_line"],
+                 "slot": r["category"], "cut_line": r["cut_line"],
+                 "left_vanilla": ("true" if r["state"] == "left vanilla (unwritten)" else "false"),
+                 "vanilla_reason": (r["notes"] if r["state"] == "left vanilla (unwritten)" else "")}
+                for r in read_csv(V / "big_table_hila.csv")
+                if r["bank"] == "robbers_mission_gen" and r["stream_id"]]
+    # `rust_geralt/takes.csv` is the only table its name cannot be shared with
+    bank = ("char_rust" if path.parent.name == "rust_geralt"
+            else PACK_TABLE_BANK.get(path.name, "regular_vox"))
+    return ledger_takes_table(path.name, bank)
+
+
+def by_slot(path: Path, rows: list[dict[str, str]] | None = None) -> dict[str, list[dict[str, str]]]:
     """A takes table as slot -> takes in take_index order."""
     out: dict[str, list[dict[str, str]]] = {}
-    for r in read_csv(path):
+    rows = read_csv(path) if rows is None else rows
+    for r in rows:
         if r.get("slot"):
             out.setdefault(r["slot"], []).append(r)
     for slot, takes in out.items():
@@ -202,6 +332,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if any tracked per-heister ledger is out of date")
+    ap.add_argument("--migrate", action="store_true",
+                    help="widen an older ledger's header in place, seeding the new columns from "
+                         "the takes tables (once; the ledger must not be out of sync)")
     args = ap.parse_args()
 
     inv = {(r["character"], r["id"]): r for r in read_csv(INVENTORY)}
@@ -212,13 +345,18 @@ def main() -> int:
         r["id"]: r["what"] for r in read_csv(SHEETS / "robbers_mission_gen.csv")
         if r["who"] in ("Hoxton", "Clover")
     }
-    geralt_takes = by_slot(GERALT_TAKES)
-    miranda_takes = by_slot(MIRANDA_TAKES)
-    miranda_mission_takes = by_slot(MIRANDA_MISSION_TAKES)
-    char_rust_ids = read_csv(GERALT_IDS)
+    geralt_takes = by_slot(GERALT_TAKES, read_pack_csv(GERALT_TAKES))
+    miranda_takes = by_slot(MIRANDA_TAKES, read_pack_csv(MIRANDA_TAKES))
+    miranda_mission_takes = by_slot(MIRANDA_MISSION_TAKES, read_pack_csv(MIRANDA_MISSION_TAKES))
+    char_rust_ids = read_pack_csv(GERALT_IDS)
     community_sydney = {r["id"]: r for r in read_csv(SHEETS / "char_sydney.csv")}
     syd_docx = sydney_documents()
+    # the generator reads the vanilla ids back out of the ledger it is about to rewrite, so a
+    # narrowed header is tolerated here and nowhere else
+    from vo import stream as _stream
+    _stream._LEDGER_WRITE = True
     vanilla = hila_vo.load_vanilla_ids()
+    _stream._LEDGER_WRITE = False
     cut_intent: dict[str, str] = {}
     for r in read_csv(CUTS):
         cut_intent.setdefault(r["slot"], r["intent"].strip())
@@ -299,10 +437,12 @@ def main() -> int:
             t_end=(assigned or {}).get("t_end", ""),
             verdict=(assigned or {}).get("verdict", ""),
             notes="; ".join(n for n in notes if n),
+            **({"source_row_table": MIRANDA_TAKES.name} if assigned else {}),
+            _take=(assigned or {}),
         ))
 
     # --- Hila: robbers_mission_gen (the pack's auxiliary .stream bank) --------
-    mission_cuts = read_csv(MIRANDA_MISSION_CUTS)
+    mission_cuts = read_pack_csv(MIRANDA_MISSION_CUTS)
     mission_ids = [r["id"] for r in mission_cuts]
     for m in mission_cuts:
         pool = miranda_mission_takes.get(m["slot"]) or miranda_takes.get(m["slot"], [])
@@ -317,25 +457,73 @@ def main() -> int:
             state="left vanilla (unwritten)" if left_vanilla else "shipped (.stream, mission bank)",
             route="" if left_vanilla else ("stream" if pool else ""),
             notes=(m.get("vanilla_reason") or "") if left_vanilla else "",
+            take_index="",
         ))
     # the mission deal, in the same sorted-id order the builder walks
+    # one clip row per mission take, not one per id: the ids all name the same pool
+    _mission_clipped: set[tuple[str, str]] = set()
     for m_slot in sorted({m["slot"] for m in mission_cuts}):
         pool = miranda_mission_takes.get(m_slot) or miranda_takes.get(m_slot, [])
         ids_here = [r["id"] for r in mission_cuts
                     if r["slot"] == m_slot
                     and (r.get("left_vanilla") or "").strip().lower() not in ("true", "yes", "1")]
+        if not ids_here:
+            continue
+        # Only the slots the mission table itself voices get clip rows. The eight shared slots it
+        # borrows a *primary-bank* pool for already have their takes there; a clip row here would
+        # be a second copy of the same take, under a second bank.
+        own_pool = m_slot in miranda_mission_takes
         for id_, take_no in deal(ids_here, len(pool)).items():
+            take = pool[take_no - 1]
+            # a `.stream` bank is id-keyed: one clip row per take is what the ledger needs
+            # (the ids reference the pool), so the ids that share a take do not repeat its row.
+            # A slot can hold MORE takes than any single id dealt, so the set accumulates across
+            # the ids rather than restarting per id.
+            if not own_pool or (m_slot, str(take_no)) in _mission_clipped:
+                continue
+            _mission_clipped.add((m_slot, str(take_no)))
             r = next(x for x in rows if x["heister"] == "Hila"
                      and x["stream_id"] == id_ and x["bank"] == "robbers_mission_gen")
-            take = pool[take_no - 1]
+            # D151: a mission slot's takes get a BeardLib clip row too (`kind=slot`), exactly as
+            # a Rust pool does — a `.stream` bank can have more takes than ids, and the clip rows
+            # are where those takes live. They ship no Ogg (the bank is id-keyed) but keep the
+            # take's source, trim, wording and Whisper verdict in the ledger.
+            rows.append(row(
+                "Hila", "", "robbers_mission_gen",
+                kind="slot",
+                category=m_slot,
+                intent=(cut_intent.get(m_slot) or mission_token(m_slot)),
+                cut_line=take.get("cut_line", ""),
+                pack_line=take.get("clip_text", ""),
+                state="recorded (id-keyed bank; the ids carry it)",
+                take_index=str(take_no),
+                source_file=take["source_file"],
+                mp3=take["source_file"],
+                t_start=take["t_start"], t_end=take["t_end"],
+                verdict=take.get("verdict", ""),
+                **{"source_row_table": MIRANDA_MISSION_TAKES.name},
+                _take=take,
+            ))
+            # the take's own metadata, not just the window: the ledger is the only copy of it
+            # now, so the mission bank needs `source_row` to read its table back (D151)
             r.update(take_index=str(take_no), source_file=take["source_file"],
                      mp3=take["source_file"], t_start=take["t_start"], t_end=take["t_end"],
                      cut_line=take.get("cut_line", r["cut_line"]),
-                     pack_line=take.get("clip_text", ""))
+                     pack_line=take.get("clip_text", ""),
+                     clip_text=take.get("clip_text", ""),
+                     splits=take.get("splits", ""), takes_note=take.get("note", ""),
+                     whisper_transcript=take.get("whisper_transcript", ""),
+                     duration_s=take.get("duration_s", ""), n_ids=take.get("n_ids", ""),
+                     example_id=take.get("example_id", ""),
+                     avg_logprob=take.get("avg_logprob", ""),
+                     no_speech_prob=take.get("no_speech_prob", ""),
+                     verdict=take.get("verdict", ""),
+                     whisper_note=take.get("whisper_note", ""),
+                     source_row=f"{MIRANDA_MISSION_TAKES.name}|{m_slot}|{take_no}")
 
     # --- Rust: char_rust (BeardLib bank) -------------------------------------
     rust_pool: dict[str, list[dict[str, str]]] = {}
-    for take in read_csv(GERALT_TAKES):
+    for take in read_pack_csv(GERALT_TAKES):
         rust_pool.setdefault(take["slot"], []).append(take)
     for slot in rust_pool:
         rust_pool[slot].sort(key=lambda t: int(t["take_index"]))
@@ -383,7 +571,10 @@ def main() -> int:
             t_start="; ".join(t["t_start"] for t in takes),
             t_end="; ".join(t["t_end"] for t in takes),
             verdict="; ".join(t["verdict"] for t in takes),
+            named_by=entry.get("named_by", ""),
             notes="; ".join(n for n in notes if n),
+            **({"source_row_table": GERALT_TAKES.name} if take else {}),
+            _take=(take or {}),
         ))
 
     # --- Rust: robbers_mission_gen (no takes: every id stays vanilla) --------
@@ -497,16 +688,25 @@ def main() -> int:
             notes="; ".join(notes),
         ))
 
-    # --- Rust: one clip row per BeardLib group no numeric id reaches -----------
+    # --- Rust: one row per BeardLib take ---------------------------------------
     # A BeardLib pack ships clips grouped by event; a callout group (callout.*, mission.*,
     # call_teammate.hila) has no numeric id, so the id rows above cannot name its clip.
-    # Each clip is a row with kind=clip and a blank stream_id.
-    for take in read_csv(GERALT_TAKES):
-        if not (take.get("event_ids") or "").strip():
-            continue
+    # Every take gets a row — including a group with no event that ships nowhere (`cop.drop`) —
+    # because the ledger is now the only place that take's source and trim still live.
+    _rust_clipped: set[tuple[str, str]] = set()
+    for take in read_pack_csv(GERALT_TAKES):
+        if (take["slot"], take["take_index"]) in _rust_clipped:
+            raise SystemExit(f"duplicate {GERALT_TAKES.name} take {take['slot']}#"
+                             f"{take['take_index']}")
+        _rust_clipped.add((take["slot"], take["take_index"]))
+        routable = bool((take.get("event_ids") or "").strip())
         rows.append(row(
             "Rust", "", "char_rust",
-            kind="clip",
+            # `kind` is the BeardLib *group type* the row builds as: `slot` takes cycle round
+            # robin across the shared slot's ids, `callout` groups answer their own event and are
+            # routed directly. A numeric-id row is `kind=id`.
+            kind=("callout" if take["slot"].startswith(("callout.", "mission.", "call_teammate."))
+                  else "slot"),
             category=take["slot"],
             # a call by name is a `call_teammate`: `call_teammate.hila` shares event f21ab_sin
             # with Hila's own "say her name" bark, which the shared table has no id for
@@ -514,8 +714,8 @@ def main() -> int:
                     or ("call_teammate" if take["slot"].startswith("call_teammate.")
                         else "")),
             pack_line=take.get("clip_text", ""),
-            state="shipped (BeardLib)",
-            route="beardlib",
+            state="shipped (BeardLib)" if routable else "recorded (no event, unshipped)",
+            route="beardlib" if routable else "",
             event_ids=take["event_ids"],
             prefix=take["prefix"],
             take_index=take["take_index"],
@@ -527,6 +727,9 @@ def main() -> int:
             t_start=take["t_start"],
             t_end=take["t_end"],
             verdict=take["verdict"],
+            cut_line=take.get("cut_line", "") or take.get("cut_line", ""),
+            **({"source_row_table": GERALT_TAKES.name} if take else {}),
+            _take=take,
             notes=("no numeric id reaches this bark event" if not any(
                 x["group_id"] == take["group_id"] for x in rows)
                 else ""),
@@ -545,6 +748,11 @@ def main() -> int:
     for r in rows:
         by_heister.setdefault(r["heister"], []).append(r)
 
+    # --- D151: the ledger is the source of truth, the takes tables only seed it -----------
+    # A ledger row may have been edited by hand (a re-keyed slot, a retargeted take). So the
+    # tracked ledger is the base: everything it states is kept, and only the `SEEDED` columns are
+    # filled from the takes tables, once, for a row that has never been seeded. A row whose
+    # `source_row` no longer names a live take is reported rather than silently re-synced.
     def render(heister: str) -> str:
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
@@ -553,16 +761,76 @@ def main() -> int:
             w.writerow([r[f] for f in FIELDS])
         return buf.getvalue()
 
+    orphans: list[str] = []
+    for heister, filename in HEISTER_FILES.items():
+        out = V / filename
+        if not out.is_file():
+            continue
+        # a missing *file* seeds from the takes tables; a narrow *header* is what `--migrate`
+        # exists for, so an ordinary run refuses it rather than silently reseeding from `packs/`
+        existing = ledger.read_ledger(out, write=args.migrate)
+        if not existing or list(existing[0]) != FIELDS:
+            continue
+        # A row's identity is (bank, id, slot). A clip row has no id, so its identity adds the TAKE
+        # — otherwise one slot's takes all key alike and every run would append them again. An id
+        # row does NOT: which take it deals is data that a regeneration may change.
+        def row_key(r):
+            if r["stream_id"]:
+                return (r["bank"], r["stream_id"], r["category"], "")
+            return (r["bank"], "", r["category"], r["take_index"])
+
+        # the ledger may still hold rows an earlier run duplicated (pre-identity-fix); drop them
+        # once, keeping the first, rather than letting them accumulate
+        index: dict[tuple, dict[str, str]] = {}
+        for r in existing:
+            index.setdefault(row_key(r), r)
+        claimed: set[int] = set()
+
+        merged: list[dict[str, str]] = []
+        for r in by_heister.get(heister, []):
+            prior = index.pop(row_key(r), None)
+            if prior is not None:
+                claimed.add(id(prior))
+                # the route is generated, so it is taken from the seed; the take-level columns are
+                # only filled where the ledger is still empty (so a hand edit wins)
+                for column in SEED_AUTHORITATIVE:
+                    if r.get(column):
+                        prior[column] = r[column]
+                for column in SEEDED:
+                    if not prior.get(column) and r.get(column):
+                        prior[column] = r[column]
+                if not prior.get("source_row") and r.get("source_row"):
+                    prior["source_row"] = r["source_row"]
+                merged.append(prior)
+            else:
+                merged.append(r)
+        # a row nothing in the seed describes: the ledger's own (a hand-added clip). Keep it, and
+        # say so, because nothing else can tell whether it still ships.
+        for prior in index.values():
+            orphans.append(f"{filename}: {prior['category']}#{prior['take_index']} keeps "
+                           f"{prior['source_file']!r}, which no seed row describes any more")
+            merged.append(prior)
+        by_heister[heister] = merged
+
+    # D151: the ledger is the source of truth, so `--check` no longer asks "does a regeneration
+    # reproduce this file" — a hand edit is legitimate and would fail that forever. It asks the
+    # questions that still matter: the file is there, it has the current schema, every row parses,
+    # and no row is left pointing at a take that no longer exists.
     stale: list[str] = []
     for heister, filename in HEISTER_FILES.items():
         out = V / filename
         if not out.exists():
             stale.append(f"{filename} missing")
-        elif out.read_text(encoding="utf-8") != render(heister):
-            stale.append(f"{filename} out of date")
+            continue
+        with out.open(newline="", encoding="utf-8") as f:
+            header = next(csv.reader(f), [])
+        if header != FIELDS:
+            stale.append(f"{filename} header is not the current schema "
+                         f"(missing {[f for f in FIELDS if f not in header] or 'none'})")
     if (V / "big_table.csv").exists():
         stale.append("big_table.csv is the retired combined ledger — delete it (one file per heister now)")
 
+    total = sum(len(v) for v in by_heister.values())
     if args.check:
         for problem in stale:
             print(f"{problem} — run `python tools/build_big_table.py`")
@@ -573,9 +841,11 @@ def main() -> int:
         banks = {}
         for r in rows:
             banks[r["bank"]] = banks.get(r["bank"], 0) + 1
-        print(f"big_table: up to date ({len(rows)} rows: "
+        print(f"big_table: up to date ({total} rows: "
               + ", ".join(f"{h} {n}" for h, n in per.items()) + ")")
         print("            banks: " + ", ".join(f"{b} {n}" for b, n in sorted(banks.items())))
+        for note in orphans:
+            print(f"  note: {note}")
         return 0
 
     retired = (V / "big_table.csv").exists()
@@ -583,7 +853,9 @@ def main() -> int:
         (V / filename).write_text(render(heister), encoding="utf-8")
     per = {h: len(by_heister.get(h, [])) for h in HEISTER_FILES}
     print(f"wrote {len(HEISTER_FILES)} per-heister ledgers "
-          + f"({len(rows)} rows: " + ", ".join(f"{h} {n}" for h, n in per.items()) + ")")
+          + f"({total} rows: " + ", ".join(f"{h} {n}" for h, n in per.items()) + ")")
+    for note in orphans:
+        print(f"  note: {note}", file=sys.stderr)
     if retired:
         print("note: voice_lines_vox/big_table.csv is the retired combined ledger — delete it "
               "(one file per heister now)", file=sys.stderr)

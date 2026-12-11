@@ -67,6 +67,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D148](#d148--a-mishearing-is-not-a-bad-take-and-no-recovery-path-throws-work-away) — HOMOPHONE verdicts (щиту/пизда/SWAT), unit naming measured per take, and no `reset --hard` recovery
 , [D149](#d149--a-take-that-answers-another-event-moves-and-a-duplicate-does-not) — three «Хватай это…» orders leave `loot.secured` for `callout.loot_move`, and the duplicate takes that must stay
 , [D150](#d150--when-the-slot-name-is-the-error-you-rename-the-slot-not-the-takes) — g27 becomes `civ.watch`, g41x becomes `nade.flash`, and the second reading pass over both packs
+, [D151](#d151--the-ledger-carries-the-takes-so-packs-is-retired) — `packs/` deleted; the big tables carry every take, uniformly
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5239,3 +5240,52 @@ from documents, tests and tools, so they never change; the headings are appendix
   `voice_lines_vox/shared/{slots,cuts}.csv`, `voice_lines_vox/packs/rust_geralt/char_rust_ids.csv`,
   `voice_lines_vox/intent_audit.csv`; D145–D149.
 - **Status:** slots, ledgers, audit and both zips rebuilt; offline verified; no in-game change.
+
+### D151 — The ledger carries the takes, so `packs/` is retired
+
+- **Decided:** 2026-12-11, on the owner's ask: "I recomend ditching `voice_lines_vox/packs` and
+  only to build from `big_table_hila.csv` and `big_table_rust.csv`. If you need to expand, to add
+  new columns — sure. But do that uniformely on every big table."
+- **Decision.** `voice_lines_vox/packs/` is deleted. `voice_lines_vox/big_table_<heister>.csv` is the
+only input either pack builds from: each row carries not just the id, state and route but the take
+it deals — `source_file`, `mp3` (the archive member), `t_start`/`t_end`, `splits`, `cut_line`,
+`clip_text`, `duration_s`, the Whisper columns — and `source_row`, which remembers the old takes
+table it was seeded from. The schema is uniform: every one of the five big tables has the same 36
+columns in the same order, a column the seed needs is a column every heister has.
+
+- **Why.** The takes tables and the ledgers described the same clips twice, and the two could drift:
+the ledger's `kind` said `clip` where the builders needed to know `slot` from `callout`, the
+mission bank kept its Whisper columns nowhere, and `char_rust_ids.csv`'s `named_by` had no home.
+One file per heister removes the class of bug rather than an instance of it.
+
+- - **The new grammar.** `kind` is now `id` (a numeric-stream row), `slot` (a bank's take pool, one
+row per take, cycling a slot's ids) or `callout` (a BeardLib group answering its own event, no
+numeric id). A `.stream` bank owns its takes too, so Hila's mission bank has `slot` clip rows of
+its own alongside its ids. A
+BeardLib take that no event reaches — `cop.drop` — is still a row (`recorded (no event,
+unshipped)`); it ships no Ogg but keeps its source, trim and wording alive in the ledger.
+
+- **Regeneration is a round trip.** With `packs/` gone, `build_big_table.py` rebuilds its own seed
+from the ledgers (`ledger_takes_table`, `read_pack_csv`): a BeardLib pool is read back off its clip
+rows, an id-keyed bank off its take-carrying id rows, the mission bank off its own ids (the eight
+shared slots it borrows are excluded), and `char_rust_ids`/`mission_cuts` are projections of
+`category`+`stream_id`+`named_by`/`cut_line`. Running it twice changes nothing; the five tables
+round-trip byte-identically.
+
+- **Merge semantics.** The tracked ledger is the base and a hand edit wins, with two exceptions:
+`SEED_AUTHORITATIVE` columns (the route: `kind`, `state`, `route`, `event_ids`, `prefix`, the ids,
+the take numbers, the windows, `verdict`) are re-derived, because the pack builder and
+`event_ids` must agree; and `SEEDED` columns are filled only where the ledger is still empty.
+
+- **Measured.** `pytest tests/` → the 3 pre-existing failures only. `build_vo_mod.py --mod geralt`
+→ 4,269,122 B, `69d942100055…`, **byte-identical** to the D150 pack. `--mod hila` → 28,023,687 B
+with an identical tree, but one line of `README.txt` changed (it cited `packs/hila_miranda/
+mission_cuts.csv`, a path that no longer exists) so the archive digest moves to
+`58cc9bdc736b…`; that is the only byte difference in the whole zip.
+
+- **Costs accepted.** Rust's ledger grows 1,500 → 1,502 rows and its clip rows 185 → 187 (the two
+`cop.drop` takes); the audit's "both packs voice this slot" count moves 59 → 60 for the same
+reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
+
+- **Status:** both zips rebuilt, offline verified; `voice_lines_vox/packs/` deleted in the same
+  commit.

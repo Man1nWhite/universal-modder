@@ -6,8 +6,8 @@ Reads:
     voice_lines_vox/shared/transcripts.csv                (Whisper-small transcripts)
     voice_lines_vox/shared/slots.csv                      (canonical bark slots)
 
-Writes:
-    voice_lines_vox/packs/rust_geralt/char_rust_ids.csv  (slot,id,named_by)
+Writes (D151: `packs/` is retired, so it edits the ledger in place):
+    voice_lines_vox/big_table_rust.csv  — the `char_rust` rows' `category` and `named_by`
 
 Every mapped ``slot`` is validated against ``shared/slots.csv`` and every ``id`` is validated
 against the Rust/``char_rust`` slice of ``shared/reference_audio_inventory.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
@@ -23,7 +23,8 @@ VOX = ROOT / "voice_lines_vox"
 INVENTORY_CSV = VOX / "shared" / "reference_audio_inventory.csv"
 TRANSCRIPTS_CSV = VOX / "shared" / "transcripts.csv"
 SLOTS_CSV = VOX / "shared" / "slots.csv"
-OUT_CSV = VOX / "packs" / "rust_geralt" / "char_rust_ids.csv"
+#: D151: `char_rust_ids.csv` is gone; the mapping *is* the ledger's `category`/`named_by`
+OUT_CSV = VOX / "big_table_rust.csv"
 RUST_ARCHIVE = "Rust-20261204T164847Z-1-001.7z"
 
 OTHER_HEISTERS = {
@@ -457,14 +458,28 @@ def main() -> int:
         out_rows.append({"slot": slot, "id": rid, "named_by": named_by})
 
     out_rows.sort(key=lambda r: (r["slot"], int(r["id"])))
-    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["slot", "id", "named_by"], lineterminator="\n")
-        w.writeheader()
-        w.writerows(out_rows)
+    by_id = {r["id"]: r for r in out_rows}
+
+    # D151: write the mapping onto the ledger's `char_rust` id rows, which is where the retired
+    # `char_rust_ids.csv` columns live now (`category` = slot, `named_by` = how it was decided)
+    import sys
+    sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+    from vo import ledger as ledger_mod
+    ledger_rows = ledger_mod.read_ledger(OUT_CSV)
+    touched = 0
+    for row in ledger_rows:
+        if row["bank"] != "char_rust" or row["kind"] != "id":
+            continue
+        mapped = by_id.get(row["stream_id"])
+        if mapped is None:
+            continue
+        row["category"], row["named_by"] = mapped["slot"], mapped["named_by"]
+        touched += 1
+    ledger_mod.write_ledger(OUT_CSV, ledger_rows)
 
     covered = {r["slot"] for r in out_rows}
     manual = sum(1 for r in out_rows if r["named_by"] == "whisper-small-manual")
-    print(f"wrote {len(out_rows)} rows -> {OUT_CSV.relative_to(ROOT)} "
+    print(f"mapped {touched} ledger rows in {OUT_CSV.relative_to(ROOT)} "
           f"({len(covered)}/{len(valid_slots)} slots covered, {manual} manual overrides)")
     return 0
 

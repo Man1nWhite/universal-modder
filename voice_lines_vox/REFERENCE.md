@@ -68,7 +68,7 @@ ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voice
 `Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
 `Geralt-Over-Rust VO v2.zip` across 87 bark slots — 59 slots named in `shared/slots.csv` +
 28 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on
-`prefix="rb16"`. All 187 v2 source MP3s are in `packs/rust_geralt/takes.csv`; the 2 event-less
+`prefix="rb16"`. All 187 v2 source MP3s are the `char_rust` take rows of `big_table_rust.csv` (D151); the 2 event-less
 `cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 840 in a shipping slot get a
 Geralt line: 237 sit in slots that carry event names but no recorded take (they play vanilla Rust
 audio, `state` = `mapped, no take (vanilla audio)`) and 8 are `event-less (unshipped)`.
@@ -146,7 +146,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
   `needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
 - **R5. Machine transcripts are unverified DRAFTS.** Whisper-small rows are a reading aid, never
-  a ground truth — treat them as drafts. The 866 ME2 OGGs' `packs/hila_miranda/source_transcripts.csv`
+  a ground truth — treat them as drafts. The 866 ME2 OGGs' `shared/source_transcripts.csv`
   hand corrections are provenance, not an override.
 - **R6. The community REGULAR_VOX export is NOT the bank the Hila pack writes:** 0 of the 887
   pack-bank ids appear in it (the pruned 2,927-row export is Hoxton/Clover-only), while the
