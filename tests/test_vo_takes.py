@@ -49,14 +49,14 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 187, "slots": 59,
+    "geralt": {"rows": 187, "slots": 58,
                "pools": {
-                   "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 3,
-                   "civ.down": 3, "civ.killthreat": 3, "civ.nophone": 2,
+                   "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 5,
+                   "civ.down": 3, "civ.killthreat": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
-                   "curse.shit": 4, "inspire.faster": 2, "kill.cloaker": 5,
+                   "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
-                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 8,
+                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 7,
                    "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
                    "move.go": 3, "move.hold": 2, "move.in": 2,
                    "move.left": 2, "move.right": 2, "move.up": 2,
@@ -176,7 +176,7 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     slot_events = takes.load_slot_events()
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
     assert len(slot_rows) == 135
-    assert len({r["slot"] for r in slot_rows}) == 59
+    assert len({r["slot"] for r in slot_rows}) == 58
     assert len(table.callouts) == 52
     assert len({r["slot"] for r in table.callouts}) == 30
 
@@ -217,7 +217,9 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
                 continue  # retired slot rows carry no event
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
-    assert len(redirected) == 139
+    #117 after the 2026-12-10 owner remaps: drop.body (s13) gained the bodybag take,
+    # downed.need_help's f11* family left with its only take (now a curse.shit take).
+    assert len(redirected) == 117
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in

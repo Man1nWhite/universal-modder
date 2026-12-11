@@ -30,10 +30,19 @@ match its phrase; `f46x_any` has no take, so the interrogation stays vanilla unt
 but ship no `<sound>`/`<redirect>` — the pack went from all-takes to routable-takes, and the brief
 lists both as retired `done` rows with the reason. Counts live in `voice_lines_vox/README.md`.
 
-**Also.** `dist/Geralt` rebuilt (139 redirects, hash sidecar re-verified); `dist/Miranda` was found
-reverted to its pre-D141 bytes by the sandbox snapshot and rebuilt — byte-identical to the recorded
-D141 hash, which is what made the three stream-pack/n_ids failures go away. Full suite green except
-the three pre-existing doc failures.
+**Also.** `dist/Geralt` rebuilt (hash sidecar re-verified); `dist/Miranda` was found reverted to its
+pre-D141 bytes by the sandbox snapshot and rebuilt — byte-identical to the recorded D141 hash, which
+is what made the three stream-pack/n_ids failures go away.
+
+**Owner remaps, same day.** The recording owner re-judged three takes and one pool: «Мешки тут!» is
+the bodybag call (→ `drop.body`, filling its `missing` row on `s13`), «Зараза, сука, падла!» is a
+curse (→ `curse.shit`; `downed.need_help` loses its only take and returns to `missing`, its `f11*`
+events back to vanilla Rust until a "Help me!" take exists), and the two `civ.nophone` takes merged
+into `civ.dontmove` so the existing track keeps answering `f03b`. `revive.critical` gained a suggested
+line that carries the slot's real meaning ("you can't go down again") — both current takes (Miranda
+and Geralt) lack that context and await replacement audio. The pack ships 185 oggs / 117 redirects;
+counts live in `voice_lines_vox/README.md`. Full suite green except the three pre-existing doc
+failures.
 
 ## 2026-12-09 — redundancy: one fact, one owner
 

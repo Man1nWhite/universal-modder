@@ -179,9 +179,13 @@ the tracked ones.
 
    **Hostage routes to check separately:** since the 2026-12-10 phrase matrix every event sits on the
    pool whose reference lines match the sheet phrase — `f03b_any` (“And don't move!”) → `civ.dontmove`
-   (3 takes); `f03a_sin/plu` (“Stay Down!”), `f02x_sin/plu` (“Get Down!”) and `f02b_sin` (“I told you
+   (5 takes, the two former `civ.nophone` takes merged in); `f03a_sin/plu` (“Stay Down!”),
+   `f02x_sin/plu` (“Get Down!”) and `f02b_sin` (“I told you
    to get down!”) → `civ.down` (3 takes); `g27` (“Watch the Civilians”) → `civ.killthreat` (3) — all
-   redirected for Rust (`rb16`). `f46x_any` (Taxman Interrogation) is `civ.talk`'s event but has no
+   redirected for Rust (`rb16`). Two owner remaps ride in the same build: `s13` (bodybag placed)
+   plays the “Мешки тут!” take as `geralt_drop_body`, the `g29|g60` curse pool gained
+   “Зараза, сука, падла!”, and `downed.need_help` (`f11*`) lost its only take — expect vanilla Rust
+   when a downed heister calls for help. `f46x_any` (Taxman Interrogation) is `civ.talk`'s event but has no
    Geralt take, so it plays vanilla. The escort orders are routed too: `f41_sin/plu` are the
    `PlayerStandard:escort` events, and `f40_any` is the `escort_keep/escort_go` “Get Moving!” event;
    both play Geralt's “Следуй за мной!” take. The `f21*` family keeps its existing named teammate-call routes (where
@@ -191,8 +195,8 @@ the tracked ones.
    the full Russian phrase finishes in game; if it is cut, it needs a shorter recording.
 
    The three civilian command groups that still carry events (`civ.dontmove`, `civ.down`,
-   `civ.killthreat`) have their recorded take pools in the XML; `cop.drop` and `civ.nophone` are
-   recorded but event-less since the phrase matrix and ship no redirect. Each pool is a
+   `civ.killthreat`) have their recorded take pools in the XML; `cop.drop` is
+   recorded but event-less since the phrase matrix and ships no redirect. Each pool is a
    `<random>` choice, not an enforced round-robin: the LuaJIT test fixture cycles through every member
    to prove that each file is loadable, but the game may repeat a choice and a short test may miss a
    variant. When testing, compare repeated triggers of the *same event*; enable BeardLib's Log Sounds

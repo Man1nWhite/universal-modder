@@ -81,6 +81,7 @@ SUGGESTED = {
     "move.go": "“Move out!” / “Let’s go!” — a shout, not a sentence",
     "nade.generic": "“Blinded!” / “My eyes!” — flashbang reaction",
     "downed.need_help": "“Help me!” / “I'm down!”",
+    "revive.critical": "“Ещё раз упадёшь — и всё, конец.” — the slot warns the revived heister they cannot go down again (vanilla: “You can't go down again.” / “Next time you're finished.”), not a generic pickup line",
     "hurt.medic": "“I need a medic bag!”",
     "inspire.move": "“Move it!”",
     "cuffed.pick": "“Get me out of these cuffs!”",
