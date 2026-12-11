@@ -66,6 +66,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D147](#d147--intent-is-the-events-meaning-not-the-slots-name-every-take-is-read-against-the-sheet) — 86 tokens, one per event; the vents/van/wave split; every take read against the reference sheet
 , [D148](#d148--a-mishearing-is-not-a-bad-take-and-no-recovery-path-throws-work-away) — HOMOPHONE verdicts (щиту/пизда/SWAT), unit naming measured per take, and no `reset --hard` recovery
 , [D149](#d149--a-take-that-answers-another-event-moves-and-a-duplicate-does-not) — three «Хватай это…» orders leave `loot.secured` for `callout.loot_move`, and the duplicate takes that must stay
+, [D150](#d150--when-the-slot-name-is-the-error-you-rename-the-slot-not-the-takes) — g27 becomes `civ.watch`, g41x becomes `nade.flash`, and the second reading pass over both packs
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5165,9 +5166,76 @@ from documents, tests and tools, so they never change; the headings are appendix
   *reaction*, not a throw) and `mark.generic` (f42/f45 "look out" under the name "Camera") are left
   as audit findings, because both would need a new token in the closed vocabulary and ids moved
   between `shared/cuts.csv` rows — a different change from a take-level mis-file.
+  **Superseded by D150**, which did both: they were not take-level mis-files at all but misnamed
+  slots, so `nade.generic` became `nade.flash` and `civ.killthreat` became `civ.watch` by rename
+  (which needs no new token and leaves no id silent). `mark.generic` stays an audit finding there,
+  because its ids' own readings disagree.
 - **Held to:** `tools/vo/remap_pack_slots.py --check`, `tests/test_vo_takes.py` (the pool pins),
   `tests/test_big_table.py`, `tests/test_intent_vocabulary.py`, and `tools/audit_intents.py --check`.
 - **Source:** `tools/vo/pack_slots.py`, `tools/vo/remap_pack_slots.py`,
   `voice_lines_vox/packs/rust_geralt/takes.csv`, `voice_lines_vox/big_table_rust.csv`,
   `voice_lines_vox/intent_audit.csv`; D145, D146, D147, D148.
 - **Status:** ledgers, audit and the Geralt zip rebuilt; offline verified; no in-game change.
+
+### D150 — When the slot name is the error, you rename the slot, not the takes
+
+- **Decided:** 2026-12-11, on the owner's ask: "Fix it, yes. And another round of remaping both for
+  good measure" — "it" being the two id-level splits D149 deliberately left open, and the second
+  round meaning a fresh reading of both packs rather than a re-run of the D149 moves.
+- **Decision:**
+  1. **A misnamed slot is a different defect from a mis-filed take.** In both open cases *every* id
+     and *every* take already answered the right event; what was wrong was the slot's name,
+     `cut_line` and token, taken from a neighbouring bark. So the fix is a rename — which re-keys the
+     ids, the takes, the shared tables and the id table together, and therefore cannot leave an id
+     without a take the way a take-level move can (D149 item 4).
+  2. **`civ.killthreat` → `civ.watch`.** g27 on the sheet is "Watch the Civilians", and both packs
+     answer it with exactly that («Смотрите за гражданскими, чтобы без хуйни», "Stop staring at my
+     tits and hit the fucking ground!"). The slot was called `civ.killthreat` with the `cut_line`
+     "Bunker down" — a `civ.down` bark — and the token `intimidate_civilian`. The token is now
+     `watch_civs`, the same intent as `civ.ties`, and the `cut_line` is the sheet's own event text.
+     Renamed in both packs and in `packs/rust_geralt/char_rust_ids.csv` (31 id rows).
+  3. **`nade.generic` → `nade.flash`.** g41x on the sheet is `FLASHBANG!`. The slot was right about
+     the event and called "generic"; it now says what it is. Geralt speaks no such line, so this is
+     a `regular_vox` slot on Miranda's side only.
+  4. **`mark.generic` is *not* renamed, deliberately.** Its two ids are f42/f45 "Look Out! /
+     Watch out!", and the slot is misnamed upstream as "Camera" — but resolving it needs the ids'
+     own readings, and they disagree: 67918619 says "Watch the cameras", 651098269 says "Stay off
+     the cameras". A rename keyed on the generic-warning event would relabel a camera line as a
+     warning. It stays `mismatch` in `intent_audit.csv`, now saying exactly that.
+  5. **One take moved on its own.** Miranda's `revive.hold` is r02a "(Delayed) I'm on my way!";
+     "Get up and walk it off, you cry baby!" urges a *downed* teammate up, which is the f36x Inspire
+     surge, so it joined "Get up! Back in the fight!" on `inspire.get_up`. `revive.hold` keeps its
+     four "I've got you" holds, so no pool is emptied.
+- **The second pass, and what it cleared.** Both packs were read again pool by pool against the
+  sheet's event names and English reference lines. Examined and found correct, so *not* moved —
+  recording the negative result, because four of them were candidates in D149:
+  Miranda `mark.camera` / `mark.guard` (f39/f37 "Mark Camera" / "Mark Guard", wording included);
+  `civ.dontmove` f03b "And don't move!" («ЛЕЖАТЬ!» ×3, «На землю!»); `civ.down` f03a/f02x/f02b
+  "Stay Down / Get Down / I told you to get down" («Морды в пол!»); Geralt `mark.in` g08 "Get
+  Inside" («Залезай!»); `spot.place` «Нашел!» (g92/v04); `move.this_way` «Следуй за мной!» (f21a);
+  `move.go` «Давай дальше!» (g13/g17); `pager.clear` and `win.generic`, where Geralt's takes answer
+  the event in his own register. The `civ.nophone` takes in `civ.dontmove` («Сейчас тут все пизды
+  получат!», «ЛЕЖАТЬ БЛЯТЬ») stay: f03b is "And don't move!", and both are orders not to move, even
+  though the archive names them for a slot that carries no event since the phrase matrix.
+- **Measured, not asserted:**
+  - `python tools/vo/remap_pack_slots.py --check` → up to date (idempotent; a rename leaves no old
+    name behind, and a move is keyed by `source_file`, not `take_index`).
+  - `slots.csv` / `cuts.csv` drift checks: the renamed slots' `cut_line`, `words` and `uses` all
+    still agree with their rows — `words` is derived from the `cut_line` on rename.
+  - `python tools/build_big_table.py` → 4,677 rows; Hila `civ.watch` 12 rows, Rust `civ.watch` 3,
+    Rust's 18 g27 ids keep their BeardLib state (`840` shipped, unchanged).
+  - Geralt dist 4,269,122 B, `69d942100055…`; Miranda dist 28,023,687 B, `dc43e7e8aae2…` (was
+    `beea2b001104…` — the first time this pack's bytes change in three passes, because this time a
+    Miranda take moved).
+  - `pytest tests/` → the 3 pre-existing failures only.
+- **Not this:** no re-recording; `mark.generic` keeps its upstream name and its `mark_special`
+  token; and the rename does **not** change which clip answers a given numeric id, only which slot
+  the ledger calls it.
+- **Held to:** `tools/vo/remap_pack_slots.py --check`, `tests/test_vo_takes.py` (two new guards: a
+  misnamed slot is renamed, not repopulated; the inspire-surge take is not a revive hold),
+  `tests/test_vo_schema.py` (the `slots.csv`/`cuts.csv` drift checks), `tests/test_big_table.py`,
+  `tools/audit_intents.py --check`.
+- **Source:** `tools/vo/pack_slots.py`, `tools/vo/remap_pack_slots.py`,
+  `voice_lines_vox/shared/{slots,cuts}.csv`, `voice_lines_vox/packs/rust_geralt/char_rust_ids.csv`,
+  `voice_lines_vox/intent_audit.csv`; D145–D149.
+- **Status:** slots, ledgers, audit and both zips rebuilt; offline verified; no in-game change.

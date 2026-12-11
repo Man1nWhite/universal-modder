@@ -64,16 +64,24 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "loot.secured": ("match", "p27/p28 are a securing cue and a bag count; the three grab orders "
                               "that were filed here now answer v51 on `callout.loot_move`"),
     "inspire.get_up": ("homonym", "'Don't you fucking dare!' is the f36x Inspire surge, not a "
-                                  "refusal: same intent as 'Get up!'"),
+                                  "refusal: same intent as 'Get up!'. D150: 'Pull yourself "
+                                  "together! You've been through worse!' was filed as `revive.hold` "
+                                  "and is the same surge, so it moved here"),
     "downed.want_fight": ("register", "s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks "
                                       "for the same thing in Geralt's register"),
     "move.hold": ("homonym", "'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive"),
-    "civ.killthreat": ("match", "g27 is 'Watch the Civilians'; the sheet's own noise says so, and "
-                                "Miranda's line orders them to the ground"),
-    "nade.generic": ("mismatch", "g41x is the FLASHBANG reaction ('Blinded!'), not a throw"),
-    "mark.generic": ("mismatch", "f42/f45 are generic 'look out' shouts; the pools hold camera "
-                                 "lines, so the token `mark_special` is truthful but the slot is "
-                                 "misnamed upstream"),
+    # D150 renames. The ids and takes already answered the right event in both of these; the slot
+    # name, `cut_line` and token were taken from a neighbouring bark and were what was wrong.
+    "civ.watch": ("match", "g27 is 'Watch the Civilians' (was named `civ.killthreat` with the "
+                           "`cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, "
+                           "the same intent as `civ.ties`"),
+    "nade.flash": ("match", "g41x is the FLASHBANG reaction ('Blinded!'), so it is not a throw "
+                            "shout: was named `nade.generic`"),
+    "mark.generic": ("mismatch", "f42/f45 are generic 'look out' shouts, and both ids say so "
+                                 "(Miranda's are 'Watch the cameras' / 'Stay off the cameras', and "
+                                 "Geralt has no take for the four ids - they play vanilla). The "
+                                 "token `mark_special` is truthful; the slot is misnamed upstream "
+                                 "as 'Camera'. Not renamed: the ids' own readings disagree"),
     "mark.dozer": ("register", "the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — "
                                "Miranda's shared clip_text ('Take out the armor') is a paraphrase"),
     "spot.place": ("homonym", "g14/g92/v04 are 'this is the place' / 'found it'"),

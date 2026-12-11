@@ -21,6 +21,10 @@ takes were recorded under a working name that no longer matches where they were 
 `move.this_way` take is named `move.generic.mp3` but says «Следуй за мной!» ("follow me"), which is
 exactly f21a. Judging by filename would move correct takes.
 
+A **misnamed slot** is a different finding with a different fix: the ids and the takes both describe
+the right event, but the slot's `cut_line`, `token` and name were taken from a neighbouring bark.
+`RENAMES` re-keys the slot in every table at once, so nothing is left behind and no id goes silent.
+
 Some rows are duplicates of another slot's recording (`downed.want_fight` and `downed.need_help`
 both ship `Mira-downed.need_help.mp3`). Those are *not* moves: the slot carries its own ids, and
 `tools/build_big_table.py` deals those ids across the pool, so dropping the duplicate leaves ids
@@ -50,6 +54,37 @@ MOVES: dict[str, dict[tuple[str, str], str]] = {
         ("loot.secured", "Геральт-2026-12-10-00-08-[Calling-out-confident]-Хватай-это-дерьмо!.mp3"): "callout.loot_move",
         ("loot.secured", "Геральт-2026-12-10-00-13-[Calling-out-confident]-Вынесем-это-дерьмо!.mp3"): "callout.loot_move",
     },
+}
+
+
+#: uses table -> old slot -> (new slot, slot `cut_line`, token). A misnamed slot is renamed rather
+#: than re-populated: the ids and takes already answer the right event, so a rename leaves no id
+#: without a take. `token` is `""` when the slot's own `shared/cuts.csv` rows keep their token.
+RENAMES: dict[str, dict[str, tuple[str, str, str]]] = {
+    "hila_miranda": {
+        # g27 on the sheet is "Watch the Civilians", and both packs answer it with a line about
+        # watching the civilians — but the slot was called "Bunker down", i.e. a `civ.down` bark
+        "civ.killthreat": ("civ.watch", "Watch the civilians.", "watch_civs"),
+        # g41x on the sheet is FLASHBANG; the slot answered it correctly and was called "generic"
+        "nade.generic": ("nade.flash", "Flashbang!", ""),
+    },
+    "rust_geralt": {
+        "civ.killthreat": ("civ.watch", "Watch the civilians.", "watch_civs"),
+        "nade.generic": ("nade.flash", "Flashbang!", ""),
+    },
+}
+
+#: takes table -> source files whose row moves on its own, as (slot, source_file) -> (new slot,
+#: slot cut_line, token). For a single take filed under a neighbouring bark in the same pool family;
+#: unlike `RENAMES` the slot it leaves keeps its other takes.
+SINGLE_MOVES: dict[str, dict[tuple[str, str], tuple[str, str, str]]] = {
+    "hila_miranda": {
+        # g09 ``Hurry`` takes the by-name call, not the Inspire revive surge (f36x): "Pull yourself
+        # together! You've been through worse!" is urging a *downed* teammate on their feet
+        ("revive.hold", "Mira-revive.hold.mp3"): (
+            "inspire.get_up", "On your feet.", "inspire_revive"),
+    },
+    "rust_geralt": {},
 }
 
 
@@ -95,6 +130,77 @@ def renumber(rows: list[dict[str, str]], slots: set[str]) -> None:
         row["group_id"] = group
         row["sound_id"] = f"{group}_{n}"
         row["ogg_name"] = f"{_stem(slot)}_{n}.ogg"
+
+
+def apply_renames(table: str, rows: list[dict[str, str]], slots_csv: list[dict[str, str]],
+                  cuts_csv: list[dict[str, str]]) -> int:
+    """Re-key a misnamed slot in `slots.csv`, `cuts.csv` and the takes rows, in place.
+
+    Returns how many rows changed. Idempotent: the old name is simply absent on a second run.
+    """
+    renamed = 0
+    for old, (new, cut_line, token) in RENAMES.get(table, {}).items():
+        for row in slots_csv:
+            if row["slot"] == old:
+                row["slot"] = new
+                row["cut_line"] = cut_line
+                row["event_note"] = (row.get("event_note") or "").replace(old, new)
+                renamed += 1
+        for row in cuts_csv:
+            if row["slot"] == old:
+                row["slot"] = new
+                row["cut_line"] = cut_line
+                if "words" in row:  # the word count is derived from the cut_line
+                    row["words"] = str(len(cut_line.split()))
+                if token:
+                    row["intent"] = token
+                renamed += 1
+        for row in rows:
+            if row["slot"] == old:
+                row["slot"] = new
+                row["cut_line"] = cut_line
+                if "rationale" in row:
+                    row["rationale"] = (row["rationale"] or "").replace(
+                        f"for {old}", f"for {new}").replace(
+                        f"pool for {old}", f"pool for {new}")
+                renamed += 1
+    return renamed
+
+
+def refresh_slot_example(slot: str, rows: list[dict[str, str]],
+                         slots_csv: list[dict[str, str]]) -> None:
+    """Point the slot's example line (`clip_text`) at a take that is actually still in the pool.
+
+    `uses` is deliberately not touched: it is the count of ids answering the slot, not the pool.
+    """
+    pool = [r for r in rows if r["slot"] == slot]
+    for row in slots_csv:
+        if row["slot"] == slot and pool and row.get("clip_text"):
+            row["clip_text"] = pool[0]["clip_text"]
+
+
+def apply_single_moves(table: str, rows: list[dict[str, str]],
+                       slots_csv: list[dict[str, str]]) -> int:
+    """Move one take to a slot of its own family, carrying that slot's `cut_line` and events."""
+    moves = SINGLE_MOVES.get(table, {})
+    slots = {r["slot"]: r for r in slots_csv}
+    moved = 0
+    for row in rows:
+        target = moves.get((row["slot"], row["source_file"]))
+        if not target or row["slot"] == target[0]:
+            continue
+        new, cut_line, _token = target
+        row["slot"] = new
+        row["cut_line"] = cut_line
+        if new in slots:
+            row["event_ids"] = slots[new]["event_ids"]
+        moved += 1
+    if moved:
+        touched = {t[0] for t in moves.values()} | {s for (s, _f) in moves}
+        renumber(rows, touched)
+        for slot in touched:
+            refresh_slot_example(slot, rows, slots_csv)
+    return moved
 
 
 def apply_moves(table: str, rows: list[dict[str, str]], shared_slots: dict[str, dict[str, str]]) -> int:

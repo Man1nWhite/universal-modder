@@ -36,7 +36,7 @@ EXPECT = {
                        "assault.retreat": 5,
                        "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
                        "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
-                       "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
+                       "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 3,
                        "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
                        "mark.camera": 2, "mark.captain": 2, "mark.cloaker": 5,
                        "mark.dozer": 7, "mark.generic": 2,
@@ -45,14 +45,14 @@ EXPECT = {
                        "move.generic": 2, "move.go": 6, "move.hold": 3,
                        "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                        "move.right": 2, "move.up": 3, "move.wrong_way": 3,
-                       "nade.generic": 2, "nade.grenade": 4, "revive.hold": 5,
+                       "nade.flash": 2, "nade.grenade": 4, "revive.hold": 4,
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
     "geralt": {"rows": 187, "slots": 58,
                "pools": {
                    "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 5,
-                   "civ.down": 3, "civ.killthreat": 3,
+                   "civ.down": 3, "civ.watch": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
@@ -398,7 +398,7 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
     threat_slots = {
         "civ.dontmove": ("f03b_any",),
         "civ.down": ("f03a_sin", "f03a_plu", "f02x_sin", "f02x_plu", "f02b_sin"),
-        "civ.killthreat": ("g27",),
+        "civ.watch": ("g27",),
     }
     for slot, events in threat_slots.items():
         rows = table.by_slot[slot]
@@ -485,3 +485,50 @@ def test_a_duplicate_take_is_not_a_mis_file_and_must_not_be_dropped():
         frozenset({"inspire.move", "inspire.run"}),
         frozenset({"mark.camera", "mark.generic"}),
     }
+
+
+def test_a_misnamed_slot_is_renamed_not_repopulated():
+    """D150: three slots were named after a neighbouring bark while their ids were right.
+
+    g27 on the reference sheet is "Watch the Civilians", and both packs answered it with a line
+    about watching the civilians, but the slot was called `civ.killthreat` with the `cut_line`
+    "Bunker down" (a `civ.down` bark) and the token `intimidate_civilian`. g41x is FLASHBANG and
+    was called `nade.generic`. Renaming re-keys the ids and takes together, so nothing goes silent —
+    unlike a take-level move into an emptied pool.
+    """
+    slot_events = takes.load_slot_events()
+    assert "civ.killthreat" not in slot_events and "nade.generic" not in slot_events
+    assert slot_events["civ.watch"] == ["g27"]
+    assert slot_events["nade.flash"] == ["g41x_any"]
+
+    # the sheet names the event, so the slot's own `cut_line` has to agree with it
+    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
+        slot_rows = {r["slot"]: r for r in csv.DictReader(f)}
+    assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
+    assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
+
+    # both packs and the Rust id table were re-keyed together: no row is left on the old name
+    for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv,
+                 ROOT / "voice_lines_vox/packs/rust_geralt/char_rust_ids.csv"):
+        with path.open(newline="", encoding="utf-8") as f:
+            names = {r.get("slot") for r in csv.DictReader(f)}
+        assert not names & {"civ.killthreat", "nade.generic"}, path.name
+
+    # g27's intent is watching civilians, which is `civ.ties`' token, not a hostage order
+    with (ROOT / "voice_lines_vox/big_table_rust.csv").open(newline="", encoding="utf-8") as f:
+        tokens = {r["category"]: r["intent"] for r in csv.DictReader(f) if r["intent"]}
+    assert tokens["civ.watch"] == tokens["civ.ties"] == "watch_civs"
+
+
+def test_the_inspire_surge_take_is_not_a_revive_hold():
+    """D150: `revive.hold` is r02a "on my way" (g09 comes through `inspire.run`).
+
+    "Pull yourself together! You've been through worse!" urges a *downed* teammate up, which is the
+    f36x Inspire surge, so it belongs with "Get up! Back in the fight!" on `inspire.get_up`.
+    """
+    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
+    surge = [r["clip_text"] for r in rows if r["slot"] == "inspire.get_up"]
+    assert "Get up and walk it off, you cry baby!" in surge
+    holds = [r["clip_text"] for r in rows if r["slot"] == "revive.hold"]
+    assert not any("Pull yourself together" in t for t in holds)
+    assert len(holds) == 4

@@ -54,7 +54,7 @@ MANUAL: dict[str, str] = {
     "424920655": "inspire.move",          # "Get a fuckin' mover!" -> "Get a fuckin' move on!"
     "651210750": "mark.guard",            # "Watch it. God." -> "Watch it, guard."
     "90208003": "cop.hands",              # "Tempo cock sucker." -> cop intimidate
-    "158465410": "nade.generic",          # "I fucking eyeballs." -> flashbang blinded
+    "158465410": "nade.flash",          # "I fucking eyeballs." -> flashbang blinded
     "164398508": "inspire.get_up",        # "Don't push the out, get up!" -> "Don't pussy out..."
     "38206406": "inspire.get_up",         # "You gonna push me out? Is that it?" -> "pussy out"
     "801738551": "inspire.get_up",        # "You want to push the out? Is that it?" -> "pussy out"
@@ -120,10 +120,10 @@ MANUAL: dict[str, str] = {
     "241279958": "civ.down",              # "Get your ass out of here, fuckin' punk."
     "713213472": "civ.down",              # "Get your ass outta here, punk."
     "557928409": "civ.down",              # "Down here, it'll be fine."
-    "158998997": "civ.killthreat",        # "Any last words?"
-    "699099405": "civ.killthreat",        # "You might want to give me your last words or something."
-    "469078240": "civ.killthreat",        # "Say a fucking prayer or something."
-    "326964731": "civ.killthreat",        # "I think you're going to hell, to be honest."
+    "158998997": "civ.watch",        # "Any last words?"
+    "699099405": "civ.watch",        # "You might want to give me your last words or something."
+    "469078240": "civ.watch",        # "Say a fucking prayer or something."
+    "326964731": "civ.watch",        # "I think you're going to hell, to be honest."
     "611228508": "civ.talk",              # "I hate rich punks like you."
     "761544516": "civ.talk",              # "Tell us what we need."
     "183678709": "civ.talk",              # "You're fuckin' moron, huh?"
@@ -300,7 +300,7 @@ def classify(rid: str, transcript: str) -> tuple[str, str]:
     if "smoke" in t:
         return "nade.smoke", "whisper-small-semantic"
     if any(k in t for k in ("flashbang", "blinded", "blind", "can't see", "my eyes", "goddamn eyes", "fuckin' eyes")):
-        return "nade.generic", "whisper-small-semantic"
+        return "nade.flash", "whisper-small-semantic"
     if "grenade" in t:
         return "nade.grenade", "whisper-small-semantic"
 
@@ -350,7 +350,7 @@ def classify(rid: str, transcript: str) -> tuple[str, str]:
         "end you", "want to die", "wanna die", "if you move", "you die", "fuck your ass up",
         "smash your head",
     )):
-        return "civ.killthreat", "whisper-small-semantic"
+        return "civ.watch", "whisper-small-semantic"
     if any(k in t for k in (
         "don't move", "don't fuckin' move", "stay still", "stay the fuck still", "and stay put",
         "stay put, bitch", "and stay there", "be still", "lay still", "lay the fuck still",

@@ -2293,3 +2293,36 @@ no Miranda take changed slot, so the rebuild is real and the content is the same
 `tools/audit_intents.py --check`, `tests/test_vo_takes.py` (two new guards: a take answers the event
 its slot names, and a duplicate take is not a mis-file), `tests/test_big_table.py`,
 `python tools/check_decisions_index.py`.
+
+## 2026-12-11 — the second reading pass: a misnamed slot is renamed (D150)
+
+**The ask.** "Fix it, yes. And another round of remaping both for good measure" — the two id-level
+splits D149 left open, plus a fresh pass over both packs.
+
+**What changed.** Both packs were re-read pool by pool against the sheet's event names. The two open
+cases turned out to be one defect of a different kind: the ids and takes were right and the *slot*
+was wrong, so they are renames, not re-populations — which cannot leave an id silent.
+
+- `civ.killthreat` → **`civ.watch`**. g27 is "Watch the Civilians", and both packs answer it with
+  exactly that; the slot was called `civ.killthreat` with the `cut_line` "Bunker down" (a `civ.down`
+  bark) and the token `intimidate_civilian`. Now `watch_civs`, the same intent as `civ.ties`.
+  Re-keyed across `slots.csv`, `cuts.csv`, both takes tables and `char_rust_ids.csv` (31 ids).
+- `nade.generic` → **`nade.flash`**. g41x is `FLASHBANG!`; the slot was right about the event and
+  named "generic".
+- Miranda's "Get up and walk it off, you cry baby!" moved from `revive.hold` (r02a "on my way") to
+  `inspire.get_up` (f36x Inspire revive). `revive.hold` keeps its four holds.
+- `mark.generic` is **not** renamed: its ids are f42/f45 "Look Out! / Watch out!" but their own
+  readings disagree ("Watch the / Stay off the cameras"), so it stays `mismatch` in the audit.
+
+The pass also cleared eight candidates as correct, so they were not moved — see D150 (Miranda
+`mark.camera`/`mark.guard`/`civ.dontmove`/`civ.down`, Geralt `move.in`/`spot.place`/`move.go`/
+`pager.clear`/`win.generic`).
+
+**New shas:** `Geralt_VO_over_Rust.zip` 4,269,122 B `69d942100055…`;
+`Miranda_Lawson_VO_over_Hila_Stream.zip` 28,023,687 B `dc43e7e8aae2…` (was `beea2b001104…` — the
+first time this pack's bytes move, because this time a Miranda take did).
+
+**Held to:** `tools/vo/remap_pack_slots.py --check` (idempotent), `tools/build_big_table.py --check`,
+`tools/audit_intents.py --check`, `tests/test_vo_schema.py` (the `slots.csv`/`cuts.csv` drift
+checks caught a stale `cut_line`, `words` and example `clip_text`), `tests/test_vo_takes.py` (two new
+guards), `python tools/check_decisions_index.py`.
