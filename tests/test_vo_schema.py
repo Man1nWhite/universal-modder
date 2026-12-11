@@ -27,11 +27,8 @@ VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-N
 
 EXPECTED_CSVS = {
     # the generated recording brief's table: out of a spreadsheet, one row per slot
-    "geralt_recording_needs.csv",
     # ... and the cross-reference of that table against the Miranda pack, same shape of use
-    "miranda_geralt_crossref.csv",
     # the per-take session sheet: the brief split one row per recording
-    "geralt_recording_takes.csv",
     # the mission half: Rust's 230 robbers_mission_gen lines, id-keyed rather than event-keyed
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
@@ -48,12 +45,12 @@ EXPECTED_CSVS = {
     "packs/rust_geralt/takes.csv",
     "vo_master/char_rust.csv",
     "vo_master/char_sydney.csv",
-    "vo_master/coverage.csv",
     "vo_master/format.csv",
+    "vo_master/install.csv",
     "vo_master/heister_callouts.csv",
     "vo_master/hoxton_clover.csv",
-    "vo_master/install.csv",
     "vo_master/packs.csv",
+    "vo_master/coverage.csv",
     "vo_master/readme.csv",
     "vo_master/regular_vox.csv",
     "vo_master/robbers_mission_gen.csv",

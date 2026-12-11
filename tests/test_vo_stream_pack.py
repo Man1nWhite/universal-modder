@@ -587,8 +587,6 @@ def test_only_the_stream_pack_ships():
 
 def test_the_pieces_manifest_matches_the_picks_deterministically():
     """`manifest_rows` is deterministic and resolves every curated pick against the archives."""
-    if not hila.CONFIG.archives[0][0].is_file():
-        pytest.skip("references/voice/Голос Лоусон.7z is absent from this sandbox snapshot")
     pytest.importorskip("py7zr", reason="the picks are resolved against the archive listing")
     oggs = []
     for member_archive, suffix in hila.CONFIG.archives:
