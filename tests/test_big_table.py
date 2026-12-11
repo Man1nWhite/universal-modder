@@ -1,11 +1,11 @@
-"""The one per-id ledger, `voice_lines_vox/big_table.csv`.
+"""The per-heister ledgers, one file per kept heister, under `voice_lines_vox/`.
 
 One row per (heister × stream id) across the five kept heisters (Clover, Hoxton, Hila, Rust,
 Sydney), keyed to the reference archives — the actual source audio under `references/voice/`.
-This module keeps the big table honest: schema, totals, foreign keys, states and the edge
+This module keeps the ledgers honest: schema, totals, foreign keys, states and the edge
 cases the owner called out (cop.drop's event-less slot, the 74746923 .docx errata, the
 Hoxton ear-verified lines, the Clover heat-speech summary). Nothing here reads the workbook,
-which is deleted 2026-12-11 in favor of this ledger.
+which is deleted 2026-12-11 in favor of these ledgers.
 """
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ FIELDS = ["heister", "stream_id", "category", "intent", "community_line", "whisp
           "pack_line", "bank", "state", "mp3", "take_index", "t_start", "t_end", "verdict", "notes"]
 EXPECTED = {"Clover": (306, "Clover"), "Hila": (887, "regular_vox"), "Hoxton": (472, "Hoxton"),
             "Rust": (1085, "char_rust"), "Sydney": (1078, "char_sydney")}
+FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 
 
 def _read_csv(path: Path) -> list[dict]:
@@ -29,14 +30,18 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def _rows() -> list[dict]:
-    return _read_csv(VOX / "big_table.csv")
+    rows: list[dict] = []
+    for filename in FILES.values():
+        rows.extend(_read_csv(VOX / filename))
+    return rows
 
 
 def test_schema_and_totals():
-    with (VOX / "big_table.csv").open(newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        assert list(reader.fieldnames or []) == FIELDS
-        rows = list(reader)
+    for filename in FILES.values():
+        with (VOX / filename).open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            assert list(reader.fieldnames or []) == FIELDS
+    rows = _rows()
     assert len(rows) == sum(n for n, _b in EXPECTED.values()) == 3828
     keys = [(r["heister"], r["stream_id"]) for r in rows]
     assert len(keys) == len(set(keys))
@@ -46,6 +51,13 @@ def test_schema_and_totals():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
         assert {r["bank"] for r in rs} == {bank}, heister
+
+
+def test_one_file_per_heister_and_no_combined_ledger():
+    # the combined big_table.csv is retired: one file per heister now
+    assert not (VOX / "big_table.csv").exists(), "retired combined ledger must not come back"
+    present = {p.name for p in VOX.glob("big_table_*.csv")}
+    assert present == set(FILES.values()), sorted(present)
 
 
 def test_categories_and_intent_match_the_source_tables():

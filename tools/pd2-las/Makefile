@@ -74,7 +74,7 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | note) 
 	@cd "$(ROOT)" && $(PY) tools/import_voiceline_sheet.py --sheet "$(SHEET)" $(if $(TAB),--tab "$(TAB)") $(if $(WANT),--who "$(WANT)") $(if $(LEADS),--keys)
 
 # Not a BUILD target: the big table is a tracked artifact, not a pack; `fresh`/`status` do not own it.
-voices_big_table:  ## the one per-id ledger -> voice_lines_vox/big_table.csv
+voices_big_table:  ## the per-heister ledgers -> voice_lines_vox/big_table_*.csv
 	@cd "$(ROOT)" && $(PY) tools/build_big_table.py
 
 all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons  ## every tracked pack

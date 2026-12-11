@@ -1,7 +1,8 @@
 # VO reference: install contract, format, rules and findings
 
 Replaces the `install` and `format` tabs (and the workbook's README/coverage/sources docs) that
-were deleted 2026-12-11 in favor of the one per-id ledger, `voice_lines_vox/big_table.csv`.
+were deleted 2026-12-11 in favor of the per-id ledger — one file per kept heister under
+`voice_lines_vox/big_table_*.csv`.
 Read `voice_lines_vox/README.md` for the files table, and [`shared/reference_audio_inventory.csv`](shared/reference_audio_inventory.csv)
 for the member-level record. Nothing here overrides the primary recordings in `references/voice/`.
 
@@ -121,7 +122,7 @@ bytes — which is what makes offline encoding possible and what makes the per-b
 447719148, 611761996, 615445658, 643109388, 651243456, 814815156, 815328029, 1021664295`.
 An ADPCM pack cannot write these ids; they are written nowhere and covered by the optional BeardLib
 `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed. Flagged in `shared/cuts.csv`
-by `vorbis=true`; `big_table.csv` reports them with state `fallback (Vorbis hybrid; no ADPCM .stream)`.
+by `vorbis=true`; `big_table_hila.csv` reports them with state `fallback (Vorbis hybrid; no ADPCM .stream)`.
 
 **Codec and build.** `tools/pd2-las/wwise_ima.py` — read/decode/encode/write a `.stream`: header,
 duration, peak. Reproducible (integer-only numpy batches; `-fflags +bitexact`; per-block start-index
@@ -183,12 +184,12 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 | Hoxton/Clover — drafts | 472/472 · 306/306 non-empty |
 | reference inventory — 5 archives | 4,492 WAV members |
 
-## 4. What the big table is
+## 4. What the per-heister ledgers are
 
-`voice_lines_vox/big_table.csv` is the one per-id ledger: one row per (heister × stream id) across
-Clover (306), Hila (887), Hoxton (472), Rust (1,085) and Sydney (1,078) — 3,828 rows, built by
-`tools/build_big_table.py`. Mission routing is deliberately **not** in it (that lives in
-`packs/hila_miranda/mission_cuts.csv`, `mission_takes.csv` and the robbers_mission_gen banks).
+One file per kept heister, under `voice_lines_vox/`: `big_table_clover.csv` (306), `big_table_hila.csv`
+(887), `big_table_hoxton.csv` (472), `big_table_rust.csv` (1,085) and `big_table_sydney.csv` (1,078) —
+3,828 rows, built by `tools/build_big_table.py`. Mission routing is deliberately **not** in them (that
+lives in `packs/hila_miranda/mission_cuts.csv`, `mission_takes.csv` and the robbers_mission_gen banks).
 
 Every machine transcript in `voice_lines_vox/shared/transcripts.csv` was produced locally with
 Whisper small (`faster-whisper`, CTranslate2 int8; `ru` for Geralt). Community-sheet wording is

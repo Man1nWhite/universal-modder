@@ -23,7 +23,12 @@ BOOLS = {"true", "false"}
 VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
 
 EXPECTED_CSVS = {
-    # the one ledger of every stream id in the five kept heisters
+    # the per-id ledger, one file per kept heister (the combined ledger is retired)
+    "big_table_clover.csv",
+    "big_table_hila.csv",
+    "big_table_hoxton.csv",
+    "big_table_rust.csv",
+    "big_table_sydney.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",
@@ -37,7 +42,6 @@ EXPECTED_CSVS = {
     "packs/hila_miranda/takes.csv",
     "packs/rust_geralt/char_rust_ids.csv",
     "packs/rust_geralt/takes.csv",
-    "big_table.csv",
 }
 
 

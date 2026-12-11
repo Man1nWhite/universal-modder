@@ -45,7 +45,7 @@ TASKS: dict[str, tuple[list[str], str]] = {
                    "Head_Menu_Icons -> dist/Icons/ (the head packs' owner-edited menu icons as .dds)"),
     "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/ and voice_lines_vox/shared/"),
     "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
-    "voices_big_table": (["{py}", "tools/build_big_table.py"], "the one per-id ledger -> voice_lines_vox/big_table.csv (3,828 rows; Hoxton/Clover/Hila/Rust/Sydney)"),
+    "voices_big_table": (["{py}", "tools/build_big_table.py"], "the per-heister ledgers -> voice_lines_vox/big_table_*.csv (3,828 rows; Hoxton/Clover/Hila/Rust/Sydney)"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
     "miranda_v2": (["{py}", "tools/build_miranda_v2_mod.py"],
                    "Miranda_over_Hila_v2 -> dist/Miranda/ (owner's Blender-sculpted Miranda head over Hila)"),

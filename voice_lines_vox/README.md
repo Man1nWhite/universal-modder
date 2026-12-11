@@ -12,11 +12,14 @@ Houston and Bodhi, `Tokoyami Hila.7z`, and legacy Marine `char_rust`/transcripts
 Whisper-small transcribed on 2026-12-05. Their archive folders are *not* verified game bank paths;
 transcriptions are machine drafts, not lines confirmed by listening.
 See the [member inventory](shared/reference_audio_inventory.csv).
-**Secondary source of truth:** [`big_table.csv`](big_table.csv) is the consolidated reference for
-VO working data — one ledger per stream ID, secondary to those primary recordings. It is generated
-from the tracked inputs by `tools/build_big_table.py`; it is not hand-edited. The install contract
-and format write-up live in [`REFERENCE.md`](REFERENCE.md). Neither the big table nor the reference
-document overrides the primary recordings. Do not treat an ID match alone as
+**Secondary source of truth:** the per-heister ledgers [`big_table_clover.csv`](big_table_clover.csv),
+[`big_table_hila.csv`](big_table_hila.csv), [`big_table_hoxton.csv`](big_table_hoxton.csv),
+[`big_table_rust.csv`](big_table_rust.csv) and [`big_table_sydney.csv`](big_table_sydney.csv) are the
+consolidated reference for VO working data — one row per stream id, one file per heister, secondary to
+those primary recordings. They are generated from the tracked inputs by `tools/build_big_table.py`;
+they are not hand-edited. The install contract and format write-up live in
+[`REFERENCE.md`](REFERENCE.md). Neither the ledgers nor the reference document overrides the primary
+recordings. Do not treat an ID match alone as
 proof of a transcript, a game bank path, or an event mapping. The active Geralt-over-Rust build now
 uses only the supplied v2 archive and its explicit event/take table; it still needs an in-game check.
 
@@ -34,18 +37,18 @@ The install contract lives in [`REFERENCE.md`](REFERENCE.md), and in each pack's
 
 ## Files
 
-Miranda's regular and mission recording batches are complete (`robbers_mission_gen` `202/202`). The Geralt bark-side recording plan (what still needs recording, one row per slot) was pruned on 2026-12-11: the tracked tables below — `shared/slots.csv`, `packs/rust_geralt/takes.csv`, `packs/rust_geralt/char_rust_ids.csv`, and the Rust rows of `big_table.csv` — are the sources a session plans from, and `MISSION_VO_ROUTE` scopes the mission bank.
+Miranda's regular and mission recording batches are complete (`robbers_mission_gen` `202/202`). The Geralt bark-side recording plan (what still needs recording, one row per slot) was pruned on 2026-12-11: the tracked tables below — `shared/slots.csv`, `packs/rust_geralt/takes.csv`, `packs/rust_geralt/char_rust_ids.csv`, and [`big_table_rust.csv`](big_table_rust.csv) — are the sources a session plans from, and `MISSION_VO_ROUTE` scopes the mission bank.
 
 
 | File | Role |
 | --- | --- |
-| [`big_table.csv`](big_table.csv) | The one per-id ledger: one row per (heister × stream id) for the five kept heisters (Clover 306, Hila 887, Hoxton 472, Rust 1,085, Sydney 1,078; 3,828 rows total), built by `tools/build_big_table.py` (`make -sC tools/pd2-las voices_big_table`); do not hand-edit. |
+| [`big_table_clover.csv`](big_table_clover.csv) · [`big_table_hila.csv`](big_table_hila.csv) · [`big_table_hoxton.csv`](big_table_hoxton.csv) · [`big_table_rust.csv`](big_table_rust.csv) · [`big_table_sydney.csv`](big_table_sydney.csv) | The per-id ledger, one file per kept heister (Clover 306, Hila 887, Hoxton 472, Rust 1,085, Sydney 1,078; 3,828 rows total), built by `tools/build_big_table.py` (`make -sC tools/pd2-las voices_big_table`); do not hand-edit. The combined single ledger was retired 2026-12-11. |
 | [`REFERENCE.md`](REFERENCE.md) | The install contract, the `.stream` format contract, the rules and findings and the coverage table (moved here from the deleted workbook's `install`/`format`/README/coverage tabs). |
 | `shared/cuts.csv` | Unified `887`-ID Hila `regular_vox` table: `id`, `sheet_id` corrections (D132), `hila_speech`, `hila_category`, `intent`, `slot`, `cut_line`, `vorbis` (`27`), `left_vanilla` (`0`), `correction_evidence`. |
 | `shared/slots.csv` | Unified `85`-slot metadata table (16 columns): `uses`, PD2 bark `event_ids`/`event_note`, active `clip_text` synced to `takes.csv`, semantic fit `score`/`status` (`85/85` `replaced_tts`, `0` `kept`, `0` `removed`), and removed-slot provenance columns. |
-| `shared/reference_audio_inventory.csv` | Canonical inventory of member paths and numeric IDs for all 4,492 supplied WAVs (Rust 1,315; Hila 1,089; Sydney 1,310; Hoxton 472; Clover 306); Rust's 1,085 `char_rust` IDs are selected by `character=Rust` and `archive_folder=char_rust`. Rebuilt with `tools/inventory_voice_references.py`; the Rust rows of `big_table.csv` join it with Whisper drafts and slot mappings. |
+| `shared/reference_audio_inventory.csv` | Canonical inventory of member paths and numeric IDs for all 4,492 supplied WAVs (Rust 1,315; Hila 1,089; Sydney 1,310; Hoxton 472; Clover 306); Rust's 1,085 `char_rust` IDs are selected by `character=Rust` and `archive_folder=char_rust`. Rebuilt with `tools/inventory_voice_references.py`; the Rust rows of [`big_table_rust.csv`](big_table_rust.csv) join it with Whisper drafts and slot mappings. |
 | `shared/transcripts.csv` | Machine transcripts (`4,932` Whisper-small rows, `0` legacy `pocketsphinx` rows): `4,492` reference WAV drafts keyed by archive + folder + ID (Rust 1,315; Hila 1,089; Sydney 1,310; Hoxton 472; Clover 306) via `tools/transcribe_rust_whisper.py` + `440` voice-pack MP3 drafts (`LAWSON VOICE` 36, `Mira 2026.12.05` 46, `Mira 20261205 2` 112, `Mira 20261205 3` 31 EN, `Mira 2026-12-10` 28 + `Geralt-Over-Rust VO v2` 187 RU). The 36-row prior Geralt source is historical only. |
-| Hoxton/Clover rows of [`big_table.csv`](big_table.csv) | **Look up Hoxton or Clover by numeric stream ID here:** one row per supplied WAV (`778` total), `community_line` beside the unchanged Whisper draft (`whisper_line`). Use the community mission sheet's `community_line` for 243 of the 244 matching IDs; Clover `87311280` is the exception (`FWB heat speech` is only a summary, so the full Whisper draft is the safe reading). Two Hoxton sheet lines (`52105353`, `58117371`) were specifically ear-verified by the owner; the other 241 sheet choices are owner-directed, not individually ear-verified. For 534 IDs without a sheet line, use the unverified Whisper draft. `notes` flags the heat speech and short unlabelled clips for ear-check. |
+| [`big_table_hoxton.csv`](big_table_hoxton.csv) · [`big_table_clover.csv`](big_table_clover.csv) | **Look up Hoxton or Clover by numeric stream ID here:** one row per supplied WAV (`778` total), `community_line` beside the unchanged Whisper draft (`whisper_line`). Use the community mission sheet's `community_line` for 243 of the 244 matching IDs; Clover `87311280` is the exception (`FWB heat speech` is only a summary, so the full Whisper draft is the safe reading). Two Hoxton sheet lines (`52105353`, `58117371`) were specifically ear-verified by the owner; the other 241 sheet choices are owner-directed, not individually ear-verified. For 534 IDs without a sheet line, use the unverified Whisper draft. `notes` flags the heat speech and short unlabelled clips for ear-check. |
 | [`shared/sheets/`](shared/sheets/README.md) | Pruned normalized community exports for Hoxton, Hila, Rust, Sydney, and Clover (`regular_vox.csv`, `robbers_mission_gen.csv`, `char_sydney.csv`) built by `tools/import_voiceline_sheet.py`. |
 | `packs/hila_miranda/takes.csv` | Authoritative Miranda/Hila `regular_vox` takes + decoded ADPCM Whisper small verification (`184` pure Mira MP3 rows across all `85` slots, 18-column `CORE_SCHEMA`: `159 MATCH`, `25 PARTIAL`, `48` round-robin pools, `0` ME2 OGGs). |
 | `packs/hila_miranda/mission_cuts.csv` | Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows: `202` active = `174` across `41` `mission.*` slots + `28` reusing `8` `regular_vox` slots; `0` `left_vanilla=true`, D139). |
@@ -54,7 +57,7 @@ Miranda's regular and mission recording batches are complete (`robbers_mission_g
 | `packs/rust_geralt/takes.csv` | Authoritative `187` Russian Geralt v2 takes + Whisper-small (`ru`) verification (23-column `BEARDLIB_SCHEMA`: 18 core/Whisper columns + 5 BeardLib routing columns; `135` shared-slot takes across `58` slots + `52` direct callout takes across `30` groups, `117` unique event redirects; the `2` event-less rows of `cop.drop` are the 2026-12-10 phrase-matrix retirement and ship nowhere). Named-special kill pools: Cloaker ×5, Dozer ×7, Medic ×6, Shield ×3, Sniper ×4, Taser ×5. Machine mapping/transcript verification is provisional and not a substitute for listening or an in-game test. |
 | [`packs/rust_geralt/char_rust_ids.csv`](packs/rust_geralt/char_rust_ids.csv) | Semantic slot mapping (`slot,id,named_by`, `1,085` rows across `75` of the `85` slots in `shared/slots.csv`) generated by `tools/map_char_rust_slots.py` from Whisper-small transcripts + audited manual overrides; awaiting in-game bank/event verification (D76). |
 
-## Rules enforced by `tools/vo/` & `tests/test_vo_schema.py` (incl. the big table, `voice_lines_vox/big_table.csv`)
+## Rules enforced by `tools/vo/` & `tests/test_vo_schema.py` (incl. the per-heister ledgers, `voice_lines_vox/big_table_*.csv`)
 
 - **Relational Option 5 hygiene:** UTF-8 without BOM, LF (`\n`) line endings only, pure RFC 4180 headers with no duplicate column names, explicit `true`/`false` booleans, standardized schemas (`SLOTS_SCHEMA`, `SOURCE_TRANSCRIPTS_SCHEMA`, `CORE_SCHEMA`, `BEARDLIB_SCHEMA`), and strict primary/foreign-key integrity verified offline in `tests/test_vo_schema.py`.
 - **No names or Mass Effect terms:** `"Shepard"`, `"Commander"`, `"Commando"`, and `"thermal clip(s)"` are excluded/trimmed from all Hila/Miranda clips.

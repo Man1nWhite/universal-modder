@@ -77,7 +77,7 @@ jobs:
           python -m mypy
       - name: documentation
         # every relative Markdown link resolves, docs/README.md lists every document,
-        # and the tracked big-table CSV is what tools/build_big_table.py emits
+        # and the tracked per-heister ledgers are what tools/build_big_table.py emits
         run: |
           python tools/pd2-port/check_links.py
           python tools/gen_docs_index.py --check

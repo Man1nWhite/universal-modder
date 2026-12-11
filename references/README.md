@@ -80,7 +80,7 @@ tracked packs in `dist/` and their builders keep what follows.
 | `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` (canonical inventory for both banks) |
 | `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 | `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
-| `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | `tools/inventory_voice_references.py` + `tools/transcribe_rust_whisper.py` → the Hoxton rows of [`big_table.csv`](../voice_lines_vox/big_table.csv) (machine drafts; no pack routing change). |
+| `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | `tools/inventory_voice_references.py` + `tools/transcribe_rust_whisper.py` → the Hoxton rows of [`big_table_hoxton.csv`](../voice_lines_vox/big_table_hoxton.csv) (machine drafts; no pack routing change). |
 | `Clover.7z.001` | Existing supplied Clover reference archive (306 WAV members; `py7zr` integrity test passed). Earlier VO docs incorrectly said no Clover archive was present. | Same inventory / Whisper working-data route as Hoxton. |
 
 SHA-256 identity record of the supplied voice archives (of the compressed parts, not the WAVs;
@@ -151,8 +151,9 @@ and duplicate root copies of `Rust-*.7z.001`/`.003` were pruned to scope VO data
 active heisters (**Hoxton, Hila, Rust, Sydney, Clover**).
 On 2026-12-05, `Hoxton.7z.001` and `Clover.7z.001` were also inventoried and transcribed with
 Whisper small; their numeric IDs and machine draft lines are in
-[`voice_lines_vox/big_table.csv`](../voice_lines_vox/big_table.csv) (the Hoxton/Clover rows).
-The generated [`voice_lines_vox/big_table.csv`](../voice_lines_vox/big_table.csv) is the
+[`voice_lines_vox/big_table_hoxton.csv`](../voice_lines_vox/big_table_hoxton.csv) and
+[`voice_lines_vox/big_table_clover.csv`](../voice_lines_vox/big_table_clover.csv) (the Hoxton/Clover rows).
+The generated [`voice_lines_vox/big_table_*.csv`](../voice_lines_vox/big_table_hoxton.csv) is the
 secondary source of truth for consolidated VO working data, subordinate to these recordings;
 individual rows remain subject to verification. Their member inventory is
 [`shared/reference_audio_inventory.csv`](../voice_lines_vox/shared/reference_audio_inventory.csv)

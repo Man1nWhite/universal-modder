@@ -93,8 +93,8 @@ under the collar, and whether the mask came back — none of them was ever seen 
 the keying was re-verified against the loaders and was right, so the route itself never produced a
 line. The id-keyed stream pack below does, and it is the only one in `dist/Miranda/`. The steps stay as
 the record of what was asked of it, and as the checklist a future pack on that route would start
-from; the packaging contract (and the reason for the drop) is the `install` tab of
-[`voice_lines_vox/big_table.csv`](../../voice_lines_vox/big_table.csv).
+from; the packaging contract (and the reason for the drop) is in
+[`voice_lines_vox/REFERENCE.md`](../../voice_lines_vox/REFERENCE.md).
 
 1. **The mod list.** BeardLib's Mods menu lists *Miranda Lawson VO over Hila*, enabled, no red error line.
 2. **It replaces at all.** Play Hila in any heist: the interaction and movement barks ("On me.", "Follow

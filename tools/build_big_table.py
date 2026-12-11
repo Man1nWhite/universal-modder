@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build `voice_lines_vox/big_table.csv`: the one table for every stream ID.
+"""Build the per-heister ledgers, one file per kept heister.
 
-    python tools/build_big_table.py            # rebuild the big table
-    python tools/build_big_table.py --check    # exit 1 if the tracked file is out of date
+    python tools/build_big_table.py            # rebuild the five ledger files
+    python tools/build_big_table.py --check    # exit 1 if any tracked file is out of date
 
 One row per (heister x stream ID) across the five kept heisters (Clover, Hoxton, Hila, Rust,
 Sydney), keyed to the **reference archives** — the actual source audio under `references/voice/`:
@@ -69,6 +69,15 @@ SYDNEY_DOCX_ERRATA = {
 FIELDS = ["heister", "stream_id", "category", "intent", "community_line", "whisper_line",
           "pack_line", "bank", "state", "mp3", "take_index", "t_start", "t_end", "verdict", "notes"]
 
+#: one ledger file per kept heister (the combined big_table.csv is retired)
+HEISTER_FILES = {
+    "Clover": "big_table_clover.csv",
+    "Hila": "big_table_hila.csv",
+    "Hoxton": "big_table_hoxton.csv",
+    "Rust": "big_table_rust.csv",
+    "Sydney": "big_table_sydney.csv",
+}
+
 
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as f:
@@ -109,7 +118,7 @@ def load_hila_manifest() -> dict[str, dict[str, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
-                    help="exit 1 if the tracked voice_lines_vox/big_table.csv is out of date")
+                    help="exit 1 if any tracked per-heister ledger is out of date")
     args = ap.parse_args()
 
     inv = {(r["character"], r["id"]): r for r in read_csv(INVENTORY)}
@@ -291,31 +300,48 @@ def main() -> int:
         })
 
     rows.sort(key=lambda r: (r["heister"], int(r["stream_id"])))
-
-    out = V / "big_table.csv"
-    buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    w.writerow(FIELDS)
+    by_heister: dict[str, list[dict[str, str]]] = {}
     for r in rows:
-        w.writerow([r[f] for f in FIELDS])
-    content = buf.getvalue()
+        by_heister.setdefault(r["heister"], []).append(r)
+
+    def render(heister: str) -> str:
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(FIELDS)
+        for r in by_heister.get(heister, []):
+            w.writerow([r[f] for f in FIELDS])
+        return buf.getvalue()
+
+    stale: list[str] = []
+    for heister, filename in HEISTER_FILES.items():
+        out = V / filename
+        if not out.exists():
+            stale.append(f"{filename} missing")
+        elif out.read_text(encoding="utf-8") != render(heister):
+            stale.append(f"{filename} out of date")
+    if (V / "big_table.csv").exists():
+        stale.append("big_table.csv is the retired combined ledger — delete it (one file per heister now)")
 
     if args.check:
-        if not out.exists():
-            print("voice_lines_vox/big_table.csv missing — run `python tools/build_big_table.py` first")
+        for problem in stale:
+            print(f"{problem} — run `python tools/build_big_table.py`")
+        if stale:
+            print("big_table --check FAILED")
             return 1
-        if out.read_text(encoding="utf-8") != content:
-            print("voice_lines_vox/big_table.csv out of date — run `python tools/build_big_table.py`")
-            return 1
-        print(f"big_table: up to date ({len(rows)} rows)")
+        per = {h: len(by_heister.get(h, [])) for h in HEISTER_FILES}
+        print(f"big_table: up to date ({len(rows)} rows: "
+              + ", ".join(f"{h} {n}" for h, n in per.items()) + ")")
         return 0
 
-    out.write_text(content, encoding="utf-8")
-    per: dict[str, int] = {}
-    for r in rows:
-        per[r["heister"]] = per.get(r["heister"], 0) + 1
-    print(f"wrote voice_lines_vox/big_table.csv ({len(rows)} rows: "
-          + ", ".join(f"{h} {n}" for h, n in sorted(per.items())) + ")")
+    retired = (V / "big_table.csv").exists()
+    for heister, filename in HEISTER_FILES.items():
+        (V / filename).write_text(render(heister), encoding="utf-8")
+    per = {h: len(by_heister.get(h, [])) for h in HEISTER_FILES}
+    print(f"wrote {len(HEISTER_FILES)} per-heister ledgers "
+          + f"({len(rows)} rows: " + ", ".join(f"{h} {n}" for h, n in per.items()) + ")")
+    if retired:
+        print("note: voice_lines_vox/big_table.csv is the retired combined ledger — delete it "
+              "(one file per heister now)", file=sys.stderr)
     return 0
 
 
