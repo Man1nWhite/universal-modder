@@ -31,15 +31,15 @@ CAP = 25 << 20
 ALLOWED: dict[str, str] = {
     "references/voice/Rust-20261204T164847Z-1-001.7z": (
         "Owner-designated primary Rust reference WAV archive (char_rust 1,085 + "
-        "robbers_mission_gen 230); see voice_lines_vox/REFERENCE_ANALYSIS.md."
+        "robbers_mission_gen 230); see references/README.md."
     ),
     "references/voice/sydney-20261204T164843Z-1-001.7z": (
         "Owner-designated primary Sydney reference WAV archive (char_sydney 1,078 + "
-        "robbers_mission_gen 232); see voice_lines_vox/REFERENCE_ANALYSIS.md."
+        "robbers_mission_gen 232); see references/README.md."
     ),
     "references/voice/Hila-20261204T164856Z-1-001.7z": (
         "Owner-designated primary Hila reference WAV archive (char_hila 887 + "
-        "robbers_mission_gen 202); see voice_lines_vox/REFERENCE_ANALYSIS.md."
+        "robbers_mission_gen 202); see references/README.md."
     ),
     "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip": (
         "The id-keyed Hila VO pack: D135 and D139 rebuilt it past the cap on 2026-12-05, and it "

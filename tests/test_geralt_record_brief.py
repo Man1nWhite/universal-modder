@@ -110,12 +110,15 @@ def test_the_totals_match_the_tables():
     rows = _rows()
     todo = [r for r in rows if r["status"] in {"missing", "addition"}]
     covered = {r["slot"] for r in data["rows"]
-               if r["slot"] in data["slots"] and r["status"] in {"done", "overlong"}}
+               if r["slot"] in data["slots"] and r["status"] in {"done", "overlong"}
+               and not r.get("retired")}
     # slots.csv rows with neither an event nor a take are omitted from the brief entirely
     # (civ.nophone after its two takes were merged into civ.dontmove on 2026-12-10)
     absent = set(data["slots"]) - {r["slot"] for r in data["rows"]}
     assert all(not data["slots"][s]["event_ids"] and s not in data["takes"] for s in absent)
-    assert len(todo) == len(data["slots"]) - len(covered) - len(absent) - 1   # minus call_teammate.rust
+    retired = {r["slot"] for r in data["rows"] if r.get("retired")}
+    assert len(todo) == len(data["slots"]) - len(covered) - len(absent) - 1 - len(retired)  # minus call_teammate.rust
+    assert retired == {"cop.drop"}
     # 18 named teammate calls are one take each; every other missing/addition slot is at least one.
     assert sum(int(r["record_min"]) for r in todo) >= len(todo) - 1 + 18
 

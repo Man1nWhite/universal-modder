@@ -11,7 +11,7 @@ Houston and Bodhi, `Tokoyami Hila.7z`, and legacy Marine `char_rust`/transcripts
 `Hoxton.7z.001` (moved from the repository root) and `Clover.7z.001` were inventoried and
 Whisper-small transcribed on 2026-12-05. Their archive folders are *not* verified game bank paths;
 transcriptions are machine drafts, not lines confirmed by listening.
-See [reference analysis](REFERENCE_ANALYSIS.md) and the [member inventory](shared/reference_audio_inventory.csv).
+See the [member inventory](shared/reference_audio_inventory.csv).
 **Secondary source of truth:** `vo_master.xlsx` is the consolidated reference for VO working data,
 secondary to those primary recordings. It is generated from the tracked inputs, and its CSV mirrors
 represent the same data. Neither the workbook nor the tables override the primary recordings. Do not treat an ID match alone as
@@ -64,4 +64,4 @@ Miranda's regular and mission recording batches are complete (`robbers_mission_g
 - **Relational Option 5 hygiene:** UTF-8 without BOM, LF (`\n`) line endings only, pure RFC 4180 headers with no duplicate column names, explicit `true`/`false` booleans, standardized schemas (`SLOTS_SCHEMA`, `SOURCE_TRANSCRIPTS_SCHEMA`, `CORE_SCHEMA`, `BEARDLIB_SCHEMA`), and strict primary/foreign-key integrity verified offline in `tests/test_vo_schema.py`.
 - **No names or Mass Effect terms:** `"Shepard"`, `"Commander"`, `"Commando"`, and `"thermal clip(s)"` are excluded/trimmed from all Hila/Miranda clips.
 - **Level matching & bitexact builds:** clips target `-1.5 dBFS` peak (`+12 dB` / `-9 dB` bounds) with `ffmpeg -fflags +bitexact` and pinned ZipInfo timestamps for byte-identical ZIPs.
-- **Coverage & gaps:** of Hila's `887` `regular_vox` IDs, `27` are Wwise Vorbis (`fmt 0xFFFF`, skipped on the `.stream` layer and covered by the bundled hybrid BeardLib `<Sounds prefix="rb21">` fallback: `7` `voicelines/mira_*.ogg` takes + `hooks/beardlib_sound_fix.lua` across `12` bark events), `0` belong to removed slots (`85 / 85` slots covered, D138), and `0` are `left_vanilla=true` -> **`860` `regular_vox` + `202` `robbers_mission_gen` = `1,062` `.stream` files** ship. See [the checklist](../docs/pd2-las/in-game-checklist.md) for open in-game checks (including Rust's bank question O1).
+- **Coverage & gaps:** of Hila's `887` `regular_vox` IDs, `27` are Wwise Vorbis (`fmt 0xFFFF`, skipped on the `.stream` layer and covered by the bundled hybrid BeardLib `<Sounds prefix="rb21">` fallback: `35` `voicelines/mira_*.ogg` takes + `hooks/beardlib_sound_fix.lua` across `12` bark events), `0` belong to removed slots (`85 / 85` slots covered, D138), and `0` are `left_vanilla=true` -> **`860` `regular_vox` + `202` `robbers_mission_gen` = `1,062` `.stream` files** ship. See [the checklist](../docs/pd2-las/in-game-checklist.md) for open in-game checks (including Rust's bank question O1).

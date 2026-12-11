@@ -76,13 +76,29 @@ tracked packs in `dist/` and their builders keep what follows.
 | `Mira 20261205 2.7z` | Purpose-authored Miranda takes (batch 3, 112 mono 44.1 kHz MP3s, `2,377,468` B, SHA-256 `9ff1bd97…`; `112/112` used: `75` `regular_vox` + `37` `robbers_mission_gen`): eliminates all remaining ME2 OGGs and `regular_vox` `left_vanilla` IDs and adds `146/202` mission `.stream`s (D138) | `tools/vo/hila.py` (`MIRA_2026_12_05_B2_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Mira 20261205 3.7z` | Purpose-authored Miranda takes (batch 4, 31 mono 44.1 kHz MP3s; `28/31` used in `mission_takes.csv`): closes the remaining `56` `robbers_mission_gen` IDs (`202/202` active, D139); its `2` `Lira!` callouts and `1` duplicate greeting stay unused per D142 | `tools/vo/hila.py` (`MIRA_2026_12_05_B3_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Mira 2026-12-10.7z` | Purpose-authored Miranda takes (batch 5, 28 mono 44.1 kHz MP3s; `28/28` used): fresh takes for the seven Wwise-Vorbis slots the `.stream` layer cannot replace (D141) — the BeardLib fallback rotates `35` oggs instead of `7` | `tools/vo/hila.py` (`MIRA_2026_12_10_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
-| `Geralt-Over-Rust VO v2.zip` | Active Russian Geralt source (187 MP3s; Cyrillic member names use CP866). The v2 pack includes all 187 tracks; take/event assignments are provisional and still need listening and in-game verification. | `tools/vo/geralt.py` (`GERALT_ZIP`) via `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
+| `Geralt-Over-Rust VO v2.zip` | Active Russian Geralt source (187 MP3s; Cyrillic member names use CP866). The v2 pack ships 185 of the 187 tracks; the 2 `cop.drop` takes ship nowhere (event-less by the 2026-12-10 phrase matrix); take/event assignments are provisional and still need listening and in-game verification. | `tools/vo/geralt.py` (`GERALT_ZIP`) via `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
 | `GERALT VOICE (PAYDAY 2).zip` | Superseded historical Geralt source (36 MP3s; CP866 Cyrillic filenames). No audio from this archive is used in the active v2 table or pack. | retained for provenance only; not a build input |
 | `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` (canonical inventory for both banks) |
 | `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 | `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
 | `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | `tools/inventory_voice_references.py` + `tools/transcribe_rust_whisper.py` → [`vo_master/hoxton_clover.csv`](../voice_lines_vox/vo_master/hoxton_clover.csv) (machine drafts; no pack routing change). |
 | `Clover.7z.001` | Existing supplied Clover reference archive (306 WAV members; `py7zr` integrity test passed). Earlier VO docs incorrectly said no Clover archive was present. | Same inventory / Whisper working-data route as Hoxton. |
+
+SHA-256 identity record of the supplied voice archives (of the compressed parts, not the WAVs;
+`*.7z.001` for single-volume archives):
+
+```text
+Rust .001    d9cd817cc6286269bf3eeed17c5c2b67d6b6913736dc5b11231317d96ec630a3
+Rust .002    1293f396522811f90373f9a24241240f9790e93ed170ed984b408901dc7bce99
+Rust .003    39db8a65eff1a0a3744f7800dc04c72b4ce0a182e2dc9bb94d623e6cc4e5a248
+Sydney .001  6635d51058195d95114de29db1573613c12e1098638b27ac4ba5834d2893989b
+Sydney .002  c10100a687b12dd349e7c317518f3541e2c1683a2f0c011ce981abacc6050fd0
+Sydney .003  2691d18677246e441fe84ba33a0904d594c57c6a89129ae13c78027002a2020a
+Hila .001    6c0c4c35ab8e72645c36897c2d409427fd5b7871a3813144984501a11a6084fa
+Hila .002    6bee99517bce2801496e89acfca5d896dd4711aabdde312473aff0a71cb347c5
+Hoxton .001  58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6
+Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
+```
 
 ## `sheets/` — 2.3 MB
 
@@ -139,6 +155,8 @@ Whisper small; their numeric IDs and machine draft lines are in
 [`voice_lines_vox/vo_master/hoxton_clover.csv`](../voice_lines_vox/vo_master/hoxton_clover.csv).
 The generated `voice_lines_vox/vo_master.xlsx` is the secondary source of truth for consolidated
 VO working data, subordinate to these recordings; individual rows remain subject to verification.
-Their member inventory, comparisons, limitations, and precedence over older derived data are in
-[`voice_lines_vox/REFERENCE_ANALYSIS.md`](../voice_lines_vox/REFERENCE_ANALYSIS.md). They are
+Their member inventory is shared/reference_audio_inventory.csv (rebuilt by
+`tools/inventory_voice_references.py`); comparisons, limitations, and precedence over older
+derived data are in [`voice_lines_vox/vo_master/`](../voice_lines_vox/vo_master/) and the
+[member inventory](../voice_lines_vox/shared/reference_audio_inventory.csv). They are
 reference audio, **not** replacements for the separate Miranda/Geralt clip sources used by builders.

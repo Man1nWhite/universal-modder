@@ -182,8 +182,6 @@ COUNTED = [
     ("tools/README.md", "1,085 rows over 75/85 slots", "packs/rust_geralt/char_rust_ids.csv"),
     ("voice_lines_vox/README.md", "Machine transcripts (`4,932` Whisper-small rows",
      "shared/transcripts.csv"),
-    ("voice_lines_vox/REFERENCE_ANALYSIS.md", "**4,932** rows total",
-     "shared/transcripts.csv"),
     ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
      "packs/hila_miranda/takes.csv"),
     ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",

@@ -57,7 +57,7 @@ miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROM
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_vo_mod.py --mod hila)
 
-voices_geralt:  ## Geralt_VO_over_Rust: 183 of 187 v2 Ogg Vorbis takes over Rust (prefix rb16; 4 event-less rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
+voices_geralt:  ## Geralt_VO_over_Rust: 185 of 187 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
 # Reads only the tracked reference archive (references/textures/Head_Menu_Icons_Edited.zip),
