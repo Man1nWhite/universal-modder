@@ -293,7 +293,8 @@ def render(rows: list[dict]) -> str:
         "take plan and the mission-bank ID queue.\n")
     slots = len({r["slot"] for r in rows})
     add(f"`{len(rows)}` takes across `{slots}` slots and `{sum(1 for b in batches if b)}` batches are "
-        f"still missing or flagged for length. The active v2 archive already supplies 187 takes; "
+        f"still missing or flagged for length. The active v2 archive ships 185 of its 187 takes "
+        f"(the 2 event-less cop.drop takes ship nowhere); "
         f"this sheet only plans gaps and specific overlong variants, not extra recordings for slots "
         f"the source already covers. The companion [recording brief](GERALT_RECORDING_BRIEF.md) "
         f"answers *coverage*; this answers *the session*: what to say, how long, and how often the "

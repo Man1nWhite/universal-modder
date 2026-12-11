@@ -58,6 +58,7 @@ CSV_FIELDS = [
     "vanilla_distinct_lines", "alternatives_wanted", "alternate_lines",
     "vanilla_len_lo_s", "vanilla_len_hi_s", "vanilla_len_max_s",
     "already_recorded", "shipped_seconds", "cut_line", "suggested_geralt_line", "why",
+    "retired",
 ]
 
 #: The 18 teammate names Rust can call in vanilla. The v2 pack has one generic
@@ -400,6 +401,7 @@ def table_rows(data: dict) -> list[dict]:
             "cut_line": row["cut_line"],
             "suggested_geralt_line": row["suggested"],
             "why": why(row),
+            "retired": "true" if row.get("retired") else "",
             "_overlong": [t["duration_s"] for t in row["overlong"]],
         })
     rows.sort(key=lambda r: (order[r["status"]], {"1": 0, "2": 1}.get(r["priority"], 9),

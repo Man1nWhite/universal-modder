@@ -31,7 +31,7 @@ D138, and the Hila pack uses it:
 | bark bank | `char_hila` | `char_rust` |
 | mission bank | `robbers_mission_gen` | `robbers_mission_gen` |
 | mission ids written | **202** | **0** |
-| `robbers_mission_gen` ID-keyed takes | 67 over 41 slots | 0 (the 187-OGG v2 pack separately redirects 2 event-level mission-labeled callouts) |
+| `robbers_mission_gen` ID-keyed takes | 67 over 41 slots | 0 (the 185-shipped v2 pack separately redirects 2 event-level mission-labeled callouts) |
 
 Adding a second `ExtraStreamBank(bank="soundbanks/streamed/robbers_mission_gen", …)` to a Rust
 `StreamMod` is the same wiring the Hila pack already does. **No new mechanism is needed.**

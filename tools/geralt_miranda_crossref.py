@@ -23,7 +23,7 @@ Reads only; builds nothing into `dist/` and touches no audio.
 Two things this cannot say, and says so in the file:
 
 * Geralt's `clip_text` holds Whisper-small (`ru`) transcripts of the 187 Russian v2
-  takes, while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
+  takes (185 of them shipped; the 2 event-less `cop.drop` rows ship nowhere), while `rust_line_examples` holds Rust's English vanilla lines; `geralt_line`
   shows Geralt's Russian transcript for shipped takes (or the brief's English
   suggestion for missing ones), and `verdict` compares Miranda's English pool against
   Rust's English vanilla lines. These are machine transcripts, not ear verification;
@@ -533,11 +533,14 @@ def render_markdown(rows: list[dict], data: dict) -> str:
 
     add("## `robbers_mission_gen` — not in this table\n")
     add("Miranda owns Hila's mission bank: `202` Hila IDs across `41` `mission.*` slots in "
-        "`packs/hila_miranda/mission_cuts.csv` + `8` reused `regular_vox` slots, all `left_vanilla` "
-        "false. Rust ships nothing there. He has `230` mission lines of his own, all transcribed; a "
-        "text overlap puts roughly `71` of them near a `mission.*` clip, `159` near nothing. That is "
-        "a lead list, not a mapping — one text match is not an event match. Treat it as its own "
-        "project.\n")
+        "`packs/hila_miranda/mission_takes.csv` + `8` reused `regular_vox` slots, all `left_vanilla` "
+        "false. Rust ships nothing there. He has `230` mission lines of his own, all transcribed. "
+        "The mission bank is the recording plan's own project and a different question: "
+        "[`GERALT_MISSION_SHEET.md`](GERALT_MISSION_SHEET.md) groups each of those 230 lines against "
+        "Miranda's mission slots (104 group, 126 do not — a lead, not a routing decision), lists the "
+        "exact take lengths, and carries the built recording queue in `geralt_recording_takes.csv`. "
+        "This table deliberately does not repeat that lead list: its two sheets would disagree the "
+        "moment either side changed, and the mission sheet is the one to read for the bank.\n")
 
     add("## Caveats\n")
     add("- No audio was listened to. Everything here is text: the packs' own `clip_text`, Rust's "
