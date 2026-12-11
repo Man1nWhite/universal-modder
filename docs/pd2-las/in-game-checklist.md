@@ -155,15 +155,16 @@ the tracked ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 85 `regular_vox` slots + 202/202 `robbers_mission_gen` IDs now ship (2026-12-05 D135/D138/D139; not yet heard in game).**
+1d. **All 85 `regular_vox` slots + 202/202 `robbers_mission_gen` IDs now ship (2026-12-05 D135/D138/D139; Vorbis-slot takes expanded 2026-12-10 D141 to `35` fallback oggs; not yet heard in game).**
    100% of active clips are purpose-authored Mira MP3 takes (`0` ME2 OGGs active, D138) from
    `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Mira 2026.12.05.7z.001`,
-   `references/voice/Mira 20261205 2.7z`, and `references/voice/Mira 20261205 3.7z` (−1.5 dBFS),
+   `references/voice/Mira 20261205 2.7z`, `references/voice/Mira 20261205 3.7z` (−1.5 dBFS), and `references/voice/Mira 2026-12-10.7z` (D141: the seven Vorbis slots' fresh takes),
    including all 18 previously removed slots, all 9 D135 upgraded slots, all 5 D138 movement/ack
    sub-slots (`ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), and all
    `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the
    `27` Wwise Vorbis IDs remain skipped on the `.stream` layer (covered by the bundled BeardLib
-   `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed; `0` `left_vanilla` IDs remain).
+   `<Sounds prefix="rb21">` Ogg fallback (`35` takes since D141, was `7`) when BeardLib 5.x is installed;
+   `0` `left_vanilla` IDs remain).
 1e. **`Geralt_VO_over_Rust` v2 — user-tested 2026-12-10; drill routes corrected in the follow-up build.**
    Extract `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into
    `PAYDAY 2\assets\mod_overrides\` (or `PAYDAY 2\mods\`, never both; requires SuperBLT + BeardLib).
@@ -176,17 +177,26 @@ the tracked ones.
    thermal lance) uses the repair pool; `g22` (post-repair) and `v23` (drill done) now use the two-take
    `Готово!` pool, shared with `v07`. Verify all three phases in game.
 
-   **Hostage routes to check separately:** `f02x_sin/plu` (`civ.dontmove`, 3 takes), `f03a_sin/plu`
-   (`civ.down`, 3), `f03b_any` (`civ.nophone`, 2), and `g27` (`civ.killthreat`, 3) are redirected for
-   Rust (`rb16`). The escort orders are now routed too: `f41_sin/plu` are the `PlayerStandard:escort`
-   events, and `f40_any` is the `escort_keep/escort_go` “Get Moving!” event; both play Geralt's
-   “Следуй за мной!” take. The `f21*` family keeps its existing named teammate-call routes (where
+   **Hostage routes to check separately:** since the 2026-12-10 phrase matrix every event sits on the
+   pool whose reference lines match the sheet phrase — `f03b_any` (“And don't move!”) → `civ.dontmove`
+   (5 takes, the two former `civ.nophone` takes merged in); `f03a_sin/plu` (“Stay Down!”),
+   `f02x_sin/plu` (“Get Down!”) and `f02b_sin` (“I told you
+   to get down!”) → `civ.down` (3 takes); `g27` (“Watch the Civilians”) → `civ.killthreat` (3) — all
+   redirected for Rust (`rb16`). Two owner remaps ride in the same build: `s13` (bodybag placed)
+   plays the “Мешки тут!” take as `geralt_drop_body`, the `g29|g60` curse pool gained
+   “Зараза, сука, падла!”, and `downed.need_help` (`f11*`) lost its only take — expect vanilla Rust
+   when a downed heister calls for help. `f46x_any` (Taxman Interrogation) is `civ.talk`'s event but has no
+   Geralt take, so it plays vanilla. The escort orders are routed too: `f41_sin/plu` are the
+   `PlayerStandard:escort` events, and `f40_any` is the `escort_keep/escort_go` “Get Moving!” event;
+   both play Geralt's “Следуй за мной!” take. The `f21*` family keeps its existing named teammate-call routes (where
    present), and `f38_any` remains the generic squad-follow event; neither is used as a hostage route.
    The Geralt redirect is scoped to Rust (`rb16`) and does not change Hila's separate voice route.
    The take lasts 1.570 s versus `move.this_way`'s measured 0.51–0.79 s vanilla range, so check that
    the full Russian phrase finishes in game; if it is cut, it needs a shorter recording.
 
-   All four civilian command groups have their recorded take pools in the XML. Each pool is a
+   The three civilian command groups that still carry events (`civ.dontmove`, `civ.down`,
+   `civ.killthreat`) have their recorded take pools in the XML; `cop.drop` is
+   recorded but event-less since the phrase matrix and ships no redirect. Each pool is a
    `<random>` choice, not an enforced round-robin: the LuaJIT test fixture cycles through every member
    to prove that each file is loadable, but the game may repeat a choice and a short test may miss a
    variant. When testing, compare repeated triggers of the *same event*; enable BeardLib's Log Sounds

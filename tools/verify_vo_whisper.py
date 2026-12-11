@@ -68,6 +68,7 @@ PACKS = {
         "manifest": _vo_hila.CONFIG.manifest_name,
         "bank": _vo_hila.CONFIG.bank,
         "language": _vo_hila.CONFIG.language,
+        "prefix": _vo_hila.CONFIG.beardlib_sound_prefix,
     },
     "hila_mission": {
         "pack": _vo_hila.CONFIG.out_zip,
@@ -154,19 +155,36 @@ def iter_clips(pack_type: str, pack: Path):
             manifest = next(n for n in names if n.endswith(mname))
             folder = manifest.rsplit(mname, 1)[0]
             rows = list(csv.DictReader(z.read(manifest).decode("utf-8").splitlines()))
-            audios: dict[tuple[str, str], tuple[list, object]] = {}
+            # Every id dealt a take, Vorbis rows included. A Vorbis-slot take ships
+            # as the BeardLib fallback ogg (voicelines/<group>[_n].ogg, one ogg per
+            # take, played through <random>) instead of a .stream, so those keys are
+            # read from the ogg; n_ids still counts every id the take was dealt to.
+            by_key: dict[tuple[str, str], list[dict[str, str]]] = {}
             for r in rows:
-                if r["skipped"]:
-                    continue
-                key = (r["slot"], r.get("take_index") or "1")
-                if key not in audios:
-                    blob = z.read(folder + f"{bank}/{r['hila_id']}.stream")
+                if r.get("take_index"):
+                    by_key.setdefault((r["slot"], r["take_index"]), []).append(r)
+            for key, krows in by_key.items():
+                slot, take = key
+                live = [r for r in krows if not r["skipped"]]
+                if live:
+                    first = live[0]  # the shipped .stream lives under the first live id
+                    blob = z.read(folder + f"{bank}/{first['hila_id']}.stream")
                     rate, pcm = wwise_ima.decode_file(blob)
-                    assert rate == wwise_ima.SAMPLE_RATE, r["hila_id"]
-                    audios[key] = ([], _to_16k_mono(rate, pcm))
-                audios[key][0].append(r)
-            for key, (clip_rows, audio) in audios.items():
-                yield key, clip_rows, audio
+                    assert rate == wwise_ima.SAMPLE_RATE, first["hila_id"]
+                    yield key, live + [r for r in krows if r["skipped"]], _to_16k_mono(rate, pcm)
+                    continue
+                # every id dealt this take is Vorbis: the shipped clip is the fallback ogg
+                import soundfile as sf
+
+                slug = slot.replace(".", "_")
+                group = f"{cfg.get('prefix') or slug}_{slug}"
+                n_take = max(int(t) for s, t in by_key if s == slot)
+                sid = group if n_take == 1 else f"{group}_{int(take)}"
+                member = f"{folder}voicelines/{sid}.ogg"
+                if member not in names:
+                    raise SystemExit(f"fallback ogg missing from {pack.name}: {member}")
+                pcm, rate = sf.read(io.BytesIO(z.read(member)), dtype="float32", always_2d=False)
+                yield key, krows, _to_16k_mono(rate, pcm)
         else:
             try:
                 import soundfile as sf

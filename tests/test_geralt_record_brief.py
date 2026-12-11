@@ -31,18 +31,32 @@ def test_the_brief_and_its_csv_are_current(capsys):
     assert brief.main(["--check"]) == 0, capsys.readouterr().out
 
 
-def test_civilian_escort_alias_is_covered_without_a_second_physical_take():
+def test_civ_talk_wants_the_interrogation_take_and_escort_is_canonical():
+    """The 2026-12-10 phrase matrix: `f46x_any` is `civ.talk`'s event (no take yet),
+    `f40_any` lives on `move.this_way` in slots.csv, and the recorded-but-event-less
+    pools stay in the table as retired done rows."""
     data = brief.collect()
-    raw = {r["slot"]: r for r in data["rows"]}["civ.talk"]
+    raw = {r["slot"]: r for r in data["rows"]}
+    talk = raw["civ.talk"]
+    assert talk["status"] == "missing"
+    assert talk["event_names"] == ["f46x_any"]
+    assert not talk["shipped"]
+    assert talk["suggested"], "SUGGESTED['civ.talk'] is offered for the session"
     row = {r["slot"]: r for r in _rows()}["civ.talk"]
-    assert raw["status"] == "done"
-    assert raw["route_alias_from"] == "move.this_way"
-    assert raw["route_alias_events"] == ["f40_any"]
-    assert raw["shipped"][0]["source_file"] == "Геральт-move.generic.mp3"
-    assert row["suggested_geralt_line"] == ""
-    assert row["alternate_lines"] == ""
-    assert "f40_any" in row["why"] and "move.this_way" in row["why"]
-    assert data["takes"]["civ.talk"] == data["takes"]["move.this_way"]
+    assert row["status"] == "missing"
+    assert "f46x_any = Taxman Interrogation lines" in row["event_means"]
+    # escort is canonical now: no alias row is faked for civ.talk
+    this_way = raw["move.this_way"]
+    assert "f40_any" in this_way["event_names"]
+    assert this_way["route_alias_from"] == ""
+    # the phrase-matrix retirement still sits in the table as a retired done row
+    r = raw["cop.drop"]
+    assert r["status"] == "done" and r["bark_events"] == 0
+    assert r["shipped"] and r.get("retired")
+    # civ.nophone's two takes were merged into civ.dontmove: no event, no take, no row
+    assert "civ.nophone" not in raw
+    dont = raw["civ.dontmove"]
+    assert dont["event_names"] == ["f03b_any"] and len(dont["shipped"]) == 5
 
 
 def test_every_slot_with_an_event_is_one_row():
@@ -97,7 +111,11 @@ def test_the_totals_match_the_tables():
     todo = [r for r in rows if r["status"] in {"missing", "addition"}]
     covered = {r["slot"] for r in data["rows"]
                if r["slot"] in data["slots"] and r["status"] in {"done", "overlong"}}
-    assert len(todo) == len(data["slots"]) - len(covered) - 1   # minus call_teammate.rust
+    # slots.csv rows with neither an event nor a take are omitted from the brief entirely
+    # (civ.nophone after its two takes were merged into civ.dontmove on 2026-12-10)
+    absent = set(data["slots"]) - {r["slot"] for r in data["rows"]}
+    assert all(not data["slots"][s]["event_ids"] and s not in data["takes"] for s in absent)
+    assert len(todo) == len(data["slots"]) - len(covered) - len(absent) - 1   # minus call_teammate.rust
     # 18 named teammate calls are one take each; every other missing/addition slot is at least one.
     assert sum(int(r["record_min"]) for r in todo) >= len(todo) - 1 + 18
 
@@ -122,7 +140,9 @@ def test_an_overlong_take_is_flagged_for_a_redo():
     """Only active v2 takes beyond the slot window are queued for a length redo."""
     rows = {r["slot"]: r for r in _rows()}
     assert rows["civ.down"]["status"] == "overlong"
-    assert rows["civ.dontmove"]["status"] == "done"
+    # dontmove absorbed the two civ.nophone takes on 2026-12-10; one of them (3.326 s)
+    # overshoots this slot's short window, so the pool is queued for a redo as well
+    assert rows["civ.dontmove"]["status"] == "overlong"
     assert rows["ammo.low"]["status"] == "done"
 
 

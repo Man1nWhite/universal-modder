@@ -30,6 +30,9 @@ MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
 MIRA_2026_12_05_B2_ARCHIVE = ROOT / "references/voice/Mira 20261205 2.7z"
 MIRA_2026_12_05_B3_ARCHIVE = ROOT / "references/voice/Mira 20261205 3.7z"
+#: batch 5 (2026-12-10): fresh takes for the seven Wwise-Vorbis slots the
+#: .stream layer cannot replace, i.e. the ids that only the BeardLib fallback voices
+MIRA_2026_12_10_ARCHIVE = ROOT / "references/voice/Mira 2026-12-10.7z"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs)
 MISSION_CUTS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_cuts.csv"
 MISSION_PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv"
@@ -437,6 +440,17 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     mis_written, mis_vanilla, mis_ids, mis_slots = written, vanilla, mis_ids, len(mis_slots_set)
     with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
         n_slots = sum(1 for _ in _csv.DictReader(f))
+    # the fallback ships one Ogg per take of the Vorbis-affected slots
+    vorbis_slots: set[str] = set()
+    with (ROOT / "voice_lines_vox/shared/cuts.csv").open(newline="", encoding="utf-8") as f:
+        for r in _csv.DictReader(f):
+            if (r.get("vorbis") or "").strip().lower() in ("true", "yes", "1"):
+                vorbis_slots.add(r["slot"])
+    n_ogg = 0
+    with PICKS.open(newline="", encoding="utf-8") as f:
+        for r in _csv.DictReader(f):
+            if r["slot"] in vorbis_slots:
+                n_ogg += 1
     return f"""{INSTALL}
 
 WHAT IT IS
@@ -494,12 +508,18 @@ IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
 hear (rb21), and that no other Hila voice pack is installed. A second pack
 writing the same ids wins or loses by load order.
+The 27 Vorbis ids need BeardLib to read this folder's main.xml: installing the
+folder under assets\\mod_overrides\\ serves the .stream files but never registers
+the <Sounds prefix="rb21"> fallback, so those 7 slots stay vanilla Hila. The
+fallback lives in mods\\ only - check the main-menu Mods list for a tick next to
+"Miranda Lawson VO over Hila Stream", and watch the log for BeardLib's
+"Incoming sound check:" lines when a mark or the assault-over bark plays.
 
 CONTENTS
   main.xml                                  mod marker + optional BeardLib <Sounds prefix="rb21"> Vorbis fallback
   mod.txt                                   BLT mod-list metadata
   hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
-  voicelines/                               7 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots (12 bark events)
+  voicelines/                               {n_ogg} Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots (12 bark events)
   soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
   soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files (of 202 Hila-exclusive mission-callout ids; {mis_vanilla} vanilla)
   hila_stream_map.csv                       regular_vox id -> slot -> source clip (build manifest)
@@ -507,7 +527,7 @@ CONTENTS
 
 Source archives: references/voice/LAWSON VOICE (PAYDAY 2).7z,
   references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z,
-  references/voice/Mira 20261205 3.7z
+  references/voice/Mira 20261205 3.7z, references/voice/Mira 2026-12-10.7z
   (references/voice/Голос Лоусон.7z kept for provenance; 0 ME2 OGGs active)
 Mapping: voice_lines_vox/shared/cuts.csv, voice_lines_vox/packs/hila_miranda/mission_cuts.csv
 Nothing outside this folder is touched: music, radio, other heisters and all
@@ -892,6 +912,7 @@ def refresh_pieces(out: Path | None = None) -> int:
         + clips_mod.list_7z_members(MIRA_ARCHIVE, ".mp3")
         + clips_mod.list_7z_members(MIRA_2026_12_05_ARCHIVE, ".mp3")
         + clips_mod.list_7z_members(MIRA_2026_12_05_B2_ARCHIVE, ".mp3")
+        + clips_mod.list_7z_members(MIRA_2026_12_10_ARCHIVE, ".mp3")
     )
     rows = manifest_rows(load_cuts(), load_picks(), oggs, load_splits())
     buf = io.StringIO()
@@ -917,6 +938,7 @@ CONFIG = StreamMod(
         (MIRA_2026_12_05_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_B2_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_B3_ARCHIVE, ".mp3"),
+        (MIRA_2026_12_10_ARCHIVE, ".mp3"),
     ),
     install=INSTALL,
     bank=BANK,

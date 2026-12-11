@@ -94,7 +94,15 @@ class TakesTable:
 
 
 def load_takes(path: Path, *, beardlib: bool = False) -> TakesTable:
-    """Read a takes table: the 18-column core schema (or 23-column BeardLib schema)."""
+    """Read a takes table: the 18-column core schema (or 23-column BeardLib schema).
+
+    The BeardLib pack routes by event: a row without ``event_ids`` would ship a
+    ``<sound>`` nothing ever redirects to (dead weight). Such rows stay in the CSV
+    for provenance — every v2 source file keeps its row — but are excluded here,
+    so the pack and every consumer of ``beardlib=True`` see only routable takes
+    (the 2026-12-10 phrase matrix left ``cop.drop``/``civ.nophone`` recorded but
+    event-less).
+    """
     if not path.is_file():
         raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:
@@ -104,6 +112,8 @@ def load_takes(path: Path, *, beardlib: bool = False) -> TakesTable:
     expected = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
     if columns[:len(expected)] != expected:
         raise SystemExit(f"{path.name} does not start with the expected takes schema {expected}")
+    if beardlib:
+        rows = [r for r in rows if (r.get("event_ids") or "").strip()]
     if not rows:
         raise SystemExit(f"{path} has no rows")
     return TakesTable(path, rows)

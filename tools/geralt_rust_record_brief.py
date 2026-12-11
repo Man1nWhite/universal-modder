@@ -81,6 +81,7 @@ SUGGESTED = {
     "move.go": "“Move out!” / “Let’s go!” — a shout, not a sentence",
     "nade.generic": "“Blinded!” / “My eyes!” — flashbang reaction",
     "downed.need_help": "“Help me!” / “I'm down!”",
+    "revive.critical": "“Ещё раз упадёшь — и всё, конец.” — the slot warns the revived heister they cannot go down again (vanilla: “You can't go down again.” / “Next time you're finished.”), not a generic pickup line",
     "hurt.medic": "“I need a medic bag!”",
     "inspire.move": "“Move it!”",
     "cuffed.pick": "“Get me out of these cuffs!”",
@@ -158,10 +159,6 @@ TIER_2 = {
 TAKE_DEPTH_BANDS = ((2, 1), (6, 2), (15, 3), (None, 4))   # (max distinct vanilla lines, takes)
 #: Slot-specific overrides, keyed by slot: a pool that wants more depth than its count says.
 EXTRA_TAKES = {"move.follow": 2}
-
-#: Geralt-only event aliases: the same recorded escort line answers Rust's f40 event,
-#: although the shared cross-pack catalogue also lists f40_any under civ.talk.
-GERALT_SLOT_ALIASES = {"civ.talk": "move.this_way"}
 
 #: A shipped take more than this multiple of the slot's 90th-percentile vanilla
 #: length is flagged for a re-trim or re-record (heard chopped in game).
@@ -268,24 +265,32 @@ def collect() -> dict:
     rows = []
     for slot, meta in slots.items():
         events = [e for e in meta["event_ids"].split("|") if e]
-        if not events:
-            continue
         shipped = takes.get(slot, [])
         route_alias_from = ""
         route_alias_events: list[str] = []
-        if not shipped and slot in GERALT_SLOT_ALIASES:
-            alias_slot = GERALT_SLOT_ALIASES[slot]
-            slot_event_set = set(events)
-            alias_rows = takes.get(alias_slot, [])
-            shipped = [t for t in alias_rows
-                       if slot_event_set.intersection(t["event_ids"].split("|"))]
-            if shipped:
-                route_alias_from = alias_slot
-                route_alias_events = sorted(slot_event_set.intersection(
-                    e for t in shipped for e in t["event_ids"].split("|") if e))
-                # The brief is event coverage, so show this shared alias on both slot rows;
-                # the source takes.csv still records the one physical take only once.
-                takes[slot] = shipped
+        if not events:
+            if not shipped:
+                continue
+            # Recorded, but no event maps here after the 2026-12-10 phrase matrix:
+            # the pack ships no redirect for these takes (they keep their takes.csv
+            # rows so every v2 source file stays referenced).
+            span = [d for d in spans.get(slot, []) if d > 0]
+            rows.append({
+                "slot": slot, "status": "done", "priority": "—",
+                "slot_uses": int(meta["uses"]), "rust_line_ids": ids.get(slot, 0),
+                "bark_events": 0, "event_names": [], "event_means": "",
+                "candidates": meta["hila_category"],
+                "record_min": 0, "record_recommended": 0,
+                "vanilla_len_lo_s": f"{pctl(span, 0.10):.2f}" if span else "",
+                "vanilla_len_hi_s": f"{pctl(span, 0.90):.2f}" if span else "",
+                "vanilla_len_max_s": f"{max(span):.2f}" if span else "",
+                "cut_line": meta["cut_line"], "suggested": "",
+                "distinct": distinct.get(slot, set()), "shipped": shipped,
+                "overlong": [], "span": span,
+                "route_alias_from": "", "route_alias_events": [],
+                "retired": True,
+            })
+            continue
         # `call_teammate.hey_you` has a generic direct-event row for
         # `whistling_attention|f41_any`, but that is not verified as a substitute for the
         # shared slot's per-heister name calls. Keep it visible as a direct callout below;
@@ -403,10 +408,10 @@ def table_rows(data: dict) -> list[dict]:
 
 def why(row: dict) -> str:
     status = row["status"]
-    if row.get("route_alias_from"):
-        events = "/".join(row["route_alias_events"])
-        return (f"`{events}` is covered by the `{row['route_alias_from']}` civilian-escort take; "
-                "no separate interrogation/talk take is recorded")
+    if row.get("retired"):
+        return ("recorded, but slots.csv maps no event to this slot after the 2026-12-10 "
+                "phrase matrix; the pack ships no redirect for it (the takes keep their "
+                "takes.csv rows so every v2 source file stays referenced)")
     if status == "missing":
         return (f"{row['rust_line_ids']} Rust line(s) in {row['bark_events']} event(s); "
                 f"shipped {len(row['shipped'])} take(s) — none")

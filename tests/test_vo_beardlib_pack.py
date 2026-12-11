@@ -4,9 +4,11 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 187 MP3 takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips across 59 shared bark slots and direct Rust callouts; all six named-special
-     kill pools retain every v2 take, and no clip from the superseded archive is active.
+  1. All 185 routable MP3 takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
+     Ogg Vorbis clips across 57 shared bark slots and direct Rust callouts (2 of the 187 v2 rows
+     are the 2026-12-10 phrase-matrix retirement `cop.drop` — recorded, event-less, shipped
+     nowhere); all six named-special kill pools retain every v2 take, and no clip from the
+     superseded archive is active.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
   3. Without `beardlib_sound_fix.lua`, BeardLib 5.2.0 reproduces all three `<Sounds>` bugs
@@ -47,7 +49,7 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    "geralt": {"oggs": 187, "events": 139},
+    "geralt": {"oggs": 185, "events": 117},
 }
 
 CFG = geralt.CONFIG
@@ -677,7 +679,9 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     # deterministic cycle; this proves each member is loadable, not that the game
     # guarantees round-robin variety (production draws may repeat).
     pool_rows = {}
-    for row in takes.load_takes(CFG.takes_csv).rows:
+    # beardlib=True: only routable rows ship, so only they can be cycled here —
+    # the phrase-matrix retirements (cop.drop, civ.nophone) have no event to post.
+    for row in takes.load_takes(CFG.takes_csv, beardlib=True).rows:
         pool_rows.setdefault(row["slot"], []).append(row)
     now = 3.0
     for slot, rows in pool_rows.items():
