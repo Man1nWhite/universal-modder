@@ -166,12 +166,13 @@ def test_shared_sheets_and_dedicated_tables():
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
     ]
-    assert len(t_rows) == 4904
+    assert len(t_rows) == 4932
     expected_archives = {
         "LAWSON VOICE (PAYDAY 2).7z": "references/voice/LAWSON VOICE (PAYDAY 2).7z",
         "Mira 2026.12.05.7z.001": "references/voice/Mira 2026.12.05.7z.001",
         "Mira 20261205 2.7z": "references/voice/Mira 20261205 2.7z",
         "Mira 20261205 3.7z": "references/voice/Mira 20261205 3.7z",
+        "Mira 2026-12-10.7z": "references/voice/Mira 2026-12-10.7z",
         "Geralt-Over-Rust VO v2.zip": "references/voice/Geralt-Over-Rust VO v2.zip",
         "Rust-20261204T164847Z-1-001.7z": "references/voice/Rust-20261204T164847Z-1-001.7z.001",
         "Hila-20261204T164856Z-1-001.7z": "references/voice/Hila-20261204T164856Z-1-001.7z.001",
@@ -341,7 +342,7 @@ def test_sqlite_export_builds_with_foreign_keys(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
         assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 85
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 156
+        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 184
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
         assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 67
         assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 187
@@ -489,8 +490,8 @@ def test_hila_takes_n_ids_matches_shipped_stream_manifests():
         mis_map = list(csv.DictReader(
             z.read("Miranda Lawson VO over Hila Stream/hila_mission_stream_map.csv").decode("utf-8").splitlines()
         ))
-    reg_counts = Counter((r["slot"], r["take_index"]) for r in reg_map if not r["skipped"])
-    mis_counts = Counter((r["slot"], r["take_index"]) for r in mis_map if not r["skipped"])
+    reg_counts = Counter((r["slot"], r["take_index"]) for r in reg_map if r["take_index"])
+    mis_counts = Counter((r["slot"], r["take_index"]) for r in mis_map if r["take_index"])
 
     _, tk_rows = _read_csv(VOX / "packs/hila_miranda/takes.csv")
     for r in tk_rows:

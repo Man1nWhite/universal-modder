@@ -1,3 +1,40 @@
+## 2026-12-10 — the phrase matrix: справка ↔ reference audio ↔ canonical routing
+
+**The ask.** "Как сверить справку и канон? Может использовать референс раст, кловер, хилы и раста?"
+— reconcile the community callouts reference (`Payday 2 Voiceline IDs - Heister Voice IDs.csv`,
+event → phrase) with the canonical `shared/slots.csv` event routing, using the Rust/Hila/Clover
+reference audio as the third opinion (transcripts already in `shared/transcripts.csv`; no re-ASR).
+
+**Method.** Triple join: sheet phrase → reference lines (`char_rust_ids.csv` / `cuts.csv` give the
+slot of each line id) → `slots.csv` claim. A canon assignment survives when the sheet phrase and the
+pool's reference texts agree.
+
+**Verdicts.** `f03a`, `whistling_attention`, the `f41_*` escort pair were already right; `f02x`,
+`g27` and `f41_any` shift but stay audibly acceptable (and the shipped `g27` take was written to the
+sheet phrase). Four assignments were wrong: `f02b` ("I told you to get down!") sat on `cop.drop`
+("Drop your weapon!"), `f03b` ("And don't move!") sat on `civ.nophone` ("Stay off your phones"),
+`f40` ("Get Moving!") sat on `civ.talk` while the brief itself said it was covered by
+`move.this_way`, and the real interrogation event `f46x_any` (Taxman lines = "Answer me!"/"Talk!")
+was claimed by nobody.
+
+**Applied (full matrix).** `slots.csv` now: `civ.down ← f03a_*|f02x_*|f02b_sin`,
+`civ.dontmove ← f03b_any`, `move.this_way ← f41_*|f40_any`, `civ.talk ← f46x_any`, and
+`cop.drop`/`civ.nophone` carry no event. The Geralt takes table follows, so the pack's
+`<redirect>` set is unchanged in size but each event now answers on the pool whose reference texts
+match its phrase; `f46x_any` has no take, so the interrogation stays vanilla until one is recorded
+(`geralt_recording_needs.csv` flips `civ.talk` to `missing` with a suggested line). The Geralt-local
+`civ.talk → move.this_way` alias is deleted from the brief and the crossref — `f40` is canonical now.
+
+**Event-less rows are recorded, not shipped.** `load_takes(beardlib=True)` excludes rows without
+`event_ids`: `cop.drop` and `civ.nophone` keep their v2 rows (every source file stays referenced)
+but ship no `<sound>`/`<redirect>` — the pack went from all-takes to routable-takes, and the brief
+lists both as retired `done` rows with the reason. Counts live in `voice_lines_vox/README.md`.
+
+**Also.** `dist/Geralt` rebuilt (139 redirects, hash sidecar re-verified); `dist/Miranda` was found
+reverted to its pre-D141 bytes by the sandbox snapshot and rebuilt — byte-identical to the recorded
+D141 hash, which is what made the three stream-pack/n_ids failures go away. Full suite green except
+the three pre-existing doc failures.
+
 ## 2026-12-09 — redundancy: one fact, one owner
 
 **The ask.** "Double check for redundant docs."

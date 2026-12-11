@@ -85,14 +85,20 @@ def test_every_slot_still_to_record_has_a_verdict_note():
         assert row["fit"] in xref.FIT_ORDER, row["slot"]
 
 
-def test_civilian_escort_alias_is_reported_on_civ_talk_without_a_new_take():
-    row = {r["slot"]: r for r in _rows()}["civ.talk"]
-    assert row["geralt_status"] == "done"
-    assert row["geralt_line"] == "Следуй за мной!"
-    assert row["geralt_wording"] == "whisper-ru"
-    assert "f40_any" in row["note"]
-    assert "move.this_way" in row["note"]
-    assert "not a separate interrogation recording" in row["note"]
+def test_civ_talk_is_reported_unrecorded_for_its_interrogation_event():
+    """2026-12-10 phrase matrix: `f46x_any` is `civ.talk`'s canonical event and the
+    v2 pack has no take for it; `f40_any` rides the `move.this_way` escort row."""
+    rows = {r["slot"]: r for r in _rows()}
+    row = rows["civ.talk"]
+    assert row["geralt_status"] == "missing"
+    assert row["geralt_wording"] == "to record"
+    assert "f46x_any = Taxman Interrogation lines" in row["rust_event_means"]
+    assert row["reference_for_geralt"] != "—", "Miranda's clip can serve as the reference"
+    assert "record new" in row["recommendation"]
+    this_way = rows["move.this_way"]
+    assert "f40_any" in this_way["rust_event_means"]
+    # the escort take ships but overshoots the vanilla window, so it is flagged
+    assert this_way["geralt_status"] == "overlong"
 
 
 def test_the_rust_call_is_kept_vanilla():
@@ -115,7 +121,12 @@ def test_every_status_comes_from_the_brief():
             assert rows[slot] == brief_row["status"], slot
     shared = {slot for slot, meta in data["slots"].items() if meta["event_ids"]}
     assert set(rows) == shared
-    assert set(data["brief"]) - set(rows) == set(data["brief"]) - set(data["slots"])
+    # brief keys absent from this table: callout groups with no slots.csv row, plus
+    # the slots.csv rows the 2026-12-10 phrase matrix left without an event
+    # (cop.drop, civ.nophone — recorded, routed nowhere, listed by the brief only).
+    no_event = {slot for slot in data["brief"]
+                if slot in data["slots"] and not data["slots"][slot]["event_ids"]}
+    assert set(data["brief"]) - set(rows) == (set(data["brief"]) - set(data["slots"])) | no_event
 
 
 def test_the_generic_hey_you_callout_is_not_presented_as_the_name_slot():

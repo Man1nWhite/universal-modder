@@ -44,12 +44,15 @@ EXPECT = {
         "streams": 860,
         "extra_streams": 202,
         "pools": {"ack.copy": 3, "ammo.low": 2,
+                  "assault.retreat": 5,
                   "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
-                  "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
+                  "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                   "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
                   "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
-                  "mark.camera": 2, "mark.captain": 2, "mark.generic": 2,
-                  "mark.medic": 2, "move.coming": 5, "move.down": 2,
+                  "mark.camera": 2, "mark.captain": 2, "mark.cloaker": 5,
+                  "mark.dozer": 7, "mark.generic": 2,
+                  "mark.medic": 2, "mark.shield": 5, "mark.sniper": 5, "mark.taser": 5,
+                  "move.coming": 5, "move.down": 2,
                   "move.generic": 2, "move.go": 6, "move.hold": 3,
                   "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                   "move.right": 2, "move.up": 3, "move.wrong_way": 3,
@@ -159,14 +162,26 @@ def test_a_slot_with_several_takes_deals_them_round_robin_across_its_ids(mod):
     pools = {slot: len(t) for slot, t in picks.items() if len(t) > 1}
     assert pools == EXPECT[mod]["pools"]
     rows = _pack_rows(cfg, cfg.manifest_name)
-    live = [r for r in rows if not r["skipped"]]
+    vorbis_slots = {slot for _line_id, slot, _a in stream.load_ids(cfg)
+                    if _line_id in stream.load_vorbis_ids(cfg)}
     for slot, n_takes in pools.items():
-        dealt = [r["take_index"] for r in live if r["slot"] == slot]
-        assert dealt, f"no live id answers {slot}"
-        assert sorted(set(dealt), key=int) == [str(i) for i in range(1, n_takes + 1)], slot
+        # every id of the slot carries a take, Vorbis ids included: the ids cycle
+        # through the takes in order and no id gets a take the slot has not got
+        slot_rows = [r for r in rows if r["slot"] == slot]
+        dealt = [r["take_index"] for r in slot_rows]
+        assert dealt and all(dealt), f"no id answers {slot}"
         assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
-    for r in live:
-        assert 1 <= int(r["take_index"]) <= len(picks[r["slot"]]), r
+        if slot in vorbis_slots:
+            # a Vorbis slot has no .stream to cycle: its ids record the rotation and
+            # every take ships as a fallback ogg (checked by the hybrid test), so the
+            # id rotation only has to cover the takes up to the id count
+            assert sorted(set(dealt), key=int) == [
+                str(i) for i in range(1, min(n_takes, len(slot_rows)) + 1)], slot
+        else:
+            assert sorted(set(dealt), key=int) == [str(i) for i in range(1, n_takes + 1)], slot
+    for r in rows:
+        if r["take_index"]:
+            assert 1 <= int(r["take_index"]) <= len(picks[r["slot"]]), r
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -634,16 +649,26 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         sounds_el = root.find("Sounds")
         assert sounds_el is not None and sounds_el.get("directory") == "voicelines"
         sounds = {el.get("id"): el.get("path") for el in sounds_el.findall("sound")}
-        assert len(sounds) == 7
+        picks = stream.load_picks(cfg)
+        # one direct <sound> per take of the seven fallback slots (D141: 35 takes),
+        # each with its own ogg; the <random> groups below reference the same ids
+        assert len(sounds) == sum(len(picks[s]) for s in vorbis_slots)
         for sid, rel in sounds.items():
             assert sid and sid.startswith("mira_")
             ogg_member = f"{cfg.install}/voicelines/{rel}"
             assert ogg_member in names
             assert z.read(ogg_member)[:4] == b"OggS"
+        by_gid = {f"mira_{s.replace('.', '_')}": s for s in vorbis_slots}
+        groups = {el.get("id"): el for el in sounds_el.findall("random")}
+        assert set(groups) == set(by_gid)
+        for gid, rnd in groups.items():
+            n_takes = len(picks[by_gid[gid]])
+            want = [gid] if n_takes == 1 else [f"{gid}_{i}" for i in range(1, n_takes + 1)]
+            assert [c.get("id") for c in rnd.findall("sound")] == want, gid
         redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in sounds_el.findall("redirect")]
         assert len(redirects) == 12
         assert all(prefix == "rb21" for _ev, _to, prefix in redirects)
-        assert all(to in sounds for _ev, to, _p in redirects)
+        assert all(to in sounds or to in groups for _ev, to, _p in redirects)
         assert len({ev for ev, _to, _p in redirects}) == 12
         assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib

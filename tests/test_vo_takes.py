@@ -31,14 +31,17 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "hila": {"rows": 156, "slots": 85,
+    "hila": {"rows": 184, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
+                       "assault.retreat": 5,
                        "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
-                       "civ.talk": 2, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
+                       "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                        "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
                        "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
-                       "mark.camera": 2, "mark.captain": 2, "mark.generic": 2,
-                       "mark.medic": 2, "move.coming": 5, "move.down": 2,
+                       "mark.camera": 2, "mark.captain": 2, "mark.cloaker": 5,
+                       "mark.dozer": 7, "mark.generic": 2,
+                       "mark.medic": 2, "mark.shield": 5, "mark.sniper": 5, "mark.taser": 5,
+                       "move.coming": 5, "move.down": 2,
                        "move.generic": 2, "move.go": 6, "move.hold": 3,
                        "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                        "move.right": 2, "move.up": 3, "move.wrong_way": 3,
@@ -139,7 +142,10 @@ def test_hila_rows_join_the_shared_event_table():
     assert not takes.load_takes(hila.CONFIG.takes_csv).callouts
     for row in rows:
         assert row["kind"] == "slot"
-        assert row["slot"] in events and events[row["slot"]], row["slot"]
+        # Membership resolves the slot in slots.csv; an empty event list (the
+        # 2026-12-10 phrase-matrix retirements) still joins — event routing is
+        # the Geralt pack's concern, not this table's.
+        assert row["slot"] in events, row["slot"]
         if takes.parse_splits(row["splits"]):
             assert row["t_start"] == "" and row["t_end"] == ""
         # a bark, not a speech: what is heard stays under six seconds
@@ -179,21 +185,24 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
         by_intent.setdefault(r["slot"], []).append(r)
         assert r["prefix"] == cfg.prefix
         evs = [e for e in r["event_ids"].split("|") if e]
-        assert evs
+        # An empty event_ids is a 2026-12-10 phrase-matrix retirement (cop.drop,
+        # civ.nophone): the row keeps its v2 source for provenance, and
+        # load_takes(beardlib=True) excludes it from the pack, so it ships no
+        # redirect at all.
         for ev in evs:
             assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
             assert not ev.isdigit()
 
-    # Every shared slot uses its canonical redirect list, plus only the reviewed
-    # Geralt-specific escort alias: f40_any is the PlayerStandard escort_keep/
-    # escort_go event. The f21* and f38_any squad-follow events stay untouched.
-    # Direct callouts use a separate event group and cannot shadow another route.
-    geralt_slot_aliases = {"move.this_way": ["f40_any"]}
+    # Every shared slot uses its canonical redirect list straight from slots.csv —
+    # since the 2026-12-10 phrase matrix f40_any is canonical on move.this_way, so
+    # no Geralt-local alias is needed. The f21* and f38_any squad-follow events stay
+    # untouched. Direct callouts use a separate event group and cannot shadow
+    # another route.
     group_events = set()
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
         assert primary["take_index"] == "1"
-        expected_events = slot_events[slot] + geralt_slot_aliases.get(slot, [])
+        expected_events = slot_events[slot]
         assert primary["event_ids"] == "|".join(expected_events)
         assert {r["event_ids"] for r in by_intent[slot]} == {primary["event_ids"]}
         group_events.add(("slot", slot, primary["event_ids"]))
@@ -204,6 +213,8 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     redirected = {}
     for _kind, slot, event_ids in group_events:
         for ev in event_ids.split("|"):
+            if not ev:
+                continue  # retired slot rows carry no event
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
     assert len(redirected) == 139
@@ -234,6 +245,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in picks.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
+            # three D141 Dozer takes are hand-held at PARTIAL with the machine's
+            # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
             assert row["verdict"] in {"MATCH", "PARTIAL"}, key
             heard = row["whisper_transcript"]
             source = transcripts.get(row["source_file"])
@@ -258,6 +271,26 @@ def test_hila_whisper_report_is_recorded_per_take():
                     ("mark.dozer", "1"): "Dozer spotted!",
                     ("mark.guard", "1"): "Guard, over there!",
                     ("spot.generic", "3"): "Last chance!",
+                    # D141 fresh takes (Mira 2026-12-10.7z): clip_text is the line
+                    # the source file is named for; Whisper's rendering is kept in
+                    # whisper_transcript.
+                    ("mark.cloaker", "2"): "It's Cloaker!",
+                    ("mark.cloaker", "3"): "It's Cloaker!",
+                    ("mark.cloaker", "4"): "Cloaker spotted!",
+                    ("mark.cloaker", "5"): "Cloaker spotted!",
+                    ("mark.dozer", "2"): "Dozer!",
+                    ("mark.dozer", "3"): "Dozer!",
+                    ("mark.dozer", "4"): "Dozer spotted!",
+                    ("mark.dozer", "5"): "Dozer spotted!",
+                    ("mark.dozer", "6"): "It's Dozer!",
+                    ("mark.dozer", "7"): "It's Dozer!",
+                    ("mark.shield", "4"): "Shield!",
+                    ("mark.shield", "5"): "Shield!",
+                    ("mark.sniper", "4"): "Sniper! Be careful!",
+                    ("mark.taser", "2"): "TASER!",
+                    ("mark.taser", "3"): "TASER!",
+                    ("mark.taser", "4"): "Taser spotted!",
+                    ("mark.taser", "5"): "Taser spotted!",
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key
 
@@ -349,10 +382,14 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
     # Same event family, different suffix/context: the generic whistle call remains separate.
     assert redirects["f41_any"] == ("geralt_call_teammate_hey_you", "rb16")
 
+    # 2026-12-10 phrase matrix: each event sits on the pool whose reference texts
+    # match the sheet phrase. cop.drop / civ.nophone keep their takes but carry no
+    # event, so the beardlib table has no group for them at all.
+    assert "cop.drop" not in table.by_slot
+    assert "civ.nophone" not in table.by_slot
     threat_slots = {
-        "civ.dontmove": ("f02x_sin", "f02x_plu"),
-        "civ.down": ("f03a_sin", "f03a_plu"),
-        "civ.nophone": ("f03b_any",),
+        "civ.dontmove": ("f03b_any",),
+        "civ.down": ("f03a_sin", "f03a_plu", "f02x_sin", "f02x_plu", "f02b_sin"),
         "civ.killthreat": ("g27",),
     }
     for slot, events in threat_slots.items():
