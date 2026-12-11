@@ -7,7 +7,8 @@
 `knowledge/` has had a generated `INDEX.md` and a `--check` mode since it grew past fifty notes;
 `docs/` did not, and by 2026-11 it held 200+ files across `audits/`, `pd2-las/` and `renders/`
 with no entry point — an agent landing in the repository had to guess where the install
-contract lived (it is the VO workbook, `voice_lines_vox/vo_master.xlsx`, since 2026-11-28).
+contract lived (it is `voice_lines_vox/REFERENCE.md`, with the per-id ledger in
+`voice_lines_vox/big_table.csv`).
 
 Every file is listed with its own first heading, so the index says what a document is for rather
 than only what it is called. `docs/renders/` is listed as one entry: it has its own curated README
@@ -75,7 +76,7 @@ def build() -> str:
     docs = documents()
     top = [p for p in docs if p.parent == DOCS]
     sections: list[tuple[str, list[Path], str]] = [
-        ("Guides", top, "The CI contract. The VO install contract, the voice-line tables and the format write-up moved to the VO workbook `voice_lines_vox/vo_master.xlsx` on 2026-11-28."),
+        ("Guides", top, "The CI contract. The VO install contract and the format write-up live in `voice_lines_vox/REFERENCE.md`; the voice-line tables and the id-level ledger live in `voice_lines_vox/big_table.csv`."),
         ("PAYDAY 2 work", sorted((DOCS / "pd2-las").rglob("*.md")),
          "Handoffs, decisions and format notes for the packs in `dist/`."),
         ("Audits", sorted((DOCS / "audits").rglob("*.md"), reverse=True),

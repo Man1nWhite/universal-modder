@@ -43,7 +43,7 @@ already measured from Rust's own archive:
 
 - `shared/reference_audio_inventory.csv` holds **230** rows for `character=Rust,
   archive_folder=robbers_mission_gen`, each with `id`, `member_path`, `uncompressed_bytes`;
-- `vo_master/robbers_mission_gen.csv` holds the matching **230** lines (`rust_whisper_transcript`)
+- `voice_lines_vox/shared/reference_audio_inventory.csv` holds the matching **230** primary Rust mission lines (the per-id drafts live in `shared/transcripts.csv`)
   and nothing else — the two id sets are identical;
 - the vanilla files are PCM, so `bytes / (rate_hz × 2)` gives the exact duration (checked against
   all 1,085 measured `char_rust` durations to within 1 ms).
@@ -97,7 +97,7 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## Source
 
-`voice_lines_vox/shared/reference_audio_inventory.csv`, `vo_master/robbers_mission_gen.csv`,
+`voice_lines_vox/shared/reference_audio_inventory.csv`,
 `packs/hila_miranda/mission_{cuts,takes}.csv`, `tools/vo/{config,stream}.py`,
 the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
 D138, D139.

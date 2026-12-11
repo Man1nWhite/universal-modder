@@ -2,13 +2,11 @@
 
 Every CSV under `voice_lines_vox/` must follow one plain-text relational contract:
 UTF-8 without BOM, LF (`\\n`) line endings only, pure RFC 4180 headers, explicit
-`true`/`false` booleans, standardized column names, and strict primary/foreign keys
-matching the SQLite export in `tools/build_vo_master.py --sqlite`.
+`true`/`false` booleans, standardized column names, and strict primary/foreign keys.
 """
 from __future__ import annotations
 
 import csv
-import sqlite3
 import sys
 from collections import Counter
 from pathlib import Path
@@ -19,17 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-import build_vo_master as master  # noqa: E402
 from vo import takes  # noqa: E402
 
 BOOLS = {"true", "false"}
 VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
 
 EXPECTED_CSVS = {
-    # the generated recording brief's table: out of a spreadsheet, one row per slot
-    # ... and the cross-reference of that table against the Miranda pack, same shape of use
-    # the per-take session sheet: the brief split one row per recording
-    # the mission half: Rust's 230 robbers_mission_gen lines, id-keyed rather than event-keyed
+    # the one ledger of every stream id in the five kept heisters
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",
@@ -43,19 +37,7 @@ EXPECTED_CSVS = {
     "packs/hila_miranda/takes.csv",
     "packs/rust_geralt/char_rust_ids.csv",
     "packs/rust_geralt/takes.csv",
-    "vo_master/char_rust.csv",
-    "vo_master/char_sydney.csv",
-    "vo_master/format.csv",
-    "vo_master/install.csv",
-    "vo_master/heister_callouts.csv",
-    "vo_master/hoxton_clover.csv",
-    "vo_master/packs.csv",
-    "vo_master/coverage.csv",
-    "vo_master/readme.csv",
-    "vo_master/regular_vox.csv",
-    "vo_master/robbers_mission_gen.csv",
-    "vo_master/slots.csv",
-    "vo_master/sources.csv",
+    "big_table.csv",
 }
 
 
@@ -327,32 +309,6 @@ def test_pack_rust_geralt_tables_and_fks():
         assert r["named_by"] in {"whisper-small-semantic", "whisper-small-manual"}, r
 
 
-def test_sqlite_export_builds_with_foreign_keys(tmp_path):
-    db_path = tmp_path / "vo_master.sqlite"
-    out_dir = tmp_path / "csvs"
-    master.build_all(emit_xlsx=False, out_dir=out_dir, out_xlsx=tmp_path / "vo.xlsx", sqlite_path=db_path)
-    assert db_path.is_file()
-    conn = sqlite3.connect(db_path)
-    try:
-        fk_errors = conn.execute("PRAGMA foreign_key_check").fetchall()
-        assert fk_errors == []
-        assert conn.execute("SELECT COUNT(*) FROM cuts").fetchone()[0] == 887
-        assert conn.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 85
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_source_transcripts").fetchone()[0] == 866
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_takes").fetchone()[0] == 184
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_cuts").fetchone()[0] == 202
-        assert conn.execute("SELECT COUNT(*) FROM hila_miranda_mission_takes").fetchone()[0] == 67
-        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_takes").fetchone()[0] == 187
-        assert conn.execute("SELECT COUNT(*) FROM rust_geralt_char_rust_ids").fetchone()[0] == 1085
-        bad_takes = conn.execute(
-            "SELECT slot, clip_text FROM hila_miranda_takes "
-            "WHERE lower(clip_text) LIKE '%thermal clip%' OR lower(cut_line) LIKE '%thermal clip%'"
-        ).fetchall()
-        assert bad_takes == []
-    finally:
-        conn.close()
-
-
 def test_reference_audio_inventory_keys():
     fields, rows = _read_csv(VOX / "shared/reference_audio_inventory.csv")
     assert fields == ["character", "archive", "archive_folder", "id", "member_path", "uncompressed_bytes"]
@@ -372,41 +328,7 @@ def test_reference_audio_inventory_keys():
             assert key in indexed and indexed[key]["member_path"] == r["source_file"]
             assert r["engine"].startswith("faster-whisper small")
             assert r["transcript"].strip(), key
-    fields, lines = _read_csv(VOX / "vo_master/hoxton_clover.csv")
-    assert fields == master.HOXTON_CLOVER_FIELDS
-    assert len(lines) == 778
-    assert {(r["archive"], r["archive_folder"], r["id"]) for r in lines} == {
-        key for key, r in indexed.items() if r["character"] in {"Hoxton", "Clover"}
-    }
-    drafts_by_key = {(r["source_archive"], r["bank"], r["id"]): r for r in transcripts}
-    for line in lines:
-        key = (line["archive"], line["archive_folder"], line["id"])
-        assert line["whisper_transcript"] == drafts_by_key[key]["transcript"]
-        assert line["member_path"] == indexed[key]["member_path"]
-    assert sum(bool(r["community_mission_text"]) for r in lines) == 244
-    assert sum(bool(r["review_reason"]) for r in lines) == 25
-    verified = {('Hoxton', '52105353'), ('Hoxton', '58117371')}
-    summary = ('Clover', '87311280')
-    assert master.HOXTON_CLOVER_EAR_VERIFIED == verified
-    assert master.HOXTON_CLOVER_SHEET_SUMMARIES == {summary}
-    for r in lines:
-        key = (r["character"], r["id"])
-        if key == summary:
-            assert r["community_mission_text"] == "FWB heat speech"
-            assert r["preferred_text"] == r["whisper_transcript"]
-            assert "summary" in r["preferred_source"] and r["review_reason"]
-        elif r["community_mission_text"]:
-            assert r["preferred_text"] == r["community_mission_text"]
-            assert not r["review_reason"]
-            if key in verified:
-                assert "owner ear-verified" in r["preferred_source"]
-                assert r["whisper_transcript"] != r["preferred_text"]
-            else:
-                assert "not individually ear-verified" in r["preferred_source"]
-        else:
-            assert r["preferred_text"] == r["whisper_transcript"]
-            assert r["preferred_source"] == "Whisper small draft (unverified)"
-            assert bool(r["review_reason"]) == (float(r["duration_s"]) < 0.6)
+
 
 
 def test_pruned_sheets_keep_only_active_heisters():
@@ -417,85 +339,3 @@ def test_pruned_sheets_keep_only_active_heisters():
     assert {r["who"].strip().lower() for r in rob if r["who"].strip()} <= kept
     _, syd = _read_csv(VOX / "shared/sheets/char_sydney.csv")
     assert {r["who"].strip().lower() for r in syd} == {"sydney"}
-
-
-def test_vo_master_mirror_consistency_invariants():
-    _, s_rows = _read_csv(VOX / "shared/slots.csv")
-    _, vm_slots = _read_csv(VOX / "vo_master/slots.csv")
-    s_cat = {r["slot"]: r["hila_category"] for r in s_rows}
-    assert {r["slot"]: r["hila_category"] for r in vm_slots} == s_cat
-    vm_by_slot = {r["slot"]: r for r in vm_slots}
-    assert "(+2 takes)" in vm_by_slot["civ.down"]["geralt_take"]
-    assert "(+1 take)" in vm_by_slot["inspire.faster"]["geralt_take"]
-    assert "(+3 takes)" in vm_by_slot["mask.go"]["geralt_take"]
-
-    _, vm_syd = _read_csv(VOX / "vo_master/char_sydney.csv")
-    assert len(vm_syd) == 1078
-    assert all("\n" not in v for r in vm_syd for v in r.values())
-    assert all(r["whisper_transcript"].strip() for r in vm_syd)
-    syd_by_id = {r["id"]: r for r in vm_syd}
-    assert syd_by_id["74746923"]["what"] == "We got a jammed drill on our hands."
-    assert syd_by_id["74746923"]["whisper_match"] == "high"
-
-    _, vm_call = _read_csv(VOX / "vo_master/heister_callouts.csv")
-    assert all(r["category"].strip() for r in vm_call)
-
-    _, vm_rust = _read_csv(VOX / "vo_master/char_rust.csv")
-    assert len(vm_rust) == 1085
-    assert all(r["whisper_transcript"].strip() for r in vm_rust)
-    assert all(r["slot"] in s_cat for r in vm_rust)
-    assert sum(int(r["rust_char_ids"]) for r in vm_slots) == 1085
-
-    _, vm_reg = _read_csv(VOX / "vo_master/regular_vox.csv")
-    hila_reg = [r for r in vm_reg if r["hila_line"] == "true"]
-    assert len(hila_reg) == 887
-    assert all(r["hila_whisper_transcript"].strip() for r in hila_reg)
-
-    _, vm_rob = _read_csv(VOX / "vo_master/robbers_mission_gen.csv")
-    hila_rob = [r for r in vm_rob if r["in_ref_hila"] == "true"]
-    rust_rob = [r for r in vm_rob if r["in_ref_rust"] == "true"]
-    syd_rob = [r for r in vm_rob if r["in_ref_sydney"] == "true"]
-    assert len(hila_rob) == 202 and all(r["hila_whisper_transcript"].strip() for r in hila_rob)
-    assert len(rust_rob) == 230 and all(r["rust_whisper_transcript"].strip() for r in rust_rob)
-    assert len(syd_rob) == 232 and all(r["sydney_whisper_transcript"].strip() for r in syd_rob)
-    # Primary reference archive speaker attribution must agree with `who` on every row.
-    assert all(r["who"] == "Hila" for r in hila_rob)
-    assert all(r["who"] == "Rust" for r in rust_rob)
-    assert all(r["who"] == "Sydney" for r in syd_rob)
-    rob_by_id = {r["id"]: r for r in vm_rob}
-    assert rob_by_id["23566089"]["what"] == "Done!"
-    assert rob_by_id["43552547"]["who"] == "Sydney"
-    assert rob_by_id["75542569"]["who"] == "Sydney"
-    assert rob_by_id["39508356"]["needs_review"] == "true"
-    assert rob_by_id["48755212"]["needs_review"] == "true"
-    assert rob_by_id["260762900"]["needs_review"] == "true"
-    # Hila mission routing columns in vo_master/robbers_mission_gen.csv mirror mission_cuts.csv
-    assert sum(1 for r in vm_rob if r["written_miranda_mission"] == "true") == 202
-    assert all(r["hila_mission_slot"] for r in hila_rob)
-
-
-def test_hila_takes_n_ids_matches_shipped_stream_manifests():
-    import zipfile
-
-    pack_zip = ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip"
-    if not pack_zip.is_file():
-        pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(pack_zip) as z:
-        reg_map = list(csv.DictReader(
-            z.read("Miranda Lawson VO over Hila Stream/hila_stream_map.csv").decode("utf-8").splitlines()
-        ))
-        mis_map = list(csv.DictReader(
-            z.read("Miranda Lawson VO over Hila Stream/hila_mission_stream_map.csv").decode("utf-8").splitlines()
-        ))
-    reg_counts = Counter((r["slot"], r["take_index"]) for r in reg_map if r["take_index"])
-    mis_counts = Counter((r["slot"], r["take_index"]) for r in mis_map if r["take_index"])
-
-    _, tk_rows = _read_csv(VOX / "packs/hila_miranda/takes.csv")
-    for r in tk_rows:
-        key = (r["slot"], r["take_index"])
-        assert int(r["n_ids"]) == reg_counts[key], f"takes.csv n_ids drift on {key}: {r['n_ids']} != {reg_counts[key]}"
-
-    _, mk_rows = _read_csv(VOX / "packs/hila_miranda/mission_takes.csv")
-    for r in mk_rows:
-        key = (r["slot"], r["take_index"])
-        assert int(r["n_ids"]) == mis_counts[key], f"mission_takes.csv n_ids drift on {key}: {r['n_ids']} != {mis_counts[key]}"

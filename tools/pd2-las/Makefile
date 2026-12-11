@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons voices_tables voices_sheets voices_master all fresh test green
+.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons voices_tables voices_sheets voices_big_table all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -73,9 +73,9 @@ voices_sheets:  ## import a community voice-line sheet (id | who | what | note) 
 	@cd "$(ROOT)" && test -n "$(SHEET)" || { echo "usage: make -sC tools/pd2-las voices_sheets SHEET=references/sheets/<file>.csv [WANT=Rust]"; exit 1; }
 	@cd "$(ROOT)" && $(PY) tools/import_voiceline_sheet.py --sheet "$(SHEET)" $(if $(TAB),--tab "$(TAB)") $(if $(WANT),--who "$(WANT)") $(if $(LEADS),--keys)
 
-# Not a BUILD target: the workbook is a tracked artifact, not a pack; `fresh`/`status` do not own it.
-voices_master:  ## the VO source-of-truth workbook + per-tab CSVs -> voice_lines_vox/vo_master.xlsx, voice_lines_vox/vo_master/
-	@cd "$(ROOT)" && $(PY) tools/build_vo_master.py
+# Not a BUILD target: the big table is a tracked artifact, not a pack; `fresh`/`status` do not own it.
+voices_big_table:  ## the one per-id ledger -> voice_lines_vox/big_table.csv
+	@cd "$(ROOT)" && $(PY) tools/build_big_table.py
 
 all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons  ## every tracked pack
 

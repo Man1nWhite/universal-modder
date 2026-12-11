@@ -94,7 +94,7 @@ the keying was re-verified against the loaders and was right, so the route itsel
 line. The id-keyed stream pack below does, and it is the only one in `dist/Miranda/`. The steps stay as
 the record of what was asked of it, and as the checklist a future pack on that route would start
 from; the packaging contract (and the reason for the drop) is the `install` tab of
-[`voice_lines_vox/vo_master.xlsx`](../../voice_lines_vox/vo_master.xlsx).
+[`voice_lines_vox/big_table.csv`](../../voice_lines_vox/big_table.csv).
 
 1. **The mod list.** BeardLib's Mods menu lists *Miranda Lawson VO over Hila*, enabled, no red error line.
 2. **It replaces at all.** Play Hila in any heist: the interaction and movement barks ("On me.", "Follow
@@ -229,7 +229,7 @@ the tracked ones.
    `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
    `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
 1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
-   deleted. Nothing to install for Old Hoxton VO any more (see `voice_lines_vox/vo_master/packs.csv`
+   deleted. Nothing to install for Old Hoxton VO any more (see `voice_lines_vox/REFERENCE.md`
    for the retired pack record).
 2. **No loader noise.** `mods/logs/` should show the mod folder loaded and no error from it: the pack
    has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.

@@ -59,7 +59,7 @@ OUT = ROOT / "voice_lines_vox" / "shared"
 SHARED_OUT = ROOT / "build" / "vo"
 
 #: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the
-#: speaker switch, not a file name — see the `format` tab of voice_lines_vox/vo_master.xlsx);
+#: speaker switch, not a file name — see the bank-module rules in voice_lines_vox/REFERENCE.md);
 #: `model` is the unit the head packs target; `bank` is the dedicated folder (`char_rust`).
 TARGETS = {
     "rust": {

@@ -26,9 +26,7 @@ dev = [
     "ruff==0.17.6",
     "mypy==2.4.1",
     "imageio-ffmpeg==0.8.1",
-    # tools/build_vo_master.py (the VO workbook builder): openpyxl writes the .xlsx;
-    # python-docx reads the Sydney source tables the char_sydney tab joins.
-    "openpyxl==3.1.5",
+    # tools/build_big_table.py (the big-table builder): python-docx reads the Sydney source tables.
     "python-docx==1.2.0",
 ]
 # The two optional readers that a dev checkout can use to cross-check more (`--extras` of
