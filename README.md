@@ -19,8 +19,7 @@ and the fork's audio — Miranda
 Lawson's barks and mission callouts over Hila's `rb21` voice lines, as id-keyed Wwise IMA ADPCM `.stream` files
 plus an optional BeardLib `<Sounds prefix="rb21">` Ogg fallback for Wwise Vorbis IDs
 (`Miranda_Lawson_VO_over_Hila_Stream`, BeardLib optional; install contract and
-format in the VO workbook [`voice_lines_vox/vo_master.xlsx`](voice_lines_vox/vo_master.xlsx),
-`install` and `format` tabs), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
+format in [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/REFERENCE.md)), plus Geralt's barks and squad summon callouts over Rust (`rb16`)
 via BeardLib `<Sounds>` and a companion XAudio lifecycle fix (`Geralt_VO_over_Rust`, D99).
 The retired lines (the L4D2 LAS outfit, the L4D2 and v2 head packs over Hila and Rust, the Romance
 line) and their orphaned builders/diagnostics were removed (D115, D120); git history keeps them.

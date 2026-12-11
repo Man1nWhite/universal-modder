@@ -108,18 +108,19 @@ def test_dedicated_ids_are_read_from_the_reference_inventory():
     )
 
 
-def test_the_workbook_names_the_tables_and_the_open_question():
+def test_the_reference_and_the_per_heister_tables_name_the_tables_and_the_open_question():
     """The source of truth an agent reads before a Rust VO build names the dedicated table and the gap."""
-    base = ROOT / "voice_lines_vox" / "vo_master"
-    sources = (base / "sources.csv").read_text(encoding="utf-8")
-    fmt = (base / "format.csv").read_text(encoding="utf-8")
-    readme = (base / "readme.csv").read_text(encoding="utf-8")
-    both = sources + fmt + readme
-    assert "reference_audio_inventory.csv" in sources
+    reference = (ROOT / "voice_lines_vox" / "REFERENCE.md").read_text(encoding="utf-8")
+    ledger = "\n".join(
+        (ROOT / "voice_lines_vox" / f"big_table_{h}.csv").read_text(encoding="utf-8")
+        for h in ("clover", "hila", "hoxton", "rust", "sydney")
+    )
+    both = reference + ledger
+    assert "reference_audio_inventory.csv" in both
     for target, cfg in tables.TARGETS.items():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target
-    assert "open" in readme.lower() and "regular_vox" in readme
+    assert "open" in both.lower() and "regular_vox" in both
 
 
 def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():

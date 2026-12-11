@@ -1,0 +1,201 @@
+# VO reference: install contract, format, rules and findings
+
+Replaces the `install` and `format` tabs (and the workbook's README/coverage/sources docs) that
+were deleted 2026-12-11 in favor of the per-id ledger — one file per kept heister under
+`voice_lines_vox/big_table_*.csv`.
+Read `voice_lines_vox/README.md` for the files table, and [`shared/reference_audio_inventory.csv`](shared/reference_audio_inventory.csv)
+for the member-level record. Nothing here overrides the primary recordings in `references/voice/`.
+
+## 1. Install contract
+
+**Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,062
+`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates the 35 Ogg Vorbis
+fallback takes for the 27 Wwise Vorbis ids. `Geralt_VO_over_Rust`: SuperBLT + BeardLib 5.x
+(required for `<Sounds prefix="rb16">` redirects).
+
+**Layout.**
+
+```
+PAYDAY 2/
+ └─ mods/ (or assets/mod_overrides/ for Geralt_VO_over_Rust)
+     └─ Miranda Lawson VO over Hila Stream/
+         ├─ main.xml               ← mod marker + optional BeardLib <Sounds prefix="rb21"> Vorbis fallback
+         ├─ mod.txt               ← makes the folder appear in the main-menu mod list
+         ├─ README.txt
+         ├─ hooks/beardlib_sound_fix.lua  ← idempotent BeardLib 5.2.0 XAudio lifecycle fix
+         ├─ voicelines/mira_*.ogg ← 35 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots
+         ├─ hila_stream_map.csv + hila_mission_stream_map.csv  ← build manifests
+         └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream
+```
+
+**Steps.** 1. Unzip into `PAYDAY 2/mods/` so that `mods/Miranda Lawson VO over Hila Stream/main.xml`
+exists (one folder deep — double nesting is the classic failure). For
+`Geralt_VO_over_Rust.zip`, extract `Geralt VO over Rust` into `PAYDAY 2/assets/mod_overrides/` (or `mods/`).
+2. Start the game. 3. Play a heist as the pack's heister. 4. Without BeardLib, the Miranda
+`.stream` files play with no Lua activity; with BeardLib 5.x installed,
+`hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across heist transitions.
+
+**Uninstall.** Remove the folder, or toggle the mod off in the main-menu list. Nothing is written
+elsewhere; removal is complete.
+
+**If a line still sounds vanilla.** It is one of: (a) one of the 27 Vorbis ids when BeardLib 5.x is
+not installed (or event `s32x_sin`, intentionally skipped in the BeardLib fallback because `p31`
+overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots in
+`shared/slots.csv`; 0 `left_vanilla` ids in `shared/cuts.csv`); (c) an uncovered Rust bark/mission
+line in `Geralt_VO_over_Rust` (117 event redirects are active); (d) another pack installed after
+this one writing the same ids — last wins.
+
+**Troubleshooting the install.** 1. `mods/<folder>/main.xml` must exist exactly one folder deep.
+2. `mods/logs/`: if anything about the BLT build failed, it says so there; the `.stream` pack logs
+nothing on success — silence is normal. 3. Main menu → Mods: the pack (from `mod.txt`) is listed
+and enabled. 4. A replaced id sounds like the pack voice; a vanilla id sounds like
+Hila/Rust/whoever. 5. The zips are named with underscores; the folder inside uses spaces —
+extract into `mods/` directly, do not create a folder after the zip's name. 6. With several packs
+installed the last loaded wins for the ids they share.
+
+**The route that was tried and dropped (record).** `Miranda_Lawson_VO_over_Hila.zip`
+(dropped 2026-11-25, D61) keyed BeardLib `<Sounds prefix="rb21">` on PD2 bark EVENT names
+(`g18` …) with OGG clips. It re-verified correct against the loaders — and it never made a line
+play. Kept on 2026-11-24/25 as evidence; removed from `dist/` on 2026-11-25. The `.stream` route is
+what the game itself uses and is the only one heard working. Do not resurrect it without a new reason.
+
+**Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 860 `regular_vox` `.stream` files (all 887
+ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voicelines/mira_*.ogg` +
+`hooks/beardlib_sound_fix.lua` across 12 bark events; 0 removed slots; 0 `left_vanilla`) +
+202/202 `robbers_mission_gen` `.stream` files. Total 1,062 — 100% pure Mira MP3
+(0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
+(user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 `regular_vox` slots.
+`Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
+`Geralt-Over-Rust VO v2.zip` across 57 shared slots + 30 direct callout groups = 117 redirects on
+`prefix="rb16"`. All 187 v2 source MP3s are in `packs/rust_geralt/takes.csv`; the 2 event-less
+`cop.drop` takes ship nowhere. BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio
+buffers alive across `Setup:unload_packages` into heists. Extract into
+`PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).
+`Geralt_VO_over_Rust_Stream` (historical): 315 `.stream` files for the 29 slots the set carries
+(alternate takes `civ.down` (2..4), `mask.go` (2), `inspire.faster` (2) left unused). Retired and
+deleted from `dist/` 2026-11-28 (D89); superseded by `Geralt_VO_over_Rust` (D99).
+`Arivus over Old Hoxton`: 324 `.stream` files — 18 slots the set carries plus
+`call_teammate.hey_you` (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
+Retired and deleted from `dist/` 2026-11-28 (D89); never heard in game.
+
+## 2. The `.stream` file format
+
+A PAYDAY 2 heister line is a file `soundbanks/streamed/<bank>/<id>.stream`. The id is the file
+NAME, a 32-bit Wwise id; the bank folder says which heister/lines. The game plays the file under the
+id — no Lua, no event table, no BeardLib.
+
+- **Bank folders:** `regular_vox` = the shared bank (every pack here writes it) ·
+  `robbers_mission_gen` = heist-scripted mission chatter · `char_<module>` = dedicated heister
+  banks (`char_rust`, `char_sydney`, …) · `safehouse_vo` = safe house.
+- **Bank modules: NEVER MIX THE BANKS.** Rust is switch `rb16` (dedicated bank `char_rust`); Old
+  Hoxton is switch `rb5` and his lines are the shared bank — no documented `char_hoxton` folder
+  exists. A file written to a folder the heister does not stream from is inert — and it replaces the wrong heister's
+  line if that other heister streams from it. The packs write the shared bank; whether Rust barks from it is the
+  open question O1 (one in-game install decides it).
+- **Historical evidence.** The format was measured against a 1,089-file Hila `.stream` pack (887
+  regular_vox + 202 robbers_mission_gen; 1,062 IMA ADPCM + 27 Wwise Vorbis; pruned 2026-12-04).
+  No `<Sounds>`, no BeardLib module, no OGG — the soundbanks are the entire mod.
+
+**Container (RIFF, 64-byte header, both variants).** Mono layout: `0000 RIFF size=filesize-8 WAVE`
+· `000c "fmt "` payload 24 · `0014 wFormatTag 2` (IMA ADPCM) channels 1 · `0018 sample rate 44100`
+· `001c byte rate 24804` · `0020 block align 36` (4 bits/sample) · `0024 cbSize 6` · `0026 six-byte
+Wwise tail 00 00 04 00 00 00` · `002c "JUNK" 4 zeros` · `0038 "data" <size>` · `0040 audio`.
+Stereo differs only in `channels=2`, block align 72, byte rate 49608, and the six-byte fmt tail
+`00 00 03 00 00 00`. Byte rate = `(sample_rate // 64) * block_align` → 44.1 kHz mono 24,804 ·
+22.05 kHz mono 12,384 · 22.05 kHz stereo 24,768 · stereo 44.1 kHz 49,608. The textbook
+`rate * block_align / 64` gives 24,806 — the game reads the floored form; `wwise_ima.py` writes it
+and `tests/test_wwise_ima.py` pins it. Four ADPCM variants exist: 44.1 kHz mono (394), 44.1 kHz
+stereo (631), 22.05 kHz mono (33), 22.05 kHz stereo (4). Data is always a whole number of blocks
+and RIFF size = filesize − 8.
+
+**Per block.** One 36-byte sub-block per channel, in channel order (72 bytes stereo): `+0 int16
+predictor` (first sample, verbatim) · `+2 uint8 step index` 0..88 · `+3 reserved 0` · `+4 32 bytes
+nibbles, low nibble first`. A block is 64 frames: the header sample plus 63 coded samples; the
+64th nibble is padding and is 0 in practice. Each nibble is 3 bits magnitude (0–7) + sign bit (8).
+`delta = ((2*mag + 1) * step) >> 3`, added or subtracted, clamped to int16. Index moves by
+`(-1,-1,-1,-1,2,4,6,8)[mag]`, clamped 0..88. Predictor and index restart from the header every 36
+bytes — which is what makes offline encoding possible and what makes the per-block start index matter.
+
+**The 27 Wwise-Vorbis ids** (fmt tag `0xFFFF`, cbSize 48, NOT decodable by the ADPCM codec):
+`19464577, 23671359, 29989176, 31514573, 57837082, 73612626, 93274119, 94270922, 106075211, 130859193,
+146534951, 180008979, 197975793, 199417180, 203920730, 213835843, 288173111, 319712703, 395725229,
+447719148, 611761996, 615445658, 643109388, 651243456, 814815156, 815328029, 1021664295`.
+An ADPCM pack cannot write these ids; they are written nowhere and covered by the optional BeardLib
+`<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed. Flagged in `shared/cuts.csv`
+by `vorbis=true`; `big_table_hila.csv` reports them with state `fallback (Vorbis hybrid; no ADPCM .stream)`.
+
+**Codec and build.** `tools/pd2-las/wwise_ima.py` — read/decode/encode/write a `.stream`: header,
+duration, peak. Reproducible (integer-only numpy batches; `-fflags +bitexact`; per-block start-index
+search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miranda) ·
+`geralt_rust_vo_map.csv` (Geralt).
+
+## 3. Rules and findings
+
+**Rules.**
+- **R1. The ID is the handle.** Wwise strips every name; a line is a file
+  `soundbanks/streamed/<bank>/<id>.stream`. Line text is evidence, never an override.
+- **R2. Install only one shared-bank .stream pack** — today `Miranda_Lawson_VO_over_Hila_Stream`.
+  The Geralt/Arivus shared-bank stream packs were retired and deleted 2026-11-28 (D89). Rust
+  ships via BeardLib `<Sounds>` event redirects.
+- **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
+  covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
+- **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
+  `needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
+- **R5. Machine transcripts are unverified DRAFTS.** Whisper-small rows are a reading aid, never
+  a ground truth — treat them as drafts. The 866 ME2 OGGs' `packs/hila_miranda/source_transcripts.csv`
+  hand corrections are provenance, not an override.
+- **R6. The community REGULAR_VOX export is NOT the bank the Hila pack writes:** 0 of the 887
+  pack-bank ids appear in it (the pruned 2,927-row export is Hoxton/Clover-only), while the
+  community ROBBERS_MISSION_GEN export does match the primary reference archives (Hila 196/202,
+  Rust 224/230, Sydney 231/232). Treat every id→line pair for the pack bank as UNVERIFIED by that sheet.
+- **R7.** `char_rust`: 1,085 ids from the Rust archive are inventoried, Whisper-small transcribed
+  (1,085 non-empty) and mapped to 75/85 slots; the map is **filled**, awaiting in-game verification.
+
+**Findings.**
+- **F1. ID-space mismatch** (measured 2026-11-27): 0 of 887 Hila pack-bank ids are in the community
+  `regular_vox` export; the `robbers_mission_gen` export matches the primary reference archives —
+  so the ids are real, but the regular_vox tab is a different bank than the one the packs write.
+- **F2.** Hila's primary `char_hila` archive holds 887 WAVs matching the 887 ids in
+  `shared/cuts.csv`. The original sheet listed 124587299 and 134605380 twice each, and the two
+  missing ids — 124616049 and 134711817 — are tracked via `sheet_id` / `correction_evidence` in
+  `shared/cuts.csv` (D132).
+- **F3.** Primary `char_rust` (1,085 ids) shares 0 ids with community `regular_vox` and 0 ids with
+  kept `robbers_mission_gen`. Rust's bank question (D71) stays open; `Geralt_VO_over_Rust` ships
+  via BeardLib `<Sounds>` event redirects on `prefix="rb16"` (D99).
+- **F4.** The Miranda pack was heard in game and works (2026-11-25, user report). The Geralt pack
+  has NOT been heard in game yet. Nothing here is in-game-verified beyond the Miranda pack.
+- **F5.** Hila's bank carries 27 Wwise Vorbis ids (fmt tag `0xFFFF`, flagged `vorbis=true` in
+  `shared/cuts.csv`) — none of them decodable with the ADPCM codec; a dedicated-bank ADPCM pack
+  must filter Vorbis out the same way.
+
+**Coverage (as at 2026-12-09).**
+
+| Metric | Value |
+|---|---|
+| regular_vox — community slice held | 2,927 rows (Hoxton 1,550 · Clover 1,377) |
+| regular_vox — total (with hila-dlc-bank) | 3,814 rows (2,927 community + 887 hila-dlc-bank) |
+| regular_vox ∩ Hila pack bank (887) | **0** — the pack bank's ids appear nowhere in the community export (finding F1) |
+| Hila pack bank — written | 860 written · 27 Vorbis · 0 removed-slot (0 slots) · 0 left vanilla on purpose |
+| robbers_mission_gen — community slice held | 897 rows |
+| robbers_mission_gen — primary archives | Hila 202 (196 in kept sheet) · Rust 230 (224 in kept sheet) · Sydney 232 (231 in kept sheet) |
+| char_rust — primary bank | 1,085 ids (0 shared with community regular_vox or kept robbers_mission_gen) |
+| char_rust — slot mapping | 1,085/1,085 ids (75/85 slots) |
+| char_sydney — union | 1,078 ids (CSV 1,037 · .docx 1,077 · .pdf 1,077; 1 CSV-only id) |
+| Hoxton/Clover — drafts | 472/472 · 306/306 non-empty |
+| reference inventory — 5 archives | 4,492 WAV members |
+
+## 4. What the per-heister ledgers are
+
+One file per kept heister, under `voice_lines_vox/`: `big_table_clover.csv` (306), `big_table_hila.csv`
+(887), `big_table_hoxton.csv` (472), `big_table_rust.csv` (1,085) and `big_table_sydney.csv` (1,078) —
+3,828 rows, built by `tools/build_big_table.py`. Mission routing is deliberately **not** in them (that
+lives in `packs/hila_miranda/mission_cuts.csv`, `mission_takes.csv` and the robbers_mission_gen banks).
+
+Every machine transcript in `voice_lines_vox/shared/transcripts.csv` was produced locally with
+Whisper small (`faster-whisper`, CTranslate2 int8; `ru` for Geralt). Community-sheet wording is
+community-sourced; the big table reports what the source says, not what the audio proves.
+
+The community heister-callout table (236 `(category, event, meaning, raw_cell)` rows) that the
+retired workbook carried as its `heister_callouts` tab is not replicated in the big table; the raw
+community source — `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv` — is unchanged
+and kept as provenance.

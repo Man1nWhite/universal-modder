@@ -115,11 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         results.append(um_groups())
         results.append(stage("documentation links", [str(ROOT / "tools" / "pd2-port" / "check_links.py")]))
         results.append(stage("documentation index", [str(ROOT / "tools" / "gen_docs_index.py"), "--check"]))
-        results.append(stage("VO workbook is fresh", [str(ROOT / "tools" / "build_vo_master.py"), "--check"]))
-        results.append(stage("Geralt recording brief is fresh", [str(ROOT / "tools" / "geralt_rust_record_brief.py"), "--check"]))
-        results.append(stage("Miranda cross-reference is fresh", [str(ROOT / "tools" / "geralt_miranda_crossref.py"), "--check"]))
-        results.append(stage("Geralt recording sheet is fresh", [str(ROOT / "tools" / "geralt_recording_sheet.py"), "--check"]))
-        results.append(stage("Geralt mission sheet is fresh", [str(ROOT / "tools" / "geralt_mission_sheet.py"), "--check"]))
+        results.append(stage("per-heister ledgers are fresh", [str(ROOT / "tools" / "build_big_table.py"), "--check"]))
         results.append(stage("knowledge base", ["-m", "um", "kb", "check", "--index"]))
         results.append(stage("nothing that shouldn't ship", ["-m", "um", "publish", "check", "."]))
         # One run of the suite serves both stages: -rsxX adds the skip and xfail lines that the budget

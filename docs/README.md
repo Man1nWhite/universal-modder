@@ -11,7 +11,7 @@ this directory holds the project's own guides, audits and evidence.
 
 ## Guides
 
-The CI contract. The VO install contract, the voice-line tables and the format write-up moved to the VO workbook `voice_lines_vox/vo_master.xlsx` on 2026-11-28.
+The CI contract. The VO install contract and the format write-up live in `voice_lines_vox/REFERENCE.md`; the voice-line tables and the id-level ledgers live in `voice_lines_vox/big_table_*.csv`.
 
 | Document | Path |
 |---|---|

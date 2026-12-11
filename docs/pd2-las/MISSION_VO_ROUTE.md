@@ -1,14 +1,15 @@
 # Shipping Geralt's mission lines: the route question, scoped
 
 **Status: scoped, not built.** This note answers *"why are mission lines missing from the Geralt
-pack, and what would it take to ship them?"* It does not change the pack. The recording half is
-[`voice_lines_vox/GERALT_MISSION_SHEET.md`](../../voice_lines_vox/GERALT_MISSION_SHEET.md).
+pack, and what would it take to ship them?"* It does not change the pack.
 
 ## What is missing
 
 Rust has **230 numeric IDs** in `soundbanks/streamed/robbers_mission_gen/`. The active
-`Geralt_VO_over_Rust.zip` is now built from all 187 MP3s in `Geralt-Over-Rust VO v2.zip` and has
-139 unique BeardLib event redirects across 59 shared-slot groups and 30 direct-event groups.
+`Geralt_VO_over_Rust.zip` is now built from the 187 MP3s in `Geralt-Over-Rust VO v2.zip` and ships
+185 Ogg Vorbis takes (the 2 event-less `cop.drop` takes ship nowhere) with 117 unique BeardLib
+event redirects across 57 shared-slot groups that carry redirects (58 slot groups in the takes
+table, one of which — `cop.drop` — ships none) and 30 direct-event groups.
 Two direct groups have mission labels (`v50`, `v56`), but those are event-level callouts, not writes
 to the 230 numeric IDs; the `robbers_mission_gen` files remain uncovered. That bank has no event
 names to redirect by ID.
@@ -29,7 +30,7 @@ D138, and the Hila pack uses it:
 | bark bank | `char_hila` | `char_rust` |
 | mission bank | `robbers_mission_gen` | `robbers_mission_gen` |
 | mission ids written | **202** | **0** |
-| `robbers_mission_gen` ID-keyed takes | 67 over 41 slots | 0 (the 187-OGG v2 pack separately redirects 2 event-level mission-labeled callouts) |
+| `robbers_mission_gen` ID-keyed takes | 67 over 41 slots | 0 (the 185-shipped v2 pack separately redirects 2 event-level mission-labeled callouts) |
 
 Adding a second `ExtraStreamBank(bank="soundbanks/streamed/robbers_mission_gen", …)` to a Rust
 `StreamMod` is the same wiring the Hila pack already does. **No new mechanism is needed.**
@@ -42,7 +43,7 @@ already measured from Rust's own archive:
 
 - `shared/reference_audio_inventory.csv` holds **230** rows for `character=Rust,
   archive_folder=robbers_mission_gen`, each with `id`, `member_path`, `uncompressed_bytes`;
-- `vo_master/robbers_mission_gen.csv` holds the matching **230** lines (`rust_whisper_transcript`)
+- `voice_lines_vox/shared/reference_audio_inventory.csv` holds the matching **230** primary Rust mission lines (the per-id drafts live in `shared/transcripts.csv`)
   and nothing else — the two id sets are identical;
 - the vanilla files are PCM, so `bytes / (rate_hz × 2)` gives the exact duration (checked against
   all 1,085 measured `char_rust` durations to within 1 ms).
@@ -96,8 +97,7 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## Source
 
-`tools/geralt_mission_sheet.py`, `voice_lines_vox/geralt_recording_takes.csv` (shared + mission rows),
-`voice_lines_vox/shared/reference_audio_inventory.csv`, `vo_master/robbers_mission_gen.csv`,
+`voice_lines_vox/shared/reference_audio_inventory.csv`,
 `packs/hila_miranda/mission_{cuts,takes}.csv`, `tools/vo/{config,stream}.py`,
 the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
 D138, D139.

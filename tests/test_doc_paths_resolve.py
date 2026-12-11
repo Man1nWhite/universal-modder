@@ -70,7 +70,9 @@ DISOWNED = (
 )
 
 #: a scan that suddenly sees almost nothing is broken, not green
-MIN_REFERENCES = 330
+#: (lowered 2026-12-11 with the deletion of the Geralt recording sheets/briefs — 11 live path
+#: references were deleted with them)
+MIN_REFERENCES = 319
 
 #: ...and it must be seeing the two kinds it was written for: tools/ and the VO tables
 MIN_ROOTS = {"tools/", "voice_lines_vox/"}
@@ -182,8 +184,6 @@ COUNTED = [
     ("tools/README.md", "1,085 rows over 75/85 slots", "packs/rust_geralt/char_rust_ids.csv"),
     ("voice_lines_vox/README.md", "Machine transcripts (`4,932` Whisper-small rows",
      "shared/transcripts.csv"),
-    ("voice_lines_vox/REFERENCE_ANALYSIS.md", "**4,932** rows total",
-     "shared/transcripts.csv"),
     ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
      "packs/hila_miranda/takes.csv"),
     ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
@@ -227,47 +227,6 @@ def test_the_quoted_counts_are_the_tables_own_counts():
                 f"{doc} does not state the {mapped_slots} mapped slots")
             if not table.endswith("mission_takes.csv"):
                 assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
-
-
-# --------------------------------------------------------------------------------------------------
-# Redundancy: one fact, one owner
-# --------------------------------------------------------------------------------------------------
-
-#: (the fact, the one document that owns it, docs that must *not* restate it)
-SINGLE_OWNER = [
-    # the take-depth bands set every take count in the bark sheet; stating them twice let the two
-    # copies drift, which is what the mission sheet's "16+ -> 4" had started to do
-    ("2 or fewer -> 1 take", "voice_lines_vox/GERALT_RECORDING_BRIEF.md",
-     "voice_lines_vox/GERALT_RECORDING_SHEET.md"),
-]
-
-
-def test_a_fact_lives_in_one_document():
-    """A rule restated in two generated docs will disagree with itself eventually.
-
-    The sheet and the brief both spelled out the depth bands. Both are generated, so the fix is in
-    the generator, not the output; this test is what stops the second copy coming back the next time
-    someone adds a helpful sentence.
-    """
-    for fact, owner, *others in SINGLE_OWNER:
-        assert fact in (ROOT / owner).read_text(encoding="utf-8"), (
-            f"{owner} no longer states {fact!r}; the fact moved, so update SINGLE_OWNER")
-        for other in others:
-            assert fact not in (ROOT / other).read_text(encoding="utf-8"), (
-                f"{other} restates a fact {owner} owns ({fact!r}); link to it instead")
-
-
-def test_every_generated_sheet_is_reachable_from_the_readme():
-    """A deliverable nothing links to is where a second, stale copy gets written by hand."""
-    readme = (ROOT / "voice_lines_vox" / "README.md").read_text(encoding="utf-8")
-    for sheet in (
-        "GERALT_RECORDING_BRIEF.md",
-        "GERALT_RECORDING_SHEET.md",
-        "GERALT_MIRANDA_CROSSREF.md",
-        "GERALT_MISSION_SHEET.md",
-    ):
-        assert (ROOT / "voice_lines_vox" / sheet).is_file(), sheet
-        assert sheet in readme, f"{sheet} is not linked from voice_lines_vox/README.md"
 
 
 def test_every_references_archive_is_catalogued_in_references_readme():
