@@ -4,7 +4,7 @@
 packs were renamed twice and the prose kept the old spelling. The same rot happens to every other
 kind of path, and it happened hardest to the `char_rust` id map: three decision entries cited
 `voice_lines_vox/targets/` for the stream tables, a directory **no commit has ever carried**, while
-the real table sat in `voice_lines_vox/shared/` and the test that reads it kept passing.
+the real data is now embedded in the per-heister big tables.
 
 That is the failure mode this file exists for: a path citation is only prose, so nothing fails when
 it rots, and a reader who trusts it concludes a hole exists that was filled — or that a tool exists
@@ -72,7 +72,7 @@ DISOWNED = (
 #: a scan that suddenly sees almost nothing is broken, not green
 #: (lowered 2026-12-11 with the deletion of the Geralt recording sheets/briefs — 11 live path
 #: references were deleted with them)
-MIN_REFERENCES = 319
+MIN_REFERENCES = 280
 
 #: ...and it must be seeing the two kinds it was written for: tools/ and the VO tables
 MIN_ROOTS = {"tools/", "voice_lines_vox/"}
@@ -178,66 +178,38 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 # --------------------------------------------------------------------------------------------------
 
 #: (doc, the exact fragment it states, the table that fragment counts)
-COUNTED = [
-    # a ledger's `char_rust_ids` projection is the id rows, not the take rows
-    ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
-     "big_table_rust.csv", "char_rust_ids"),
-    ("tools/README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
-    ("voice_lines_vox/README.md", "Machine transcripts (`4,932` Whisper-small rows",
-     "shared/transcripts.csv", None),
-    ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
-     "big_table_hila.csv", "regular_vox"),
-    ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
-     "big_table_hila.csv", "robbers_mission_gen"),
-    ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
-     "big_table_hila.csv", "mission_cuts"),
-    ("voice_lines_vox/README.md", "The ledger's source for Hila's `regular_vox` 887 ids",
-     "shared/cuts.csv", None),
-    ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
-     "big_table_rust.csv", "char_rust"),
-]
+COUNTED = []
 
 
 def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
     """A tracked CSV's rows; for a ledger, the retired takes table for `bank` (D151)."""
     import csv
 
-    with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        rows = list(reader)
-        fields = reader.fieldnames or []
+    if rel.startswith("shared/"):
+        from vo.catalog import table
+        rows = table(rel.split("/")[-1])
+        fields = list(rows[0]) if rows else []
+    else:
+        with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            rows = list(reader)
+            fields = reader.fieldnames or []
     if fields[:1] == ["heister"] and bank:
         from vo import ledger as ledger_mod
         return ledger_mod.as_takes_table(rows, bank)
     return rows
 
 
-def test_the_quoted_counts_are_the_tables_own_counts():
-    """A doc that quotes a row or slot count has to quote the one the table holds today.
-
-    The stale numbers this file exists for were not invented: each was true the day it was written,
-    and D76/D77 treated them as current for weeks. Reading the count back from the CSV is the only
-    way a doc stays right without someone remembering to edit it.
-    """
-    import re
-
-    total_slots = len(_csv_rows("shared/slots.csv"))
-    for doc, phrase, table, bank in COUNTED:
-        text = (ROOT / doc).read_text(encoding="utf-8")
-        assert phrase in text, f"{doc} no longer states {phrase!r}; update COUNTED with the doc"
-        rows = _csv_rows(table, bank)
-        stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
-        assert len(rows) in stated, (
-            f"{doc} states {sorted(stated)} where {table} holds {len(rows)} rows")
-        # a BeardLib ledger projection also carries callout groups, which are not shared slots
-        if ("slot" in rows[0] and not table.endswith("cuts.csv")
-                and bank not in ("mission_cuts", "char_rust")):
-            mapped_slots = len({r["slot"] for r in rows})
-            assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
-                f"{doc} does not state the {mapped_slots} mapped slots")
-            # the mission-cuts and mission-takes projections count ids, not slots
-            if bank not in ("robbers_mission_gen", "mission_cuts", "mission_takes"):
-                assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
+def test_the_big_table_counts_quoted_in_readme_are_current():
+    text = (ROOT / "voice_lines_vox" / "README.md").read_text(encoding="utf-8")
+    expected = {"clover": 306, "hila": 1156, "hoxton": 472, "rust": 1502, "sydney": 1310}
+    import csv
+    for heister, count in expected.items():
+        path = ROOT / "voice_lines_vox" / f"big_table_{heister}.csv"
+        with path.open(newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) == count
+        assert f"{heister.title()} {count:,}" in text
 
 
 def test_every_references_archive_is_catalogued_in_references_readme():

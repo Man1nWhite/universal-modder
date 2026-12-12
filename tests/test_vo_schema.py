@@ -32,14 +32,6 @@ EXPECTED_CSVS = {
     "big_table_sydney.csv",
     # the per-slot reading of every take against its event (D147), generated not hand-edited
     "intent_audit.csv",
-    "shared/cuts.csv",
-    "shared/reference_audio_inventory.csv",
-    "shared/sheets/char_sydney.csv",
-    "shared/sheets/regular_vox.csv",
-    "shared/sheets/robbers_mission_gen.csv",
-    "shared/slots.csv",
-    "shared/transcripts.csv",
-    "shared/source_transcripts.csv",
 }
 
 
@@ -65,9 +57,13 @@ HEISTER_OF_BANK = {"regular_vox": "hila", "robbers_mission_gen": "hila",
 def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        fields = list(reader.fieldnames or [])
-        rows = list(reader)
-    return fields, rows
+        return list(reader.fieldnames or []), list(reader)
+
+
+def _read_catalog(name: str) -> tuple[list[str], list[dict[str, str]]]:
+    from vo.catalog import table
+    rows = table(name)
+    return (list(rows[0]) if rows else []), rows
 
 
 def _assert_whisper_columns(row: dict[str, str], label: str) -> None:
@@ -105,7 +101,7 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
 
 
 def test_shared_slots_and_cuts_schema_and_fk():
-    s_fields, s_rows = _read_csv(VOX / "shared/slots.csv")
+    s_fields, s_rows = _read_catalog("slots.csv")
     assert s_fields == takes.SLOTS_SCHEMA
     slots: dict[str, dict[str, str]] = {}
     for r in s_rows:
@@ -123,7 +119,7 @@ def test_shared_slots_and_cuts_schema_and_fk():
         else:
             assert not r["old_source_file"] and not r["removed_reason"], slot
 
-    c_fields, c_rows = _read_csv(VOX / "shared/cuts.csv")
+    c_fields, c_rows = _read_catalog("cuts.csv")
     assert c_fields == [
         "id", "sheet_id", "hila_speech", "hila_category", "intent", "slot", "cut_line",
         "words", "overlap_with_original", "vorbis", "vorbis_note", "left_vanilla",
@@ -150,18 +146,18 @@ def test_shared_slots_and_cuts_schema_and_fk():
 
 def test_shared_sheets_and_dedicated_tables():
     for name in ("regular_vox", "robbers_mission_gen", "char_sydney"):
-        fields, rows = _read_csv(VOX / "shared/sheets" / f"{name}.csv")
+        fields, rows = _read_catalog(f"sheets/{name}.csv")
         assert fields == ["id", "who", "what", "note", "needs_review"]
         assert rows
         assert all(r["needs_review"] in BOOLS for r in rows), name
 
-    _, inventory = _read_csv(VOX / "shared/reference_audio_inventory.csv")
+    _, inventory = _read_catalog("reference_audio_inventory.csv")
     rust_ids = [r["id"] for r in inventory
                 if r["character"] == "Rust" and r["archive_folder"] == "char_rust"]
     assert len(rust_ids) == len(set(rust_ids)) == 1085
     assert all(i.isdigit() for i in rust_ids)
 
-    t_fields, t_rows = _read_csv(VOX / "shared/transcripts.csv")
+    t_fields, t_rows = _read_catalog("transcripts.csv")
     assert t_fields == [
         "source_archive", "bank", "source_file", "id", "fmt", "rate_hz", "channels",
         "duration_s", "engine", "transcript", "note",
@@ -198,10 +194,10 @@ def test_shared_sheets_and_dedicated_tables():
 
 
 def test_pack_hila_miranda_tables_and_fks():
-    _, s_rows = _read_csv(VOX / "shared/slots.csv")
+    _, s_rows = _read_catalog("slots.csv")
     slots = {r["slot"]: r for r in s_rows}
 
-    st_fields, st_rows = _read_csv(VOX / "shared/source_transcripts.csv")
+    st_fields, st_rows = _read_catalog("source_transcripts.csv")
     assert st_fields == takes.SOURCE_TRANSCRIPTS_SCHEMA
     st_by_file = {r["source_file"]: r for r in st_rows}
     assert len(st_by_file) == len(st_rows) == 866
@@ -272,7 +268,7 @@ def test_pack_hila_miranda_tables_and_fks():
     mc_fields, mc_rows = _ledger_takes("mission_cuts")
     assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
     assert len(mc_rows) == 202
-    _, reg_cuts = _read_csv(VOX / "shared/cuts.csv")
+    _, reg_cuts = _read_catalog("cuts.csv")
     reg_ids = {r["id"] for r in reg_cuts}
     mc_ids: set[str] = set()
     for r in mc_rows:
@@ -290,7 +286,7 @@ def test_pack_hila_miranda_tables_and_fks():
 
 
 def test_pack_rust_geralt_tables_and_fks():
-    _, s_rows = _read_csv(VOX / "shared/slots.csv")
+    _, s_rows = _read_catalog("slots.csv")
     slots = {r["slot"]: r for r in s_rows}
 
     tk_fields, tk_rows = _ledger_takes("char_rust")
@@ -318,7 +314,7 @@ def test_pack_rust_geralt_tables_and_fks():
 
     id_fields, id_rows = _ledger_takes("char_rust_ids")
     assert id_fields == ["slot", "id", "named_by"]
-    _, inventory = _read_csv(VOX / "shared/reference_audio_inventory.csv")
+    _, inventory = _read_catalog("reference_audio_inventory.csv")
     ded_ids = {r["id"] for r in inventory
                if r["character"] == "Rust" and r["archive_folder"] == "char_rust"}
     assert len(id_rows) == 1085
@@ -331,7 +327,7 @@ def test_pack_rust_geralt_tables_and_fks():
 
 
 def test_reference_audio_inventory_keys():
-    fields, rows = _read_csv(VOX / "shared/reference_audio_inventory.csv")
+    fields, rows = _read_catalog("reference_audio_inventory.csv")
     assert fields == ["character", "archive", "archive_folder", "id", "member_path", "uncompressed_bytes"]
     keys = [(r["character"], r["archive"], r["archive_folder"], r["id"]) for r in rows]
     assert len(keys) == len(set(keys)) == 4492
@@ -339,7 +335,7 @@ def test_reference_audio_inventory_keys():
     assert Counter(r["character"] for r in rows) == {
         "Rust": 1315, "Sydney": 1310, "Hila": 1089, "Hoxton": 472, "Clover": 306,
     }
-    _, transcripts = _read_csv(VOX / "shared/transcripts.csv")
+    _, transcripts = _read_catalog("transcripts.csv")
     indexed = {(r["archive"], r["archive_folder"], r["id"]): r for r in rows}
     for character, archive in (("Hoxton", "Hoxton.7z"), ("Clover", "Clover.7z")):
         drafts = [r for r in transcripts if r["source_archive"] == archive]
@@ -354,9 +350,9 @@ def test_reference_audio_inventory_keys():
 
 def test_pruned_sheets_keep_only_active_heisters():
     kept = {"hoxton", "hila", "rust", "sydney", "syndey", "clover"}
-    _, reg = _read_csv(VOX / "shared/sheets/regular_vox.csv")
+    _, reg = _read_catalog("sheets/regular_vox.csv")
     assert {r["who"].strip().lower() for r in reg} == {"hoxton", "clover"}
-    _, rob = _read_csv(VOX / "shared/sheets/robbers_mission_gen.csv")
+    _, rob = _read_catalog("sheets/robbers_mission_gen.csv")
     assert {r["who"].strip().lower() for r in rob if r["who"].strip()} <= kept
-    _, syd = _read_csv(VOX / "shared/sheets/char_sydney.csv")
+    _, syd = _read_catalog("sheets/char_sydney.csv")
     assert {r["who"].strip().lower() for r in syd} == {"sydney"}

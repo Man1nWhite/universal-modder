@@ -238,8 +238,8 @@ def test_the_events_the_reading_pass_split_stay_split():
     assert MISSION_INTENTS["mission.vents"] == MISSION_INTENTS["callout.vents"] == "mission_vents"
     assert MISSION_INTENTS["mission.swat_van"] == "mission_swat_van"
     # the wave slots live in the shared `cuts.csv` table, not the mission one
-    cuts = {r["slot"]: r["intent"] for r in
-            csv.DictReader((VOX / "shared/cuts.csv").open(newline="", encoding="utf-8"))}
+    from vo.catalog import table
+    cuts = {r["slot"]: r["intent"] for r in table("cuts.csv")}
     assert cuts["assault.incoming"] == "assault_state"
     assert len({"mission_vents", "mission_swat_van", "assault_state"}) == 3
     # a drill finishing (v23) is not the computer finishing (v24), and neither is "it's done" (v07)

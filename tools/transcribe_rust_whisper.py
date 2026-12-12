@@ -6,7 +6,7 @@ and/or Clover (or pre-extracted WAV directories under ``build/<char>_wavs``), tr
 every PCM WAV locally
 using ``faster-whisper`` and the pinned npm Whisper small weights
 (``tools/verify_vo_whisper.py --fetch-model``), and merges the results into
-``voice_lines_vox/shared/transcripts.csv``.
+the transcript catalog embedded in `big_table_hila.csv`.
 
 To stay fast on CPU without sacrificing accuracy, short clips are packed into ~27 s windows
 separated by 1.4 s of silence and aligned back to their exact clip spans using Whisper word
@@ -31,8 +31,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 VOICE_DIR = ROOT / "references" / "voice"
-TRANSCRIPTS_CSV = ROOT / "voice_lines_vox" / "shared" / "transcripts.csv"
-INVENTORY_CSV = ROOT / "voice_lines_vox" / "shared" / "reference_audio_inventory.csv"
 
 CHARACTER_ARCHIVES = {
     "Rust": ("Rust-20261204T164847Z-1-001.7z", 1315),
@@ -110,8 +108,8 @@ def load_wav_16k(path: Path) -> tuple[int, int, float, np.ndarray]:
 
 
 def load_character_inventory(character: str) -> list[dict[str, str]]:
-    with INVENTORY_CSV.open(newline="", encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r["character"] == character]
+    from vo.catalog import table
+    rows = [r for r in table("reference_audio_inventory.csv") if r["character"] == character]
     rows.sort(key=lambda r: (r["archive_folder"], int(r["id"])))
     return rows
 
@@ -234,14 +232,13 @@ def write_checkpoint(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def merge_into_transcripts_csv(archive_name: str, char_rows: list[dict[str, str]]) -> None:
-    with TRANSCRIPTS_CSV.open(newline="", encoding="utf-8") as f:
-        existing = [r for r in csv.DictReader(f) if r["source_archive"] != archive_name]
+    from vo.catalog import read_catalog, store_catalog
+    data = read_catalog()
+    existing = [r for r in data.get("transcripts.csv", []) if r["source_archive"] != archive_name]
     combined = existing + char_rows
-    with TRANSCRIPTS_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=TRANSCRIPT_FIELDS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(combined)
-    print(f"wrote {len(combined)} rows -> {TRANSCRIPTS_CSV.relative_to(ROOT)} "
+    data["transcripts.csv"] = combined
+    store_catalog(data)
+    print(f"wrote {len(combined)} transcript rows into big_table_hila.csv "
           f"({len(existing)} existing + {len(char_rows)} {archive_name})", flush=True)
 
 

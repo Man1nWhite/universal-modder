@@ -3,7 +3,7 @@
 Replaces the `install` and `format` tabs (and the workbook's README/coverage/sources docs) that
 were deleted 2026-12-11 in favor of the per-id ledger — one file per kept heister under
 `voice_lines_vox/big_table_*.csv`.
-Read `voice_lines_vox/README.md` for the files table, and [`shared/reference_audio_inventory.csv`](shared/reference_audio_inventory.csv)
+Read `voice_lines_vox/README.md` for the files table, and the catalog in [`big_table_hila.csv`](big_table_hila.csv)
 for the member-level record. Nothing here overrides the primary recordings in `references/voice/`.
 
 ## 1. Install contract
@@ -41,7 +41,7 @@ elsewhere; removal is complete.
 **If a line still sounds vanilla.** It is one of: (a) one of the 27 Vorbis ids when BeardLib 5.x is
 not installed (or event `s32x_sin`, intentionally skipped in the BeardLib fallback because `p31`
 overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots in
-`shared/slots.csv`; 0 `left_vanilla` ids in `shared/cuts.csv`); (c) an uncovered Rust bark/mission
+the slot catalog embedded in `big_table_hila.csv`; 0 `left_vanilla` ids in the cuts catalog embedded in `big_table_hila.csv`); (c) an uncovered Rust bark/mission
 line in `Geralt_VO_over_Rust` (117 event redirects are active); (d) another pack installed after
 this one writing the same ids — last wins.
 
@@ -66,7 +66,7 @@ ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voice
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
 (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 `regular_vox` slots.
 `Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
-`Geralt-Over-Rust VO v2.zip` across 87 bark slots — 59 slots named in `shared/slots.csv` +
+`Geralt-Over-Rust VO v2.zip` across 87 bark slots — 59 slots named in the slot catalog embedded in `big_table_hila.csv` +
 28 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on
 `prefix="rb16"`. All 187 v2 source MP3s are the `char_rust` take rows of `big_table_rust.csv` (D151); the 2 event-less
 `cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 840 in a shipping slot get a
@@ -125,7 +125,7 @@ bytes — which is what makes offline encoding possible and what makes the per-b
 146534951, 180008979, 197975793, 199417180, 203920730, 213835843, 288173111, 319712703, 395725229,
 447719148, 611761996, 615445658, 643109388, 651243456, 814815156, 815328029, 1021664295`.
 An ADPCM pack cannot write these ids; they are written nowhere and covered by the optional BeardLib
-`<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed. Flagged in `shared/cuts.csv`
+`<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed. Flagged in the cuts catalog embedded in `big_table_hila.csv`
 by `vorbis=true`; `big_table_hila.csv` reports them with state `fallback (Vorbis hybrid; no ADPCM .stream)`.
 
 **Codec and build.** `tools/pd2-las/wwise_ima.py` — read/decode/encode/write a `.stream`: header,
@@ -146,7 +146,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
   `needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
 - **R5. Machine transcripts are unverified DRAFTS.** Whisper-small rows are a reading aid, never
-  a ground truth — treat them as drafts. The 866 ME2 OGGs' `shared/source_transcripts.csv`
+  a ground truth — treat them as drafts. The 866 ME2 OGGs' source-transcript catalog embedded in `big_table_hila.csv`
   hand corrections are provenance, not an override.
 - **R6. The community REGULAR_VOX export is NOT the bank the Hila pack writes:** 0 of the 887
   pack-bank ids appear in it (the pruned 2,927-row export is Hoxton/Clover-only), while the
@@ -160,16 +160,16 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
   `regular_vox` export; the `robbers_mission_gen` export matches the primary reference archives —
   so the ids are real, but the regular_vox tab is a different bank than the one the packs write.
 - **F2.** Hila's primary `char_hila` archive holds 887 WAVs matching the 887 ids in
-  `shared/cuts.csv`. The original sheet listed 124587299 and 134605380 twice each, and the two
+  the cuts catalog embedded in `big_table_hila.csv`. The original sheet listed 124587299 and 134605380 twice each, and the two
   missing ids — 124616049 and 134711817 — are tracked via `sheet_id` / `correction_evidence` in
-  `shared/cuts.csv` (D132).
+  the cuts catalog embedded in `big_table_hila.csv` (D132).
 - **F3.** Primary `char_rust` (1,085 ids) shares 0 ids with community `regular_vox` and 0 ids with
   kept `robbers_mission_gen`. Rust's bank question (D71) stays open; `Geralt_VO_over_Rust` ships
   via BeardLib `<Sounds>` event redirects on `prefix="rb16"` (D99).
 - **F4.** The Miranda pack was heard in game and works (2026-11-25, user report). The Geralt pack
   has NOT been heard in game yet. Nothing here is in-game-verified beyond the Miranda pack.
 - **F5.** Hila's bank carries 27 Wwise Vorbis ids (fmt tag `0xFFFF`, flagged `vorbis=true` in
-  `shared/cuts.csv`) — none of them decodable with the ADPCM codec; a dedicated-bank ADPCM pack
+  the cuts catalog embedded in `big_table_hila.csv`) — none of them decodable with the ADPCM codec; a dedicated-bank ADPCM pack
   must filter Vorbis out the same way.
 
 **Coverage (as at 2026-12-09).**
@@ -233,7 +233,7 @@ the two disagree about which sounds ship.
   the **event's** meaning, not the slot's name: the reference sheet's event names decide, so `v07`
   "It's Done" (`mission_done`), `v23` "The Drill is done" (`mission_drill_done`) and `v24` "The
   Computer is done" (`mission_obj_done`) are three tokens, and `mission.vents` / `mission.swat_van`
-  / `assault.incoming` are three different barks. Hila: the slot's token from `shared/cuts.csv`
+  / `assault.incoming` are three different barks. Hila: the slot's token from the cuts catalog embedded in `big_table_hila.csv`
   (`regular_vox`) or one mission token per `robbers_mission_gen` slot. Rust: the same token as the
   event it re-voices (Rust authors none of its own — it is a re-voice of the same barks), its own
   `callout.*` where Hila has no id, and `call_teammate` for a call by name. Sydney: a per-category
@@ -246,7 +246,7 @@ the two disagree about which sounds ship.
   wording, and the Whisper draft.
 - `pack_line` — the line the pack plays. Hila: the assigned take's `clip_text`. Rust: the slot's
   **Russian** pool joined by ` | `. It is *not* the English reference line (that is
-  `shared/slots.csv`).
+  the slot catalog embedded in `big_table_hila.csv`).
 - `mp3`, `t_start`, `t_end`, `verdict` — the take's source and trim, and the Whisper verdict:
   `MATCH`, `CONTAINS`, `HOMOPHONE`, `PARTIAL`, `DIFFERS`, `NO-SPEECH`, `TRANSCRIBED-INTENT`,
   `TRANSCRIBED-NEW`. `HOMOPHONE` (D148) means the only difference between the take and its
@@ -264,7 +264,7 @@ the two disagree about which sounds ship.
   `notes` names both readings and what the Whisper draft heard; the 64 ids whose category is empty
   in both sources say so.
 
-Every machine transcript in `shared/transcripts.csv` was produced locally with Whisper small
+Every machine transcript in the transcript catalog embedded in `big_table_hila.csv` was produced locally with Whisper small
 (`faster-whisper`, CTranslate2 int8; `ru` for Geralt). Community-sheet wording is community-sourced;
 the ledger reports what the source says, not what the audio proves.
 

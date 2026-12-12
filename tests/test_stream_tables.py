@@ -3,7 +3,7 @@
 A VO pack replaces a line by writing the file the game streams, so the only two things that
 decide whether a line is replaced are *the bank folder* the heister streams from and *the
 numeric id* of the line. `tools/build_stream_tables.py` writes the shared tables to
-`build/vo/` and keeps the measured dedicated table in `voice_lines_vox/shared/`; these tests keep
+`build/vo/`; these tests keep
 them equal to the cut table and the picks, so a table cannot drift into a second, stale copy of
 the keying.
 
@@ -29,7 +29,6 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import build_stream_tables as tables  # noqa: E402
 from vo import hila  # noqa: E402
 
-SHARED = ROOT / "voice_lines_vox" / "shared"
 
 
 def _rows(path: Path) -> list[dict]:
@@ -99,10 +98,11 @@ def test_the_bank_module_is_not_the_voice_switch():
 
 def test_dedicated_ids_are_read_from_the_reference_inventory():
     """The measured inventory is the canonical ID source; no reduced copy is tracked."""
-    inventory = _rows(ROOT / "voice_lines_vox/shared/reference_audio_inventory.csv")
+    from vo.catalog import table
+    inventory = table("reference_audio_inventory.csv")
     rust = [r for r in inventory if r["character"] == "Rust" and r["archive_folder"] == "char_rust"]
     assert len(rust) == len({r["id"] for r in rust}) == 1085
-    assert not (ROOT / "voice_lines_vox/shared/char_rust_dedicated.csv").exists()
+    assert not (ROOT / "voice_lines_vox" / "shared").exists()
     assert {r["id"] for r in rust}.isdisjoint(
         {line_id for line_id, _slot, _also in hila.load_ids()}
     )
@@ -144,7 +144,7 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
     docs = [
         ROOT / "tools" / "README.md",
         ROOT / "docs" / "pd2-las" / "DECISIONS.md",
-        ROOT / "voice_lines_vox" / "shared" / "sheets" / "README.md",
+        ROOT / "voice_lines_vox" / "README.md",
     ]
     for path in docs:
         text = path.read_text(encoding="utf-8")

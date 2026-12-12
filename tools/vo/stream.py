@@ -318,7 +318,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
         if vorbis_slots and cfg.beardlib_vorbis_prefix:
-            slot_events = takes_mod.load_slot_events(cfg.slots_csv)
+            slot_events = takes_mod.load_slot_events()
             skip_ev = set(cfg.beardlib_skip_events)
             ns = cfg.beardlib_sound_prefix or cfg.name
             xml_lines = [

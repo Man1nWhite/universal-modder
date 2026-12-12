@@ -88,8 +88,9 @@ def test_one_file_per_heister_and_no_combined_ledger():
 
 
 def test_categories_and_lines_match_the_source_tables():
-    slots = {r["slot"]: r for r in _read_csv(VOX / "shared/slots.csv")}
-    cuts = {r["id"]: r for r in _read_csv(VOX / "shared/cuts.csv")}
+    from vo.catalog import table
+    slots = {r["slot"]: r for r in table("slots.csv")}
+    cuts = {r["id"]: r for r in table("cuts.csv")}
     # D151: `char_rust_ids.csv` was a projection of the ledger; read it back from there
     ledger_rows = _rows()
     char_rust_ids = {r["stream_id"]: {"slot": r["category"], "named_by": r["named_by"]}

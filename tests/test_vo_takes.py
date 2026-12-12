@@ -140,7 +140,7 @@ def test_a_take_window_is_a_positive_window(mod):
 
 
 def test_hila_rows_join_the_shared_event_table():
-    """Hila's core takes table carries no BeardLib routing and every slot resolves in shared/slots.csv."""
+    """Hila's takes carry no BeardLib routing and every slot resolves in the embedded catalog."""
     events = takes.load_slot_events()
     picks = hila.load_picks()
     rows = takes.load_takes(hila.CONFIG.takes_csv).rows
@@ -249,8 +249,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
     (D151; the verdicts now live in `voice_lines_vox/big_table_hila.csv`).
     """
-    with hila.TR.open(newline="", encoding="utf-8") as f:
-        transcripts = {r["source_file"]: r for r in csv.DictReader(f)}
+    from vo.catalog import table
+    transcripts = {r["source_file"]: r for r in table("source_transcripts.csv")}
     picks = hila.load_picks()
     assert sum(len(v) for v in picks.values()) == EXPECT["hila"]["rows"]
     for slot, takes_ in picks.items():
@@ -332,8 +332,8 @@ def test_hila_whisper_report_is_recorded_per_take():
 
 
 def test_the_event_table_has_one_row_per_slot():
-    with takes.SLOT_EVENTS.open(newline="", encoding="utf-8") as f:
-        slots = [r["slot"] for r in csv.DictReader(f)]
+    from vo.catalog import table
+    slots = [r["slot"] for r in table("slots.csv")]
     assert len(slots) == len(set(slots)), "a slot appears twice; the later row would win"
 
 
@@ -507,8 +507,8 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
     assert slot_events["nade.flash"] == ["g41x_any"]
 
     # the sheet names the event, so the slot's own `cut_line` has to agree with it
-    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
-        slot_rows = {r["slot"]: r for r in csv.DictReader(f)}
+    from vo.catalog import table
+    slot_rows = {r["slot"]: r for r in table("slots.csv")}
     assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
     assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
 
