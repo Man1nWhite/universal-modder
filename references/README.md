@@ -103,12 +103,12 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
 
 The raw community voice-line sheets are retained here intact as upstream provenance (D81). The raw
 exports are the inputs the per-id ledger rows were compiled from — the sheet data is carried on the
-ledger itself (`community_line`, `sheet_note`, `needs_review`, `sheet_id`, `correction_evidence`).
+ledger itself (`community_line`, `sheet_note`, `sheet_needs_review`, `sheet_id`, `correction_evidence`).
 
 | File | What it is |
 |---|---|
-| `PAYDAY 2 Sound files - regular_vox.csv` | Raw upstream `regular_vox` export (20,404 rows); the pruned Hoxton + Clover rows are the `community sheet (no primary audio)` folds in the ledgers |
-| `PAYDAY 2 Sound files - robbers_mission_gen.csv` | Raw upstream `robbers_mission_gen` export (5,499 rows); the pruned 5-heister + primary-archive mission rows are the `community sheet (no primary audio)` folds in the ledgers |
+| `PAYDAY 2 Sound files - regular_vox.csv` | Raw upstream `regular_vox` export (20,404 rows); the pruned Hoxton + Clover rows are the `kind=sheet` folds in the ledgers |
+| `PAYDAY 2 Sound files - robbers_mission_gen.csv` | Raw upstream `robbers_mission_gen` export (5,499 rows); the pruned 5-heister + primary-archive mission rows are the `kind=sheet` folds in the ledgers |
 | `PAYDAY 2 Sound files - char_sydney.csv` | Raw upstream `char_sydney` export: 1,037 rows, all complete, every one Sydney |
 | `Payday 2 Voiceline IDs - Heister Voice IDs.csv` | The community callout sheet (`g01`–`g92`, `p01`–`p28`, `v04`/`v08`/`v23`/`v32`, the drill and pager lines) — the raw provenance for the heister callouts |
 | `Syndey Voicelines.docx` | Word export of the Sydney sheet with **two tables**: `char_sydney` (1,077 distinct ids against the CSV tab's 1,037) and Sydney's `robbers_mission_gen` chatter (224 ids) (D88) |

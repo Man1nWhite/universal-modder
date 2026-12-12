@@ -26,13 +26,14 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.ledger import FIELDS  # noqa: E402
 
-#: the five ledgers, one per kept heister (D151): Clover 1,683 (1,377 community-sheet folds + 306
-#: archive rows), Hoxton 2,022 (1,550 + 472), Hila 1,158 (887 regular + 271 mission), Rust 1,502
+#: the five ledgers, one per kept heister (D151): Clover 1,683 (1,377 kind=sheet rows + 306
+#: archive id rows), Hoxton 2,022 (1,550 + 472), Hila 1,158 (887 regular_vox id rows + 202
+#: mission id rows + 2 kind=sheet rows + 67 mission slot takes), Rust 1,502
 #: (1,272 char_rust + 230 mission), Sydney 1,310.
 EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2022, "Rust": 1502, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
-    # each archive bank holds the PCM archive rows; folded community-sheet rows carry regular_vox
+    # each archive bank holds the PCM archive rows; kind=sheet rows carry the sheet facts
     "Clover": {"Clover", "regular_vox"}, "Hoxton": {"Hoxton", "regular_vox"},
     "Hila": {"regular_vox", "robbers_mission_gen"},
     "Rust": {"char_rust", "robbers_mission_gen"},
@@ -75,7 +76,10 @@ def test_schema_totals_and_kinds():
     # cycles its ids, or a `callout` that answers its own event — instead of one flat "clip"
     beardlib_kinds = {"slot", "callout"}
     assert all(not r["stream_id"] for r in rows if r["kind"] in beardlib_kinds)
-    assert {r["kind"] for r in rows} == {"id", "slot", "callout"}
+    # D153: kind=sheet rows carry the sheet facts — no take, no slot, no archive
+    assert {r["kind"] for r in rows} == {"id", "slot", "callout", "sheet"}
+    assert all(not r["take_index"] and not r["source_file"] and not r["category"]
+               for r in rows if r["kind"] == "sheet")
     assert any(c["kind"] == "slot" for c in rows if c["heister"] == "Rust")
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
     # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack and Hila's
@@ -113,8 +117,8 @@ def test_categories_and_lines_match_the_source_tables():
             assert r["sheet_speech"].strip(), r
         elif r["heister"] == "Hila":
             # the mission bank's shipped rows answer a mission/shared slot; the 2 folded
-            # community-sheet rows name no slot at all
-            if r["state"].startswith("community sheet"):
+            # kind=sheet rows name no slot at all
+            if r["kind"] == "sheet":
                 assert not r["category"], r
                 assert not r["intent"], r
             else:
@@ -131,17 +135,20 @@ def test_categories_and_lines_match_the_source_tables():
             assert r["stream_id"] in char_rust_ids, r
 
 
-def test_the_fold_rows_carry_only_the_sheet_record():
-    """The community-sheet folds (D151): no audio, no take, no slot — the line and the note."""
+def test_the_sheet_rows_carry_only_the_sheet_record():
+    """The kind=sheet rows (D153): no audio, no take, no slot — the line and the note."""
     for r in _rows():
-        if not r["state"].startswith("community sheet"):
+        if r["kind"] != "sheet":
             continue
-        assert r["kind"] == "id", r
+        assert r["kind"] == "sheet", r
+        assert r["stream_id"].isdigit(), r
         assert not r["category"] and not r["intent"] and not r["take_index"], r
         assert not r["archive"] and not r["mp3"] and not r["source_file"], r
-        assert not r["sheet_id"] and not r["slot_clip_text"], r
+        assert not r["sheet_id"] and not r["slot_clip_text"] and not r["state"], r
         # the fold's note carries the provenance remarks (e.g. "not in primary archive");
         # a clean sheet row may have none — the review flag and the community line are what ship
+        assert r["sheet_needs_review"] in {"true", "false"}, r
+        assert r["community_line"].strip(), r
 
 
 def test_routes_and_take_indices_match_the_shipped_hila_manifests():
@@ -158,7 +165,7 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 860
     assert sum(1 for r in rows if r["route"] == "hybrid") == 27
     for r in rows:
-        if r["state"].startswith("community sheet"):
+        if r["kind"] == "sheet":
             # the 2 folded review rows ship nowhere and carry no take
             continue
         m = regular[r["stream_id"]] if r["bank"] == "regular_vox" else mission[r["stream_id"]]
@@ -227,7 +234,7 @@ def test_every_row_that_names_a_line_has_one():
     for r in _rows():
         if r["kind"] in {"slot", "callout"}:
             continue   # a clip row carries the take's line, not a draft of the vanilla id
-        if r["state"].startswith("community sheet"):
+        if r["kind"] == "sheet":
             assert r["community_line"].strip(), r
             continue
         assert r["whisper_line"].strip() or r["state"].startswith("left vanilla"), r
@@ -276,10 +283,10 @@ def test_sydney_rows_errata_and_banks():
 def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
     assert len(hc) == 3705
-    # the 3,705 are 306 + 1,377 Clover (306 archive + 1,377 sheet folds) + 472 + 1,550 Hoxton;
-    # the community lines come from the folds and from the archive rows' sheet speech
-    assert sum(1 for r in hc if r["state"].startswith("community sheet")) == 2927
-    archive_lines = [r for r in hc if not r["state"].startswith("community sheet")]
+    # the 3,705 are 306 + 1,377 Clover (306 archive + 1,377 sheet rows) + 472 + 1,550 Hoxton;
+    # the community lines come from the sheet rows and from the archive rows' sheet speech
+    assert sum(1 for r in hc if r["kind"] == "sheet") == 2927
+    archive_lines = [r for r in hc if r["kind"] != "sheet"]
     assert sum(1 for r in archive_lines if r["community_line"].strip()) == 244
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
     assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")

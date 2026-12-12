@@ -428,13 +428,12 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     from . import ledger as _ledger
 
     rows = _ledger.read_ledger(CONFIG.ledger_csv)
-    # the mission bank's *ids*: its clip rows (D151) are its takes, not ids. The ledger
-    # carries the review-flagged community-sheet folds — they ship nothing, so the counts
-    # here come from the shipped ids only.
+    # the mission bank's *ids*: its clip rows (D151) are its takes, not ids. The ledger's
+    # kind=sheet rows (community sheets whose ids no pack ships) are facts, never ids, so
+    # the counts here come from the shipped ids only.
     mission = [r for r in rows
                if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
-               and r["kind"] not in ("slot", "callout")
-               and r["state"] != "community sheet (no primary audio)"] if CONFIG.extra_banks else []
+               and r["kind"] == "id"] if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
     mis_ids = sum(1 for r in mission

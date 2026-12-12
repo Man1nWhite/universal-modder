@@ -43,8 +43,8 @@ elsewhere; removal is complete.
 **If a line still sounds vanilla.** It is one of: (a) one of the 27 Vorbis ids when BeardLib 5.x is
 not installed (or event `s32x_sin`, intentionally skipped in the BeardLib fallback because `p31`
 overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots; 0 `left_vanilla` ids in the Hila ledger;
-     the mission bank ships 202 of its 204 ledger ids — 2 are folded review-flagged community-sheet
-     rows and ship nothing); (c) an uncovered Rust bark/mission
+     the mission bank ships 202 of its 204 ledger rows — 2 are `kind=sheet` review-flagged folds
+     and ship nothing); (c) an uncovered Rust bark/mission
 line in `Geralt_VO_over_Rust` (117 event redirects are active); (d) another pack installed after
 this one writing the same ids — last wins.
 
@@ -147,7 +147,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 - **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
   covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
-  `needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
+  `sheet_needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
 - **R5. Machine transcripts are unverified DRAFTS.** Whisper-small rows are a reading aid, never
   a ground truth — treat them as drafts. The 866 ME2 OGGs' hand corrections (retained in the
   retired `shared/source_transcripts.csv`, since removed) are provenance, not an override.
@@ -185,7 +185,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 | Hila pack bank — written | 860 written · 27 Vorbis · 0 removed-slot (0 slots) · 0 left vanilla on purpose |
 | robbers_mission_gen — community slice held | 897 rows |
 | robbers_mission_gen — primary archives | Hila 202 (196 in kept sheet) · Rust 230 (224 in kept sheet) · Sydney 232 (231 in kept sheet) |
-| robbers_mission_gen — ledger rows | Hila 204 = 202 shipped + 2 folded community-sheet rows (review-flagged, ship nothing) |
+| robbers_mission_gen — ledger rows | Hila 204 = 202 shipped + 2 `kind=sheet` rows (review-flagged, ship nothing) |
 | char_rust — primary bank | 1,085 ids (0 shared with community regular_vox or kept robbers_mission_gen) |
 | char_rust — slot mapping | 1,085/1,085 ids (75/85 slots) |
 | char_sydney — union | 1,078 ids (CSV 1,037 · .docx 1,077 · .pdf 1,077; 1 CSV-only id) |
@@ -195,13 +195,13 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The per-heister ledgers — the build input
 
 One file per kept heister under `voice_lines_vox/`, **one row per (bank, id)**, compiled from the
-reference archives and the retired community sheet exports (D151) and read back by the pack builders
+reference archives and the retired community sheet exports (D151/D153) and read back by the pack builders
 (`tools/vo/ledger.py`):
 
 | ledger | rows | banks |
 |---|---|---|
-| `big_table_clover.csv` | 1,683 | `Clover` — 306 archive rows + 1,377 community-sheet folds |
-| `big_table_hoxton.csv` | 2,022 | `Hoxton` — 472 archive rows + 1,550 community-sheet folds |
+| `big_table_clover.csv` | 1,683 | `Clover` — 306 archive rows + 1,377 `kind=sheet` folds |
+| `big_table_hoxton.csv` | 2,022 | `Hoxton` — 472 archive rows + 1,550 `kind=sheet` folds |
 | `big_table_hila.csv` | 1,158 | `regular_vox` 887 + `robbers_mission_gen` 204, plus 67 mission `slot` takes |
 | `big_table_rust.csv` | 1,502 | `char_rust` 1,085 + `robbers_mission_gen` 230, plus 132 `slot` and 55 `callout` clip rows |
 | `big_table_sydney.csv` | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 |
@@ -214,14 +214,16 @@ it — nothing reads a separate takes or cuts table.
 
 **Columns.**
 
-- `kind` — `id` (a numeric-stream row: a voice-line id) or `slot`/`callout` (a BeardLib take, one
+- `kind` — `id` (a numeric-stream row: a voice-line id), `slot`/`callout` (a BeardLib take, one
   row per take that cycles a slot's ids or answers a callout group; Rust's 58 slot rows and 30
-  callout groups). A `slot`/`callout` row has a blank `stream_id`.
+  callout groups) or `sheet` (a community-sheet row: the sheet record that ships nothing, kept for
+  reference). A `slot`/`callout` row has a blank `stream_id`; a `sheet` row carries `stream_id`
+  (the sheet's id, digits) plus `community_line`/`sheet_note`/`sheet_needs_review` and no take,
+  slot or archive.
 - `bank` — the `soundbanks/streamed/<bank>/` folder. A pack writes one or two of these.
 - `state` — what the **pack** does with the id, not whether a slot is mapped. `shipped (.stream)`
   (860 Hila), `fallback (Vorbis hybrid; no ADPCM .stream)` (27 Hila), `shipped (.stream, mission
-  bank)` (202 Hila; the same bank's 2 folded community-sheet rows carry `community sheet (no
-  primary audio)` and ship nothing), `recorded (id-keyed bank; the ids carry it)` (the 67 mission
+  bank)` (202 Hila; the same bank's 2 `kind=sheet` rows ship nothing), `recorded (id-keyed bank; the ids carry it)` (the 67 mission
   take rows: 202 ids are written, the take rows carry their own Whisper columns), `shipped (BeardLib)`
   (840 Rust), `mapped, no take (vanilla audio)` (237 Rust: the slot has event names but no recorded
   take), `event-less (unshipped)` (8 Rust `cop.drop`), `recorded (no event, unshipped)` (the 2

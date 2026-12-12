@@ -5,7 +5,7 @@
 (`tools/vo/intents.py`) and every ledger row says what its line is *for*:
 
 * Hila — the slot's token (887 of the `regular_vox` bank) plus one ``mission_*`` per mission
-  slot (202 of the `robbers_mission_gen` bank; the 2 community-sheet folded rows are review-flagged
+  slot (202 of the `robbers_mission_gen` bank; the 2 `kind=sheet` fold rows are review-flagged
   and carry no intent);
 * Rust — the token of the shared slot it re-voices (all 1,272 char_rust rows); the 230 mission-bank
   ids stay blank: Rust plays no mission lines;
@@ -89,14 +89,14 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     for r in _all():
         by_bank[(r["heister"], r["bank"])].append(r)
     # Hila is complete: every id and every mission id says what it is for — except the
-    # community-sheet folded rows, which ship nothing, carry no audio, and are left for review
+    # kind=sheet rows, which ship nothing, carry no audio, and are left for review
     for bank in ("regular_vox", "robbers_mission_gen"):
         rows = by_bank[("Hila", bank)]
         assert rows
-        shipped = [r for r in rows if not r["state"].startswith("community sheet")]
+        shipped = [r for r in rows if r["kind"] != "sheet"]
         assert all(r["intent"] for r in shipped), bank
         for r in rows:
-            if r["state"].startswith("community sheet"):
+            if r["kind"] == "sheet":
                 assert not r["intent"] and not r["category"], r
     # Rust ships from `char_rust`: everything except the event-less Hila callout answers a slot
     char_rust = by_bank[("Rust", "char_rust")]

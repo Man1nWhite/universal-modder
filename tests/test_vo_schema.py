@@ -249,7 +249,7 @@ def test_pack_hila_miranda_tables_and_fks():
 
     mc_fields, mc_rows = _ledger_takes("mission_cuts")
     assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
-    # the 202 shipped mission ids — the 2 community-sheet folded rows ship nothing and are
+    # the 202 shipped mission ids — the 2 kind=sheet rows ship nothing and are
     # left out of the projection (they stay in the ledger as review-flagged rows)
     assert len(mc_rows) == 202
     reg_ids = {r["stream_id"] for r in regular_ids}
@@ -333,13 +333,17 @@ def test_ledger_provenance_keys_agree_across_the_tables():
 
 
 def test_pruned_sheets_keep_only_active_heisters():
-    """The sheets fold into the ledgers, so no sheet csv is left; the ledger rows the sheets
-    became carry the community line and the note, never a category that would shadow the one
+    """The sheets fold into the ledgers, so no sheet csv is left; the kind=sheet rows
+    carry the community line and the note, never a category that would shadow the one
     the per-id record already holds."""
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         for r in _ledger_rows(name):
-            if r["state"].startswith("community sheet"):
+            if r["kind"] == "sheet":
                 assert r["bank"] in ("regular_vox", "robbers_mission_gen"), r
                 assert r["heister"].lower() == name, r
-                assert r["needs_review"] in BOOLS, r
+                assert r["sheet_needs_review"] in BOOLS, r
                 assert r["community_line"].strip(), r
+                assert r["state"] == "", r
+                assert not r["category"] and not r["intent"], r
+                assert not r["take_index"] and not r["source_file"] and not r["archive"], r
+                assert not r["sheet_id"] and not r["slot_clip_text"], r

@@ -18,8 +18,9 @@ take-level metadata a rig needs (the source wording, its ASR evidence, the trim 
 the phrase `splits`) is carried here too, so nothing reads a takes or cut table to build a
 pack. The five ledgers replaced the per-take `shared/` tables in 2026-12; `shared/` is removed
 and nothing reads it. The columns that came from those tables are
-marked in the schema comment below; the community sheets fold into the ledger as archive-less
-rows, with the sheet's note and `needs_review` carried (and never a separate `shared/sheets/`).
+marked in the schema comment below; the ids no pack ships take the `kind=sheet` row
+(no audio, no take, no slot — the line and the note), with the sheet's note and
+`sheet_needs_review` carried (and never a separate `shared/sheets/`).
 """
 from __future__ import annotations
 
@@ -46,15 +47,17 @@ FIELDS = [
     "archive", "archive_folder", "member_path", "uncompressed_bytes",
     "fmt", "rate_hz", "channels", "audio_duration_s", "engine",
     "transcript_bank", "whisper_draft_note",
-    # --- sheets (community sheet fold-in: carried on the folded row only) ---
-    "sheet_note", "needs_review",
+    # --- sheets (community sheet record: carried on the kind=sheet row only) ---
+    "sheet_note", "sheet_needs_review",
 ]
 
 #: `kind=id` — one row per voice-line id, the unit a `.stream` build writes and the unit a
-#: BeardLib pack covers by group. `kind=slot`/`callout` — one row per BeardLib take, for the
+#: BeardLib pack covers by group. `kind=sheet` — a community-sheet row whose id no pack ships
+#: (kept for reference, never built from): `stream_id` is the id, everything else is blank.
+#: `kind=slot`/`callout` — one row per BeardLib take, for the
 #: groups a pack ships that no numeric id reaches (Rust's direct callouts): `stream_id` is
 #: blank. See D151 for the slot/callout rename of the pre-2026-12 `clip` kind.
-KINDS = {"id", "slot", "callout"}
+KINDS = {"id", "slot", "callout", "sheet"}
 
 #: `state` values that mean the id ships the pack's audio (route says how)
 SHIPPING_STATES = {
@@ -175,8 +178,7 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
         return [{"slot": r["category"], "id": r["stream_id"], "named_by": r["named_by"]}
                 for r in rows if r["bank"] == "char_rust" and r["stream_id"]]
     if bank == "mission_cuts":
-        # the shipped mission ids — the two community-sheet folded rows ship nothing and
-        # are left out (they stay in the ledger as review-flagged rows)
+        # the shipped mission ids — the kind=sheet rows ship nothing and stay in the ledger
         return [{"id": r["stream_id"], "hila_speech": r["community_line"],
                  "slot": r["category"], "cut_line": r["cut_line"],
                  "left_vanilla": ("true" if r["state"] == "left vanilla (unwritten)" else "false"),
@@ -184,7 +186,7 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
                                     else "")}
                 for r in rows
                 if r["bank"] == "robbers_mission_gen" and r["stream_id"]
-                and r["state"] != "community sheet (no primary audio)"]
+                and r["kind"] == "id"]
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
     for r in projected:

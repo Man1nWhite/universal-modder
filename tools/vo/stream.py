@@ -203,10 +203,9 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     for eb in cfg.extra_banks:
         # the bank's id rows; its clip rows (D151) are take data, not ids
         eb_rows = [r for r in ledger_rows if r["bank"] == ledger.bank_of(eb.bank)
-                   and r["kind"] not in ("slot", "callout")
-                   # the ledger carries the wait-flagged community-sheet folds (review-flagged,
-                   # no primary audio); they ship nothing and must not reach the builder
-                   and r["state"] != "community sheet (no primary audio)"]
+                   # the ledger's kind=sheet rows (community sheets whose ids no pack ships)
+                   # are facts, never ids, so they must not reach the builder
+                   and r["kind"] == "id"]
         if not eb_rows:
             raise SystemExit(f"no {ledger.bank_of(eb.bank)} rows in {cfg.ledger_csv.name}")
         seen_eb: set[str] = set()
