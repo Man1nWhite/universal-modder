@@ -32,20 +32,16 @@ CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
 BEARDLIB_SCHEMA = CORE_SCHEMA + BEARDLIB_COLS
 
-#: standardized schema for `voice_lines_vox/shared/slots.csv`
+#: the slot metadata columns carried by the ledger (16 columns, absorbed from the shared tables).
 SLOTS_SCHEMA = [
-    "slot", "uses", "cut_line", "hila_category", "event_ids", "event_note",
+    "category", "uses", "cut_line", "slot_hila_category", "event_ids", "event_note",
     "clip_text", "score", "rationale", "status", "old_source_file", "old_t_start",
     "old_t_end", "old_clip_text", "removed_reason", "removed_date",
 ]
-#: standardized schema for `voice_lines_vox/shared/source_transcripts.csv`
-SOURCE_TRANSCRIPTS_SCHEMA = [
-    "source_file", "duration_s", "n_phrases", "phrases",
-    "whisper_transcript", "corrected_transcript", "changed",
-]
 
 #: slot -> the PD2 bark event names that slot's clip answers; shared by every mod
-SLOT_EVENTS = ROOT / "voice_lines_vox/shared/slots.csv"
+#: (the slot metadata replicates on every row of the slot, so the ledger carries it once)
+DEFAULT_LEDGER = ROOT / "voice_lines_vox" / "big_table_hila.csv"
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:
@@ -131,13 +127,30 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
     return TakesTable(path, rows)
 
 
-def load_slot_events(path: Path = SLOT_EVENTS) -> dict[str, list[str]]:
-    """slot -> the PD2 bark event names that slot's clip answers (see the CSV's notes).
+def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
+    """slot -> the PD2 bark event names that slot's clip answers (see the ledger's notes).
 
     The ids are what PD2 actually posts (`PlayerSound:say(name)`), not the numeric
     voice-line ids of the cut tables: `<Sounds>` matches on the posted id, and the
     heister is chosen by the `robber` switch.
+
+    The slot metadata replicates on every row of the slot (the absorbed slot table is
+    retired), so the ledger carries it once per slot: the slot columns of any row
+    of the slot are the slot's.
     """
-    with path.open(newline="", encoding="utf-8") as f:
-        return {r["slot"]: [e for e in r["event_ids"].split("|") if e]
-                for r in csv.DictReader(f)}
+    path = path or DEFAULT_LEDGER
+    from . import ledger as ledger_mod
+
+    rows = ledger_mod.read_ledger(path, write=True) if path.is_file() else []
+    out: dict[str, list[str]] = {}
+    # only the shared bark slots (regular_vox-bank id rows): that is what the retired
+    # the absorbed slot table described — 85 rows, one event list per slot
+    for r in rows:
+        if r.get("bank") != "regular_vox":
+            continue
+        slot = r.get("category", "")
+        if not slot or slot in out:
+            continue
+        events = [e for e in (r.get("event_ids") or "").split("|") if e]
+        out[slot] = events
+    return out

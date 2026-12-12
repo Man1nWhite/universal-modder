@@ -23,7 +23,9 @@ from . import ledger
 from .config import ExtraStreamBank, StreamMod
 from .takes import parse_splits
 
-CUTS = ROOT / "voice_lines_vox/shared/cuts.csv"
+#: the ledger, the one source of truth (D151). Hila's `regular_vox` id rows project into the
+#: cuts-table shape the fitting step used to take.
+CUTS = ROOT / "voice_lines_vox/big_table_hila.csv"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
@@ -34,12 +36,12 @@ MIRA_2026_12_05_B3_ARCHIVE = ROOT / "references/voice/Mira 20261205 3.7z"
 MIRA_2026_12_10_ARCHIVE = ROOT / "references/voice/Mira 2026-12-10.7z"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs). D151: `packs/`
 #: is gone; the ledger carries both banks' takes, told apart by their `bank` column
-#: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
-SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
+#: unified slot table (absorbed into the ledger as slot metadata): semantic fit, removed-slot
+#: archive provenance, PD2 event_ids
+SLOTS = ROOT / "voice_lines_vox/big_table_hila.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
 FIT = ROOT / "build/vo/hila_intent_fit.csv"
-TR = ROOT / "voice_lines_vox/shared/source_transcripts.csv"
 BARK_MIN = 0.28
 BARK_MAX = 1.35
 HEAD_CUT = 0.95
@@ -145,9 +147,34 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
 
 
 def load_cuts():
-    """The id -> slot table. Kept for the fitting step; the build reads the ledger."""
-    with CUTS.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """The id -> slot table. Kept for the fitting step; the build reads the ledger.
+
+    the per-id cut provenance is retired (D152): the rows are the ledger's `regular_vox` id rows,
+    projected into the cuts-table shape. Reused by the fit heuristic (`uses`) and by
+    `manifest_rows` (`cut_line`).
+    """
+    rows = ledger.read_ledger(CUTS)
+    out = []
+    for r in rows:
+        if r["kind"] != "id" or r["bank"] != "regular_vox":
+            continue
+        out.append({
+            "id": r["stream_id"],
+            "sheet_id": r["sheet_id"],
+            "hila_speech": r["community_line"],
+            "hila_category": r["cut_hila_category"],
+            "intent": r["intent"],
+            "slot": r["category"],
+            "cut_line": r["cut_line"],
+            "words": r["words"],
+            "overlap_with_original": r["overlap_with_original"],
+            "vorbis": r["vorbis"],
+            "vorbis_note": r["vorbis_note"],
+            "left_vanilla": r["left_vanilla"],
+            "vanilla_reason": r["vanilla_reason"],
+            "correction_evidence": r["correction_evidence"],
+        })
+    return out
 
 
 def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]]:
@@ -169,20 +196,12 @@ def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]
 
 
 def load_splits():
-    """source_file -> list of (start, end) phrases. Missing files treated as one piece."""
-    out = {}
-    if not TR.is_file():
-        return out
-    with TR.open(newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            phrases = []
-            for bit in (row.get("phrases") or "").split("|"):
-                if "-" not in bit:
-                    continue
-                a, b = bit.split("-", 1)
-                phrases.append((float(a), float(b)))
-            out[row["source_file"]] = phrases or [(0.0, float(row["duration_s"] or 0))]
-    return out
+    """source_file -> list of (start, end) phrases. Missing files treated as one piece.
+
+    the source-transcription provenance is gone (D152); the fit pieces no longer cut from
+    measured phrase windows — whole files are the pieces.
+    """
+    return {}
 
 
 def load_ids() -> list[tuple[str, str, str]]:
@@ -391,14 +410,13 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     D151: every count here comes from the ledger, not from `packs/` — the mission bank's
     written/vanilla split off its own rows, the Vorbis fallback off the `hybrid` route.
     """
-    import csv as _csv
     from . import ledger as _ledger
 
     rows = _ledger.read_ledger(CONFIG.ledger_csv)
     # the mission bank's *ids*: its clip rows (D151) are its takes, not ids
     mission = [r for r in rows
                if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
-               and r["kind"] not in ("slot", "callout")] if CONFIG.extra_banks else []
+               and r["kind"] == "id"] if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
     mis_ids = sum(1 for r in mission
@@ -407,8 +425,10 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
                      if r["state"] != "left vanilla (unwritten)" and r["category"].startswith("mission.")})
     # the written ids whose slot is a shared `regular_vox` one, not a `mission.*` slot
     reuse_ids = mis_written - mis_ids
-    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
-        n_slots = sum(1 for _ in _csv.DictReader(f))
+    # the shared bark slots voiced by `regular_vox` (the mission bank voices mission.* slots)
+    n_slots = len({r["category"] for r in rows
+                   if r["bank"] == "regular_vox" and r["kind"] == "id"
+                   and r["category"] and not r["category"].startswith("mission.")})
     # the fallback ships one Ogg per take of a slot the vanilla bank streams as Wwise Vorbis
     vorbis_slots = {r["category"] for r in rows if _ledger.route_of(r) == "hybrid"}
     n_ogg = len({(r["category"], r["take_index"]) for r in rows
@@ -458,13 +478,13 @@ WHAT IS NOT IN HERE
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
     Without BeardLib, all {n_files} .stream files still play normally.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all {n_slots}
+  * {n_removed} ids answer removed slots (the ledger's slot metadata): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
-  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/shared/cuts.csv`).
+  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (the ledger's `regular_vox` rows).
   * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
     {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} via
     {mis_slots} mission-specific slots + {reuse_ids} reusing 8 `regular_vox` slots), and
-    {mis_vanilla} uncovered ids remain vanilla Hila (`mission_cuts.csv`).
+    {mis_vanilla} uncovered ids remain vanilla Hila (the ledger's `robbers_mission_gen` rows).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
@@ -670,16 +690,8 @@ def score_text(slot: str, text: str) -> float:
 
 
 def load_split_durations():
-    out = {}
-    with TR.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            ph = []
-            for bit in (r.get("phrases") or "").split("|"):
-                if "-" in bit:
-                    a, b = bit.split("-", 1)
-                    ph.append((float(a), float(b)))
-            out[r["source_file"]] = (float(r["duration_s"] or 0), ph)
-    return out
+    """source_file -> (duration, phrases). Unused now that the source-transcription provenance is gone."""
+    return {}
 
 
 def span_for_sentence(full: str, sent: str, dur: float, phrases: list[tuple[float, float]]):
@@ -726,7 +738,7 @@ def fit() -> int:
     pins is written from the pin, and the matcher only proposes for the rest.
     """
     removed = load_removed()
-    cuts = list(csv.DictReader(CUTS.open(newline="", encoding="utf-8")))
+    cuts = load_cuts()
     slots = []
     seen = set()
     for r in cuts:
@@ -737,72 +749,17 @@ def fit() -> int:
     for r in cuts:
         uses[r["slot"]] += 1
 
-    trans = []
-    with TR.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            trans.append(r)
-    splits = load_split_durations()
-
-    # candidates per slot: (score, nwords, filename, sent, t0, t1, full)
-    cands: dict[str, list] = defaultdict(list)
-    for r in trans:
-        full = (r["corrected_transcript"] or "").strip()
-        if not full:
-            continue
-        fn = r["source_file"]
-        dur, ph = splits.get(fn, (float(r["duration_s"] or 0), []))
-        for sent in fit_sentences(full) + ([full] if full not in fit_sentences(full) else []):
-            for slot, _cut in slots:
-                if FORBIDDEN.search(sent):
-                    continue
-                sc = score_text(slot, sent)
-                if sc <= 0:
-                    continue
-                t0, t1 = span_for_sentence(full, sent, dur, ph)
-                cands[slot].append((sc, len(sent.split()), fn, sent, t0, t1, full, dur))
-
+    # candidates come from the ME2-era phrase windows, which are retired with the
+    # ledger (D152): every slot is pinned, so the heuristic is a no-op here and the
+    # pieces are written from the pinned takes below.
+    picks = {slot: (cut, None) for slot, cut in slots}
+    extras: list = []
     used_files = set()
-    picks = {}
-    for slot, cut in slots:
-        pool = sorted(cands.get(slot) or [], key=lambda x: (-x[0], x[1], x[4]))
-        chosen = None
-        for item in pool:
-            key = (item[2], round(item[4], 2), round(item[5], 2))
-            if key in used_files:
-                continue
-            chosen = item
-            used_files.add(key)
-            break
-        if chosen is None and pool:
-            chosen = pool[0]
-        picks[slot] = (cut, chosen)
+    ei = 0
 
     # leftover short combat barks for unmatched slots (still better than silence);
     # the slots themselves are walked in `slots` order below, and every one of them
     # is pinned in the ledger's `regular_vox` rows (D151), so this is a last-resort fill only.
-    extras = []
-    for r in trans:
-        full = (r["corrected_transcript"] or "").strip()
-        if (1 <= len(full.split()) <= 5 and not FORBIDDEN.search(full)
-                and not re.search(r"\b(oriana|niket|father|cerberus|illusive)\b", full, re.I)):
-            fn = r["source_file"]
-            dur, ph = splits.get(fn, (float(r["duration_s"] or 0), []))
-            t0, t1 = (ph[0] if ph else (0.0, min(dur, 1.4)))
-            extras.append((fn, full, t0, t1, full, dur))
-    ei = 0
-    for slot, cut in slots:
-        if picks[slot][1] is not None:
-            continue
-        # clone nearest fallback slot's unused extra
-        while ei < len(extras):
-            fn, sent, t0, t1, full, dur = extras[ei]
-            ei += 1
-            key = (fn, round(t0, 2), round(t1, 2))
-            if key in used_files:
-                continue
-            used_files.add(key)
-            picks[slot] = (cut, (0.35, len(sent.split()), fn, sent, t0, t1, full, dur))
-            break
 
     pinned = load_picks()
     # write pieces + fit
@@ -889,7 +846,7 @@ CONFIG = StreamMod(
     slots_csv=SLOTS,
     pieces_csv=PIECES,
     fit_csv=FIT,
-    transcripts_csv=TR,
+    transcripts_csv=SLOTS,
     archives=(
         (MIRA_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_ARCHIVE, ".mp3"),

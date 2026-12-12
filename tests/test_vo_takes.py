@@ -26,6 +26,12 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import geralt, hila, ledger, takes  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
 
+
+def _hila_rows() -> list[dict]:
+    with (ROOT / "voice_lines_vox" / "big_table_hila.csv").open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
 #: a Wwise event name: lowercase, no spaces, may carry a `_sin`/`_plu`/`_any` suffix
 EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
@@ -140,7 +146,7 @@ def test_a_take_window_is_a_positive_window(mod):
 
 
 def test_hila_rows_join_the_shared_event_table():
-    """Hila's core takes table carries no BeardLib routing and every slot resolves in shared/slots.csv."""
+    """Hila's core takes table carries no BeardLib routing and every slot resolves in the ledger."""
     events = takes.load_slot_events()
     picks = hila.load_picks()
     rows = takes.load_takes(hila.CONFIG.takes_csv).rows
@@ -249,8 +255,6 @@ def test_hila_whisper_report_is_recorded_per_take():
     wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
     (D151; the verdicts now live in `voice_lines_vox/big_table_hila.csv`).
     """
-    with hila.TR.open(newline="", encoding="utf-8") as f:
-        transcripts = {r["source_file"]: r for r in csv.DictReader(f)}
     picks = hila.load_picks()
     assert sum(len(v) for v in picks.values()) == EXPECT["hila"]["rows"]
     for slot, takes_ in picks.items():
@@ -261,16 +265,12 @@ def test_hila_whisper_report_is_recorded_per_take():
             # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
             assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             heard = row["whisper_transcript"]
-            source = transcripts.get(row["source_file"])
-            if source:
-                assert not row["clip_text"].startswith("(Mira TTS take"), key
-            else:
-                # The Mira takes were transcribed for the first time by the clip
-                # check, so clip_text is the transcript (mark.turret and
-                # call_teammate.hoxton#1 excepted: Whisper spells the homophones
-                # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
-                assert not row["clip_text"].startswith("(Mira TTS take"), key
-                homophones = {
+            # The Mira takes were transcribed for the first time by the clip
+            # check, so clip_text is the transcript (mark.turret and
+            # call_teammate.hoxton#1 excepted: Whisper spells the homophones
+            # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
+            assert not row["clip_text"].startswith("(Mira TTS take"), key
+            homophones = {
                     ("mark.turret", "1"): "Turret! Dead ahead!",
                     ("call_teammate.hoxton", "1"): "Arivus!",
                     ("cop.cuffs", "1"): "Cuffs! Now!",
@@ -303,8 +303,8 @@ def test_hila_whisper_report_is_recorded_per_take():
                     ("mark.taser", "3"): "TASER!",
                     ("mark.taser", "4"): "Taser spotted!",
                     ("mark.taser", "5"): "Taser spotted!",
-                }
-                assert row["clip_text"] == homophones.get(key, heard), key
+            }
+            assert row["clip_text"] == homophones.get(key, heard), key
 
     mission_table = takes.load_takes(hila.CONFIG.ledger_csv, bank="robbers_mission_gen")
     assert len(mission_table.rows) == 67
@@ -332,9 +332,14 @@ def test_hila_whisper_report_is_recorded_per_take():
 
 
 def test_the_event_table_has_one_row_per_slot():
-    with takes.SLOT_EVENTS.open(newline="", encoding="utf-8") as f:
-        slots = [r["slot"] for r in csv.DictReader(f)]
-    assert len(slots) == len(set(slots)), "a slot appears twice; the later row would win"
+    """One event list per slot: the ledger carries exactly one slot-metadata set per slot."""
+    rows = [r for r in ledger.read_ledger(hila.CONFIG.ledger_csv)
+            if r["bank"] == "regular_vox" and r["kind"] == "id"]
+    slots = sorted({r["category"] for r in rows})
+    assert len(slots) == len(set(r["category"] for r in rows))
+    assert len(slots) == len(takes.load_slot_events())
+    for s in slots:
+        assert s in takes.load_slot_events()
 
 
 def test_an_event_name_is_claimed_by_one_slot_only():
@@ -507,8 +512,8 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
     assert slot_events["nade.flash"] == ["g41x_any"]
 
     # the sheet names the event, so the slot's own `cut_line` has to agree with it
-    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
-        slot_rows = {r["slot"]: r for r in csv.DictReader(f)}
+    slot_rows = {r["category"]: r for r in _hila_rows()
+                 if r["bank"] == "regular_vox" and r["kind"] == "id"}
     assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
     assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
 

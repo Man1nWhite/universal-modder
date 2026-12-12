@@ -85,6 +85,9 @@ def test_intent_is_one_token_per_slot_across_heisters():
 def test_intent_coverage_is_complete_where_a_pack_ships():
     by_bank: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in _all():
+        # a kind=sheet row is a community-sheet reference, not a line: it names no intent
+        if r["kind"] == "sheet":
+            continue
         by_bank[(r["heister"], r["bank"])].append(r)
     # Hila is complete: every id and every mission id says what it is for
     for bank in ("regular_vox", "robbers_mission_gen"):
@@ -237,9 +240,10 @@ def test_the_events_the_reading_pass_split_stay_split():
     # a vent entry is a route, not the assault wave; a SWAT van is hardware, not the wave either
     assert MISSION_INTENTS["mission.vents"] == MISSION_INTENTS["callout.vents"] == "mission_vents"
     assert MISSION_INTENTS["mission.swat_van"] == "mission_swat_van"
-    # the wave slots live in the shared `cuts.csv` table, not the mission one
-    cuts = {r["slot"]: r["intent"] for r in
-            csv.DictReader((VOX / "shared/cuts.csv").open(newline="", encoding="utf-8"))}
+    # the wave slots live in the shared cut columns of the ledger's regular_vox id rows
+    with (VOX / "big_table_hila.csv").open(newline="", encoding="utf-8") as f:
+        cuts = {r["category"]: r["intent"] for r in csv.DictReader(f)
+                if r["bank"] == "regular_vox" and r["kind"] == "id"}
     assert cuts["assault.incoming"] == "assault_state"
     assert len({"mission_vents", "mission_swat_van", "assault_state"}) == 3
     # a drill finishing (v23) is not the computer finishing (v24), and neither is "it's done" (v07)

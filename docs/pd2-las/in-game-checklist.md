@@ -235,7 +235,7 @@ the tracked ones.
    has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
 3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's
    voice (the `robbers_mission_gen` bank); a heister bark that is still Hila's is either one of the 27
-   Vorbis ids (`voice_lines_vox/shared/cuts.csv`, `vorbis=true`) or a second pack writing the same
+   Vorbis ids (the ledger's `regular_vox` id rows, `vorbis=true`) or a second pack writing the same
    ids after this one.
 4. **Length.** A replacement keeps its clip length (0.22–1.95 s), so a replaced line can be shorter or
    longer than the vanilla one. No subtitle changes: those still show Hila's line.

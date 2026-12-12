@@ -5,8 +5,8 @@ Reads the split 7z archives in ``references/voice/`` for Rust, Hila, Sydney, Hox
 and/or Clover (or pre-extracted WAV directories under ``build/<char>_wavs``), transcribes
 every PCM WAV locally
 using ``faster-whisper`` and the pinned npm Whisper small weights
-(``tools/verify_vo_whisper.py --fetch-model``), and merges the results into
-``voice_lines_vox/shared/transcripts.csv``.
+(``tools/verify_vo_whisper.py --fetch-model``), and writes the drafts to
+``build/transcripts.csv`` (untracked output; the ledger carries the absorbed drafts).
 
 To stay fast on CPU without sacrificing accuracy, short clips are packed into ~27 s windows
 separated by 1.4 s of silence and aligned back to their exact clip spans using Whisper word
@@ -31,8 +31,15 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 VOICE_DIR = ROOT / "references" / "voice"
-TRANSCRIPTS_CSV = ROOT / "voice_lines_vox" / "shared" / "transcripts.csv"
-INVENTORY_CSV = ROOT / "voice_lines_vox" / "shared" / "reference_audio_inventory.csv"
+#: untracked, regenerable output — the ledger is the absorbed record of these drafts
+TRANSCRIPTS_CSV = ROOT / "build" / "transcripts.csv"
+LEDGERS = {
+    "Rust": ROOT / "voice_lines_vox" / "big_table_rust.csv",
+    "Hila": ROOT / "voice_lines_vox" / "big_table_hila.csv",
+    "Sydney": ROOT / "voice_lines_vox" / "big_table_sydney.csv",
+    "Hoxton": ROOT / "voice_lines_vox" / "big_table_hoxton.csv",
+    "Clover": ROOT / "voice_lines_vox" / "big_table_clover.csv",
+}
 
 CHARACTER_ARCHIVES = {
     "Rust": ("Rust-20261204T164847Z-1-001.7z", 1315),
@@ -110,10 +117,16 @@ def load_wav_16k(path: Path) -> tuple[int, int, float, np.ndarray]:
 
 
 def load_character_inventory(character: str) -> list[dict[str, str]]:
-    with INVENTORY_CSV.open(newline="", encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r["character"] == character]
-    rows.sort(key=lambda r: (r["archive_folder"], int(r["id"])))
-    return rows
+    """The ledger's id rows for ``character``: member paths, folders and ids to transcribe."""
+    import sys
+    sys.path[:0] = [str(ROOT / "tools")]
+    from vo import ledger as ledger_mod
+
+    rows = [r for r in ledger_mod.read_ledger(LEDGERS[character])
+            if r["kind"] == "id" and r["member_path"].strip()]
+    rows.sort(key=lambda r: (r["archive_folder"], int(r["stream_id"])))
+    return [{"id": r["stream_id"], "archive_folder": r["archive_folder"],
+             "member_path": r["member_path"]} for r in rows]
 
 
 def transcribe_standalone(model, audio16: np.ndarray, beam_size: int, prompt: str) -> tuple[str, float, float]:
@@ -234,8 +247,11 @@ def write_checkpoint(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def merge_into_transcripts_csv(archive_name: str, char_rows: list[dict[str, str]]) -> None:
-    with TRANSCRIPTS_CSV.open(newline="", encoding="utf-8") as f:
-        existing = [r for r in csv.DictReader(f) if r["source_archive"] != archive_name]
+    if TRANSCRIPTS_CSV.is_file():
+        with TRANSCRIPTS_CSV.open(newline="", encoding="utf-8") as f:
+            existing = [r for r in csv.DictReader(f) if r["source_archive"] != archive_name]
+    else:
+        existing = []
     combined = existing + char_rows
     with TRANSCRIPTS_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=TRANSCRIPT_FIELDS, lineterminator="\n")

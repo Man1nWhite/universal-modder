@@ -29,14 +29,20 @@ tracked CSVs, so it does not enter the numeric code path `determinism.enter` gua
     python tools/build_stream_tables.py --target rust --bank dedicated \\
         --dedicated path/to/reference-mod.zip                     # an extracted folder, .zip or .7z
 
-Output (dedicated bank table is tracked; shared-bank table writes on demand under build/vo/):
+Output (both banks write on demand under build/vo/, which is untracked):
 
     build/vo/rust_shared_regular_vox.csv
-    voice_lines_vox/shared/char_<heister>_dedicated.csv   (only with --bank dedicated)
+    build/vo/char_<heister>_dedicated.csv   (only with --bank dedicated)
 
 A dedicated row carries the id and the bank it was measured in; its ``slot`` stays empty until
 the reference pack's own accounting names it, and the row is useful as-is (that id is that
 heister's, under that folder) which is what a later annotation starts from.
+
+The measured ids are *not* tracked: the canonical record of every measured id is the ledger's
+``source_archive``/``archive_folder``/``member_path``/``uncompressed_bytes`` set on the id rows
+(D152). ``tools/inventory_voice_references.py`` regenerates the flat inventory as an untracked
+audit; ``--bank dedicated`` writes the per-pack copy of the same ids, into ``build/vo/``, only on
+request.
 """
 from __future__ import annotations
 
@@ -55,7 +61,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
 
 SHARED = "regular_vox"
-OUT = ROOT / "voice_lines_vox" / "shared"
+OUT = ROOT / "build" / "vo"
 SHARED_OUT = ROOT / "build" / "vo"
 
 #: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the
