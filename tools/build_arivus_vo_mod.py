@@ -121,8 +121,8 @@ TAKES = [
     ('assault.incoming', 'slot', 4, 'Arivus-White-2026-12-12-12-18-[calling-out-concentrated]“Пошла-жара!”(1).mp3', 0.05, 99.0, 'Cops incoming.', 'Пошла жара!', 'p22|g70|p05'),
     ('assault.retreat', 'slot', 1, 'Arivus-White-2026-12-12-17-07-[concentrated]-Они-отступают!.mp3', 0.05, 99.0, 'They are pulling back.', 'Они отступают!', 'p24'),
     ('assault.retreat', 'slot', 2, 'Arivus-White-2026-12-12-17-08-[concentrated]-Они-отступают!.mp3', 0.05, 99.0, 'They are pulling back.', 'Они отступают!', 'p24'),
-    ('call_teammate.hey_you', 'slot', 1, 'Arivus-White-2026-12-12-12-19-[calling-out-concentrated]Эй.mp3', 0.05, 99.0, 'Hey!', 'Эй!', 'whistling_attention|f41_any'),
-    ('call_teammate.hey_you', 'slot', 2, 'Arivus-White-2026-12-12-12-19-[calling-out-concentrated]Эй(1).mp3', 0.05, 99.0, 'Hey!', 'Эй!', 'whistling_attention|f41_any'),
+    ('call_teammate.hey_you', 'slot', 1, 'Arivus-White-2026-12-12-12-19-[calling-out-concentrated]Эй.mp3', 0.05, 99.0, 'Hey!', 'Эй!', 'whistling_attention|f41_any|f38_any|f21a_sin|f21c_sin|f21b_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin|f21ac_sin|f21aa_sin'),
+    ('call_teammate.hey_you', 'slot', 2, 'Arivus-White-2026-12-12-12-19-[calling-out-concentrated]Эй(1).mp3', 0.05, 99.0, 'Hey!', 'Эй!', 'whistling_attention|f41_any|f38_any|f21a_sin|f21c_sin|f21b_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin|f21ac_sin|f21aa_sin'),
     ('call_teammate.hila', 'slot', 1, 'Arivus-White-2026-12-12-12-18-[calling-out-concentrated]“Миранда!”.mp3', 0.05, 99.0, 'Hila!', 'Миранда!', 'f21ab_sin'),
     ('caution.watch', 'slot', 1, 'Arivus-White-2026-12-12-12-23-[calling-out-concentrated]-Копы-в-вентиляции.mp3', 0.05, 99.0, 'Watch out.', 'Копы в вентиляции!', 'g10'),
     ('civ.dontmove', 'slot', 1, 'Arivus-White-2026-12-12-17-08-[concentrated]-Не-двигайся!.mp3', 0.05, 99.0, "Don't move.", 'Не двигайся!', 'f03b_any'),
@@ -139,7 +139,6 @@ TAKES = [
     ('cop.hands', 'slot', 3, 'Arivus-White-2026-12-12-12-26-[calling-out-concentrated]-Бросай-оружие!.mp3', 0.05, 99.0, 'Hands up!', 'Бросай оружие!', 'l01x_sin|l01x_plu'),
     ('cop.hands', 'slot', 4, 'Arivus-White-2026-12-12-12-26-[calling-out-concentrated]-Бросай-оружие!(1).mp3', 0.05, 99.0, 'Hands up!', 'Бросай оружие!', 'l01x_sin|l01x_plu'),
     ('curse.shit', 'slot', 1, 'Arivus-White-2026-12-12-12-28-[calling-out-concentrated]вот-блин!.mp3', 0.05, 99.0, 'Damn it.', 'Вот блин!', 'g29|g60'),
-    ('curse.shit', 'slot', 2, 'ARIVUS1.wav', 0.05, 99.0, 'Damn it.', 'Ну и ладно!', 'g29|g60'),
     ('downed.want_fight', 'slot', 1, 'Arivus-White-2026-12-12-12-28-[calling-out-concentrated]помоги-мне.mp3', 0.05, 99.0, 'Help me!', 'Помоги мне!', 's05a_sin'),
     ('drop.body', 'slot', 1, 'Arivus-White-2026-12-12-12-29-[calling-out-concentrated]мешки-здесь.mp3', 0.05, 99.0, 'Body bags here.', 'Мешки здесь!', 's13'),
     ('drop.body', 'slot', 2, 'Arivus-White-2026-12-12-12-29-[calling-out-concentrated]мешки-здесь(1).mp3', 0.05, 99.0, 'Body bags here.', 'Мешки здесь!', 's13'),
@@ -157,6 +156,8 @@ TAKES = [
     ('mark.camera', 'slot', 2, 'Arivus-White-2026-12-12-12-33-[calling-out-concentrated]камера(1).mp3', 0.05, 99.0, 'Camera.', 'Камера.', 'f39_any'),
     ('mask.go', 'slot', 1, 'ARIVUSh.wav', 0.05, 99.0, "Let's begin.", 'Я готов!', 'a01x_any|p01'),
     ('move.go', 'slot', 1, 'Arivus-White-2026-12-12-12-36-[calling-out-concentrated]Поехали!.mp3', 0.05, 99.0, "Let's go.", 'Поехали!', 'g13|g17'),
+    ('move.hold', 'slot', 1, 'Arivus-White-2026-12-12-17-10-[concentrated]Я-пока-здесь-буду.mp3', 0.05, 99.0, 'Hold this position.', 'Я пока здесь буду.', 'g16'),
+    ('move.hold', 'slot', 2, 'Arivus-White-2026-12-12-17-10-[concentrated]Я-пока-здесь-буду(1).mp3', 0.05, 99.0, 'Hold this position.', 'Я пока здесь буду.', 'g16'),
     ('move.this_way', 'slot', 1, 'Arivus-White-2026-12-12-12-38-[calling-out-concentrated]следуй-за-мной!.mp3', 0.05, 99.0, 'This way.', 'Следуй за мной!', 'f41_sin|f41_plu|f40_any'),
     ('move.this_way', 'slot', 2, 'Arivus-White-2026-12-12-12-38-[calling-out-concentrated]следуй-за-мной!(1).mp3', 0.05, 99.0, 'This way.', 'Следуй за мной!', 'f41_sin|f41_plu|f40_any'),
     ('pager.clear', 'slot', 1, 'Arivus-White-2026-12-12-12-39-[calm]-Всё-хорошо,-тут-спокойно.mp3', 0.05, 99.0, 'All clear.', 'Всё хорошо, тут спокойно.', 'dsp_radio_checking_1'),
@@ -233,12 +234,18 @@ all_rows = []
 fields = ledger.FIELDS
 
 # assign ogg names and sound ids
-slot_counters = {}
+group_sizes = {}
+for t in TAKES:
+    group_sizes[t[0]] = group_sizes.get(t[0], 0) + 1
 for slot, kind, take_index, source_file, t_start, t_end, cut_line, clip_text, event_ids in TAKES:
     slot_slug = slot.replace('.', '_')
-    sound_id = f'arivus_{slot_slug}_{take_index}'
     group_id = f'arivus_{slot_slug}'
-    ogg_name = f'{slot_slug}_{take_index}.ogg'
+    if group_sizes[slot] == 1:
+        sound_id = group_id
+        ogg_name = f'{slot_slug}.ogg'
+    else:
+        sound_id = f'arivus_{slot_slug}_{take_index}'
+        ogg_name = f'{slot_slug}_{take_index}.ogg'
     row = {f: '' for f in fields}
     row.update({
         'heister': 'Hoxton',
