@@ -433,12 +433,12 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "BeardLib 5.x (with SuperBLT XAudio) is\noptional" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
-    # ... and it documents the removed-slot count from shared/slots.csv
+    # ... and it documents the removed-slot count against the ledger
     assert "0 ids answer removed slots" in readme
-    assert "shared/slots.csv" in readme
+    assert "big_table_hila.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
     assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
-    assert "shared/cuts.csv" in readme
+    assert "big_table_hila.csv" in readme
     assert "robbers_mission_gen" in readme
     assert hila.CONFIG.language == "en"
     if hila.CONFIG.beardlib_vorbis_prefix:
@@ -495,8 +495,8 @@ def test_a_ledger_with_a_foreign_schema_is_rejected(tmp_path):
     bad = tmp_path / "big_table_bad.csv"
     bad.write_text("heister,stream_id\nHila,1\n", encoding="utf-8")
     cfg = _minimal_stream_cfg(tmp_path)
-    # D151: a narrow header is now "predates the current schema" (with the `--migrate` hint)
-    with pytest.raises(SystemExit, match="predates the current schema"):
+    # a narrow header is not a ledger; there is no migrate tool anymore, so the message is plain
+    with pytest.raises(SystemExit, match="header is not the ledger schema"):
         stream.load_ids(replace(cfg, ledger_csv=bad))
 
 
@@ -534,11 +534,10 @@ def test_source_dir_reports_clips_missing_from_both_it_and_absent_archives(monke
 def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
     """The Hila sheet listed two ids twice; each second row was corrected (D132).
 
-    `shared/cuts.csv` stores the corrected `id` (887 distinct IDs) and
-    preserves the two original `sheet_id` values plus `correction_evidence`.
+    The ledger (was `shared/cuts.csv`) stores the corrected `stream_id` (887 distinct
+    IDs) and preserves the two original `sheet_id` values plus `correction_evidence`.
     """
-    with hila.CUTS.open(newline="", encoding="utf-8") as f:
-        cuts = list(csv.DictReader(f))
+    cuts = [r for r in hila.load_cuts()]
 
     ids = [r["id"] for r in cuts]
     assert len(ids) == len(set(ids)) == EXPECT["hila"]["ids"]

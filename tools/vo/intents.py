@@ -3,7 +3,7 @@
 `intent` used to exist only on Hila's rows (a 27-token list declared nowhere) and only for the
 `regular_vox` bank. Since D146 it is one controlled vocabulary that every ledger row carries:
 
-* **Hila** — from `shared/cuts.csv`'s `intent` (the slot's token) for `regular_vox`, and one
+* **Hila** — from the ledger's `intent` (the slot's token) for `regular_vox`, and one
   `mission_*` token per `mission.*` slot for the `robbers_mission_gen` bank (whose slots have no
   shared-slot parent).
 * **Rust** — the same token as the shared slot its `char_rust` ids map to. Rust records nothing
@@ -13,8 +13,8 @@
   Slots a pack ships but Sydney does not cover keep her label unmapped and blank.
 * **Hoxton / Clover** — no categories upstream, so blank.
 
-The list is closed on purpose: `tools/build_big_table.py` refuses an unknown token and
-`tests/test_intent_vocabulary.py` pins it, so a new slot cannot quietly invent a 28th spelling.
+The list is closed on purpose: `tests/test_intent_vocabulary.py` pins it, so a new slot
+cannot quietly invent a 28th spelling.
 """
 from __future__ import annotations
 
@@ -55,11 +55,11 @@ INTENTS: dict[str, str] = {
 
 #: The mission/callout slot -> token table (D146): Hila's `robbers_mission_gen` bank and Rust's
 #: direct callout groups. A slot that is a shared `regular_vox` slot takes that slot's token
-#: instead, which the builder does by consulting `shared/cuts.csv` first.
+#: instead, which it resolves from the ledger's own `intent` column.
 MISSION_INTENTS: dict[str, str] = {
     # Hila's `robbers_mission_gen` slots. One token per distinct event meaning (D147): a slot
     # name is a label the pack author chose, the event ids and the English reference line say
-    # what the bark *is*. `shared/slots.csv` carries the event ids and noise.
+    # what the bark *is*. The ledger carries the event ids and noise.
     "mission.arrived": "mission_arrived",            # escape vehicle arrived, "Our ride's here!"
     "mission.back_to_work": "mission_back_to_work",  # assault over, "Focus on the objective!"
     "mission.bad_feeling": "mission_bad_feeling",    # "I don't like this."

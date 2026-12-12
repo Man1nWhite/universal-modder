@@ -15,6 +15,11 @@ What counts as a link: `[text](target)` and `![alt](target)` outside code — fe
 inline spans are stripped first, because a note about decompiled code legitimately contains
 `victim["Get Damage"](...)` and `[...](path)` as syntax examples. Absolute URLs, `mailto:`,
 anchors and `<...>` templates are skipped; a target with a `#fragment` is checked on its path.
+
+Dated audits are excluded on the same rule the doc-paths and pack-paths tests use: an audit that
+cites the files it ran with is describing its date, not the present tree — the evidence it points
+at was never committed, and rewriting a dated record to make a checker green would destroy it.
+Live docs are not exempt and lose nothing here.
 """
 from __future__ import annotations
 
@@ -34,13 +39,20 @@ _LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 _SCHEME = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|#)")
 
 
+#: dated records: the tree as it was on their date, not as it is (the same rule the
+#: doc-paths and pack-paths tests use)
+FROZEN = {"docs/audits/"}
+
+
 def markdown_files(root: Path) -> list[Path]:
     """Every Markdown file under `root`, tracked or not, outside the generated trees.
 
     The walk and not `git ls-files`: a document is wrong as soon as it is written, and the
     commit that adds it is exactly when it should be checked, not after.
     """
-    return sorted(p for p in root.rglob("*.md") if not SKIP_DIRS.intersection(p.relative_to(root).parts))
+    return sorted(p for p in root.rglob("*.md")
+                  if not SKIP_DIRS.intersection(p.relative_to(root).parts)
+                  and not any((p.relative_to(root).as_posix()).startswith(d) for d in FROZEN))
 
 
 def targets(text: str) -> list[str]:

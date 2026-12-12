@@ -140,7 +140,7 @@ def test_a_take_window_is_a_positive_window(mod):
 
 
 def test_hila_rows_join_the_shared_event_table():
-    """Hila's core takes table carries no BeardLib routing and every slot resolves in shared/slots.csv."""
+    """Hila's core takes table carries no BeardLib routing and every slot resolves in the ledger."""
     events = takes.load_slot_events()
     picks = hila.load_picks()
     rows = takes.load_takes(hila.CONFIG.takes_csv).rows
@@ -249,8 +249,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
     (D151; the verdicts now live in `voice_lines_vox/big_table_hila.csv`).
     """
-    with hila.TR.open(newline="", encoding="utf-8") as f:
-        transcripts = {r["source_file"]: r for r in csv.DictReader(f)}
+    # `source_transcripts.csv` was deleted with the shared tables (the 866 rows were provenance-only,
+    # 0 active since D138); the verdict + transcript now live on the ledger's regular_vox rows.
     picks = hila.load_picks()
     assert sum(len(v) for v in picks.values()) == EXPECT["hila"]["rows"]
     for slot, takes_ in picks.items():
@@ -261,50 +261,46 @@ def test_hila_whisper_report_is_recorded_per_take():
             # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
             assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             heard = row["whisper_transcript"]
-            source = transcripts.get(row["source_file"])
-            if source:
-                assert not row["clip_text"].startswith("(Mira TTS take"), key
-            else:
-                # The Mira takes were transcribed for the first time by the clip
-                # check, so clip_text is the transcript (mark.turret and
-                # call_teammate.hoxton#1 excepted: Whisper spells the homophones
-                # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
-                assert not row["clip_text"].startswith("(Mira TTS take"), key
-                homophones = {
-                    ("mark.turret", "1"): "Turret! Dead ahead!",
-                    ("call_teammate.hoxton", "1"): "Arivus!",
-                    ("cop.cuffs", "1"): "Cuffs! Now!",
-                    ("kill.cloaker", "1"): "Cloaker neutralized!",
-                    ("kill.dozer", "1"): "Dozer neutralized!",
-                    ("kill.taser", "1"): "Taser down!",
-                    ("kill.taser", "2"): "Taser down!",
-                    ("kill.taser", "3"): "Taser down!",
-                    ("mark.cloaker", "1"): "It's Cloaker!",
-                    ("mark.dozer", "1"): "Dozer spotted!",
-                    ("mark.guard", "1"): "Guard, over there!",
-                    ("spot.generic", "3"): "Last chance!",
-                    # D141 fresh takes (Mira 2026-12-10.7z): clip_text is the line
-                    # the source file is named for; Whisper's rendering is kept in
-                    # whisper_transcript.
-                    ("mark.cloaker", "2"): "It's Cloaker!",
-                    ("mark.cloaker", "3"): "It's Cloaker!",
-                    ("mark.cloaker", "4"): "Cloaker spotted!",
-                    ("mark.cloaker", "5"): "Cloaker spotted!",
-                    ("mark.dozer", "2"): "Dozer!",
-                    ("mark.dozer", "3"): "Dozer!",
-                    ("mark.dozer", "4"): "Dozer spotted!",
-                    ("mark.dozer", "5"): "Dozer spotted!",
-                    ("mark.dozer", "6"): "It's Dozer!",
-                    ("mark.dozer", "7"): "It's Dozer!",
-                    ("mark.shield", "4"): "Shield!",
-                    ("mark.shield", "5"): "Shield!",
-                    ("mark.sniper", "4"): "Sniper! Be careful!",
-                    ("mark.taser", "2"): "TASER!",
-                    ("mark.taser", "3"): "TASER!",
-                    ("mark.taser", "4"): "Taser spotted!",
-                    ("mark.taser", "5"): "Taser spotted!",
-                }
-                assert row["clip_text"] == homophones.get(key, heard), key
+            # The Mira takes were transcribed for the first time by the clip
+            # check, so clip_text is the transcript (mark.turret and
+            # call_teammate.hoxton#1 excepted: Whisper spells the homophones
+            # TORRENT / Arribus, while the audio is "Turret! Dead ahead!" / "Arivus!").
+            assert not row["clip_text"].startswith("(Mira TTS take"), key
+            homophones = {
+                ("mark.turret", "1"): "Turret! Dead ahead!",
+                ("call_teammate.hoxton", "1"): "Arivus!",
+                ("cop.cuffs", "1"): "Cuffs! Now!",
+                ("kill.cloaker", "1"): "Cloaker neutralized!",
+                ("kill.dozer", "1"): "Dozer neutralized!",
+                ("kill.taser", "1"): "Taser down!",
+                ("kill.taser", "2"): "Taser down!",
+                ("kill.taser", "3"): "Taser down!",
+                ("mark.cloaker", "1"): "It's Cloaker!",
+                ("mark.dozer", "1"): "Dozer spotted!",
+                ("mark.guard", "1"): "Guard, over there!",
+                ("spot.generic", "3"): "Last chance!",
+                # D141 fresh takes (Mira 2026-12-10.7z): clip_text is the line
+                # the source file is named for; Whisper's rendering is kept in
+                # whisper_transcript.
+                ("mark.cloaker", "2"): "It's Cloaker!",
+                ("mark.cloaker", "3"): "It's Cloaker!",
+                ("mark.cloaker", "4"): "Cloaker spotted!",
+                ("mark.cloaker", "5"): "Cloaker spotted!",
+                ("mark.dozer", "2"): "Dozer!",
+                ("mark.dozer", "3"): "Dozer!",
+                ("mark.dozer", "4"): "Dozer spotted!",
+                ("mark.dozer", "5"): "Dozer spotted!",
+                ("mark.dozer", "6"): "It's Dozer!",
+                ("mark.dozer", "7"): "It's Dozer!",
+                ("mark.shield", "4"): "Shield!",
+                ("mark.shield", "5"): "Shield!",
+                ("mark.sniper", "4"): "Sniper! Be careful!",
+                ("mark.taser", "2"): "TASER!",
+                ("mark.taser", "3"): "TASER!",
+                ("mark.taser", "4"): "Taser spotted!",
+                ("mark.taser", "5"): "Taser spotted!",
+            }
+            assert row["clip_text"] == homophones.get(key, heard), key
 
     mission_table = takes.load_takes(hila.CONFIG.ledger_csv, bank="robbers_mission_gen")
     assert len(mission_table.rows) == 67
@@ -332,8 +328,7 @@ def test_hila_whisper_report_is_recorded_per_take():
 
 
 def test_the_event_table_has_one_row_per_slot():
-    with takes.SLOT_EVENTS.open(newline="", encoding="utf-8") as f:
-        slots = [r["slot"] for r in csv.DictReader(f)]
+    slots = list(takes.load_slot_events())
     assert len(slots) == len(set(slots)), "a slot appears twice; the later row would win"
 
 
@@ -433,7 +428,7 @@ def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
     picks = hila.load_picks()
     assert "call_teammate.clover" not in picks
     assert not [r for r in picks["call_teammate.hey_you"] if "Lira" in (r["clip_text"] or "")]
-    assert "call_teammate.clover" not in hila.PATTERNS
+    assert "call_teammate.clover" not in {r["slot"] for r in hila.load_cuts()}
     assert "f21n_sin" in takes.load_slot_events()["move.follow"]
 
 
@@ -507,8 +502,11 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
     assert slot_events["nade.flash"] == ["g41x_any"]
 
     # the sheet names the event, so the slot's own `cut_line` has to agree with it
-    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
-        slot_rows = {r["slot"]: r for r in csv.DictReader(f)}
+    slot_rows = {}
+    with (ROOT / "voice_lines_vox/big_table_hila.csv").open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["bank"] == "regular_vox" and r["category"] and r["cut_line"]:
+                slot_rows.setdefault(r["category"], r)
     assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
     assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
 

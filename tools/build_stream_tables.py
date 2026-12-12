@@ -8,45 +8,33 @@ slot's file must be written under`` — one table per heister. The slot -> *bark
 (``slot_event_ids.csv``) is a different thing: it names what the game posts, not which file
 the game reads, and keying a pack on it is the route that failed silently in game (D61).
 
-Two banks exist for a heister, and they are not interchangeable:
+One bank exists for a heister, and it is not interchangeable:
 
 * **shared** — ``regular_vox``. The original crew bark from it, so every pack that writes it
-  replaces those lines for *everyone* on the bank. The repo's three VO packs are all this kind,
-  and they write the same shared ids.
-* **dedicated** — ``char_<heister>``. Newer heisters stream from their own folder, with their
-  own numeric ids (measured on two reference packs: 0 ids shared with ``regular_vox``).
+  replaces those lines for *everyone* on the bank. The repo's VO packs are all this kind, and
+  they write the same shared ids.
 
-Whether Rust plays his *heister* barks from ``regular_vox`` or from ``char_rust`` is the open
-question of D71, and this script does not guess it. The shared table is generated per target.
-A dedicated table is only ever read out of a real reference pack, because a dedicated bank's
-ids cannot be derived — Wwise strips every name, so the only honest source of "which id is
-``kill.taser`` for this heister" is a mod that already replaced that exact file.
+Rust's *heister* barks may stream from ``char_rust`` instead — the measured 1,085 ``char_rust``
+ids in ``voice_lines_vox/big_table_rust.csv``'s ``char_rust`` id rows (D76) are that folder's,
+and the two banks can not be derived from each other (Wwise strips every name). Whether Rust
+plays his heister barks from ``regular_vox`` or from ``char_rust`` is the open question of D71,
+and this script does not guess it.
 
-Nothing here builds audio or touches `dist/`: the output is two text tables derived from the
+Nothing here builds audio or touches `dist/`: the output is a text table derived from the
 tracked CSVs, so it does not enter the numeric code path `determinism.enter` guards.
 
-    python tools/build_stream_tables.py                          # both targets, shared bank
-    python tools/build_stream_tables.py --target rust --bank dedicated \\
-        --dedicated path/to/reference-mod.zip                     # an extracted folder, .zip or .7z
+    python tools/build_stream_tables.py                          # the shared table
 
-Output (dedicated bank table is tracked; shared-bank table writes on demand under build/vo/):
+Output (writes on demand under build/vo/, untracked):
 
     build/vo/rust_shared_regular_vox.csv
-    voice_lines_vox/shared/char_<heister>_dedicated.csv   (only with --bank dedicated)
-
-A dedicated row carries the id and the bank it was measured in; its ``slot`` stays empty until
-the reference pack's own accounting names it, and the row is useful as-is (that id is that
-heister's, under that folder) which is what a later annotation starts from.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import io
-import re
 import sys
-import tempfile
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,12 +43,12 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
 
 SHARED = "regular_vox"
-OUT = ROOT / "voice_lines_vox" / "shared"
 SHARED_OUT = ROOT / "build" / "vo"
 
 #: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the
 #: speaker switch, not a file name — see the bank-module rules in voice_lines_vox/REFERENCE.md);
-#: `model` is the unit the head packs target; `bank` is the dedicated folder (`char_rust`).
+#: `model` is the unit the head packs target; `bank` is the dedicated folder (`char_rust`,
+#: measured but not written by any pack).
 TARGETS = {
     "rust": {
         "heister": "Rust",
@@ -135,65 +123,6 @@ def write_shared(target: str) -> Path:
     return path
 
 
-def write_dedicated(target: str, archive: Path) -> Path:
-    """The dedicated bank's ids, read out of a reference mod that already writes them."""
-    cfg = TARGETS[target]
-    bank = cfg["bank"]
-    names = [n.replace("\\", "/") for n in _member_names(archive)]
-    ids = sorted({n.split("/")[-1].split(".")[0] for n in names
-                  if f"/{bank}/" in n and n.lower().endswith(".stream")},
-                 key=lambda s: (len(s), s))
-    if not ids:
-        raise SystemExit(f"{archive} has no soundbanks/streamed/{bank}/*.stream members")
-    rows = [{
-        "slot": "",
-        "bank": bank,
-        "id": i,
-        "vanilla_kind": "",
-        "written": "",
-        "target": cfg["heister"],
-        "model": cfg["model"],
-        "dedicated_bank": bank,
-        "note": f"dedicated-bank id measured in {archive.name}; the slot it answers is unknown, "
-                f"so keep the file name as it is",
-    } for i in ids]
-    path = OUT / f"{bank}_dedicated.csv"
-    _write(path, rows)
-    return path
-
-
-def _member_names(archive: Path) -> list[str]:
-    if archive.is_dir():
-        return [p.relative_to(archive).as_posix() for p in archive.rglob("*") if p.is_file()]
-    if re.search(r"\.7z(\.\d{3})?$", archive.name, re.IGNORECASE):
-        import py7zr  # vo.clips.import_py7zr prints the install line when this is missing
-        volumes = _volumes(archive)
-        if len(volumes) == 1:
-            with py7zr.SevenZipFile(archive) as z:
-                return z.getnames()
-        with tempfile.TemporaryDirectory() as tmp:
-            joined = Path(tmp) / "joined.7z"
-            with joined.open("wb") as out:
-                for volume in volumes:
-                    out.write(volume.read_bytes())
-            with py7zr.SevenZipFile(joined) as z:
-                return z.getnames()
-    try:
-        with zipfile.ZipFile(archive) as z:
-            return z.namelist()
-    except zipfile.BadZipFile as exc:
-        raise SystemExit(f"{archive}: not a .zip/.7z archive or a folder ({exc})") from exc
-
-
-def _volumes(archive: Path) -> list[Path]:
-    """`x.7z.001` + `.002` … in order, or the archive itself when it is not a split volume."""
-    if not re.search(r"\.7z\.\d{3}$", archive.name, re.IGNORECASE):
-        return [archive]
-    stem = archive.name[: -len(archive.suffix)]
-    parts = sorted(archive.parent.glob(f"{stem}.*"))
-    return parts or [archive]
-
-
 def _write(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     buf = io.StringIO(newline="")
@@ -207,20 +136,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", choices=sorted(TARGETS), action="append",
                     help="repeatable; default: every target")
-    ap.add_argument("--bank", choices=[SHARED, "dedicated"], default=SHARED,
-                    help="regular_vox is generated; dedicated needs --dedicated")
-    ap.add_argument("--dedicated", type=Path, action="append", default=[],
-                    help="a reference mod (extracted folder, .zip or .7z) that already writes the "
-                         "target's dedicated char_<heister> bank")
     args = ap.parse_args(argv)
     for target in args.target or sorted(TARGETS):
-        if args.bank == SHARED:
-            print(write_shared(target).relative_to(ROOT).as_posix())
-            continue
-        if not args.dedicated:
-            raise SystemExit("--bank dedicated needs --dedicated <reference mod>")
-        for archive in args.dedicated:
-            print(write_dedicated(target, archive).relative_to(ROOT).as_posix())
+        print(write_shared(target).relative_to(ROOT).as_posix())
     return 0
 
 

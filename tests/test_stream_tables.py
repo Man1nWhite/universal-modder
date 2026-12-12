@@ -2,10 +2,9 @@
 
 A VO pack replaces a line by writing the file the game streams, so the only two things that
 decide whether a line is replaced are *the bank folder* the heister streams from and *the
-numeric id* of the line. `tools/build_stream_tables.py` writes the shared tables to
-`build/vo/` and keeps the measured dedicated table in `voice_lines_vox/shared/`; these tests keep
-them equal to the cut table and the picks, so a table cannot drift into a second, stale copy of
-the keying.
+numeric id* of the line. `tools/build_stream_tables.py` writes the shared table to `build/vo/`
+(untracked, generated on demand); these tests keep it equal to the ledger's picks, so a table
+cannot drift into a second, stale copy of the keying.
 
 The two facts these tests also pin, because both were inferred rather than read anywhere:
 
@@ -14,7 +13,7 @@ The two facts these tests also pin, because both were inferred rather than read 
 * a *dedicated* bank folder is `char_<module>` — `char_rust` for Rust, whose `robber` switch is
   `rb16`, and no documented folder at all for Old Hoxton (his packs are shared-bank packs).
 
-All of it reads tracked CSVs: no ffmpeg, no archives, no game install.
+All of it reads tracked files: the ledgers and the reference sheet — no ffmpeg, no archives, no game install.
 """
 from __future__ import annotations
 
@@ -29,7 +28,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import build_stream_tables as tables  # noqa: E402
 from vo import hila  # noqa: E402
 
-SHARED = ROOT / "voice_lines_vox" / "shared"
+
 
 
 def _rows(path: Path) -> list[dict]:
@@ -97,13 +96,12 @@ def test_the_bank_module_is_not_the_voice_switch():
     assert "char_" + tables.TARGETS["rust"]["voice"] not in tables.TARGETS["rust"]["bank"]
 
 
-def test_dedicated_ids_are_read_from_the_reference_inventory():
-    """The measured inventory is the canonical ID source; no reduced copy is tracked."""
-    inventory = _rows(ROOT / "voice_lines_vox/shared/reference_audio_inventory.csv")
-    rust = [r for r in inventory if r["character"] == "Rust" and r["archive_folder"] == "char_rust"]
-    assert len(rust) == len({r["id"] for r in rust}) == 1085
-    assert not (ROOT / "voice_lines_vox/shared/char_rust_dedicated.csv").exists()
-    assert {r["id"] for r in rust}.isdisjoint(
+def test_dedicated_ids_are_read_from_the_ledger():
+    """The measured 1,085 `char_rust` ids are the ledger's `char_rust` id rows; no reduced copy is tracked."""
+    inventory = _rows(ROOT / "voice_lines_vox" / "big_table_rust.csv")
+    rust = [r for r in inventory if r["bank"] == "char_rust" and r["stream_id"]]
+    assert len(rust) == len({r["stream_id"] for r in rust}) == 1085
+    assert {r["stream_id"] for r in rust}.isdisjoint(
         {line_id for line_id, _slot, _also in hila.load_ids()}
     )
 
@@ -116,7 +114,7 @@ def test_the_reference_and_the_per_heister_tables_name_the_tables_and_the_open_q
         for h in ("clover", "hila", "hoxton", "rust", "sydney")
     )
     both = reference + ledger
-    assert "reference_audio_inventory.csv" in both
+    assert "big_table_rust.csv" in both
     for target, cfg in tables.TARGETS.items():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target
@@ -143,8 +141,8 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
 
     docs = [
         ROOT / "tools" / "README.md",
+        ROOT / "voice_lines_vox" / "README.md",
         ROOT / "docs" / "pd2-las" / "DECISIONS.md",
-        ROOT / "voice_lines_vox" / "shared" / "sheets" / "README.md",
     ]
     for path in docs:
         text = path.read_text(encoding="utf-8")
