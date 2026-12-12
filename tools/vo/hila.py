@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[2]
 
 from . import clips as clips_mod
-from . import takes as takes_mod
+from . import ledger
 from .config import ExtraStreamBank, StreamMod
 from .takes import parse_splits
 
@@ -32,15 +32,14 @@ MIRA_2026_12_05_B3_ARCHIVE = ROOT / "references/voice/Mira 20261205 3.7z"
 #: batch 5 (2026-12-10): fresh takes for the seven Wwise-Vorbis slots the
 #: .stream layer cannot replace, i.e. the ids that only the BeardLib fallback voices
 MIRA_2026_12_10_ARCHIVE = ROOT / "references/voice/Mira 2026-12-10.7z"
-#: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs)
-MISSION_CUTS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_cuts.csv"
-MISSION_PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/mission_takes.csv"
+#: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs). D151: `packs/`
+#: is gone; the ledger carries both banks' takes, told apart by their `bank` column
 #: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
 SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
-PICKS = ROOT / "voice_lines_vox/packs/hila_miranda/takes.csv"
+LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
 FIT = ROOT / "build/vo/hila_intent_fit.csv"
-TR = ROOT / "voice_lines_vox/packs/hila_miranda/source_transcripts.csv"
+TR = ROOT / "voice_lines_vox/shared/source_transcripts.csv"
 BARK_MIN = 0.28
 BARK_MAX = 1.35
 HEAD_CUT = 0.95
@@ -69,7 +68,7 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
     "caution.watch": ("endgm2_warnings", "procer_cover_tutorial", "horcr1_ash"),
     "civ.dontmove": ("procer_vixen_briefing", "procer_vixen_intro", "bchlml_fatherfinal"),
     "civ.down": ("procer_vixen_briefing", "procer_vixen_intro"),
-    "civ.killthreat": ("procer_vixen_briefing", "bchlml_fatherfinal", "endgm2_boss"),
+    "civ.watch": ("procer_vixen_briefing", "bchlml_fatherfinal", "endgm2_boss"),
     "civ.nophone": ("procer_vixen_briefing", "procer_vixen_intro"),
     "civ.talk": ("procer_vixen_briefing", "prscva", "bchlml_fatherfinal"),
     "civ.ties": ("procer_vixen_briefing", "procer_cover_tutorial"),
@@ -125,7 +124,7 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
     "move.this_way": ("norvx_starter", "procer_cover_tutorial"),
     "move.up": ("procer_cover_tutorial",),
     "move.wrong_way": ("procer_cover_tutorial", "endgm2_warnings"),
-    "nade.generic": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
+    "nade.flash": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
     "nade.grenade": ("endgm2_boss", "endgm2_warnings"),
     "nade.smoke": ("endgm2_warnings", "omghub", "horcr1_husks"),
     "nade.tear": ("endgm2_warnings", "horcr1_husks", "horcr1_ash"),
@@ -146,56 +145,27 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
 
 
 def load_cuts():
+    """The id -> slot table. Kept for the fitting step; the build reads the ledger."""
     with CUTS.open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
-def load_picks() -> dict[str, list[dict]]:
-    """Hila's takes table as slot -> takes; every row is a slot take, no callouts."""
-    table = takes_mod.load_takes(PICKS)
-    if table.callouts:
-        bad = table.callouts[0]["intent_id"]
-        raise ValueError(f"invalid Miranda take: {bad!r}")
-    for slot, take_list in table.by_slot.items():
+def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]]:
+    """Hila's takes as slot -> takes, read from the ledger; every row is a slot take.
+
+    D151: the takes table is gone, the ledger is the only input. `rows` lets a caller pass the
+    subset it already read (a test, or `manifest_rows`), otherwise the whole ledger is read.
+    """
+    rows = ledger.read_ledger(CONFIG.ledger_csv) if rows is None else rows
+    by_slot = ledger.pools([r for r in rows if r["bank"] == ledger.bank_of(CONFIG.bank)])
+    for slot, take_list in by_slot.items():
         for row in take_list:
             for col in ("cut_line", "clip_text"):
                 if FORBIDDEN.search(row.get(col) or ""):
                     raise ValueError(
                         f"forbidden phrase in Miranda take {slot!r} ({col}): {row.get(col)!r}"
                     )
-    return table.by_slot
-
-
-def load_removed():
-    """slots the pack does not answer: semantic fit < 8, no take in either archive.
-
-    Stored as `status == "removed"` in `shared/slots.csv`; the builders refuse
-    to write those ids and leave them for the vanilla Hila line.
-    """
-    out = {}
-    if not SLOTS.is_file():
-        return out
-    with SLOTS.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r.get("slot") and (r.get("status") or "").strip() == "removed":
-                out[r["slot"]] = {**r, "reason": r.get("removed_reason", ""), "date": r.get("removed_date", "")}
-    return out
-
-
-def load_vanilla_ids() -> dict[str, str]:
-    """ids the pack leaves vanilla although their slot ships: id -> the reason.
-
-    The mirror of `vo.stream.load_vanilla_ids` for direct use (the workbook reads
-    the table through this); the suite pins the two as equal.
-    """
-    out: dict[str, str] = {}
-    for r in load_cuts():
-        if (r.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1"):
-            hila_id = r["id"].strip()
-            if hila_id in out:
-                raise SystemExit(f"{CUTS.name} names {hila_id} as left_vanilla twice")
-            out[hila_id] = (r.get("vanilla_reason") or "").strip()
-    return out
+    return by_slot
 
 
 def load_splits():
@@ -216,36 +186,31 @@ def load_splits():
 
 
 def load_ids() -> list[tuple[str, str, str]]:
-    """(id, slot, also_slots) per voice-line id, in id order.
+    """(id, slot, also_slots) per `regular_vox` id — the backend reader (D145).
 
-    Two ids answer two slots in the table; a file can only hold one line, so the
-    first row wins and the other slots are recorded in the manifest.
+    One implementation: this is `vo.stream.load_ids` on Hila's config, so the module
+    and the builder cannot read the table differently.
     """
-    rows = load_cuts()
-    if not rows:
-        raise SystemExit(f"no rows in {CUTS}")
-    chosen: dict[str, tuple[str, list[str]]] = {}
-    for r in rows:
-        hila_id, slot = r["id"].strip(), r["slot"].strip()
-        if not hila_id.isdigit():
-            raise SystemExit(f"not a numeric voice-line id: {hila_id!r}")
-        if not slot:
-            raise SystemExit(f"voice-line id {hila_id} names no slot")
-        if hila_id in chosen:
-            if slot not in chosen[hila_id][1]:
-                chosen[hila_id][1].append(slot)
-            continue
-        chosen[hila_id] = (slot, [])
-    return [(hila_id, slot, "|".join(also)) for hila_id, (slot, also) in sorted(chosen.items())]
+    from . import stream as stream_mod
+    return stream_mod.load_ids(CONFIG)
 
 
 def load_vorbis_ids() -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
-    return {
-        r["id"].strip(): (r.get("vorbis_note") or "").strip()
-        for r in load_cuts()
-        if (r.get("vorbis") or "").strip().lower() in ("true", "yes", "1")
-    }
+    from . import stream as stream_mod
+    return stream_mod.load_vorbis_ids(CONFIG)
+
+
+def load_vanilla_ids() -> dict[str, str]:
+    """ids the pack leaves vanilla although their slot ships: id -> the reason."""
+    from . import stream as stream_mod
+    return stream_mod.load_vanilla_ids(CONFIG)
+
+
+def load_removed() -> dict[str, dict]:
+    """Slots the pack does not answer (the ledger carries none)."""
+    from . import stream as stream_mod
+    return stream_mod.load_removed(CONFIG)
 
 
 def tokens_from_hint(hint: str):
@@ -421,35 +386,33 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
 
 def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: int,
            n_vanilla: int) -> str:
-    """The README.txt inside the zip; mission-bank counts come from the tracked tables."""
+    """The README.txt inside the zip.
+
+    D151: every count here comes from the ledger, not from `packs/` — the mission bank's
+    written/vanilla split off its own rows, the Vorbis fallback off the `hybrid` route.
+    """
     import csv as _csv
-    written = vanilla = mis_ids = reuse_ids = 0
-    mis_slots_set: set[str] = set()
-    with MISSION_CUTS.open(newline="", encoding="utf-8") as f:
-        for r in _csv.DictReader(f):
-            if (r.get("left_vanilla") or "").strip().lower() == "true":
-                vanilla += 1
-                continue
-            written += 1
-            if r["slot"].startswith("mission."):
-                mis_ids += 1
-                mis_slots_set.add(r["slot"])
-            else:
-                reuse_ids += 1
-    mis_written, mis_vanilla, mis_ids, mis_slots = written, vanilla, mis_ids, len(mis_slots_set)
+    from . import ledger as _ledger
+
+    rows = _ledger.read_ledger(CONFIG.ledger_csv)
+    # the mission bank's *ids*: its clip rows (D151) are its takes, not ids
+    mission = [r for r in rows
+               if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
+               and r["kind"] not in ("slot", "callout")] if CONFIG.extra_banks else []
+    mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
+    mis_vanilla = len(mission) - mis_written
+    mis_ids = sum(1 for r in mission
+                  if r["state"] != "left vanilla (unwritten)" and r["category"].startswith("mission."))
+    mis_slots = len({r["category"] for r in mission
+                     if r["state"] != "left vanilla (unwritten)" and r["category"].startswith("mission.")})
+    # the written ids whose slot is a shared `regular_vox` one, not a `mission.*` slot
+    reuse_ids = mis_written - mis_ids
     with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
         n_slots = sum(1 for _ in _csv.DictReader(f))
-    # the fallback ships one Ogg per take of the Vorbis-affected slots
-    vorbis_slots: set[str] = set()
-    with (ROOT / "voice_lines_vox/shared/cuts.csv").open(newline="", encoding="utf-8") as f:
-        for r in _csv.DictReader(f):
-            if (r.get("vorbis") or "").strip().lower() in ("true", "yes", "1"):
-                vorbis_slots.add(r["slot"])
-    n_ogg = 0
-    with PICKS.open(newline="", encoding="utf-8") as f:
-        for r in _csv.DictReader(f):
-            if r["slot"] in vorbis_slots:
-                n_ogg += 1
+    # the fallback ships one Ogg per take of a slot the vanilla bank streams as Wwise Vorbis
+    vorbis_slots = {r["category"] for r in rows if _ledger.route_of(r) == "hybrid"}
+    n_ogg = len({(r["category"], r["take_index"]) for r in rows
+                 if r["category"] in vorbis_slots and r["take_index"]})
     return f"""{INSTALL}
 
 WHAT IT IS
@@ -528,7 +491,7 @@ Source archives: references/voice/LAWSON VOICE (PAYDAY 2).7z,
   references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z,
   references/voice/Mira 20261205 3.7z, references/voice/Mira 2026-12-10.7z
   (the 866-ME2-ogg provenance archive was deleted 2026-12-11; 0 active ME2 OGGs were shipped)
-Mapping: voice_lines_vox/shared/cuts.csv, voice_lines_vox/packs/hila_miranda/mission_cuts.csv
+Mapping: the per-id ledger voice_lines_vox/big_table_hila.csv (packs/ retired, D151)
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
 """
@@ -582,7 +545,7 @@ PATTERNS: dict[str, list[tuple[str, float]]] = {
     "caution.watch": [r"\b(look out|watch (out|it|what)|careful|don'?t take any chances)\b"],
     "civ.dontmove": [r"\b(don'?t move|hold still|stay where)\b"],
     "civ.down": [r"\b(get down|stay down|down,? now|hit the floor)\b"],
-    "civ.killthreat": [r"\b(i'?ll kill|destroy you|you(?:'re| are) dead)\b"],
+    "civ.watch": [r"\b(i'?ll kill|destroy you|you(?:'re| are) dead)\b"],
     "civ.nophone": [r"\b(no (calls|phones)|don'?t (call|radio))\b"],
     "civ.talk": [r"\b(talk|tell me|answer me|what happened)\b"],
     "civ.ties": [r"\b(tie|restrain|cuff them)\b"],
@@ -638,7 +601,7 @@ PATTERNS: dict[str, list[tuple[str, float]]] = {
     "move.this_way": [r"\b(this way|come on)\b"],
     "move.up": [r"\b(up (the|there)|move up|upstairs)\b"],
     "move.wrong_way": [r"\b(wrong way|turn back)\b"],
-    "nade.generic": [r"\b(grenade|fire in the hole|explos)\b"],
+    "nade.flash": [r"\b(flashbang?|blinded|can't see|eyes)\b"],
     "nade.grenade": [r"\bgrenade\b"],
     "nade.smoke": [r"\bsmoke\b"],
     "nade.tear": [r"\b(tear gas|gas)\b"],
@@ -816,8 +779,7 @@ def fit() -> int:
 
     # leftover short combat barks for unmatched slots (still better than silence);
     # the slots themselves are walked in `slots` order below, and every one of them
-    # is pinned in voice_lines_vox/packs/hila_miranda/takes.csv, so this is a
-    # last-resort fill only.
+    # is pinned in the ledger's `regular_vox` rows (D151), so this is a last-resort fill only.
     extras = []
     for r in trans:
         full = (r["corrected_transcript"] or "").strip()
@@ -921,9 +883,9 @@ def refresh_pieces(out: Path | None = None) -> int:
 
 CONFIG = StreamMod(
     name="hila",
-    takes_csv=PICKS,
+    ledger_csv=LEDGER,
+    takes_csv=LEDGER,  # D151: derived — the ledger is the only takes input
     out_zip=DEFAULT_OUT,
-    cuts_csv=CUTS,
     slots_csv=SLOTS,
     pieces_csv=PIECES,
     fit_csv=FIT,
@@ -953,8 +915,6 @@ CONFIG = StreamMod(
     extra_banks=(
         ExtraStreamBank(
             bank="soundbanks/streamed/robbers_mission_gen",
-            cuts_csv=MISSION_CUTS,
-            takes_csv=MISSION_PICKS,
             manifest_name="hila_mission_stream_map.csv",
         ),
     ),

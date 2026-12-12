@@ -33,114 +33,78 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
 import wwise_ima  # noqa: E402
 
-from . import clips, geralt
+from . import clips, geralt, ledger
 from . import takes as takes_mod
 from .config import ExtraStreamBank, StreamMod
 
 
-def _table_name(cfg: StreamMod, optional: Path | None, fallback: Path) -> str:
-    """The configured sidecar's name, or the table used when that option is absent."""
-    return (optional or fallback).name
+#: set while the generator is re-emitting a ledger: reads then tolerate a narrower old header
+_LEDGER_WRITE = False
 
 
-def load_cuts(cfg: StreamMod) -> list[dict]:
-    """The raw voice-line id -> slot rows, in table order."""
-    with cfg.cuts_csv.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+def _ledger_rows(cfg: StreamMod) -> list[dict]:
+    """The mod's ledger rows for the bank this pack writes, in id order.
+
+    The ledger is the build input (D145): it states, per id, the take that id plays
+    and whether it ships at all. Nothing here re-derives the deal.
+    """
+    return [r for r in ledger.read_ledger(cfg.ledger_csv, write=_LEDGER_WRITE)
+            if r["bank"] == ledger.bank_of(cfg.bank)]
 
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
-    """(id, slot, also_slots) per voice-line id, in id order.
-
-    Two ids may answer two slots in the table; a file can only hold one line,
-    so the first row wins and the other slots are recorded in the manifest.
-    """
-    rows = load_cuts(cfg)
+    """(id, slot, also_slots) per voice-line id, in the ledger's id order."""
+    rows = _ledger_rows(cfg)
     if not rows:
-        raise SystemExit(f"no rows in {cfg.cuts_csv}")
-    chosen: dict[str, tuple[str, list[str]]] = {}
-    for r in rows:
-        line_id, slot = r[cfg.csv_id_column].strip(), r["slot"].strip()
+        raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
+    out: list[tuple[str, str, str]] = []
+    for r in sorted(rows, key=lambda r: r["stream_id"]):
+        line_id, slot = r["stream_id"].strip(), r["category"].strip()
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
         if not slot:
             raise SystemExit(f"voice-line id {line_id} names no slot")
-        if line_id in chosen:
-            if slot not in chosen[line_id][1]:
-                chosen[line_id][1].append(slot)
-            continue
-        chosen[line_id] = (slot, [])
-    return [(line_id, slot, "|".join(also)) for line_id, (slot, also) in sorted(chosen.items())]
+        out.append((line_id, slot, ""))
+    return out
 
 
 def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
-    if cfg.vorbis_csv is not None:
-        if not cfg.vorbis_csv.is_file():
-            raise SystemExit(f"missing {cfg.vorbis_csv} (the ids an ADPCM .stream cannot replace)")
-        with cfg.vorbis_csv.open(newline="", encoding="utf-8") as f:
-            return {r[cfg.csv_id_column].strip(): (r.get("note") or "").strip() for r in csv.DictReader(f)}
-    return {
-        r[cfg.csv_id_column].strip(): (r.get("vorbis_note") or "").strip()
-        for r in load_cuts(cfg)
-        if (r.get("vorbis") or "").strip().lower() in ("true", "yes", "1")
-    }
-
-
-def load_removed(cfg: StreamMod) -> dict[str, dict]:
-    """Slots the pack does not answer, left for the vanilla line (missing file: none)."""
-    out: dict[str, dict] = {}
-    if cfg.removed_csv is not None:
-        if not cfg.removed_csv.is_file():
-            return out
-        with cfg.removed_csv.open(newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                if r.get("slot"):
-                    out[r["slot"]] = r
-        return out
-    if not cfg.slots_csv.is_file():
-        return out
-    with cfg.slots_csv.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if r.get("slot") and (r.get("status") or "").strip() == "removed":
-                out[r["slot"]] = {**r, "reason": r.get("removed_reason", ""), "date": r.get("removed_date", "")}
+    out = {}
+    for r in _ledger_rows(cfg):
+        if ledger.route_of(r) == "hybrid":
+            out[r["stream_id"]] = r["notes"]
     return out
 
 
-def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
-    """Ids the pack leaves vanilla although their slot ships: id -> the reason.
+def load_removed(cfg: StreamMod) -> dict[str, dict]:
+    """Slots the pack does not answer, left for the vanilla line (none in the ledger)."""
+    return {}
 
-    A slot answers every id routed to it with one clip, so an id whose own line
-    means something else than that clip (a keyword collision, say) would play a
-    wrong line; the table names those ids and the vanilla line plays instead.
-    """
+
+def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
+    """Ids the pack leaves vanilla although their slot ships: id -> the reason."""
     out: dict[str, str] = {}
-    if cfg.vanilla_csv is not None:
-        if not cfg.vanilla_csv.is_file():
-            return out
-        with cfg.vanilla_csv.open(newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                line_id = r[cfg.csv_id_column].strip()
-                if line_id in out:
-                    raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} names {line_id} twice")
-                out[line_id] = (r.get("reason") or "").strip()
-        return out
-    for r in load_cuts(cfg):
-        if (r.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1"):
-            line_id = r[cfg.csv_id_column].strip()
+    for r in _ledger_rows(cfg):
+        if r["state"] == "left vanilla (unwritten)":
+            line_id = r["stream_id"]
             if line_id in out:
-                raise SystemExit(f"{cfg.cuts_csv.name} names {line_id} as left_vanilla twice")
-            out[line_id] = (r.get("vanilla_reason") or "").strip()
+                raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as left_vanilla twice")
+            out[line_id] = r["notes"] or "left vanilla"
     return out
 
 
 def load_picks(cfg: StreamMod) -> dict[str, list[dict]]:
-    """The mod's takes table as slot -> takes; a callout row cannot key an id."""
-    table = takes_mod.load_takes(cfg.takes_csv)
-    if table.callouts:
-        bad = table.callouts[0]["slot"]
-        raise ValueError(f"invalid {cfg.name} take: {bad!r}")
-    return table.by_slot
+    """This bank's take pools, read from the ledger (D151: nothing reads `packs/` to build)."""
+    return ledger.pools(_ledger_rows(cfg))
+
+
+def asserted_take(row: dict) -> int:
+    """The take index the ledger asserts for this id (1-based, into the slot's pool)."""
+    cell = (row.get("take_index") or "").strip()
+    if not cell:
+        raise SystemExit(f"{row['stream_id']}: the ledger says it ships but names no take")
+    return int(cell)
 
 
 def cut_clip(cfg: StreamMod, slot: str, pick: dict, by_base: dict[str, str],
@@ -160,7 +124,7 @@ def cut_clip(cfg: StreamMod, slot: str, pick: dict, by_base: dict[str, str],
     else:
         start, end = float(pick["t_start"]), float(pick["t_end"])
         if end <= start:
-            raise SystemExit(f"{slot}: {cfg.takes_csv.name} has no usable range for {path}")
+            raise SystemExit(f"{slot}: {cfg.ledger_csv.name} has no usable range for {path}")
         dest = work / f"{Path(base).stem}_p{start:.2f}-{end:.2f}.ogg"
         clips.cut_ogg(src, start, end, dest, ff)
     if normalize:
@@ -215,58 +179,73 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     slots = {slot for _id, slot, _also in ids}
     unpicked = sorted(slots - picks.keys() - remove_slots)
     if unpicked:
-        raise SystemExit(f"slots without a clip in {cfg.takes_csv.name}: " + ", ".join(unpicked))
+        raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
     unknown = sorted(vorbis.keys() - {line_id for line_id, _s, _a in ids})
     if unknown:
-        raise SystemExit(f"{_table_name(cfg, cfg.vorbis_csv, cfg.cuts_csv)} names ids that are not in the cuts table: "
+        raise SystemExit(f"{cfg.ledger_csv.name} names Vorbis ids the ledger does not carry: "
                          + ", ".join(unknown))
     slot_of = {line_id: slot for line_id, slot, _also in ids}
     unknown_vanilla = sorted(vanilla.keys() - slot_of.keys())
     if unknown_vanilla:
-        raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} names ids that are not in the cuts table: "
+        raise SystemExit(f"{cfg.ledger_csv.name} names vanilla ids the ledger does not carry: "
                          + ", ".join(unknown_vanilla))
     # a vanilla id under a removed slot, or a Vorbis id, is already vanilla: the table would
     # claim a decision the pack makes anyway
     redundant = sorted(line_id for line_id in vanilla
                        if line_id in vorbis or slot_of[line_id] in remove_slots)
     if redundant:
-        raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} names ids the pack already leaves vanilla: "
+        raise SystemExit(f"{cfg.ledger_csv.name} marks ids as vanilla that are vanilla anyway: "
                          + ", ".join(redundant))
     silent = sorted(line_id for line_id, reason in vanilla.items() if not reason)
     if silent:
-        raise SystemExit(f"{_table_name(cfg, cfg.vanilla_csv, cfg.cuts_csv)} leaves ids without a reason: " + ", ".join(silent))
+        raise SystemExit(f"{cfg.ledger_csv.name} leaves ids without a reason: " + ", ".join(silent))
 
-    # Load any auxiliary stream banks (e.g. robbers_mission_gen) and verify their slots/takes.
+    # Auxiliary stream banks (e.g. robbers_mission_gen): ids, vanilla flags and the
+    # per-id take all come from the ledger; only the take clips come from their table.
+    ledger_rows = ledger.read_ledger(cfg.ledger_csv)
     extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, list[dict]], dict[str, str]]] = []
     for eb in cfg.extra_banks:
-        with eb.cuts_csv.open(newline="", encoding="utf-8") as f:
-            eb_rows = list(csv.DictReader(f))
+        # the bank's id rows; its clip rows (D151) are take data, not ids
+        eb_rows = [r for r in ledger_rows if r["bank"] == ledger.bank_of(eb.bank)
+                   and r["kind"] not in ("slot", "callout")]
         if not eb_rows:
-            raise SystemExit(f"no rows in {eb.cuts_csv}")
+            raise SystemExit(f"no {ledger.bank_of(eb.bank)} rows in {cfg.ledger_csv.name}")
         seen_eb: set[str] = set()
         eb_vanilla: dict[str, str] = {}
         for r in eb_rows:
-            eid = r[cfg.csv_id_column].strip()
+            eid = r["stream_id"].strip()
             if not eid.isdigit() or eid in seen_eb:
-                raise SystemExit(f"{eb.cuts_csv.name}: invalid or duplicate id {eid!r}")
+                raise SystemExit(f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}")
             seen_eb.add(eid)
-            if (r.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1"):
-                reason = (r.get("vanilla_reason") or "").strip()
+            if r["state"] == "left vanilla (unwritten)":
+                reason = (r.get("notes") or "").strip()
                 if not reason:
-                    raise SystemExit(f"{eb.cuts_csv.name}: left_vanilla id {eid} has no reason")
+                    raise SystemExit(f"{cfg.ledger_csv.name}: left-vanilla id {eid} has no reason")
                 eb_vanilla[eid] = reason
-        eb_table = takes_mod.load_takes(eb.takes_csv)
-        if eb_table.callouts:
-            raise ValueError(f"invalid {eb.takes_csv.name} take: {eb_table.callouts[0]['slot']!r}")
-        eb_picks = eb_table.by_slot
-        overlap_slots = sorted(set(eb_picks) & set(picks))
-        if overlap_slots:
-            raise SystemExit(f"{eb.takes_csv.name} duplicates primary slots: {', '.join(overlap_slots)}")
-        eb_live_slots = {r["slot"].strip() for r in eb_rows if r[cfg.csv_id_column].strip() not in eb_vanilla}
-        eb_unpicked = sorted(eb_live_slots - eb_picks.keys() - (picks.keys() - remove_slots))
+        eb_picks = ledger.pools([r for r in ledger_rows
+                                 if r["bank"] == ledger.bank_of(eb.bank)])
+        # An auxiliary bank may name a slot the primary bank also voices: its ids then deal the
+        # same pool (the mission bank's `ack.copy` and the main bank's are one pool). What it may
+        # not do is claim a *different* pool under the same name, which would build two clips for
+        # one slot and ship whichever won.
+        # An auxiliary bank may voice a slot the primary bank also voices: it deals the same pool
+        # to fewer ids, so its own rows are a PREFIX of the primary pool. What it may not do is
+        # claim different clips under the same slot name, which would build one slot twice.
+        def _clips(pool):
+            return [(t["source_file"], t["t_start"], t["t_end"]) for t in pool]
+
+        divergent = sorted(slot for slot in set(eb_picks) & set(picks)
+                           if _clips(picks[slot])[:len(eb_picks[slot])] != _clips(eb_picks[slot]))
+        if divergent:
+            raise SystemExit(f"the {ledger.bank_of(eb.bank)} bank gives a different pool than the "
+                             f"primary bank for: " + ", ".join(divergent))
+        eb_live_slots = {r["category"].strip() for r in eb_rows if r["stream_id"] not in eb_vanilla}
+        eb_unpicked = sorted(slot for slot in eb_live_slots
+                             if slot not in eb_picks and slot not in picks)
         if eb_unpicked:
-            raise SystemExit(f"{eb.cuts_csv.name} slots without takes: {', '.join(eb_unpicked)}")
-        extra_loaded.append((eb, sorted(eb_rows, key=lambda r: r[cfg.csv_id_column].strip()), eb_picks, eb_vanilla))
+            raise SystemExit(f"{cfg.ledger_csv.name} names {ledger.bank_of(eb.bank)} slots without takes: "
+                             + ", ".join(eb_unpicked))
+        extra_loaded.append((eb, sorted(eb_rows, key=lambda r: r["stream_id"]), eb_picks, eb_vanilla))
 
     # The context manager cleans the scratch tree deterministically, even on error;
     # a bare TemporaryDirectory() leaked it until interpreter shutdown.
@@ -315,7 +294,12 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             if line_id in vorbis and slot not in remove_slots and slot in live
         }) if cfg.beardlib_vorbis_prefix and not include_vorbis_ids else []
         vorbis_slot_set = set(vorbis_slots)
-        combined_live = {**live, **all_extra_takes}
+        # an auxiliary bank's own pool wins for the slots it voices: its ids deal that pool, and
+        # its rows are a prefix of the primary pool, so the longer of the two is the right size
+        combined_live = dict(live)
+        for slot, pool in all_extra_takes.items():
+            if len(pool) >= len(combined_live.get(slot, [])):
+                combined_live[slot] = pool
         for slot in sorted(combined_live):
             for take_number, take in enumerate(combined_live[slot], 1):
                 dest, start, end = cut_clip(cfg, f"{slot} take {take_number}", take, by_base,
@@ -393,16 +377,14 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         seconds = 0.0
         removed_ids = 0
         vanilla_ids = 0
-        # A slot's takes cycle across its ids in id order, so a repeated bark varies
-        # instead of replaying one clip; the ids are sorted, so the deal is stable.
-        # An id that is not written takes no take: only a written id consumes one.
-        dealt: dict[str, int] = {}
+        # The per-id deal is the ledger's: it states the take each id plays (D145), so the
+        # build applies an assignment instead of re-deriving one. An id that does not ship
+        # names no take.
+        asserted = {r["stream_id"]: r for r in ledger_rows if r["bank"] == ledger.bank_of(cfg.bank)}
         for line_id, slot, also in ids:
             takes = live.get(slot) or picks.get(slot) or []
             written = slot not in remove_slots and line_id not in vanilla
-            assigned_take: int | str = dealt.get(slot, 0) % len(takes) + 1 if takes and written else ""
-            if takes and written:
-                dealt[slot] = dealt.get(slot, 0) + 1
+            assigned_take: int | str = asserted_take(asserted[line_id]) if written else ""
             if slot in remove_slots:
                 removed_ids += 1
                 skipped = cfg.removed_note
@@ -437,19 +419,17 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             ew = csv.writer(em, lineterminator="\n")
             ew.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
                          "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
-            eb_dealt: dict[str, int] = {}
             eb_written = 0
             eb_sec = 0.0
             for r in eb_rows:
-                eid = r[cfg.csv_id_column].strip()
-                slot = r["slot"].strip()
+                eid = r["stream_id"].strip()
+                slot = r["category"].strip()
                 if eid in eb_vanilla:
                     skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
                     ew.writerow([eid, slot, "", "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
                     continue
                 slot_takes = eb_picks.get(slot) or live[slot]
-                t_idx = eb_dealt.get(slot, 0) % len(slot_takes) + 1
-                eb_dealt[slot] = eb_dealt.get(slot, 0) + 1
+                t_idx = asserted_take(r)
                 blob, start, end, clip_s, frames = clip[(slot, t_idx)]
                 files[f"{install}{eb.bank}/{eid}.stream"] = blob
                 eb_written += 1

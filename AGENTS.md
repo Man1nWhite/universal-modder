@@ -21,12 +21,12 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
 - No `make` (native Windows)? `python tools/tasks.py <target>` runs the same targets (a test keeps the lists equal).
 - A rebuilt pack needs no document edited: commit the zip with its `.sha256` (`status` prints it if
   the builder writes the sidecar itself; `make -sC tools/pd2-las status` is the check).
-- A strange git state (local `HEAD` behind the pushed branch) is not a reason for `git reset --hard` or
-  `git checkout -- dist`: both discard work that was never pushed. `git status` and
-  `git log origin/<branch>..HEAD` must first show nothing local the remote lacks; then
-  `git fetch` + `git reset --hard origin/<branch>` is the way back (a restarted sandbox needs only
-  `make -sC tools/pd2-las env`).
-
+- A strange git state (`HEAD` behind the branch, uncommitted work, "deleted" `dist/`) is **never** a
+  reason for `git reset --hard`, `git checkout -- .` or `git clean -fd`: each discards unpushed work,
+  and one has already cost this repo commits. Recover with `git fetch`, `git stash push -u`, `git
+  rebase origin/<branch>`, `git stash pop`; reset only once `git log origin/<branch>..HEAD` is empty
+  *and* a stash holds every edit. Generated tables are rebuilt, not merged. Lost only
+  `.venv`/`dist/`? `make -sC tools/pd2-las env`. (D148.)
 ## Modding any other game
 `skills/mod-any-game/SKILL.md` is the loop: intake → recon → route → lab (backups) → source of truth →
 vertical slice → assets → verify in the real game → showcase → publish. Search the knowledge base first

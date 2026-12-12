@@ -23,7 +23,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo import geralt, hila, takes  # noqa: E402
+from vo import geralt, hila, ledger, takes  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
 
 #: a Wwise event name: lowercase, no spaces, may carry a `_sin`/`_plu`/`_any` suffix
@@ -36,7 +36,7 @@ EXPECT = {
                        "assault.retreat": 5,
                        "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
                        "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
-                       "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 2,
+                       "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 3,
                        "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
                        "mark.camera": 2, "mark.captain": 2, "mark.cloaker": 5,
                        "mark.dozer": 7, "mark.generic": 2,
@@ -45,18 +45,18 @@ EXPECT = {
                        "move.generic": 2, "move.go": 6, "move.hold": 3,
                        "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                        "move.right": 2, "move.up": 3, "move.wrong_way": 3,
-                       "nade.generic": 2, "nade.grenade": 4, "revive.hold": 5,
+                       "nade.flash": 2, "nade.grenade": 4, "revive.hold": 4,
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
     "geralt": {"rows": 187, "slots": 58,
                "pools": {
                    "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 5,
-                   "civ.down": 3, "civ.killthreat": 3,
+                   "civ.down": 3, "civ.watch": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
-                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 7,
+                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 4,
                    "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
                    "move.go": 3, "move.hold": 2, "move.in": 2,
                    "move.left": 2, "move.right": 2, "move.up": 2,
@@ -74,22 +74,28 @@ def _columns_and_rows(path: Path):
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
-def test_every_takes_table_starts_with_the_core_columns(mod):
-    columns, _rows = _columns_and_rows(CONFIGS[mod].takes_csv)
-    assert columns[:len(takes.CORE_SCHEMA)] == takes.CORE_SCHEMA
+def test_every_mod_reads_its_takes_off_the_ledger(mod):
+    """D151: `packs/` is retired, so `takes_csv` names the ledger, not a takes table."""
+    cfg = CONFIGS[mod]
+    assert cfg.takes_csv == cfg.ledger_csv
+    assert cfg.takes_csv.name == f"big_table_{mod if mod != 'geralt' else 'rust'}.csv"
+    columns, _rows = _columns_and_rows(cfg.takes_csv)
+    assert columns == ledger.FIELDS
 
 
-def test_hila_and_geralt_keep_their_route_schemas():
-    """Hila uses the 18-col core stream schema; Geralt uses the 23-col BeardLib schema."""
-    hila_cols, _ = _columns_and_rows(hila.CONFIG.takes_csv)
-    geralt_cols, _ = _columns_and_rows(geralt.CONFIG.takes_csv)
-    assert hila_cols == takes.CORE_SCHEMA
-    assert geralt_cols == takes.BEARDLIB_SCHEMA
+def test_hila_and_geralt_project_onto_their_route_schemas():
+    """Hila projects onto the 18-col core stream schema; Geralt onto the 23-col BeardLib one."""
+    assert list(takes.load_takes(hila.CONFIG.takes_csv).rows[0])[:len(takes.CORE_SCHEMA)] \
+        == takes.CORE_SCHEMA
+    geralt_rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
+    assert list(geralt_rows[0])[:len(takes.BEARDLIB_SCHEMA)] == takes.BEARDLIB_SCHEMA
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
 def test_row_slot_and_pool_counts(mod):
-    table = takes.load_takes(CONFIGS[mod].takes_csv)
+    # every recorded take, including the BeardLib ones no event reaches (`cop.drop`)
+    table = (takes.load_takes(CONFIGS[mod].takes_csv, bank="char_rust") if mod == "geralt"
+             else takes.load_takes(CONFIGS[mod].takes_csv))
     want = EXPECT[mod]
     assert len(table.rows) == want["rows"]
     assert len(table.by_slot) == want["slots"]
@@ -102,7 +108,7 @@ def test_row_slot_and_pool_counts(mod):
 def test_take_index_is_gapless_per_slot_in_row_order(mod):
     """`load_takes` raises on a gap, so a loaded table proves it; the take dicts
     still have to join back to their rows (source, window, wording)."""
-    table = takes.load_takes(CONFIGS[mod].takes_csv)
+    table = takes.load_takes(CONFIGS[mod].takes_csv, beardlib=(mod == "geralt"))
     for row in table.rows:
         if row["kind"] != "slot":
             continue
@@ -118,7 +124,7 @@ def test_a_take_window_is_a_positive_window(mod):
     A spliced take leaves `t_start`/`t_end` empty: the window is the span its
     splits cover, which is what the builders cut. Both forms have to be real.
     """
-    table = takes.load_takes(CONFIGS[mod].takes_csv)
+    table = takes.load_takes(CONFIGS[mod].takes_csv, beardlib=(mod == "geralt"))
     for row in table.rows:
         slot = row["slot"]
         ranges = takes.parse_splits(row.get("splits") or "")
@@ -135,10 +141,9 @@ def test_a_take_window_is_a_positive_window(mod):
 
 def test_hila_rows_join_the_shared_event_table():
     """Hila's core takes table carries no BeardLib routing and every slot resolves in shared/slots.csv."""
-    columns, rows = _columns_and_rows(hila.CONFIG.takes_csv)
-    assert columns == takes.CORE_SCHEMA
     events = takes.load_slot_events()
     picks = hila.load_picks()
+    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
     assert not takes.load_takes(hila.CONFIG.takes_csv).callouts
     for row in rows:
         assert row["kind"] == "slot"
@@ -158,7 +163,7 @@ def test_hila_rows_join_the_shared_event_table():
 
 def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     cfg = geralt.CONFIG
-    table = takes.load_takes(cfg.takes_csv)
+    table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
     assert len(table.rows) == 187
 
@@ -174,10 +179,14 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     assert sum("-2026-" in r["source_file"] for r in table.rows) == 93
 
     slot_events = takes.load_slot_events()
+    # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as
+    # BeardLib callout groups (the event v51 they answer is a group, not a numeric id)
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len(slot_rows) == 135
+    assert len(slot_rows) == 132
+    # `loot.secured` still has four takes, so the distinct shared-slot count does not move
     assert len({r["slot"] for r in slot_rows}) == 58
-    assert len(table.callouts) == 52
+    # ... and the three that left it became callout rows, so the callout pools all keep their size
+    assert len(table.callouts) == 55
     assert len({r["slot"] for r in table.callouts}) == 30
 
     by_intent: dict[str, list[dict]] = {}
@@ -237,8 +246,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     """Every take carries its in-table Whisper verification columns and source transcript cleanly.
 
     `tools/verify_vo_whisper.py` decoded every `.stream` in the tracked pack and
-    wrote Whisper small verification columns directly into
-    `voice_lines_vox/packs/hila_miranda/takes.csv`.
+    wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
+    (D151; the verdicts now live in `voice_lines_vox/big_table_hila.csv`).
     """
     with hila.TR.open(newline="", encoding="utf-8") as f:
         transcripts = {r["source_file"]: r for r in csv.DictReader(f)}
@@ -249,7 +258,8 @@ def test_hila_whisper_report_is_recorded_per_take():
             key = (slot, str(take_index))
             # three D141 Dozer takes are hand-held at PARTIAL with the machine's
             # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
-            assert row["verdict"] in {"MATCH", "PARTIAL"}, key
+            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
+            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             heard = row["whisper_transcript"]
             source = transcripts.get(row["source_file"])
             if source:
@@ -296,7 +306,7 @@ def test_hila_whisper_report_is_recorded_per_take():
                 }
                 assert row["clip_text"] == homophones.get(key, heard), key
 
-    mission_table = takes.load_takes(hila.MISSION_PICKS)
+    mission_table = takes.load_takes(hila.CONFIG.ledger_csv, bank="robbers_mission_gen")
     assert len(mission_table.rows) == 67
     assert len(mission_table.by_slot) == 41
     mis_homophones = {
@@ -316,7 +326,8 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in mission_table.by_slot.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            assert row["verdict"] in {"MATCH", "PARTIAL"}, key
+            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
+            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             assert row["clip_text"] == mis_homophones.get(key, row["whisper_transcript"]), key
 
 
@@ -392,7 +403,7 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
     threat_slots = {
         "civ.dontmove": ("f03b_any",),
         "civ.down": ("f03a_sin", "f03a_plu", "f02x_sin", "f02x_plu", "f02b_sin"),
-        "civ.killthreat": ("g27",),
+        "civ.watch": ("g27",),
     }
     for slot, events in threat_slots.items():
         rows = table.by_slot[slot]
@@ -424,3 +435,105 @@ def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
     assert not [r for r in picks["call_teammate.hey_you"] if "Lira" in (r["clip_text"] or "")]
     assert "call_teammate.clover" not in hila.PATTERNS
     assert "f21n_sin" in takes.load_slot_events()["move.follow"]
+
+
+def test_a_take_answers_the_event_its_slot_names_not_only_its_pool():
+    """D149: a line filed under a slot whose event it does not answer is moved, not documented.
+
+    `loot.secured` is p27 "Loot Bag Secured" / p28 "That's all the loot bags", so it may confirm a
+    bag; ordering the crew to grab one answers v51 and belongs to `callout.loot_move`. The three
+    «Хватай это…» takes used to ship as p27/p28 confirmations, so a secured-bag event played
+    "Grab this shit!".
+    """
+    from vo.pack_slots import MOVES, apply_moves  # noqa: E402
+
+    rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
+    confirmed = {r["clip_text"] for r in rows if r["slot"] == "loot.secured"}
+    assert confirmed == {"Это всё!", "Это все сумки!", "Доставлено!"}
+    moved = {r["clip_text"] for r in rows if r["slot"] == "callout.loot_move"}
+    assert {"Хватай это всё!", "Хватай это дерьмо!", "Вынесем это дерьмо!"} <= moved
+
+    # a BeardLib callout row is routed by its own event, and a move must re-derive that plus the
+    # sound id / ogg name, or the take keeps answering the event it was moved off
+    for row in rows:
+        if row["slot"] in ("loot.secured", "callout.loot_move"):
+            expected = "v51" if row["slot"] == "callout.loot_move" else "p27|p28"
+            assert row["event_ids"] == expected, row["source_file"]
+            assert row["kind"] == ("callout" if row["slot"] == "callout.loot_move" else "slot")
+
+    # the remap is idempotent, and every declared move names a real row
+    live = {(r["slot"], r["source_file"]) for r in rows}
+    slot_events = takes.load_slot_events()
+    for (slot, source), dest in MOVES["rust_geralt"].items():
+        # applied or not, the recording has to exist on exactly one of the two sides
+        assert (slot, source) in live or (dest, source) in live, \
+            f"declared move names a recording that is in neither slot: {source}"
+        assert dest in slot_events or dest.startswith(("callout.", "mission."))
+    assert apply_moves("rust_geralt", [dict(r) for r in rows], slot_events) == 0
+
+
+def test_a_duplicate_take_is_not_a_mis_file_and_must_not_be_dropped():
+    """D149: four Miranda recordings ship under two slots each, on purpose.
+
+    They look like mis-files, but each of those slots carries its own ids and the builder deals
+    them across the pool. Dropping the duplicate was tried: the emptied slot emitted id rows with
+    no take and the builder shipped those ids silent. So the duplicate stays, and the audit says so.
+    """
+    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
+    by_source: dict[str, set[str]] = {}
+    for row in rows:
+        by_source.setdefault(row["source_file"], set()).add(row["slot"])
+    shared = {src: slots for src, slots in by_source.items() if len(slots) > 1}
+    assert len(shared) == 4
+    assert {frozenset(v) for v in shared.values()} == {
+        frozenset({"downed.need_help", "downed.want_fight"}),
+        frozenset({"inspire.move", "inspire.run"}),
+        frozenset({"mark.camera", "mark.generic"}),
+    }
+
+
+def test_a_misnamed_slot_is_renamed_not_repopulated():
+    """D150: three slots were named after a neighbouring bark while their ids were right.
+
+    g27 on the reference sheet is "Watch the Civilians", and both packs answered it with a line
+    about watching the civilians, but the slot was called `civ.killthreat` with the `cut_line`
+    "Bunker down" (a `civ.down` bark) and the token `intimidate_civilian`. g41x is FLASHBANG and
+    was called `nade.generic`. Renaming re-keys the ids and takes together, so nothing goes silent —
+    unlike a take-level move into an emptied pool.
+    """
+    slot_events = takes.load_slot_events()
+    assert "civ.killthreat" not in slot_events and "nade.generic" not in slot_events
+    assert slot_events["civ.watch"] == ["g27"]
+    assert slot_events["nade.flash"] == ["g41x_any"]
+
+    # the sheet names the event, so the slot's own `cut_line` has to agree with it
+    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
+        slot_rows = {r["slot"]: r for r in csv.DictReader(f)}
+    assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
+    assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
+
+    # both packs and the Rust id table were re-keyed together: no row is left on the old name
+    for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv,
+                 ROOT / "voice_lines_vox/big_table_rust.csv"):
+        with path.open(newline="", encoding="utf-8") as f:
+            names = {r.get("slot") for r in csv.DictReader(f)}
+        assert not names & {"civ.killthreat", "nade.generic"}, path.name
+
+    # g27's intent is watching civilians, which is `civ.ties`' token, not a hostage order
+    with (ROOT / "voice_lines_vox/big_table_rust.csv").open(newline="", encoding="utf-8") as f:
+        tokens = {r["category"]: r["intent"] for r in csv.DictReader(f) if r["intent"]}
+    assert tokens["civ.watch"] == tokens["civ.ties"] == "watch_civs"
+
+
+def test_the_inspire_surge_take_is_not_a_revive_hold():
+    """D150: `revive.hold` is r02a "on my way" (g09 comes through `inspire.run`).
+
+    "Pull yourself together! You've been through worse!" urges a *downed* teammate up, which is the
+    f36x Inspire surge, so it belongs with "Get up! Back in the fight!" on `inspire.get_up`.
+    """
+    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
+    surge = [r["clip_text"] for r in rows if r["slot"] == "inspire.get_up"]
+    assert "Get up and walk it off, you cry baby!" in surge
+    holds = [r["clip_text"] for r in rows if r["slot"] == "revive.hold"]
+    assert not any("Pull yourself together" in t for t in holds)
+    assert len(holds) == 4

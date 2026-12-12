@@ -20,7 +20,8 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import takes  # noqa: E402
 
 BOOLS = {"true", "false"}
-VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW"}
+VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
+            "HOMOPHONE"}
 
 EXPECTED_CSVS = {
     # the per-id ledger, one file per kept heister (the combined ledger is retired)
@@ -29,6 +30,8 @@ EXPECTED_CSVS = {
     "big_table_hoxton.csv",
     "big_table_rust.csv",
     "big_table_sydney.csv",
+    # the per-slot reading of every take against its event (D147), generated not hand-edited
+    "intent_audit.csv",
     "shared/cuts.csv",
     "shared/reference_audio_inventory.csv",
     "shared/sheets/char_sydney.csv",
@@ -36,13 +39,27 @@ EXPECTED_CSVS = {
     "shared/sheets/robbers_mission_gen.csv",
     "shared/slots.csv",
     "shared/transcripts.csv",
-    "packs/hila_miranda/mission_cuts.csv",
-    "packs/hila_miranda/mission_takes.csv",
-    "packs/hila_miranda/source_transcripts.csv",
-    "packs/hila_miranda/takes.csv",
-    "packs/rust_geralt/char_rust_ids.csv",
-    "packs/rust_geralt/takes.csv",
+    "shared/source_transcripts.csv",
 }
+
+
+def _ledger_takes(bank: str) -> tuple[list[str], list[dict[str, str]]]:
+    """The retired takes table for `bank`, projected off the ledger (D151).
+
+    `packs/` is gone; the takes-table columns still exist as the ledger's take-level columns,
+    and every invariant the old file was checked for holds of this projection.
+    """
+    from vo import ledger as ledger_mod
+
+    ledger_path = VOX / ("big_table_%s.csv" % HEISTER_OF_BANK[bank])
+    rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(ledger_path), bank)
+    fields = ledger_mod.TAKES_FIELDS[bank]
+    return fields, rows
+
+
+#: which ledger a bank's rows live in
+HEISTER_OF_BANK = {"regular_vox": "hila", "robbers_mission_gen": "hila",
+                   "char_rust": "rust", "char_rust_ids": "rust", "mission_cuts": "hila"}
 
 
 def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
@@ -184,7 +201,7 @@ def test_pack_hila_miranda_tables_and_fks():
     _, s_rows = _read_csv(VOX / "shared/slots.csv")
     slots = {r["slot"]: r for r in s_rows}
 
-    st_fields, st_rows = _read_csv(VOX / "packs/hila_miranda/source_transcripts.csv")
+    st_fields, st_rows = _read_csv(VOX / "shared/source_transcripts.csv")
     assert st_fields == takes.SOURCE_TRANSCRIPTS_SCHEMA
     st_by_file = {r["source_file"]: r for r in st_rows}
     assert len(st_by_file) == len(st_rows) == 866
@@ -199,7 +216,7 @@ def test_pack_hila_miranda_tables_and_fks():
         assert r["changed"] in BOOLS
         assert (r["whisper_transcript"] != r["corrected_transcript"]) == (r["changed"] == "true"), r["source_file"]
 
-    tk_fields, tk_rows = _read_csv(VOX / "packs/hila_miranda/takes.csv")
+    tk_fields, tk_rows = _ledger_takes("regular_vox")
     assert tk_fields == takes.CORE_SCHEMA
     tk_keys: set[tuple[str, str]] = set()
     t1_by_slot: dict[str, dict[str, str]] = {}
@@ -233,7 +250,7 @@ def test_pack_hila_miranda_tables_and_fks():
     assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
 
     # robbers_mission_gen tables
-    mk_fields, mk_rows = _read_csv(VOX / "packs/hila_miranda/mission_takes.csv")
+    mk_fields, mk_rows = _ledger_takes("robbers_mission_gen")
     assert mk_fields == takes.CORE_SCHEMA
     assert len(mk_rows) == 67
     assert all(r["source_file"].endswith(".mp3") for r in mk_rows)
@@ -252,7 +269,7 @@ def test_pack_hila_miranda_tables_and_fks():
     assert len(mk_slots) == 41
     assert all(len(v) == 1 for v in mk_cut_lines.values()), mk_cut_lines
 
-    mc_fields, mc_rows = _read_csv(VOX / "packs/hila_miranda/mission_cuts.csv")
+    mc_fields, mc_rows = _ledger_takes("mission_cuts")
     assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
     assert len(mc_rows) == 202
     _, reg_cuts = _read_csv(VOX / "shared/cuts.csv")
@@ -276,7 +293,7 @@ def test_pack_rust_geralt_tables_and_fks():
     _, s_rows = _read_csv(VOX / "shared/slots.csv")
     slots = {r["slot"]: r for r in s_rows}
 
-    tk_fields, tk_rows = _read_csv(VOX / "packs/rust_geralt/takes.csv")
+    tk_fields, tk_rows = _ledger_takes("char_rust")
     assert tk_fields == takes.BEARDLIB_SCHEMA
     tk_keys: set[tuple[str, str]] = set()
     sound_ids: set[str] = set()
@@ -299,7 +316,7 @@ def test_pack_rust_geralt_tables_and_fks():
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
         _assert_whisper_columns(r, f"geralt:{r['slot']}#{r['take_index']}")
 
-    id_fields, id_rows = _read_csv(VOX / "packs/rust_geralt/char_rust_ids.csv")
+    id_fields, id_rows = _ledger_takes("char_rust_ids")
     assert id_fields == ["slot", "id", "named_by"]
     _, inventory = _read_csv(VOX / "shared/reference_audio_inventory.csv")
     ded_ids = {r["id"] for r in inventory

@@ -26,8 +26,7 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
 from pack_checksum import write_pack_checksum  # noqa: E402
 
-from . import clips
-from . import takes as takes_mod
+from . import clips, ledger
 from .config import BeardlibMod
 
 SAMPLE_RATE = 44100
@@ -43,7 +42,34 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     if not cfg.source_zip.is_file():
         raise SystemExit(f"missing source archive {cfg.source_zip}")
     ff = clips.ffmpeg_bin()
-    takes = takes_mod.load_takes(cfg.takes_csv, beardlib=True).rows
+    # The ledger is the build input, and since D151 it carries the clip metadata too: its
+    # `beardlib` rows are one per clip and name the Ogg, the sound/group ids, the prefix, the
+    # events to redirect AND the source/trim/splits a build needs. Nothing else is consulted.
+    ledger_clips = [r for r in ledger.read_ledger(cfg.ledger_csv)
+                    if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
+    if not ledger_clips:
+        raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")
+    takes = []
+    for clip in ledger_clips:
+        if not (clip.get("mp3") or clip.get("source_file")):
+            raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['sound_id']!r} names no source")
+        takes.append({
+            "slot": clip["category"],
+            "kind": clip["kind"],
+            "take_index": clip["take_index"],
+            "source_file": clip["mp3"] or clip["source_file"],
+            "t_start": clip["t_start"],
+            "t_end": clip["t_end"],
+            "splits": clip.get("splits", ""),
+            "cut_line": clip["cut_line"],
+            "clip_text": clip.get("clip_text", ""),
+            "note": clip.get("takes_note", ""),
+            "prefix": clip["prefix"],
+            "sound_id": clip["sound_id"],
+            "group_id": clip["group_id"],
+            "ogg_name": clip["ogg_name"],
+            "event_ids": "|".join(e for e in clip["event_ids"].split("|") if e),
+        })
 
     files_to_pack: dict[str, bytes] = {}
     manifest_rows: list[list[str]] = [

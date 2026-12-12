@@ -179,29 +179,37 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 
 #: (doc, the exact fragment it states, the table that fragment counts)
 COUNTED = [
+    # a ledger's `char_rust_ids` projection is the id rows, not the take rows
     ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
-     "packs/rust_geralt/char_rust_ids.csv"),
-    ("tools/README.md", "1,085 rows over 75/85 slots", "packs/rust_geralt/char_rust_ids.csv"),
+     "big_table_rust.csv", "char_rust_ids"),
+    ("tools/README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
     ("voice_lines_vox/README.md", "Machine transcripts (`4,932` Whisper-small rows",
-     "shared/transcripts.csv"),
+     "shared/transcripts.csv", None),
     ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
-     "packs/hila_miranda/takes.csv"),
+     "big_table_hila.csv", "regular_vox"),
     ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
-     "packs/hila_miranda/mission_takes.csv"),
+     "big_table_hila.csv", "robbers_mission_gen"),
     ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
-     "packs/hila_miranda/mission_cuts.csv"),
-    ("voice_lines_vox/README.md", "Unified `887`-ID Hila `regular_vox` table",
-     "shared/cuts.csv"),
+     "big_table_hila.csv", "mission_cuts"),
+    ("voice_lines_vox/README.md", "The ledger's source for Hila's `regular_vox` 887 ids",
+     "shared/cuts.csv", None),
     ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
-     "packs/rust_geralt/takes.csv"),
+     "big_table_rust.csv", "char_rust"),
 ]
 
 
-def _csv_rows(rel: str) -> list[dict]:
+def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
+    """A tracked CSV's rows; for a ledger, the retired takes table for `bank` (D151)."""
     import csv
 
     with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        fields = reader.fieldnames or []
+    if fields[:1] == ["heister"] and bank:
+        from vo import ledger as ledger_mod
+        return ledger_mod.as_takes_table(rows, bank)
+    return rows
 
 
 def test_the_quoted_counts_are_the_tables_own_counts():
@@ -214,18 +222,21 @@ def test_the_quoted_counts_are_the_tables_own_counts():
     import re
 
     total_slots = len(_csv_rows("shared/slots.csv"))
-    for doc, phrase, table in COUNTED:
+    for doc, phrase, table, bank in COUNTED:
         text = (ROOT / doc).read_text(encoding="utf-8")
         assert phrase in text, f"{doc} no longer states {phrase!r}; update COUNTED with the doc"
-        rows = _csv_rows(table)
+        rows = _csv_rows(table, bank)
         stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
         assert len(rows) in stated, (
             f"{doc} states {sorted(stated)} where {table} holds {len(rows)} rows")
-        if "slot" in rows[0] and not table.endswith(("cuts.csv", "rust_geralt/takes.csv")):
+        # a BeardLib ledger projection also carries callout groups, which are not shared slots
+        if ("slot" in rows[0] and not table.endswith("cuts.csv")
+                and bank not in ("mission_cuts", "char_rust")):
             mapped_slots = len({r["slot"] for r in rows})
             assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
                 f"{doc} does not state the {mapped_slots} mapped slots")
-            if not table.endswith("mission_takes.csv"):
+            # the mission-cuts and mission-takes projections count ids, not slots
+            if bank not in ("robbers_mission_gen", "mission_cuts", "mission_takes"):
                 assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
 
 

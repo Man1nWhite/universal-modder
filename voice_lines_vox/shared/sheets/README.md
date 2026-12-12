@@ -7,7 +7,7 @@ SHEET="references/sheets/<file>.csv" TAB=<tab> [WANT=Rust] [LEADS=1]`). Passing 
 
 **A sheet names its own bank.** `regular_vox` is the shared bank the original crew streams from, so
 its ids say nothing about a dedicated `char_<module>` bank — importing it does **not** fill
-[`../../packs/rust_geralt/char_rust_ids.csv`](../../packs/rust_geralt/char_rust_ids.csv), which was filled by transcribing the reference bank (`tools/map_char_rust_slots.py`, D76 as amended). A `_keys.csv` row is a word-overlap *lead* only; nothing in `dist/` is built from leads (D77).
+[`../big_table_rust.csv`](../../big_table_rust.csv), which was filled by transcribing the reference bank (`tools/map_char_rust_slots.py`, D76 as amended). A `_keys.csv` row is a word-overlap *lead* only; nothing in `dist/` is built from leads (D77).
 
 The unmodified upstream exports remain tracked in [`../../../references/sheets/`](../../../references/README.md) (D81); the tables below are pruned on import to the **5 active heisters** (`--heisters Hoxton,Hila,Rust,Sydney,Clover`, plus `--keep-unnamed-ids voice_lines_vox/shared/reference_audio_inventory.csv` for `robbers_mission_gen`), so every file below is byte-reproducible offline (`tests/test_voiceline_sheet_import.py`).
 
@@ -23,7 +23,7 @@ All four community tabs (`1c3uXGyH5wRb7J1BH…NCv4` `gid=0` for Hila's `regular_
 
 - **Stale status blocks:** `regular_vox` (`20,404` vs `20,343`) and `robbers_mission_gen` (`5,499` vs `4,220`) grew after their status blocks were written; `--require-full` checks both counts.
 - **Hila's bank (`887` ids):** normalized directly in [`../cuts.csv`](../cuts.csv) (with `sheet_id` preserving the 2 duplicated IDs corrected in D132).
-- **`char_rust`:** neither sheet has a `char_rust` tab (`&gid=` returns tab 1 of `regular_vox`), so `packs/rust_geralt/char_rust_ids.csv` (`1,085` IDs across `75/85` slots) was filled from Whisper-small transcripts of `references/voice/Rust-20261204T164847Z-1-001.7z.*` via `tools/map_char_rust_slots.py` rather than from a community sheet (D76 as amended).
+- **`char_rust`:** neither sheet has a `char_rust` tab (`&gid=` returns tab 1 of `regular_vox`), so `big_table_rust.csv`'s `char_rust` id rows (`1,085` IDs across `75/85` slots) was filled from Whisper-small transcripts of `references/voice/Rust-20261204T164847Z-1-001.7z.*` via `tools/map_char_rust_slots.py` rather than from a community sheet (D76 as amended).
 - **On-demand workflow for new tabs:** save the sheet CSV into `references/sheets/` and run `make -sC tools/pd2-las voices_sheets SHEET="references/sheets/<file>.csv" TAB=<tab>`.
 
 `tests/fixtures/regular_vox_head.csv` pins the first 25 data rows (status preamble included) for parser tests.

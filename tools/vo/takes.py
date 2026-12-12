@@ -38,7 +38,7 @@ SLOTS_SCHEMA = [
     "clip_text", "score", "rationale", "status", "old_source_file", "old_t_start",
     "old_t_end", "old_clip_text", "removed_reason", "removed_date",
 ]
-#: standardized schema for `voice_lines_vox/packs/hila_miranda/source_transcripts.csv`
+#: standardized schema for `voice_lines_vox/shared/source_transcripts.csv`
 SOURCE_TRANSCRIPTS_SCHEMA = [
     "source_file", "duration_s", "n_phrases", "phrases",
     "whisper_transcript", "corrected_transcript", "changed",
@@ -93,7 +93,7 @@ class TakesTable:
             self.by_slot[slot] = [t[1] for t in takes]
 
 
-def load_takes(path: Path, *, beardlib: bool = False) -> TakesTable:
+def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -> TakesTable:
     """Read a takes table: the 18-column core schema (or 23-column BeardLib schema).
 
     The BeardLib pack routes by event: a row without ``event_ids`` would ship a
@@ -109,6 +109,18 @@ def load_takes(path: Path, *, beardlib: bool = False) -> TakesTable:
         reader = csv.DictReader(f)
         columns = reader.fieldnames or []
         rows = [r for r in reader if r.get("slot")]
+    if columns and columns[0] == "heister":
+        # D151: a ledger, not a takes table. Project this bank's rows onto the schema callers use.
+        # `bank=` picks which bank is asked about; both Hila banks default to the primary one, so
+        # a caller wanting the mission bank says so.
+        from . import ledger as ledger_mod
+        if bank is None:
+            bank = "char_rust" if beardlib else "regular_vox"
+        rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(path), bank)
+        # a BeardLib id row pools its group's takes into `;`-joined windows; the clip row already
+        # carries its own single `t_start`/`t_end`, so those rows drop out here
+        rows = [r for r in rows if ";" not in (r.get("t_start") or "")]
+        columns = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
     expected = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
     if columns[:len(expected)] != expected:
         raise SystemExit(f"{path.name} does not start with the expected takes schema {expected}")

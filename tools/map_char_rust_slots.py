@@ -6,8 +6,8 @@ Reads:
     voice_lines_vox/shared/transcripts.csv                (Whisper-small transcripts)
     voice_lines_vox/shared/slots.csv                      (canonical bark slots)
 
-Writes:
-    voice_lines_vox/packs/rust_geralt/char_rust_ids.csv  (slot,id,named_by)
+Writes (D151: `packs/` is retired, so it edits the ledger in place):
+    voice_lines_vox/big_table_rust.csv  — the `char_rust` rows' `category` and `named_by`
 
 Every mapped ``slot`` is validated against ``shared/slots.csv`` and every ``id`` is validated
 against the Rust/``char_rust`` slice of ``shared/reference_audio_inventory.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
@@ -23,7 +23,8 @@ VOX = ROOT / "voice_lines_vox"
 INVENTORY_CSV = VOX / "shared" / "reference_audio_inventory.csv"
 TRANSCRIPTS_CSV = VOX / "shared" / "transcripts.csv"
 SLOTS_CSV = VOX / "shared" / "slots.csv"
-OUT_CSV = VOX / "packs" / "rust_geralt" / "char_rust_ids.csv"
+#: D151: `char_rust_ids.csv` is gone; the mapping *is* the ledger's `category`/`named_by`
+OUT_CSV = VOX / "big_table_rust.csv"
 RUST_ARCHIVE = "Rust-20261204T164847Z-1-001.7z"
 
 OTHER_HEISTERS = {
@@ -54,7 +55,7 @@ MANUAL: dict[str, str] = {
     "424920655": "inspire.move",          # "Get a fuckin' mover!" -> "Get a fuckin' move on!"
     "651210750": "mark.guard",            # "Watch it. God." -> "Watch it, guard."
     "90208003": "cop.hands",              # "Tempo cock sucker." -> cop intimidate
-    "158465410": "nade.generic",          # "I fucking eyeballs." -> flashbang blinded
+    "158465410": "nade.flash",          # "I fucking eyeballs." -> flashbang blinded
     "164398508": "inspire.get_up",        # "Don't push the out, get up!" -> "Don't pussy out..."
     "38206406": "inspire.get_up",         # "You gonna push me out? Is that it?" -> "pussy out"
     "801738551": "inspire.get_up",        # "You want to push the out? Is that it?" -> "pussy out"
@@ -120,10 +121,10 @@ MANUAL: dict[str, str] = {
     "241279958": "civ.down",              # "Get your ass out of here, fuckin' punk."
     "713213472": "civ.down",              # "Get your ass outta here, punk."
     "557928409": "civ.down",              # "Down here, it'll be fine."
-    "158998997": "civ.killthreat",        # "Any last words?"
-    "699099405": "civ.killthreat",        # "You might want to give me your last words or something."
-    "469078240": "civ.killthreat",        # "Say a fucking prayer or something."
-    "326964731": "civ.killthreat",        # "I think you're going to hell, to be honest."
+    "158998997": "civ.watch",        # "Any last words?"
+    "699099405": "civ.watch",        # "You might want to give me your last words or something."
+    "469078240": "civ.watch",        # "Say a fucking prayer or something."
+    "326964731": "civ.watch",        # "I think you're going to hell, to be honest."
     "611228508": "civ.talk",              # "I hate rich punks like you."
     "761544516": "civ.talk",              # "Tell us what we need."
     "183678709": "civ.talk",              # "You're fuckin' moron, huh?"
@@ -300,7 +301,7 @@ def classify(rid: str, transcript: str) -> tuple[str, str]:
     if "smoke" in t:
         return "nade.smoke", "whisper-small-semantic"
     if any(k in t for k in ("flashbang", "blinded", "blind", "can't see", "my eyes", "goddamn eyes", "fuckin' eyes")):
-        return "nade.generic", "whisper-small-semantic"
+        return "nade.flash", "whisper-small-semantic"
     if "grenade" in t:
         return "nade.grenade", "whisper-small-semantic"
 
@@ -350,7 +351,7 @@ def classify(rid: str, transcript: str) -> tuple[str, str]:
         "end you", "want to die", "wanna die", "if you move", "you die", "fuck your ass up",
         "smash your head",
     )):
-        return "civ.killthreat", "whisper-small-semantic"
+        return "civ.watch", "whisper-small-semantic"
     if any(k in t for k in (
         "don't move", "don't fuckin' move", "stay still", "stay the fuck still", "and stay put",
         "stay put, bitch", "and stay there", "be still", "lay still", "lay the fuck still",
@@ -457,14 +458,28 @@ def main() -> int:
         out_rows.append({"slot": slot, "id": rid, "named_by": named_by})
 
     out_rows.sort(key=lambda r: (r["slot"], int(r["id"])))
-    with OUT_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["slot", "id", "named_by"], lineterminator="\n")
-        w.writeheader()
-        w.writerows(out_rows)
+    by_id = {r["id"]: r for r in out_rows}
+
+    # D151: write the mapping onto the ledger's `char_rust` id rows, which is where the retired
+    # `char_rust_ids.csv` columns live now (`category` = slot, `named_by` = how it was decided)
+    import sys
+    sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+    from vo import ledger as ledger_mod
+    ledger_rows = ledger_mod.read_ledger(OUT_CSV)
+    touched = 0
+    for row in ledger_rows:
+        if row["bank"] != "char_rust" or row["kind"] != "id":
+            continue
+        mapped = by_id.get(row["stream_id"])
+        if mapped is None:
+            continue
+        row["category"], row["named_by"] = mapped["slot"], mapped["named_by"]
+        touched += 1
+    ledger_mod.write_ledger(OUT_CSV, ledger_rows)
 
     covered = {r["slot"] for r in out_rows}
     manual = sum(1 for r in out_rows if r["named_by"] == "whisper-small-manual")
-    print(f"wrote {len(out_rows)} rows -> {OUT_CSV.relative_to(ROOT)} "
+    print(f"mapped {touched} ledger rows in {OUT_CSV.relative_to(ROOT)} "
           f"({len(covered)}/{len(valid_slots)} slots covered, {manual} manual overrides)")
     return 0
 

@@ -68,7 +68,8 @@ TARGETS = {
         "voice": "rb16",
         "bank": "char_rust",
         "pack": "Geralt_VO_over_Rust.zip",
-        "picks": "voice_lines_vox/packs/rust_geralt/takes.csv",
+        # D151: `packs/` is retired; the ledger's `char_rust` rows are the takes
+        "picks": "voice_lines_vox/big_table_rust.csv",
         "dedicated": "the primary Rust reference archive ships `char_rust` (1085 ids), but whether his heister "
                      "barks stream from it or from the shared bank is not documented anywhere",
     },
@@ -78,12 +79,24 @@ HEADER = ["slot", "bank", "id", "vanilla_kind", "written", "target", "model",
           "dedicated_bank", "note"]
 
 
+#: the bank a `--picks` table names, when it is a ledger rather than a takes table
+PICKS_BANK = {"voice_lines_vox/big_table_rust.csv": "char_rust",
+              "voice_lines_vox/big_table_hila.csv": "regular_vox"}
+
+
 def load_picks(rel: str) -> set[str]:
     path = ROOT / rel
     if not path.is_file():
         raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        fields = reader.fieldnames or []
+    if fields[:1] == ["heister"]:
+        # D151: a ledger — this bank's rows that name a take, which is what "picked" means
+        return {r["category"].strip() for r in rows
+                if r.get("bank") == PICKS_BANK.get(rel) and r.get("category")
+                and r.get("take_index") and r["kind"] in ("id", "slot", "callout")}
     if rows and "slot" in rows[0]:
         return {r["slot"].strip() for r in rows if r.get("slot") and r.get("kind", "slot") == "slot"}
     return {r["intent_id"].strip() for r in rows if r.get("intent_id") and r.get("kind", "slot") == "slot"}

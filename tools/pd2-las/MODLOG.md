@@ -2263,3 +2263,118 @@ unchanged (`80e57e726d3a…`).
 member), `tests/test_miranda_v3.py` (only the face-normal tile and the icon differ from
 v2), `tests/test_icon_header.py`, each builder's `--check`, `fresh.py check`,
 `python tools/check_decisions_index.py`.
+
+## 2026-12-11 — a take that answers another event moves (D149)
+
+**The ask.** "I want you to fix intent and provided mirand and geralv voiceline mapping and create
+new dists" — with "the existing mapping is wrong — fix it" and "both VO packs" as the scope. No
+mapping sheet was attached; the correction is to the take→slot assignments already tracked.
+
+**What changed.** `tools/vo/pack_slots.py` declares the moves and
+`tools/vo/remap_pack_slots.py` applies them. Three of Geralt's `loot.secured` takes were orders to
+grab the loot — «Хватай это всё!», «Хватай это дерьмо!», «Вынесем это дерьмо!» — so they played on
+p27 "Loot Bag Secured" / p28 "That's all the loot bags". They now answer v51 on
+`callout.loot_move`, whose five takes had been the same order twice. Each moved BeardLib row has its
+`kind`, `group_id`, `sound_id`, `ogg_name` and `event_ids` re-derived, so no take keeps answering the
+event it was moved off and no two rows claim one Ogg.
+
+Four Miranda recordings that ship under two slots each (`downed.want_fight` + `downed.need_help`,
+`inspire.move` + `inspire.run`, `mark.camera` + `mark.generic`) were **not** moved: those slots carry
+their own ids and the builder deals them across the pool, so dropping the duplicate ships the emptied
+slot's ids silent. Four other candidate fixes were reversed against the reference sheet and the
+archive filenames — `spot.place` «Нашел!», `civ.down` "On the floor!", `move.this_way` «Следуй за
+мной!» and `mark.generic`'s camera lines are all in the slot their event names.
+
+**New shas:** `Geralt_VO_over_Rust.zip` 4,269,113 B `a9b707bfe655…` (was `7b7a13b3c52a…`).
+`Miranda_Lawson_VO_over_Hila_Stream.zip` rebuilt byte-identically at `beea2b001104…` (28,046,609 B) —
+no Miranda take changed slot, so the rebuild is real and the content is the same.
+
+**Held to:** `tools/vo/remap_pack_slots.py --check` (idempotent), `tools/build_big_table.py --check`,
+`tools/audit_intents.py --check`, `tests/test_vo_takes.py` (two new guards: a take answers the event
+its slot names, and a duplicate take is not a mis-file), `tests/test_big_table.py`,
+`python tools/check_decisions_index.py`.
+
+## 2026-12-11 — `packs/` is retired; the ledger carries every take (D151)
+
+**The ask.** "I recomend ditching `voice_lines_vox/packs` and only to build from
+`big_table_hila.csv` and `big_table_rust.csv`. If you need to expand, to add new columns — sure. But
+do that uniformely on every big table."
+
+**What changed.** All five big tables grew from 24 to 36 the same 12 columns — `clip_text`,
+`splits`, `takes_note`, `whisper_transcript`, `duration_s`, `n_ids`, `example_id`, `avg_logprob`,
+`no_speech_prob`, `whisper_note`, `source_row`, `named_by` — seeded once from the takes tables (and,
+for `named_by`, from `char_rust_ids.csv`) and hand-editable from then on. `kind` was rewritten from
+the flat `clip` to `id` / `slot` / `callout`, so a BeardLib take pool can be told from a group that
+answers its own event. `tools/vo/ledger.py` grew the readers the builders need (`pools`,
+`callout_pools`, `takes_of`, `pool_meta`, `as_takes_table`), `vo.stream` and `vo.beardlib` read the
+ledger and nothing else, and `build_big_table.py` can now regenerate its own seed from the ledgers
+(`read_pack_csv`, `ledger_takes_table`) — so deleting the directory is not a one-way door.
+
+**Three real decisions inside the work.** (1) The generator's route columns win over a hand edit
+(`SEED_AUTHORITATIVE`), because `event_ids` and the pack builder must agree; the take-level columns
+only fill where the ledger is empty. (2) a bank's takes are ledger clip rows
+(`kind=slot`) even on a `.stream` route — Rust's `cop.drop` (shipped nowhere, kept so its source and
+trim survive) and Hila's 67 mission takes. (3) A slot both banks voice is one pool, not two:
+Hila's mission bank borrows the primary bank's pool for eight slots and deals a *prefix* of it, so
+the combined pool is the longer of the two and the overlap check compares prefixes, not equality.
+
+**Measured.** `build_big_table.py` twice → identical bytes; with `packs/` deleted → the same five
+files. `--mod geralt` → 4,269,122 B, `69d942100055…`, byte-identical to the D150 pack. `--mod hila`
+→ one line of `README.txt` changed (it cited `packs/hila_miranda/mission_cuts.csv`), so the digest
+moves to `58cc9bdc736b…` and nothing else in 28 MB moves. `pytest tests/` → the 3 pre-existing
+failures only. Counts that legitimately moved: Rust 1,500 → 1,502 rows (185 → 187 clip rows), Hila 1,089 → 1,156
+(67 mission takes become clip rows), "both packs voice this slot" 59 → 60, Rust shipped intents
+1,270 → 1,272.
+
+**Held to.** `tests/test_vo_takes.py`, `tests/test_vo_schema.py` (both now read the ledger's
+projection of each retired table), `tests/test_big_table.py`, `tests/test_stream_tables.py`,
+`tests/test_doc_paths_resolve.py`, `tools/audit_intents.py`, `python tools/check_decisions_index.py`.
+
+## 2026-12-11 — the second reading pass: a misnamed slot is renamed (D150)
+
+**The ask.** "Fix it, yes. And another round of remaping both for good measure" — the two id-level
+splits D149 left open, plus a fresh pass over both packs.
+
+**What changed.** Both packs were re-read pool by pool against the sheet's event names. The two open
+cases turned out to be one defect of a different kind: the ids and takes were right and the *slot*
+was wrong, so they are renames, not re-populations — which cannot leave an id silent.
+
+- `civ.killthreat` → **`civ.watch`**. g27 is "Watch the Civilians", and both packs answer it with
+  exactly that; the slot was called `civ.killthreat` with the `cut_line` "Bunker down" (a `civ.down`
+  bark) and the token `intimidate_civilian`. Now `watch_civs`, the same intent as `civ.ties`.
+  Re-keyed across `slots.csv`, `cuts.csv`, both takes tables and `char_rust_ids.csv` (31 ids).
+- `nade.generic` → **`nade.flash`**. g41x is `FLASHBANG!`; the slot was right about the event and
+  named "generic".
+- Miranda's "Get up and walk it off, you cry baby!" moved from `revive.hold` (r02a "on my way") to
+  `inspire.get_up` (f36x Inspire revive). `revive.hold` keeps its four holds.
+- `mark.generic` is **not** renamed: its ids are f42/f45 "Look Out! / Watch out!" but their own
+  readings disagree ("Watch the / Stay off the cameras"), so it stays `mismatch` in the audit.
+
+The pass also cleared eight candidates as correct, so they were not moved — see D150 (Miranda
+`mark.camera`/`mark.guard`/`civ.dontmove`/`civ.down`, Geralt `move.in`/`spot.place`/`move.go`/
+`pager.clear`/`win.generic`).
+
+**New shas:** `Geralt_VO_over_Rust.zip` 4,269,122 B `69d942100055…`;
+`Miranda_Lawson_VO_over_Hila_Stream.zip` 28,023,687 B `dc43e7e8aae2…` (was `beea2b001104…` — the
+first time this pack's bytes move, because this time a Miranda take did).
+
+**Held to:** `tools/vo/remap_pack_slots.py --check` (idempotent), `tools/build_big_table.py --check`,
+`tools/audit_intents.py --check`, `tests/test_vo_schema.py` (the `slots.csv`/`cuts.csv` drift
+checks caught a stale `cut_line`, `words` and example `clip_text`), `tests/test_vo_takes.py` (two new
+guards), `python tools/check_decisions_index.py`.
+
+## 2026-12-12 — the row type is not a take column
+
+`verify_vo_whisper.py --recheck-verdicts` rewrote both big tables even when it re-judged nothing,
+and the rewrite carried a column it does not own. `as_takes_table` projects a ledger into the
+retired takes-table vocabulary, where `kind` means the BeardLib group type; in the ledger `kind`
+means the row type. Both spell a pool row `slot`, so writing the projection back turned every id
+row into a clip row: Hila's 887 `regular_vox` ids and Rust's 1,085 `char_rust` ids collapsed to 0
+and 245, the pools reappeared duplicated (Rust 185 → 804 clip rows), and `--check` then failed on
+`take_index gap for 'mark.camera': [1, 1, 1, …, 2, 3]`.
+
+Fixed at the write: `write_takes` copies only the columns a recheck can change and never `kind`,
+and it does not write at all when no verdict moved. Two tests pin it — the invariant on the tracked
+tables, and a source guard that fails if the exclusion is removed. Row counts are unchanged
+(Clover 306, Hila 1,156, Hoxton 472, Rust 1,502, Sydney 1,310 = 4,746) and both packs reproduce
+byte for byte (`69d942100055…`, `58cc9bdc736b…`).

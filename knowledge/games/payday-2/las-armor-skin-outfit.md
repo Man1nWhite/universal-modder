@@ -168,13 +168,16 @@ source zip hash, 2B template input hashes) lived in
    auto-scaffold in `build_models.py`, inventory always persisted. Both
    covered by tests now.
 10. **Symptom:** arena sandbox wipes `.venv`/`/tmp`/`build` and rewinds local
-    git so the worktree looks like untracked files on `66cfdb7`. **Cause:**
-    sandbox snapshot restore. **Fix:** the work is on the remote —
-    `git fetch && git reset --hard origin/<branch>`, then
-    `make -sC tools/pd2-las env`. Push early; this happened 3×.
-    The reset is only right when everything local is already on the remote
-    (`git log origin/<branch>..HEAD` empty, `git status` clean of real edits):
-    it discards whatever was never pushed. A later kind of restart keeps the
+    git so the worktree looks like untracked files on an older commit.
+    **Cause:** sandbox snapshot restore. **Fix:** the work is on the remote —
+    `git fetch`, keep anything local with `git stash push -u`, then
+    `git rebase origin/<branch>`, `git stash pop`, and
+    `make -sC tools/pd2-las env`. **Push early; this happened 4×**, and a
+    `git reset --hard origin/<branch>` in the recovery path threw away a
+    pushed-but-unfetched commit's local work (D148). The reset discards every
+    commit and edit the remote does not have — only use it after
+    `git log origin/<branch>..HEAD` and `git status --porcelain` both prove
+    there is nothing local left to lose. A later kind of restart keeps the
     commits and drops `.venv` and `dist/` instead; for that one,
     `make -sC tools/pd2-las env` restores missing tracked files under `dist/`
     and `node_modules/` and rebuilds `.venv` + the 2B templates.

@@ -8,8 +8,8 @@ pack, and what would it take to ship them?"* It does not change the pack.
 Rust has **230 numeric IDs** in `soundbanks/streamed/robbers_mission_gen/`. The active
 `Geralt_VO_over_Rust.zip` is now built from the 187 MP3s in `Geralt-Over-Rust VO v2.zip` and ships
 185 Ogg Vorbis takes (the 2 event-less `cop.drop` takes ship nowhere) with 117 unique BeardLib
-event redirects across 57 shared-slot groups that carry redirects (58 slot groups in the takes
-table, one of which — `cop.drop` — ships none) and 30 direct-event groups.
+event redirects across 87 bark slots: 59 groups named in `shared/slots.csv` (60 slot groups in the
+takes table, one of which — `cop.drop` — ships none) and 28 direct-event groups.
 Two direct groups have mission labels (`v50`, `v56`), but those are event-level callouts, not writes
 to the 230 numeric IDs; the `robbers_mission_gen` files remain uncovered. That bank has no event
 names to redirect by ID.
@@ -71,11 +71,11 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## The build, if it is picked up
 
-1. A Rust `mission.*` table (`slots` + `takes`) modelled on `packs/hila_miranda/mission_takes.csv`,
+1. A Rust `mission.*` table (`slots` + `takes`) modelled on Hila's mission-bank ledger rows (`big_table_hila.csv`, `bank=robbers_mission_gen`),
    covering the 104 grouped lines now and the 126 decision lines after a curation pass.
 2. `StreamMod` config for Rust: `bank="soundbanks/streamed/char_rust"`, `extra_banks=(… 
    robbers_mission_gen …)`, `id_column="id"`. The slot map is **already filled**:
-   `packs/rust_geralt/char_rust_ids.csv` holds `1,085` ids over `75` slots, matched to slot
+   `big_table_rust.csv`'s `char_rust` id rows hold `1,085` ids over `75` slots, matched to slot
    metadata by `tools/map_char_rust_slots.py`. What D76 leaves open is not the map but whether
    the *game* reads those ids through `char_rust` — an in-game ear check, not an extraction.
 3. **A builder has to be written first.** The one this route was designed against,

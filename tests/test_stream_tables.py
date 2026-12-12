@@ -132,7 +132,9 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
     over the tree concludes a hole exists that was filled. These assertions are the prose half of
     `test_a_dedicated_table_is_measured_not_generated`; they read tracked files only.
     """
-    mapped = _rows(ROOT / "voice_lines_vox" / "packs" / "rust_geralt" / "char_rust_ids.csv")
+    # D151: the id map is a projection of the ledger's `char_rust` id rows now
+    mapped = [r for r in _rows(ROOT / "voice_lines_vox" / "big_table_rust.csv")
+              if r["bank"] == "char_rust" and r["stream_id"]]
     assert len(mapped) == 1085, "the char_rust map is filled, so no document may call it empty"
 
     # every path a document may cite for the map must exist; targets/ never did

@@ -16,9 +16,7 @@ from typing import Callable
 class ExtraStreamBank:
     """An auxiliary id-keyed `.stream` bank bundled in the same `StreamMod` pack."""
 
-    bank: str           # soundbanks/... folder the auxiliary ids are written under
-    cuts_csv: Path      # id -> slot table (`id, hila_speech, slot, cut_line, left_vanilla, vanilla_reason`)
-    takes_csv: Path     # extra slot takes in CORE_SCHEMA (slots absent here fall back to parent takes_csv)
+    bank: str           # soundbanks/... folder; its basename is the ledger's `bank` value
     manifest_name: str  # in-pack build manifest for this auxiliary bank
 
 
@@ -27,9 +25,9 @@ class StreamMod:
     """A mod on the id-keyed `.stream` route: one Wwise IMA file per voice-line id."""
 
     name: str                    # the --mod value
-    takes_csv: Path              # the mod's takes table (includes Whisper verification columns)
+    ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
+    takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
-    cuts_csv: Path               # voice-line id -> slot table (also carries vorbis/vanilla flags)
     slots_csv: Path              # slot metadata (semantic fit, removed slots, event_ids)
     pieces_csv: Path             # per-take build record (scratch/on-demand, not tracked)
     fit_csv: Path                # per-slot fit record (scratch/on-demand, not tracked)
@@ -47,10 +45,7 @@ class StreamMod:
     render_mod_txt: Callable     # () -> str
     render_main_xml: Callable    # () -> str
     fit_fn: Callable[[], int] | None = None  # the intent-fitting step, if the mod has one
-    csv_id_column: str = "id"        # standardized id column in the working cuts_csv
-    vorbis_csv: Path | None = None   # optional legacy sidecar; else read from cuts_csv
-    removed_csv: Path | None = None  # optional legacy sidecar; else read from slots_csv
-    vanilla_csv: Path | None = None  # optional legacy sidecar; else read from cuts_csv
+    csv_id_column: str = "id"        # standardized id column in the ledger's sources
     beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis slots
     beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)
     beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
@@ -63,7 +58,8 @@ class BeardlibMod:
     """A mod on the BeardLib `<Sounds>` route: OGG takes + event redirects."""
 
     name: str                    # the --mod value
-    takes_csv: Path              # the mod's takes table (includes Whisper verification columns)
+    ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
+    takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
     source_zip: Path             # the purpose-authored takes archive
     zip_encoding: str            # the archive's filename encoding (Geralt's is cp866)
