@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -183,16 +184,17 @@ COUNTED = [
     ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
      "big_table_rust.csv", "char_rust_ids"),
     ("tools/README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
-    ("voice_lines_vox/README.md", "Machine transcripts (`4,932` Whisper-small rows",
-     "shared/transcripts.csv", None),
+    # the machine transcripts live on the ledger since D152: one whisper_line per pcm id row
+    ("voice_lines_vox/README.md", "`4,492` reference WAV drafts", "ledger_all", None),
     ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
      "big_table_hila.csv", "regular_vox"),
     ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
      "big_table_hila.csv", "robbers_mission_gen"),
     ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
      "big_table_hila.csv", "mission_cuts"),
-    ("voice_lines_vox/README.md", "The ledger's source for Hila's `regular_vox` 887 ids",
-     "shared/cuts.csv", None),
+    # the per-id cut provenance lives on the ledger (D152), one row per regular_vox id
+    ("voice_lines_vox/README.md", "carries the `cut_hila_category` for Hila's `regular_vox` 887 ids",
+     "big_table_hila.csv", "regular_vox_ids"),
     ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
      "big_table_rust.csv", "char_rust"),
 ]
@@ -202,12 +204,23 @@ def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
     """A tracked CSV's rows; for a ledger, the retired takes table for `bank` (D151)."""
     import csv
 
+    if rel == "ledger_all":
+        sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+        from vo import ledger as ledger_mod
+        rows = []
+        for rel2 in ("clover", "hila", "hoxton", "rust", "sydney"):
+            rows += ledger_mod.read_ledger(ROOT / "voice_lines_vox" / f"big_table_{rel2}.csv")
+        return [r for r in rows if r["whisper_line"].strip()]
     with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"] and bank:
         from vo import ledger as ledger_mod
+        if bank == "regular_vox_ids":
+            return [r for r in rows
+                    if r["bank"] == "regular_vox" and r["kind"] == "id"
+                    and r["cut_hila_category"].strip()]
         return ledger_mod.as_takes_table(rows, bank)
     return rows
 
@@ -221,7 +234,12 @@ def test_the_quoted_counts_are_the_tables_own_counts():
     """
     import re
 
-    total_slots = len(_csv_rows("shared/slots.csv"))
+    # the ledger's own 85 shared bark slots: the categories of regular_vox-bank id rows
+    sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+    from vo import ledger as ledger_mod
+    total_slots = len({r["category"] for slug in ("clover", "hila", "hoxton", "rust", "sydney")
+                       for r in ledger_mod.read_ledger(ROOT / "voice_lines_vox" / f"big_table_{slug}.csv")
+                       if r["bank"] == "regular_vox" and r["kind"] == "id" and r["category"]})
     for doc, phrase, table, bank in COUNTED:
         text = (ROOT / doc).read_text(encoding="utf-8")
         assert phrase in text, f"{doc} no longer states {phrase!r}; update COUNTED with the doc"

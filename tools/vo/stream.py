@@ -49,7 +49,7 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
     and whether it ships at all. Nothing here re-derives the deal.
     """
     return [r for r in ledger.read_ledger(cfg.ledger_csv, write=_LEDGER_WRITE)
-            if r["bank"] == ledger.bank_of(cfg.bank)]
+            if r["bank"] == ledger.bank_of(cfg.bank) and r["kind"] == "id"]
 
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
@@ -207,7 +207,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     for eb in cfg.extra_banks:
         # the bank's id rows; its clip rows (D151) are take data, not ids
         eb_rows = [r for r in ledger_rows if r["bank"] == ledger.bank_of(eb.bank)
-                   and r["kind"] not in ("slot", "callout")]
+                   and r["kind"] == "id"]
         if not eb_rows:
             raise SystemExit(f"no {ledger.bank_of(eb.bank)} rows in {cfg.ledger_csv.name}")
         seen_eb: set[str] = set()
@@ -223,7 +223,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                     raise SystemExit(f"{cfg.ledger_csv.name}: left-vanilla id {eid} has no reason")
                 eb_vanilla[eid] = reason
         eb_picks = ledger.pools([r for r in ledger_rows
-                                 if r["bank"] == ledger.bank_of(eb.bank)])
+                                 if r["bank"] == ledger.bank_of(eb.bank)
+                                 and r["kind"] in ("id", "slot", "callout")])
         # An auxiliary bank may name a slot the primary bank also voices: its ids then deal the
         # same pool (the mission bank's `ack.copy` and the main bank's are one pool). What it may
         # not do is claim a *different* pool under the same name, which would build two clips for
@@ -380,7 +381,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         # The per-id deal is the ledger's: it states the take each id plays (D145), so the
         # build applies an assignment instead of re-deriving one. An id that does not ship
         # names no take.
-        asserted = {r["stream_id"]: r for r in ledger_rows if r["bank"] == ledger.bank_of(cfg.bank)}
+        asserted = {r["stream_id"]: r for r in ledger_rows
+                    if r["bank"] == ledger.bank_of(cfg.bank) and r["kind"] == "id"}
         for line_id, slot, also in ids:
             takes = live.get(slot) or picks.get(slot) or []
             written = slot not in remove_slots and line_id not in vanilla

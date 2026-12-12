@@ -22,16 +22,18 @@ What it does, in one pass:
   the id column is the unlabeled one before it.
 * **normalizes one file per tab**: `id,who,what,note,needs_review`, ids as digits.
 * **derives leads** (`--keys`): for each row whose text reads like one of the repo's intent slots
-  (`voice_lines_vox/shared/cuts.csv`), writes `slot,id,score,what`. A lead is a
+  (the ledger's `regular_vox` rows), writes `slot,id,score,what`. A lead is a
   similarity, **not** a verified id → slot mapping; nothing in `dist/` is built from a lead.
 
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --tab regular_vox
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --who Rust
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --keys --who Rust
 
-Outputs land in `voice_lines_vox/shared/sheets/`: `<tab>.csv` (whole tab), `<tab>_<who>.csv` (one
-speaker), `<tab>_<who>_keys.csv` (the leads). The tool never writes into `dist/` and never into a
-bank table: a lead has to be checked against the line before it becomes a mapping.
+Outputs land in `build/sheets/` (untracked, regenerable): `<tab>.csv` (whole tab), `<tab>_<who>.csv`
+(one speaker), `<tab>_<who>_keys.csv` (the leads). The tool never writes into `dist/` and never into a
+bank table or the ledger: the absorbed sheet rows live on the ledger (`sheet_who`/`sheet_what`/
+`sheet_note`/`sheet_needs_review` on the id rows, plus `kind=sheet` rows for ids no pack ships), and a
+lead has to be checked against the line before it becomes a mapping.
 
 **Which bank a sheet covers is the sheet's own title.** `regular_vox` is the shared bank that the
 original crew stream from; a dedicated bank (`char_rust`, `char_sydney`, …) needs its own tab or
@@ -52,7 +54,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import hila  # noqa: E402  (the repository's slot -> `cut_line` table)
 
-OUT = ROOT / "voice_lines_vox" / "shared" / "sheets"
+OUT = ROOT / "build" / "sheets"
 HEADER = ["id", "who", "what", "note", "needs_review"]
 #: words too common to say two lines are about the same thing
 STOP = {"the", "a", "an", "to", "of", "and", "you", "your", "me", "my", "is", "it", "in", "on",
@@ -62,7 +64,7 @@ STOP = {"the", "a", "an", "to", "of", "and", "you", "your", "me", "my", "is", "i
 #: Audited upstream export errata verified against the primary reference audio archives
 #: (`references/voice/{Rust,Hila,sydney}-*.7z.*`) and Sydney's `.docx` (2026-12-04).
 #: Applied in `normalize()` so raw upstream CSVs in `references/sheets/` stay untouched while
-#: `voice_lines_vox/shared/sheets/*.csv` remain byte-for-byte reproducible.
+#: `build/sheets/*.csv` remain byte-for-byte reproducible.
 UPSTREAM_CORRECTIONS: dict[tuple[str, str], dict[str, str]] = {
     ("robbers_mission_gen", "23566089"): {
         "what": "Done!",

@@ -4,6 +4,11 @@
 Requires py7zr (the repository dependency). Split volumes are concatenated in order;
 7z header parsing validates that the complete archive directory is present. This is
 not an audio integrity test or a transcription.
+
+Since D152 the ledger is the absorbed record of these rows (every ``kind=id`` row carries
+``source_archive``, ``archive_folder``, ``member_path`` and ``uncompressed_bytes``), so this
+tool's output is an **untracked, regenerable audit**: it re-reads the archives and writes
+``build/reference_audio_inventory.csv`` for comparison with the ledger.
 """
 import csv
 import io
@@ -19,7 +24,7 @@ SOURCES = {
     'Hoxton': ('Hoxton.7z', 1),
     'Clover': ('Clover.7z', 1),
 }
-OUTPUT = ROOT / 'voice_lines_vox/shared/reference_audio_inventory.csv'
+OUTPUT = ROOT / 'build' / 'reference_audio_inventory.csv'
 
 
 def main():
@@ -35,6 +40,7 @@ def main():
                     raise ValueError(f'Unexpected archive member: {item.filename}')
                 rows.append((character, base, name.parent.name, name.name[:-12], item.filename, item.uncompressed))
     rows.sort(key=lambda r: (r[0], r[2], int(r[3]), r[4]))
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with OUTPUT.open('w', encoding='utf-8', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(('character', 'archive', 'archive_folder', 'id', 'member_path', 'uncompressed_bytes'))

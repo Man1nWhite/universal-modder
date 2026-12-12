@@ -8,9 +8,13 @@ back and the two pack builders render from them. These tests keep that contract 
 * the schema, the totals and the one-file-per-heister rule;
 * every row's route/state/`take_index` agreeing with the packs that ship today (the shipped
   manifests and `main.xml` are the oracle);
-* `kind=clip` rows covering exactly the clips the BeardLib pack ships;
+* `kind=slot`/`kind=callout` rows covering exactly the clips the BeardLib pack ships, plus
+  `kind=sheet` rows kept for reference;
 * the edge cases the owner called out (cop.drop's event-less slot, the 74746923 .docx errata,
   the Hoxton ear-verified lines, the Clover heat-speech summary, the Bonnie/Bodhi rows).
+
+Since D152 the absorbed slot/cut/inventory/transcript/sheet tables live on the ledger: the sheet rows whose ids no pack
+ships are `kind=sheet` rows, and the inventory/transcript/cut columns sit on the id rows.
 """
 from __future__ import annotations
 
@@ -27,11 +31,12 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.ledger import FIELDS  # noqa: E402
 
 #: D151: a bank's takes are ledger clip rows now, so the two banks that own pools carry more rows
-#: than they have ids: Hila +67 mission takes, Rust +2 event-less `cop.drop`.
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 472, "Rust": 1502, "Sydney": 1310}
+#: than they have ids (Hila +67 mission takes; Rust +132 slot +55 callout). D152 additionally
+#: carries the sheet rows no pack ships as `kind=sheet` (Clover +1377, Hoxton +1550, Hila +2).
+EXPECTED = {"Clover": 306 + 1377, "Hila": 1089 + 67 + 2, "Hoxton": 472 + 1550, "Rust": 1315 + 132 + 55, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
-    "Clover": {"Clover"}, "Hoxton": {"Hoxton"},
+    "Clover": {"Clover", "regular_vox"}, "Hoxton": {"Hoxton", "regular_vox"},
     "Hila": {"regular_vox", "robbers_mission_gen"},
     "Rust": {"char_rust", "robbers_mission_gen"},
     "Sydney": {"char_sydney", "robbers_mission_gen"},
@@ -60,7 +65,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 4746
+    assert len(rows) == sum(EXPECTED.values()) == 7675
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -73,7 +78,7 @@ def test_schema_totals_and_kinds():
     # cycles its ids, or a `callout` that answers its own event — instead of one flat "clip"
     beardlib_kinds = {"slot", "callout"}
     assert all(not r["stream_id"] for r in rows if r["kind"] in beardlib_kinds)
-    assert {r["kind"] for r in rows} == {"id", "slot", "callout"}
+    assert {r["kind"] for r in rows} == {"id", "slot", "callout", "sheet"}
     assert any(c["kind"] == "slot" for c in rows if c["heister"] == "Rust")
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
     # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack and Hila's
@@ -88,27 +93,39 @@ def test_one_file_per_heister_and_no_combined_ledger():
 
 
 def test_categories_and_lines_match_the_source_tables():
-    slots = {r["slot"]: r for r in _read_csv(VOX / "shared/slots.csv")}
-    cuts = {r["id"]: r for r in _read_csv(VOX / "shared/cuts.csv")}
-    # D151: `char_rust_ids.csv` was a projection of the ledger; read it back from there
+    """The ledger's own rows are coherent: every id row sits in its bank's take set.
+
+    D152 retired the absorbed tables these checks used to read; the ledger is now the
+    source, so the invariant is that the ledger's regular_vox/mission/char_rust id rows
+    all carry category, intent and the line they voice — no orphans, no blanks.
+    """
     ledger_rows = _rows()
-    char_rust_ids = {r["stream_id"]: {"slot": r["category"], "named_by": r["named_by"]}
+    mission_slots = {r["stream_id"]: {"slot": r["category"]}
+                     for r in ledger_rows
+                     if r["bank"] == "robbers_mission_gen" and r["stream_id"]
+                     and r["kind"] != "sheet"}
+    char_rust_ids = {r["stream_id"]: {"slot": r["category"]}
                      for r in ledger_rows if r["bank"] == "char_rust" and r["stream_id"]}
-    # D151: `mission_cuts.csv` too — the mission bank's own id rows
-    mission_cuts = {r["stream_id"]: {"slot": r["category"]}
-                    for r in ledger_rows
-                    if r["bank"] == "robbers_mission_gen" and r["stream_id"]}
+    shared_slots = {r["category"] for r in ledger_rows
+                    if r["bank"] == "regular_vox" and r["category"]}
     for r in _rows():
-        if r["kind"] in {"slot", "callout"}:
+        if r["kind"] in {"slot", "callout", "sheet"}:
             continue
+        if r["heister"] in ("Clover", "Hoxton"):
+            # no categories exist upstream for these heisters (no slots, no packs)
+            assert not r["category"] and not r["intent"]
+            continue
+        if r["heister"] == "Rust" and r["bank"] == "robbers_mission_gen":
+            # Rust's mission bank ships nothing: its ids stay blank on purpose
+            assert not r["category"] and not r["intent"]
+            continue
+        assert r["intent"], r
         if r["heister"] == "Hila" and r["bank"] == "regular_vox":
-            cut = cuts[r["stream_id"]]
-            assert r["category"] == cut["slot"], r
-            assert r["intent"] == cut["intent"], r
-            assert r["community_line"] == cut["hila_speech"], r
-            assert r["category"] in slots, r
+            assert r["category"], r
+            assert r["community_line"], r
+            assert r["category"] in shared_slots, r
         elif r["heister"] == "Hila":
-            assert r["category"] == mission_cuts[r["stream_id"]]["slot"], r
+            assert r["category"] == mission_slots[r["stream_id"]]["slot"], r
         elif r["heister"] == "Rust" and r["bank"] == "char_rust":
             assert r["category"] == char_rust_ids[r["stream_id"]]["slot"], r
 
@@ -191,8 +208,9 @@ def test_rust_states_say_what_the_pack_does():
 
 def test_every_row_that_names_a_line_has_one():
     for r in _rows():
-        if r["kind"] in {"slot", "callout"}:
-            continue   # a clip row carries the take's line, not a draft of the vanilla id
+        if r["kind"] in {"slot", "callout", "sheet"}:
+            continue   # a clip row carries the take's line, not a draft of the vanilla id;
+                       # a sheet row is a community-sheet reference, not a line at all
         assert r["whisper_line"].strip() or r["state"].startswith("left vanilla"), r
 
 
@@ -237,7 +255,8 @@ def test_sydney_rows_errata_and_banks():
 
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
-    hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
+    hc = [r for r in _rows()
+          if r["heister"] in ("Hoxton", "Clover") and r["kind"] == "id"]
     assert len(hc) == 778
     assert sum(1 for r in hc if r["community_line"].strip()) == 244
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
@@ -275,6 +294,8 @@ def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
         # every row that names an id is an `id` row, and every `id` row names an id
         assert all(r["kind"] == "id" for r in id_rows), heister
         assert all(r["stream_id"] for r in rows if r["kind"] == "id"), heister
+        # a sheet row carries no take at all
+        assert all(r["kind"] == "sheet" or not r["stream_id"] or r["kind"] == "id" for r in rows), heister
         # a clip row is id-less and carries a take
         assert all(not r["stream_id"] and r["take_index"]
                    for r in rows if r["kind"] in ("slot", "callout")), heister

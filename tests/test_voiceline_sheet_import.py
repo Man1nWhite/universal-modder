@@ -16,8 +16,13 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / "tools"), str(REPO / "tools" / "pd2-las")]
 
 import import_voiceline_sheet as sheet  # noqa: E402
+from vo import ledger as ledger_mod  # noqa: E402
 
 FIXTURE = REPO / "tests" / "fixtures" / "regular_vox_head.csv"
+
+
+def ledger_rows(slug, REPO):
+    return ledger_mod.read_ledger(REPO / "voice_lines_vox" / f"big_table_{slug}.csv")
 
 
 def rows_of(path: Path) -> list[dict]:
@@ -90,12 +95,11 @@ def test_a_line_of_small_words_still_scores(tmp_path):
 
 
 def test_the_importer_never_writes_a_bank_table_or_dist(tmp_path, monkeypatch):
-    """The output directory is all it touches: no target table, no `dist/` member."""
-    before = {p: p.stat().st_mtime for p in
-              (REPO / "voice_lines_vox" / "shared").glob("*.csv")}
+    """The output directory is all it touches: no ledger, no `dist/` member."""
+    tracked = [p for p in (REPO / "voice_lines_vox").glob("*.csv")]
+    before = {p: p.stat().st_mtime for p in tracked}
     run(tmp_path, "--tab", "regular_vox", "--keys")
-    after = {p: p.stat().st_mtime for p in
-             (REPO / "voice_lines_vox" / "shared").glob("*.csv")}
+    after = {p: p.stat().st_mtime for p in tracked}
     assert before == after
     assert {p.name for p in tmp_path.iterdir()} == {"regular_vox.csv", "regular_vox_keys.csv"}
 
@@ -124,29 +128,94 @@ EXPORTS = REPO / "references" / "sheets"
 
 
 KEPT_HEISTERS = "Hoxton,Hila,Rust,Sydney,Clover"
-REF_INVENTORY = REPO / "voice_lines_vox" / "shared" / "reference_audio_inventory.csv"
+#: the keep-unnamed filter reads a reference inventory; derive it from the ledger (D152) — a
+#: CSV with the same character/archive_folder/id columns the ledger's id rows carry
+def ref_inventory(tmp_path) -> Path:
+    import csv as _csv
+
+    path = tmp_path / "inv.csv"
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = _csv.writer(f, lineterminator="\n")
+        writer.writerow(["character", "archive", "archive_folder", "id", "member_path",
+                         "uncompressed_bytes"])
+        for slug in ("clover", "hila", "hoxton", "rust", "sydney"):
+            rows = ledger_rows(slug, REPO)
+            for r in rows:
+                if r["kind"] != "id":
+                    continue
+                writer.writerow([r["heister"], r["source_archive"], r["archive_folder"],
+                                 r["stream_id"], r["member_path"], r["uncompressed_bytes"]])
+    return path
 
 
-@pytest.mark.parametrize("tab", ["regular_vox", "robbers_mission_gen", "char_sydney"])
-def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
-    """`voice_lines_vox/shared/sheets/` is reproducible from the tracked export: same command, same bytes.
+def _ledger_sheet_columns(REPO, slug, tab):
+    """The ledger's sheet-row columns for ``tab``, as (stream_id -> sheet_who/sheet_what/...)."""
+    rows = ledger_rows(slug, REPO)
+    return {r["stream_id"]: {k: r[k] for k in ("sheet_who", "sheet_what", "sheet_note",
+                                              "sheet_needs_review")}
+            for r in rows if r["bank"] == tab and r["kind"] == "id"}
 
-    The export is the input (D81): importing it again from `references/sheets/` with the active
-    5-heister filter (`Hoxton,Hila,Rust,Sydney,Clover`) must reproduce the tracked table byte for byte.
+
+def _ledger_sheet_kind_rows(REPO, slug, tab):
+    rows = ledger_rows(slug, REPO)
+    return {r["stream_id"]: {"sheet_who": r["sheet_who"], "sheet_what": r["sheet_what"],
+                             "sheet_note": r["sheet_note"],
+                             "sheet_needs_review": r["sheet_needs_review"]}
+            for r in rows if r["bank"] == tab and r["kind"] == "sheet"}
+
+
+def _all_ledger_sheet_rows(REPO, tab):
+    out = {}
+    for slug in ("clover", "hila", "hoxton", "rust", "sydney"):
+        out.update(_ledger_sheet_kind_rows(REPO, slug, tab))
+    return out
+
+
+@pytest.mark.parametrize("tab,slug", [("regular_vox", "clover"),
+                                      ("robbers_mission_gen", "hila"),
+                                      ("char_sydney", "sydney")])
+def test_the_ledger_carries_the_import_output(tmp_path, tab, slug):
+    """Re-running the importer against the tracked export reproduces the ledger's sheet columns.
+
+    The export is the input (D81): importing it again with the active 5-heister filter
+    (`Hoxton,Hila,Rust,Sydney,Clover`) must land exactly the values the ledger absorbed — on the
+    id rows the community sheet's rows matched, plus `kind=sheet` rows for ids no pack ships.
     """
     export = EXPORTS / f"PAYDAY 2 Sound files - {tab}.csv"
     assert export.is_file(), f"{export.relative_to(REPO)} is the tab's export; it is tracked"
     argv = ["--sheet", str(export), "--tab", tab, "--heisters", KEPT_HEISTERS, "--out", str(tmp_path)]
     if tab == "robbers_mission_gen":
-        argv += ["--keep-unnamed-ids", str(REF_INVENTORY)]
+        argv += ["--keep-unnamed-ids", str(ref_inventory(tmp_path))]
     assert sheet.main(argv) == 0
-    tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / f"{tab}.csv"
-    assert tracked.is_file(), f"missing {tab}.csv; re-run make voices_sheets"
-    assert tracked.read_bytes() == (tmp_path / f"{tab}.csv").read_bytes()
+    tracked = rows_of(tmp_path / f"{tab}.csv")
+    by_id = {r["id"]: r for r in tracked}
+
+    for slug_name in ("clover", "hila", "hoxton", "rust", "sydney"):
+        id_cols = _ledger_sheet_columns(REPO, slug_name, tab)
+        kind_cols = _ledger_sheet_kind_rows(REPO, slug_name, tab)
+        for sid, cols in id_cols.items():
+            row = by_id.get(sid)
+            if row is None:
+                # the export names no row for this id: the ledger must carry no values for it
+                assert not any(v.strip() for v in cols.values()), (tab, sid, "absent from import but carries sheet values")
+                continue
+            # the ledger's sheet columns are the absorbed values of the importer's row for this id
+            assert row["who"] == cols["sheet_who"], (tab, sid, "who")
+            assert row["what"] == cols["sheet_what"], (tab, sid, "what")
+            assert row["note"] == cols["sheet_note"], (tab, sid, "note")
+            assert row["needs_review"] == cols["sheet_needs_review"], (tab, sid, "review")
+        # the ids absorbed as kind=sheet rows no id row covers
+        for sid, cols in kind_cols.items():
+            assert sid in by_id, f"{tab}: kind=sheet id {sid} missing from the import"
+            row = by_id[sid]
+            assert row["who"] == cols["sheet_who"], (tab, sid, "who")
+            assert row["what"] == cols["sheet_what"], (tab, sid, "what")
+            assert row["note"] == cols["sheet_note"], (tab, sid, "note")
+            assert row["needs_review"] == cols["sheet_needs_review"], (tab, sid, "review")
 
 
 def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
-    """`--keys` is reproducible on demand from the tracked export without tracking a derived copy."""
+    """`--keys` is reproducible on demand from the export (the leads are never tracked)."""
     export = EXPORTS / "PAYDAY 2 Sound files - regular_vox.csv"
     assert export.is_file()
     out1 = tmp_path / "run1"
@@ -157,8 +226,6 @@ def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
                        "--heisters", KEPT_HEISTERS, "--out", str(out1), "--keys"]) == 0
     assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
                        "--heisters", KEPT_HEISTERS, "--out", str(out2), "--keys"]) == 0
-    tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / "regular_vox.csv"
-    assert tracked.read_bytes() == (out1 / "regular_vox.csv").read_bytes()
     assert (out1 / "regular_vox_keys.csv").read_bytes() == (out2 / "regular_vox_keys.csv").read_bytes()
     assert rows_of(out1 / "regular_vox_keys.csv")
 

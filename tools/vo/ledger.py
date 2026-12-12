@@ -37,12 +37,31 @@ FIELDS = [
     # D151: how the row's `category` was decided (`char_rust_ids.csv`'s `named_by`). Retiring
     # `packs/` meant this input needed a home; it is a plain data column on every big table.
     "named_by",
+    # D152: the ledger absorbed `shared/`. The five big tables now carry the same columns for
+    # every row kind; the per-heister tables have one uniform header.
+    # `uses`/category/event_note/... — slot metadata (the ledger's slot columns, absorbed from
+    # the shared tables), replicated on every row whose category is a shared bark slot.
+    "uses", "slot_hila_category", "event_note", "score", "rationale", "status",
+    "old_source_file", "old_t_start", "old_t_end", "old_clip_text",
+    "removed_reason", "removed_date",
+    # Hila regular_vox per-id cut provenance (absorbed from the shared cuts table)
+    "sheet_id", "cut_hila_category", "words", "overlap_with_original", "vorbis",
+    "vorbis_note", "left_vanilla", "vanilla_reason", "correction_evidence",
+    # reference_audio_inventory.csv (every primary id row)
+    "source_archive", "archive_folder", "member_path", "uncompressed_bytes",
+    # transcripts.csv (every primary id row + every clip/slot/callout row)
+    "fmt", "rate_hz", "channels", "engine", "transcript_note",
+    # sheets/*.csv (every row: the sheet columns on matching id rows, and kind=sheet rows for
+    # ids no big table carries)
+    "sheet_who", "sheet_what", "sheet_note", "sheet_needs_review",
 ]
 
 #: `kind=id` — one row per voice-line id, the unit a `.stream` build writes and the unit a
-#: BeardLib pack covers by group. `kind=clip` — one row per BeardLib clip, for the groups a
-#: pack ships that no numeric id reaches (Rust's 28 direct callouts): `stream_id` is blank.
-KINDS = {"id", "clip"}
+#: BeardLib pack covers by group. `kind=slot`/`kind=callout` — one row per BeardLib clip, for
+#: the groups a pack ships that no numeric id reaches (Rust's 28 direct callouts): `stream_id`
+#: is blank. `kind=sheet` — a community-sheet row whose id no pack ships (kept for reference,
+#: never built from).
+KINDS = {"id", "slot", "callout", "sheet"}
 
 #: `state` values that mean the id ships the pack's audio (route says how)
 SHIPPING_STATES = {
@@ -182,7 +201,9 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
                  "left_vanilla": ("true" if r["state"] == "left vanilla (unwritten)" else "false"),
                  "vanilla_reason": (r["notes"] if r["state"] == "left vanilla (unwritten)"
                                     else "")}
-                for r in rows if r["bank"] == "robbers_mission_gen" and r["stream_id"]]
+                for r in rows
+                if r["bank"] == "robbers_mission_gen" and r["stream_id"]
+                and r["kind"] != "sheet"]
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
     for r in projected:
@@ -297,5 +318,5 @@ def pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
 
 
 def callout_pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
-    """The `kind == "clip"` rows' pools: a BeardLib group no numeric id reaches."""
-    return pools([r for r in rows if r.get("kind") == "clip"])
+    """The clip rows' pools: a BeardLib group no numeric id reaches (Rust's `callout.*`)."""
+    return pools([r for r in rows if r.get("kind") == "callout"])
