@@ -212,7 +212,7 @@ def write(rows: list[dict[str, str]]) -> None:
         "- **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs",
         "  found-another, keycard found/picked/needed, search vs search-the-place vs find-him.",
         "",
-        f"## The numbers",
+        "## The numbers",
         "",
         f"- `{len(rows)}` slots read; `{len(shared)}` voiced by **both** Miranda and Geralt.",
         f"- `{len(rows) - len(flagged)}` slots `match`; `{len(flagged)}` carry a note:",

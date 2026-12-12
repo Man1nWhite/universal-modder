@@ -103,7 +103,7 @@ def write_ledger(path: Path, rows: list[dict[str, str]]) -> None:
 
 def read_all(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
     """Every tracked ledger, keyed by heister."""
-    out = {"Hila": [], "Rust": []}
+    out: dict[str, list[dict[str, str]]] = {"Hila": [], "Rust": []}
     for heister in out:
         out[heister] = read_ledger(ledger_dir / f"big_table_{heister.lower()}.csv")
     return out

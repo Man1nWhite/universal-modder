@@ -27,7 +27,6 @@ import determinism  # noqa: E402  (the pinned numeric code path every builder en
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 from . import clips, ledger
-from . import takes as takes_mod
 from .config import BeardlibMod
 
 SAMPLE_RATE = 44100

@@ -44,7 +44,6 @@ import csv
 import io
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -53,7 +52,7 @@ sys.path.insert(0, str(HERE / "pd2-las"))
 sys.path.insert(0, str(HERE))
 
 from vo import hila as hila_vo  # noqa: E402
-from vo.intents import (all_tokens, MISSION_INTENTS, mission_token,  # noqa: E402
+from vo.intents import (all_tokens, mission_token,  # noqa: E402
                         token_for_sydney_category, token_for_sydney_mission_category)
 from vo import ledger  # noqa: E402
 from vo.ledger import FIELDS  # noqa: E402
@@ -345,7 +344,6 @@ def main() -> int:
         r["id"]: r["what"] for r in read_csv(SHEETS / "robbers_mission_gen.csv")
         if r["who"] in ("Hoxton", "Clover")
     }
-    geralt_takes = by_slot(GERALT_TAKES, read_pack_csv(GERALT_TAKES))
     miranda_takes = by_slot(MIRANDA_TAKES, read_pack_csv(MIRANDA_TAKES))
     miranda_mission_takes = by_slot(MIRANDA_MISSION_TAKES, read_pack_csv(MIRANDA_MISSION_TAKES))
     char_rust_ids = read_pack_csv(GERALT_IDS)
@@ -443,7 +441,6 @@ def main() -> int:
 
     # --- Hila: robbers_mission_gen (the pack's auxiliary .stream bank) --------
     mission_cuts = read_pack_csv(MIRANDA_MISSION_CUTS)
-    mission_ids = [r["id"] for r in mission_cuts]
     for m in mission_cuts:
         pool = miranda_mission_takes.get(m["slot"]) or miranda_takes.get(m["slot"], [])
         left_vanilla = (m.get("left_vanilla") or "").strip().lower() in ("true", "yes", "1")
