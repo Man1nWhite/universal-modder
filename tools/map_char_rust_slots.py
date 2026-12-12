@@ -1,28 +1,24 @@
 #!/usr/bin/env python3
-"""Map the 1,085 transcribed ``char_rust`` stream IDs to the 80 slots in ``shared/slots.csv``.
+"""Map the 1,085 transcribed ``char_rust`` stream IDs to the 80 slots in the big-table catalog.
 
 Reads:
-    voice_lines_vox/shared/reference_audio_inventory.csv (primary char_rust IDs)
-    voice_lines_vox/shared/transcripts.csv                (Whisper-small transcripts)
-    voice_lines_vox/shared/slots.csv                      (canonical bark slots)
+    the big-table catalog (primary char_rust IDs)
+    the big-table catalog                (Whisper-small transcripts)
+    the big-table catalog                      (canonical bark slots)
 
 Writes (D151: `packs/` is retired, so it edits the ledger in place):
     voice_lines_vox/big_table_rust.csv  — the `char_rust` rows' `category` and `named_by`
 
-Every mapped ``slot`` is validated against ``shared/slots.csv`` and every ``id`` is validated
-against the Rust/``char_rust`` slice of ``shared/reference_audio_inventory.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
+Every mapped ``slot`` is validated against the big-table catalog and every ``id`` is validated
+against the Rust/``char_rust`` slice of the inventory catalog in ``big_table_hila.csv`` (1-to-1, 0 duplicates, 0 unmapped rows).
 """
 from __future__ import annotations
 
-import csv
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
-INVENTORY_CSV = VOX / "shared" / "reference_audio_inventory.csv"
-TRANSCRIPTS_CSV = VOX / "shared" / "transcripts.csv"
-SLOTS_CSV = VOX / "shared" / "slots.csv"
 #: D151: `char_rust_ids.csv` is gone; the mapping *is* the ledger's `category`/`named_by`
 OUT_CSV = VOX / "big_table_rust.csv"
 RUST_ARCHIVE = "Rust-20261204T164847Z-1-001.7z"
@@ -435,19 +431,12 @@ def classify(rid: str, transcript: str) -> tuple[str, str]:
 
 
 def main() -> int:
-    with SLOTS_CSV.open(newline="", encoding="utf-8") as f:
-        valid_slots = {r["slot"] for r in csv.DictReader(f)}
-    with INVENTORY_CSV.open(newline="", encoding="utf-8") as f:
-        ded_ids = [
-            r["id"] for r in csv.DictReader(f)
-            if r["character"] == "Rust" and r["archive_folder"] == "char_rust"
-        ]
-    with TRANSCRIPTS_CSV.open(newline="", encoding="utf-8") as f:
-        tx_by_id = {
-            r["id"]: r["transcript"]
-            for r in csv.DictReader(f)
-            if r["source_archive"] == RUST_ARCHIVE and r["bank"] == "char_rust"
-        }
+    from vo.catalog import table
+    valid_slots = {r["slot"] for r in table("slots.csv")}
+    ded_ids = [r["id"] for r in table("reference_audio_inventory.csv")
+               if r["character"] == "Rust" and r["archive_folder"] == "char_rust"]
+    tx_by_id = {r["id"]: r["transcript"] for r in table("transcripts.csv")
+                if r["source_archive"] == RUST_ARCHIVE and r["bank"] == "char_rust"}
 
     out_rows = []
     for rid in ded_ids:

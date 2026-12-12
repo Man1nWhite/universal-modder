@@ -91,11 +91,9 @@ def test_a_line_of_small_words_still_scores(tmp_path):
 
 def test_the_importer_never_writes_a_bank_table_or_dist(tmp_path, monkeypatch):
     """The output directory is all it touches: no target table, no `dist/` member."""
-    before = {p: p.stat().st_mtime for p in
-              (REPO / "voice_lines_vox" / "shared").glob("*.csv")}
+    before = (REPO / "voice_lines_vox" / "big_table_hila.csv").read_bytes()
     run(tmp_path, "--tab", "regular_vox", "--keys")
-    after = {p: p.stat().st_mtime for p in
-             (REPO / "voice_lines_vox" / "shared").glob("*.csv")}
+    after = (REPO / "voice_lines_vox" / "big_table_hila.csv").read_bytes()
     assert before == after
     assert {p.name for p in tmp_path.iterdir()} == {"regular_vox.csv", "regular_vox_keys.csv"}
 
@@ -124,12 +122,11 @@ EXPORTS = REPO / "references" / "sheets"
 
 
 KEPT_HEISTERS = "Hoxton,Hila,Rust,Sydney,Clover"
-REF_INVENTORY = REPO / "voice_lines_vox" / "shared" / "reference_audio_inventory.csv"
 
 
 @pytest.mark.parametrize("tab", ["regular_vox", "robbers_mission_gen", "char_sydney"])
 def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
-    """`voice_lines_vox/shared/sheets/` is reproducible from the tracked export: same command, same bytes.
+    """the catalog sheet data is reproducible from the tracked export: same command, same rows.
 
     The export is the input (D81): importing it again from `references/sheets/` with the active
     5-heister filter (`Hoxton,Hila,Rust,Sydney,Clover`) must reproduce the tracked table byte for byte.
@@ -138,11 +135,10 @@ def test_the_tracked_import_is_what_the_importer_writes(tmp_path, tab):
     assert export.is_file(), f"{export.relative_to(REPO)} is the tab's export; it is tracked"
     argv = ["--sheet", str(export), "--tab", tab, "--heisters", KEPT_HEISTERS, "--out", str(tmp_path)]
     if tab == "robbers_mission_gen":
-        argv += ["--keep-unnamed-ids", str(REF_INVENTORY)]
+        argv += ["--keep-unnamed-ids"]
     assert sheet.main(argv) == 0
-    tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / f"{tab}.csv"
-    assert tracked.is_file(), f"missing {tab}.csv; re-run make voices_sheets"
-    assert tracked.read_bytes() == (tmp_path / f"{tab}.csv").read_bytes()
+    from vo.catalog import table
+    assert rows_of(tmp_path / f"{tab}.csv") == table(f"sheets/{tab}.csv")
 
 
 def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
@@ -157,8 +153,8 @@ def test_the_leads_generator_is_reproducible_from_the_export(tmp_path):
                        "--heisters", KEPT_HEISTERS, "--out", str(out1), "--keys"]) == 0
     assert sheet.main(["--sheet", str(export), "--tab", "regular_vox",
                        "--heisters", KEPT_HEISTERS, "--out", str(out2), "--keys"]) == 0
-    tracked = REPO / "voice_lines_vox" / "shared" / "sheets" / "regular_vox.csv"
-    assert tracked.read_bytes() == (out1 / "regular_vox.csv").read_bytes()
+    from vo.catalog import table
+    assert rows_of(out1 / "regular_vox.csv") == table("sheets/regular_vox.csv")
     assert (out1 / "regular_vox_keys.csv").read_bytes() == (out2 / "regular_vox_keys.csv").read_bytes()
     assert rows_of(out1 / "regular_vox_keys.csv")
 

@@ -63,7 +63,7 @@ EXPECT = {
     },
 }
 
-DIR = ROOT / "voice_lines_vox" / "shared"
+DIR = ROOT / "voice_lines_vox"
 NAME_ADDRESS = re.compile(r"\b(shepard|commander|commando)\b", re.I)
 LORE_TERMS = re.compile(r"\bthermal clips?\b", re.I)
 BEARDLIB = "Miranda_Lawson_VO_over_Hila"
@@ -433,12 +433,12 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "BeardLib 5.x (with SuperBLT XAudio) is\noptional" in readme
     assert "unless the BeardLib pack" not in readme
     assert "the other zip" not in readme
-    # ... and it documents the removed-slot count from shared/slots.csv
+    # ... and it documents the removed-slot count from the embedded slot catalog
     assert "0 ids answer removed slots" in readme
-    assert "shared/slots.csv" in readme
+    assert "big_table_hila.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
     assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
-    assert "shared/cuts.csv" in readme
+    assert "big_table_hila.csv" in readme
     assert "robbers_mission_gen" in readme
     assert hila.CONFIG.language == "en"
     if hila.CONFIG.beardlib_vorbis_prefix:
@@ -534,11 +534,11 @@ def test_source_dir_reports_clips_missing_from_both_it_and_absent_archives(monke
 def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
     """The Hila sheet listed two ids twice; each second row was corrected (D132).
 
-    `shared/cuts.csv` stores the corrected `id` (887 distinct IDs) and
+    The embedded cuts catalog stores the corrected `id` (887 distinct IDs) and
     preserves the two original `sheet_id` values plus `correction_evidence`.
     """
-    with hila.CUTS.open(newline="", encoding="utf-8") as f:
-        cuts = list(csv.DictReader(f))
+    from vo.catalog import table
+    cuts = table("cuts.csv")
 
     ids = [r["id"] for r in cuts]
     assert len(ids) == len(set(ids)) == EXPECT["hila"]["ids"]

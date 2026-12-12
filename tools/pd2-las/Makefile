@@ -65,11 +65,11 @@ voices_geralt:  ## Geralt_VO_over_Rust: 185 of 187 v2 Ogg Vorbis takes over Rust
 head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of the three head packs as .dds -> dist/Icons/
 	$(call BUILD,tools/build_head_menu_icons.py)
 
-voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/ and voice_lines_vox/shared/
+voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
 # Not a BUILD target either: an import is an input, not a pack, so `fresh`/`status` do not own it.
-voices_sheets:  ## import a community voice-line sheet (id | who | what | note) -> voice_lines_vox/shared/sheets/ ; SHEET=references/sheets/<file>.csv WANT=Rust
+voices_sheets:  ## import a community voice-line sheet (id | who | what | note) -> build/vo/sheets/ ; SHEET=references/sheets/<file>.csv WANT=Rust
 	@cd "$(ROOT)" && test -n "$(SHEET)" || { echo "usage: make -sC tools/pd2-las voices_sheets SHEET=references/sheets/<file>.csv [WANT=Rust]"; exit 1; }
 	@cd "$(ROOT)" && $(PY) tools/import_voiceline_sheet.py --sheet "$(SHEET)" $(if $(TAB),--tab "$(TAB)") $(if $(WANT),--who "$(WANT)") $(if $(LEADS),--keys)
 

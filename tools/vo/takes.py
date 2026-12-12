@@ -32,20 +32,19 @@ CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
 BEARDLIB_SCHEMA = CORE_SCHEMA + BEARDLIB_COLS
 
-#: standardized schema for `voice_lines_vox/shared/slots.csv`
+#: standardized slot metadata schema embedded in the big-table catalog
 SLOTS_SCHEMA = [
     "slot", "uses", "cut_line", "hila_category", "event_ids", "event_note",
     "clip_text", "score", "rationale", "status", "old_source_file", "old_t_start",
     "old_t_end", "old_clip_text", "removed_reason", "removed_date",
 ]
-#: standardized schema for `voice_lines_vox/shared/source_transcripts.csv`
+#: standardized source-transcript metadata schema embedded in the big-table catalog
 SOURCE_TRANSCRIPTS_SCHEMA = [
     "source_file", "duration_s", "n_phrases", "phrases",
     "whisper_transcript", "corrected_transcript", "changed",
 ]
 
-#: slot -> the PD2 bark event names that slot's clip answers; shared by every mod
-SLOT_EVENTS = ROOT / "voice_lines_vox/shared/slots.csv"
+#: slot -> the PD2 bark event names that slot's clip answers; stored in the big-table catalog
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:
@@ -131,13 +130,9 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
     return TakesTable(path, rows)
 
 
-def load_slot_events(path: Path = SLOT_EVENTS) -> dict[str, list[str]]:
-    """slot -> the PD2 bark event names that slot's clip answers (see the CSV's notes).
+def load_slot_events() -> dict[str, list[str]]:
+    """slot -> PD2 bark events, read from the catalog embedded in the big tables."""
+    from .catalog import table
 
-    The ids are what PD2 actually posts (`PlayerSound:say(name)`), not the numeric
-    voice-line ids of the cut tables: `<Sounds>` matches on the posted id, and the
-    heister is chosen by the `robber` switch.
-    """
-    with path.open(newline="", encoding="utf-8") as f:
-        return {r["slot"]: [e for e in r["event_ids"].split("|") if e]
-                for r in csv.DictReader(f)}
+    return {r["slot"]: [e for e in r["event_ids"].split("|") if e]
+            for r in table("slots.csv")}

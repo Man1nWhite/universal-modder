@@ -22,14 +22,14 @@ What it does, in one pass:
   the id column is the unlabeled one before it.
 * **normalizes one file per tab**: `id,who,what,note,needs_review`, ids as digits.
 * **derives leads** (`--keys`): for each row whose text reads like one of the repo's intent slots
-  (`voice_lines_vox/shared/cuts.csv`), writes `slot,id,score,what`. A lead is a
+  (the big-table catalog), writes `slot,id,score,what`. A lead is a
   similarity, **not** a verified id → slot mapping; nothing in `dist/` is built from a lead.
 
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --tab regular_vox
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --who Rust
     python tools/import_voiceline_sheet.py --sheet references/sheets/<file>.csv --keys --who Rust
 
-Outputs land in `voice_lines_vox/shared/sheets/`: `<tab>.csv` (whole tab), `<tab>_<who>.csv` (one
+Outputs land in `build/vo/sheets/`: `<tab>.csv` (whole tab), `<tab>_<who>.csv` (one
 speaker), `<tab>_<who>_keys.csv` (the leads). The tool never writes into `dist/` and never into a
 bank table: a lead has to be checked against the line before it becomes a mapping.
 
@@ -52,7 +52,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import hila  # noqa: E402  (the repository's slot -> `cut_line` table)
 
-OUT = ROOT / "voice_lines_vox" / "shared" / "sheets"
+OUT = ROOT / "build" / "vo" / "sheets"
 HEADER = ["id", "who", "what", "note", "needs_review"]
 #: words too common to say two lines are about the same thing
 STOP = {"the", "a", "an", "to", "of", "and", "you", "your", "me", "my", "is", "it", "in", "on",
@@ -62,7 +62,7 @@ STOP = {"the", "a", "an", "to", "of", "and", "you", "your", "me", "my", "is", "i
 #: Audited upstream export errata verified against the primary reference audio archives
 #: (`references/voice/{Rust,Hila,sydney}-*.7z.*`) and Sydney's `.docx` (2026-12-04).
 #: Applied in `normalize()` so raw upstream CSVs in `references/sheets/` stay untouched while
-#: `voice_lines_vox/shared/sheets/*.csv` remain byte-for-byte reproducible.
+#: `build/vo/sheets/*.csv` remain byte-for-byte reproducible.
 UPSTREAM_CORRECTIONS: dict[tuple[str, str], dict[str, str]] = {
     ("robbers_mission_gen", "23566089"): {
         "what": "Done!",
@@ -242,9 +242,8 @@ def main(argv=None) -> int:
     ap.add_argument("--heisters", default=None,
                     help="comma-separated list of heisters to keep in the tab output, e.g. "
                          "Hoxton,Hila,Rust,Sydney,Clover (case-insensitive)")
-    ap.add_argument("--keep-unnamed-ids", type=Path, default=None,
-                    help="reference_audio_inventory.csv path; with --heisters, also keep blank-who "
-                         "rows whose id appears in the inventory for this tab and those heisters")
+    ap.add_argument("--keep-unnamed-ids", action="store_true",
+                    help="with --heisters, also keep blank-who rows whose id appears in the big-table catalog")
     ap.add_argument("--keys", action="store_true",
                     help="also write the slot leads this tab's text supports")
     ap.add_argument("--require-full", action="store_true",
@@ -269,11 +268,11 @@ def main(argv=None) -> int:
             wanted_set.add("syndey")  # known typo in upstream robbers_mission_gen export
         unnamed_ids: set[str] = set()
         if args.keep_unnamed_ids:
-            with args.keep_unnamed_ids.open(newline="", encoding="utf-8") as f:
-                for inv in csv.DictReader(f):
-                    if (inv.get("character", "").strip().lower() in wanted_set
-                            and inv.get("archive_folder", "").strip() == tab):
-                        unnamed_ids.add(inv.get("id", "").strip())
+            from vo.catalog import table
+            for inv in table("reference_audio_inventory.csv"):
+                if (inv.get("character", "").strip().lower() in wanted_set
+                        and inv.get("archive_folder", "").strip() == tab):
+                    unnamed_ids.add(inv.get("id", "").strip())
         rows = [
             r for r in rows
             if r["who"].strip().lower() in wanted_set

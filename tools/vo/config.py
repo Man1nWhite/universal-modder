@@ -28,10 +28,8 @@ class StreamMod:
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
     takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
-    slots_csv: Path              # slot metadata (semantic fit, removed slots, event_ids)
     pieces_csv: Path             # per-take build record (scratch/on-demand, not tracked)
     fit_csv: Path                # per-slot fit record (scratch/on-demand, not tracked)
-    transcripts_csv: Path        # corrected full-source transcripts + silencedetect phrase windows
     archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
     install: str                 # mod folder name inside the zip
     bank: str                    # soundbanks/... folder the ids are written under

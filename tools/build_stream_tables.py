@@ -32,7 +32,7 @@ tracked CSVs, so it does not enter the numeric code path `determinism.enter` gua
 Output (dedicated bank table is tracked; shared-bank table writes on demand under build/vo/):
 
     build/vo/rust_shared_regular_vox.csv
-    voice_lines_vox/shared/char_<heister>_dedicated.csv   (only with --bank dedicated)
+    build/vo/char_<heister>_dedicated.csv   (only with --bank dedicated)
 
 A dedicated row carries the id and the bank it was measured in; its ``slot`` stays empty until
 the reference pack's own accounting names it, and the row is useful as-is (that id is that
@@ -55,7 +55,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
 
 SHARED = "regular_vox"
-OUT = ROOT / "voice_lines_vox" / "shared"
+OUT = ROOT / "build" / "vo"
 SHARED_OUT = ROOT / "build" / "vo"
 
 #: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the

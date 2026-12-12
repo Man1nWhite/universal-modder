@@ -5,7 +5,6 @@ Requires py7zr (the repository dependency). Split volumes are concatenated in or
 7z header parsing validates that the complete archive directory is present. This is
 not an audio integrity test or a transcription.
 """
-import csv
 import io
 from pathlib import Path
 
@@ -19,7 +18,6 @@ SOURCES = {
     'Hoxton': ('Hoxton.7z', 1),
     'Clover': ('Clover.7z', 1),
 }
-OUTPUT = ROOT / 'voice_lines_vox/shared/reference_audio_inventory.csv'
 
 
 def main():
@@ -35,11 +33,12 @@ def main():
                     raise ValueError(f'Unexpected archive member: {item.filename}')
                 rows.append((character, base, name.parent.name, name.name[:-12], item.filename, item.uncompressed))
     rows.sort(key=lambda r: (r[0], r[2], int(r[3]), r[4]))
-    with OUTPUT.open('w', encoding='utf-8', newline='') as f:
-        writer = csv.writer(f, lineterminator='\n')
-        writer.writerow(('character', 'archive', 'archive_folder', 'id', 'member_path', 'uncompressed_bytes'))
-        writer.writerows(rows)
-    print(f'{OUTPUT.relative_to(ROOT)}: {len(rows)} members')
+    from vo.catalog import read_catalog, store_catalog
+    data = read_catalog()
+    fields = ('character', 'archive', 'archive_folder', 'id', 'member_path', 'uncompressed_bytes')
+    data['reference_audio_inventory.csv'] = [dict(zip(fields, row)) for row in rows]
+    store_catalog(data)
+    print(f'updated big_table_hila.csv catalog: {len(rows)} members')
 
 
 if __name__ == '__main__':
