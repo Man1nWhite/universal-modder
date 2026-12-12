@@ -224,7 +224,6 @@ def test_green_runs_what_the_test_workflow_runs():
         r"^python tools/pd2-las/pack_checksum\.py$": '"pack_checksum.py")]',
         r"^python tools/pd2-port/check_links\.py$": '"check_links.py")]',
         r"^python tools/gen_docs_index\.py --check$": '"gen_docs_index.py"), "--check"]',
-        r"^python tools/build_big_table\.py --check$": '"build_big_table.py"), "--check"]',
     }
     for command in commands:
         groups = re.match(r"^\./bin/um --help && for g in (.+); do \./bin/um \$g --help > /dev/null; done$", command)
@@ -245,7 +244,7 @@ def test_tag_pushes_rebuild_packs_and_active_docs_do_not_pin_the_pack_count():
     workflow = yaml.safe_load((REPO / ".github" / "workflows" / "test.yml").read_text())
     condition = workflow["jobs"]["packs"]["if"]
     assert "refs/tags/" in condition and "refs/heads/main" in condition
-    for rel in ("docs/ci.md", "docs/pd2-las/AGENT-ROADMAP.md", "docs/pd2-las/DECISIONS.md",
+    for rel in ("docs/ci.md", "docs/pd2-las/DECISIONS.md",
                 "tools/pd2-las/README.md", ".github/workflows/test.yml"):
         text = (REPO / rel).read_text()
         assert not re.search(r"\b(?:all|every)\s+(?:seven|8|7)\s+(?:tracked\s+)?(?:packs|ZIPs|zips)\b", text), rel

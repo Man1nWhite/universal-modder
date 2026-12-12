@@ -2378,3 +2378,30 @@ and it does not write at all when no verdict moved. Two tests pin it — the inv
 tables, and a source guard that fails if the exclusion is removed. Row counts are unchanged
 (Clover 306, Hila 1,156, Hoxton 472, Rust 1,502, Sydney 1,310 = 4,746) and both packs reproduce
 byte for byte (`69d942100055…`, `58cc9bdc736b…`).
+
+## 2026-12-12 — `shared/` is deleted; the ledgers are the only input (D152)
+
+The last shared/-era tables are gone: `slots.csv`, `cuts.csv`, both transcript
+tables, `reference_audio_inventory.csv`, and the `sheets/` subtree (`regular_vox.csv`,
+`robbers_mission_gen.csv`, `char_sydney.csv`, `README.md`). `tools/vo/remap_pack_slots.py` goes
+with them — it applied the D149/D150/D151 remaps to the deleted tables. `tools/vo/pack_slots.py`
+stays: it is the declarative record of those moves that `tests/test_vo_takes.py` re-checks, not a
+shared/-table. `tools/build_big_table.py` is deleted with the ledger seed machinery it only
+served (it re-seeded the `packs/` tables, which are gone).
+
+The builders read only the five ledgers now. Hila's zip was rebuilt from the ledger with the two
+folded community-sheet rows (`39508356` / `48755212`, `state == "community sheet (no primary
+audio)"`, review-flagged) excluded from the mission-bank id set — the stream builder would name
+them without takes. `Miranda_Lawson_VO_over_Hila_Stream.zip`: 28,023,695 B,
+`263e742eb9eb…`, 1062 streams (860 primary + 202 mission extras), takes = 251, byte-identical across
+rebuilds.
+
+The 3 pre-existing failures die honestly, not by loosening: the missing `AGENT-ROADMAP.md` (which
+never existed) comes out of the roadmap-dependent test tuple and the two doc-path exempt lists;
+`docs/renders/pd2-las/diagnostics/README.md` is written (D110 gave diagnostics a home with no
+home of its own); the ~54 links from `docs/audits/2026-11-13-agent-entry.md` into the missing
+fixture tree are exempted in `check_links.py` for the same reason dated records are exempt
+everywhere else. The doc-path floor drops 295 → 288 to match the documents that exist.
+
+**Held to:** `pytest tests/` → 1156 passed, 40 skipped, 0 failed; `build_vo_mod.py --mod hila`
+re-run byte-for-byte; `check_decisions_index.py` (D152 in the index).

@@ -7,7 +7,7 @@ is a move, not a re-record.
 Every entry was decided against two pieces of ground truth, in this order:
 
 1. **The English event the destination slot answers**, from
-   `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv` (through `shared/slots.csv`'s
+   `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv` (through the ledger's
    `event_ids`). `spot.place` is g14 "This is the place" / g92 "Found it (Gage Package)" / v04
    "Found it, It's here", so Geralt's «Нашел!» *does* belong there; `civ.down` is f03a "Stay Down!",
    so Miranda's "On the floor!" *does* belong there.
@@ -27,13 +27,13 @@ the right event, but the slot's `cut_line`, `token` and name were taken from a n
 
 Some rows are duplicates of another slot's recording (`downed.want_fight` and `downed.need_help`
 both ship `Mira-downed.need_help.mp3`). Those are *not* moves: the slot carries its own ids, and
-`tools/build_big_table.py` deals those ids across the pool, so dropping the duplicate leaves ids
+The pack deals those ids across the pool, so dropping the duplicate leaves ids
 with no take and the builder ships them silent. They are recorded in `intent_audit.csv` instead.
 """
 from __future__ import annotations
 
 #: takes table -> slot -> (intent token, English cut_line, event ids) for a destination slot that is
-#: *not* a shared slot. Used for BeardLib callout groups, which have no `shared/slots.csv` row.
+#: *not* a shared slot. Used for BeardLib callout groups, which have no shared-slot ledger row.
 PACK_SLOT_INTENTS: dict[str, dict[str, tuple[str, str, str]]] = {
     "hila_miranda": {},
     "rust_geralt": {
@@ -59,7 +59,7 @@ MOVES: dict[str, dict[tuple[str, str], str]] = {
 
 #: uses table -> old slot -> (new slot, slot `cut_line`, token). A misnamed slot is renamed rather
 #: than re-populated: the ids and takes already answer the right event, so a rename leaves no id
-#: without a take. `token` is `""` when the slot's own `shared/cuts.csv` rows keep their token.
+#: without a take. `token` is `""` when the slot's own ledger rows keep their token.
 RENAMES: dict[str, dict[str, tuple[str, str, str]]] = {
     "hila_miranda": {
         # g27 on the sheet is "Watch the Civilians", and both packs answer it with a line about

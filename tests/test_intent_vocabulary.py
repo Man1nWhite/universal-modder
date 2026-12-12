@@ -4,9 +4,11 @@
 `regular_vox` rows and on no other bank. Since D146 it is one controlled list
 (`tools/vo/intents.py`) and every ledger row says what its line is *for*:
 
-* Hila — the slot's token (887) plus one ``mission_*`` per mission/callout slot (202);
-* Rust — the token of the shared slot it re-voices (1,268 of 1,500; the 230 mission-bank ids and
-  the 2 ids of the event-less `call_teammate.hila` group stay blank);
+* Hila — the slot's token (887 of the `regular_vox` bank) plus one ``mission_*`` per mission
+  slot (202 of the `robbers_mission_gen` bank; the 2 community-sheet folded rows are review-flagged
+  and carry no intent);
+* Rust — the token of the shared slot it re-voices (all 1,272 char_rust rows); the 230 mission-bank
+  ids stay blank: Rust plays no mission lines;
 * Sydney — mapped from her free-text `.docx` labels, all 1,310;
 * Hoxton/Clover — blank: no category exists upstream, and no pack ships.
 
@@ -86,10 +88,16 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     by_bank: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in _all():
         by_bank[(r["heister"], r["bank"])].append(r)
-    # Hila is complete: every id and every mission id says what it is for
+    # Hila is complete: every id and every mission id says what it is for — except the
+    # community-sheet folded rows, which ship nothing, carry no audio, and are left for review
     for bank in ("regular_vox", "robbers_mission_gen"):
         rows = by_bank[("Hila", bank)]
-        assert rows and all(r["intent"] for r in rows), bank
+        assert rows
+        shipped = [r for r in rows if not r["state"].startswith("community sheet")]
+        assert all(r["intent"] for r in shipped), bank
+        for r in rows:
+            if r["state"].startswith("community sheet"):
+                assert not r["intent"] and not r["category"], r
     # Rust ships from `char_rust`: everything except the event-less Hila callout answers a slot
     char_rust = by_bank[("Rust", "char_rust")]
     assert all(r["intent"] for r in char_rust), "every shipped Rust clip says what it is for"
@@ -237,9 +245,9 @@ def test_the_events_the_reading_pass_split_stay_split():
     # a vent entry is a route, not the assault wave; a SWAT van is hardware, not the wave either
     assert MISSION_INTENTS["mission.vents"] == MISSION_INTENTS["callout.vents"] == "mission_vents"
     assert MISSION_INTENTS["mission.swat_van"] == "mission_swat_van"
-    # the wave slots live in the shared `cuts.csv` table, not the mission one
-    cuts = {r["slot"]: r["intent"] for r in
-            csv.DictReader((VOX / "shared/cuts.csv").open(newline="", encoding="utf-8"))}
+    # the wave slots live in the ledger's regular_vox rows, not the mission ones
+    cuts = {r["category"]: r["intent"] for r in _rows("hila")
+            if r["bank"] == "regular_vox" and r["category"] and r["intent"]}
     assert cuts["assault.incoming"] == "assault_state"
     assert len({"mission_vents", "mission_swat_van", "assault_state"}) == 3
     # a drill finishing (v23) is not the computer finishing (v24), and neither is "it's done" (v07)

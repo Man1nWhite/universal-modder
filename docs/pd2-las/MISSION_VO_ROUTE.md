@@ -8,14 +8,15 @@ pack, and what would it take to ship them?"* It does not change the pack.
 Rust has **230 numeric IDs** in `soundbanks/streamed/robbers_mission_gen/`. The active
 `Geralt_VO_over_Rust.zip` is now built from the 187 MP3s in `Geralt-Over-Rust VO v2.zip` and ships
 185 Ogg Vorbis takes (the 2 event-less `cop.drop` takes ship nowhere) with 117 unique BeardLib
-event redirects across 87 bark slots: 59 groups named in `shared/slots.csv` (60 slot groups in the
-takes table, one of which — `cop.drop` — ships none) and 28 direct-event groups.
+event redirects across 88 bark groups: 58 slot groups (all named in the ledger's `char_rust` rows;
+60 slot groups in the full table, two of which — the 2 `cop.drop` takes — ship none) and 30 direct-event
+callout groups.
 Two direct groups have mission labels (`v50`, `v56`), but those are event-level callouts, not writes
 to the 230 numeric IDs; the `robbers_mission_gen` files remain uncovered. That bank has no event
 names to redirect by ID.
 
-That is not an oversight in the recording plan — it is a difference in route. `shared/slots.csv`
-slots are keyed by **event code** (`f21d_sin`, `v32`), and one clip fills every ID in the slot. A
+That is not an oversight in the recording plan — it is a difference in route. The ledger's slot
+rows are keyed by **event code** (`f21d_sin`, `v32`), and one clip fills every ID in the slot. A
 mission line is keyed by **numeric id** (2265462), one vanilla file each, so the only mechanism that
 reaches it is the id-keyed Wwise `.stream` route — the one the Miranda pack already uses.
 
@@ -41,10 +42,8 @@ Adding a second `ExtraStreamBank(bank="soundbanks/streamed/robbers_mission_gen",
 keeps no names and the Marine pack ships no id list — does not apply here. The mission bank is
 already measured from Rust's own archive:
 
-- `shared/reference_audio_inventory.csv` holds **230** rows for `character=Rust,
-  archive_folder=robbers_mission_gen`, each with `id`, `member_path`, `uncompressed_bytes`;
-- `voice_lines_vox/shared/reference_audio_inventory.csv` holds the matching **230** primary Rust mission lines (the per-id drafts live in `shared/transcripts.csv`)
-  and nothing else — the two id sets are identical;
+- `big_table_rust.csv` holds **230** `robbers_mission_gen` id rows, each with its `id`, member
+  path and uncompressed-byte size (the ledger's archive/provenance columns);
 - the vanilla files are PCM, so `bytes / (rate_hz × 2)` gives the exact duration (checked against
   all 1,085 measured `char_rust` durations to within 1 ms).
 
@@ -75,8 +74,8 @@ So for the mission bank, id → line **and** length are both known today.
    covering the 104 grouped lines now and the 126 decision lines after a curation pass.
 2. `StreamMod` config for Rust: `bank="soundbanks/streamed/char_rust"`, `extra_banks=(… 
    robbers_mission_gen …)`, `id_column="id"`. The slot map is **already filled**:
-   `big_table_rust.csv`'s `char_rust` id rows hold `1,085` ids over `75` slots, matched to slot
-   metadata by `tools/map_char_rust_slots.py`. What D76 leaves open is not the map but whether
+   `big_table_rust.csv`'s `char_rust` id rows hold `1,085` ids over `75` slots. What D76 leaves
+   open is not the map but whether
    the *game* reads those ids through `char_rust` — an in-game ear check, not an extraction.
 3. **A builder has to be written first.** The one this route was designed against,
    `tools/build_character_stream_mod.py`, was pruned in D120, so there is no `--bank char_rust`
@@ -97,7 +96,6 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## Source
 
-`voice_lines_vox/shared/reference_audio_inventory.csv`,
-`packs/hila_miranda/mission_{cuts,takes}.csv`, `tools/vo/{config,stream}.py`,
+`voice_lines_vox/big_table_rust.csv`, `voice_lines_vox/big_table_hila.csv`, `tools/vo/{config,stream}.py`,
 the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
 D138, D139.
