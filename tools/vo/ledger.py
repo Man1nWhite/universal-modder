@@ -40,9 +40,11 @@ FIELDS = [
     "sheet_id", "sheet_speech", "sheet_category", "words", "overlap_with_original",
     "vorbis", "vorbis_note", "left_vanilla", "vanilla_reason", "correction_evidence",
     # --- slots.csv (the slot table: the canonical/semantic record per slot) ---
+    # NOTE: the history columns old_source_file/old_t_start/old_t_end/old_clip_text/
+    # removed_reason/removed_date were pruned — they were always empty once no slot
+    # carries status=="removed", so they carried no information (see test_vo_schema).
     "slot_category", "slot_event_ids", "slot_clip_text", "uses", "event_note", "score",
-    "rationale", "status", "old_source_file", "old_t_start", "old_t_end", "old_clip_text",
-    "removed_reason", "removed_date",
+    "rationale", "status",
     # --- reference_audio_inventory.csv + transcripts.csv (audio provenance, per PCM/MP3 row) ---
     "archive", "archive_folder", "member_path", "uncompressed_bytes",
     "fmt", "rate_hz", "channels", "audio_duration_s", "engine",
@@ -519,7 +521,7 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             v = r.get(col, "")
             if v and (not v.lstrip("-").isdigit()):
                 errs.append(f"{where}: {col} must be integer, got {v!r}")
-        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s", "overlap_with_original", "score", "old_t_start", "old_t_end"):
+        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s", "overlap_with_original", "score"):
             v = r.get(col, "")
             if v and not _is_float(v):
                 errs.append(f"{where}: {col} must be numeric, got {v!r}")
