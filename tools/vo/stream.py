@@ -38,17 +38,13 @@ from . import takes as takes_mod
 from .config import ExtraStreamBank, StreamMod
 
 
-#: set while the generator is re-emitting a ledger: reads then tolerate a narrower old header
-_LEDGER_WRITE = False
-
-
 def _ledger_rows(cfg: StreamMod) -> list[dict]:
     """The mod's ledger rows for the bank this pack writes, in id order.
 
     The ledger is the build input (D145): it states, per id, the take that id plays
     and whether it ships at all. Nothing here re-derives the deal.
     """
-    return [r for r in ledger.read_ledger(cfg.ledger_csv, write=_LEDGER_WRITE)
+    return [r for r in ledger.read_ledger(cfg.ledger_csv)
             if r["bank"] == ledger.bank_of(cfg.bank)]
 
 
@@ -207,7 +203,10 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     for eb in cfg.extra_banks:
         # the bank's id rows; its clip rows (D151) are take data, not ids
         eb_rows = [r for r in ledger_rows if r["bank"] == ledger.bank_of(eb.bank)
-                   and r["kind"] not in ("slot", "callout")]
+                   and r["kind"] not in ("slot", "callout")
+                   # the ledger carries the wait-flagged community-sheet folds (review-flagged,
+                   # no primary audio); they ship nothing and must not reach the builder
+                   and r["state"] != "community sheet (no primary audio)"]
         if not eb_rows:
             raise SystemExit(f"no {ledger.bank_of(eb.bank)} rows in {cfg.ledger_csv.name}")
         seen_eb: set[str] = set()
@@ -318,7 +317,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
         if vorbis_slots and cfg.beardlib_vorbis_prefix:
-            slot_events = takes_mod.load_slot_events(cfg.slots_csv)
+            slot_events = takes_mod.load_slot_events()
             skip_ev = set(cfg.beardlib_skip_events)
             ns = cfg.beardlib_sound_prefix or cfg.name
             xml_lines = [

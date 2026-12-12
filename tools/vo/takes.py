@@ -32,20 +32,9 @@ CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
 BEARDLIB_SCHEMA = CORE_SCHEMA + BEARDLIB_COLS
 
-#: standardized schema for `voice_lines_vox/shared/slots.csv`
-SLOTS_SCHEMA = [
-    "slot", "uses", "cut_line", "hila_category", "event_ids", "event_note",
-    "clip_text", "score", "rationale", "status", "old_source_file", "old_t_start",
-    "old_t_end", "old_clip_text", "removed_reason", "removed_date",
-]
-#: standardized schema for `voice_lines_vox/shared/source_transcripts.csv`
-SOURCE_TRANSCRIPTS_SCHEMA = [
-    "source_file", "duration_s", "n_phrases", "phrases",
-    "whisper_transcript", "corrected_transcript", "changed",
-]
-
-#: slot -> the PD2 bark event names that slot's clip answers; shared by every mod
-SLOT_EVENTS = ROOT / "voice_lines_vox/shared/slots.csv"
+#: the five ledgers that hold the slot-level event/clip data (the shared/slots.csv replacement)
+LEDGERS = tuple(ROOT / "voice_lines_vox" / f"big_table_{h}.csv"
+                for h in ("clover", "hila", "hoxton", "rust", "sydney"))
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:
@@ -131,13 +120,37 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
     return TakesTable(path, rows)
 
 
-def load_slot_events(path: Path = SLOT_EVENTS) -> dict[str, list[str]]:
-    """slot -> the PD2 bark event names that slot's clip answers (see the CSV's notes).
+def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
+    """slot -> the PD2 bark event names that slot's clip answers.
+
+    Read from the ledgers' slot-level `slot_event_ids` column (the retired
+    `shared/slots.csv`'s `event_ids`). The first non-empty value for a slot wins across
+    the ledgers; the ledgers carry the same slot set so they always agree.
 
     The ids are what PD2 actually posts (`PlayerSound:say(name)`), not the numeric
     voice-line ids of the cut tables: `<Sounds>` matches on the posted id, and the
     heister is chosen by the `robber` switch.
     """
-    with path.open(newline="", encoding="utf-8") as f:
-        return {r["slot"]: [e for e in r["event_ids"].split("|") if e]
-                for r in csv.DictReader(f)}
+    if path is not None:
+        paths = [path]
+    else:
+        paths = [p for p in LEDGERS if p.is_file()]
+    # shared slots = the HILA ledger's `regular_vox` bank categories (the retired
+    # shared/slots.csv's 85 rows): mission slots, BeardLib callout groups and Sydney's
+    # free-text categories are not shared bark slots and must not leak into this table.
+    shared: set[str] = set()
+    for ledger_path in paths:
+        with ledger_path.open(newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row.get("bank") == "regular_vox" and row.get("category"):
+                    shared.add(row["category"])
+    out: dict[str, list[str]] = {}
+    for ledger_path in paths:
+        with ledger_path.open(newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                slot = row.get("category") or ""
+                if not slot or slot in out or slot not in shared:
+                    continue  # first row wins; the ledgers share the slot set
+                events = [e for e in (row.get("slot_event_ids") or "").split("|") if e]
+                out[slot] = events  # an empty event list is still the slot's answer
+    return out

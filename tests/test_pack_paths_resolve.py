@@ -30,7 +30,6 @@ from dist_paths import dist_path  # noqa: E402
 HISTORICAL = (
     "docs/audits/",
     "docs/renders/",
-    "docs/pd2-las/AGENT-ROADMAP.md",
     "docs/pd2-las/DECISIONS.md",
     "tools/pd2-las/MODLOG.md",
     "tests/",

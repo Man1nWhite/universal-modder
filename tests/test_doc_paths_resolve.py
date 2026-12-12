@@ -35,7 +35,6 @@ HISTORICAL = (
     "docs/renders/",
     "docs/pd2-las/DECISIONS.md",
     "docs/pd2-las/HANDOFF.md",
-    "docs/pd2-las/AGENT-ROADMAP.md",
     "tools/pd2-las/MODLOG.md",
     "tools/pd2-port/MODLOG.md",
     "knowledge/",
@@ -72,7 +71,9 @@ DISOWNED = (
 #: a scan that suddenly sees almost nothing is broken, not green
 #: (lowered 2026-12-11 with the deletion of the Geralt recording sheets/briefs — 11 live path
 #: references were deleted with them)
-MIN_REFERENCES = 319
+#: (lowered 2026-12-12 with the shared/ -> ledger migration — the retired per-take
+#: tools and the shared/ tables they wrote are deleted, 37 live path references gone)
+MIN_REFERENCES = 288
 
 #: ...and it must be seeing the two kinds it was written for: tools/ and the VO tables
 MIN_ROOTS = {"tools/", "voice_lines_vox/"}
@@ -183,16 +184,12 @@ COUNTED = [
     ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
      "big_table_rust.csv", "char_rust_ids"),
     ("tools/README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
-    ("voice_lines_vox/README.md", "Machine transcripts (`4,932` Whisper-small rows",
-     "shared/transcripts.csv", None),
     ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
      "big_table_hila.csv", "regular_vox"),
     ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
      "big_table_hila.csv", "robbers_mission_gen"),
     ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
      "big_table_hila.csv", "mission_cuts"),
-    ("voice_lines_vox/README.md", "The ledger's source for Hila's `regular_vox` 887 ids",
-     "shared/cuts.csv", None),
     ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
      "big_table_rust.csv", "char_rust"),
 ]
@@ -221,7 +218,9 @@ def test_the_quoted_counts_are_the_tables_own_counts():
     """
     import re
 
-    total_slots = len(_csv_rows("shared/slots.csv"))
+    ledger = _csv_rows("big_table_hila.csv")
+    total_slots = len({r["category"] for r in ledger
+                        if r["bank"] == "regular_vox" and r["kind"] == "id"})
     for doc, phrase, table, bank in COUNTED:
         text = (ROOT / doc).read_text(encoding="utf-8")
         assert phrase in text, f"{doc} no longer states {phrase!r}; update COUNTED with the doc"

@@ -26,12 +26,14 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.ledger import FIELDS  # noqa: E402
 
-#: D151: a bank's takes are ledger clip rows now, so the two banks that own pools carry more rows
-#: than they have ids: Hila +67 mission takes, Rust +2 event-less `cop.drop`.
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 472, "Rust": 1502, "Sydney": 1310}
+#: the five ledgers, one per kept heister (D151): Clover 1,683 (1,377 community-sheet folds + 306
+#: archive rows), Hoxton 2,022 (1,550 + 472), Hila 1,158 (887 regular + 271 mission), Rust 1,502
+#: (1,272 char_rust + 230 mission), Sydney 1,310.
+EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2022, "Rust": 1502, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
-    "Clover": {"Clover"}, "Hoxton": {"Hoxton"},
+    # each archive bank holds the PCM archive rows; folded community-sheet rows carry regular_vox
+    "Clover": {"Clover", "regular_vox"}, "Hoxton": {"Hoxton", "regular_vox"},
     "Hila": {"regular_vox", "robbers_mission_gen"},
     "Rust": {"char_rust", "robbers_mission_gen"},
     "Sydney": {"char_sydney", "robbers_mission_gen"},
@@ -60,7 +62,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 4746
+    assert len(rows) == sum(EXPECTED.values()) == 7675
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -88,29 +90,58 @@ def test_one_file_per_heister_and_no_combined_ledger():
 
 
 def test_categories_and_lines_match_the_source_tables():
-    slots = {r["slot"]: r for r in _read_csv(VOX / "shared/slots.csv")}
-    cuts = {r["id"]: r for r in _read_csv(VOX / "shared/cuts.csv")}
-    # D151: `char_rust_ids.csv` was a projection of the ledger; read it back from there
+    """The ledger carries its own source record now: every id row names the slot it answers,
+    and the slot's canonical line lives on the same row (the retired tables are gone)."""
     ledger_rows = _rows()
-    char_rust_ids = {r["stream_id"]: {"slot": r["category"], "named_by": r["named_by"]}
-                     for r in ledger_rows if r["bank"] == "char_rust" and r["stream_id"]}
-    # D151: `mission_cuts.csv` too — the mission bank's own id rows
-    mission_cuts = {r["stream_id"]: {"slot": r["category"]}
-                    for r in ledger_rows
-                    if r["bank"] == "robbers_mission_gen" and r["stream_id"]}
-    for r in _rows():
+    char_rust_ids = {r["stream_id"] for r in ledger_rows if r["bank"] == "char_rust" and r["stream_id"]}
+    regular_slots = {r["category"] for r in ledger_rows
+                     if r["heister"] == "Hila" and r["bank"] == "regular_vox"
+                     and r["kind"] == "id" and r["category"]}
+    # a shared slot's token is the one every bank uses
+    slot_intents = {r["category"]: r["intent"] for r in ledger_rows
+                    if r["category"] and r["intent"]}
+
+    for r in ledger_rows:
         if r["kind"] in {"slot", "callout"}:
             continue
         if r["heister"] == "Hila" and r["bank"] == "regular_vox":
-            cut = cuts[r["stream_id"]]
-            assert r["category"] == cut["slot"], r
-            assert r["intent"] == cut["intent"], r
-            assert r["community_line"] == cut["hila_speech"], r
-            assert r["category"] in slots, r
+            # the id row is the whole source record now: slot, its token, the community speech
+            assert r["category"] in regular_slots, r
+            assert r["intent"], r
+            assert r["community_line"].strip(), r
+            assert r["cut_line"].strip(), r
+            assert r["sheet_speech"].strip(), r
         elif r["heister"] == "Hila":
-            assert r["category"] == mission_cuts[r["stream_id"]]["slot"], r
+            # the mission bank's shipped rows answer a mission/shared slot; the 2 folded
+            # community-sheet rows name no slot at all
+            if r["state"].startswith("community sheet"):
+                assert not r["category"], r
+                assert not r["intent"], r
+            else:
+                assert r["category"], r
+                assert r["cut_line"].strip(), r
+                # a mission row answers either a mission slot or one of the 8 shared slots
+                # the mission bank reuses; both carry the slot's own token
+                assert r["intent"] == slot_intents[r["category"]], r
         elif r["heister"] == "Rust" and r["bank"] == "char_rust":
-            assert r["category"] == char_rust_ids[r["stream_id"]]["slot"], r
+            # every shipped rust id maps to a shared slot or a callout (the char_rust bank is
+            # the 1,085 mapped ids)
+            if r["state"] == "left vanilla (unwritten)":
+                continue
+            assert r["stream_id"] in char_rust_ids, r
+
+
+def test_the_fold_rows_carry_only_the_sheet_record():
+    """The community-sheet folds (D151): no audio, no take, no slot — the line and the note."""
+    for r in _rows():
+        if not r["state"].startswith("community sheet"):
+            continue
+        assert r["kind"] == "id", r
+        assert not r["category"] and not r["intent"] and not r["take_index"], r
+        assert not r["archive"] and not r["mp3"] and not r["source_file"], r
+        assert not r["sheet_id"] and not r["slot_clip_text"], r
+        # the fold's note carries the provenance remarks (e.g. "not in primary archive");
+        # a clean sheet row may have none — the review flag and the community line are what ship
 
 
 def test_routes_and_take_indices_match_the_shipped_hila_manifests():
@@ -127,6 +158,9 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 860
     assert sum(1 for r in rows if r["route"] == "hybrid") == 27
     for r in rows:
+        if r["state"].startswith("community sheet"):
+            # the 2 folded review rows ship nowhere and carry no take
+            continue
         m = regular[r["stream_id"]] if r["bank"] == "regular_vox" else mission[r["stream_id"]]
         assert r["take_index"] == m["take_index"], r
         assert r["source_file"] == m["source_ogg"], r
@@ -193,6 +227,9 @@ def test_every_row_that_names_a_line_has_one():
     for r in _rows():
         if r["kind"] in {"slot", "callout"}:
             continue   # a clip row carries the take's line, not a draft of the vanilla id
+        if r["state"].startswith("community sheet"):
+            assert r["community_line"].strip(), r
+            continue
         assert r["whisper_line"].strip() or r["state"].startswith("left vanilla"), r
 
 
@@ -238,8 +275,12 @@ def test_sydney_rows_errata_and_banks():
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
-    assert len(hc) == 778
-    assert sum(1 for r in hc if r["community_line"].strip()) == 244
+    assert len(hc) == 3705
+    # the 3,705 are 306 + 1,377 Clover (306 archive + 1,377 sheet folds) + 472 + 1,550 Hoxton;
+    # the community lines come from the folds and from the archive rows' sheet speech
+    assert sum(1 for r in hc if r["state"].startswith("community sheet")) == 2927
+    archive_lines = [r for r in hc if not r["state"].startswith("community sheet")]
+    assert sum(1 for r in archive_lines if r["community_line"].strip()) == 244
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
     assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")
     ear = [r for r in hc if "ear-verified (owner" in r["notes"]]

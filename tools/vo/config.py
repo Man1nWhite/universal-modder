@@ -28,10 +28,6 @@ class StreamMod:
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
     takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
-    slots_csv: Path              # slot metadata (semantic fit, removed slots, event_ids)
-    pieces_csv: Path             # per-take build record (scratch/on-demand, not tracked)
-    fit_csv: Path                # per-slot fit record (scratch/on-demand, not tracked)
-    transcripts_csv: Path        # corrected full-source transcripts + silencedetect phrase windows
     archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
     install: str                 # mod folder name inside the zip
     bank: str                    # soundbanks/... folder the ids are written under
@@ -44,7 +40,6 @@ class StreamMod:
     render_readme: Callable      # (n_files, n_ids, n_vorbis, seconds, n_removed, n_vanilla) -> str
     render_mod_txt: Callable     # () -> str
     render_main_xml: Callable    # () -> str
-    fit_fn: Callable[[], int] | None = None  # the intent-fitting step, if the mod has one
     csv_id_column: str = "id"        # standardized id column in the ledger's sources
     beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis slots
     beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)

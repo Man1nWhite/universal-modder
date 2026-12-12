@@ -11,7 +11,6 @@ see `tools/vo/mods.py`.
     python tools/build_vo_mod.py --mod hila              # dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip
     python tools/build_vo_mod.py --mod geralt             # dist/Geralt/Geralt_VO_over_Rust.zip
     python tools/build_vo_mod.py --mod hila --out build/hila_stream.zip
-    python tools/build_vo_mod.py --mod hila --fit         # re-run Hila's intent fitting
     python tools/build_vo_mod.py --mod hila --pieces      # refresh hila_slot_pieces.csv
 """
 from __future__ import annotations
@@ -34,7 +33,7 @@ def main(argv=None) -> int:
                    help="the voice to build")
     p.add_argument("--out", type=Path, default=None,
                    help="output zip path (default: the mod's tracked pack; "
-                        "ignored by --fit and --pieces)")
+                        "ignored by --pieces)")
     p.add_argument("--no-normalize", action="store_true",
                    help="skip per-clip level matching (.stream route only)")
     p.add_argument("--include-vorbis-ids", action="store_true",
@@ -43,24 +42,14 @@ def main(argv=None) -> int:
     p.add_argument("--source-dir", type=Path, default=None,
                    help="optional already-extracted source folder; without it the archives "
                         "are unpacked into a temporary directory (.stream route only)")
-    p.add_argument("--fit", action="store_true",
-                   help="run the mod's intent-fitting step instead of building a pack")
     p.add_argument("--pieces", action="store_true",
                    help="refresh the mod's pieces table instead of building a pack")
     p.add_argument("--pieces-out", type=Path, default=None,
                    help="where --pieces writes (default: the mod's tracked pieces table)")
     args = p.parse_args(argv)
-    if args.fit and args.pieces:
-        p.error("pass only one of --fit and --pieces")
     cfg = mods.CONFIGS[args.mod]
     out = args.out or cfg.out_zip
 
-    if args.fit:
-        fit = getattr(cfg, "fit_fn", None)
-        if fit is None:
-            raise SystemExit(f"--mod {args.mod} has no intent-fitting step")
-        fit()
-        return 0
     if args.pieces:
         refresh = getattr(mods.MODULES[args.mod], "refresh_pieces", None)
         if refresh is None:

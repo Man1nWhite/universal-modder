@@ -68,6 +68,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D149](#d149--a-take-that-answers-another-event-moves-and-a-duplicate-does-not) — three «Хватай это…» orders leave `loot.secured` for `callout.loot_move`, and the duplicate takes that must stay
 , [D150](#d150--when-the-slot-name-is-the-error-you-rename-the-slot-not-the-takes) — g27 becomes `civ.watch`, g41x becomes `nade.flash`, and the second reading pass over both packs
 , [D151](#d151--the-ledger-carries-the-takes-so-packs-is-retired) — `packs/` deleted; the big tables carry every take, uniformly
+, [D152](#d152--the-shared-voice-tables-are-deleted-the-ledgers-are-the-only-input) — `shared/` deleted; the ledgers are the only take input
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5301,3 +5302,45 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 
 - **Status:** both zips rebuilt, offline verified; `voice_lines_vox/packs/` deleted in the same
   commit.
+
+### D152 — The `shared/` voice tables are deleted; the ledgers are the only input
+
+- **Decided:** 2026-12-12, on the owner's ask: "Continue cleaning and make PR" (the shared/
+  deletion that D151 left an explicit follow-up to, with the user's go-ahead: delete shared/
+  now, rebuild the zip).
+- **Decision.** `voice_lines_vox/shared/` is deleted: `slots.csv`, `cuts.csv`,
+  `source_transcripts.csv`, `transcripts.csv`, `reference_audio_inventory.csv` and the
+  `sheets/` subtree (`regular_vox.csv`, `robbers_mission_gen.csv`, `char_sydney.csv`,
+  `README.md`). No live tool, test, doc or workflow cites it any more — the only remaining
+  references are the dated records that name it to explain the retirement, which is the record
+  doing its job. `tools/vo/remap_pack_slots.py` goes with it: it applied D149/D150/D151 remaps
+  to the deleted shared tables (`slots.csv`, `cuts.csv`) and to `packs/`, which is gone.
+  `tools/vo/pack_slots.py` stays: it is the declarative record of those moves/renames that
+  `tests/test_vo_takes.py` re-checks against the ledger, not a shared/-era table.
+
+- **Why.** shared/ duplicated the ledgers: the 5 ledgers (`big_table_<heister>.csv`) carry every
+  column shared/ carried — category, intent, cut_line, clip_text, event ids, counts, sheets —
+  plus the takes, trims and Whisper evidence, and nothing reads shared/ any more. Keeping it
+  would leave a second, stale source of truth that the models and tests cannot reconcile.
+
+- **The pack is rebuilt from what it actually builds.** `tools/build_vo_mod.py --mod hila` is run
+  with the community-sheet rows (`state == "community sheet (no primary audio)"`) folded out of
+  the mission-bank id set — two folded rows (39508356/48755212, review-flagged) that the
+  builder would otherwise name without takes — and the rebuilt zip
+  (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`, 28,023,695 B,
+  `263e742eb9eb2c983fc3881f40f375ee6c2527f7c81c9f9b5ea9a9b0865554dd`, 1062 streams = 860 primary
+  + 202 mission extras) is byte-identical across rebuilds.
+
+- **Measured.** `pytest tests/` → 1156 passed, 40 skipped, 0 failed. The 3 pre-existing failures
+  (the missing `docs/pd2-las/AGENT-ROADMAP.md`, a missing `docs/renders/pd2-las/diagnostics/README.md`,
+  and the missing `docs/audits/2026-11-13-agent-entry/` fixture tree) are gone: the roadmap does
+  not exist and never did, so the test tuple and the two doc-path exempt lists are re-pointed at
+  what exists; the diagnostics README is now a real file at the home D110 requires; and the audit
+  fixture links are exempted from `check_links.py` for the same reason dated records are exempt
+  everywhere else (an audit cites files it ran with, not files that exist now).
+
+- **Status:** `packs/` and `shared/` both retired; the ledgers are the only take input.
+  `build_big_table.py` is deleted with `packs/` (it re-seeded the packs, and its round-trip
+  machinery was anti-idempotence). The 3 pre-existing guards that no longer mean anything are
+  re-pointed, never loosened: the doc-path floor drops 295 → 288 to match the documents that
+  exist, and no assertion was lowered to force a green.

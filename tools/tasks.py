@@ -43,9 +43,7 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "voices_geralt": (["{py}", "tools/build_vo_mod.py", "--mod", "geralt"], "Geralt_VO_over_Rust -> dist/Geralt/"),
     "head_icons": (["{py}", "tools/build_head_menu_icons.py"],
                    "Head_Menu_Icons -> dist/Icons/ (the head packs' owner-edited menu icons as .dds)"),
-    "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/ and voice_lines_vox/shared/"),
-    "voices_sheets": (["{py}", "tools/import_voiceline_sheet.py"], "import a community voice-line sheet; needs SHEET= (and WANT=/TAB=/LEADS=1)"),
-    "voices_big_table": (["{py}", "tools/build_big_table.py"], "the per-heister ledgers -> voice_lines_vox/big_table_*.csv (3,828 rows; Hoxton/Clover/Hila/Rust/Sydney)"),
+    "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
     "miranda_v2": (["{py}", "tools/build_miranda_v2_mod.py"],
                    "Miranda_over_Hila_v2 -> dist/Miranda/ (owner's Blender-sculpted Miranda head over Hila)"),
@@ -72,11 +70,8 @@ def python() -> str:
     return str(venv) if venv.exists() else sys.executable
 
 
-#: targets that take their arguments from the environment, as the Makefile's `SHEET=...` does
-ENV_ARGUMENTS: dict[str, list[tuple[str, str]]] = {
-    # (environment variable, command-line flag)
-    "voices_sheets": [("SHEET", "--sheet"), ("TAB", "--tab"), ("WANT", "--who")],
-}
+#: targets that take their arguments from the environment
+ENV_ARGUMENTS: dict[str, list[tuple[str, str]]] = {}
 
 
 def command(target: str) -> list[str]:
@@ -85,13 +80,6 @@ def command(target: str) -> list[str]:
         value = os.environ.get(env)
         if value:
             argv += [flag, value]
-    if target == "voices_sheets":
-        if not os.environ.get("SHEET"):
-            print("usage: SHEET=references/sheets/<file>.csv python tools/tasks.py voices_sheets [WANT=Rust]",
-                  file=sys.stderr)
-            return []
-        if os.environ.get("LEADS"):
-            argv.append("--keys")
     return argv
 
 

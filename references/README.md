@@ -77,11 +77,11 @@ tracked packs in `dist/` and their builders keep what follows.
 | `Mira 2026-12-10.7z` | Purpose-authored Miranda takes (batch 5, 28 mono 44.1 kHz MP3s; `28/28` used): fresh takes for the seven Wwise-Vorbis slots the `.stream` layer cannot replace (D141) — the BeardLib fallback rotates `35` oggs instead of `7` | `tools/vo/hila.py` (`MIRA_2026_12_10_ARCHIVE`) via `tools/build_vo_mod.py --mod hila` |
 | `Geralt-Over-Rust VO v2.zip` | Active Russian Geralt source (187 MP3s; Cyrillic member names use CP866). The v2 pack ships 185 of the 187 tracks; the 2 `cop.drop` takes ship nowhere (event-less by the 2026-12-10 phrase matrix); take/event assignments are provisional and still need listening and in-game verification. | `tools/vo/geralt.py` (`GERALT_ZIP`) via `tools/build_vo_mod.py --mod geralt` -> `dist/Geralt/Geralt_VO_over_Rust.zip` |
 | `GERALT VOICE (PAYDAY 2).zip` | Superseded historical Geralt source (36 MP3s; CP866 Cyrillic filenames). No audio from this archive is used in the active v2 table or pack. | retained for provenance only; not a build input |
-| `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` (canonical inventory for both banks) |
-| `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
-| `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | `tools/inventory_voice_references.py` -> `voice_lines_vox/shared/reference_audio_inventory.csv` |
-| `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | `tools/inventory_voice_references.py` + `tools/transcribe_rust_whisper.py` → the Hoxton rows of [`big_table_hoxton.csv`](../voice_lines_vox/big_table_hoxton.csv) (machine drafts; no pack routing change). |
-| `Clover.7z.001` | Existing supplied Clover reference archive (306 WAV members; `py7zr` integrity test passed). Earlier VO docs incorrectly said no Clover archive was present. | Same inventory / Whisper working-data route as Hoxton. |
+| `Rust-20261204T164847Z-1-001.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`) | the Rust rows of [`big_table_rust.csv`](../voice_lines_vox/big_table_rust.csv) (archive/provenance columns of the ledger; no tool rebuilds them) |
+| `sydney-20261204T164843Z-1-001.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`) | the Sydney rows of [`big_table_sydney.csv`](../voice_lines_vox/big_table_sydney.csv) (archive/provenance columns of the ledger; no tool rebuilds them) |
+| `Hila-20261204T164856Z-1-001.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`) | the Hila rows of [`big_table_hila.csv`](../voice_lines_vox/big_table_hila.csv) (archive/provenance columns of the ledger; no tool rebuilds them) |
+| `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | the Hoxton rows of [`big_table_hoxton.csv`](../voice_lines_vox/big_table_hoxton.csv) (machine drafts carried on the ledger rows; no pack routing change). |
+| `Clover.7z.001` | Existing supplied Clover reference archive (306 WAV members; `py7zr` integrity test passed). Earlier VO docs incorrectly said no Clover archive was present. | the Clover rows of [`big_table_clover.csv`](../voice_lines_vox/big_table_clover.csv) (machine drafts carried on the ledger rows; no pack routing change). |
 
 SHA-256 identity record of the supplied voice archives (of the compressed parts, not the WAVs;
 `*.7z.001` for single-volume archives):
@@ -101,16 +101,15 @@ Clover .001  30d5950c046e94e50af56c3e24fc1ae8e6344371c8d46f01c580d38f8ed68a1a
 
 ## `sheets/` — 2.3 MB
 
-The raw community voice-line sheets are retained here intact as upstream provenance (D81); on import
-into `voice_lines_vox/shared/sheets/`, `tools/import_voiceline_sheet.py --heisters Hoxton,Hila,Rust,Sydney,Clover`
-prunes them to the 5 active heisters (plus unnamed mission IDs matching the Rust/Sydney/Hila primary
-reference archives). `voice_lines_vox/shared/sheets/README.md` documents the counts and commands.
+The raw community voice-line sheets are retained here intact as upstream provenance (D81). The raw
+exports are the inputs the per-id ledger rows were compiled from — the sheet data is carried on the
+ledger itself (`community_line`, `sheet_note`, `needs_review`, `sheet_id`, `correction_evidence`).
 
 | File | What it is |
 |---|---|
-| `PAYDAY 2 Sound files - regular_vox.csv` | Raw upstream `regular_vox` export (20,404 rows); pruned on import to Hoxton + Clover (`2,927` rows) in `voice_lines_vox/shared/sheets/regular_vox.csv` |
-| `PAYDAY 2 Sound files - robbers_mission_gen.csv` | Raw upstream `robbers_mission_gen` export (5,499 rows); pruned on import to the 5 active heisters + primary-archive mission IDs (`897` rows) in `voice_lines_vox/shared/sheets/robbers_mission_gen.csv` |
-| `PAYDAY 2 Sound files - char_sydney.csv` | Raw upstream `char_sydney` export: 1,037 rows, all complete, every one Sydney — imported verbatim |
+| `PAYDAY 2 Sound files - regular_vox.csv` | Raw upstream `regular_vox` export (20,404 rows); the pruned Hoxton + Clover rows are the `community sheet (no primary audio)` folds in the ledgers |
+| `PAYDAY 2 Sound files - robbers_mission_gen.csv` | Raw upstream `robbers_mission_gen` export (5,499 rows); the pruned 5-heister + primary-archive mission rows are the `community sheet (no primary audio)` folds in the ledgers |
+| `PAYDAY 2 Sound files - char_sydney.csv` | Raw upstream `char_sydney` export: 1,037 rows, all complete, every one Sydney |
 | `Payday 2 Voiceline IDs - Heister Voice IDs.csv` | The community callout sheet (`g01`–`g92`, `p01`–`p28`, `v04`/`v08`/`v23`/`v32`, the drill and pager lines) — the raw provenance for the heister callouts |
 | `Syndey Voicelines.docx` | Word export of the Sydney sheet with **two tables**: `char_sydney` (1,077 distinct ids against the CSV tab's 1,037) and Sydney's `robbers_mission_gen` chatter (224 ids) (D88) |
 
@@ -153,10 +152,9 @@ On 2026-12-05, `Hoxton.7z.001` and `Clover.7z.001` were also inventoried and tra
 Whisper small; their numeric IDs and machine draft lines are in
 [`voice_lines_vox/big_table_hoxton.csv`](../voice_lines_vox/big_table_hoxton.csv) and
 [`voice_lines_vox/big_table_clover.csv`](../voice_lines_vox/big_table_clover.csv) (the Hoxton/Clover rows).
-The generated [`voice_lines_vox/big_table_*.csv`](../voice_lines_vox/big_table_hoxton.csv) is the
+The [`voice_lines_vox/big_table_*.csv`](../voice_lines_vox/big_table_hoxton.csv) ledgers are the
 secondary source of truth for consolidated VO working data, subordinate to these recordings;
-individual rows remain subject to verification. Their member inventory is
-[`shared/reference_audio_inventory.csv`](../voice_lines_vox/shared/reference_audio_inventory.csv)
-(rebuilt by `tools/inventory_voice_references.py`); the install contract, format contract and
-findings are in [`voice_lines_vox/REFERENCE.md`](../voice_lines_vox/REFERENCE.md). They are
+individual rows remain subject to verification. The member inventory lives in the ledgers'
+archive/provenance columns; the install contract, format contract and findings are in
+[`voice_lines_vox/REFERENCE.md`](../voice_lines_vox/REFERENCE.md). They are
 reference audio, **not** replacements for the separate Miranda/Geralt clip sources used by builders.

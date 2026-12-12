@@ -1,18 +1,19 @@
-"""Miranda Lawson's voice over Hila: takes, heuristics, renderers, intent fitting.
+"""Miranda Lawson's voice over Hila: takes, heuristics, renderers, intent vocabulary.
 
-Everything in this module is Hila's own: her cut table, her Vorbis ids, the slots
-left vanilla for her, the ME-scene stem heuristics that guess a clip for a slot
-nobody picked, the README/mod.txt/main.xml text of her pack, and the transcript
-matcher (`fit`) that proposed the picks the takes table has since pinned. The
+Everything in this module is Hila's own: the heart of her five-bank ledger, her
+Vorbis ids, the slots left vanilla for her, the ME-scene stem heuristics that guess a
+clip for a slot nobody picked, and the README/mod.txt/main.xml text of her pack. The
 `.stream` backend in `vo.stream` does the cutting and packaging from `CONFIG`
-without knowing whose voice it is.
+without knowing whose voice it is. The five ledgers are the only tracked VO table:
+the earlier `shared/cuts.csv`, `shared/slots.csv`, `shared/transcripts.csv`,
+`shared/source_transcripts.csv` and `shared/sheets/` were retired and removed in the ledger
+migration; the cut/slot/provenance columns are carried on every ledger row.
 """
 from __future__ import annotations
 
 import csv
 import io
 import re
-from collections import defaultdict
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -23,7 +24,6 @@ from . import ledger
 from .config import ExtraStreamBank, StreamMod
 from .takes import parse_splits
 
-CUTS = ROOT / "voice_lines_vox/shared/cuts.csv"
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
 MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
 MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
@@ -34,12 +34,9 @@ MIRA_2026_12_05_B3_ARCHIVE = ROOT / "references/voice/Mira 20261205 3.7z"
 MIRA_2026_12_10_ARCHIVE = ROOT / "references/voice/Mira 2026-12-10.7z"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs). D151: `packs/`
 #: is gone; the ledger carries both banks' takes, told apart by their `bank` column
-#: unified slot table: semantic fit, removed-slot archive provenance, PD2 event_ids
-SLOTS = ROOT / "voice_lines_vox/shared/slots.csv"
-PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
-FIT = ROOT / "build/vo/hila_intent_fit.csv"
-TR = ROOT / "voice_lines_vox/shared/source_transcripts.csv"
+#: the leftover `hila_slot_pieces.csv` write target (build scratch; nothing tracked)
+PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 BARK_MIN = 0.28
 BARK_MAX = 1.35
 HEAD_CUT = 0.95
@@ -145,9 +142,34 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
 
 
 def load_cuts():
-    """The id -> slot table. Kept for the fitting step; the build reads the ledger."""
-    with CUTS.open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """Hila's per-id sheet record, projected from the ledger.
+
+    The ledger is the only tracked table: `shared/cuts.csv` was retired and removed. This reads the
+    `regular_vox` id rows and projects the columns the fits and tests need:
+    `id`, the slot an id answers, and the spoken-line record.
+    """
+    rows = ledger.read_ledger(CONFIG.ledger_csv)
+    out = []
+    for r in rows:
+        if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
+            continue
+        out.append({
+            "id": r["stream_id"],
+            "sheet_id": r["sheet_id"],
+            "hila_speech": r["sheet_speech"],
+            "hila_category": r["sheet_category"],
+            "intent": r["intent"],
+            "slot": r["category"],
+            "cut_line": r["cut_line"],
+            "words": r["words"],
+            "overlap_with_original": r["overlap_with_original"],
+            "vorbis": r["vorbis"],
+            "vorbis_note": r["vorbis_note"],
+            "left_vanilla": r["left_vanilla"],
+            "vanilla_reason": r["vanilla_reason"],
+            "correction_evidence": r["correction_evidence"],
+        })
+    return out
 
 
 def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]]:
@@ -169,19 +191,31 @@ def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]
 
 
 def load_splits():
-    """source_file -> list of (start, end) phrases. Missing files treated as one piece."""
+    """source_file -> phrase windows, from the ledger's `splits` column.
+
+    `source_transcripts.csv` is retired; the ledger carries the same phrase windows on the
+    take rows that produced them (a take with `splits` splices its pieces rather than one
+    window). Rows without `splits` are treated as one piece by the caller.
+    """
     out = {}
-    if not TR.is_file():
-        return out
-    with TR.open(newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            phrases = []
-            for bit in (row.get("phrases") or "").split("|"):
-                if "-" not in bit:
-                    continue
-                a, b = bit.split("-", 1)
+    for r in ledger.read_ledger(CONFIG.ledger_csv):
+        splits = (r.get("splits") or "").strip()
+        if not splits:
+            continue
+        base = Path(r.get("source_file") or r.get("mp3") or "").name
+        if not base:
+            continue
+        phrases = []
+        for bit in splits.split("|"):
+            if "-" not in bit:
+                continue
+            a, b = bit.split("-", 1)
+            try:
                 phrases.append((float(a), float(b)))
-            out[row["source_file"]] = phrases or [(0.0, float(row["duration_s"] or 0))]
+            except ValueError:
+                continue
+        if phrases:
+            out[base] = phrases
     return out
 
 
@@ -391,14 +425,16 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     D151: every count here comes from the ledger, not from `packs/` — the mission bank's
     written/vanilla split off its own rows, the Vorbis fallback off the `hybrid` route.
     """
-    import csv as _csv
     from . import ledger as _ledger
 
     rows = _ledger.read_ledger(CONFIG.ledger_csv)
-    # the mission bank's *ids*: its clip rows (D151) are its takes, not ids
+    # the mission bank's *ids*: its clip rows (D151) are its takes, not ids. The ledger
+    # carries the review-flagged community-sheet folds — they ship nothing, so the counts
+    # here come from the shipped ids only.
     mission = [r for r in rows
                if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
-               and r["kind"] not in ("slot", "callout")] if CONFIG.extra_banks else []
+               and r["kind"] not in ("slot", "callout")
+               and r["state"] != "community sheet (no primary audio)"] if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
     mis_ids = sum(1 for r in mission
@@ -407,8 +443,8 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
                      if r["state"] != "left vanilla (unwritten)" and r["category"].startswith("mission.")})
     # the written ids whose slot is a shared `regular_vox` one, not a `mission.*` slot
     reuse_ids = mis_written - mis_ids
-    with (ROOT / "voice_lines_vox/shared/slots.csv").open(newline="", encoding="utf-8") as f:
-        n_slots = sum(1 for _ in _csv.DictReader(f))
+    n_slots = len({r["category"] for r in rows
+                   if r["bank"] == _ledger.bank_of(CONFIG.bank) and r["category"]})
     # the fallback ships one Ogg per take of a slot the vanilla bank streams as Wwise Vorbis
     vorbis_slots = {r["category"] for r in rows if _ledger.route_of(r) == "hybrid"}
     n_ogg = len({(r["category"], r["take_index"]) for r in rows
@@ -458,13 +494,13 @@ WHAT IS NOT IN HERE
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
     Without BeardLib, all {n_files} .stream files still play normally.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/shared/slots.csv`): all {n_slots}
+  * {n_removed} ids answer removed slots (`voice_lines_vox/big_table_hila.csv`): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
-  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/shared/cuts.csv`).
+  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/big_table_hila.csv`).
   * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
     {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} via
     {mis_slots} mission-specific slots + {reuse_ids} reusing 8 `regular_vox` slots), and
-    {mis_vanilla} uncovered ids remain vanilla Hila (`mission_cuts.csv`).
+    {mis_vanilla} uncovered ids remain vanilla Hila (`big_table_hila.csv`).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
@@ -521,344 +557,6 @@ def main_xml() -> str:
     )
 
 
-# slot -> list of (regex, weight, max_words): higher weight = better intent.
-# Short matching lines preferred in scoring.
-
-
-PATTERNS: dict[str, list[tuple[str, float]]] = {
-    "ack.copy": [r"\b(copy that|got it|understood|roger|okay)\b"],
-    "ammo.low": [r"\b(ammo|out of ammo)\b"],
-    "assault.incoming": [
-        r"\b(enemies incoming|incoming!?|here they come|got company|they're coming)\b",
-        r"\blook out\b",
-    ],
-    "assault.ready": [r"\b(get ready|i'?m ready|let'?s finish|ready,? commander)\b"],
-    "assault.retreat": [r"\b(pulling (out|back)|retreat|falling back)\b"],
-    # Call (rb21 CH_Name) = summon a teammate by name, so the line is a generic
-    # "Hey, you." bark except for modded crewmates with dedicated takes (Hoxton/Rust).
-    # "On me." belongs to move.on_me (rb21 Follow) instead.
-    "call_teammate.hey_you": [r"^(hey|hi)[,.! ]*(you|there)?[.!]?$", r"\b(hey|hello|you there)\b",
-                              r"^(shepard|commander)[.!]?$"],
-    "call_teammate.hoxton": [r"\b(hoxton|arivus|white boy)\b"],
-    "call_teammate.rust": [r"\b(rust|geralt)\b"],
-    "caution.wait": [r"^(wait|hold on|hang on)[.!]?$", r"\b(wait here|hold on,? i)\b"],
-    "caution.watch": [r"\b(look out|watch (out|it|what)|careful|don'?t take any chances)\b"],
-    "civ.dontmove": [r"\b(don'?t move|hold still|stay where)\b"],
-    "civ.down": [r"\b(get down|stay down|down,? now|hit the floor)\b"],
-    "civ.watch": [r"\b(i'?ll kill|destroy you|you(?:'re| are) dead)\b"],
-    "civ.nophone": [r"\b(no (calls|phones)|don'?t (call|radio))\b"],
-    "civ.talk": [r"\b(talk|tell me|answer me|what happened)\b"],
-    "civ.ties": [r"\b(tie|restrain|cuff them)\b"],
-    "cop.cuffs": [r"\bcuffs?\b"],
-    "cop.drop": [r"\b(drop it|drop (the|your)|put (it|that) down)\b"],
-    "cop.hands": [r"\bhands (up|where)\b"],
-    "cop.kneel": [r"\b(knees|kneel)\b"],
-    "cuffed.pick": [r"\b(pick (these |my )?cuffs|get these cuffs|restrained)\b"],
-    "curse.shit": [r"\b(damn( it)?|goddamn|what the hell|oh my god|you'?ve got to be kidding)\b"],
-    "curse.slow": [r"\b(hurry|too slow|move fast)\b"],
-    "downed.need_help": [r"\b(i need help|need help|help me|requesting aid)\b"],
-    "downed.want_fight": [r"\b(get (me )?up|back in (the )?fight)\b"],
-    "drop.ammo": [r"\b(grab .{0,12}ammo|ammo here|heavy ammo)\b"],
-    "drop.body": [r"\b(bodies|body bags)\b"],
-    "drop.fak": [r"\b(first aid|med kit)\b"],
-    "drop.medic": [r"\b(medic( bag)?|med bay)\b"],
-    "hurt.hit": [r"\b(i'?m hit|they (got|shot) me|i'?m hurt)\b"],
-    "hurt.medic": [r"\b(need (a )?medic|i'?m hit)\b"],
-    "inspire.faster": [r"\b(hurry|faster|move fast)\b"],
-    "inspire.get_up": [r"\b(get up|on your feet|stay with me)\b"],
-    "inspire.move": [r"\b(we need to move|move[!]|let'?s move)\b"],
-    "inspire.run": [r"\b(run[!]|move fast)\b"],
-    "kill.cloaker": [r"\b(they got|down|is down)\b"],  # generic kill, disambiguate later
-    "kill.dozer": [r"\b(they got|is down)\b"],
-    "kill.medic": [r"\b(they got|is down)\b"],
-    "kill.shield": [r"\b(they got|shield|is down)\b"],
-    "kill.sniper": [r"\b(they got|is down)\b"],
-    "kill.taser": [r"\b(they got|is down)\b"],
-    "loot.secured": [r"\b(secured|we (got|have) (it|them)|it'?s done)\b"],
-    "mark.camera": [r"\b(camera|cameras)\b"],
-    "mark.captain": [r"\b(captain (enyala|anyala)|their captain)\b"],
-    "mark.cloaker": [r"\b(cloaker|look out)\b"],
-    "mark.dozer": [r"\b(dozer|heavy)\b"],
-    "mark.generic": [r"\b(mark|target|look out)\b"],
-    "mark.guard": [r"\b(guard|sentry|patrol)\b"],
-    "mark.medic": [r"\b\bmedic\b"],
-    "mark.shield": [r"\bshield\b"],
-    "mark.sniper": [r"\bsniper\b"],
-    "mark.taser": [r"\b(taser|shock(er|ing)?(?! troops))\b"],
-    "mark.turret": [r"\b(turret|gun|platform)\b"],
-    "mask.go": [r"\b(let'?s (go|begin|finish)|i'?m ready)\b"],
-    "move.coming": [r"\b(on my way|be right there|coming|got your back)\b"],
-    "move.down": [r"\b(go down|downstairs|jump down|down!)\b"],
-    "move.follow": [r"\b(follow me|with me|take point)\b"],
-    "move.generic": [r"\b(straight ahead|straight on|with me|this way|come on)\b"],
-    "move.go": [r"\b(let'?s go|we need to move|go[!])\b"],
-    "move.hold": [r"\b(hold|hold up|hang tight|hang on|take cover)\b"],
-    "move.in": [r"\b(let'?s get in|get inside|head inside)\b"],
-    "move.left": [r"\b(on the left|to the left|go left)\b"],
-    "move.on_me": [r"^(shepard|commander)[.!]?$", r"\b(on me|with me)\b"],
-    "move.over_there": [r"\b(over there|there!)\b"],
-    "move.right": [r"\b\bright\b"],
-    "move.this_way": [r"\b(this way|come on)\b"],
-    "move.up": [r"\b(up (the|there)|move up|upstairs)\b"],
-    "move.wrong_way": [r"\b(wrong way|turn back)\b"],
-    "nade.flash": [r"\b(flashbang?|blinded|can't see|eyes)\b"],
-    "nade.grenade": [r"\bgrenade\b"],
-    "nade.smoke": [r"\bsmoke\b"],
-    "nade.tear": [r"\b(tear gas|gas)\b"],
-    "pager.clear": [r"\b(nothing (here|happening)|all clear|understood|false alarm)\b"],
-    "pager.cover": [r"\b(false alarm|nothing|it'?s fine|understood)\b"],
-    "revive.critical": [r"\b(stay with me|don'?t (die|you die)|hang on)\b"],
-    "revive.hold": [r"\b(i'?ve got you|you'?re going to be (ok|okay|fine)|you'?ll be (ok|okay|fine))\b"],
-    "revived.thanks": [r"\b(thank you|thanks)\b"],
-    "spot.generic": [r"\b(there( it is)?|look)\b"],
-    "spot.place": [r"\b(this is (it|the place)|there it is)\b"],
-    "tech.comp": [r"\b(computer|console|systems? (are )?(down|offline)|reprogram)\b"],
-    "tech.drill_jam": [r"\b(drill .{0,12}jam|jammed|stuck|not working)\b"],
-    "tech.drilling": [r"\b(we'?re drilling|drilling now|cut through)\b"],
-    "tech.fix": [r"\b(fix it|repair (it|the)|i'?ll patch)\b"],
-    "tech.generic": [r"\b(something'?s? wrong|that'?s not right|malfunction|other explanation)\b"],
-    "win.generic": [r"\b(excellent|well (said|done)|we did it|clean|good work|nice (work|shot))\b"],
-}
-
-
-def fit_sentences(text: str) -> list[str]:
-    text = (text or "").strip()
-    if not text:
-        return []
-    parts = re.split(r"(?<=[.!?])\s+|(?<=;)\s+", text)
-    out = []
-    for p in parts:
-        p = p.strip()
-        if not p:
-            continue
-        # also split "Look out. We've" already handled; split long "X, Y" if two clauses
-        out.append(p)
-    return out or [text]
-
-
-REJECT = [
-    r"jammed into",
-    r"down there",
-    r"time left",
-    r"left over",
-    r"wait,? you mean",
-    r"shock troops",
-    r"figured you out",
-    r"people inside",
-    r"healing functions",
-]
-
-
-def score_text(slot: str, text: str) -> float:
-    t = text.lower()
-    if any(re.search(p, t) for p in REJECT):
-        return 0.0
-    pats = PATTERNS.get(slot) or []
-    sc = 0.0
-    for pat in pats:
-        if re.search(pat, t, re.I):
-            sc += 1.0
-    if sc == 0:
-        return 0.0
-    n = max(1, len(t.split()))
-    sc += max(0, 8 - n) * 0.08
-    if n <= 5:
-        sc += 0.4
-    if n > 18:
-        sc -= 0.6
-    return sc
-
-
-def load_split_durations():
-    out = {}
-    with TR.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            ph = []
-            for bit in (r.get("phrases") or "").split("|"):
-                if "-" in bit:
-                    a, b = bit.split("-", 1)
-                    ph.append((float(a), float(b)))
-            out[r["source_file"]] = (float(r["duration_s"] or 0), ph)
-    return out
-
-
-def span_for_sentence(full: str, sent: str, dur: float, phrases: list[tuple[float, float]]):
-    """Approximate time range of sent inside full using word offsets, snap to silence phrases."""
-    fw, sw = full.split(), sent.split()
-    if not fw or not sw:
-        return 0.0, min(dur, 1.2)
-    # find subsequence
-    start_i = 0
-    joined = " ".join(fw).lower()
-    sjoin = " ".join(sw).lower()
-    pos = joined.find(sjoin)
-    if pos >= 0:
-        prefix = joined[:pos]
-        start_i = len(prefix.split()) if prefix.strip() else 0
-    end_i = min(len(fw), start_i + len(sw))
-    t0 = dur * start_i / len(fw)
-    t1 = dur * end_i / len(fw)
-    # snap to overlapping phrase if close
-    if phrases:
-        best = None
-        for a, b in phrases:
-            overlap = max(0, min(t1, b) - max(t0, a))
-            if overlap > 0.08:
-                best = (a, b, overlap)
-                break
-        if best:
-            t0, t1 = best[0], best[1]
-    if t1 - t0 < 0.28:
-        t1 = min(dur, t0 + 0.55)
-    if t1 - t0 > 2.2 and phrases:
-        # take shortest overlapping phrase
-        cands = [(b - a, a, b) for a, b in phrases if b > t0 and a < t1]
-        if cands:
-            cands.sort()
-            t0, t1 = cands[0][1], cands[0][2]
-    return max(0.0, t0), min(dur, t1)
-
-
-def fit() -> int:
-    """Match corrected Miranda transcripts to Hila intent slots; rewrite pieces + fit.
-
-    Hand-curated takes win over the heuristic matcher: every slot the takes table
-    pins is written from the pin, and the matcher only proposes for the rest.
-    """
-    removed = load_removed()
-    cuts = list(csv.DictReader(CUTS.open(newline="", encoding="utf-8")))
-    slots = []
-    seen = set()
-    for r in cuts:
-        if r["slot"] not in seen:
-            seen.add(r["slot"])
-            slots.append((r["slot"], r["cut_line"]))
-    uses = defaultdict(int)
-    for r in cuts:
-        uses[r["slot"]] += 1
-
-    trans = []
-    with TR.open(newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            trans.append(r)
-    splits = load_split_durations()
-
-    # candidates per slot: (score, nwords, filename, sent, t0, t1, full)
-    cands: dict[str, list] = defaultdict(list)
-    for r in trans:
-        full = (r["corrected_transcript"] or "").strip()
-        if not full:
-            continue
-        fn = r["source_file"]
-        dur, ph = splits.get(fn, (float(r["duration_s"] or 0), []))
-        for sent in fit_sentences(full) + ([full] if full not in fit_sentences(full) else []):
-            for slot, _cut in slots:
-                if FORBIDDEN.search(sent):
-                    continue
-                sc = score_text(slot, sent)
-                if sc <= 0:
-                    continue
-                t0, t1 = span_for_sentence(full, sent, dur, ph)
-                cands[slot].append((sc, len(sent.split()), fn, sent, t0, t1, full, dur))
-
-    used_files = set()
-    picks = {}
-    for slot, cut in slots:
-        pool = sorted(cands.get(slot) or [], key=lambda x: (-x[0], x[1], x[4]))
-        chosen = None
-        for item in pool:
-            key = (item[2], round(item[4], 2), round(item[5], 2))
-            if key in used_files:
-                continue
-            chosen = item
-            used_files.add(key)
-            break
-        if chosen is None and pool:
-            chosen = pool[0]
-        picks[slot] = (cut, chosen)
-
-    # leftover short combat barks for unmatched slots (still better than silence);
-    # the slots themselves are walked in `slots` order below, and every one of them
-    # is pinned in the ledger's `regular_vox` rows (D151), so this is a last-resort fill only.
-    extras = []
-    for r in trans:
-        full = (r["corrected_transcript"] or "").strip()
-        if (1 <= len(full.split()) <= 5 and not FORBIDDEN.search(full)
-                and not re.search(r"\b(oriana|niket|father|cerberus|illusive)\b", full, re.I)):
-            fn = r["source_file"]
-            dur, ph = splits.get(fn, (float(r["duration_s"] or 0), []))
-            t0, t1 = (ph[0] if ph else (0.0, min(dur, 1.4)))
-            extras.append((fn, full, t0, t1, full, dur))
-    ei = 0
-    for slot, cut in slots:
-        if picks[slot][1] is not None:
-            continue
-        # clone nearest fallback slot's unused extra
-        while ei < len(extras):
-            fn, sent, t0, t1, full, dur = extras[ei]
-            ei += 1
-            key = (fn, round(t0, 2), round(t1, 2))
-            if key in used_files:
-                continue
-            used_files.add(key)
-            picks[slot] = (cut, (0.35, len(sent.split()), fn, sent, t0, t1, full, dur))
-            break
-
-    pinned = load_picks()
-    # write pieces + fit
-    PIECES.parent.mkdir(parents=True, exist_ok=True)
-    FIT.parent.mkdir(parents=True, exist_ok=True)
-    with PIECES.open("w", newline="", encoding="utf-8") as f, FIT.open("w", newline="", encoding="utf-8") as g:
-        pw = csv.writer(f)
-        fw = csv.writer(g)
-        pw.writerow(["slot", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
-                     "duration_s", "splits"])
-        fw.writerow(["slot", "take_index", "cut_line", "uses", "score", "clip_text", "t_start",
-                     "t_end", "source_ogg", "full_transcript"])
-        n_ok = 0
-        # Keep the tracked CSV in stable slot/cut order so rebuilding leaves
-        # no reorder-only diff.
-        for slot, cut in sorted(slots):
-            if slot in removed:
-                # left vanilla: semantic fit < 8 and no take in either archive; the
-                # record of the clip it replaced lives in removed_slots.csv
-                fw.writerow([slot, "", cut, uses[slot], "removed",
-                             removed[slot].get("clip_text", ""), 0, 0, "",
-                             "left vanilla 2026-11-25: semantic fit < 8, no take in LAWSON VOICE (PAYDAY 2).7z"])
-                print(f"REM  {slot}")
-                continue
-            if slot in pinned:
-                for take_index, pk in enumerate(pinned[slot], 1):
-                    take_cut = pk["cut_line"] or cut
-                    spec = pk.get("splits") or ""
-                    ranges = [tuple(float(x) for x in bit.split("-", 1)) for bit in spec.split("|") if "-" in bit]
-                    t0, t1 = float(pk["t_start"]), float(pk["t_end"])
-                    dur = t1 - t0
-                    if ranges:
-                        t0, t1 = ranges[0][0], ranges[-1][1]
-                        dur = sum(b - a for a, b in ranges)
-                    pw.writerow([slot, take_index, take_cut, pk["source_ogg"], 0, f"{t0:.3f}",
-                                 f"{t1:.3f}", f"{dur:.3f}", spec])
-                    fw.writerow([slot, take_index, take_cut, uses[slot], "pinned", pk["clip_text"],
-                                 f"{t0:.3f}", f"{t1:.3f}", pk["source_ogg"], pk["note"]])
-                    n_ok += 1
-                    print(f"PIN  {slot:22} take {take_index} [{t0:.2f}-{t1:.2f}] {pk['clip_text'][:60]}")
-                continue
-            chosen = picks[slot][1]
-            if not chosen:
-                pw.writerow([slot, 1, cut, "", 0, 0, 0, 0, ""])
-                fw.writerow([slot, 1, cut, uses[slot], 0, "", 0, 0, "", ""])
-                print("NO MATCH", slot)
-                continue
-            sc, nw, fn, sent, t0, t1, full, dur = chosen
-            pw.writerow([slot, 1, cut, fn, 0, f"{t0:.3f}", f"{t1:.3f}", f"{t1-t0:.3f}", ""])
-            fw.writerow([slot, 1, cut, uses[slot], f"{sc:.2f}", sent, f"{t0:.3f}", f"{t1:.3f}", fn, full])
-            n_ok += 1
-            print(f"{sc:4.2f} {slot:22} [{t0:.2f}-{t1:.2f}] {sent[:70]}")
-    print("matched", n_ok, "/", len(slots), "->", PIECES)
-    return n_ok
-
-
 def refresh_pieces(out: Path | None = None) -> int:
     """Refresh `hila_slot_pieces.csv`: the plan the builders cut from (nothing packaged).
 
@@ -886,10 +584,6 @@ CONFIG = StreamMod(
     ledger_csv=LEDGER,
     takes_csv=LEDGER,  # D151: derived — the ledger is the only takes input
     out_zip=DEFAULT_OUT,
-    slots_csv=SLOTS,
-    pieces_csv=PIECES,
-    fit_csv=FIT,
-    transcripts_csv=TR,
     archives=(
         (MIRA_ARCHIVE, ".mp3"),
         (MIRA_2026_12_05_ARCHIVE, ".mp3"),
@@ -908,7 +602,6 @@ CONFIG = StreamMod(
     render_readme=readme,
     render_mod_txt=mod_txt,
     render_main_xml=main_xml,
-    fit_fn=fit,
     beardlib_vorbis_prefix="rb21",
     beardlib_sound_prefix="mira",
     beardlib_skip_events=("s32x_sin",),
