@@ -70,3 +70,4 @@ class BeardlibMod:
     render_lua: Callable         # () -> the XAudio lifecycle fix hook
     language: str = "en"         # spoken language of the mod's takes for Whisper ASR
     afilter: str = ""             # optional ffmpeg -af filter before peak normalization (e.g. compressor)
+    extra_source_archives: tuple[Path, ...] = ()  # additional zip/7z source archives searched after source_zip
