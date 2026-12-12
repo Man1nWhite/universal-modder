@@ -147,7 +147,12 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         from vo import ledger as ledger_mod
         by_key = {(r["slot"], r["take_index"]): r for r in rows}
         ledger_rows = ledger_mod.read_ledger(path)
-        columns = [c for c in by_key[next(iter(by_key))] if c in ledger_mod.FIELDS]
+        # `kind` is the ledger's own row-type marker (`id` vs a BeardLib pool row), not take data.
+        # `as_takes_table` restates it in the takes-table vocabulary (`slot`/`callout`), so writing
+        # it back would turn every id row into a clip row — which is exactly the corruption this
+        # guard exists to stop. The verdict columns are what a re-judge may change.
+        columns = [c for c in by_key[next(iter(by_key))]
+                   if c in ledger_mod.FIELDS and c != "kind"]
         for row in ledger_rows:
             if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
                 continue
@@ -339,7 +344,10 @@ def recheck_verdicts(args) -> int:
         if verdict != r["verdict"]:
             changed.append((r["slot"], r["take_index"], r["verdict"], verdict))
             r["verdict"], r["whisper_note"] = verdict, note
-    write_takes(takes_path, fieldnames, rows, cfg.get("bank"))
+    # a no-op recheck must not touch the file: the ledger is hand-editable, and a needless rewrite
+    # is the one way a reader can lose an edit to a column this tool does not own
+    if changed:
+        write_takes(takes_path, fieldnames, rows, cfg.get("bank"))
     after = Counter(r["verdict"] for r in rows)
     print(f"{takes_path.name}: {len(changed)} verdict(s) re-judged")
     for slot, take, was, now in changed:

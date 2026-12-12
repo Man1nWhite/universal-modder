@@ -5265,6 +5265,18 @@ its own alongside its ids. A
 BeardLib take that no event reaches — `cop.drop` — is still a row (`recorded (no event,
 unshipped)`); it ships no Ogg but keeps its source, trim and wording alive in the ledger.
 
+- **One vocabulary, one direction.** `vo.ledger.as_takes_table` projects a ledger into the retired
+takes-table shape, and in that shape `kind` means the BeardLib *group type* (`slot`/`callout`). In
+the ledger `kind` means the *row type* (`id` vs a pool row). The two collide on `slot`, so a tool
+that reads a projection and writes it back must never carry `kind` across: doing so turns every id
+row into a clip row, the ids a pack builds from vanish, and the pools come back duplicated.
+`verify_vo_whisper.write_takes` hit exactly this — a `--recheck-verdicts` with **zero** re-judged
+rows still rewrote both ledgers, taking Hila's 887 `regular_vox` ids and Rust's 1,085 `char_rust`
+ids down to 0 and 245. It now copies only columns the recheck owns (never `kind`), and only writes
+at all when a verdict actually changed. Two tests pin it: `test_kind_is_the_ledger_row_type_and_
+never_comes_back_from_a_projection` asserts the invariant on the tracked tables, and
+`test_a_verdict_recheck_never_rewrites_the_row_type` fails if the guard is removed.
+
 - **Regeneration is a round trip.** With `packs/` gone, `build_big_table.py` rebuilds its own seed
 from the ledgers (`ledger_takes_table`, `read_pack_csv`): a BeardLib pool is read back off its clip
 rows, an id-keyed bank off its take-carrying id rows, the mission bank off its own ids (the eight

@@ -2362,3 +2362,19 @@ first time this pack's bytes move, because this time a Miranda take did).
 `tools/audit_intents.py --check`, `tests/test_vo_schema.py` (the `slots.csv`/`cuts.csv` drift
 checks caught a stale `cut_line`, `words` and example `clip_text`), `tests/test_vo_takes.py` (two new
 guards), `python tools/check_decisions_index.py`.
+
+## 2026-12-12 — the row type is not a take column
+
+`verify_vo_whisper.py --recheck-verdicts` rewrote both big tables even when it re-judged nothing,
+and the rewrite carried a column it does not own. `as_takes_table` projects a ledger into the
+retired takes-table vocabulary, where `kind` means the BeardLib group type; in the ledger `kind`
+means the row type. Both spell a pool row `slot`, so writing the projection back turned every id
+row into a clip row: Hila's 887 `regular_vox` ids and Rust's 1,085 `char_rust` ids collapsed to 0
+and 245, the pools reappeared duplicated (Rust 185 → 804 clip rows), and `--check` then failed on
+`take_index gap for 'mark.camera': [1, 1, 1, …, 2, 3]`.
+
+Fixed at the write: `write_takes` copies only the columns a recheck can change and never `kind`,
+and it does not write at all when no verdict moved. Two tests pin it — the invariant on the tracked
+tables, and a source guard that fails if the exclusion is removed. Row counts are unchanged
+(Clover 306, Hila 1,156, Hoxton 472, Rust 1,502, Sydney 1,310 = 4,746) and both packs reproduce
+byte for byte (`69d942100055…`, `58cc9bdc736b…`).

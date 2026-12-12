@@ -259,3 +259,32 @@ def test_sydney_unclassified_and_name_disagreement_rows_are_marked():
         assert "category empty in the .docx and in the community CSV" in sydney[id_]["notes"], id_
     for id_ in ("66760172", "610889584", "301565555", "180275842"):
         assert "community CSV says" in sydney[id_]["notes"], id_
+
+
+def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
+    """D151: `kind` marks a row as an `id` or a BeardLib pool row (`slot`/`callout`).
+
+    `vo.ledger.as_takes_table` restates that in the takes-table vocabulary, so the projection's
+    `kind` is not the ledger's. Writing it back turns every id row into a clip row — the two
+    vocabularies collide on `slot` — which silently drops the ids a pack builds from and
+    leaves the pools duplicated (Rust 1,085 ids became 245, Hila's 887 became 0).
+    """
+    for heister, bank in (("Hila", "regular_vox"), ("Rust", "char_rust")):
+        rows = [r for r in _rows() if r["heister"] == heister and r["bank"] == bank]
+        id_rows = [r for r in rows if r["stream_id"]]
+        # every row that names an id is an `id` row, and every `id` row names an id
+        assert all(r["kind"] == "id" for r in id_rows), heister
+        assert all(r["stream_id"] for r in rows if r["kind"] == "id"), heister
+        # a clip row is id-less and carries a take
+        assert all(not r["stream_id"] and r["take_index"]
+                   for r in rows if r["kind"] in ("slot", "callout")), heister
+
+
+def test_a_verdict_recheck_never_rewrites_the_row_type():
+    """`write_takes` may re-judge a row; it may not restate the ledger's own row type."""
+    source = (Path(__file__).resolve().parent.parent
+              / "tools" / "verify_vo_whisper.py").read_text(encoding="utf-8")
+    # the ledger branch of write_takes must exclude `kind` from the columns it copies back
+    branch = source.split("def write_takes(", 1)[1].split("\ndef ", 1)[0]
+    ledger_half = branch.split("if _is_ledger(header):", 1)[1]
+    assert 'c != "kind"' in ledger_half, "a ledger write must not carry the projection's `kind`"
