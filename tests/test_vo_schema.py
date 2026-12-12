@@ -22,10 +22,9 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import takes  # noqa: E402
+from vo.ledger import VALID_VERDICTS as VERDICTS  # noqa: E402
 
 BOOLS = {"true", "false"}
-VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
-            "HOMOPHONE"}
 
 EXPECTED_CSVS = {
     # the per-id ledger, one file per kept heister (the combined ledger is retired)
@@ -347,3 +346,11 @@ def test_pruned_sheets_keep_only_active_heisters():
                 assert not r["category"] and not r["intent"], r
                 assert not r["take_index"] and not r["source_file"] and not r["archive"], r
                 assert not r["sheet_id"] and not r["slot_clip_text"], r
+
+
+def test_all_ledgers_pass_row_level_validation():
+    """The central ledger validator (tools/vo/ledger.py --check) must pass on every ledger."""
+    from vo.ledger import validate_all
+
+    problems = validate_all(VOX)
+    assert problems == {}, problems

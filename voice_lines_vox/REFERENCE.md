@@ -282,3 +282,5 @@ The community heister-callout table (236 `(category, event, meaning, raw_cell)` 
 retired workbook carried as its `heister_callouts` tab is not replicated in the big table; the raw
 community source — `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv` — is unchanged
 and kept as provenance.
+
+Run `python3 tools/vo/ledger.py --check` (or the full gate `python3 tools/check_voice_lines.py`) to validate all five ledgers against this contract.
