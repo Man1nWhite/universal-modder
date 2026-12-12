@@ -107,7 +107,8 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             pcm_bytes, dur_s, gain_db = clips.trim_normalize_pcm(
                 mp3_path, t_start, t_end, ff, rate=SAMPLE_RATE,
                 target_dbfs=cfg.target_peak_dbfs, min_gain_db=MIN_GAIN_DB,
-                max_gain_db=MAX_GAIN_DB, threshold_db=GAIN_THRESHOLD_DB, fade_s=FADE_SECONDS)
+                max_gain_db=MAX_GAIN_DB, threshold_db=GAIN_THRESHOLD_DB, fade_s=FADE_SECONDS,
+                afilter=getattr(cfg, 'afilter', ''))
 
             ogg_path = tmp / row["ogg_name"]
             ogg_bytes = clips.encode_vorbis_deterministic(pcm_bytes, ogg_path, ff, rate=SAMPLE_RATE)

@@ -152,12 +152,9 @@ TAKES = [
     ('inspire.run', 'slot', 1, 'Arivus-White-2026-12-12-12-30-[calling-out-concentrated]пошел-пошел!.mp3', 0.05, 99.0, 'Run!', 'Пошёл, пошёл!', 'g09'),
     ('loot.secured', 'slot', 1, 'Arivus-White-2026-12-12-12-33-[calling-out-concentrated]Скинул-лут.mp3', 0.05, 99.0, 'Loot secured.', 'Скинул лут.', 'p27|p28'),
     ('loot.secured', 'slot', 2, 'Arivus-White-2026-12-12-12-37-[calling-out-concentrated]Это-всё!.mp3', 0.05, 99.0, "That's all the loot.", 'Это всё!', 'p27|p28'),
-    ('mark.camera', 'slot', 1, 'Arivus-White-2026-12-12-12-33-[calling-out-concentrated]камера.mp3', 0.05, 99.0, 'Camera.', 'Камера.', 'f39_any'),
-    ('mark.camera', 'slot', 2, 'Arivus-White-2026-12-12-12-33-[calling-out-concentrated]камера(1).mp3', 0.05, 99.0, 'Camera.', 'Камера.', 'f39_any'),
+    # mark.camera removed for now: current takes too shouty; awaiting replacement line from user
     ('mask.go', 'slot', 1, 'ARIVUSh.wav', 0.05, 99.0, "Let's begin.", 'Я готов!', 'a01x_any|p01'),
     ('move.go', 'slot', 1, 'Arivus-White-2026-12-12-12-36-[calling-out-concentrated]Поехали!.mp3', 0.05, 99.0, "Let's go.", 'Поехали!', 'g13|g17'),
-    ('move.hold', 'slot', 1, 'Arivus-White-2026-12-12-17-10-[concentrated]Я-пока-здесь-буду.mp3', 0.05, 99.0, 'Hold this position.', 'Я пока здесь буду.', 'g16'),
-    ('move.hold', 'slot', 2, 'Arivus-White-2026-12-12-17-10-[concentrated]Я-пока-здесь-буду(1).mp3', 0.05, 99.0, 'Hold this position.', 'Я пока здесь буду.', 'g16'),
     ('move.this_way', 'slot', 1, 'Arivus-White-2026-12-12-12-38-[calling-out-concentrated]следуй-за-мной!.mp3', 0.05, 99.0, 'This way.', 'Следуй за мной!', 'f41_sin|f41_plu|f40_any'),
     ('move.this_way', 'slot', 2, 'Arivus-White-2026-12-12-12-38-[calling-out-concentrated]следуй-за-мной!(1).mp3', 0.05, 99.0, 'This way.', 'Следуй за мной!', 'f41_sin|f41_plu|f40_any'),
     ('pager.clear', 'slot', 1, 'Arivus-White-2026-12-12-12-39-[calm]-Всё-хорошо,-тут-спокойно.mp3', 0.05, 99.0, 'All clear.', 'Всё хорошо, тут спокойно.', 'dsp_radio_checking_1'),
@@ -536,12 +533,13 @@ cfg = BeardlibMod(
     prefix=PREFIX,
     manifest_name='arivus_hoxton_vo_map.csv',
     zip_epoch=ZIP_EPOCH,
-    target_peak_dbfs=-1.0,
+    target_peak_dbfs=-0.5,
     render_main_xml=render_main_xml,
     render_mod_txt=render_mod_txt,
     render_readme=render_readme,
     render_lua=render_sound_fix_lua,
     language='ru',
+    afilter='acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=6dB',
 )
 
 stats = beardlib.build(cfg, out=OUT)
