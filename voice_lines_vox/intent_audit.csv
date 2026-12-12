@@ -34,7 +34,7 @@ callout.search_place,mission_search_place,Search the place,v38,v38 Search the pl
 callout.smell,mission_smell,Commenting on a smell,v53,v53 This place smells bad,,,Ну и вонь!,,match,
 callout.vents,mission_vents,Cops coming through the vents,v27,v27 There are cops in the vents,,,Зараза! Они в вентиляции! | эти пидорасы в вентиляции,,mismatch,"same event as Hila's v27, so it inherits `mission_vents`"
 caution.wait,caution,"Warn of danger nearby, or to hold back",f48x_any,"f48x_any Stop, Halt, Wait",Wait.,Wait for it!,Стой!,,match,
-caution.watch,caution,"Warn of danger nearby, or to hold back",g10,g10 Careful,Careful.,Watch out! | Be careful!,Осторожно!,,match,
+caution.watch,caution,"Warn of danger nearby, or to hold back",f42_any|f45x_any|g10,f42_any Look Out! (Generic) / f45x_any Watch out! (Generic) / g10 Careful,Careful.,Watch out! | Be careful!,Осторожно!,,match,
 civ.dontmove,intimidate_civilian,"Ordering civilians to stay down, move or talk",f03b_any,f03b_any And don't move! (To Hostage),Do not move.,DON'T FUCKING MOVE!,ЛЕЖАТЬ! | На землю! | Лежать! | Сейчас тут все пизды получат! | ЛЕЖАТЬ БЛЯТЬ,,match,
 civ.down,intimidate_civilian,"Ordering civilians to stay down, move or talk",f02b_sin|f02x_plu|f02x_sin|f03a_plu|f03a_sin,f02b_sin I told *you* to get down! / f02x_plu Get Down! (Everybody) / f02x_sin Get Down! (To Hostage) / f03a_plu Stay Down! (Everybody) / f03a_sin Stay Down! (You),Down. Now.,DOWN! | Down! | Down! Now! | On the floor!,А ну лежать! Быстро! | Лежать! | Морды в пол! Живо!,,match,
 civ.nophone,intimidate_civilian,"Ordering civilians to stay down, move or talk",,,No calls.,On the ground! Don't even try to take a fucking selfie with me!,,,match,
@@ -49,7 +49,7 @@ cuffed.pick,cuffed_help,Asking for help while handcuffed,,,Pick these cuffs.,Hel
 curse.shit,curse,Frustration at a setback,g29|g60,g29 FUCK! / g60 SHIT!,Damn it.,This doesn't look good! | SHIT!,"Зараза! | Халлера | БЛЯТЬ | Зараза, сука, падла!",,match,
 curse.slow,curse,Frustration at a setback,,,Too slow.,What's taking so long?,,,match,
 downed.need_help,downed_help,"Asking for a revive or backup while down, or telling the crew what to do",,,I need help.,I need backup!,,,match,
-downed.want_fight,downed_help,"Asking for a revive or backup while down, or telling the crew what to do",s05a_sin,"s05a_sin (I feel terrible, c'mon heal me)",I need backup.,I need backup!,"Давай! Делай, что нужно!",,register,"s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register"
+downed.want_fight,downed_help,"Asking for a revive or backup while down, or telling the crew what to do",f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|f11y_sin|f11z_sin|s05a_sin,"f11a_sin Dallas Help me up! / f11e_plu Guys I need Help! / s05a_sin (I feel terrible, c'mon heal me)",I need backup.,I need backup!,"Давай! Делай, что нужно!",,register,"s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register"
 drop.ammo,deploy_equip,Dropping or deploying equipment,s01x_plu,s01x_plu I Placed Ammo Bag,Ammo here.,Ammo Bag here!,Патроны здесь!,,match,
 drop.body,deploy_equip,Dropping or deploying equipment,s13,s13 Bodybag Case Placed,Bag,Body bags here.,Мешки тут!,,match,
 drop.fak,deploy_equip,Dropping or deploying equipment,,,First aid here.,First aid here!,,,match,
@@ -59,7 +59,7 @@ hurt.medic,low_health,"Reacting to being hurt, or asking for a medic bag",g80x_p
 inspire.faster,inspire,"Urging the crew on — move, hurry, or keep fighting",g18,g18 Move (Inspire Go Faster),Faster.,FASTER! | HURRY UP! | Hurry up!,"Быстрее! | Шевелись, Платва!",,match,
 inspire.get_up,inspire_revive,"The Inspire surge on a downed teammate: get up, or hold on",f36x_any,f36x_any Inspire Revive,On your feet.,"Get up! Back in the fight! | Don't you fucking dare! | Get up and walk it off, you cry baby!",Вставай!,,homonym,"'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. D150: 'Pull yourself together! You've been through worse!' was filed as `revive.hold` and is the same surge, so it moved here"
 inspire.move,inspire,"Urging the crew on — move, hurry, or keep fighting",,,Move.,Move it!,,,match,
-inspire.run,inspire,"Urging the crew on — move, hurry, or keep fighting",g09,g09 Hurry,Run.,Move it!,Давай же!,,match,
+inspire.run,inspire,"Urging the crew on — move, hurry, or keep fighting",g09|p14|p16,g09 Hurry / p14 MOVE IT! / p16 MOVE,Run.,Move it!,Давай же!,,match,
 kill.cloaker,killed_special,Confirming a special unit is dead,g33x_any,g33x_any Cloaker Killed (Delayed),Cloaker down.,Cloaker neutralized!,"Клокер словил пиздов! | Допрыгался, Клокер Сучары! | Захуярил, Клокера! | Минус-клокер! | Клокер сдох!",,match,
 kill.dozer,killed_special,Confirming a special unit is dead,g30x_any,g30x_any BullDozer Killed (Delayed),Dozer down.,Dozer neutralized!,"Бульдозеру пизда! | Бульдозер добегался! | Бульдозер, да вы ёбывался! | Изда жирному! | Бульдозер труп! | Бульдозер кормит гулей! | Бульдозер мертв!",,sarcasm,"«Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word"
 kill.medic,killed_special,Confirming a special unit is dead,g36x_any,g36x_any Medic Killed,Medic down.,MEDIC DOWN!,Подорожник приложи! | Захуярил медика! | Медик-труп! | Минус медик! | Медик-педик допрыгался!,,sarcasm,"«Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm"
@@ -124,7 +124,7 @@ move.coming,squad_move,Directing the crew's movement,,,On my way.,I've got your 
 move.down,squad_move,Directing the crew's movement,,,Down.,Down!,,,match,
 move.follow,squad_move,Directing the crew's movement,,,Follow me.,Follow me!,,,match,
 move.generic,squad_move,Directing the crew's movement,,,Straight ahead.,Straight ahead!,,,match,
-move.go,squad_move,Directing the crew's movement,g13|g17,g13 Let's Go / g17 Time to Go,Go.,Move out! | Time to leave! | Let's go!,Прочь! | Давай дальше!,,match,
+move.go,squad_move,Directing the crew's movement,g12|g13|g17|g19,g12 Right Way / g13 Let's Go / g17 Time to Go / g19 Go Straight,Go.,Move out! | Time to leave! | Let's go!,Прочь! | Давай дальше!,,match,
 move.hold,squad_move,Directing the crew's movement,g16,g16 Keep Defending,Hang tight.,Hold on! | Hang tight!,Стой тут! | Держись!,,homonym,"'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive"
 move.in,squad_move,Directing the crew's movement,g08,g08 Get Inside,Inside.,Get inside!,Залезай!,,match,
 move.left,squad_move,Directing the crew's movement,g03,g03 Left,Left.,Go left! | To the left!,Налево!,,match,
@@ -144,7 +144,7 @@ revive.critical,reviving,Actually reviving a teammate,s08x_sin,"s08x_sin Hang on
 revive.hold,reviving,Actually reviving a teammate,r02a_sin,r02a_sin (Delayed) I'm on my way! (Bot Rescue response),I have you.,"I've got you, stay with me! | I've got you! Stay with me! | I've got you! Hold on! | You're not dying here!","Всё хорошо, я здесь.",,match,
 revived.thanks,revived,Thanks after being revived,s05b_sin|s05x_sin,"s05b_sin (Whew, Thanks. You revived me right on time) / s05x_sin Thanks (Helped up)",Thank you.,Thanks! I owe you one. | Thanks. I owe you one. | Appreciate it!,Спасибо.,,match,
 spot.generic,spot_comment,A comment about a place or thing seen,,,There.,What the hell?! | This is gonna hurt! | Last chance! | Hope you're lucky!,,,match,
-spot.place,spot_comment,A comment about a place or thing seen,g14|g92|v04,"g14 This is the place / g92 Found it (Gage Package) / v04 Found it, It's here",This is it.,There it is! | This is the place.,Здесь! | Нашел!,,homonym,g14/g92/v04 are 'this is the place' / 'found it'
+spot.place,spot_comment,A comment about a place or thing seen,g14|g92|v04|v32,"g14 This is the place / g92 Found it (Gage Package) / v04 Found it, It's here / v32 There it is",This is it.,There it is! | This is the place.,Здесь! | Нашел!,,homonym,g14/g92/v04 are 'this is the place' / 'found it'
 tech.comp,objective_tech,"Reporting on objective hardware — drill, hack or computer: mounted, jammed, fixed or done",d03_plu|d04_plu,d03_plu Hear a Jammed Computer / d04_plu Computer Jammed Again,Computer jammed.,Get the computer running!,Ебучий комп не фурычит! | Комп не работает!,,match,
 tech.drill_jam,objective_tech,"Reporting on objective hardware — drill, hack or computer: mounted, jammed, fixed or done",d01x_sin|d02x_sin,d01x_sin Hear a Drill Jammed / d02x_sin Drill Jammed again,Drill jammed.,Great! The drill is jammed!,Ебаную дрель заклинила!,,match,
 tech.drilling,objective_tech,"Reporting on objective hardware — drill, hack or computer: mounted, jammed, fixed or done",g21,g21 Drill Mounted,We can cut through,Drill is running! | We're drilling!,Сверлим | Сверлим!,,match,
