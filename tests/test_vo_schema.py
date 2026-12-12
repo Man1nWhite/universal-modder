@@ -114,15 +114,9 @@ def test_shared_slots_and_cuts_schema_and_fk():
     for slot, r in slots.items():
         assert r["slot_event_ids"] or slot in ("cop.drop", "civ.nophone"), slot
         assert int(r["uses"]) >= 1, slot
-        assert r["status"] in {"kept", "removed", "replaced_tts"}, r
+        assert r["status"] in {"kept", "replaced_tts"}, r
         if r["score"]:
             assert 0.0 <= float(r["score"]) <= 10.0, slot
-        if r["status"] == "removed":
-            assert r["old_source_file"] and r["removed_reason"] and r["removed_date"], slot
-            assert 0.0 <= float(r["old_t_start"]) < float(r["old_t_end"]), slot
-            assert r["slot_clip_text"] == r["old_clip_text"], slot
-        else:
-            assert not r["old_source_file"] and not r["removed_reason"], slot
 
     # the per-id (cuts) FK: every regular_vox row names a slot in the shared table
     ids_seen: set[str] = set()

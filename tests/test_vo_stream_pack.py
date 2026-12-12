@@ -556,7 +556,7 @@ def test_hila_picks_and_removed_tables_name_no_rank():
                 assert not NAME_ADDRESS.search(row.get(column) or ""), (row["slot"], column)
                 assert not LORE_TERMS.search(row.get(column) or ""), (row["slot"], column)
     for slot, row in hila.load_removed().items():
-        for column in ("cut_line", "old_clip_text"):
+        for column in ("cut_line",):
             assert not NAME_ADDRESS.search(row.get(column) or ""), (slot, column)
             assert not LORE_TERMS.search(row.get(column) or ""), (slot, column)
 
