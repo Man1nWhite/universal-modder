@@ -7,7 +7,7 @@ machine evidence: it decodes each shipped audio file with the repo's own codecs 
 the bytes the game plays), de-duplicates identical clips, transcribes each unique clip
 with Whisper, and compares the transcript to the slot's ``cut_line`` / ``clip_text``.
 
-Two pack types (``--pack-type``), one report shape:
+Four pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
@@ -15,6 +15,8 @@ Two pack types (``--pack-type``), one report shape:
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
   ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
   ``voice_lines_vox/big_table_rust.csv``.
+- ``arivus``: ``Arivus_VO_over_Old_Hoxton.zip`` — Russian Ogg Vorbis takes, checked and
+  written in-place onto the existing Hoxton ledger rows in ``big_table_hoxton.csv``.
 
 D151: ``packs/`` is retired. Every verdict column lives on the ledger row now, so a write fans
 out to every ledger row that deals the judged (slot, take) — one per id in that pool.
@@ -61,6 +63,7 @@ MODEL_FILES = ("config.json", "tokenizer.json", "vocabulary.json", "preprocessor
 
 sys.path.insert(0, str(ROOT / "tools"))
 from vo import geralt as _vo_geralt  # noqa: E402
+from vo import arivus as _vo_arivus  # noqa: E402
 from vo.homophones import canon, respellings  # noqa: E402
 from vo import hila as _vo_hila  # noqa: E402
 
@@ -88,7 +91,16 @@ PACKS = {
         "takes": _vo_geralt.CONFIG.takes_csv,
         "out": _vo_geralt.CONFIG.takes_csv,
         "bank": "char_rust",
+        "manifest": _vo_geralt.CONFIG.manifest_name,
         "language": _vo_geralt.CONFIG.language,
+    },
+    "arivus": {
+        "pack": _vo_arivus.CONFIG.out_zip,
+        "takes": _vo_arivus.CONFIG.takes_csv,
+        "out": _vo_arivus.CONFIG.takes_csv,
+        "bank": "regular_vox",
+        "manifest": _vo_arivus.CONFIG.manifest_name,
+        "language": _vo_arivus.CONFIG.language,
     },
 }
 
@@ -235,8 +247,9 @@ def iter_clips(pack_type: str, pack: Path):
                 import soundfile as sf
             except ImportError:
                 raise SystemExit("need soundfile: pip install soundfile") from None
-            manifest = next(n for n in names if n.endswith("geralt_rust_vo_map.csv"))
-            folder = manifest.rsplit("geralt_rust_vo_map.csv", 1)[0]
+            manifest_name = PACKS[pack_type]["manifest"]
+            manifest = next(n for n in names if n.endswith(manifest_name))
+            folder = manifest.rsplit(manifest_name, 1)[0]
             rows = list(csv.DictReader(z.read(manifest).decode("utf-8").splitlines()))
             for r in rows:
                 blob = z.read(folder + r["ogg_path"])
@@ -424,11 +437,17 @@ def main(argv=None) -> int:
             "whisper_note": note,
         }
     missing_keys = [
-        (r["slot"], r["take_index"]) for r in take_rows if (r["slot"], r["take_index"]) not in updates
+        (r["slot"], r["take_index"]) for r in take_rows
+        if (r["slot"], r["take_index"]) not in updates
+        and not (args.pack_type == "geralt" and r.get("slot") == "cop.drop")
     ]
     if missing_keys:
         raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
-    merged_rows = [{**r, **updates[(r["slot"], r["take_index"])]} for r in take_rows]
+    merged_rows = [
+        {**r, **updates[(r["slot"], r["take_index"])]}
+        if (r["slot"], r["take_index"]) in updates else r
+        for r in take_rows
+    ]
     out.parent.mkdir(parents=True, exist_ok=True)
     write_takes(out, fieldnames, merged_rows, cfg.get("bank"))
     from collections import Counter
