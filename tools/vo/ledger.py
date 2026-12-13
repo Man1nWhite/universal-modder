@@ -25,6 +25,7 @@ marked in the schema comment below; the ids no pack ships take the `kind=sheet` 
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 FIELDS = [
@@ -103,7 +104,7 @@ def bank_of(bank: str) -> str:
 
 
 #: the heisters whose takes a rig owns (`big_table_<heister>.csv`); the others are references only
-PACK_HEISTERS = ("Hila", "Rust")
+PACK_HEISTERS = ("Hila", "Hoxton", "Rust")
 
 
 def read_ledger(path: Path) -> list[dict[str, str]]:
@@ -142,11 +143,8 @@ def read_heister(heister: str, ledger_dir: Path) -> list[dict[str, str]]:
 
 
 def read_all(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
-    """Every tracked ledger, keyed by heister."""
-    out: dict[str, list[dict[str, str]]] = {"Hila": [], "Rust": []}
-    for heister in out:
-        out[heister] = read_ledger(ledger_dir / f"big_table_{heister.lower()}.csv")
-    return out
+    """Ledgers supplying active packs, keyed by heister."""
+    return {h: read_heister(h, ledger_dir) for h in PACK_HEISTERS}
 
 
 def read_all_ledgers(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:

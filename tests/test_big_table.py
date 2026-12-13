@@ -26,11 +26,8 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.ledger import FIELDS  # noqa: E402
 
-#: the five ledgers, one per kept heister (D151): Clover 1,683 (1,377 kind=sheet rows + 306
-#: archive id rows), Hoxton 2,022 (1,550 + 472), Hila 1,158 (887 regular_vox id rows + 202
-#: mission id rows + 2 kind=sheet rows + 67 mission slot takes), Rust 1,502
-#: (1,272 char_rust + 230 mission), Sydney 1,310.
-EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2022, "Rust": 1502, "Sydney": 1310}
+#: Counts include 186 Arivus and 188 Geralt takes alongside the original IDs and sheets.
+EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2208, "Rust": 1503, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
     # each archive bank holds the PCM archive rows; kind=sheet rows carry the sheet facts
@@ -63,7 +60,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 7675
+    assert len(rows) == sum(EXPECTED.values()) == 7862
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -85,7 +82,7 @@ def test_schema_totals_and_kinds():
     # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack and Hila's
     # id-keyed mission bank (D151 — the takes a `.stream` bank deals live in its ledger too)
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
-        ("Rust", "char_rust"), ("Hila", "robbers_mission_gen")}
+        ("Rust", "char_rust"), ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
 def test_one_file_per_heister_and_no_combined_ledger():
@@ -193,22 +190,25 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
 
     rows = _rust()
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
-    # D151: 187 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
-    # appear in no manifest — the archive ships 185
-    assert len(clips) == 187
+    # D151: 188 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
+    # appear in no manifest — the archive ships 186
+    assert len(clips) == 188
     assert {r["ogg_name"] for r in clips if r["route"]} == oggs
     assert {r["ogg_name"] for r in clips if not r["route"]} == {"cop_drop_1.ogg", "cop_drop_2.ogg"}
-    assert len({r["sound_id"] for r in clips}) == 187
-    # 88 groups in the ledger: the pack's 87 shipping slots plus event-less `cop.drop`, which
+    assert len({r["sound_id"] for r in clips}) == 188
+    # 89 groups in the ledger: the pack's 88 shipping slots plus event-less `cop.drop`, which
     # is recorded but posts no event (D151)
-    assert len({r["group_id"] for r in clips}) == 88
+    assert len({r["group_id"] for r in clips}) == 89
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
         if r["kind"] == "id" and r["route"] == "beardlib":
             c = by_sound[r["sound_id"]]
-            for column in ("group_id", "ogg_name", "prefix", "event_ids", "take_index"):
+            for column in ("group_id", "ogg_name", "prefix", "take_index"):
                 assert r[column] == c[column], (r["stream_id"], column)
+            # A group may additionally answer aliases for slots without their own take.
+            assert r["event_ids"] == r["slot_event_ids"]
+            assert set(r["event_ids"].split("|")) <= set(c["event_ids"].split("|"))
             assert f'<sound id="{c["sound_id"]}" path="{c["ogg_name"]}"/>' in xml
             assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
 
@@ -222,8 +222,12 @@ def test_rust_states_say_what_the_pack_does():
     assert all(r["mp3"] and r["take_index"] for r in ids if r["state"] == "shipped (BeardLib)")
     assert all(not r["mp3"] and not r["take_index"] for r in ids
                if r["state"] == "mapped, no take (vanilla audio)")
-    assert all("no recorded take ships" in r["notes"] for r in ids
-               if r["state"] == "mapped, no take (vanilla audio)")
+    redirected = {ev for r in rust if r["kind"] in {"slot", "callout"} and r["route"]
+                  for ev in r["event_ids"].split("|")}
+    for r in ids:
+        if r["state"] == "mapped, no take (vanilla audio)" and "no recorded take ships" not in r["notes"]:
+            assert "no per-id take" in r["notes"]
+            assert set(r["slot_event_ids"].split("|")) <= redirected
     # Rust's mission bank is documented, recorded nowhere: every id stays vanilla
     mission = [r for r in rust if r["bank"] == "robbers_mission_gen"]
     assert len(mission) == 230
@@ -281,7 +285,7 @@ def test_sydney_rows_errata_and_banks():
 
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
-    hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
+    hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover") and r["kind"] in {"id", "sheet"}]
     assert len(hc) == 3705
     # the 3,705 are 306 + 1,377 Clover (306 archive + 1,377 sheet rows) + 472 + 1,550 Hoxton;
     # the community lines come from the sheet rows and from the archive rows' sheet speech
@@ -328,11 +332,23 @@ def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
                    for r in rows if r["kind"] in ("slot", "callout")), heister
 
 
-def test_a_verdict_recheck_never_rewrites_the_row_type():
-    """`write_takes` may re-judge a row; it may not restate the ledger's own row type."""
-    source = (Path(__file__).resolve().parent.parent
-              / "tools" / "verify_vo_whisper.py").read_text(encoding="utf-8")
-    # the ledger branch of write_takes must exclude `kind` from the columns it copies back
-    branch = source.split("def write_takes(", 1)[1].split("\ndef ", 1)[0]
-    ledger_half = branch.split("if _is_ledger(header):", 1)[1]
-    assert 'c != "kind"' in ledger_half, "a ledger write must not carry the projection's `kind`"
+def test_a_verdict_recheck_never_rewrites_the_row_type(tmp_path):
+    from verify_vo_whisper import load_takes, write_takes
+    from vo.takes import WHISPER_SCHEMA
+
+    for heister, bank in (("Rust", "char_rust"), ("Hoxton", "regular_vox"), ("Hila", "regular_vox")):
+        path = tmp_path / FILES[heister]
+        path.write_bytes((VOX / path.name).read_bytes())
+        original = _read_csv(path)
+        fields, takes, _ = load_takes(path, bank)
+        for take in takes:
+            take.update(verdict="PARTIAL", whisper_note="rechecked", kind="wrong", t_start="wrong")
+        write_takes(path, fields, takes, bank, verdicts_only=True)
+        updated = _read_csv(path)
+        for old, new in zip(original, updated, strict=True):
+            assert {k for k in old if old[k] != new[k]} <= {"verdict", "whisper_note"}
+            if old["bank"] == bank and old["take_index"]:
+                assert new["verdict"].split("; ") == ["PARTIAL"] * len(old["mp3"].split("; "))
+        write_takes(path, fields, takes, bank)
+        for old, new in zip(original, _read_csv(path), strict=True):
+            assert {k for k in old if old[k] != new[k]} <= set(WHISPER_SCHEMA)

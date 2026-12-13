@@ -7,11 +7,13 @@ machine evidence: it decodes each shipped audio file with the repo's own codecs 
 the bytes the game plays), de-duplicates identical clips, transcribes each unique clip
 with Whisper, and compares the transcript to the slot's ``cut_line`` / ``clip_text``.
 
-Two pack types (``--pack-type``), one report shape:
+Four pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
   in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/big_table_hila.csv``.
+- ``hila_mission``: the mission bank of the same Hila pack.
+- ``arivus``: Russian Old Hoxton OGG takes in ``voice_lines_vox/big_table_hoxton.csv``.
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
   ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
   ``voice_lines_vox/big_table_rust.csv``.
@@ -26,10 +28,11 @@ unreachable from the build sandbox::
 
     python tools/verify_vo_whisper.py --fetch-model build/whisper-small-ct2
     python tools/verify_vo_whisper.py --model-dir build/whisper-small-ct2
+    python tools/verify_vo_whisper.py --pack-type arivus --model-dir build/whisper-small-ct2
     python tools/verify_vo_whisper.py --pack-type geralt --model-dir build/whisper-small-ct2
 
 Only ``--fetch-model`` runs on a bare stdlib interpreter; transcribing needs
-``faster-whisper`` (+ ``numpy``), ``soundfile`` for ``geralt``, and the repo's
+``faster-whisper`` (+ ``numpy``), ``soundfile`` for both Russian packs, and the repo's
 ``wwise_ima`` (``numpy``) for ``hila``. Machine transcription is still not a substitute
 for listening: the report is evidence to review, and sub-second clips are flagged as
 low-confidence.
@@ -41,6 +44,7 @@ import csv
 import hashlib
 import io
 import re
+import shutil
 import sys
 import tarfile
 import urllib.request
@@ -60,7 +64,8 @@ MODEL_SHA256 = "ca732cb1379efc49417d028465f543d83a39de2c61f3027678de103dc404ce73
 MODEL_FILES = ("config.json", "tokenizer.json", "vocabulary.json", "preprocessor_config.json")
 
 sys.path.insert(0, str(ROOT / "tools"))
-from vo import geralt as _vo_geralt  # noqa: E402
+from vo import arivus, geralt  # noqa: E402
+from vo.takes import WHISPER_SCHEMA  # noqa: E402
 from vo.homophones import canon, respellings  # noqa: E402
 from vo import hila as _vo_hila  # noqa: E402
 
@@ -68,7 +73,6 @@ PACKS = {
     "hila": {
         "pack": _vo_hila.CONFIG.out_zip,
         "takes": _vo_hila.CONFIG.takes_csv,
-        "out": _vo_hila.CONFIG.takes_csv,
         "bank": "regular_vox",
         "manifest": _vo_hila.CONFIG.manifest_name,
         "language": _vo_hila.CONFIG.language,
@@ -78,17 +82,16 @@ PACKS = {
         "pack": _vo_hila.CONFIG.out_zip,
         # D151: one ledger feeds both Hila banks; `bank` picks which rows
         "takes": _vo_hila.CONFIG.ledger_csv,
-        "out": _vo_hila.CONFIG.ledger_csv,
         "bank": "robbers_mission_gen",
         "manifest": _vo_hila.CONFIG.extra_banks[0].manifest_name,
         "language": _vo_hila.CONFIG.language,
     },
-    "geralt": {
-        "pack": _vo_geralt.CONFIG.out_zip,
-        "takes": _vo_geralt.CONFIG.takes_csv,
-        "out": _vo_geralt.CONFIG.takes_csv,
-        "bank": "char_rust",
-        "language": _vo_geralt.CONFIG.language,
+    **{
+        cfg.name: {
+            "pack": cfg.out_zip, "takes": cfg.takes_csv,
+            "bank": bank, "language": cfg.language, "manifest": cfg.manifest_name,
+        }
+        for cfg, bank in ((geralt.CONFIG, "char_rust"), (arivus.CONFIG, "regular_vox"))
     },
 }
 
@@ -136,10 +139,14 @@ def load_takes(path: Path, bank: str | None = None
         from vo import ledger as ledger_mod
         rows = ledger_mod.as_takes_table(rows, bank or "regular_vox")
         fieldnames = list(ledger_mod.TAKES_FIELDS[bank or "regular_vox"])
-    return fieldnames, rows, {(r["slot"], r["take_index"]): r for r in rows}
+    by_key = {(r["slot"], r["take_index"]): r for r in rows}
+    if len(by_key) != len(rows):
+        raise SystemExit(f"{path.name}: duplicate slot and take index")
+    return fieldnames, rows, by_key
 
 
-def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str | None = None) -> None:
+def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str | None = None,
+                *, verdicts_only: bool = False) -> None:
     """Write the judged rows back: onto a takes table, or onto the ledger rows they came from."""
     with path.open(newline="", encoding="utf-8") as f:
         header = next(csv.reader(f), [])
@@ -147,12 +154,15 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         from vo import ledger as ledger_mod
         by_key = {(r["slot"], r["take_index"]): r for r in rows}
         ledger_rows = ledger_mod.read_ledger(path)
-        # `kind` is the ledger's own row-type marker (`id` vs a BeardLib pool row), not take data.
-        # `as_takes_table` restates it in the takes-table vocabulary (`slot`/`callout`), so writing
-        # it back would turn every id row into a clip row — which is exactly the corruption this
-        # guard exists to stop. The verdict columns are what a re-judge may change.
-        columns = [c for c in by_key[next(iter(by_key))]
-                   if c in ledger_mod.FIELDS and c != "kind"]
+        columns = ("verdict", "whisper_note") if verdicts_only else WHISPER_SCHEMA
+        # Rust IDs carry evidence for one representative take, but verdicts for
+        # the whole group, in take-index order. Never copy authored fields back.
+        pools = {}
+        if bank == "char_rust":
+            for take in rows:
+                pools.setdefault(take["slot"], []).append(take)
+            for pool in pools.values():
+                pool.sort(key=lambda take: int(take["take_index"]))
         for row in ledger_rows:
             if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
                 continue
@@ -161,6 +171,11 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
                 continue
             for col in columns:
                 row[col] = judged.get(col, "")
+            if row["kind"] == "id" and row["category"] in pools:
+                pool = pools[row["category"]]
+                if row["mp3"] != "; ".join(t["source_file"] for t in pool):
+                    raise SystemExit(f"{path.name}: inconsistent take pool for {row['category']}")
+                row["verdict"] = "; ".join(t["verdict"] for t in pool)
         ledger_mod.write_ledger(path, ledger_rows)
         return
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -186,7 +201,7 @@ def iter_clips(pack_type: str, pack: Path):
     """Yield (key, rows, audio16k) per unique shipped clip.
 
     ``rows`` are the manifest rows sharing this exact audio (one per id for hila,
-    one per take for geralt); ``key`` selects their takes-table row.
+    one per take for BeardLib); ``key`` selects their takes-table row.
     """
     with zipfile.ZipFile(pack) as z:
         names = z.namelist()
@@ -235,8 +250,9 @@ def iter_clips(pack_type: str, pack: Path):
                 import soundfile as sf
             except ImportError:
                 raise SystemExit("need soundfile: pip install soundfile") from None
-            manifest = next(n for n in names if n.endswith("geralt_rust_vo_map.csv"))
-            folder = manifest.rsplit("geralt_rust_vo_map.csv", 1)[0]
+            mname = PACKS[pack_type]["manifest"]
+            manifest = next(n for n in names if n.endswith(mname))
+            folder = manifest.removesuffix(mname)
             rows = list(csv.DictReader(z.read(manifest).decode("utf-8").splitlines()))
             for r in rows:
                 blob = z.read(folder + r["ogg_path"])
@@ -251,11 +267,14 @@ def transcribe(model_dir: Path, clips: list, beam_size: int, language: str) -> d
         raise SystemExit("need faster-whisper: pip install faster-whisper") from None
     print("loading Whisper small (CTranslate2 int8, cpu)...", flush=True)
     model = WhisperModel(str(model_dir), device="cpu", compute_type="int8")
+    # Short, isolated Russian barks were checked without timestamp tokens or
+    # temperature fallback. Do not truncate longer pager lines with a token cap.
+    options = {"without_timestamps": True, "temperature": 0.0} if language == "ru" else {}
     out = {}
     for n, (key, rows, audio) in enumerate(clips, 1):
         print(f"[{n}/{len(clips)}] {key[0]} take {key[1]} ({len(rows)} file(s))...", flush=True)
         segments, info = model.transcribe(audio, language=language, beam_size=beam_size,
-                                          condition_on_previous_text=False)
+                                          condition_on_previous_text=False, **options)
         texts, logprobs, no_speech = [], [], []
         for s in segments:
             texts.append(s.text.strip())
@@ -326,6 +345,14 @@ def verdict_for(take: dict, transcript: str, clip_s: float, *, language: str = "
     return "DIFFERS", "; ".join(notes + [f"expected {expected!r}"])
 
 
+def evidence_note(verdict: str, note: str, language: str, *, shipped: bool = True) -> str:
+    if language != "ru":
+        return note
+    source = "shipped OGG" if shipped else "source MP3 (unshipped)"
+    review = " Listen to confirm." if verdict not in {"MATCH", "HOMOPHONE"} else ""
+    return f"Whisper-small (ru), {source}: {note}.{review}"
+
+
 def recheck_verdicts(args) -> int:
     """Re-judge the stored transcripts. The evidence does not change; only the verdict does."""
     from collections import Counter
@@ -343,11 +370,12 @@ def recheck_verdicts(args) -> int:
         verdict, note = verdict_for(r, r["whisper_transcript"], clip_s, language=language)
         if verdict != r["verdict"]:
             changed.append((r["slot"], r["take_index"], r["verdict"], verdict))
-            r["verdict"], r["whisper_note"] = verdict, note
+            r["verdict"] = verdict
+            r["whisper_note"] = evidence_note(verdict, note, language, shipped=bool(r.get("event_ids")))
     # a no-op recheck must not touch the file: the ledger is hand-editable, and a needless rewrite
     # is the one way a reader can lose an edit to a column this tool does not own
     if changed:
-        write_takes(takes_path, fieldnames, rows, cfg.get("bank"))
+        write_takes(takes_path, fieldnames, rows, cfg.get("bank"), verdicts_only=True)
     after = Counter(r["verdict"] for r in rows)
     print(f"{takes_path.name}: {len(changed)} verdict(s) re-judged")
     for slot, take, was, now in changed:
@@ -386,30 +414,41 @@ def main(argv=None) -> int:
     language = args.language or str(cfg["language"])
     pack = args.pack or cfg["pack"]
     takes_path = args.takes or cfg["takes"]
-    out = args.out or cfg["out"]
+    out = args.out or takes_path
     if not pack.is_file():
         raise SystemExit(f"missing pack: {pack}")
     fieldnames, take_rows, takes = load_takes(takes_path, cfg.get("bank"))
-    whisper_cols = ["n_ids", "example_id", "duration_s", "whisper_transcript",
-                    "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
-    for col in whisper_cols:
+    for col in WHISPER_SCHEMA:
         if col not in fieldnames:
             fieldnames.append(col)
     clips = sorted(iter_clips(args.pack_type, pack), key=lambda c: (c[1][0].get("slot", c[1][0].get("intent_id", "")), c[0][1]))
     if args.pack_type == "hila_mission":
         clips = [c for c in clips if c[0] in takes]
+    # Recorded takes without an event (Geralt cop.drop) have no shipped OGG.
+    # Leave their source evidence untouched; reject any other missing take.
+    beardlib = args.pack_type in ("arivus", "geralt")
+    expected = {key for key, take in takes.items() if not beardlib or take["event_ids"]}
+    actual = {key for key, _, _ in clips}
+    if expected != actual or len(actual) != len(clips):
+        raise SystemExit(f"{pack.name}: missing {expected - actual}, unexpected {actual - expected}, "
+                         f"duplicates {len(clips) - len(actual)}")
+    if beardlib:
+        for key, manifest_rows, _ in clips:
+            entry = manifest_rows[0]
+            take = takes[key]
+            if (entry["sound_id"] != take["sound_id"]
+                    or Path(entry["ogg_path"]).name != take["ogg_name"]
+                    or entry["source_mp3"] != take["source_file"]):
+                raise SystemExit(f"{pack.name}: manifest disagrees with {takes_path.name} for {key}")
     n_files = sum(len(rows) for _key, rows, _audio in clips)
     print(f"{pack.name}: {n_files} files -> {len(clips)} unique clips (language={language})", flush=True)
     results = transcribe(args.model_dir, clips, args.beam_size, language)
 
     updates: dict[tuple[str, str], dict[str, str]] = {}
     for key, rows, _audio in clips:
-        slot, take_index = key
-        take = takes.get(key)
-        if take is None:
-            raise SystemExit(f"slot {slot!r} take {take_index} has no row in {takes_path.name}")
+        take = takes[key]
         first = rows[0]
-        example = first.get("hila_id") or Path(first.get("ogg_path", "")).name
+        example = first.get("hila_id") or first.get("sound_id") or Path(first.get("ogg_path", "")).name
         clip_s = float(first.get("clip_s") or first.get("duration_s") or 0)
         r = results[key]
         verdict, note = verdict_for(take, r["transcript"], clip_s, language=language)
@@ -421,15 +460,13 @@ def main(argv=None) -> int:
             "avg_logprob": f"{r['avg_logprob']:.3f}",
             "no_speech_prob": f"{r['no_speech_prob']:.3f}",
             "verdict": verdict,
-            "whisper_note": note,
+            "whisper_note": evidence_note(verdict, note, language),
         }
-    missing_keys = [
-        (r["slot"], r["take_index"]) for r in take_rows if (r["slot"], r["take_index"]) not in updates
-    ]
-    if missing_keys:
-        raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
-    merged_rows = [{**r, **updates[(r["slot"], r["take_index"])]} for r in take_rows]
+    merged_rows = [{**r, **updates.get((r["slot"], r["take_index"]), {})} for r in take_rows]
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out != takes_path:
+        # Ledger writes need the untouched IDs, sheets and other banks as well.
+        shutil.copyfile(takes_path, out)
     write_takes(out, fieldnames, merged_rows, cfg.get("bank"))
     from collections import Counter
     print(f"wrote {out}")

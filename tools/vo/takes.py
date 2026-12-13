@@ -142,7 +142,7 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
     for ledger_path in paths:
         with ledger_path.open(newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                if row.get("bank") == "regular_vox" and row.get("category"):
+                if row.get("bank") == "regular_vox" and row.get("kind") == "id" and row.get("category"):
                     shared.add(row["category"])
     out: dict[str, list[str]] = {}
     for ledger_path in paths:

@@ -42,7 +42,7 @@ gives that event — not against the slot's name and not against English vocabul
 | `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word |
 | `kill.medic` | `killed_special` | sarcasm | «Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm |
 | `kill.shield` | `killed_special` | sarcasm | «Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude |
-| `kill.taser` | `killed_special` | sarcasm | «Вжопу себе свой шокер засунь!» names the taser's own weapon |
+| `kill.taser` | `killed_special` | sarcasm | «В жопу себе свой шокер засунь!» names the taser's own weapon |
 | `mark.dozer` | `mark_special` | register | the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — Miranda's shared clip_text ('Take out the armor') is a paraphrase |
 | `mark.generic` | `mark_special` | mismatch | f42/f45 are generic 'look out' shouts, and both ids say so (Miranda's are 'Watch the cameras' / 'Stay off the cameras', and Geralt has no take for the four ids - they play vanilla). The token `mark_special` is truthful; the slot is misnamed upstream as 'Camera'. Not renamed: the ids' own readings disagree |
 | `mission.oneoff_why` | `mission_why` | mismatch | the slot name implies v56 'Hey' (a greeting); the line is 'Why am I doing this?'. Split as `mission_why`, and Rust's f21ab 'Hila' is a `call_teammate`, not this slot |
