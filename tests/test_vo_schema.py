@@ -159,7 +159,7 @@ def test_archive_provenance_is_carried_on_every_row():
                 if r["fmt"] == "pcm":
                     assert r["member_path"], f"{name}:{r['stream_id']} archive row names no member"
                 assert r["engine"].startswith("faster-whisper small"), r["engine"]
-                assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
+                assert r["fmt"] in {"pcm", "mp3", "wav"}, r["fmt"]
                 assert int(r["rate_hz"]) > 0 and r["channels"] == "1", r
                 if r["fmt"] == "pcm":
                     assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
@@ -173,7 +173,10 @@ def test_archive_provenance_is_carried_on_every_row():
         "Mira 20261205 3.7z": 28,
         "Mira 2026.12.05.7z.001": 2,
         "Rust-20261204T164847Z-1-001.7z": 1315,
-        "Geralt-Over-Rust VO v2.zip": 187,
+        "Geralt-Over-Rust VO v2.zip": 188,
+        "ARIVUS VOICE (PAYDAY 2).zip": 17,
+        "Arivus 2026.12.12.7z": 116,
+        "Arivus 2026.12.12 2.7z": 53,
         "sydney-20261204T164843Z-1-001.7z": 1310,
     }
 

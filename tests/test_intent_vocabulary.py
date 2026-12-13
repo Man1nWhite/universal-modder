@@ -7,7 +7,7 @@
 * Hila — the slot's token (887 of the `regular_vox` bank) plus one ``mission_*`` per mission
   slot (202 of the `robbers_mission_gen` bank; the 2 `kind=sheet` fold rows are review-flagged
   and carry no intent);
-* Rust — the token of the shared slot it re-voices (all 1,272 char_rust rows); the 230 mission-bank
+* Rust — the token of the shared slot it re-voices (all 1,273 char_rust rows); the 230 mission-bank
   ids stay blank: Rust plays no mission lines;
 * Sydney — mapped from her free-text `.docx` labels, all 1,310;
 * Hoxton/Clover — blank: no category exists upstream, and no pack ships.
@@ -101,8 +101,8 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # Rust ships from `char_rust`: everything except the event-less Hila callout answers a slot
     char_rust = by_bank[("Rust", "char_rust")]
     assert all(r["intent"] for r in char_rust), "every shipped Rust clip says what it is for"
-    # 1,270 shipped rows + the 2 recorded-but-event-less `cop.drop` takes (D151)
-    assert sum(1 for r in char_rust if r["intent"]) == 1272
+    # 1,085 ids + 186 shipped clips + the 2 recorded-but-event-less `cop.drop` takes (D151)
+    assert sum(1 for r in char_rust if r["intent"]) == 1273
     # Rust's mission bank ships nothing, so its rows stay blank on purpose
     assert all(not r["intent"] for r in by_bank[("Rust", "robbers_mission_gen")])
     # Sydney: every free-text label maps, including the pointer-only `Command` row
@@ -157,7 +157,7 @@ def test_the_two_packs_never_disagree_about_which_slot_is_which():
         if r["kind"] in {"slot", "callout"} and r["pack_line"]:
             geralt[r["category"]].append(r["pack_line"])
     both = set(mira) & set(geralt)
-    assert len(both) == 60, "the shared slots both packs voice"
+    assert len(both) == 61, "the shared slots both packs voice"
     # the same slots carry the same intent token in both packs
     tokens = {r["category"]: r["intent"] for r in _all() if r["intent"]}
     assert all(tokens[s] for s in both)
@@ -166,7 +166,7 @@ def test_the_two_packs_never_disagree_about_which_slot_is_which():
 #: the slots whose name is a unit, and the word each language uses for it
 UNIT_WORDS = {
     "camera": ("camera", "камер"), "cloaker": ("cloaker", "клокер"), "dozer": ("dozer", "бульдозер"),
-    "guard": ("guard", "охранник"), "medic": ("medic", "медик"), "shield": ("shield", "щит"),
+    "guard": ("guard", "охран"), "medic": ("medic", "медик"), "shield": ("shield", "щит"),
     "sniper": ("sniper", "снайпер"), "taser": ("taser", "тейзер"), "turret": ("turret", "турель"),
 }
 
@@ -193,7 +193,7 @@ def test_a_unit_slot_names_its_unit_in_both_packs():
     # Geralt kills by insult rather than by name; each line below is still a kill confirm for
     # that unit (``Изда жирному`` = "wheeze, fatty"; ``Подорожник приложи!`` = sarcastic medic)
     sarcasm = {("kill.dozer", "Изда жирному!"), ("kill.medic", "Подорожник приложи!"),
-               ("kill.shield", "Считу, пизда!"), ("kill.taser", "Вжопу себе свой шокер засунь!")}
+               ("kill.shield", "Считу, пизда!"), ("kill.taser", "В жопу себе свой шокер засунь!")}
     assert {(w[1], w[3]) for w in wrong} <= sarcasm, wrong[:6]
     assert len(wrong) == 4
 
@@ -215,7 +215,7 @@ def test_the_two_packs_never_answer_a_slot_with_another_slot_s_lines():
         if r["kind"] in {"slot", "callout"} and r["pack_line"]:
             geralt[r["category"]] += 1
     both = set(mira) & set(geralt)
-    assert len(both) == 60
+    assert len(both) == 61
     tokens = {r["category"]: r["intent"] for r in _all() if r["intent"]}
     assert all(tokens[s] for s in both)
     # every shared slot is voiced at least once by each side
@@ -276,7 +276,7 @@ def test_geralt_kills_by_insult_and_still_names_the_unit():
     pins = {("kill.shield", "Считу, пизда!"): "unit word is щиту (dative)",
             ("kill.dozer", "Изда жирному!"): "no unit word: пизда жирному",
             ("kill.medic", "Подорожник приложи!"): "sarcasm",
-            ("kill.taser", "Вжопу себе свой шокер засунь!"): "names the weapon"}
+            ("kill.taser", "В жопу себе свой шокер засунь!"): "names the weapon"}
     lines: dict[str, set[str]] = defaultdict(set)
     for r in _rows("rust"):
         if r["kind"] in {"slot", "callout"}:
@@ -294,7 +294,7 @@ def test_the_audit_table_is_generated_and_current():
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert len(rows) > 150
     both = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
-    assert len(both) == 60, "the slots both packs voice"
+    assert len(both) == 61, "the slots both packs voice"
     # a verdict other than `match` has to say why
     assert all(r["note"].strip() for r in rows if r["verdict"] != "match")
     assert {r["verdict"] for r in rows} <= {"match", "sarcasm", "register", "homonym", "mismatch"}

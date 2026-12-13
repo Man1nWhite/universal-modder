@@ -86,6 +86,9 @@ INPUTS = (
     "references/voice/LAWSON VOICE (PAYDAY 2).7z",
     "references/voice/Mira 2026.12.05.7z.001",
     "references/voice/Mira 20261205 2.7z",
+    "references/voice/ARIVUS VOICE (PAYDAY 2).zip",
+    "references/voice/Arivus 2026.12.12.7z",
+    "references/voice/Arivus 2026.12.12 2.7z",
     "references/voice/Geralt-Over-Rust VO v2.zip",
 )
 

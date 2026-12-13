@@ -87,8 +87,7 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
 
     The BeardLib pack routes by event: a row without ``event_ids`` would ship a
     ``<sound>`` nothing ever redirects to (dead weight). Such rows stay in the CSV
-    for provenance — every v2 source file keeps its row — but are excluded here,
-    so the pack and every consumer of ``beardlib=True`` see only routable takes
+    for provenance; ``beardlib=True`` returns only routable takes
     (the 2026-12-10 phrase matrix left ``cop.drop``/``civ.nophone`` recorded but
     event-less).
     """
@@ -100,12 +99,14 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
         rows = [r for r in reader if r.get("slot")]
     if columns and columns[0] == "heister":
         # D151: a ledger, not a takes table. Project this bank's rows onto the schema callers use.
-        # `bank=` picks which bank is asked about; both Hila banks default to the primary one, so
-        # a caller wanting the mission bank says so.
+        # Select the bank owning the BeardLib clips (Rust and Hoxton use different banks).
+        # Stream packs default to regular_vox; mission callers specify their bank.
         from . import ledger as ledger_mod
+        ledger_rows = ledger_mod.read_ledger(path)
         if bank is None:
-            bank = "char_rust" if beardlib else "regular_vox"
-        rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(path), bank)
+            bank = next((r["bank"] for r in ledger_rows if r["route"] == "beardlib"
+                         and r["kind"] in ("slot", "callout")), "regular_vox")
+        rows = ledger_mod.as_takes_table(ledger_rows, bank)
         # a BeardLib id row pools its group's takes into `;`-joined windows; the clip row already
         # carries its own single `t_start`/`t_end`, so those rows drop out here
         rows = [r for r in rows if ";" not in (r.get("t_start") or "")]
@@ -142,7 +143,7 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
     for ledger_path in paths:
         with ledger_path.open(newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                if row.get("bank") == "regular_vox" and row.get("category"):
+                if row.get("bank") == "regular_vox" and row.get("kind") == "id" and row.get("category"):
                     shared.add(row["category"])
     out: dict[str, list[str]] = {}
     for ledger_path in paths:

@@ -190,7 +190,7 @@ COUNTED = [
      "big_table_hila.csv", "robbers_mission_gen"),
     ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
      "big_table_hila.csv", "mission_cuts"),
-    ("voice_lines_vox/README.md", "Authoritative `187` Russian Geralt v2 takes",
+    ("voice_lines_vox/README.md", "Authoritative `188` Russian Geralt v2 takes",
      "big_table_rust.csv", "char_rust"),
 ]
 

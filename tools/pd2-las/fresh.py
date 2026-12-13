@@ -51,6 +51,7 @@ BUILDERS = {
     "voices_stream": ["tools/build_vo_mod.py", "--mod", "hila"],
     # Reads the tracked mesh digest, not another pack, so it runs anywhere after `env`.
     "heads_v2": ["tools/build_arivus_v2_mod.py"],
+    "voices_arivus": ["tools/build_vo_mod.py", "--mod", "arivus"],
     "voices_geralt": ["tools/build_vo_mod.py", "--mod", "geralt"],
     # The XPS head-only pack (Geralt_Armor_over_Rust; Miranda v1 retired in D126).
     "xps_heads": ["tools/build_xps_head_mods.py"],

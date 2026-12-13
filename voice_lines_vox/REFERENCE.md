@@ -45,7 +45,7 @@ not installed (or event `s32x_sin`, intentionally skipped in the BeardLib fallba
 overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots; 0 `left_vanilla` ids in the Hila ledger;
      the mission bank ships 202 of its 204 ledger rows — 2 are `kind=sheet` review-flagged folds
      and ship nothing); (c) an uncovered Rust bark/mission
-line in `Geralt_VO_over_Rust` (117 event redirects are active); (d) another pack installed after
+line in `Geralt_VO_over_Rust` (169 event redirects are active); (d) another pack installed after
 this one writing the same ids — last wins.
 
 **Troubleshooting the install.** 1. `mods/<folder>/main.xml` must exist exactly one folder deep.
@@ -68,20 +68,21 @@ ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voice
 202/202 `robbers_mission_gen` `.stream` files. Total 1,062 — 100% pure Mira MP3
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
 (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 `regular_vox` slots.
-`Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
+`Arivus_VO_over_Old_Hoxton`: 186 Russian Ogg takes, 157 redirects (`rb5`), sourced from the Hoxton ledger.
+
+`Geralt_VO_over_Rust`: 186 mono 44.1 kHz Ogg Vorbis takes from
 `Geralt-Over-Rust VO v2.zip` across 88 bark groups — 58 slot groups (all in the ledger, 85-slot
-metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on
-`prefix="rb16"`. All 187 v2 source MP3s are the `char_rust` take rows of `big_table_rust.csv` (D151); the 2 event-less
-`cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 840 in a shipping slot get a
-Geralt line: 237 sit in slots that carry event names but no recorded take (they play vanilla Rust
-audio, `state` = `mapped, no take (vanilla audio)`) and 8 are `event-less (unshipped)`.
+metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — 169 redirects on
+`prefix="rb16"`. The 188 takes from 185 distinct v2 sources are the `char_rust` take rows of `big_table_rust.csv` (D151); the 2 event-less
+`cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, 840 reference a shipping take, 237 have no per-ID take
+(some are covered by event redirects, as recorded in `notes`), and 8 are `event-less (unshipped)`.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
 `PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).
 `Geralt_VO_over_Rust_Stream` (historical): 315 `.stream` files for the 29 slots the set carries
 (alternate takes `civ.down` (2..4), `mask.go` (2), `inspire.faster` (2) left unused). Retired and
 deleted from `dist/` 2026-11-28 (D89); superseded by `Geralt_VO_over_Rust` (D99).
-`Arivus over Old Hoxton`: 324 `.stream` files — 18 slots the set carries plus
+`Arivus over Old Hoxton` (historical): 324 `.stream` files — 18 slots the set carries plus
 `call_teammate.hey_you` (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
 Retired and deleted from `dist/` 2026-11-28 (D89); never heard in game.
 
@@ -201,14 +202,14 @@ reference archives and the retired community sheet exports (D151/D153) and read 
 | ledger | rows | banks |
 |---|---|---|
 | `big_table_clover.csv` | 1,683 | `Clover` — 306 archive rows + 1,377 `kind=sheet` folds |
-| `big_table_hoxton.csv` | 2,022 | `Hoxton` — 472 archive rows + 1,550 `kind=sheet` folds |
+| `big_table_hoxton.csv` | 2,208 | `Hoxton` — 472 archive rows + 1,550 `kind=sheet` folds + 186 Arivus takes |
 | `big_table_hila.csv` | 1,158 | `regular_vox` 887 + `robbers_mission_gen` 204, plus 67 mission `slot` takes |
-| `big_table_rust.csv` | 1,502 | `char_rust` 1,085 + `robbers_mission_gen` 230, plus 132 `slot` and 55 `callout` clip rows |
+| `big_table_rust.csv` | 1,503 | `char_rust` 1,085 + `robbers_mission_gen` 230, plus 133 `slot` and 55 `callout` clip rows |
 | `big_table_sydney.csv` | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 |
 
-That is **7,675 rows**. The two packs are built *from* these files: `vo.stream` takes the ids, the
-vanilla/Vorbis flags and the exact per-id take from the ledger, and `vo.beardlib` takes the 187 clip
-rows (`sound_id`/`group_id`/`ogg_name`/`prefix`/`event_ids`) as the clip list. Both rebuilds are
+That is **7,862 rows**. The three packs are built *from* these files: `vo.stream` takes the ids, the
+vanilla/Vorbis flags and the exact per-id take from the ledger, and `vo.beardlib` takes the 374 Russian clip
+rows (`sound_id`/`group_id`/`ogg_name`/`prefix`/`event_ids`) as the clip list. Both Russian pack rebuilds are
 byte-identical to the tracked zips. Every take, trim, split and source lives on the row that deals
 it — nothing reads a separate takes or cuts table.
 

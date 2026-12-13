@@ -4,8 +4,8 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 185 routable MP3 takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips across 59 shared bark slots and 28 direct Rust callout groups (2 of the 187 v2 rows
+  1. All 186 routable takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
+     Ogg Vorbis clips across 58 shared bark slots and 30 direct Rust callout groups (2 of the 188 v2 rows
      are the 2026-12-10 phrase-matrix retirement `cop.drop` — recorded, event-less, shipped
      nowhere); all six named-special kill pools retain every v2 take, and no clip from the
      superseded archive is active.
@@ -49,12 +49,11 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    "geralt": {"oggs": 185, "events": 117},
+    "geralt": {"oggs": 186, "events": 169},
+    "arivus": {"oggs": 186, "events": 157},
 }
 
 CFG = geralt.CONFIG
-MOD = CFG.mod_folder
-FOLDER = MOD + "/"
 
 
 def _lua_runtime():
@@ -442,6 +441,10 @@ def test_shipped_pack_contains_trimmed_mono_44k1_vorbis_oggs_and_zero_streams(mo
 
         oggs = sorted(n for n in names if n.endswith(".ogg"))
         assert len(oggs) == EXPECT[mod]["oggs"]
+        xml = ET.fromstring(zf.read(f"{folder}main.xml"))
+        redirects = xml.findall("./Sounds/redirect")
+        assert len(redirects) == len({r.attrib["id"] for r in redirects}) == EXPECT[mod]["events"]
+        assert all(r.attrib["prefix"] == cfg.prefix for r in redirects)
 
         manifest = list(
             csv.DictReader(zf.read(f"{folder}{cfg.manifest_name}").decode("utf-8").splitlines())
@@ -476,12 +479,14 @@ def _boot_beardlib_sound_vm(
     mode: str,
     *,
     with_fix: bool,
+    cfg: BeardlibMod = CFG,
 ) -> tuple[object, str]:
     """Boot LuaJIT with verbatim BeardLib 5.2.0 sound classes and load shipped `main.xml`."""
-    pack_path = CFG.out_zip
+    folder = cfg.mod_folder + "/"
+    pack_path = cfg.out_zip
     with zipfile.ZipFile(pack_path) as zf:
-        xml_text = zf.read(f"{FOLDER}main.xml").decode("utf-8")
-        fix_lua = zf.read(f"{FOLDER}hooks/beardlib_sound_fix.lua").decode("utf-8")
+        xml_text = zf.read(f"{folder}main.xml").decode("utf-8")
+        fix_lua = zf.read(f"{folder}hooks/beardlib_sound_fix.lua").decode("utf-8")
         ogg_members = [n for n in zf.namelist() if n.endswith(".ogg")]
 
     lua = _lua_runtime()
@@ -530,12 +535,12 @@ def _boot_beardlib_sound_vm(
     sounds_lua_tbl = _xml_to_lua_config(xml_text)
     lua.execute(
         f"""
-        geralt_mod = {{
-            Name = "{MOD}",
-            ModPath = "assets/mod_overrides/{FOLDER}",
+        voice_mod = {{
+            Name = "{cfg.mod_folder}",
+            ModPath = "assets/mod_overrides/{folder}",
             GetPath = function(self) return self.ModPath end,
         }}
-        SoundsModule:new(geralt_mod, {sounds_lua_tbl})
+        SoundsModule:new(voice_mod, {sounds_lua_tbl})
         """
     )
     return lua, fix_lua
@@ -748,35 +753,34 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("#PLAYED_BUFFERS") == 0
 
 
-def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit():
-    """Exhaustively fire every redirected v2 event on Rust (`rb16`) inside BeardLib LuaJIT."""
-    lua, _ = _boot_beardlib_sound_vm("modern", with_fix=True)
-    lua.execute(
-        """
-        s = Setup:new()
-        s:init_finalize()
-        s:unload_packages()
-        s:init_finalize()
-        rust_fp = SoundSource:new()
-        rust_fp:set_switch("robber", "rb16")
-        rust_fp:set_switch("int_ext", "first")
-        """
-    )
-    rows = takes.load_takes(CFG.takes_csv).rows
-    all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
-    assert len(all_events) == EXPECT["geralt"]["events"]
-    for idx, ev in enumerate(all_events, 1):
-        lua.execute(
-            f"""
-            PLAYED_BUFFERS = {{}}
-            VANILLA_POSTED = {{}}
-            rust_fp:post_event({ev!r})
-            tick_audio({10.0 + idx * 0.1}, 0.016)
-            """
-        )
-        assert lua.eval("#VANILLA_POSTED") == 0, f"{ev} fell back to vanilla instead of playing Geralt"
-        assert lua.eval("#PLAYED_BUFFERS") == 1, f"{ev} did not play a Geralt OGG buffer"
-        assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith(".ogg")
+def test_every_redirected_event_resolves_to_its_own_ogg_pool_in_luajit():
+    for mod in BEARDLIB_MODS:
+        cfg = CONFIGS[mod]
+        lua, _ = _boot_beardlib_sound_vm("modern", with_fix=True, cfg=cfg)
+        lua.execute(f"""
+            s = Setup:new()
+            s:init_finalize()
+            s:unload_packages()
+            s:init_finalize()
+            speaker = SoundSource:new()
+            speaker:set_switch("robber", "{cfg.prefix}")
+            speaker:set_switch("int_ext", "first")
+        """)
+        pools = {}
+        for row in takes.load_takes(cfg.takes_csv, beardlib=True).rows:
+            for event in row["event_ids"].split("|"):
+                pools.setdefault(event, set()).add(row["ogg_name"])
+        assert len(pools) == EXPECT[mod]["events"]
+        for idx, (event, names) in enumerate(pools.items(), 1):
+            lua.execute(f"""
+                PLAYED_BUFFERS = {{}}
+                VANILLA_POSTED = {{}}
+                speaker:post_event({event!r})
+                tick_audio({10.0 + idx * 0.1}, 0.016)
+            """)
+            assert lua.eval("#VANILLA_POSTED") == 0, (mod, event)
+            assert lua.eval("#PLAYED_BUFFERS") == 1, (mod, event)
+            assert Path(lua.eval("PLAYED_BUFFERS[1].path")).name in names, (mod, event)
 
 
 @pytest.mark.parametrize("mode", ["modern", "legacy"])

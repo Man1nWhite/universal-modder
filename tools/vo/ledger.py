@@ -25,6 +25,7 @@ marked in the schema comment below; the ids no pack ships take the `kind=sheet` 
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 FIELDS = [
@@ -482,9 +483,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: pooled field part counts disagree: {detail}")
             else:
                 n = next(iter(counts))
-                for k, v in pooled_cols.items():
-                    if v and len(v) != n:
-                        errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
+                for k, values in pooled_cols.items():
+                    if values and len(values) != n:
+                        errs.append(f"{where}: {k} has {len(values)} part(s) but pooled fields have {n}")
 
         # kind-specific invariants
         if kind == "sheet":
@@ -624,8 +625,8 @@ def _cli(argv: list[str] | None = None) -> int:
         if errs:
             problems[path.name] = errs
             print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
+            for error in errs[:20]:
+                print(f"  - {error}")
             if len(errs) > 20:
                 print(f"  ... and {len(errs) - 20} more")
         else:
