@@ -39,8 +39,10 @@ FADE_SECONDS = 0.005
 def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     """Build the mod's BeardLib pack and write its `.sha256` sidecar; returns stats."""
     determinism.enter(__file__)
-    if not cfg.source_zip.is_file():
-        raise SystemExit(f"missing source archive {cfg.source_zip}")
+    archives = [cfg.source_zip, *getattr(cfg, 'extra_source_archives', ())]
+    for arc in archives:
+        if not arc.is_file():
+            raise SystemExit(f"missing source archive {arc}")
     ff = clips.ffmpeg_bin()
     # The ledger is the build input, and since D151 it carries the clip metadata too: its
     # `beardlib` rows are one per clip and name the Ogg, the sound/group ids, the prefix, the
@@ -91,23 +93,45 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         ]
     ]
 
-    with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zsrc, \
-            tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        available = set(zsrc.namelist())
+        # Resolve source files from all archives by basename (later archives win).
+        source_blobs: dict[str, bytes] = {}
+        for arc in archives:
+            suf = arc.suffix.lower()
+            if suf == '.zip':
+                with zipfile.ZipFile(arc, "r", metadata_encoding=cfg.zip_encoding) as z:
+                    for name in z.namelist():
+                        if name.endswith('/'):
+                            continue
+                        source_blobs[Path(name).name] = z.read(name)
+            elif suf == '.7z':
+                py7zr = clips.import_py7zr()
+                with py7zr.SevenZipFile(arc, 'r') as z7:
+                    names = [e.filename for e in z7.list() if not e.is_directory]
+                    with tempfile.TemporaryDirectory() as td2:
+                        z7.extract(targets=names, path=td2)
+                        for name in names:
+                            p = Path(td2) / name
+                            if p.is_file():
+                                source_blobs[Path(name).name] = p.read_bytes()
+            else:
+                raise SystemExit(f"unsupported source archive format: {arc}")
+
         for idx, row in enumerate(takes):
             mp3_name = row["source_file"]
-            if mp3_name not in available:
-                raise SystemExit(f"source MP3 {mp3_name!r} missing from {cfg.source_zip}")
-            mp3_path = tmp / f"src_{idx:02d}.mp3"
-            mp3_path.write_bytes(zsrc.read(mp3_name))
+            if mp3_name not in source_blobs:
+                raise SystemExit(f"source {mp3_name!r} missing from {', '.join(str(a) for a in archives)}")
+            mp3_path = tmp / f"src_{idx:02d}{Path(mp3_name).suffix or '.mp3'}"
+            mp3_path.write_bytes(source_blobs[mp3_name])
 
             t_start = float(row["t_start"])
             t_end = float(row["t_end"])
             pcm_bytes, dur_s, gain_db = clips.trim_normalize_pcm(
                 mp3_path, t_start, t_end, ff, rate=SAMPLE_RATE,
                 target_dbfs=cfg.target_peak_dbfs, min_gain_db=MIN_GAIN_DB,
-                max_gain_db=MAX_GAIN_DB, threshold_db=GAIN_THRESHOLD_DB, fade_s=FADE_SECONDS)
+                max_gain_db=MAX_GAIN_DB, threshold_db=GAIN_THRESHOLD_DB, fade_s=FADE_SECONDS,
+                afilter=getattr(cfg, 'afilter', ''))
 
             ogg_path = tmp / row["ogg_name"]
             ogg_bytes = clips.encode_vorbis_deterministic(pcm_bytes, ogg_path, ff, rate=SAMPLE_RATE)

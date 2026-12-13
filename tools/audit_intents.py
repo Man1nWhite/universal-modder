@@ -35,6 +35,7 @@ OUT_MD = VOX / "intent_audit.md"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.intents import all_tokens  # noqa: E402
+from vo.ledger import read_ledger  # noqa: E402
 
 FIELDS = ("slot", "intent", "intent_gloss", "event_ids", "sheet_event_names",
           "en_reference", "hila_takes", "rust_takes", "sydney_same_intent", "verdict", "note")
@@ -126,8 +127,7 @@ def sheet_events() -> dict[str, str]:
 
 
 def rows_of(name: str) -> list[dict[str, str]]:
-    with (VOX / f"big_table_{name}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    return read_ledger(VOX / f"big_table_{name.lower()}.csv")
 
 
 def takes(rows: list[dict[str, str]], pred) -> str:

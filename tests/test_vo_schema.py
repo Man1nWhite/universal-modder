@@ -22,10 +22,9 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import takes  # noqa: E402
+from vo.ledger import VALID_VERDICTS as VERDICTS  # noqa: E402
 
 BOOLS = {"true", "false"}
-VERDICTS = {"MATCH", "PARTIAL", "CONTAINS", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
-            "HOMOPHONE"}
 
 EXPECTED_CSVS = {
     # the per-id ledger, one file per kept heister (the combined ledger is retired)
@@ -114,15 +113,9 @@ def test_shared_slots_and_cuts_schema_and_fk():
     for slot, r in slots.items():
         assert r["slot_event_ids"] or slot in ("cop.drop", "civ.nophone"), slot
         assert int(r["uses"]) >= 1, slot
-        assert r["status"] in {"kept", "removed", "replaced_tts"}, r
+        assert r["status"] in {"kept", "replaced_tts"}, r
         if r["score"]:
             assert 0.0 <= float(r["score"]) <= 10.0, slot
-        if r["status"] == "removed":
-            assert r["old_source_file"] and r["removed_reason"] and r["removed_date"], slot
-            assert 0.0 <= float(r["old_t_start"]) < float(r["old_t_end"]), slot
-            assert r["slot_clip_text"] == r["old_clip_text"], slot
-        else:
-            assert not r["old_source_file"] and not r["removed_reason"], slot
 
     # the per-id (cuts) FK: every regular_vox row names a slot in the shared table
     ids_seen: set[str] = set()
@@ -347,3 +340,11 @@ def test_pruned_sheets_keep_only_active_heisters():
                 assert not r["category"] and not r["intent"], r
                 assert not r["take_index"] and not r["source_file"] and not r["archive"], r
                 assert not r["sheet_id"] and not r["slot_clip_text"], r
+
+
+def test_all_ledgers_pass_row_level_validation():
+    """The central ledger validator (tools/vo/ledger.py --check) must pass on every ledger."""
+    from vo.ledger import validate_all
+
+    problems = validate_all(VOX)
+    assert problems == {}, problems

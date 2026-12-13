@@ -116,18 +116,24 @@ def match_level(path: Path, ff: str, *, target_dbfs: float = -1.5, min_gain_db: 
 def trim_normalize_pcm(src: Path, start_s: float, end_s: float, ff: str, *,
                        rate: int = 44100, target_dbfs: float = -1.0,
                        min_gain_db: float = -9.0, max_gain_db: float = 12.0,
-                       threshold_db: float = 0.2, fade_s: float = 0.005) -> tuple[bytes, float, float]:
-    """Decode `[start_s, end_s]` to mono int16 PCM, level-matched, edges faded."""
+                       threshold_db: float = 0.2, fade_s: float = 0.005,
+                       afilter: str = "") -> tuple[bytes, float, float]:
+    """Decode `[start_s, end_s]` to mono int16 PCM, level-matched, edges faded.
+
+    `afilter` is an optional ffmpeg audio filter applied during decode (e.g.
+    a compressor) before peak normalization.
+    """
     import math
 
     import numpy as np
 
     dur_s = max(0.10, end_s - start_s)
-    raw = subprocess.run(
-        [ff, "-v", "error", "-threads", "1", "-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}",
-         "-i", str(src), "-vn", "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"],
-        check=True, capture_output=True,
-    ).stdout
+    cmd = [ff, "-v", "error", "-threads", "1", "-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}",
+           "-i", str(src), "-vn"]
+    if afilter:
+        cmd += ["-af", afilter]
+    cmd += ["-ac", "1", "-ar", str(rate), "-f", "s16le", "-"]
+    raw = subprocess.run(cmd, check=True, capture_output=True).stdout
     samples = np.frombuffer(raw, dtype="<i2").astype(np.float64)
     if samples.size == 0:
         raise ValueError(f"decoded 0 samples from {src.name} ({start_s}..{end_s})")

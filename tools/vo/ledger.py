@@ -40,9 +40,11 @@ FIELDS = [
     "sheet_id", "sheet_speech", "sheet_category", "words", "overlap_with_original",
     "vorbis", "vorbis_note", "left_vanilla", "vanilla_reason", "correction_evidence",
     # --- slots.csv (the slot table: the canonical/semantic record per slot) ---
+    # NOTE: the history columns old_source_file/old_t_start/old_t_end/old_clip_text/
+    # removed_reason/removed_date were pruned — they were always empty once no slot
+    # carries status=="removed", so they carried no information (see test_vo_schema).
     "slot_category", "slot_event_ids", "slot_clip_text", "uses", "event_note", "score",
-    "rationale", "status", "old_source_file", "old_t_start", "old_t_end", "old_clip_text",
-    "removed_reason", "removed_date",
+    "rationale", "status",
     # --- reference_audio_inventory.csv + transcripts.csv (audio provenance, per PCM/MP3 row) ---
     "archive", "archive_folder", "member_path", "uncompressed_bytes",
     "fmt", "rate_hz", "channels", "audio_duration_s", "engine",
@@ -66,6 +68,33 @@ SHIPPING_STATES = {
     "fallback (Vorbis hybrid; no ADPCM .stream)": "hybrid",
     "shipped (.stream, mission bank)": "stream",
 }
+
+#: every `state` value the ledgers use (closed set: a new state must be declared here)
+VALID_STATES = {
+    "",
+    "reference bank (no pack)",
+    "shipped (.stream)",
+    "shipped (BeardLib)",
+    "mapped, no take (vanilla audio)",
+    "left vanilla (unwritten)",
+    "shipped (.stream, mission bank)",
+    "recorded (id-keyed bank; the ids carry it)",
+    "fallback (Vorbis hybrid; no ADPCM .stream)",
+    "event-less (unshipped)",
+    "recorded (no event, unshipped)",
+}
+
+VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
+VALID_BOOL = {"true", "false"}
+
+#: per-take Whisper verdict tokens (a pooled row joins several with '; ')
+VALID_VERDICTS = {
+    "MATCH", "CONTAINS", "HOMOPHONE", "PARTIAL",
+    "DIFFERS", "NO-SPEECH", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
+}
+
+#: the five kept heisters, one ledger each
+ALL_HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
 
 
 def bank_of(bank: str) -> str:
@@ -102,12 +131,27 @@ def write_ledger(path: Path, rows: list[dict[str, str]]) -> None:
             w.writerow({f: r.get(f, "") for f in FIELDS})
 
 
+def ledger_path_for(heister: str, ledger_dir: Path) -> Path:
+    """The ledger file for one heister (case-insensitive name)."""
+    return ledger_dir / f"big_table_{heister.lower()}.csv"
+
+
+def read_heister(heister: str, ledger_dir: Path) -> list[dict[str, str]]:
+    """One heister's ledger rows."""
+    return read_ledger(ledger_path_for(heister, ledger_dir))
+
+
 def read_all(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
     """Every tracked ledger, keyed by heister."""
     out: dict[str, list[dict[str, str]]] = {"Hila": [], "Rust": []}
     for heister in out:
         out[heister] = read_ledger(ledger_dir / f"big_table_{heister.lower()}.csv")
     return out
+
+
+def read_all_ledgers(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
+    """All five kept-heister ledgers, keyed by heister."""
+    return {h: read_heister(h, ledger_dir) for h in ALL_HEISTERS}
 
 
 def route_of(row: dict[str, str]) -> str:
@@ -301,5 +345,298 @@ def pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
 
 
 def callout_pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
-    """The `kind == "clip"` rows' pools: a BeardLib group no numeric id reaches."""
-    return pools([r for r in rows if r.get("kind") == "clip"])
+    """The `kind == slot/callout` rows' pools: BeardLib groups no numeric id reaches."""
+    return pools([r for r in rows if r.get("kind") in ("slot", "callout")])
+
+
+# ---------------------------------------------------------------------------
+# Validation (quality/processing gate)
+# ---------------------------------------------------------------------------
+
+def _is_float(s: str) -> bool:
+    try:
+        float(s)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _is_int(s: str) -> bool:
+    try:
+        int(s)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _split_pooled(s: str) -> list[str]:
+    """A '; '-joined pooled field -> parts (single value -> one-item list)."""
+    return s.split("; ") if "; " in s else [s]
+
+
+def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
+    """Row-level invariants for a ledger. Returns a list of error strings (empty = ok)."""
+    errs: list[str] = []
+    label = f"{name}: " if name else ""
+    seen_ids: set[tuple[str, str]] = set()
+
+    for i, r in enumerate(rows, 2):  # 1 = header
+        where = f"{label}row {i} (bank={r.get('bank','?')}, kind={r.get('kind','?')}, id={r.get('stream_id','?')}, cat={r.get('category','?')})"
+
+        # unknown columns / missing columns
+        extra = set(r.keys()) - set(FIELDS) - {None}
+        missing = set(FIELDS) - set(r.keys())
+        if extra:
+            errs.append(f"{where}: unexpected columns {sorted(extra)}")
+        if missing:
+            errs.append(f"{where}: missing columns {sorted(missing)}")
+        if None in r:
+            errs.append(f"{where}: extra unnamed columns")
+
+        kind = r.get("kind", "")
+        if kind not in KINDS:
+            errs.append(f"{where}: unknown kind {kind!r}")
+            continue
+
+        state = r.get("state", "")
+        route = r.get("route", "")
+        if state not in VALID_STATES:
+            errs.append(f"{where}: unknown state {state!r}")
+        if route not in VALID_ROUTES:
+            errs.append(f"{where}: unknown route {route!r}")
+
+        # route/state consistency
+        expected_route = SHIPPING_STATES.get(state, "")
+        if expected_route and route != expected_route:
+            errs.append(f"{where}: state {state!r} requires route {expected_route!r}, got {route!r}")
+        if route and not expected_route:
+            errs.append(f"{where}: route {route!r} but state {state!r} is not a shipping state")
+        if not route and expected_route:
+            errs.append(f"{where}: shipping state {state!r} but route is empty")
+
+        # id/stream_id shape
+        sid = r.get("stream_id", "")
+        if kind == "id":
+            if not sid.isdigit():
+                errs.append(f"{where}: kind=id requires numeric stream_id")
+            else:
+                key = (r.get("bank", ""), sid)
+                if key in seen_ids:
+                    errs.append(f"{where}: duplicate (bank, stream_id) {key!r}")
+                seen_ids.add(key)
+        elif kind == "sheet":
+            if not sid.isdigit():
+                errs.append(f"{where}: kind=sheet requires numeric stream_id")
+        else:  # slot/callout
+            if sid:
+                errs.append(f"{where}: kind={kind} must not have stream_id")
+
+        # booleans
+        for col in ("vorbis", "left_vanilla", "sheet_needs_review"):
+            v = r.get(col, "")
+            if v and v not in VALID_BOOL:
+                errs.append(f"{where}: {col} must be true/false, got {v!r}")
+
+        # verdict(s)
+        verdict = r.get("verdict", "")
+        if verdict:
+            parts = _split_pooled(verdict)
+            bad = [p for p in parts if p not in VALID_VERDICTS]
+            if bad:
+                errs.append(f"{where}: invalid verdict token(s) {bad!r}")
+
+        # take_index
+        ti = r.get("take_index", "")
+        if ti and (not ti.isdigit() or int(ti) < 1):
+            errs.append(f"{where}: take_index must be a positive integer, got {ti!r}")
+
+        # t_start/t_end
+        ts, te = r.get("t_start", ""), r.get("t_end", "")
+        if bool(ts) != bool(te):
+            errs.append(f"{where}: t_start/t_end must be both set or both empty")
+        if ts and te:
+            ts_parts, te_parts = _split_pooled(ts), _split_pooled(te)
+            if not all(_is_float(x) for x in ts_parts):
+                errs.append(f"{where}: non-numeric t_start {ts!r}")
+            if not all(_is_float(x) for x in te_parts):
+                errs.append(f"{where}: non-numeric t_end {te!r}")
+            if len(ts_parts) != len(te_parts):
+                errs.append(f"{where}: t_start/t_end part count mismatch")
+            else:
+                for a, b in zip(ts_parts, te_parts):
+                    if _is_float(a) and _is_float(b) and float(a) >= float(b):
+                        errs.append(f"{where}: t_start >= t_end ({a} >= {b})")
+
+        # pooled-field consistency (Rust multi-take id rows pool mp3/t_start/t_end/verdict)
+        mp3 = r.get("mp3", "")
+        pooled_cols = {"verdict": _split_pooled(verdict) if verdict else [],
+                       "mp3": _split_pooled(mp3) if mp3 else [],
+                       "t_start": _split_pooled(ts) if ts else [],
+                       "t_end": _split_pooled(te) if te else []}
+        pooled_counts = {k: len(v) for k, v in pooled_cols.items() if ";" in ("; ".join(v)) and len(v) > 1}
+        if pooled_counts:
+            # when any is pooled, all present pooled fields must agree on count
+            counts = set(pooled_counts.values())
+            if len(counts) > 1:
+                detail = ", ".join(f"{k}={n}" for k, n in sorted(pooled_counts.items()))
+                errs.append(f"{where}: pooled field part counts disagree: {detail}")
+            else:
+                n = next(iter(counts))
+                for k, v in pooled_cols.items():
+                    if v and len(v) != n:
+                        errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
+
+        # kind-specific invariants
+        if kind == "sheet":
+            for col in ("take_index", "source_file", "category", "intent", "archive", "mp3", "sheet_id", "slot_clip_text", "state"):
+                if r.get(col, ""):
+                    errs.append(f"{where}: kind=sheet must not have {col}={r.get(col)!r}")
+            if not r.get("community_line", "").strip():
+                errs.append(f"{where}: kind=sheet must have community_line")
+            if r.get("sheet_needs_review", "") not in VALID_BOOL:
+                errs.append(f"{where}: kind=sheet must have sheet_needs_review true/false")
+
+        if kind in ("slot", "callout"):
+            if not r.get("category"):
+                errs.append(f"{where}: kind={kind} must have category")
+            if not r.get("take_index"):
+                errs.append(f"{where}: kind={kind} must have take_index")
+            if not r.get("source_file") and not r.get("mp3"):
+                errs.append(f"{where}: kind={kind} must have source_file or mp3")
+
+        if kind == "id" and state in SHIPPING_STATES:
+            if not r.get("category"):
+                errs.append(f"{where}: shipped id row must have category")
+            if not r.get("intent"):
+                errs.append(f"{where}: shipped id row must have intent")
+            if not r.get("take_index"):
+                errs.append(f"{where}: shipped id row must have take_index")
+            if not r.get("source_file"):
+                errs.append(f"{where}: shipped id row must have source_file")
+            if not r.get("pack_line"):
+                errs.append(f"{where}: shipped id row must have pack_line")
+
+        # numeric fields (when present)
+        for col in ("n_ids", "uncompressed_bytes", "rate_hz", "channels"):
+            v = r.get(col, "")
+            if v and (not v.lstrip("-").isdigit()):
+                errs.append(f"{where}: {col} must be integer, got {v!r}")
+        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s", "overlap_with_original", "score"):
+            v = r.get(col, "")
+            if v and not _is_float(v):
+                errs.append(f"{where}: {col} must be numeric, got {v!r}")
+        # no_speech_prob range when present
+        nsp = r.get("no_speech_prob", "")
+        if nsp and _is_float(nsp):
+            fv = float(nsp)
+            if not (0.0 <= fv <= 1.0):
+                errs.append(f"{where}: no_speech_prob out of range: {nsp!r}")
+
+        # overlap range when present
+        ov = r.get("overlap_with_original", "")
+        if ov and _is_float(ov):
+            fv = float(ov)
+            if not (0.0 <= fv <= 1.0):
+                errs.append(f"{where}: overlap_with_original out of range: {ov!r}")
+
+        # whitespace hygiene
+        for col, v in r.items():
+            if v is None:
+                continue
+            if v != v.strip():
+                errs.append(f"{where}: {col} has leading/trailing whitespace")
+            if "\t" in v or "\r" in v or "\n" in v:
+                errs.append(f"{where}: {col} contains tab/CR/LF")
+
+    return errs
+
+
+def validate_ledger(path: Path) -> list[str]:
+    """Read and validate one ledger file."""
+    try:
+        rows = read_ledger(path)
+    except SystemExit as e:
+        return [str(e)]
+    errs = validate_rows(rows, name=path.name)
+    # file-level checks
+    with path.open("rb") as f:
+        raw = f.read()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        errs.append(f"{path.name}: UTF-8 BOM")
+    if b"\r" in raw:
+        errs.append(f"{path.name}: contains CR/CRLF line endings")
+    if raw and not raw.endswith(b"\n"):
+        errs.append(f"{path.name}: missing trailing newline")
+    return errs
+
+
+def validate_all(ledger_dir: Path, *, heisters: tuple[str, ...] = ALL_HEISTERS) -> dict[str, list[str]]:
+    """Validate all ledgers; returns {filename: [errors]} for files with errors."""
+    problems: dict[str, list[str]] = {}
+    for h in heisters:
+        path = ledger_path_for(h, ledger_dir)
+        errs = validate_ledger(path)
+        if errs:
+            problems[path.name] = errs
+    return problems
+
+
+def _cli(argv: list[str] | None = None) -> int:
+    import argparse
+    p = argparse.ArgumentParser(description="Validate voice_lines_vox ledgers.")
+    p.add_argument("--check", action="store_true", help="validate all ledgers (default action)")
+    p.add_argument("--dir", type=Path, default=Path("voice_lines_vox"),
+                   help="ledger directory (default: voice_lines_vox)")
+    p.add_argument("--heister", action="append", choices=[h.lower() for h in ALL_HEISTERS],
+                   help="validate only this heister (repeatable)")
+    args = p.parse_args(argv)
+    heisters = tuple(h.capitalize() for h in args.heister) if args.heister else ALL_HEISTERS
+    # normalize capitalization to match ALL_HEISTERS
+    norm = []
+    for h in heisters:
+        match = next((a for a in ALL_HEISTERS if a.lower() == h.lower()), None)
+        if match is None:
+            print(f"unknown heister: {h}", file=sys.stderr)
+            return 2
+        norm.append(match)
+    heisters = tuple(norm)
+
+    total_rows = 0
+    problems = {}
+    for h in heisters:
+        path = ledger_path_for(h, args.dir)
+        try:
+            rows = read_ledger(path)
+        except SystemExit as e:
+            problems[path.name] = [str(e)]
+            print(f"FAIL  {path.name}: {e}")
+            continue
+        errs = validate_rows(rows, name=path.name)
+        # file-level checks
+        raw = path.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            errs.append(f"{path.name}: UTF-8 BOM")
+        if b"\r" in raw:
+            errs.append(f"{path.name}: contains CR/CRLF line endings")
+        if raw and not raw.endswith(b"\n"):
+            errs.append(f"{path.name}: missing trailing newline")
+        total_rows += len(rows)
+        if errs:
+            problems[path.name] = errs
+            print(f"FAIL  {path.name}: {len(errs)} error(s)")
+            for e in errs[:20]:
+                print(f"  - {e}")
+            if len(errs) > 20:
+                print(f"  ... and {len(errs) - 20} more")
+        else:
+            print(f"OK    {path.name} ({len(rows)} rows)")
+
+    if problems:
+        print(f"\n{len(problems)} file(s) failed validation ({total_rows} rows checked).")
+        return 1
+    print(f"\nAll {len(heisters)} ledgers valid ({total_rows} rows).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())
