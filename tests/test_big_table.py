@@ -287,10 +287,24 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
     assert len(hc) == 3891
     # 3,891 = 306 + 1,377 Clover (306 archive + 1,377 sheet rows) + 472 + 1,550 + 186 Hoxton
-    # (472 archive + 1,550 sheet + 186 Arivus BeardLib take rows); the community lines come from
-    # the sheet rows and from the archive rows' sheet speech
-    assert sum(1 for r in hc if r["kind"] == "sheet") == 2927
-    archive_lines = [r for r in hc if r["kind"] == "id"]
+    # (472 archive Hoxton-bank ids + 1,550 regular_vox ids classified/linked to Arivus slots
+    # + 186 Arivus BeardLib take rows). Clover's sheet rows remain kind=sheet; Hoxton's
+    # regular_vox rows are now kind=id (classified/linked, like Rust/Hila vanilla ids).
+    assert sum(1 for r in hc if r["kind"] == "sheet") == 1377  # Clover only
+    assert sum(1 for r in hc if r["kind"] == "sheet" and r["heister"] == "Clover") == 1377
+    assert not [r for r in hc if r["kind"] == "sheet" and r["heister"] == "Hoxton"]
+    # the 1,550 Hoxton regular_vox vanilla rows are classified/linked id rows (no longer sheet)
+    hoxton_rv = [r for r in hc if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"]
+    assert len(hoxton_rv) == 1550
+    assert all(r["community_line"].strip() for r in hoxton_rv)
+    classified = [r for r in hoxton_rv if r["category"].strip()]
+    unclassified = [r for r in hoxton_rv if not r["category"].strip()]
+    assert len(classified) >= 1540  # vast majority classified/linked to Arivus slots
+    assert len(unclassified) <= 10  # only genuinely ambiguous/garbled lines left unclassified
+    assert all(not r["intent"] for r in unclassified)
+    assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
+    # archive-bank id rows: the original Clover/Hoxton archive rows (not the converted regular_vox ids)
+    archive_lines = [r for r in hc if r["kind"] == "id" and r["bank"] in ("Clover", "Hoxton")]
     assert sum(1 for r in archive_lines if r["community_line"].strip()) == 244
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
     assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")
