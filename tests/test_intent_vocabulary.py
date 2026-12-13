@@ -193,7 +193,7 @@ def test_a_unit_slot_names_its_unit_in_both_packs():
     # Geralt kills by insult rather than by name; each line below is still a kill confirm for
     # that unit (``Изда жирному`` = "wheeze, fatty"; ``Подорожник приложи!`` = sarcastic medic)
     sarcasm = {("kill.dozer", "Изда жирному!"), ("kill.medic", "Подорожник приложи!"),
-               ("kill.shield", "Считу, пизда!"), ("kill.taser", "Вжопу себе свой шокер засунь!")}
+               ("kill.shield", "Считу, пизда!"), ("kill.taser", "В жопу себе свой шокер засунь!")}
     assert {(w[1], w[3]) for w in wrong} <= sarcasm, wrong[:6]
     assert len(wrong) == 4
 
@@ -276,7 +276,7 @@ def test_geralt_kills_by_insult_and_still_names_the_unit():
     pins = {("kill.shield", "Считу, пизда!"): "unit word is щиту (dative)",
             ("kill.dozer", "Изда жирному!"): "no unit word: пизда жирному",
             ("kill.medic", "Подорожник приложи!"): "sarcasm",
-            ("kill.taser", "Вжопу себе свой шокер засунь!"): "names the weapon"}
+            ("kill.taser", "В жопу себе свой шокер засунь!"): "names the weapon"}
     lines: dict[str, set[str]] = defaultdict(set)
     for r in _rows("rust"):
         if r["kind"] in {"slot", "callout"}:

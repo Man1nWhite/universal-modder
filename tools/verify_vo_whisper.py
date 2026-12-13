@@ -156,6 +156,7 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         header = next(csv.reader(f), [])
     if _is_ledger(header):
         from vo import ledger as ledger_mod
+        by_key = {(r["slot"], r["take_index"]): r for r in rows}
         ledger_rows = ledger_mod.read_ledger(path)
         # `kind` is the ledger's own row-type marker (`id` vs a BeardLib pool row), not take data.
         # `as_takes_table` restates it in the takes-table vocabulary (`slot`/`callout`), so writing
@@ -163,8 +164,10 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         # guard exists to stop. The verdict columns are what a re-judge may change.
         # Only the ASR evidence is owned by this operation. Rewriting derived takes-table
         # columns (trim/verdict/pool fields) onto each ledger row collapses per-take pipe lists.
-        columns = ["n_ids", "example_id", "duration_s", "whisper_transcript",
-                   "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
+        asr_columns = {"n_ids", "example_id", "duration_s", "whisper_transcript",
+                       "avg_logprob", "no_speech_prob", "verdict", "whisper_note"}
+        columns = [c for c in by_key[next(iter(by_key))]
+                   if c in ledger_mod.FIELDS and c != "kind" and c in asr_columns]
         for row in ledger_rows:
             if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
                 continue

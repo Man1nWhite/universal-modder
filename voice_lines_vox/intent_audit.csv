@@ -19,10 +19,10 @@ callout.enough,mission_enough,Asking whether it is enough,v47,v47 Is that enough
 callout.escape,mission_escape,There is our ride / let's escape,v26,"v26 There's our ride, There's our escape",Let’s head out!,,А вот и наш транспорт!,,match,
 callout.exit,mission_get_out,We have to get out,g07,g07 We gotta get out,,,На выход!,,mismatch,"g07 is 'we gotta get out', not the escape vehicle: split off as `mission_get_out` (v26 keeps `mission_escape`)"
 callout.find_him,mission_find_him,Find him,v41,v41 C'mon find him,,,Ищем его!,,match,v41 'C'mon find him' — kept distinct from v39 'Find the target'
-callout.find_target,mission_find_target,Find the mark / the target,v39,"v39 Find the mark, Find the target",,,А тыщим эту заразу!,,match,
+callout.find_target,mission_find_target,Find the mark / the target,v39,"v39 Find the mark, Find the target",,,Отыщем эту заразу!,,match,
 callout.found_another,mission_found_another,Found one more of something,v06,"v06 Found another one, Found one more",,,Ещё!,,match,v06 'Found another one' — kept distinct from v04 'Found it'
 callout.keep_looking,mission_search,Searching / keep looking,v44,v44 Keep looking,Keep looking!,,Ни хуя не вижу! | Продолжаем искать!,,match,
-callout.key_found,mission_keycard_found,A keycard was found (seen),v10,v10 Found a Keycard (See),I found a keycard!,,Нашел ключ! | КЛЮЧЬ ЗДЕСЬ!,,match,
+callout.key_found,mission_keycard_found,A keycard was found (seen),v10,v10 Found a Keycard (See),I found a keycard!,,Нашел ключ! | Ключ здесь!,,match,
 callout.key_pickup,mission_keycard_pickup,I picked the keycard up,v11,v11 I got the Keycard (Pickup),,,Ключ у меня!,,match,
 callout.loot_move,mission_loot_move,Move the loot,v51,v51 Let's get this loot moving,,,Хватай это всё! | Хватай это дерьмо! | Заставим это двигаться! | Вынесем это дерьмо!,,match,
 callout.loot_stolen,mission_loot_stolen,Cops are stealing the loot,p31,p31 Cops are stealing our loot,Those fuckwits are stealing our loot!,,Копы хватают наши сумки!,,match,
@@ -56,16 +56,16 @@ drop.fak,deploy_equip,Dropping or deploying equipment,,,First aid here.,First ai
 drop.medic,deploy_equip,Dropping or deploying equipment,s02x_plu,s02x_plu I placed Doctor Bag,Medic bag here.,Medic bag here!,Аптечка здесь!,,match,
 hurt.hit,low_health,"Reacting to being hurt, or asking for a medic bag",,,I am hit.,I'm HIT! | I'm hit!,,,match,
 hurt.medic,low_health,"Reacting to being hurt, or asking for a medic bag",g80x_plu,g80x_plu Need Medic Bag!,Need a medic bag.,I NEED A MEDIC BAG! | I need a medic bag!,Мне нужна аптечка!,,match,
-inspire.faster,inspire,"Urging the crew on — move, hurry, or keep fighting",g18,g18 Move (Inspire Go Faster),Faster.,FASTER! | HURRY UP! | Hurry up!,"Быстрее! | Шевелись, Платва!",,match,
+inspire.faster,inspire,"Urging the crew on — move, hurry, or keep fighting",g18,g18 Move (Inspire Go Faster),Faster.,FASTER! | HURRY UP! | Hurry up!,"Быстрее! | Шевелись, Плотва!",,match,
 inspire.get_up,inspire_revive,"The Inspire surge on a downed teammate: get up, or hold on",f36x_any,f36x_any Inspire Revive,On your feet.,"Get up! Back in the fight! | Don't you fucking dare! | Get up and walk it off, you cry baby!",Вставай!,,homonym,"'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. D150: 'Pull yourself together! You've been through worse!' was filed as `revive.hold` and is the same surge, so it moved here"
 inspire.move,inspire,"Urging the crew on — move, hurry, or keep fighting",,,Move.,Move it!,,,match,
 inspire.run,inspire,"Urging the crew on — move, hurry, or keep fighting",g09|p14|p16,g09 Hurry / p14 MOVE IT! / p16 MOVE,Run.,Move it!,Давай же!,,match,
 kill.cloaker,killed_special,Confirming a special unit is dead,g33x_any,g33x_any Cloaker Killed (Delayed),Cloaker down.,Cloaker neutralized!,"Клокер словил пиздов! | Допрыгался, Клокер Сучары! | Захуярил, Клокера! | Минус-клокер! | Клокер сдох!",,match,
-kill.dozer,killed_special,Confirming a special unit is dead,g30x_any,g30x_any BullDozer Killed (Delayed),Dozer down.,Dozer neutralized!,"Бульдозеру пизда! | Бульдозер добегался! | Бульдозер, да вы ёбывался! | Изда жирному! | Бульдозер труп! | Бульдозер кормит гулей! | Бульдозер мертв!",,sarcasm,"«Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word"
+kill.dozer,killed_special,Confirming a special unit is dead,g30x_any,g30x_any BullDozer Killed (Delayed),Dozer down.,Dozer neutralized!,Бульдозеру пизда! | Бульдозер добегался! | Бульдозер довыёбывался! | Изда жирному! | Бульдозер труп! | Бульдозер кормит гулей! | Бульдозер мертв!,,sarcasm,"«Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word"
 kill.medic,killed_special,Confirming a special unit is dead,g36x_any,g36x_any Medic Killed,Medic down.,MEDIC DOWN!,Подорожник приложи! | Захуярил медика! | Медик-труп! | Минус медик! | Медик-педик допрыгался!,,sarcasm,"«Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm"
 kill.shield,killed_special,Confirming a special unit is dead,g31x_any,g31x_any Sheild Killed (Delayed),Shield down.,SHIELD NEUTRALIZED!,"Считу, пизда! | Щитовик труп! | Щитовик мёртв!",,sarcasm,"«Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude"
-kill.sniper,killed_special,Confirming a special unit is dead,g35x_any,g35x_any Sniper Killed,Sniper down.,The Sniper is no more!,Снайперу конец! | Снайпер да выёбывался! | СНАЙПЕР МЕРТ!,,match,
-kill.taser,killed_special,Confirming a special unit is dead,g32x_any,g32x_any Tazer Killed (Delayed),Taser down.,Taser down!,Минус Тейзер! | Захуярил Тейзера! | Тейзер труп! | Вжопу себе свой шокер засунь! | Тейзер мертв!,,sarcasm,«Вжопу себе свой шокер засунь!» names the taser's own weapon
+kill.sniper,killed_special,Confirming a special unit is dead,g35x_any,g35x_any Sniper Killed,Sniper down.,The Sniper is no more!,Снайперу конец! | Снайпер довыёбывался! | Снайпер мёртв!,,match,
+kill.taser,killed_special,Confirming a special unit is dead,g32x_any,g32x_any Tazer Killed (Delayed),Taser down.,Taser down!,Минус Тейзер! | Захуярил Тейзера! | Тейзер труп! | В жопу себе свой шокер засунь! | Тейзер мертв!,,sarcasm,«В жопу себе свой шокер засунь!» names the taser's own weapon
 loot.secured,pickup,Securing or announcing loot,p27|p28,p27 Loot Bag Secured / p28 That's all the loot bags,Secured.,Loot secured!,Это всё! | Это все сумки! | Доставлено!,,match,p27/p28 are a securing cue and a bag count; the three grab orders that were filed here now answer v51 on `callout.loot_move`
 mark.camera,mark_special,"Spotting a special unit, guard, camera or turret — a shout, not the camera feed",f39_any,f39_any Mark Camera Line,Camera.,Camera! Watch it!,КАМЕРА | Осторожно! Камера! | Вижу камеру.,,match,
 mark.captain,mark_special,"Spotting a special unit, guard, camera or turret — a shout, not the camera feed",,,Captain.,Captain Winters!,,,match,
@@ -98,7 +98,7 @@ mission.im_on_it,mission_on_it,Acknowledging a mission order,,,I'm on it!,,,,mat
 mission.keycard_found,mission_keycard_found,A keycard was found (seen),,,Got the keycard.,,,,match,
 mission.keycard_worked,mission_keycard_worked,A keycard was used successfully,,,Keycard worked.,,,,match,
 mission.manager,mission_manager,Asking where the manager is,,,Where's the bank manager?,,,,match,
-mission.murkies,mission_murkies,Murkies / Murkywater mercenaries spotted,v50,v50 Murkies!,Murkies!,,Наёмники повсюду! | Ебучие чевы-кашники! | Майомники!,,match,
+mission.murkies,mission_murkies,Murkies / Murkywater mercenaries spotted,v50,v50 Murkies!,Murkies!,,Наёмники повсюду! | Ебучие ЧВКшники! | Наёмники!,,match,
 mission.next_one,mission_next_obj,On to the next objective,,,Next objective.,,,,match,
 mission.one_bag,mission_loot_one,One bag or item secured,,,One bag.,,,,match,
 mission.one_more,mission_loot_more,Asking for one more bag,,,One more!,,,,match,

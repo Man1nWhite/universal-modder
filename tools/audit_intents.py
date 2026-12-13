@@ -57,7 +57,7 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
                               "and the only one that names no unit word"),
     "kill.medic": ("sarcasm", "«Подорожник приложи!» ('put a plantain on it') is sarcasm, still a "
                               "medic kill confirm"),
-    "kill.taser": ("sarcasm", "«Вжопу себе свой шокер засунь!» names the taser's own weapon"),
+    "kill.taser": ("sarcasm", "«В жопу себе свой шокер засунь!» names the taser's own weapon"),
     # D149: three of this slot's seven takes were orders to grab the loot («Хватай это всё!»,
     # «Хватай это дерьмо!», «Вынесем это дерьмо!»), which answer v51 — they moved to
     # `callout.loot_move` (`tools/vo/pack_slots.py`), which had the same order twice and nothing
@@ -105,7 +105,7 @@ TAKES: dict[tuple[str, str, str], tuple[str, str]] = {
     ("Rust", "kill.shield", "Считу, пизда!"): ("sarcasm", "«щиту» (dative) — names the shield"),
     ("Rust", "kill.dozer", "Изда жирному!"): ("sarcasm", "«пизда жирному» — names no unit word"),
     ("Rust", "kill.medic", "Подорожник приложи!"): ("sarcasm", "plantain joke, still a kill confirm"),
-    ("Rust", "kill.taser", "Вжопу себе свой шокер засунь!"): ("sarcasm", "names the taser's weapon"),
+    ("Rust", "kill.taser", "В жопу себе свой шокер засунь!"): ("sarcasm", "names the taser's weapon"),
     ("Rust", "margin", ""): ("match", ""),
 }
 TAKES.pop(("Rust", "margin", ""))
