@@ -12,9 +12,10 @@ Two pack types (``--pack-type``), one report shape:
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
   in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/big_table_hila.csv``.
-- ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
-  ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
-  ``voice_lines_vox/big_table_rust.csv``.
+- ``geralt``: ``Geralt_VO_over_Rust.zip`` — Russian Ogg Vorbis takes checked and written in-place
+  onto ``char_rust`` rows in ``voice_lines_vox/big_table_rust.csv``.
+- ``arivus``: ``Arivus_VO_over_Old_Hoxton.zip`` — Russian Ogg Vorbis takes checked and written
+  in-place onto Arivus take rows in ``voice_lines_vox/big_table_hoxton.csv``.
 
 D151: ``packs/`` is retired. Every verdict column lives on the ledger row now, so a write fans
 out to every ledger row that deals the judged (slot, take) — one per id in that pool.
@@ -60,6 +61,7 @@ MODEL_SHA256 = "ca732cb1379efc49417d028465f543d83a39de2c61f3027678de103dc404ce73
 MODEL_FILES = ("config.json", "tokenizer.json", "vocabulary.json", "preprocessor_config.json")
 
 sys.path.insert(0, str(ROOT / "tools"))
+from vo import arivus as _vo_arivus  # noqa: E402
 from vo import geralt as _vo_geralt  # noqa: E402
 from vo.homophones import canon, respellings  # noqa: E402
 from vo import hila as _vo_hila  # noqa: E402
@@ -88,7 +90,16 @@ PACKS = {
         "takes": _vo_geralt.CONFIG.takes_csv,
         "out": _vo_geralt.CONFIG.takes_csv,
         "bank": "char_rust",
+        "manifest": _vo_geralt.CONFIG.manifest_name,
         "language": _vo_geralt.CONFIG.language,
+    },
+    "arivus": {
+        "pack": _vo_arivus.CONFIG.out_zip,
+        "takes": _vo_arivus.CONFIG.takes_csv,
+        "out": _vo_arivus.CONFIG.takes_csv,
+        "bank": "regular_vox",
+        "manifest": _vo_arivus.CONFIG.manifest_name,
+        "language": _vo_arivus.CONFIG.language,
     },
 }
 
@@ -145,14 +156,15 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         header = next(csv.reader(f), [])
     if _is_ledger(header):
         from vo import ledger as ledger_mod
-        by_key = {(r["slot"], r["take_index"]): r for r in rows}
         ledger_rows = ledger_mod.read_ledger(path)
         # `kind` is the ledger's own row-type marker (`id` vs a BeardLib pool row), not take data.
         # `as_takes_table` restates it in the takes-table vocabulary (`slot`/`callout`), so writing
         # it back would turn every id row into a clip row — which is exactly the corruption this
         # guard exists to stop. The verdict columns are what a re-judge may change.
-        columns = [c for c in by_key[next(iter(by_key))]
-                   if c in ledger_mod.FIELDS and c != "kind"]
+        # Only the ASR evidence is owned by this operation. Rewriting derived takes-table
+        # columns (trim/verdict/pool fields) onto each ledger row collapses per-take pipe lists.
+        columns = ["n_ids", "example_id", "duration_s", "whisper_transcript",
+                   "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
         for row in ledger_rows:
             if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
                 continue
@@ -160,6 +172,8 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
             if judged is None:
                 continue
             for col in columns:
+                if col == "verdict" and row["kind"] == "id":
+                    continue  # id rows store one pipe-delimited verdict per take
                 row[col] = judged.get(col, "")
         ledger_mod.write_ledger(path, ledger_rows)
         return
@@ -235,8 +249,9 @@ def iter_clips(pack_type: str, pack: Path):
                 import soundfile as sf
             except ImportError:
                 raise SystemExit("need soundfile: pip install soundfile") from None
-            manifest = next(n for n in names if n.endswith("geralt_rust_vo_map.csv"))
-            folder = manifest.rsplit("geralt_rust_vo_map.csv", 1)[0]
+            manifest_name = PACKS[pack_type]["manifest"]
+            manifest = next(n for n in names if n.endswith(manifest_name))
+            folder = manifest.rsplit(manifest_name, 1)[0]
             rows = list(csv.DictReader(z.read(manifest).decode("utf-8").splitlines()))
             for r in rows:
                 blob = z.read(folder + r["ogg_path"])
@@ -424,11 +439,15 @@ def main(argv=None) -> int:
             "whisper_note": note,
         }
     missing_keys = [
-        (r["slot"], r["take_index"]) for r in take_rows if (r["slot"], r["take_index"]) not in updates
+        (r["slot"], r["take_index"]) for r in take_rows
+        if (r["slot"], r["take_index"]) not in updates
+        and not (args.pack_type == "geralt" and not (r.get("event_ids") or "").strip())
     ]
     if missing_keys:
         raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
-    merged_rows = [{**r, **updates[(r["slot"], r["take_index"])]} for r in take_rows]
+    merged_rows = [
+        {**r, **updates.get((r["slot"], r["take_index"]), {})} for r in take_rows
+    ]
     out.parent.mkdir(parents=True, exist_ok=True)
     write_takes(out, fieldnames, merged_rows, cfg.get("bank"))
     from collections import Counter
