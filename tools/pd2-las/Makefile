@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons voices_tables all fresh test green
+.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt voices_arivus head_icons voices_tables all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -57,7 +57,10 @@ miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROM
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_vo_mod.py --mod hila)
 
-voices_geralt:  ## Geralt_VO_over_Rust: 185 of 187 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
+voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian BeardLib takes over Old Hoxton (prefix rb5) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Arivus/
+	$(call BUILD,tools/build_vo_mod.py --mod arivus)
+
+voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
 # Reads only the tracked reference archive (references/textures/Head_Menu_Icons_Edited.zip),
@@ -69,7 +72,7 @@ voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
 
-all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt head_icons  ## every tracked pack
+all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_arivus voices_geralt head_icons  ## every tracked pack
 
 fresh:      ## every tracked pack built again in a copy of the tree and compared with its tracked sha256, no tolerance
 	cd "$(ROOT)" && $(PY) $(HERE)/fresh.py check
