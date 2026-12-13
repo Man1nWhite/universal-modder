@@ -329,10 +329,13 @@ def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
 
 
 def test_a_verdict_recheck_never_rewrites_the_row_type():
-    """`write_takes` may re-judge a row; it may not restate the ledger's own row type."""
+    """`write_takes` may update ASR evidence, not row types or pooled per-take fields."""
     source = (Path(__file__).resolve().parent.parent
               / "tools" / "verify_vo_whisper.py").read_text(encoding="utf-8")
-    # the ledger branch of write_takes must exclude `kind` from the columns it copies back
+    # Only ASR evidence may be copied from the projection; derived pool fields would
+    # collapse pipe-delimited per-take values on each id row.
     branch = source.split("def write_takes(", 1)[1].split("\ndef ", 1)[0]
     ledger_half = branch.split("if _is_ledger(header):", 1)[1]
-    assert 'c != "kind"' in ledger_half, "a ledger write must not carry the projection's `kind`"
+    assert '"whisper_transcript"' in ledger_half
+    assert '"t_start"' not in ledger_half
+    assert 'if col == "verdict" and row["kind"] == "id"' in ledger_half
