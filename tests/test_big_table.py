@@ -27,10 +27,11 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.ledger import FIELDS  # noqa: E402
 
 #: the five ledgers, one per kept heister (D151): Clover 1,683 (1,377 kind=sheet rows + 306
-#: archive id rows), Hoxton 2,022 (1,550 + 472), Hila 1,158 (887 regular_vox id rows + 202
-#: mission id rows + 2 kind=sheet rows + 67 mission slot takes), Rust 1,502
-#: (1,272 char_rust + 230 mission), Sydney 1,310.
-EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2022, "Rust": 1502, "Sydney": 1310}
+#: archive id rows), Hoxton 2,208 (1,550 sheet + 472 archive id rows + 186 Arivus
+#: BeardLib take rows: 164 slot + 22 callout), Hila 1,158 (887 regular_vox id rows + 202
+#: mission id rows + 2 kind=sheet rows + 67 mission slot takes), Rust 1,513
+#: (1,283 char_rust + 230 mission), Sydney 1,310.
+EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2208, "Rust": 1513, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
     # each archive bank holds the PCM archive rows; kind=sheet rows carry the sheet facts
@@ -63,7 +64,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 7675
+    assert len(rows) == sum(EXPECTED.values()) == 7872
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -82,10 +83,11 @@ def test_schema_totals_and_kinds():
                for r in rows if r["kind"] == "sheet")
     assert any(c["kind"] == "slot" for c in rows if c["heister"] == "Rust")
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
-    # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack and Hila's
-    # id-keyed mission bank (D151 — the takes a `.stream` bank deals live in its ledger too)
+    # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack, Hila's
+    # id-keyed mission bank, and Hoxton's Arivus BeardLib pack (D151 — the takes a `.stream`
+    # bank deals live in its ledger too)
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
-        ("Rust", "char_rust"), ("Hila", "robbers_mission_gen")}
+        ("Rust", "char_rust"), ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
 def test_one_file_per_heister_and_no_combined_ledger():
@@ -193,15 +195,15 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
 
     rows = _rust()
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
-    # D151: 187 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
-    # appear in no manifest — the archive ships 185
-    assert len(clips) == 187
+    # D151: 198 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
+    # appear in no manifest — the archive ships 196
+    assert len(clips) == 198
     assert {r["ogg_name"] for r in clips if r["route"]} == oggs
     assert {r["ogg_name"] for r in clips if not r["route"]} == {"cop_drop_1.ogg", "cop_drop_2.ogg"}
-    assert len({r["sound_id"] for r in clips}) == 187
-    # 88 groups in the ledger: the pack's 87 shipping slots plus event-less `cop.drop`, which
+    assert len({r["sound_id"] for r in clips}) == 198
+    # 96 groups in the ledger: the pack's 95 shipping slots plus event-less `cop.drop`, which
     # is recorded but posts no event (D151)
-    assert len({r["group_id"] for r in clips}) == 88
+    assert len({r["group_id"] for r in clips}) == 96
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
@@ -222,8 +224,9 @@ def test_rust_states_say_what_the_pack_does():
     assert all(r["mp3"] and r["take_index"] for r in ids if r["state"] == "shipped (BeardLib)")
     assert all(not r["mp3"] and not r["take_index"] for r in ids
                if r["state"] == "mapped, no take (vanilla audio)")
-    assert all("no recorded take ships" in r["notes"] for r in ids
-               if r["state"] == "mapped, no take (vanilla audio)")
+    # some are unmapped while others are covered by a shared-slot BeardLib redirect
+    assert all(("no recorded take ships" in r["notes"] or "no per-id take" in r["notes"])
+               for r in ids if r["state"] == "mapped, no take (vanilla audio)")
     # Rust's mission bank is documented, recorded nowhere: every id stays vanilla
     mission = [r for r in rust if r["bank"] == "robbers_mission_gen"]
     assert len(mission) == 230
@@ -282,11 +285,12 @@ def test_sydney_rows_errata_and_banks():
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
-    assert len(hc) == 3705
-    # the 3,705 are 306 + 1,377 Clover (306 archive + 1,377 sheet rows) + 472 + 1,550 Hoxton;
-    # the community lines come from the sheet rows and from the archive rows' sheet speech
+    assert len(hc) == 3891
+    # 3,891 = 306 + 1,377 Clover (306 archive + 1,377 sheet rows) + 472 + 1,550 + 186 Hoxton
+    # (472 archive + 1,550 sheet + 186 Arivus BeardLib take rows); the community lines come from
+    # the sheet rows and from the archive rows' sheet speech
     assert sum(1 for r in hc if r["kind"] == "sheet") == 2927
-    archive_lines = [r for r in hc if r["kind"] != "sheet"]
+    archive_lines = [r for r in hc if r["kind"] == "id"]
     assert sum(1 for r in archive_lines if r["community_line"].strip()) == 244
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
     assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")

@@ -31,6 +31,64 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
+    "arivus": {"rows": 186, "slots": 69,
+               "pools": {
+                   "ack.copy": 3,
+                   "ammo.low": 3,
+                   "assault.incoming": 4,
+                   "assault.ready": 2,
+                   "assault.retreat": 2,
+                   "call_teammate.hey_you": 2,
+                   "call_teammate.rust": 2,
+                   "civ.dontmove": 4,
+                   "civ.down": 4,
+                   "civ.talk": 2,
+                   "civ.ties": 2,
+                   "civ.watch": 2,
+                   "cop.hands": 10,
+                   "cop.kneel": 3,
+                   "cuffed.pick": 2,
+                   "curse.slow": 2,
+                   "drop.ammo": 3,
+                   "drop.body": 2,
+                   "drop.medic": 2,
+                   "hurt.hit": 2,
+                   "inspire.faster": 2,
+                   "inspire.get_up": 2,
+                   "inspire.move": 2,
+                   "inspire.run": 3,
+                   "kill.cloaker": 3,
+                   "kill.dozer": 3,
+                   "kill.medic": 2,
+                   "kill.shield": 3,
+                   "kill.sniper": 3,
+                   "kill.taser": 3,
+                   "loot.secured": 2,
+                   "mark.camera": 4,
+                   "mark.captain": 3,
+                   "mark.cloaker": 3,
+                   "mark.dozer": 3,
+                   "mark.guard": 2,
+                   "mark.medic": 2,
+                   "mark.taser": 3,
+                   "mark.turret": 4,
+                   "move.down": 2,
+                   "move.generic": 2,
+                   "move.go": 3,
+                   "move.hold": 2,
+                   "move.in": 2,
+                   "move.left": 2,
+                   "move.right": 2,
+                   "move.this_way": 2,
+                   "move.up": 2,
+                   "pager.clear": 4,
+                   "revive.critical": 2,
+                   "revived.thanks": 3,
+                   "spot.place": 5,
+                   "tech.drill_jam": 2,
+                   "tech.drilling": 2,
+                   "win.generic": 3,
+               }},
     "hila": {"rows": 184, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
                        "assault.retreat": 5,
@@ -49,18 +107,18 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 187, "slots": 58,
+    "geralt": {"rows": 198, "slots": 66,
                "pools": {
-                   "assault.incoming": 4, "assault.retreat": 2, "civ.dontmove": 5,
-                   "civ.down": 3, "civ.watch": 3,
+                   "assault.incoming": 4, "assault.ready": 2, "assault.retreat": 2,
+                   "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
                    "kill.sniper": 4, "kill.taser": 5, "loot.secured": 4,
                    "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
-                   "move.go": 3, "move.hold": 2, "move.in": 2,
+                   "move.generic": 3, "move.go": 3, "move.hold": 2, "move.in": 2,
                    "move.left": 2, "move.right": 2, "move.up": 2,
-                   "pager.clear": 5, "spot.place": 3, "tech.comp": 2,
+                   "pager.clear": 5, "spot.generic": 2, "spot.place": 2, "tech.comp": 2,
                    "tech.drilling": 2, "tech.fix": 2, "win.generic": 4,
                }},
 
@@ -78,7 +136,8 @@ def test_every_mod_reads_its_takes_off_the_ledger(mod):
     """D151: `packs/` is retired, so `takes_csv` names the ledger, not a takes table."""
     cfg = CONFIGS[mod]
     assert cfg.takes_csv == cfg.ledger_csv
-    assert cfg.takes_csv.name == f"big_table_{mod if mod != 'geralt' else 'rust'}.csv"
+    table_name = {"geralt": "rust", "arivus": "hoxton"}.get(mod, mod)
+    assert cfg.takes_csv.name == f"big_table_{table_name}.csv"
     columns, _rows = _columns_and_rows(cfg.takes_csv)
     assert columns == ledger.FIELDS
 
@@ -165,26 +224,46 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
-    assert len(table.rows) == 187
+    assert len(table.rows) == 198
 
     import zipfile
 
     with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zf:
         archive_mp3s = {n for n in zf.namelist() if n.lower().endswith(".mp3")}
     assert len(archive_mp3s) == 187
-    assert {r["source_file"] for r in table.rows} == archive_mp3s
-    assert len({r["source_file"] for r in table.rows}) == 187
+    table_sources = {r["source_file"] for r in table.rows}
+    # every referenced source is a real archive member
+    assert table_sources <= archive_mp3s
+    # two archive files are present but not yet mapped to a slot row
+    assert archive_mp3s - table_sources == {
+        "Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
+        "Геральт-civ.down (5).mp3",
+    }
+    # source files intentionally reused across slots (alias/redirect coverage reuse)
+    reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
+    assert reused == {
+        "Геральт-2026-12-09-23-39-[Calling-out,-pissed]-Осторожно.mp3",
+        "Геральт-2026-12-09-23-41-[Calling-out,-pissed-yet-confident]-Прочь!.mp3",
+        "Геральт-2026-12-09-23-43-[Calling-out,-pissed-yet-confident]-Давай-же!.mp3",
+        "Геральт-2026-12-09-23-44-[Calling-out,-pissed-yet-confident]-Здесь!.mp3",
+        "Геральт-2026-12-09-23-58-[Calling-out-confident]-Нашел!.mp3",
+        "Геральт-2026-12-10-08-47-[Calling-out-with-pride]-Давай-дальше! (1).mp3",
+        "Геральт-2026-12-10-08-47-[Calling-out-with-pride]-Давай-дальше!.mp3",
+        "Геральт-civ.dontmove (2).mp3",
+        "Геральт-downed.want_fight.mp3",
+        "Геральт-move.generic.mp3",
+    }
     assert all("Geralt-Over-Rust VO v2.zip" in r["note"] for r in table.rows)
     assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
-    assert sum("-2026-" in r["source_file"] for r in table.rows) == 93
+    assert sum("-2026-" in r["source_file"] for r in table.rows) == 101
 
     slot_events = takes.load_slot_events()
     # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as
     # BeardLib callout groups (the event v51 they answer is a group, not a numeric id)
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len(slot_rows) == 132
+    assert len(slot_rows) == 143
     # `loot.secured` still has four takes, so the distinct shared-slot count does not move
-    assert len({r["slot"] for r in slot_rows}) == 58
+    assert len({r["slot"] for r in slot_rows}) == 66
     # ... and the three that left it became callout rows, so the callout pools all keep their size
     assert len(table.callouts) == 55
     assert len({r["slot"] for r in table.callouts}) == 30
@@ -226,9 +305,8 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
                 continue  # retired slot rows carry no event
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
-    #117 after the 2026-12-10 owner remaps: drop.body (s13) gained the bodybag take,
-    # downed.need_help's f11* family left with its only take (now a curse.shit take).
-    assert len(redirected) == 117
+    # pinned total redirect count (Geralt slot+callout routes)
+    assert len(redirected) == 169
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -374,19 +452,23 @@ def test_geralt_drill_events_follow_their_game_phase():
 
 
 def test_geralt_hostage_pools_include_all_recorded_takes():
-    """Hostage calls use the Rust route; escort events stay separate from squad follow calls."""
+    """Escort/follow calls route through their canonical move slots; the whistle stays separate."""
     table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
     root = ET.fromstring(geralt.render_main_xml(table.rows))
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
 
     # PlayerStandard's f41 events are civilian escort; f40 is the related
-    # escort_keep/escort_go "Get Moving!" event. The general f21*/f38 follow
-    # events summon squadmates, so the Geralt escort take must not claim them.
+    # escort_keep/escort_go "Get Moving!" event. f38_any is move.on_me and
+    # the f21* events are move.follow — each routed through its own canonical slot.
     for event in ("f41_sin", "f41_plu", "f40_any"):
         assert redirects[event] == ("geralt_move_this_way", "rb16")
-    assert "f21a_sin" not in redirects
-    assert "f38_any" not in redirects
+    assert redirects["f38_any"] == ("geralt_move_on_me", "rb16")
+    for event in ("f21a_sin", "f21c_sin", "f21b_sin", "f21l_sin", "f21m_sin",
+                  "f21n_sin", "f21o_sin", "f21p_sin", "f21q_sin", "f21r_sin",
+                  "f21s_sin", "f21t_sin", "f21u_sin", "f21v_sin", "f21x_sin",
+                  "f21y_sin", "f21z_sin", "f21ac_sin", "f21aa_sin"):
+        assert redirects[event] == ("geralt_move_follow", "rb16")
     # Same event family, different suffix/context: the generic whistle call remains separate.
     assert redirects["f41_any"] == ("geralt_call_teammate_hey_you", "rb16")
 

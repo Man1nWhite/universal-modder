@@ -19,9 +19,9 @@ gives that event — not against the slot's name and not against English vocabul
   the pack that names its unit with no unit word.
 - **`mission.vents` / `callout.vents` are not `assault.incoming`**, and `callout.exit` (g07
   "we gotta get out") is not the escape vehicle (`v26`): both are now their own tokens.
-- **Hila's `mission.oneoff_why`** is "Why am I doing this?", while the event its name
-  implies (v56) is "Hey" — the greeting. Split: `mission_why`, and Geralt's f21ab "Hila"
-  is a `call_teammate`.
+- **Hila's `mission.oneoff_why`** is "Why am I doing this?" (a musing, no bark event)
+  — kept distinct from `mission.greeting` (v56 "Hey", the Counterfeit greeting), which
+  Rust now voices on the right slot. Rust's f21ab "Hila" is a `call_teammate`.
 - **Geralt kills by insult, not by name** in four takes — recorded, not hidden.
 - **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs
   found-another, keycard found/picked/needed, search vs search-the-place vs find-him.
@@ -29,14 +29,12 @@ gives that event — not against the slot's name and not against English vocabul
 ## The numbers
 
 - `152` slots read; `61` voiced by **both** Miranda and Geralt.
-- `135` slots `match`; `17` carry a note:
+- `139` slots `match`; `13` carry a note:
 
 | slot | intent | verdict | note |
 | --- | --- | --- | --- |
 | `assault.incoming` | `assault_state` | sarcasm | «SWAT подкатил!» is a SWAT-van arrival, not a wave-start bark: the token is `assault_state`, and the van has its own slot |
-| `assault.retreat` | `assault_state` | register | «Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back' |
-| `callout.exit` | `mission_get_out` | mismatch | g07 is 'we gotta get out', not the escape vehicle: split off as `mission_get_out` (v26 keeps `mission_escape`) |
-| `callout.vents` | `mission_vents` | mismatch | same event as Hila's v27, so it inherits `mission_vents` |
+| `assault.retreat` | `assault_end` | register | «Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back' |
 | `downed.want_fight` | `downed_help` | register | s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register |
 | `inspire.get_up` | `inspire_revive` | homonym | 'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. D150: 'Pull yourself together! You've been through worse!' was filed as `revive.hold` and is the same surge, so it moved here |
 | `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word |
@@ -45,8 +43,6 @@ gives that event — not against the slot's name and not against English vocabul
 | `kill.taser` | `killed_special` | sarcasm | «Вжопу себе свой шокер засунь!» names the taser's own weapon |
 | `mark.dozer` | `mark_special` | register | the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — Miranda's shared clip_text ('Take out the armor') is a paraphrase |
 | `mark.generic` | `mark_special` | mismatch | f42/f45 are generic 'look out' shouts, and both ids say so (Miranda's are 'Watch the cameras' / 'Stay off the cameras', and Geralt has no take for the four ids - they play vanilla). The token `mark_special` is truthful; the slot is misnamed upstream as 'Camera'. Not renamed: the ids' own readings disagree |
-| `mission.oneoff_why` | `mission_why` | mismatch | the slot name implies v56 'Hey' (a greeting); the line is 'Why am I doing this?'. Split as `mission_why`, and Rust's f21ab 'Hila' is a `call_teammate`, not this slot |
-| `mission.vents` | `mission_vents` | mismatch | the sheet's v27 is 'There are cops in the vents' — a route, not a wave. Split off as `mission_vents` |
 | `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive |
 | `pager.clear` | `pager` | register | Geralt's pager takes are jokes about a quiet post; they still answer the pager |
 | `spot.place` | `spot_comment` | homonym | g14/g92/v04 are 'this is the place' / 'found it' |

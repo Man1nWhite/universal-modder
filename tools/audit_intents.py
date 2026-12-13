@@ -46,9 +46,6 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
                                     "the token is `assault_state`, and the van has its own slot"),
     "assault.retreat": ("register", "«Назад к работе!» is p24's own event text (assault over), "
                                    "so it is the same intent as Miranda's 'pulling back'"),
-    "mission.vents": ("mismatch", "the sheet's v27 is 'There are cops in the vents' — a route, not "
-                                  "a wave. Split off as `mission_vents`"),
-    "callout.vents": ("mismatch", "same event as Hila's v27, so it inherits `mission_vents`"),
     "mission.swat_van": ("match", "van-specific: it shares `mission_assault_incoming` with "
                                   "`callout.vents` before D147, hence the split"),
     "kill.shield": ("sarcasm", "«Считу, пизда!» is «щиту» (dative of щит) — it *does* name the "
@@ -88,11 +85,6 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "spot.place": ("homonym", "g14/g92/v04 are 'this is the place' / 'found it'"),
     "pager.clear": ("register", "Geralt's pager takes are jokes about a quiet post; they still "
                                 "answer the pager"),
-    "callout.exit": ("mismatch", "g07 is 'we gotta get out', not the escape vehicle: split off as "
-                                 "`mission_get_out` (v26 keeps `mission_escape`)"),
-    "mission.oneoff_why": ("mismatch", "the slot name implies v56 'Hey' (a greeting); the line is "
-                                       "'Why am I doing this?'. Split as `mission_why`, and Rust's "
-                                       "f21ab 'Hila' is a `call_teammate`, not this slot"),
     "callout.found_another": ("match", "v06 'Found another one' — kept distinct from v04 'Found it'"),
     "callout.find_him": ("match", "v41 'C'mon find him' — kept distinct from v39 'Find the target'"),
     "callout.search_place": ("match", "v38 'Search the place' — kept distinct from v44 'Keep looking'"),
@@ -205,9 +197,9 @@ def write(rows: list[dict[str, str]]) -> None:
         "  the pack that names its unit with no unit word.",
         "- **`mission.vents` / `callout.vents` are not `assault.incoming`**, and `callout.exit` (g07",
         "  \"we gotta get out\") is not the escape vehicle (`v26`): both are now their own tokens.",
-        "- **Hila's `mission.oneoff_why`** is \"Why am I doing this?\", while the event its name",
-        "  implies (v56) is \"Hey\" — the greeting. Split: `mission_why`, and Geralt's f21ab \"Hila\"",
-        "  is a `call_teammate`.",
+        "- **Hila's `mission.oneoff_why`** is \"Why am I doing this?\" (a musing, no bark event)",
+        "  — kept distinct from `mission.greeting` (v56 \"Hey\", the Counterfeit greeting), which",
+        "  Rust now voices on the right slot. Rust's f21ab \"Hila\" is a `call_teammate`.",
         "- **Geralt kills by insult, not by name** in four takes — recorded, not hidden.",
         "- **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs",
         "  found-another, keycard found/picked/needed, search vs search-the-place vs find-him.",

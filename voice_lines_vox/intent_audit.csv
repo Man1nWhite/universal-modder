@@ -3,7 +3,7 @@ ack.copy,acknowledge,"Confirming an order (""Copy that."")",,,Copy that.,Got it!
 ammo.low,low_ammo,Announcing low or empty ammunition,g81x_plu,g81x_plu Need Ammo Bag!,Low ammo.,"Low on ammo! Need an ammo bag! | Low on ammo, need an ammo bag!",Патроны заканчиваются!,,match,
 assault.incoming,assault_state,An assault wave when the take does not say which end,g70|p05|p22,g70 Cops just got here (Third Person) / p05 Cops just got here / p22 Police Assault Incoming,Cops incoming.,"Well, let's show them what we're capable of.","SWAT подкатил! | Никак они, блять, не научатся! | Сейчас новых пришлют пизды получить. | Сейчас явятся копы!",,sarcasm,"«SWAT подкатил!» is a SWAT-van arrival, not a wave-start bark: the token is `assault_state`, and the van has its own slot"
 assault.ready,assault_state,An assault wave when the take does not say which end,g50|p23,g50 Get ready for action (Third Person) / p23 Get ready for action,Get ready.,Get ready! They're coming!,Давай дальше!,,match,
-assault.retreat,assault_state,An assault wave when the take does not say which end,p24,"p24 Alright, back to work (Police assault over)",They are pulling back.,They are retreating! | The cops are pulling back! | They're falling back to regroup!,Назад к работе! | Эти чмошники отступают!,,register,"«Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back'"
+assault.retreat,assault_end,"The assault wave is over — pull back, back to work",p24,"p24 Alright, back to work (Police assault over)",They are pulling back.,They are retreating! | The cops are pulling back! | They're falling back to regroup!,Назад к работе! | Эти чмошники отступают!,,register,"«Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back'"
 call_teammate.hey_you,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f41_any|whistling_attention,f41_any Wake up sleepyhead (Sokol only) / whistling_attention Whistle Command,"Hey, you.",Hey!,"Эй, ты!",,match,
 call_teammate.hila,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f21ab_sin,,Dallas!,,Сисястая мамка! | ЛОЛСАМ!,,match,
 call_teammate.hoxton,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f21d_sin,,Hoxton.,White boy! | Arivus!,Белый! | А ревоз!,,match,
@@ -17,7 +17,7 @@ callout.done,mission_done,"The job, drill or objective is done",g22|v07|v23,"g22
 callout.door_opened,mission_entered,We are in / through,v03,"v03 We're in, We're Through","Ho-hooo, SHIT!",,Открыто! | Мы внутри.,,match,
 callout.enough,mission_enough,Asking whether it is enough,v47,v47 Is that enough?,,,Этого хватит.,,match,
 callout.escape,mission_escape,There is our ride / let's escape,v26,"v26 There's our ride, There's our escape",Let’s head out!,,А вот и наш транспорт!,,match,
-callout.exit,mission_get_out,We have to get out,g07,g07 We gotta get out,,,На выход!,,mismatch,"g07 is 'we gotta get out', not the escape vehicle: split off as `mission_get_out` (v26 keeps `mission_escape`)"
+callout.exit,mission_get_out,We have to get out,g07,g07 We gotta get out,,,На выход!,,match,
 callout.find_him,mission_find_him,Find him,v41,v41 C'mon find him,,,Ищем его!,,match,v41 'C'mon find him' — kept distinct from v39 'Find the target'
 callout.find_target,mission_find_target,Find the mark / the target,v39,"v39 Find the mark, Find the target",,,А тыщим эту заразу!,,match,
 callout.found_another,mission_found_another,Found one more of something,v06,"v06 Found another one, Found one more",,,Ещё!,,match,v06 'Found another one' — kept distinct from v04 'Found it'
@@ -32,7 +32,7 @@ callout.on_it,mission_on_it,Acknowledging a mission order,v01,"v01 Okay, On it!"
 callout.open_door,mission_open,Getting a door open,v15|v16,v15 Get this Motherfucking door open / v16 Let's open this door,Let’s open this fuckin’ door.,,"Дверь заперта! | Зараза, открой дверь! | вскроем эту заразу",,match,
 callout.search_place,mission_search_place,Search the place,v38,v38 Search the place,,,Обыщем место! | Обыщем место.,,match,v38 'Search the place' — kept distinct from v44 'Keep looking'
 callout.smell,mission_smell,Commenting on a smell,v53,v53 This place smells bad,,,Ну и вонь!,,match,
-callout.vents,mission_vents,Cops coming through the vents,v27,v27 There are cops in the vents,,,Зараза! Они в вентиляции! | эти пидорасы в вентиляции,,mismatch,"same event as Hila's v27, so it inherits `mission_vents`"
+callout.vents,mission_vents,Cops coming through the vents,v27,v27 There are cops in the vents,,,Зараза! Они в вентиляции! | эти пидорасы в вентиляции,,match,
 caution.wait,caution,"Warn of danger nearby, or to hold back",f48x_any,"f48x_any Stop, Halt, Wait",Wait.,Wait for it!,Стой!,,match,
 caution.watch,caution,"Warn of danger nearby, or to hold back",f42_any|f45x_any|g10,f42_any Look Out! (Generic) / f45x_any Watch out! (Generic) / g10 Careful,Careful.,Watch out! | Be careful!,Осторожно!,,match,
 civ.dontmove,intimidate_civilian,"Ordering civilians to stay down, move or talk",f03b_any,f03b_any And don't move! (To Hostage),Do not move.,DON'T FUCKING MOVE!,ЛЕЖАТЬ! | На землю! | Лежать! | Сейчас тут все пизды получат! | ЛЕЖАТЬ БЛЯТЬ,,match,
@@ -93,7 +93,7 @@ mission.found_it,mission_found_it,"Found the objective, item or place",,,Found i
 mission.got_all,mission_loot_all,All the loot is secured,,,We got everything.,,,,match,
 mission.got_one,mission_got_one,Got one (loot or target),,,Got one.,,,,match,
 mission.grab_loot,mission_loot_move,Move the loot,,,Move the loot.,,,,match,
-mission.greeting,mission_greeting,A greeting at a heist's start,,,What's up?,,,,match,
+mission.greeting,mission_greeting,A greeting at a heist's start,v56,v56 Hey (Counterfiet Greeting),What's up?,,Как жизнь.,,match,
 mission.im_on_it,mission_on_it,Acknowledging a mission order,,,I'm on it!,,,,match,
 mission.keycard_found,mission_keycard_found,A keycard was found (seen),,,Got the keycard.,,,,match,
 mission.keycard_worked,mission_keycard_worked,A keycard was used successfully,,,Keycard worked.,,,,match,
@@ -107,7 +107,7 @@ mission.oneoff_cleared,mission_cleared,The area is cleared,,,We cleared them out
 mission.oneoff_enough,mission_enough,Asking whether it is enough,,,Is this enough?,,,,match,
 mission.oneoff_fwb_speech,mission_speech,The heist's heat speech to the hostages,,,"Listen up, this is a robbery.",,,,match,
 mission.oneoff_get_keycard,mission_keycard_needed,A keycard is needed,,,Get the keycard!,,,,match,
-mission.oneoff_why,mission_why,"A one-off musing (""Why am I doing this?"")",v56,v56 Hey (Counterfiet Greeting),Why am I doing this?,,Как жизнь.,,mismatch,"the slot name implies v56 'Hey' (a greeting); the line is 'Why am I doing this?'. Split as `mission_why`, and Rust's f21ab 'Hila' is a `call_teammate`, not this slot"
+mission.oneoff_why,mission_why,"A one-off musing (""Why am I doing this?"")",,,Why am I doing this?,,,,match,
 mission.open_it,mission_open,Getting a door open,,,Open the door.,,,,match,
 mission.search_find,mission_search,Searching / keep looking,,,Search the area.,,,,match,
 mission.smell,mission_smell,Commenting on a smell,,,What's that smell?,,,,match,
@@ -115,7 +115,7 @@ mission.spot_mark,mission_spot_mark,The mark / target is spotted,,,Target spotte
 mission.stand_back,mission_caution,Stand back / cover your ears,,,Cover your ears.,,,,match,
 mission.stealing_loot,mission_loot_stolen,Cops are stealing the loot,,,"Stop them, they're taking our loot!",,,,match,
 mission.swat_van,mission_swat_van,A SWAT van is inbound,,,SWAT van!,,,,match,"van-specific: it shares `mission_assault_incoming` with `callout.vents` before D147, hence the split"
-mission.vents,mission_vents,Cops coming through the vents,,,They're in the vents!,,,,mismatch,"the sheet's v27 is 'There are cops in the vents' — a route, not a wave. Split off as `mission_vents`"
+mission.vents,mission_vents,Cops coming through the vents,,,They're in the vents!,,,,match,
 mission.wait_watch,mission_wait,"Waiting, or keeping watch",,,I'll wait here.,,,,match,
 mission.wall_breached,mission_breach,Breaching a wall,,,Wall is breached.,,,,match,
 mission.were_in,mission_entered,We are in / through,,,We're in!,,,,match,
