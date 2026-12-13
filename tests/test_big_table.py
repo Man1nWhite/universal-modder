@@ -27,15 +27,17 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.ledger import FIELDS  # noqa: E402
 
 #: the five ledgers, one per kept heister (D151): Clover 1,683 (1,377 kind=sheet rows + 306
-#: archive id rows), Hoxton 2,208 (1,550 sheet + 472 archive id rows + 186 Arivus
+#: archive id rows), Hoxton 2,208 (1,550 regular_vox id rows + 472 archive id rows + 186 Arivus
 #: BeardLib take rows: 164 slot + 22 callout), Hila 1,158 (887 regular_vox id rows + 202
 #: mission id rows + 2 kind=sheet rows + 67 mission slot takes), Rust 1,513
 #: (1,283 char_rust + 230 mission), Sydney 1,310.
 EXPECTED = {"Clover": 1683, "Hila": 1158, "Hoxton": 2208, "Rust": 1513, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
-    # each archive bank holds the PCM archive rows; kind=sheet rows carry the sheet facts
-    "Clover": {"Clover", "regular_vox"}, "Hoxton": {"Hoxton", "regular_vox"},
+    # `bank` is always the real soundbanks/streamed/ folder: both archives hold
+    # robbers_mission_gen ids; the archive a row came from lives in `archive`/`archive_folder`
+    "Clover": {"robbers_mission_gen", "regular_vox"},
+    "Hoxton": {"robbers_mission_gen", "regular_vox"},
     "Hila": {"regular_vox", "robbers_mission_gen"},
     "Rust": {"char_rust", "robbers_mission_gen"},
     "Sydney": {"char_sydney", "robbers_mission_gen"},
@@ -304,7 +306,7 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     assert all(not r["intent"] for r in unclassified)
     assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
     # archive-bank id rows: the original Clover/Hoxton archive rows (not the converted regular_vox ids)
-    archive_lines = [r for r in hc if r["kind"] == "id" and r["bank"] in ("Clover", "Hoxton")]
+    archive_lines = [r for r in hc if r["kind"] == "id" and r["archive"]]
     assert sum(1 for r in archive_lines if r["community_line"].strip()) == 244
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
     assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")

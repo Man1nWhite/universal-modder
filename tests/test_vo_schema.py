@@ -22,6 +22,7 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import takes  # noqa: E402
+from vo.ledger import ENGINES  # noqa: E402
 from vo.ledger import VALID_VERDICTS as VERDICTS  # noqa: E402
 
 BOOLS = {"true", "false"}
@@ -158,12 +159,17 @@ def test_archive_provenance_is_carried_on_every_row():
                 archive_counts[r["archive"]] += 1
                 if r["fmt"] == "pcm":
                     assert r["member_path"], f"{name}:{r['stream_id']} archive row names no member"
-                assert r["engine"].startswith("faster-whisper small"), r["engine"]
-                assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
-                assert int(r["rate_hz"]) > 0 and r["channels"] == "1", r
-                if r["fmt"] == "pcm":
-                    assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
-                    assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
+                assert r["engine"] in ENGINES, r["engine"]
+                if r["fmt"]:
+                    # an inventory row: the extracted audio file itself
+                    assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
+                    assert int(r["rate_hz"]) > 0 and r["channels"] == "1", r
+                    if r["fmt"] == "pcm":
+                        assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
+                        assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
+                else:
+                    # a BeardLib clip row: its provenance is the source mp3 it takes from
+                    assert r["mp3"], r["stream_id"]
                 assert r["transcript_bank"], r["stream_id"]
     assert archive_counts == {
         "Clover.7z": 306,
@@ -173,8 +179,10 @@ def test_archive_provenance_is_carried_on_every_row():
         "Mira 20261205 3.7z": 28,
         "Mira 2026.12.05.7z.001": 2,
         "Rust-20261204T164847Z-1-001.7z": 1315,
-        "Geralt-Over-Rust VO v2.zip": 187,
+        "Geralt-Over-Rust VO v2.zip": 198,
         "sydney-20261204T164843Z-1-001.7z": 1310,
+        "ARIVUS VOICE (PAYDAY 2).zip; Arivus 2026.12.12.7z; Arivus 2026.12.12 2.7z": 178,
+        "Arivus 2026.12.12 2.7z": 8,
     }
 
 

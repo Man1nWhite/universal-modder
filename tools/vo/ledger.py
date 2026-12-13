@@ -14,8 +14,8 @@ for every voice-line id in every bank a pack touches, three questions:
   `.stream` id the source `source_file` from the takes table.
 
 The ledger is deliberately flat and denormalized, and is the **only** build input: the
-take-level metadata a rig needs (the source wording, its ASR evidence, the trim window and
-the phrase `splits`) is carried here too, so nothing reads a takes or cut table to build a
+take-level metadata a rig needs (the source wording, its ASR evidence, the trim window)
+is carried here too, so nothing reads a takes or cut table to build a
 pack. The five ledgers replaced the per-take `shared/` tables in 2026-12; `shared/` is removed
 and nothing reads it. The columns that came from those tables are
 marked in the schema comment below; the ids no pack ships take the `kind=sheet` row
@@ -25,6 +25,7 @@ marked in the schema comment below; the ids no pack ships take the `kind=sheet` 
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 FIELDS = [
@@ -33,12 +34,12 @@ FIELDS = [
     "whisper_line", "pack_line", "bank", "state", "route", "event_ids", "prefix", "take_index",
     "source_file", "sound_id", "group_id", "ogg_name", "mp3", "t_start", "t_end", "verdict",
     "notes",
-    "clip_text", "splits", "takes_note", "whisper_transcript", "duration_s", "n_ids",
+    "clip_text", "takes_note", "whisper_transcript", "duration_s", "n_ids",
     "example_id", "avg_logprob", "no_speech_prob", "whisper_note", "source_row",
     "named_by",
     # --- cuts.csv (Hila's per-id sheet record) ---
     "sheet_id", "sheet_speech", "sheet_category", "words", "overlap_with_original",
-    "vorbis", "vorbis_note", "left_vanilla", "vanilla_reason", "correction_evidence",
+    "vorbis", "vorbis_note", "left_vanilla", "correction_evidence",
     # --- slots.csv (the slot table: the canonical/semantic record per slot) ---
     # NOTE: the history columns old_source_file/old_t_start/old_t_end/old_clip_text/
     # removed_reason/removed_date were pruned — they were always empty once no slot
@@ -86,6 +87,12 @@ VALID_STATES = {
 
 VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
 VALID_BOOL = {"true", "false"}
+
+#: `engine` — who produced the row's transcript (closed set: `manual` = the Arivus pack's
+#: purpose-authored takes, whose text is the pack's own rather than an ASR draft)
+ENGINES = ("faster-whisper small (ct2 int8, en)",
+           "faster-whisper small (ct2 int8, ru)",
+           "manual")
 
 #: per-take Whisper verdict tokens (a pooled row joins several with '; ')
 VALID_VERDICTS = {
@@ -222,14 +229,16 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
         return [{"slot": r["category"], "id": r["stream_id"], "named_by": r["named_by"]}
                 for r in rows if r["bank"] == "char_rust" and r["stream_id"]]
     if bank == "mission_cuts":
-        # the shipped mission ids — the kind=sheet rows ship nothing and stay in the ledger
+        # the shipped mission ids — Hila's table: the kind=sheet rows ship nothing and stay in
+        # the ledger, and no other heister's ledger feeds this projection
         return [{"id": r["stream_id"], "hila_speech": r["community_line"],
                  "slot": r["category"], "cut_line": r["cut_line"],
                  "left_vanilla": ("true" if r["state"] == "left vanilla (unwritten)" else "false"),
                  "vanilla_reason": (r["notes"] if r["state"] == "left vanilla (unwritten)"
                                     else "")}
                 for r in rows
-                if r["bank"] == "robbers_mission_gen" and r["stream_id"]
+                if r["heister"] == "Hila" and r["bank"] == "robbers_mission_gen"
+                and r["stream_id"]
                 and r["kind"] == "id"]
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
@@ -241,7 +250,7 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
         out.append({
             "slot": r["category"], "kind": kind, "take_index": r["take_index"],
             "source_file": r["source_file"] or r["mp3"], "t_start": r["t_start"],
-            "t_end": r["t_end"], "splits": r["splits"], "cut_line": r["cut_line"],
+            "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
             "clip_text": r["clip_text"], "note": r["takes_note"],
             "n_ids": r["n_ids"], "example_id": r["example_id"], "duration_s": r["duration_s"],
             "whisper_transcript": r["whisper_transcript"], "avg_logprob": r["avg_logprob"],
@@ -436,6 +445,11 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             v = r.get(col, "")
             if v and v not in VALID_BOOL:
                 errs.append(f"{where}: {col} must be true/false, got {v!r}")
+
+        # transcript engine
+        eng = r.get("engine", "")
+        if eng and eng not in ENGINES:
+            errs.append(f"{where}: unknown engine {eng!r}")
 
         # verdict(s)
         verdict = r.get("verdict", "")

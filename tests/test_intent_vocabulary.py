@@ -112,8 +112,9 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # Clover carries no categories upstream (no pack ships). Hoxton's vanilla regular_vox rows
     # are classified/linked to Arivus slot categories like Rust/Hila (kind=id, with category/intent);
     # Hoxton bank reference rows may remain unclassified when the vanilla line is ambiguous.
-    assert all(not r["intent"] and not r["category"] for r in by_bank[("Clover", "Clover")])
-    hoxton_all = by_bank[("Hoxton", "Hoxton")] + by_bank[("Hoxton", "regular_vox")]
+    assert all(not r["intent"] and not r["category"]
+               for r in by_bank[("Clover", "robbers_mission_gen")])
+    hoxton_all = by_bank[("Hoxton", "robbers_mission_gen")] + by_bank[("Hoxton", "regular_vox")]
     for r in hoxton_all:
         if r.get("category", "").strip():
             assert r["intent"], r  # classified row carries a token
@@ -302,7 +303,7 @@ def test_the_audit_table_is_generated_and_current():
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert len(rows) > 150
     both = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
-    assert len(both) == 61, "the slots both packs voice"
+    assert len(both) == 68, "the slots both packs voice"
     # a verdict other than `match` has to say why
     assert all(r["note"].strip() for r in rows if r["verdict"] != "match")
     assert {r["verdict"] for r in rows} <= {"match", "sarcasm", "register", "homonym", "mismatch"}

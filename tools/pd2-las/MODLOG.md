@@ -2405,3 +2405,44 @@ everywhere else. The doc-path floor drops 295 → 288 to match the documents tha
 
 **Held to:** `pytest tests/` → 1156 passed, 40 skipped, 0 failed; `build_vo_mod.py --mod hila`
 re-run byte-for-byte; `check_decisions_index.py` (D152 in the index).
+
+## 2026-12-13 — the ledgers are standardized: 67 → 65 columns, `bank` tells the truth
+
+The five ledgers were audited column by column and standardized; `You can drop information as
+you see fit` applied. Two columns were 100% empty and are gone from `FIELDS`:
+`splits` (nothing carried one since the `shared/` deletion — `as_takes_table` now reads
+`r.get("splits", "")` so the retired takes schema keeps its column) and `vanilla_reason`
+(the mission-cuts projection still *constructs* it from `notes` on `left vanilla` rows;
+`hila.load_cuts` reads it with `.get`). 67 → 65 columns, `python3 tools/vo/ledger.py --check`
+validates all 7,872 rows against the new schema.
+
+`bank` now holds the real `soundbanks/streamed/` folder on every row: the 472 Hoxton and 306
+Clover archive rows said `bank = Hoxton/Clover` (archive names, not banks) and now say
+`robbers_mission_gen`, with the archive identity where it belongs — `archive`/`archive_folder`.
+`transcript_bank` names the source artifact (`Hoxton.7z`, `Clover.7z`), not a vague alias.
+`left_vanilla`/`vorbis` are `true`/`false` on every `id`/`slot`/`callout` row (1,552 blanks
+filled; the 1,379 `kind=sheet` blanks are the documented rule), every cell is stripped, and the
+one double-spaced community line is fixed. `engine` gains a closed vocabulary in `ledger.py`
+(`ENGINES`: the two faster-whisper small ct2 int8 variants and `manual` for Arivus's
+purpose-authored takes) which the validator now enforces.
+
+The rename rippled exactly where it should: the `mission_cuts` projection is Hila's table and
+now guards on `heister == "Hila"` (the source_row guard already kept foreign rows out of the
+mission takes). `tests/test_big_table.py`'s bank map and archive filter, `tests/test_intent_
+vocabulary.py`'s by-bank keys, and `tests/test_vo_schema.py`'s engine assertion follow.
+`REFERENCE.md` §4 and `README.md` carry the corrected row table (7,872 total), the sheet-row
+blank rules and the engine vocabulary.
+
+Two pre-existing reds are fixed honestly: the archive-provenance test (its engine assertion
+denied `manual`; its counts dict was missing the Arivus archives and said Geralt 187 where the
+table holds 198 — and its strict `fmt` branch now recognizes a BeardLib clip row, whose
+provenance is its source `mp3`), and `intent_audit.csv`, which was already stale at the base
+commit (the tool has read 68 both-voice slots all along; the file said 61 — verified by running
+the audit against the `f0f2fa8` worktree). Also `import sys` was missing from `ledger.py`
+(latent F821 on the unknown-heister CLI path).
+
+**Held to:** `python3 tools/vo/ledger.py --check` → all 5 ledgers valid (7,872 rows);
+`python3 tools/audit_intents.py --check` → up to date (152 slots); `ruff check .` → clean;
+`pytest tests/` → 1158 passed, 40 skipped, 5 failed — the same 5 pre-existing failures as the
+base commit (geralt main xml, determinism trace, references-readme catalog, tasks build targets,
+hila cut-table answered-twice).

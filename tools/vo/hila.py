@@ -166,7 +166,7 @@ def load_cuts():
             "vorbis": r["vorbis"],
             "vorbis_note": r["vorbis_note"],
             "left_vanilla": r["left_vanilla"],
-            "vanilla_reason": r["vanilla_reason"],
+            "vanilla_reason": r.get("vanilla_reason", ""),
             "correction_evidence": r["correction_evidence"],
         })
     return out
