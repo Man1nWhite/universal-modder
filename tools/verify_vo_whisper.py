@@ -163,8 +163,10 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         # `as_takes_table` restates it in the takes-table vocabulary (`slot`/`callout`), so writing
         # it back would turn every id row into a clip row — which is exactly the corruption this
         # guard exists to stop. The verdict columns are what a re-judge may change.
-        columns = [c for c in by_key[next(iter(by_key))]
-                   if c in ledger_mod.FIELDS and c != "kind"]
+        # Only ASR evidence belongs to this operation. Writing the derived takes-table
+        # columns onto every id row collapses its per-take pipe-delimited metadata.
+        columns = ["n_ids", "example_id", "duration_s", "whisper_transcript",
+                   "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
         for row in ledger_rows:
             if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
                 continue
@@ -172,6 +174,8 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
             if judged is None:
                 continue
             for col in columns:
+                if col == "verdict" and row["kind"] == "id":
+                    continue  # id rows store one pipe-delimited verdict per take
                 row[col] = judged.get(col, "")
         ledger_mod.write_ledger(path, ledger_rows)
         return
@@ -439,7 +443,7 @@ def main(argv=None) -> int:
     missing_keys = [
         (r["slot"], r["take_index"]) for r in take_rows
         if (r["slot"], r["take_index"]) not in updates
-        and not (args.pack_type == "geralt" and r.get("slot") == "cop.drop")
+        and not (args.pack_type == "geralt" and not (r.get("event_ids") or "").strip())
     ]
     if missing_keys:
         raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
