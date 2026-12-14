@@ -3,7 +3,7 @@
 Replaces the `install` and `format` tabs (and the workbook's README/coverage/sources docs) that
 were deleted 2026-12-11 in favor of the per-id ledger — one file per kept heister under
 `voice_lines_vox/big_table_*.csv`.
-Read [`voice_lines_vox/README.md`](README.md) for the files table. The member-level record lives
+Read [PAYDAY 2 voice-line data](../README.md#payday-2-voice-line-data) for the files table. The member-level record lives
 the ledgers' archive/provenance columns; the retired `shared/` tables (including the member inventory
 and the ME2 `source_transcripts.csv`) are removed. Nothing here overrides the primary recordings in
 `references/voice/`.

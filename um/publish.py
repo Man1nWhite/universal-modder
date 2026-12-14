@@ -17,7 +17,7 @@ Two exemptions keep a clean tree clean, so that a warning still means something 
 
 - An archive whose file name is named in a README/CREDITS/Markdown file within the folder (or at its
   root) is provenance-recorded: this repository names every archive it carries in
-  `references/README.md`, and warning about each one on every run taught people to ignore the check.
+  `README.md`, and warning about each one on every run taught people to ignore the check.
 - The absolute-user-path rule skips test files (`tests/`, `test_*`, `*_test.py`): a fixture needs a
   realistic home directory to exercise the rule itself (`/home/<user>/saves`), and that is not a leak.
 """

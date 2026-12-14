@@ -153,6 +153,6 @@ readers do not:
 - `games/payday-2/las-armor-skin-outfit.md`: the L4D2 addon these readers were first written for.
 - `techniques/reading-source-engine-models-and-animations.md`: the MDL, VVD, VTX and animation formats
   themselves.
-- In the repository: `tools/pd2-las/README.md` (file map and commands), the tests `tests/test_gma.py`,
+- In the repository: `README.md` (file map and commands), the tests `tests/test_gma.py`,
   `tests/test_inspect_textures.py`, `tests/test_smd.py`, `tests/test_source_model.py`, and
   `docs/audits/2026-11-05-gmod-tools-second-pass.md`, the audit that corrected this survey.

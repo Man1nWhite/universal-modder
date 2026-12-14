@@ -29,7 +29,7 @@ tags: [payday-2, diesel, las, armor-skin, l4d2, source-engine, vpk, mdl, vtf, ou
 > `tools/pd2-las/build_models.py` were pruned (D120; `build_models.py` remains as the 2B retarget
 > and model-authoring library). This page is the record of the route and of the LAS registration
 > contract — the contract still applies to any LAS pack — not a build recipe. The current tracked
-> packs are listed by `tools/pd2-las/README.md`.
+> packs are listed by `README.md`.
 
 ## Setup
 
@@ -260,7 +260,7 @@ materials).
    problem.
 
 Resolved since the route change: Source mesh → Diesel `.model` authoring
-(verified `diesel_model.py` codec + retarget, see `tools/pd2-las/README.md`);
+(verified `diesel_model.py` codec + retarget, see `README.md`);
 material strategy (`*.material_config` with diffuse+normal DXT5, `CONTOUR`
 per the ModWorkshop guide, `DEPTH_SCALING` on fps — no in-model texture
 hashing, no EyeRefract/phong surgery).

@@ -181,16 +181,16 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 #: (doc, the exact fragment it states, the table that fragment counts)
 COUNTED = [
     # a ledger's `char_rust_ids` projection is the id rows, not the take rows
-    ("voice_lines_vox/README.md", "`1,085` rows across `75` of the `85` slots",
+    ("README.md", "`1,085` rows across `75` of the `85` slots",
      "big_table_rust.csv", "char_rust_ids"),
-    ("tools/README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
-    ("voice_lines_vox/README.md", "`184` pure Mira MP3 rows across all `85` slots",
+    ("README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
+    ("README.md", "`184` pure Mira MP3 rows across all `85` slots",
      "big_table_hila.csv", "regular_vox"),
-    ("voice_lines_vox/README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
+    ("README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
      "big_table_hila.csv", "robbers_mission_gen"),
-    ("voice_lines_vox/README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
+    ("README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
      "big_table_hila.csv", "mission_cuts"),
-    ("voice_lines_vox/README.md", "Authoritative `198` Russian Geralt v2 take rows",
+    ("README.md", "Authoritative `198` Russian Geralt v2 take rows",
      "big_table_rust.csv", "char_rust"),
 ]
 
@@ -240,8 +240,8 @@ def test_the_quoted_counts_are_the_tables_own_counts():
 
 
 def test_every_references_archive_is_catalogued_in_references_readme():
-    """Every file under references/{characters,templates,textures,voice,sheets}/ must appear in references/README.md."""
-    readme = (ROOT / "references" / "README.md").read_text(encoding="utf-8")
+    """Every file under references/{characters,templates,textures,voice,sheets}/ must appear in README.md."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     ref_root = ROOT / "references"
     if not ref_root.is_dir():
         return
@@ -257,17 +257,17 @@ def test_every_references_archive_is_catalogued_in_references_readme():
             stem = re.sub(r"\.7z\.00\d$", ".7z.001", name)
             if name not in readme and stem not in readme:
                 missing.append(f"references/{sub}/{name}")
-    assert not missing, "files in references/ missing from references/README.md:\n  " + "\n  ".join(missing)
+    assert not missing, "files in references/ missing from README.md:\n  " + "\n  ".join(missing)
 
 
 def test_every_tracked_pack_is_listed_in_tools_readmes():
-    """Every pack in tools/pd2-las/packs.py must appear in both tools/README.md and tools/pd2-las/README.md."""
+    """Every pack in tools/pd2-las/packs.py must appear in README.md (the one document since the merge)."""
     import sys as _sys
 
     _sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
     import packs as packs_mod
 
-    for doc in ("tools/README.md", "tools/pd2-las/README.md"):
+    for doc in ("README.md",):
         text = (ROOT / doc).read_text(encoding="utf-8")
         missing = [name for name in packs_mod.PACKS if name not in text]
         assert not missing, f"{doc} omits tracked pack(s) from packs.py: {missing}"

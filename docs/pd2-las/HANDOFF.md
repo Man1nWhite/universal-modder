@@ -1,6 +1,6 @@
 # HANDOFF — where the pd2-las packs stand
 
-> **Start at [`tools/pd2-las/README.md`](../../tools/pd2-las/README.md).** Commands, status, the file map,
+> **Start at [`README.md`](../../README.md).** Commands, status, the file map,
 > the invariants and the open work are written there and nowhere else. This page is the state a person has
 > seen: which bytes were in game and when, and which approaches are dead ends. It gives no commands and
 > keeps no work queue.

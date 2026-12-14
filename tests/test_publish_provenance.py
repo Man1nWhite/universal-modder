@@ -1,7 +1,7 @@
 """A warning that always fires is a warning nobody reads.
 
 `um publish check .` on this repository printed 34 warnings: 32 large archives under
-`references/` that `references/README.md` names in full, and two absolute user paths in test
+`references/` that `README.md` names in full, and two absolute user paths in test
 fixtures (`/home/<user>/…`) that exist to exercise the rule being warned about. The check now
 treats a mentioned archive as provenance-recorded and skips the user-path rule in test files, so
 a clean tree prints PASS and a new warning means something.
