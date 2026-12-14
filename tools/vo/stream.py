@@ -6,7 +6,7 @@ writing a file with our audio under the heister's id replaces that one line —
 no event table, no BeardLib, no Lua.
 
 The clips come from the mod's takes table, which decides each slot's source —
-a member of one of the mod's 7z archives — and the sub-ranges it keeps; they
+a file in the mod's source folder — and the sub-ranges it keeps; they
 are encoded as IMA ADPCM in Wwise's RIFF container by
 ``tools/pd2-las/wwise_ima.py``. One file per id, dealt round-robin across a
 slot's takes so a repeated bark varies instead of replaying one clip. Three
@@ -14,8 +14,9 @@ kinds of id are left vanilla: the ones the vanilla bank streams as Wwise Vorbis
 (only a Wwise encoder could write those), the ids of removed slots, and the ids
 whose own line means something else than their slot's clip.
 
-Everything mod-specific arrives in the config: table paths, archives, the bank
-folder, the manifest name, the pack text. This module takes no mod branches.
+Everything mod-specific arrives in the config: table paths, the source folder,
+the bank folder, the manifest name, the pack text. This module takes no mod
+branches.
 """
 from __future__ import annotations
 
@@ -103,15 +104,14 @@ def asserted_take(row: dict) -> int:
     return int(cell)
 
 
-def cut_clip(cfg: StreamMod, slot: str, pick: dict, by_base: dict[str, str],
+def cut_clip(cfg: StreamMod, slot: str, pick: dict,
              extracted: dict[str, Path], work: Path, ff: str,
              normalize: bool = True) -> tuple[Path, float, float]:
     """The slot's clip as an ogg, cut and level-matched from its curated pick."""
     base = Path(pick["source_file"]).name
-    path = by_base.get(base)
-    src = extracted.get(path) if path else None
+    src = extracted.get(base)
     if src is None:
-        raise SystemExit(f"{slot}: {base} is not in the archive")
+        raise SystemExit(f"{slot}: {base} is not in {cfg.source_dir}")
     ranges = takes_mod.parse_splits(pick.get("splits", ""))
     if ranges:
         dest = work / f"{Path(base).stem}_cut{len(ranges)}.ogg"
@@ -120,7 +120,7 @@ def cut_clip(cfg: StreamMod, slot: str, pick: dict, by_base: dict[str, str],
     else:
         start, end = float(pick["t_start"]), float(pick["t_end"])
         if end <= start:
-            raise SystemExit(f"{slot}: {cfg.ledger_csv.name} has no usable range for {path}")
+            raise SystemExit(f"{slot}: {cfg.ledger_csv.name} has no usable range for {base}")
         dest = work / f"{Path(base).stem}_p{start:.2f}-{end:.2f}.ogg"
         clips.cut_ogg(src, start, end, dest, ff)
     if normalize:
@@ -152,18 +152,12 @@ def write_zip(out: Path, files: dict[str, bytes], zip_date: tuple) -> tuple[int,
 def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
           include_vorbis_ids: bool = False, source_dir: Path | None = None) -> dict:
     """Build the mod's `.stream` pack; returns the pack stats."""
-    # fail before any decoding work: a typo in --source-dir used to be discovered
-    # only after the picks were resolved, as an empty `available` mapping that
-    # silently fell back to unpacking the archive
-    if source_dir is not None and not source_dir.is_dir():
-        raise SystemExit(f"--source-dir is not a directory: {source_dir}")
+    # fail before any decoding work: a typo in the source folder used to be discovered
+    # only after the picks were resolved, as an empty `available` mapping
+    source_dir = source_dir or cfg.source_dir
+    if not source_dir.is_dir():
+        raise SystemExit(f"source folder is not a directory: {source_dir}")
     determinism.enter(__file__)
-    archives = [archive for archive, _suffix in cfg.archives if archive.is_file()]
-    missing_archives = [archive for archive, _suffix in cfg.archives if not archive.is_file()]
-    if missing_archives and source_dir is None:
-        raise SystemExit(f"missing {missing_archives[0]}")
-    if archives:
-        clips.import_py7zr()
     ff = clips.ffmpeg_bin()
 
     ids = load_ids(cfg)
@@ -251,39 +245,14 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         stage = Path(work)
         live = {slot: p for slot, p in picks.items() if slot not in remove_slots}
         all_extra_takes = {slot: t for _eb, _rows, eb_picks, _van in extra_loaded for slot, t in eb_picks.items()}
-        members = []
-        for archive, suffix in cfg.archives:
-            if archive in archives:
-                members += clips.list_7z_members(archive, suffix)
-        by_base = {base: path for _size, base, path in members}
-        available = clips.available_by_name(source_dir) if source_dir is not None else {}
+        available = clips.available_by_name(source_dir)
         source_bases = {Path(p["source_ogg"]).name
                         for pool in (live, all_extra_takes)
                         for takes in pool.values() for p in takes}
-        unknown = sorted(source_bases - by_base.keys() - available.keys())
+        unknown = sorted(source_bases - available.keys())
         if unknown:
-            raise SystemExit("source clips not found in the archives or --source-dir: " + ", ".join(unknown))
-        # With --source-dir an absent archive is fine when every wanted clip is
-        # already extracted. Map those basenames directly instead of demanding
-        # the archive merely to learn its member paths.
-        for base in source_bases - by_base.keys():
-            by_base[base] = base
-        wanted = {by_base[base] for base in source_bases}
-        # --source-dir: prefer already-extracted files (matched by basename) and only
-        # unpack the remaining wanted members from the archives.
-        extracted: dict[str, Path] = {}
-        remaining = set(wanted)
-        if source_dir is not None:
-            for member in sorted(wanted):
-                local = available.get(Path(member).name)
-                if local is not None:
-                    extracted[member] = local
-                    remaining.discard(member)
-        if remaining:
-            if not archives:
-                raise SystemExit(f"missing {missing_archives[0]} for clips not present in --source-dir: "
-                                 + ", ".join(sorted(remaining)))
-            extracted.update(clips.extract_selected(remaining, stage / "src", archives))
+            raise SystemExit(f"source clips not found in {source_dir}: " + ", ".join(unknown))
+        extracted = {base: available[base] for base in sorted(source_bases)}
 
         clip = {}
         pcm_by_key: dict[tuple[str, int], bytes] = {}
@@ -300,7 +269,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 combined_live[slot] = pool
         for slot in sorted(combined_live):
             for take_number, take in enumerate(combined_live[slot], 1):
-                dest, start, end = cut_clip(cfg, f"{slot} take {take_number}", take, by_base,
+                dest, start, end = cut_clip(cfg, f"{slot} take {take_number}", take,
                                             extracted, stage, ff, normalize=normalize)
                 pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
                 if slot in vorbis_slot_set:

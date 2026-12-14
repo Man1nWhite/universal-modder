@@ -19,19 +19,14 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[2]
 
-from . import clips as clips_mod
 from . import ledger
 from .config import ExtraStreamBank, StreamMod
 from .takes import parse_splits
 
-#: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name
-MIRA_ARCHIVE = ROOT / "references/voice/LAWSON VOICE (PAYDAY 2).7z"
-MIRA_2026_12_05_ARCHIVE = ROOT / "references/voice/Mira 2026.12.05.7z.001"
-MIRA_2026_12_05_B2_ARCHIVE = ROOT / "references/voice/Mira 20261205 2.7z"
-MIRA_2026_12_05_B3_ARCHIVE = ROOT / "references/voice/Mira 20261205 3.7z"
-#: batch 5 (2026-12-10): fresh takes for the seven Wwise-Vorbis slots the
-#: .stream layer cannot replace, i.e. the ids that only the BeardLib fallback voices
-MIRA_2026_12_10_ARCHIVE = ROOT / "references/voice/Mira 2026-12-10.7z"
+#: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name.
+#: The five recording archives were unpacked into this one folder and deleted
+#: on 2026-12-13 (one folder per character; the builds read the loose files).
+MIRA_DIR = ROOT / "references/voice/Miranda"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs). D151: `packs/`
 #: is gone; the ledger carries both banks' takes, told apart by their `bank` column
 LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
@@ -522,9 +517,9 @@ CONTENTS
   hila_stream_map.csv                       regular_vox id -> slot -> source clip (build manifest)
   hila_mission_stream_map.csv               robbers_mission_gen id -> slot -> source clip (build manifest)
 
-Source archives: references/voice/LAWSON VOICE (PAYDAY 2).7z,
-  references/voice/Mira 2026.12.05.7z.001, references/voice/Mira 20261205 2.7z,
-  references/voice/Mira 20261205 3.7z, references/voice/Mira 2026-12-10.7z
+Source takes: references/voice/Miranda/ — the five recording batches
+  (LAWSON, the three 2026-12-05 Mira batches and 2026-12-10) unpacked into one
+  folder per character; the archives were deleted 2026-12-13
   (the 866-ME2-ogg provenance archive was deleted 2026-12-11; 0 active ME2 OGGs were shipped)
 Mapping: the per-id ledger voice_lines_vox/big_table_hila.csv (packs/ retired, D151)
 Nothing outside this folder is touched: music, radio, other heisters and all
@@ -563,12 +558,8 @@ def refresh_pieces(out: Path | None = None) -> int:
     same heuristic the manifest uses (as take 1).
     """
     dest = out or PIECES
-    oggs = (
-        clips_mod.list_7z_members(MIRA_ARCHIVE, ".mp3")
-        + clips_mod.list_7z_members(MIRA_2026_12_05_ARCHIVE, ".mp3")
-        + clips_mod.list_7z_members(MIRA_2026_12_05_B2_ARCHIVE, ".mp3")
-        + clips_mod.list_7z_members(MIRA_2026_12_10_ARCHIVE, ".mp3")
-    )
+    oggs = [(p.stat().st_size, p.name, p.name)
+            for p in sorted(MIRA_DIR.glob("*.mp3"))]
     rows = manifest_rows(load_cuts(), load_picks(), oggs, load_splits())
     buf = io.StringIO()
     csv.writer(buf).writerows(rows)
@@ -583,13 +574,7 @@ CONFIG = StreamMod(
     ledger_csv=LEDGER,
     takes_csv=LEDGER,  # D151: derived — the ledger is the only takes input
     out_zip=DEFAULT_OUT,
-    archives=(
-        (MIRA_ARCHIVE, ".mp3"),
-        (MIRA_2026_12_05_ARCHIVE, ".mp3"),
-        (MIRA_2026_12_05_B2_ARCHIVE, ".mp3"),
-        (MIRA_2026_12_05_B3_ARCHIVE, ".mp3"),
-        (MIRA_2026_12_10_ARCHIVE, ".mp3"),
-    ),
+    source_dir=MIRA_DIR,
     install=INSTALL,
     bank=BANK,
     id_column="hila_id",

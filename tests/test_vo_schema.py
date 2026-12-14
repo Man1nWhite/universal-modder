@@ -171,18 +171,17 @@ def test_archive_provenance_is_carried_on_every_row():
                     # a BeardLib clip row: its provenance is the source mp3 it takes from
                     assert r["mp3"], r["stream_id"]
                 assert r["transcript_bank"], r["stream_id"]
+    # the take archives were unpacked into one folder per character (2026-12-13), so the
+    # take rows cite `references/voice/<Char>`; the reference split archives stay as-is
     assert archive_counts == {
         "Clover.7z": 306,
         "Hoxton.7z": 472,
         "Hila-20261204T164856Z-1-001.7z": 1089,
-        "Mira 20261205 2.7z": 37,
-        "Mira 20261205 3.7z": 28,
-        "Mira 2026.12.05.7z.001": 2,
+        "references/voice/Miranda": 67,
         "Rust-20261204T164847Z-1-001.7z": 1315,
-        "Geralt-Over-Rust VO v2.zip": 198,
+        "references/voice/Geralt": 198,
         "sydney-20261204T164843Z-1-001.7z": 1310,
-        "ARIVUS VOICE (PAYDAY 2).zip; Arivus 2026.12.12.7z; Arivus 2026.12.12 2.7z": 178,
-        "Arivus 2026.12.12 2.7z": 8,
+        "references/voice/Arivus": 186,
     }
 
 

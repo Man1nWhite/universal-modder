@@ -40,8 +40,8 @@ def main(argv=None) -> int:
                    help="write ADPCM even under the ids the vanilla bank streams as Vorbis "
                         "(.stream route only)")
     p.add_argument("--source-dir", type=Path, default=None,
-                   help="optional already-extracted source folder; without it the archives "
-                        "are unpacked into a temporary directory (.stream route only)")
+                   help="override the config's source folder of loose take files "
+                        "(.stream route only)")
     p.add_argument("--pieces", action="store_true",
                    help="refresh the mod's pieces table instead of building a pack")
     p.add_argument("--pieces-out", type=Path, default=None,

@@ -40,7 +40,9 @@ def test_character_archives_live_in_references():
                  'characters/Miranda Lawson Custom Outfit.zip',
                  'textures/Miranda_Eyes_Diff.zip',
                  'templates/Arivus Head BLEND.7z', 'templates/npc_criminals_suit_1.7z',
-                 'templates/ccmt_acc_bunny.7z', 'voice/GERALT VOICE (PAYDAY 2).zip',
-                 'voice/Geralt-Over-Rust VO v2.zip'):
+                 'templates/ccmt_acc_bunny.7z'):
         assert (refs / name).is_file()
+    # the take archives were unpacked into one folder per character (2026-12-13)
+    for name in ('voice/Geralt', 'voice/Miranda', 'voice/Arivus'):
+        assert (refs / name).is_dir()
     assert not (ROOT / 'models').exists()

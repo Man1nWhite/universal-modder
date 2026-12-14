@@ -107,9 +107,9 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 198, "slots": 66,
+    "geralt": {"rows": 197, "slots": 66,
                "pools": {
-                   "assault.incoming": 4, "assault.ready": 2, "assault.retreat": 2,
+                   "assault.incoming": 3, "assault.ready": 2, "assault.retreat": 2,
                    "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
@@ -220,24 +220,27 @@ def test_hila_rows_join_the_shared_event_table():
     assert sum(len(v) for v in picks.values()) == len(rows)
 
 
-def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
+def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
-    assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
-    assert len(table.rows) == 198
+    # the recording archive was unpacked into one folder per character (2026-12-13)
+    assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
+    assert len(table.rows) == 197
 
-    import zipfile
-
-    with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zf:
-        archive_mp3s = {n for n in zf.namelist() if n.lower().endswith(".mp3")}
-    assert len(archive_mp3s) == 187
+    archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
+    assert len(archive_mp3s) == 189
     table_sources = {r["source_file"] for r in table.rows}
-    # every referenced source is a real archive member
+    # every referenced source is a real file of the folder
     assert table_sources <= archive_mp3s
-    # two archive files are present but not yet mapped to a slot row
+    # five files of the folder are not referenced by `char_rust`: the two that never mapped,
+    # the two old-batch civ.down variants the flatten kept, and the SWAT take — it now ships
+    # from the mission bank's `mission.swat_van` row (2026-12-13)
     assert archive_mp3s - table_sources == {
         "Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
+        "Геральт-civ.down (3).mp3",
+        "Геральт-civ.down (4).mp3",
         "Геральт-civ.down (5).mp3",
+        "Геральт-2026-12-10-00-01-[Calling-out-confident]-SWAT-подкатил!.mp3",
     }
     # source files intentionally reused across slots (alias/redirect coverage reuse)
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
@@ -253,16 +256,18 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
         "Геральт-downed.want_fight.mp3",
         "Геральт-move.generic.mp3",
     }
-    assert all("Geralt-Over-Rust VO v2.zip" in r["note"] for r in table.rows)
+    assert all("references/voice/Geralt" in r["note"] for r in table.rows)
     assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
-    assert sum("-2026-" in r["source_file"] for r in table.rows) == 101
+    # 101 minus the SWAT take, which now ships from the mission bank
+    assert sum("-2026-" in r["source_file"] for r in table.rows) == 100
 
     slot_events = takes.load_slot_events()
     # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as
     # BeardLib callout groups (the event v51 they answer is a group, not a numeric id)
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len(slot_rows) == 143
-    # `loot.secured` still has four takes, so the distinct shared-slot count does not move
+    # 143 minus the `mission.swat_van` take, reclassified into the mission bank (2026-12-13);
+    # `assault.incoming` keeps its other three takes, so the distinct slot count does not move
+    assert len(slot_rows) == 142
     assert len({r["slot"] for r in slot_rows}) == 66
     # ... and the three that left it became callout rows, so the callout pools all keep their size
     assert len(table.callouts) == 55

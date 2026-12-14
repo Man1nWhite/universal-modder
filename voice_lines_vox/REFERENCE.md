@@ -69,9 +69,10 @@ ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voice
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
 (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 `regular_vox` slots.
 `Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
-`Geralt-Over-Rust VO v2.zip` across 88 bark groups — 58 slot groups (all in the ledger, 85-slot
+`references/voice/Geralt/` across 88 bark groups — 58 slot groups (all in the ledger, 85-slot
 metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on
-`prefix="rb16"`. All 187 v2 source MP3s are the `char_rust` take rows of `big_table_rust.csv` (D151); the 2 event-less
+`prefix="rb16"`. All 189 source MP3s of the folder back the take rows of `big_table_rust.csv`
+(D151): 184 `char_rust`, the `mission.swat_van` row of the mission bank, 4 unmapped; the 2 event-less
 `cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 840 in a shipping slot get a
 Geralt line: 237 sit in slots that carry event names but no recorded take (they play vanilla Rust
 audio, `state` = `mapped, no take (vanilla audio)`) and 8 are `event-less (unshipped)`.

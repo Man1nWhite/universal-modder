@@ -1,16 +1,15 @@
-"""Cutting and level-matching: source archives in, normalized clips out, no packaging.
+"""Cutting and level-matching: source files in, normalized clips out, no packaging.
 
 Both pack routes cut sub-ranges out of reference audio and peak-match them before
 encoding; the routes only differ in what they encode to (Wwise IMA ADPCM `.stream`
 files vs Ogg Vorbis BeardLib takes) and in the peak they match to. Everything here
-is backend-neutral: ffmpeg/archive plumbing plus the two cut chains with their
+is backend-neutral: ffmpeg plumbing plus the two cut chains with their
 targets as parameters (each backend's defaults reproduce its historical bytes).
 """
 from __future__ import annotations
 
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 
@@ -23,42 +22,6 @@ def ffmpeg_bin() -> str:
     except Exception as exc:
         raise SystemExit(f"ffmpeg is missing (pip install imageio-ffmpeg): {exc}") from exc
     raise SystemExit("ffmpeg is missing (pip install imageio-ffmpeg)")
-
-
-def import_py7zr():
-    """py7zr, with the one-line fix in the message if it is missing."""
-    try:
-        import py7zr
-    except ImportError:
-        sys.stderr.write("need py7zr: python3 -m venv .venv && .venv/bin/pip install py7zr\n")
-        raise
-    return py7zr
-
-
-def list_7z_members(archive: Path, suffix: str) -> list[tuple[int, str, str]]:
-    """(size, basename, member) for one suffix, sorted — the archive's clip sources."""
-    import py7zr
-    with py7zr.SevenZipFile(archive) as z:
-        out = [(info.uncompressed, info.filename.split("/")[-1], info.filename)
-               for info in z.list() if info.filename.lower().endswith(suffix)]
-    out.sort()
-    return out
-
-
-def extract_selected(paths: set[str], dest: Path, archives: list[Path]) -> dict[str, Path]:
-    """Unpack the sources this build touches; returns archive member -> extracted file."""
-    py7zr = import_py7zr()
-    dest.mkdir(parents=True, exist_ok=True)
-    out = {}
-    for archive in archives:
-        if not archive.is_file():
-            continue
-        with py7zr.SevenZipFile(archive) as z:
-            targets = [p for p in z.getnames() if p in paths]
-            if targets:
-                z.extract(targets=targets, path=dest)
-            out.update({p: dest / p for p in targets})
-    return out
 
 
 def cut_ogg(src: Path, start: float, end: float, dest: Path, ff: str):

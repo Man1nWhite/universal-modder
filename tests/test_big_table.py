@@ -85,11 +85,13 @@ def test_schema_totals_and_kinds():
                for r in rows if r["kind"] == "sheet")
     assert any(c["kind"] == "slot" for c in rows if c["heister"] == "Rust")
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
-    # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack, Hila's
+    # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack (plus the
+    # mission.swat_van slot row that moved into Rust's mission bank, 2026-12-13), Hila's
     # id-keyed mission bank, and Hoxton's Arivus BeardLib pack (D151 — the takes a `.stream`
     # bank deals live in its ledger too)
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
-        ("Rust", "char_rust"), ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
+        ("Rust", "char_rust"), ("Rust", "robbers_mission_gen"),
+        ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
 def test_one_file_per_heister_and_no_combined_ledger():
@@ -206,9 +208,10 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
     assert {r["ogg_name"] for r in clips if not r["route"]} == {
         "cop_drop_1.ogg", "cop_drop_2.ogg", "drop_body.ogg"}
     assert len({r["sound_id"] for r in clips}) == 198
-    # 96 groups in the ledger: the pack's 95 shipping slots plus event-less `cop.drop`, which
-    # is recorded but posts no event (D151)
-    assert len({r["group_id"] for r in clips}) == 96
+    # 97 groups in the ledger: the pack's 96 shipping slots (the 95 that shipped before plus
+    # `mission.swat_van`, 2026-12-13) plus event-less `cop.drop`, which is recorded but posts
+    # no event (D151)
+    assert len({r["group_id"] for r in clips}) == 97
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
@@ -234,10 +237,14 @@ def test_rust_states_say_what_the_pack_does():
     # some are unmapped while others are covered by a shared-slot BeardLib redirect
     assert all(("no recorded take ships" in r["notes"] or "no per-id take" in r["notes"])
                for r in ids if r["state"] == "mapped, no take (vanilla audio)")
-    # Rust's mission bank is documented, recorded nowhere: every id stays vanilla
+    # Rust's mission bank: documented, and since 2026-12-13 answering p42 — the
+    # `mission.swat_van` slot row plus the four "SWAT van" ids ship the Geralt take
     mission = [r for r in rust if r["bank"] == "robbers_mission_gen"]
-    assert len(mission) == 230
-    assert all(r["state"] == "left vanilla (unwritten)" for r in mission)
+    assert len(mission) == 231
+    shipped = [r for r in mission if r["state"] == "shipped (BeardLib)"]
+    assert len(shipped) == 5 and {r["category"] for r in shipped} == {"mission.swat_van"}
+    assert all(r["state"] == "left vanilla (unwritten)"
+               for r in mission if r["state"] != "shipped (BeardLib)")
 
 
 def test_every_row_that_names_a_line_has_one():

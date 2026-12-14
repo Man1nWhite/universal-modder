@@ -102,9 +102,15 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # recorded-but-event-less `cop.drop` takes and their 8 event-less ids — D151).
     char_rust = by_bank[("Rust", "char_rust")]
     assert all(r["intent"] for r in char_rust), "every shipped Rust clip says what it is for"
-    assert len(char_rust) == 1283
-    # Rust's mission bank ships nothing, so its rows stay blank on purpose
-    assert all(not r["intent"] for r in by_bank[("Rust", "robbers_mission_gen")])
+    # 1,283 minus the `mission.swat_van` slot row, which moved to the mission bank
+    assert len(char_rust) == 1282
+    # Rust's mission bank answers p42: the `mission.swat_van` slot row plus the four
+    # robbers "SWAT van" ids carry the token — the Geralt «SWAT-подкатил!» take ships
+    # through that redirect (owner mapping, 2026-12-13); the rest stay blank vanilla
+    rust_mission = by_bank[("Rust", "robbers_mission_gen")]
+    answered = [r for r in rust_mission if r["intent"]]
+    assert {r["intent"] for r in answered} == {"mission_swat_van"} and len(answered) == 5
+    assert {r["category"] for r in answered} == {"mission.swat_van"}
     # Sydney: every free-text label maps, including the pointer-only `Command` row
     sydney = by_bank[("Sydney", "char_sydney")] + by_bank[("Sydney", "robbers_mission_gen")]
     assert sydney and all(r["intent"] for r in sydney)

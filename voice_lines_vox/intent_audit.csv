@@ -1,12 +1,12 @@
 slot,intent,intent_gloss,event_ids,sheet_event_names,en_reference,hila_takes,rust_takes,sydney_same_intent,verdict,note
 ack.copy,acknowledge,"Confirming an order (""Copy that."")",,,Copy that.,Got it! | Copy that!,,,match,
 ammo.low,low_ammo,Announcing low or empty ammunition,g81x_plu,g81x_plu Need Ammo Bag!,Low ammo.,"Low on ammo! Need an ammo bag! | Low on ammo, need an ammo bag!",Патроны заканчиваются!,,match,
-assault.incoming,assault_state,An assault wave when the take does not say which end,g70|p05|p22,g70 Cops just got here (Third Person) / p05 Cops just got here / p22 Police Assault Incoming,Cops incoming.,"Well, let's show them what we're capable of.","SWAT подкатил! | Никак они, блять, не научатся! | Сейчас новых пришлют пизды получить. | Сейчас явятся копы!",,sarcasm,"«SWAT подкатил!» is a SWAT-van arrival, not a wave-start bark: the token is `assault_state`, and the van has its own slot"
+assault.incoming,assault_state,An assault wave when the take does not say which end,g70|p05|p22,g70 Cops just got here (Third Person) / p05 Cops just got here / p22 Police Assault Incoming,Cops incoming.,"Well, let's show them what we're capable of.","Никак они, блять, не научатся! | Сейчас новых пришлют пизды получить. | Сейчас явятся копы!",,sarcasm,"«SWAT подкатил!» is a SWAT-van arrival, not a wave-start bark: the token is `assault_state`, and the van has its own slot"
 assault.ready,assault_state,An assault wave when the take does not say which end,g50|p23,g50 Get ready for action (Third Person) / p23 Get ready for action,Get ready.,Get ready! They're coming!,Давай дальше!,,match,
 assault.retreat,assault_end,"The assault wave is over — pull back, back to work",p24,"p24 Alright, back to work (Police assault over)",They are pulling back.,They are retreating! | The cops are pulling back! | They're falling back to regroup!,Назад к работе! | Эти чмошники отступают!,,register,"«Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back'"
 call_teammate.hey_you,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f41_any|whistling_attention,f41_any Wake up sleepyhead (Sokol only) / whistling_attention Whistle Command,"Hey, you.",Hey!,"Эй, ты!",,match,
-call_teammate.hila,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f21ab_sin,,Dallas!,,Сисястая мамка! | ЛОЛСАМ!,,match,
-call_teammate.hoxton,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f21d_sin,,Hoxton.,White boy! | Arivus!,Белый! | А ревоз!,,match,
+call_teammate.hila,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f21ab_sin,,Dallas!,,Сисястая мамка! | Лоусон!,,match,
+call_teammate.hoxton,call_teammate,"Calling a teammate by name or a generic ""hey, you""",f21d_sin,,Hoxton.,White boy! | Arivus!,Белый! | Аривус!,,match,
 call_teammate.rust,call_teammate,"Calling a teammate by name or a generic ""hey, you""",,,Rust.,Geralt!,,,match,
 callout.backup,mission_backup,Waiting as backup,p32,"p32 You go case the place, I'll wait here as backup",,,"Я подожду здесь. | Я ворвусь, когда начнётся экшн. Пока подыщу дрын какой-нибудь. | Я ворвусь, когда начнется экшен.",,match,
 callout.bain,mission_bain,Calling Bain,v35,v35 Bain!?,,,Бэйн!,,match,
@@ -114,7 +114,7 @@ mission.smell,mission_smell,Commenting on a smell,,,What's that smell?,,,,match,
 mission.spot_mark,mission_spot_mark,The mark / target is spotted,,,Target spotted.,,,,match,
 mission.stand_back,mission_caution,Stand back / cover your ears,,,Cover your ears.,,,,match,
 mission.stealing_loot,mission_loot_stolen,Cops are stealing the loot,,,"Stop them, they're taking our loot!",,,,match,
-mission.swat_van,mission_swat_van,A SWAT van is inbound,,,SWAT van!,,,,match,"van-specific: it shares `mission_assault_incoming` with `callout.vents` before D147, hence the split"
+mission.swat_van,mission_swat_van,A SWAT van is inbound,p42,p42 Swat insertion,SWAT van!,,SWAT подкатил!,,match,"van-specific: it shares `mission_assault_incoming` with `callout.vents` before D147, hence the split"
 mission.vents,mission_vents,Cops coming through the vents,,,They're in the vents!,,,,match,
 mission.wait_watch,mission_wait,"Waiting, or keeping watch",,,I'll wait here.,,,,match,
 mission.wall_breached,mission_breach,Breaching a wall,,,Wall is breached.,,,,match,

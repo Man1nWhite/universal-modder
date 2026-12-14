@@ -4,11 +4,11 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 196 routable MP3 takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups (2 of the 198 ledger rows
+  1. All 196 routable MP3 takes from `references/voice/Geralt/` ship as trimmed mono 44.1 kHz
+     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups (2 of the 197 ledger rows
      are the 2026-12-10 phrase-matrix retirement `cop.drop` — recorded, event-less, shipped
-     nowhere); all six named-special kill pools retain every v2 take, and no clip from the
-     superseded archive is active.
+     nowhere); all six named-special kill pools retain every take, and no clip outside the
+     source folder is active.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
   3. Without `beardlib_sound_fix.lua`, BeardLib 5.2.0 reproduces all three `<Sounds>` bugs

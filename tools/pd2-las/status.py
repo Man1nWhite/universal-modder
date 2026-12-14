@@ -82,14 +82,11 @@ INPUTS = (
     "references/honoka/L_20.dds",
     "references/honoka/L_21.dds",
     "references/honoka/L_24.dds",
-    # the stream targets: the clips the two VO routes cut from
-    "references/voice/LAWSON VOICE (PAYDAY 2).7z",
-    "references/voice/Mira 2026.12.05.7z.001",
-    "references/voice/Mira 20261205 2.7z",
-    "references/voice/ARIVUS VOICE (PAYDAY 2).zip",
-    "references/voice/Arivus 2026.12.12.7z",
-    "references/voice/Arivus 2026.12.12 2.7z",
-    "references/voice/Geralt-Over-Rust VO v2.zip",
+    # the stream targets: the loose take files the two VO routes cut from
+    # (the recording archives were unpacked into these folders and deleted 2026-12-13)
+    "references/voice/Geralt",
+    "references/voice/Miranda",
+    "references/voice/Arivus",
 )
 
 #: pack -> make target, from the one table (`packs.py`)
@@ -244,7 +241,7 @@ def collect(only: list[str] | None = None, full: bool = False) -> dict:
         venv = any((REPO / ".venv" / sub).is_file() for sub in ("bin/python", "Scripts/python.exe"))
         gone = git("ls-files", "-z", "--deleted", "--", *WIPED, "references")
         env: dict[str, object] = {"venv": venv, "pins_ok": venv and all(have.get(k) == v for k, v in want.items()),
-               "inputs": all((REPO / rel).is_file() for rel in INPUTS),
+               "inputs": all((REPO / rel).exists() for rel in INPUTS),
                "tracked_files_missing": len(gone or [])}
         if venv and not env["pins_ok"]:
             env.update(pinned=want, installed=have)

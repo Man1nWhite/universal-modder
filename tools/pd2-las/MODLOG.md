@@ -1,3 +1,35 @@
+## 2026-12-13 — one folder per character, the take archives deleted, three line-facts fixed
+
+**The ask.** "I want voice_src folders in references/voice. And only single folder for
+characters. Delete archives. I want pack to be build form voice files directly. And change big
+tables accordingly. You can remove unnecessary information, but big tables should always be
+standardized" — plus the three line-facts: "SWAT-подкатил! = mission_swat_van", "ЛОЛСАМ! =
+Лоусон!", "А ревоз! = Аривус".
+
+**One folder per character.** The ten take archives were unpacked into
+`references/voice/Geralt/`, `references/voice/Miranda/` and `references/voice/Arivus/`
+(one flat folder each; on a basename collision the v2 bytes win — proven on
+`Геральт-civ.down.mp3`) and `git rm`'d: 189 / 253 / 294 files. The five reference split
+archives stay. The builds read the folders: `StreamMod.source_dir` / `BeardlibMod.source_dir`
+replace the `archives=` tuples (the zipfile/py7zr extraction left `clips.py`),
+`hila.refresh_pieces` globs `MIRA_DIR`, `status.INPUTS` checks existence. Ledger `archive`
+values and prose citations now name the folders (2,465 rust + 2,003 hila + 186 hoxton
+replacements), and `tests/test_voice_files.py` pins every `source_file` inside its folder.
+
+**The three line-facts, applied as fixes.** (a) The Geralt «SWAT подкатил!» take moved from
+slot `assault.incoming` to a new `mission.swat_van` slot row (bank `robbers_mission_gen`,
+event p42, `geralt_mission_swat_van_1`); assault's takes renumber 2..4 → 1..3 (`pools()`
+forbids gaps), its 7 id rows mirror the new take 1, and the four robbers "SWAT van" ids
+(49427850, 94448810, 430706044, 538932589) ship the take instead of staying vanilla:
++1 slot row, +4 shipped ids, +1 event redirect (169 → 170), 840 shipped ids. (b) «ЛОЛСАМ!» →
+«Лоусон!» and (c) «А ревоз!» → «Аривус!» on the two callout takes and the nine
+`call_teammate.hoxton` pool lines; the raw ASR transcripts stay as evidence and the two
+verdicts go MATCH → DIFFERS with ear-confirmed notes. `intent_audit.csv` regenerated.
+
+**Standardization held.** The ledgers stay the 65-column standard (`ledger.py --check` green),
+the packs rebuilt byte-differentially (arivus/gertalt README text, geralt main.xml + the
+mission redirect), and the suite is back at the four known baseline failures.
+
 ## 2026-12-13 — voice_src: the three packs' takes, extracted for pruning
 
 **The ask.** "Extract all voice files to the git — by Geralt, Miranda, Arivus — that way we

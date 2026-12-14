@@ -230,7 +230,7 @@ def test_a_workflow_that_runs_the_suite_installs_what_the_test_workflow_installs
 def test_status_only_names_inputs_and_targets_that_exist():
     status = _load()
     for rel in status.INPUTS:
-        assert (REPO / rel).is_file(), rel
+        assert (REPO / rel).exists(), rel
     targets = set(re.findall(r"^([a-z0-9_]+):", (HERE / "Makefile").read_text(), flags=re.M))
     assert set(status.TARGETS.values()) <= targets
 
