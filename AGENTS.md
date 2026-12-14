@@ -10,12 +10,12 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
 | Fresh clone or restarted sandbox (no `.venv`, `dist/` listed deleted) | `make -sC tools/pd2-las env` |
 | State of the packs, their sizes and hashes, what to run next | `make -sC tools/pd2-las status` |
 | Is everything green? Every check of the `test` workflow | `make -sC tools/pd2-las green` |
-| Rebuild a pack and prove its bytes (`"is": "tracked"`) | `make -sC tools/pd2-las <target>`: `bunny`, `heads_v2`, `xps_heads`, `miranda_v2`, `miranda_v3`, `voices_stream`, `voices_arivus`, `voices_geralt`, or `head_icons` |
+| Rebuild a pack and prove its bytes (`"is": "tracked"`) | `make -sC tools/pd2-las <target>`: `bunny`, `heads_v2`, `xps_heads`, `miranda_v2`, `miranda_v3`, `voices_stream`, `voices_arivus`, `voices_geralt`, `head_icons`, or `ingame_folder` |
 | Was a pack seen in game, which bytes? Dead ends | `docs/pd2-las/HANDOFF.md` |
 | Why a route or format is so, and if it holds | `docs/pd2-las/DECISIONS.md` (indexed, cited `D<n>`) |
-| What is open | "Next" in `tools/pd2-las/README.md` |
+| What is open | "Next" in `README.md` |
 | Where a document lives | `docs/README.md` (generated: `python tools/gen_docs_index.py`) |
-| Before changing a builder, codec or pack contents | `tools/README.md` (the three pipelines and their shared invariants), then that pipeline's own README |
+| Before changing a builder, codec or pack contents | `README.md` (the three pipelines, the VO data, the archives and their shared invariants), then that pipeline's own README |
 
 - Take sizes, hashes and counts from `status` and `green`, not from a document.
 - No `make` (native Windows)? `python tools/tasks.py <target>` runs the same targets (a test keeps the lists equal).

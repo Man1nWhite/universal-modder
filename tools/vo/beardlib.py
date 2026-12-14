@@ -9,7 +9,7 @@ hook ships beside the pack fixing BeardLib 5.2.0's `<Sounds>` lifecycle bugs
 with modern SuperBLT (see the mod's renderer for the four bugs).
 
 Everything mod-specific arrives in the config: the takes table, the source
-archive and its filename encoding, the pack text. This module takes no mod
+folder of loose take files, the pack text. This module takes no mod
 branches.
 """
 from __future__ import annotations
@@ -39,10 +39,8 @@ FADE_SECONDS = 0.005
 def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     """Build the mod's BeardLib pack and write its `.sha256` sidecar; returns stats."""
     determinism.enter(__file__)
-    archives = [cfg.source_zip, *getattr(cfg, 'extra_source_archives', ())]
-    for arc in archives:
-        if not arc.is_file():
-            raise SystemExit(f"missing source archive {arc}")
+    if not cfg.source_dir.is_dir():
+        raise SystemExit(f"missing source directory {cfg.source_dir}")
     ff = clips.ffmpeg_bin()
     # The ledger is the build input, and since D151 it carries the clip metadata too: its
     # `beardlib` rows are one per clip and name the Ogg, the sound/group ids, the prefix, the
@@ -53,13 +51,13 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")
     takes = []
     for clip in ledger_clips:
-        if not (clip.get("mp3") or clip.get("source_file")):
+        if not clip.get("source_file"):
             raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['sound_id']!r} names no source")
         takes.append({
             "slot": clip["category"],
             "kind": clip["kind"],
             "take_index": clip["take_index"],
-            "source_file": clip["mp3"] or clip["source_file"],
+            "source_file": clip["source_file"],
             "t_start": clip["t_start"],
             "t_end": clip["t_end"],
             "splits": clip.get("splits", ""),
@@ -95,35 +93,14 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        # Resolve source files from all archives by basename (later archives win).
-        source_blobs: dict[str, bytes] = {}
-        for arc in archives:
-            suf = arc.suffix.lower()
-            if suf == '.zip':
-                with zipfile.ZipFile(arc, "r", metadata_encoding=cfg.zip_encoding) as z:
-                    for name in z.namelist():
-                        if name.endswith('/'):
-                            continue
-                        source_blobs[Path(name).name] = z.read(name)
-            elif suf == '.7z':
-                py7zr = clips.import_py7zr()
-                with py7zr.SevenZipFile(arc, 'r') as z7:
-                    names = [e.filename for e in z7.list() if not e.is_directory]
-                    with tempfile.TemporaryDirectory() as td2:
-                        z7.extract(targets=names, path=td2)
-                        for name in names:
-                            p = Path(td2) / name
-                            if p.is_file():
-                                source_blobs[Path(name).name] = p.read_bytes()
-            else:
-                raise SystemExit(f"unsupported source archive format: {arc}")
-
+        # The sources are loose files under `source_dir`, one file per take, keyed by name.
         for idx, row in enumerate(takes):
             mp3_name = row["source_file"]
-            if mp3_name not in source_blobs:
-                raise SystemExit(f"source {mp3_name!r} missing from {', '.join(str(a) for a in archives)}")
+            src = cfg.source_dir / Path(mp3_name).name
+            if not src.is_file():
+                raise SystemExit(f"source {mp3_name!r} missing from {cfg.source_dir}")
             mp3_path = tmp / f"src_{idx:02d}{Path(mp3_name).suffix or '.mp3'}"
-            mp3_path.write_bytes(source_blobs[mp3_name])
+            mp3_path.write_bytes(src.read_bytes())
 
             t_start = float(row["t_start"])
             t_end = float(row["t_end"])

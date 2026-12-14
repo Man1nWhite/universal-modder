@@ -3,7 +3,7 @@
 What was decided about the Source-model → LAS pipeline (`tools/pd2-las/`), and later about the
 voice-line packs (`tools/*stream*.py`), when, and for what reason, so that nobody undoes a
 decision by accident or argues one out again from scratch. For how to build, start at
-[`tools/pd2-las/README.md`](../../tools/pd2-las/README.md); for the dated state of the packs,
+[`README.md`](../../README.md); for the dated state of the packs,
 [`HANDOFF.md`](HANDOFF.md).
 
 **How to read it.** One entry per decision, under the section it belongs to. *Why* is what the
@@ -124,7 +124,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   their lines; each codec encodes a different verified `.model` dialect, so a
   merged codec would put both byte-exact contracts behind one bug; and the
   release workflow of `tools/pd2-port/` is built on its paths.
-- **Source:** `tools/README.md`, "Why they are not merged"
+- **Source:** `README.md`, "Why they are not merged"
 - **Status:** holds. One small exception since 2026-11-11:
   `tools/pd2-port/preview_check.py` imports `extract_2b` from this tree to
   find the 2B model (D15), rather than spell its path a second time.
@@ -136,7 +136,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   published or redistributed.
 - **Why:** the sources are fan rips (Mass Effect 2 by way of an L4D2 addon;
   Dead or Alive 5) whose redistribution rights are unresolved.
-- **Source:** the route-change audit; `tools/pd2-las/README.md`, "Status"
+- **Source:** the route-change audit; `README.md`, "Status"
 - **Status:** superseded by D32 (2026-11-13).
 
 ## Building and the build environment
@@ -354,11 +354,11 @@ from documents, tests and tools, so they never change; the headings are appendix
   where the synthesised eye had it (r 0.156 of the quadrant in u,v, inside the 0.174 gloss iris disc, an
   ~11.7 mm iris in a ~30 mm opening; D43).
 - **Carried by:** `references/EYE_Diff.png` and `references/npc_criminals_ecp_female.7z` are tracked, and
-  `references/README.md` describes both.
+  `README.md` describes both.
 - **Held to:** `tests/test_pd2_las.py::TestLasScaffold::test_hila_packs_replace_the_ecp_unit_and_use_the_supplied_eye`
   fails if the eyelash atom leaves `mtr_lashes`, if a hair drawable stays enabled, if `mtr_head` regains
   the GSMA slot, or if the eye quadrant stops being the supplied diffuse.
-- **Source:** the user, 2026-11-15; `references/README.md`.
+- **Source:** the user, 2026-11-15; `README.md`.
 - **Status:** holds, as amended by D43: the same day's repaint of the supplied diffuse re-measured the
   zoom factor, and corrected the count of the other head packs above.
 
@@ -1416,7 +1416,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tests/test_mip_audit.py` and `tests/test_determinism.py` that described judging that drawing. The gloss
   stays the drawn eye's three bands (4/8/10), so the audit's limits still say what they said. The drawing
   is in git history at `9614623`.
-- **Carried by:** `references/textures/EYE_Diff.png` (already tracked, `references/README.md`), and the
+- **Carried by:** `references/textures/EYE_Diff.png` (already tracked, `README.md`), and the
   rebuilt `dist/Miranda_L4D2/Miranda_L4D2_LAS.zip` and `dist/Miranda/Miranda_L4D2_over_Hila.zip` with
   their sidecars.
 - **Held to:** `tests/test_pd2_las.py::TestMirandaTextures::test_eye_keeps_a_blue_iris_at_every_size` (the
@@ -1429,7 +1429,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   repaint, and the builder no longer reproduced it); keeping `draw_eye` beside the new sampler (nothing
   would read it, and D33 deletes what is stale).
 - **Source:** the user, 2026-11-27; `tools/pd2-las/build_las.py`, `tools/pd2-las/mip_audit.py`,
-  `tools/build_joy_head_mods.py`; `references/README.md`; D41, D43.
+  `tools/build_joy_head_mods.py`; `README.md`; D41, D43.
 - **Status:** holds; neither pack has been seen in game since, and `runtime_verified` stays false (D31).
 
 
@@ -1555,7 +1555,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   normal, and it never loses a texel the tracked cutout draws).
 - **Not verified:** nothing here has been seen in game; the beard is unchanged to the eye at 0.16/255.
 - **Source:** the user, 2026-11-27; `tools/extract_beard_textures.py`, `tools/build_joy_head_mods.py`,
-  `tests/test_beard_textures.py`, `references/README.md`.
+  `tests/test_beard_textures.py`, `README.md`.
 - **Status:** holds.
 
 ### D91 — The Ada reference archive leaves the tree; 128 bytes of its icon header stay
@@ -1579,7 +1579,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Not this:** the `2b.rar` question, answered separately (D92). Ada's model and textures are still in git
   history at `f54c41a` if a future pack wants the reference back.
 - **Source:** the user, 2026-11-27; `tools/build_joy_head_mods.py`, `tools/extract_icon_header.py`,
-  `references/README.md`, `docs/audits/2026-11-26-references-inventory.md`.
+  `README.md`, `docs/audits/2026-11-26-references-inventory.md`.
 - **Status:** holds.
 
 ### D92 — The two 2B template models are tracked; the RAR is provenance, not a build step
@@ -1700,7 +1700,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   was then re-uploaded (commit `d33c035`) and `(1).dds` deleted in turn. So the surviving *name* is
   not the surviving *image*, and anyone reading the 2026-11-26 notes will assume the file is gone.
   The identity is the sha256 (`c1397b75…`, against the retouch's `c8dea3e9…`), which is what the
-  builder comment and `references/README.md` now say.
+  builder comment and `README.md` now say.
 - **What the new upload is, measured:** the same single-level 2048² BC3 layout and the same alpha
   cutout, byte-identical; 73,493 texels (1.75%) repainted inside one face box (x 171–851,
   y 328–734), max channel delta 42, and nothing outside the face cell touched — tidier than the
@@ -1713,7 +1713,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   Miranda_L4D2_over_Hila and Geralt_over_Rust rebuild byte-identical. v1 is `a232ec137f0f`,
   8,540,877 B; v2 is `f300c551c411`, 8,510,982 B; the GLB export is `a5073995b52e`, 3,429,204 B.
 - **Source:** the user, 2026-11-28; `references/textures/old_hoxton_head_df.dds`,
-  `tools/build_joy_head_mods.py`, `references/README.md`.
+  `tools/build_joy_head_mods.py`, `README.md`.
 - **Status:** holds.
 
 ### D101 — Retire Arivus v1 & GLB packs; fix three Diesel `.model` defects in `Arivus_over_Hoxton_v2`
@@ -2339,7 +2339,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   played a line is not a fallback); keeping the builder as dead code behind an unused target.
 - **Source:** `tools/hila_voice_clips.py`, `tools/build_hila_stream_mod.py`,
   `tools/pd2-las/Makefile`, `tools/pd2-las/fresh.py`, `tools/pd2-las/status.py`,
-  `docs/pd2-voice-mod-install.md`, `voice_lines_vox/README.md`.
+  `docs/pd2-voice-mod-install.md`, `README.md`.
 - **Status:** holds; the stream pack is the one whose clips were heard in game, and the two re-cut
   clips still await a listen (see the in-game checklist).
 
@@ -2894,7 +2894,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      over **87 slots = 59 named in `shared/slots.csv` + 28 direct callout groups** (117 redirects).
      `kill.medic` and `mark.medic` are in `slots.csv`, hence shared, not direct; the total already
      reconciled (57 + 2 = 59, 30 - 2 = 28), so this is a bucket label, not a count. Fixed in
-     `voice_lines_vox/REFERENCE.md`, `docs/pd2-las/MISSION_VO_ROUTE.md`, `voice_lines_vox/README.md`
+     `voice_lines_vox/REFERENCE.md`, `docs/pd2-las/MISSION_VO_ROUTE.md`, `README.md`
      and `tests/test_vo_beardlib_pack.py`'s docstring.
 - **Measured, not asserted:**
   - `python tools/build_big_table.py --check` → `up to date (3828 rows)` after the rebuild; only
@@ -2905,7 +2905,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   - Clean on re-audit and unchanged by this decision: Hila 887/887 against `shared/cuts.csv`,
     `packs/hila_miranda/takes.csv` and the shipped `hila_stream_map.csv` manifest; Rust 1:1 with
     `packs/rust_geralt/char_rust_ids.csv`; byte-exact `whisper_line`; unique sorted ids; the
-    Hoxton/Clover "243 of 244" note in `voice_lines_vox/README.md` reconstructs (96 + 148 community
+    Hoxton/Clover "243 of 244" note in `README.md` reconstructs (96 + 148 community
     lines, `87311280` the one summary).
 - **Not this:** no pack is rebuilt (the zips are untouched — the ledgers describe them), no take is
   re-cut, and the Sydney `.docx`/CSV text is not edited: the ledger records the disagreement, it does
@@ -3147,7 +3147,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Decision:** source models are in `models/`, reference mods in
   `references/`. One source sits among the references.
 - **Why:** not recorded beyond the commit subject ("organize").
-- **Source:** `94bb4b0`; the former `models/README.md`, `references/README.md`
+- **Source:** `94bb4b0`; the former `models/README.md`, `README.md`
 - **Status:** superseded by D47.
 
 ### D15 — The 2B templates are unpacked into `build/pd2-las/2b/`, never committed unpacked
@@ -3190,7 +3190,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 ### D17 — The README is the entry point and carries no dates
 
 - **Decided:** 2026-11-11, by the user
-- **Decision:** `tools/pd2-las/README.md` holds status (as a command),
+- **Decision:** `README.md` holds status (as a command),
   commands, the file map, invariants, what not to do and what is next, in
   about 120 lines. Dated state goes to `HANDOFF.md`, the journal to
   `MODLOG.md`, reasons here, measurements to the packs' `BUILD_INFO.json`.
@@ -3606,7 +3606,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Decision:** no document says any more that the packs are for private use, that their sources are not
   cleared for redistribution, or that a public release is blocked. D4 is superseded. Gone with it: "Blocked:
   public release" and "Do not publish or redistribute the packs or their sources" in
-  `tools/pd2-las/README.md`, the "release gate" item of `docs/pd2-las/in-game-checklist.md`, "not cleared
+  `README.md`, the "release gate" item of `docs/pd2-las/in-game-checklist.md`, "not cleared
   for redistribution" in `tools/pd2-port/README.md`, and the sentence in the top-level `README.md`.
 - **Why:** the user, on reading that sentence in the report of the agent-entry audit: "no mod has that
   restriction". The record had it as an inference, never as the owner's word: the route-change audit of
@@ -3750,7 +3750,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   kept instead of a prohibition: the pack names its source, the manifest records per-file digests,
   and `um publish check --game` reports game-derived files as `INFO`.
 - **Source:** `tools/pd2-las/build_arivus_glb_pack.py`, `tests/test_arivus_glb_pack.py`,
-  `AGENTS.md`, `CONTRIBUTING.md`, `tools/README.md`.
+  `AGENTS.md`, `CONTRIBUTING.md`, `README.md`.
 - **Status:** holds; publishing outside the repo is still asked of the owner first.
 
 ### D80 — The over Joy zips are gone; the assembly that wrote them is the over Hila builder
@@ -3842,8 +3842,8 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/pd2-las/packs.py`, the `Makefile` (`voices_geralt` / `voices_arivus` gone, `all` and `.PHONY`
   trimmed), `tools/tasks.py`, `tools/pd2-las/fresh.py`, `status.py` (through the table), the workbook
   tabs (`packs`, `SOURCES`, `coverage`: the two keep rows marked RETIRED 2026-11-28, not delete/erase),
-  the docs (`README.md`, `AGENTS.md`, `tools/README.md`, `tools/pd2-las/README.md`, `voice_lines_vox/README.md`,
-  `references/README.md`, `docs/pd2-las/HANDOFF.md`, `docs/pd2-las/in-game-checklist.md` items 1e/1f)
+  the docs (`README.md`, `AGENTS.md`, `README.md`, `README.md`, `README.md`,
+  `README.md`, `docs/pd2-las/HANDOFF.md`, `docs/pd2-las/in-game-checklist.md` items 1e/1f)
   and the overview-render caption (next re-render carries it; the tracked PNG predates this entry).
   The four zip-reading tests in `tests/test_character_stream_packs.py` are removed; the builder's
   source-set contract and the `char_rust` refusal tests remain. The builders and pick tables
@@ -3906,14 +3906,14 @@ from documents, tests and tools, so they never change; the headings are appendix
   still reads the archive. They are hand-outs beside the beard, for another mod or engine, and a changed
   archive means re-running the tool rather than rebuilding a pack. That is deliberate: making them build
   inputs would change the packs' bytes and `BUILD_INFO` for a request that asked for an extraction.
-- **Cost:** four new tracked files, 33.0 MB total (19 MB new); `references/README.md`'s `textures/`
+- **Cost:** four new tracked files, 33.0 MB total (19 MB new); `README.md`'s `textures/`
   counts and heading follow. A re-run is byte-identical (`8d725521…`, `a0d2959c…`, `c442cdc2…`, `e66d66d1…`).
 - **Held to:** `tests/test_face_textures.py` — the tracked bytes are what the tool writes from the archive
   (a one-byte edit to any of the four fails it), and the shipped pack's head quadrant is the tracked
   diffuse halved the builder's way to within DXT5 (mean |diff| 2.10/255), so the files cannot drift into
   something the pack was never built from.
 - **Source:** the user, 2026-11-27; `tools/extract_face_textures.py`, `tests/test_face_textures.py`,
-  `references/README.md`.
+  `README.md`.
 - **Status:** holds for `geralt_head_{df,nm}.png`; the `.dds` pair is superseded as a build input by D96.
 
 ### D95 — The DRM and in-game-asset restrictions are removed; anti-cheat for online play stays
@@ -4007,7 +4007,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **What moves with it:** three render sheets depicted the pack (`24_OfficeSuite`, `35_OfficeSuite_fps`,
   `37_OfficeSuite_wrist`). They stay as provenance and now read the body build through
   `office_body_zip()`; their captions name the OfficeSuite body rather than a pack. The duplicate
-  bunny row in `tools/pd2-las/README.md` folds into one. `docs/pd2-las/in-game-checklist.md` marks its
+  bunny row in `README.md` folds into one. `docs/pd2-las/in-game-checklist.md` marks its
   two OfficeSuite install sections retired and points at `OfficeSuite_over_Bunny.zip`.
 - **Tests:** `test_pd2_las.py`, `test_palm_cut.py`, `test_wrist_twist.py` and `test_bunny_body_mod.py`
   read the body through one `OFFICE_BODY`/`SOURCE` constant and skip when the intermediate is absent;
@@ -4837,7 +4837,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   4. The pins follow the table: `tests/test_vo_takes.py` (101 rows, nine pools) and
      `tests/test_vo_stream_pack.py` (`EXPECT` pools); the workbook's sources tab counts the
      takes table's rows, slots and pools instead of repeating a typed string, so it cannot go
-     stale the way "76 rows / 61 slots" did. `voice_lines_vox/README.md`, the audit, the
+     stale the way "76 rows / 61 slots" did. `README.md`, the audit, the
      in-game checklist and `tools/pd2-las/MODLOG.md` say the same numbers.
 - **Measured, not asserted:** the rebuilt pack holds the same 692 `.stream` files (887 ids,
   27 Vorbis, 157 removed-slot ids, 14 left vanilla) with 101 takes and 603 s of audio; the

@@ -1,6 +1,6 @@
 """Geralt of Rivia's voice over Rust: paths and the BeardLib text renderers.
 
-Everything in this module is Geralt's own: his takes table, his source archive,
+Everything in this module is Geralt's own: his takes table, his source folder,
 and the main.xml / mod.txt / README / lifecycle-hook text of his pack. The
 BeardLib backend in `vo.beardlib` does the trimming and packaging from `CONFIG`
 without knowing whose voice it is.
@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from .config import BeardlibMod  # noqa: E402
 
-GERALT_ZIP = ROOT / "references/voice/Geralt-Over-Rust VO v2.zip"
+#: the purpose-authored takes, loose under references/voice/Geralt (the recording
+#: archives were unpacked here and deleted on 2026-12-13; one folder per character)
+GERALT_DIR = ROOT / "references/voice/Geralt"
 #: D151: the takes table is retired; the ledger's Rust rows carry every clip's metadata
 LEDGER = ROOT / "voice_lines_vox/big_table_rust.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
@@ -310,8 +312,7 @@ CONFIG = BeardlibMod(
     ledger_csv=LEDGER,
     takes_csv=LEDGER,  # D151: derived
     out_zip=DEFAULT_OUT,
-    source_zip=GERALT_ZIP,
-    zip_encoding="cp866",
+    source_dir=GERALT_DIR,
     mod_folder=MOD_FOLDER,
     mod_name=MOD_NAME,
     prefix="rb16",

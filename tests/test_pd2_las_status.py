@@ -28,7 +28,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "tools" / "pd2-las" / "status.py"
 HERE = SCRIPT.parent
-README = HERE / "README.md"
+README = REPO / "README.md"
 #: composed, not spelled: two tests below scan this file for that directory as well
 TMP = "/" + "tmp"
 
@@ -230,7 +230,7 @@ def test_a_workflow_that_runs_the_suite_installs_what_the_test_workflow_installs
 def test_status_only_names_inputs_and_targets_that_exist():
     status = _load()
     for rel in status.INPUTS:
-        assert (REPO / rel).is_file(), rel
+        assert (REPO / rel).exists(), rel
     targets = set(re.findall(r"^([a-z0-9_]+):", (HERE / "Makefile").read_text(), flags=re.M))
     assert set(status.TARGETS.values()) <= targets
 
@@ -334,15 +334,18 @@ def test_readme_keeps_its_contract():
     length budget, no dates or hashes (those live in HANDOFF.md, MODLOG.md and the packs'
     BUILD_INFO.json), and no reference to a test or a file that does not exist.
     """
+    # Since the doc merge the contract applies to the pd2-las section of the root README.
     text = README.read_text()
-    headers = re.findall(r"^## (.+)$", text, flags=re.M)
+    section = text.split("## pd2-las: outfits and head packs", 1)[1].split(
+        "\n## Source and reference archives", 1)[0]
+    headers = re.findall(r"^### (.+)$", section, flags=re.M)
     assert headers == ["Status", "Commands", "File map", "Do not", "Next",
                        "Further reading"], headers
-    assert len(text.splitlines()) <= 130, "over budget: move detail to docs/ or knowledge/"
+    assert len(section.splitlines()) <= 130, "over budget: move detail to docs/ or knowledge/"
 
-    prose = re.sub(r"`[^`\n]*`", "", text)     # file names may carry a date; prose may not
+    prose = re.sub(r"`[^`\n]*`", "", section)  # file names may carry a date; prose may not
     assert not re.search(r"\b20\d\d-\d\d-\d\d\b", prose), "dated statements belong in HANDOFF.md"
-    assert not re.search(r"\b[0-9a-f]{40,}\b", text), "checksums belong in the .sha256 sidecars"
+    assert not re.search(r"\b[0-9a-f]{40,}\b", section), "checksums belong in the .sha256 sidecars"
 
     sources = "\n".join(p.read_text() for p in sorted((REPO / "tests").glob("test_*.py")))
     for name in sorted(set(re.findall(r"\b(test_\w+)\b(?!\.py)", text))):
@@ -381,7 +384,7 @@ def test_pd2_las_has_one_entry_point():
     one of them grows back. (What `AGENTS.md` may hold, and that it has no copy of its own,
     is tests/test_agent_docs.py.)
     """
-    entry = "tools/pd2-las/README.md"
+    entry = "README.md"
     handoff = (REPO / "docs" / "pd2-las" / "HANDOFF.md").read_text()
     agents = (REPO / "AGENTS.md").read_text()
     readme = README.read_text()
@@ -401,7 +404,7 @@ def test_pd2_las_has_one_entry_point():
     assert "```" not in agents, "AGENTS.md has a command block; it names one make target per question"
     for script in ("bootstrap.sh", "recover_env.sh", "extract_2b.py"):
         assert script not in agents, f"AGENTS.md names {script}; the README's commands are make targets"
-    assert "Invariant" not in agents, "AGENTS.md has invariants of its own again: tools/README.md and this README hold them"
+    assert "Invariant" not in agents, "AGENTS.md has invariants of its own again: README.md holds them"
 
     targets = set(re.findall(r"^([a-z0-9_]+):", (HERE / "Makefile").read_text(), flags=re.M))
     for name, text in (("AGENTS.md", agents), ("HANDOFF.md", handoff)):
@@ -409,7 +412,7 @@ def test_pd2_las_has_one_entry_point():
         assert used <= targets, f"{name} names make targets that do not exist: {sorted(used - targets)}"
 
     assert "Do not write commands, invariants or open work anywhere else" in readme
-    assert "HANDOFF.md" not in readme.split("\n## Next\n", 1)[1].split("\n## ", 1)[0], (
+    assert "HANDOFF.md" not in readme.split("\n### Next\n", 1)[1].split("\n### ", 1)[0], (
         "the README's Next sends the reader to HANDOFF.md for the work queue again")
 
 
@@ -430,8 +433,7 @@ def test_no_tool_or_test_depends_on_a_fixed_tmp_path():
     path_into_it = re.compile(
         r"(?<![\w.~$}/-])(?:/var)?" + re.escape(TMP) + r"(?:/[\w.$({-]|[\"'])")
     entry_docs = [REPO / rel for rel in (
-        "AGENTS.md", "README.md", "tools/README.md", "tools/pd2-las/README.md",
-        "tools/pd2-port/README.md", "references/README.md",
+        "AGENTS.md", "README.md", "tools/pd2-port/README.md",
         "docs/pd2-las/HANDOFF.md")]
     offenders = []
     for path in _code_files() + entry_docs:

@@ -157,8 +157,9 @@ the tracked ones.
    ends, and the next lever is the vanilla length rather than the cut.
 1d. **All 85 `regular_vox` slots + 202/202 `robbers_mission_gen` IDs now ship (2026-12-05 D135/D138/D139; Vorbis-slot takes expanded 2026-12-10 D141 to `35` fallback oggs; not yet heard in game).**
    100% of active clips are purpose-authored Mira MP3 takes (`0` ME2 OGGs active, D138) from
-   `references/voice/LAWSON VOICE (PAYDAY 2).7z`, `references/voice/Mira 2026.12.05.7z.001`,
-   `references/voice/Mira 20261205 2.7z`, `references/voice/Mira 20261205 3.7z` (−1.5 dBFS), and `references/voice/Mira 2026-12-10.7z` (D141: the seven Vorbis slots' fresh takes),
+   `references/voice/Miranda/` — the five recording batches (LAWSON, the three 2026-12-05 Mira
+   batches at −1.5 dBFS, and 2026-12-10) unpacked into the folder 2026-12-13 with the archives
+   deleted (D141: the seven Vorbis slots' fresh takes),
    including all 18 previously removed slots, all 9 D135 upgraded slots, all 5 D138 movement/ack
    sub-slots (`ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), and all
    `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the

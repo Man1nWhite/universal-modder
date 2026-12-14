@@ -47,5 +47,5 @@ cover selected findings such as the winding repair and green-channel question. T
 The LAS contract itself did not go: it is in
 [`knowledge/games/payday-2/las-armor-skin-outfit.md`](../../knowledge/games/payday-2/las-armor-skin-outfit.md),
 and the `OfficeSuite` body is still built on demand under `build/honoko2/dist/` by
-[tools/pd2-las/](../pd2-las/README.md) as the build intermediate for `OfficeSuite_over_Bunny`
+[tools/pd2-las/](../../README.md#pd2-las-outfits-and-head-packs) as the build intermediate for `OfficeSuite_over_Bunny`
 (D103; the retired L4D2 LAS route was pruned in D115/D120).

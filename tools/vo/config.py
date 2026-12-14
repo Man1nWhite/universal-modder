@@ -28,7 +28,7 @@ class StreamMod:
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
     takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
-    archives: tuple[tuple[Path, str], ...]  # (7z archive, member suffix) clip sources
+    source_dir: Path             # the take files the pack cuts from, loose under references/voice/
     install: str                 # mod folder name inside the zip
     bank: str                    # soundbanks/... folder the ids are written under
     id_column: str               # the shipped manifest's voice-line id column
@@ -56,8 +56,7 @@ class BeardlibMod:
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
     takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
-    source_zip: Path             # the purpose-authored takes archive
-    zip_encoding: str            # the archive's filename encoding (Geralt's is cp866)
+    source_dir: Path             # the purpose-authored take files, loose under references/voice/
     mod_folder: str              # mod folder name inside the zip
     mod_name: str                # BeardLib mod name
     prefix: str                  # the heister's Wwise voice switch (`rb16` = Rust)
@@ -69,5 +68,4 @@ class BeardlibMod:
     render_readme: Callable      # (num_clips, num_slots, num_events) -> str
     render_lua: Callable         # () -> the XAudio lifecycle fix hook
     language: str = "en"         # spoken language of the mod's takes for Whisper ASR
-    afilter: str = ""             # optional ffmpeg -af filter before peak normalization (e.g. compressor)
-    extra_source_archives: tuple[Path, ...] = ()  # additional zip/7z source archives searched after source_zip
+    afilter: str = ""            # optional ffmpeg -af filter before peak normalization (e.g. compressor)

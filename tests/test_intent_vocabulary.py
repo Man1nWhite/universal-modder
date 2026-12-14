@@ -102,9 +102,15 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # recorded-but-event-less `cop.drop` takes and their 8 event-less ids — D151).
     char_rust = by_bank[("Rust", "char_rust")]
     assert all(r["intent"] for r in char_rust), "every shipped Rust clip says what it is for"
-    assert len(char_rust) == 1283
-    # Rust's mission bank ships nothing, so its rows stay blank on purpose
-    assert all(not r["intent"] for r in by_bank[("Rust", "robbers_mission_gen")])
+    # 1,283 minus the `mission.swat_van` slot row, which moved to the mission bank
+    assert len(char_rust) == 1282
+    # Rust's mission bank answers p42: the `mission.swat_van` slot row plus the four
+    # robbers "SWAT van" ids carry the token — the Geralt «SWAT-подкатил!» take ships
+    # through that redirect (owner mapping, 2026-12-13); the rest stay blank vanilla
+    rust_mission = by_bank[("Rust", "robbers_mission_gen")]
+    answered = [r for r in rust_mission if r["intent"]]
+    assert {r["intent"] for r in answered} == {"mission_swat_van"} and len(answered) == 5
+    assert {r["category"] for r in answered} == {"mission.swat_van"}
     # Sydney: every free-text label maps, including the pointer-only `Command` row
     sydney = by_bank[("Sydney", "char_sydney")] + by_bank[("Sydney", "robbers_mission_gen")]
     assert sydney and all(r["intent"] for r in sydney)
@@ -112,8 +118,9 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # Clover carries no categories upstream (no pack ships). Hoxton's vanilla regular_vox rows
     # are classified/linked to Arivus slot categories like Rust/Hila (kind=id, with category/intent);
     # Hoxton bank reference rows may remain unclassified when the vanilla line is ambiguous.
-    assert all(not r["intent"] and not r["category"] for r in by_bank[("Clover", "Clover")])
-    hoxton_all = by_bank[("Hoxton", "Hoxton")] + by_bank[("Hoxton", "regular_vox")]
+    assert all(not r["intent"] and not r["category"]
+               for r in by_bank[("Clover", "robbers_mission_gen")])
+    hoxton_all = by_bank[("Hoxton", "robbers_mission_gen")] + by_bank[("Hoxton", "regular_vox")]
     for r in hoxton_all:
         if r.get("category", "").strip():
             assert r["intent"], r  # classified row carries a token
@@ -302,7 +309,7 @@ def test_the_audit_table_is_generated_and_current():
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert len(rows) > 150
     both = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
-    assert len(both) == 61, "the slots both packs voice"
+    assert len(both) == 68, "the slots both packs voice"
     # a verdict other than `match` has to say why
     assert all(r["note"].strip() for r in rows if r["verdict"] != "match")
     assert {r["verdict"] for r in rows} <= {"match", "sarcasm", "register", "homonym", "mismatch"}

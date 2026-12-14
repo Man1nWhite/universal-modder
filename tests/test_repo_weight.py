@@ -29,22 +29,28 @@ CAP = 25 << 20
 
 #: repo-relative paths (or their split-archive stem) allowed past CAP, each with the reason.
 ALLOWED: dict[str, str] = {
-    "references/voice/Rust-20261204T164847Z-1-001.7z": (
+    "references/voice/Rust.7z": (
         "Owner-designated primary Rust reference WAV archive (char_rust 1,085 + "
-        "robbers_mission_gen 230); see references/README.md."
+        "robbers_mission_gen 230); see README.md."
     ),
-    "references/voice/sydney-20261204T164843Z-1-001.7z": (
+    "references/voice/Sydney.7z": (
         "Owner-designated primary Sydney reference WAV archive (char_sydney 1,078 + "
-        "robbers_mission_gen 232); see references/README.md."
+        "robbers_mission_gen 232); see README.md."
     ),
-    "references/voice/Hila-20261204T164856Z-1-001.7z": (
+    "references/voice/Hila.7z": (
         "Owner-designated primary Hila reference WAV archive (char_hila 887 + "
-        "robbers_mission_gen 202); see references/README.md."
+        "robbers_mission_gen 202); see README.md."
     ),
     "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip": (
         "The id-keyed Hila VO pack: D135 and D139 rebuilt it past the cap on 2026-12-05, and it "
         "stays tracked as the deliverable (D9) that pack_checksum.py and fresh.py verify from "
         "the tree; see docs/audits/2026-12-07-vo-pack-over-cap.md."
+    ),
+    "dist/InGameFolder/InGameFolder.zip": (
+        "The PAYDAY 2 root drop-in bundle (ingame_folder): repacks the seven pack zips this "
+        "README ships for a fresh install -- assets/mod_overrides (Arivus v2, Geralt armour, "
+        "Miranda v3, OfficeSuite over Bunny) plus mods (the three VO packs and the OfficeSuite "
+        "Bunny Forearm Fix) -- so it is the same already-tracked content a second time (~78 MB)."
     ),
 }
 

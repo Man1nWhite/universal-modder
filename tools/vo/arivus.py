@@ -1,7 +1,7 @@
 """Arivus (White) Russian voice over Old Hoxton: paths and the BeardLib text renderers.
 
 Everything in this module is Arivus's own: his takes live in the ledger's Hoxton
-rows, his source archives, and the main.xml / mod.txt / README / lifecycle-hook
+rows, his source folder, and the main.xml / mod.txt / README / lifecycle-hook
 text of his pack. The BeardLib backend in `vo.beardlib` does the trimming and
 packaging from `CONFIG` without knowing whose voice it is.
 """
@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from .config import BeardlibMod  # noqa: E402
 
-SOURCE_ZIP = ROOT / "references/voice/ARIVUS VOICE (PAYDAY 2).zip"
-SOURCE_7Z = ROOT / "references/voice/Arivus 2026.12.12.7z"
-SOURCE_7Z_2 = ROOT / "references/voice/Arivus 2026.12.12 2.7z"
+#: the purpose-authored takes, loose under references/voice/Arivus (the recording
+#: archives were unpacked here and deleted on 2026-12-13; one folder per character)
+SOURCE_DIR = ROOT / "references/voice/Arivus"
 LEDGER = ROOT / "voice_lines_vox/big_table_hoxton.csv"
 DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip"
 
@@ -191,8 +191,7 @@ Install (pick ONE folder - do not install in both at once)
 
 Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots + direct callouts; {num_events} event redirects)
 -----------------------------------------------------------------------------------------------------------------------------------
-  - Purpose-authored Arivus Russian takes from `ARIVUS VOICE (PAYDAY 2).zip`,
-    `Arivus 2026.12.12.7z`, and `Arivus 2026.12.12 2.7z`.
+  - Purpose-authored Arivus Russian takes from `references/voice/Arivus/`.
   - `<random>` selects one member of each multi-take pool per trigger.
   - Uncovered Hoxton lines remain vanilla Hoxton audio.
   - Other heisters are untouched even when posting an event also redirected for Old Hoxton.
@@ -203,8 +202,8 @@ Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 
 Build
 -----
-`python3 tools/build_vo_mod.py --mod arivus` (requires the Arivus source archives in
-`references/voice/`).
+`python3 tools/build_vo_mod.py --mod arivus` (requires the Arivus source folder
+`references/voice/Arivus/`).
 """
 
 
@@ -268,8 +267,7 @@ CONFIG = BeardlibMod(
     ledger_csv=LEDGER,
     takes_csv=LEDGER,  # D151: derived
     out_zip=DEFAULT_OUT,
-    source_zip=SOURCE_ZIP,
-    zip_encoding="utf-8",
+    source_dir=SOURCE_DIR,
     mod_folder=MOD_FOLDER,
     mod_name=MOD_NAME,
     prefix="rb5",
@@ -282,5 +280,4 @@ CONFIG = BeardlibMod(
     render_lua=render_sound_fix_lua,
     language="ru",
     afilter="acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=6dB",
-    extra_source_archives=(SOURCE_7Z, SOURCE_7Z_2),
 )

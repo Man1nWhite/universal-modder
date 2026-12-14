@@ -167,7 +167,7 @@ def test_no_tracked_document_sends_renders_to_build() -> None:
     """
     record = REPO / "docs" / "pd2-las" / "DECISIONS.md"
     offenders = []
-    for path in sorted((REPO / "docs").rglob("*.md")) + [REPO / "tools" / "README.md"]:
+    for path in sorted((REPO / "docs").rglob("*.md")) + [REPO / "README.md"]:
         if path == record:
             continue
         text = path.read_text(encoding="utf-8")

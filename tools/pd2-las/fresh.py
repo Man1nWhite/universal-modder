@@ -61,10 +61,14 @@ BUILDERS = {
     "miranda_v3": ["tools/build_miranda_v3_mod.py"],
     # The icon bundle: unpacks the owner-edited icons of references/ (D140); reads no other pack.
     "head_icons": ["tools/build_head_menu_icons.py"],
+    # Repacks the seven pack zips above into the PAYDAY 2 root drop-in; reads those zips.
+    "ingame_folder": ["tools/build_ingame_folder.py"],
 }
 
 #: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
-BUILDER_DEPS: dict[str, tuple[str, ...]] = {}
+BUILDER_DEPS: dict[str, tuple[str, ...]] = {
+    "ingame_folder": ("bunny", "xps_heads", "miranda_v3", "voices_stream", "voices_arivus", "voices_geralt"),
+}
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"
 #: Numeric code paths for `matrix`: environment variables that numpy, OpenBLAS

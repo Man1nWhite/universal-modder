@@ -124,8 +124,10 @@ def load_character_inventory(character: str) -> list[dict[str, str]]:
 
     rows = [r for r in ledger_mod.read_ledger(LEDGERS[character])
             if r["kind"] == "id" and r["member_path"].strip()]
-    rows.sort(key=lambda r: (r["archive_folder"], int(r["stream_id"])))
-    return [{"id": r["stream_id"], "archive_folder": r["archive_folder"],
+    # the archive's folder is the member path's parent (the ledger dropped `archive_folder`)
+    folder = lambda r: r["member_path"].replace("\\", "/").rsplit("/", 1)[0]  # noqa: E731
+    rows.sort(key=lambda r: (folder(r), int(r["stream_id"])))
+    return [{"id": r["stream_id"], "archive_folder": folder(r),
              "member_path": r["member_path"]} for r in rows]
 
 

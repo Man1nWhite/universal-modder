@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt voices_arivus head_icons voices_tables all fresh test green
+.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt voices_arivus head_icons ingame_folder voices_tables all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -68,11 +68,15 @@ voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust
 head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of the three head packs as .dds -> dist/Icons/
 	$(call BUILD,tools/build_head_menu_icons.py)
 
+# Repacks the seven pack zips above (no rebuild), so it runs last in `all`.
+ingame_folder:  ## InGameFolder: the four asset packs under assets/mod_overrides and the three VO packs plus the Bunny forearm fix under mods -> dist/InGameFolder/
+	$(call BUILD,tools/build_ingame_folder.py)
+
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
 
-all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_arivus voices_geralt head_icons  ## every tracked pack
+all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_arivus voices_geralt head_icons ingame_folder  ## every tracked pack
 
 fresh:      ## every tracked pack built again in a copy of the tree and compared with its tracked sha256, no tolerance
 	cd "$(ROOT)" && $(PY) $(HERE)/fresh.py check

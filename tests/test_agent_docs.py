@@ -22,10 +22,10 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 PD2 = REPO / "tools" / "pd2-las"
 #: what an agent is sent to; the cut rule and these tests apply to them
-AGENT_DOCS = ["AGENTS.md", "GEMINI.md", "README.md", "docs/pd2-las/HANDOFF.md", "tools/README.md",
-              "tools/pd2-las/README.md", "tools/pd2-port/README.md"]
+AGENT_DOCS = ["AGENTS.md", "GEMINI.md", "README.md", "docs/pd2-las/HANDOFF.md",
+              "tools/pd2-port/README.md"]
 #: these also name packs and tools
-OTHER_DOCS = ["CONTRIBUTING.md", "references/README.md"]
+OTHER_DOCS = ["CONTRIBUTING.md"]
 #: bytes of AGENTS.md, which every harness loads whole at the start of every session
 START_BUDGET = 5000
 #: bytes of `make status`, one JSON object an agent reads whole. Pack names come from
@@ -245,6 +245,6 @@ def test_tag_pushes_rebuild_packs_and_active_docs_do_not_pin_the_pack_count():
     condition = workflow["jobs"]["packs"]["if"]
     assert "refs/tags/" in condition and "refs/heads/main" in condition
     for rel in ("docs/ci.md", "docs/pd2-las/DECISIONS.md",
-                "tools/pd2-las/README.md", ".github/workflows/test.yml"):
+                "README.md", ".github/workflows/test.yml"):
         text = (REPO / rel).read_text()
         assert not re.search(r"\b(?:all|every)\s+(?:seven|8|7)\s+(?:tracked\s+)?(?:packs|ZIPs|zips)\b", text), rel

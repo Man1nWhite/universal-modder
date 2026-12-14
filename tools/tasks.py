@@ -44,6 +44,8 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "voices_geralt": (["{py}", "tools/build_vo_mod.py", "--mod", "geralt"], "Geralt_VO_over_Rust -> dist/Geralt/"),
     "head_icons": (["{py}", "tools/build_head_menu_icons.py"],
                    "Head_Menu_Icons -> dist/Icons/ (the head packs' owner-edited menu icons as .dds)"),
+    "ingame_folder": (["{py}", "tools/build_ingame_folder.py"],
+                      "InGameFolder -> dist/InGameFolder/ (the PAYDAY 2 root drop-in: assets/mod_overrides + mods)"),
     "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
     "miranda_v2": (["{py}", "tools/build_miranda_v2_mod.py"],
@@ -60,10 +62,10 @@ TASKS: dict[str, tuple[list[str], str]] = {
 
 #: targets that write a pack and are therefore logged to build/pd2-las/<target>.log
 BUILDERS = {"bunny", "xps_heads", "miranda_v2", "miranda_v3", "heads_v2", "voices_stream", "voices_arivus", "voices_geralt",
-            "head_icons"}
+            "head_icons", "ingame_folder"}
 #: `all` is the Makefile's list of every tracked pack
 ALL = ["bunny", "heads_v2", "xps_heads", "miranda_v2", "miranda_v3", "voices_stream", "voices_arivus", "voices_geralt",
-       "head_icons"]
+       "head_icons", "ingame_folder"]
 
 def python() -> str:
     """The pinned venv interpreter when the environment exists, else this one."""

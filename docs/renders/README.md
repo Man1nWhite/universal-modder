@@ -17,7 +17,7 @@ Legacy render folders (`docs/previews/`, `docs/pd2-las/renders/`, and loose imag
 ## Regenerate the offline sheets
 
 From the repository root, after preparing the environment described in
-[`tools/pd2-las/README.md`](../../tools/pd2-las/README.md):
+[`README.md`](../../README.md):
 
 ```sh
 .venv/bin/python tools/render_mod_previews.py            # the tracked packs and the tree index

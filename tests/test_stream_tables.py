@@ -140,8 +140,7 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
         assert not (ROOT / stale).exists(), f"{stale} is gone; documents must not cite it"
 
     docs = [
-        ROOT / "tools" / "README.md",
-        ROOT / "voice_lines_vox" / "README.md",
+        ROOT / "README.md",
         ROOT / "docs" / "pd2-las" / "DECISIONS.md",
     ]
     for path in docs:

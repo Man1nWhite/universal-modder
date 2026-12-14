@@ -35,17 +35,17 @@ DIR = ROOT / "voice_lines_vox" / "packs" / "hila_miranda"
 RATE = 44100
 #: below 4 kHz is voice, above it is a fricative: "sh" is 65-85% high, "n" is 0%
 HF_BAND = (4000, 9000)
-#: the source files the current picks cut from (three archives, matched by file name)
+#: the source files the current picks cut from (one folder per character, matched by file name)
 SOURCES = (
-    "Mira-civ.down.mp3",                       # civ.down take 1
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-19-21-[calling-out-concentrated]Hey!.mp3",     # call_teammate.hey_you take 1
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-19-21-[calling-out-concentrated]Hey!(1).mp3",  # call_teammate.hey_you take 2
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d.mp3",     # cop.hands take 1
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d(1).mp3",  # cop.hands take 2
-    "Mira-civ.nophone.mp3",                    # civ.nophone
-    "Mira-Hoxton.mp3",                         # call_teammate.hoxton take 1
-    "Mira-Hoxton (2).mp3",                     # call_teammate.hoxton take 2
-    "Mira-Rust.mp3",                           # call_teammate.rust take 1
+    "civ.down.1.civ.down.mp3",                 # civ.down take 1
+    "call_teammate.hey_you.1.Hey!.mp3",        # call_teammate.hey_you take 1
+    "call_teammate.hey_you.2.Hey!(1).mp3",     # call_teammate.hey_you take 2
+    "cop.hands.1.\u201cHands-up!\u201d.mp3",          # cop.hands take 1
+    "cop.hands.2.\u201cHands-up!\u201d(1).mp3",       # cop.hands take 2
+    "civ.nophone.1.civ.nophone.mp3",           # civ.nophone
+    "call_teammate.hoxton.1.Hoxton.mp3",       # call_teammate.hoxton take 1
+    "call_teammate.hoxton.2.Hoxton (2).mp3",   # call_teammate.hoxton take 2
+    "call_teammate.rust.1.Rust.mp3",           # call_teammate.rust take 1
 )
 
 
@@ -57,20 +57,12 @@ def _pick(slot: str) -> dict:
 
 @pytest.fixture(scope="module")
 def decode_source(tmp_path_factory):
-    """`filename -> mono 44.1 kHz float samples`, unpacked from the tracked archives."""
-    import py7zr
-
-    archives = [archive for archive, _suffix in hila.CONFIG.archives]
-    for archive in archives:
-        if not archive.is_file():
-            raise AssertionError(f"{archive.relative_to(ROOT)} is tracked; it is missing here")
-    out = tmp_path_factory.mktemp("hila_src")
-    for archive in archives:
-        with py7zr.SevenZipFile(archive) as z:
-            names = z.getnames()
-            targets = [n for n in names if any(n.endswith(stem) for stem in SOURCES)]
-            if targets:
-                z.extract(path=str(out), targets=targets)
+    """`filename -> mono 44.1 kHz float samples`, read from the tracked source folder."""
+    source_dir = hila.CONFIG.source_dir
+    for name in SOURCES:
+        if not (source_dir / name).is_file():
+            raise AssertionError(
+                f"{source_dir.relative_to(ROOT)}/{name} is tracked; it is missing here")
 
     ff = clips.ffmpeg_bin()  # raises: imageio-ffmpeg is a pinned build dependency
 
@@ -78,10 +70,10 @@ def decode_source(tmp_path_factory):
 
     def decode(name: str) -> np.ndarray:
         if name not in cache:
-            hits = [p for p in out.rglob("*") if p.is_file() and p.name == name]
-            assert hits, f"{name} is not in any source archive"
+            path = source_dir / name
+            assert path.is_file(), f"{name} is not in the source folder"
             raw = subprocess.run(
-                [ff, "-v", "quiet", "-i", str(hits[0]), "-ac", "1", "-ar", str(RATE),
+                [ff, "-v", "quiet", "-i", str(path), "-ac", "1", "-ar", str(RATE),
                  "-f", "s16le", "-"], check=True, capture_output=True).stdout
             cache[name] = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
         return cache[name]

@@ -461,7 +461,8 @@ def _minimal_stream_cfg(tmp_path, ledger_rows=None):
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    return replace(CONFIGS["hila"], ledger_csv=ledger_csv, archives=(), extra_banks=(),
+    return replace(CONFIGS["hila"], ledger_csv=ledger_csv, source_dir=tmp_path,
+                   extra_banks=(),
                    out_zip=tmp_path / "pack.zip",
                    install="mod", bank="soundbanks/streamed/test", manifest_name="manifest.csv",
                    render_mod_txt=lambda: "mod", render_main_xml=lambda: "<mod/>",
@@ -510,7 +511,7 @@ def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeyp
     pick = {"source_ogg": "nested/clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
     monkeypatch.setattr(stream, "load_picks", lambda c: {"slot": [pick]})
     monkeypatch.setattr(clips, "ffmpeg_bin", lambda: "ffmpeg")
-    monkeypatch.setattr(stream, "cut_clip", lambda *a, **kw: ((a[5] / "clip.ogg"), 0.0, 1.0))
+    monkeypatch.setattr(stream, "cut_clip", lambda *a, **kw: ((a[4] / "clip.ogg"), 0.0, 1.0))
     monkeypatch.setattr(clips, "pcm_mono", lambda *a, **kw: np.zeros(1, dtype=np.int16))
     monkeypatch.setattr(stream.wwise_ima, "encode", lambda pcm, channels: b"encoded")
     monkeypatch.setattr(stream.wwise_ima, "read", lambda blob: (1, stream.wwise_ima.SAMPLE_RATE, b"\0\0"))
@@ -520,8 +521,8 @@ def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeyp
         assert "mod/soundbanks/streamed/test/1.stream" in z.namelist()
 
 
-def test_source_dir_reports_clips_missing_from_both_it_and_absent_archives(monkeypatch, tmp_path):
-    cfg = replace(_minimal_stream_cfg(tmp_path), archives=((tmp_path / "missing.7z", ".ogg"),))
+def test_source_dir_reports_clips_missing_from_the_source_folder(monkeypatch, tmp_path):
+    cfg = _minimal_stream_cfg(tmp_path)
     source = tmp_path / "source"
     source.mkdir()
     pick = {"source_ogg": "nested/clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
@@ -592,11 +593,9 @@ def test_only_the_stream_pack_ships():
 
 
 def test_the_pieces_manifest_matches_the_picks_deterministically():
-    """`manifest_rows` is deterministic and resolves every curated pick against the archives."""
-    pytest.importorskip("py7zr", reason="the picks are resolved against the archive listing")
-    oggs = []
-    for member_archive, suffix in hila.CONFIG.archives:
-        oggs += clips.list_7z_members(member_archive, suffix)
+    """`manifest_rows` is deterministic and resolves every curated pick against the source folder."""
+    oggs = [(p.stat().st_size, p.name, p.name)
+            for p in sorted(hila.CONFIG.source_dir.glob("*.mp3"))]
     rows = hila.manifest_rows(hila.load_cuts(), hila.load_picks(), oggs, hila.load_splits())
     assert len(rows) == 1 + sum(len(v) for v in hila.load_picks().values())
     assert rows == hila.manifest_rows(hila.load_cuts(), hila.load_picks(), oggs, hila.load_splits())

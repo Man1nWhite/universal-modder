@@ -107,9 +107,9 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 198, "slots": 66,
+    "geralt": {"rows": 197, "slots": 66,
                "pools": {
-                   "assault.incoming": 4, "assault.ready": 2, "assault.retreat": 2,
+                   "assault.incoming": 3, "assault.ready": 2, "assault.retreat": 2,
                    "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
@@ -220,49 +220,56 @@ def test_hila_rows_join_the_shared_event_table():
     assert sum(len(v) for v in picks.values()) == len(rows)
 
 
-def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
+def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     cfg = geralt.CONFIG
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
-    assert cfg.source_zip.name == "Geralt-Over-Rust VO v2.zip"
-    assert len(table.rows) == 198
+    # the recording archive was unpacked into one folder per character (2026-12-13)
+    assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
+    assert len(table.rows) == 197
 
-    import zipfile
-
-    with zipfile.ZipFile(cfg.source_zip, "r", metadata_encoding=cfg.zip_encoding) as zf:
-        archive_mp3s = {n for n in zf.namelist() if n.lower().endswith(".mp3")}
-    assert len(archive_mp3s) == 187
+    archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
+    assert len(archive_mp3s) == 189
     table_sources = {r["source_file"] for r in table.rows}
-    # every referenced source is a real archive member
+    # every referenced source is a real file of the folder
     assert table_sources <= archive_mp3s
-    # two archive files are present but not yet mapped to a slot row
+    # five files of the folder are not referenced by `char_rust`: the two that never mapped,
+    # the two old-batch civ.down variants the flatten kept, and the SWAT take — it now ships
+    # from the mission bank's `mission.swat_van` row (2026-12-13). The four that no ledger
+    # row names carry the `unmapped.` prefix (2026-12-14 rename).
     assert archive_mp3s - table_sources == {
-        "Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
-        "Геральт-civ.down (5).mp3",
+        "unmapped.Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
+        "unmapped.Геральт-civ.down (3).mp3",
+        "unmapped.Геральт-civ.down (4).mp3",
+        "unmapped.Геральт-civ.down (5).mp3",
+        "mission.swat_van.1.SWAT-подкатил!.mp3",
     }
-    # source files intentionally reused across slots (alias/redirect coverage reuse)
+    # source files intentionally reused across slots (alias/redirect coverage reuse);
+    # each keeps one name, taken from its first citing row (2026-12-14 rename)
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
     assert reused == {
-        "Геральт-2026-12-09-23-39-[Calling-out,-pissed]-Осторожно.mp3",
-        "Геральт-2026-12-09-23-41-[Calling-out,-pissed-yet-confident]-Прочь!.mp3",
-        "Геральт-2026-12-09-23-43-[Calling-out,-pissed-yet-confident]-Давай-же!.mp3",
-        "Геральт-2026-12-09-23-44-[Calling-out,-pissed-yet-confident]-Здесь!.mp3",
-        "Геральт-2026-12-09-23-58-[Calling-out-confident]-Нашел!.mp3",
-        "Геральт-2026-12-10-08-47-[Calling-out-with-pride]-Давай-дальше! (1).mp3",
-        "Геральт-2026-12-10-08-47-[Calling-out-with-pride]-Давай-дальше!.mp3",
-        "Геральт-civ.dontmove (2).mp3",
-        "Геральт-downed.want_fight.mp3",
-        "Геральт-move.generic.mp3",
+        "caution.watch.1.Осторожно.mp3",
+        "civ.dontmove.1.civ.dontmove (2).mp3",
+        "downed.want_fight.1.downed.want_fight.mp3",
+        "inspire.run.1.Давай-же!.mp3",
+        "move.go.1.Прочь!.mp3",
+        "move.go.2.Давай-дальше! (1).mp3",
+        "move.go.3.Давай-дальше!.mp3",
+        "move.this_way.1.move.generic.mp3",
+        "spot.place.1.Здесь!.mp3",
+        "spot.place.2.Нашел!.mp3",
     }
-    assert all("Geralt-Over-Rust VO v2.zip" in r["note"] for r in table.rows)
+    assert all("references/voice/Geralt" in r["note"] for r in table.rows)
     assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
-    assert sum("-2026-" in r["source_file"] for r in table.rows) == 101
+    # (the session dates left the filenames in the 2026-12-14 rename: the names now read
+    # <slot>.<take_index>.<text>, so a "-2026-" count no longer means anything)
 
     slot_events = takes.load_slot_events()
     # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as
     # BeardLib callout groups (the event v51 they answer is a group, not a numeric id)
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len(slot_rows) == 143
-    # `loot.secured` still has four takes, so the distinct shared-slot count does not move
+    # 143 minus the `mission.swat_van` take, reclassified into the mission bank (2026-12-13);
+    # `assault.incoming` keeps its other three takes, so the distinct slot count does not move
+    assert len(slot_rows) == 142
     assert len({r["slot"] for r in slot_rows}) == 66
     # ... and the three that left it became callout rows, so the callout pools all keep their size
     assert len(table.callouts) == 55
@@ -290,6 +297,10 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
         assert primary["take_index"] == "1"
+        if not primary["event_ids"]:
+            # phrase-matrix retirement (cop.drop, civ.nophone) or an EXCLUSIONS take
+            # (the drop.body shout): the pool keeps its rows, ships no redirect
+            continue
         expected_events = slot_events[slot]
         assert primary["event_ids"] == "|".join(expected_events)
         assert {r["event_ids"] for r in by_intent[slot]} == {primary["event_ids"]}
@@ -306,7 +317,8 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
     # pinned total redirect count (Geralt slot+callout routes)
-    assert len(redirected) == 169
+    # 168: s13 (drop.body) left the map when the shouting take was excluded (EXCLUSIONS)
+    assert len(redirected) == 168
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -617,3 +629,72 @@ def test_the_inspire_surge_take_is_not_a_revive_hold():
     holds = [r["clip_text"] for r in rows if r["slot"] == "revive.hold"]
     assert not any("Pull yourself together" in t for t in holds)
     assert len(holds) == 4
+
+
+def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
+    """The owner's standing exclusions: no свинопасс take ships, no shout on a stealth slot.
+
+    The superseded `GERALT VOICE (PAYDAY 2).zip` holds a `Геральт-civ.down.mp3` that transcribes
+    to "А ну, свинопасы! Живо на землю!" — that archive feeds no ledger row, and no ledger may
+    ever carry the word. The bodybag callouts «Мешки тут!» / «Мешки здесь!» are `[Calling-out]`
+    takes filed on `drop.body` (s13), which fires while the crew is still in stealth: they are
+    declared in `pack_slots.EXCLUSIONS`, their rows keep provenance, and they carry no
+    `event_ids`, so `load_takes(beardlib=True)` drops them and the pack ships vanilla for s13.
+    """
+    from vo.pack_slots import EXCLUSIONS
+
+    ledgers = {"rust_geralt": geralt.CONFIG.takes_csv,
+               "arivus_hoxton": CONFIGS["arivus"].takes_csv}
+    for table, entries in EXCLUSIONS.items():
+        with ledgers[table].open(newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        for (slot, source), reason in entries.items():
+            hits = [r for r in rows if r["source_file"] == source]
+            assert hits, f"{table}: excluded recording missing from the ledger: {source}"
+            for r in hits:
+                assert r["category"] == slot, (source, r["category"])
+                assert r["event_ids"] == "", source
+                assert r["state"] in {"event-less (unshipped)",
+                                      "recorded (no event, unshipped)"}, (source, r["state"])
+                assert not r["route"], source
+                assert reason in r["notes"], source
+
+    for name in ("clover", "hila", "hoxton", "rust", "sydney"):
+        text = (ROOT / "voice_lines_vox" / f"big_table_{name}.csv").read_text(
+            encoding="utf-8-sig").lower()
+        assert "свинопас" not in text, f"big_table_{name}.csv carries the свинопасс line"
+        assert "geralt voice (payday 2)" not in text, \
+            f"big_table_{name}.csv sources the superseded GERALT VOICE archive"
+
+
+def test_phrase_proven_refiles_carry_their_destination_slot():
+    """The whisper line decides the slot, not the category copy it inherited.
+
+    The Heister Voice IDs sheet maps a phrase to its event; where that event belongs to a
+    slot the Arivus pack ships, the Hoxton row follows it — `Time to go` answers g17 on
+    `move.go` (not p24 on `assault.retreat`), `Hurry` answers g09 on `inspire.run`, and a
+    vanilla `Move`/`Move it` answers p14|p16 on `inspire.move`.
+    """
+    with CONFIGS["arivus"].takes_csv.open(newline="", encoding="utf-8-sig") as f:
+        rows = [r for r in csv.DictReader(f) if r["kind"] == "id"]
+    by_stream = {r["stream_id"]: r for r in rows}
+    refiled = [r for r in rows
+               if r["category"] in {"move.go", "inspire.run", "inspire.move"}
+               and r["whisper_line"] in {"Time to go", "Time to go!", "Hurry",
+                                         "Move", "Move it", "Move it!"}]
+    assert len(refiled) == 15, sorted(r["stream_id"] for r in refiled)
+    for r in refiled:
+        want = {"Time to go": ("move.go", "g13|g17", "arivus_move_go_1"),
+                "Time to go!": ("move.go", "g13|g17", "arivus_move_go_1"),
+                "Hurry": ("inspire.run", "g09", "arivus_inspire_run_1"),
+                "Move": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+                "Move it": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+                "Move it!": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+               }[r["whisper_line"]]
+        assert (r["category"], r["event_ids"], r["sound_id"]) == want, r["stream_id"]
+        assert r["slot_event_ids"] == want[1]
+        assert r["route"] == "beardlib"
+    # and a phrase-proven event rides along on the slot it could not move to
+    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
+               for r in rows)
+    assert by_stream  # keeps the local used

@@ -7,8 +7,8 @@ It does not cover the third-party material the repository carries:
 
 | Where | What | Whose |
 |---|---|---|
-| `references/` | Source character and reference mod archives (Capcom, EA/BioWare, CD Projekt, Valve/L4D2, community mods) | Their creators; see the per-archive table in [`references/README.md`](references/README.md), which names the origin of every archive |
-| `dist/` | Built pack ZIPs containing game-derived meshes, textures, materials and voice lines | The respective game studios and the community modellers credited in `references/README.md` |
+| `references/` | Source character and reference mod archives (Capcom, EA/BioWare, CD Projekt, Valve/L4D2, community mods) | Their creators; see the per-archive table in [Source and reference archives](README.md#source-and-reference-archives), which names the origin of every archive |
+| `dist/` | Built pack ZIPs containing game-derived meshes, textures, materials and voice lines | The respective game studios and the community modellers credited in `README.md` |
 | `docs/renders/`, `docs/media/` | Archived screenshots and software renders of that game content | Their creators/uploaders; each capture folder's `README.md`/`manifest.json` records provenance |
 | `voice_lines_vox/` | Voice-line tables derived from the packs above | The respective rights holders |
 

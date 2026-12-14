@@ -1,3 +1,200 @@
+## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle
+
+**The ask.** "Create a new `InGameFolder.zip` in `dist/` — a drop-into-the-PAYDAY-2-root
+archive" with `assets/mod_overrides/` holding the four asset packs (`Arivus_over_Hoxton_v2`,
+`Geralt_Armor_over_Rust`, `Miranda_over_Hila_v3`, `OfficeSuite_over_Bunny`) and `mods/` holding
+the three VO mods (`Arivus_VO_over_Old_Hoxton`, `Geralt_VO_over_Rust`,
+`Miranda_Lawson_VO_over_Hila_Stream`), plus: "In `OfficeSuite_over_Bunny.zip` there is one
+folder with forearm fix — it should go to `mods`."
+
+**`dist/InGameFolder/InGameFolder.zip`** (1,546 entries, 78,709,903 bytes) is a pure repack of
+the seven tracked pack zips by the new `tools/build_ingame_folder.py` (make `ingame_folder`):
+each source zip's own top folder lands under `assets/mod_overrides/` (asset packs) or `mods/`
+(VO packs), and `OfficeSuite over Bunny/OfficeSuite Bunny Forearm Fix/` is lifted out of the
+OfficeSuite pack to `mods/OfficeSuite Bunny Forearm Fix/` — its `mod.txt` hooks SuperBLT
+(`blackmarkettweakdata`) and its README says to copy that folder into `mods/`, so the fix now
+installs where it belongs instead of inside an `assets/` outfit. Entries replay their source
+timestamp, attributes and compression, so unchanged inputs rebuild the bundle byte-identical
+(verified: `82f49719c51be91563…`). The builder enters `determinism.enter` like every other
+builder and writes its sidecar through `pack_checksum.write_pack_checksum`.
+
+**One table, everything else follows.** `packs.py` gained `Pack("InGameFolder",
+"InGameFolder", "ingame_folder", …)`; the Makefile rule, `tools/tasks.py`
+(`TASKS`/`BUILDERS`/`all`), `fresh.py` `BUILDERS` (with `BUILDER_DEPS` on the six packs it
+re-reads), the README pack table and `test_repo_weight`'s allowlist (the same ~78 MB of
+already-tracked content a second time) all derive from or sit beside that entry.
+`test_dist_layout`/`status`/`dist_paths` needed no edit — they walk the table. The stale
+`test_the_build_targets_are_the_ones_make_logs` literal was brought up to date (it had been
+missing `voices_arivus` since that target landed), so that baseline failure is gone.
+
+## 2026-12-14 — the ledgers cut to 49 standardized columns, sheet rows to a side file, take files renamed
+
+**The ask.** "Give me ideas to optimize columns and rows, but still keep structure standardized
+between all big tables. Something like Multiple takes = multiple rows, not `mp3; mp3; mp3`. And
+do we actually need all columns." + "important info for my read should be closer to the left side.
+Less important like clip timing - to the right" + "you can rename everything in references/voice
+as you see fit" (eleven answers in two ask_user rounds plus one).
+
+**65 → 49 columns, one identical header on all five ledgers** (`ledger.py FIELDS`, `--check`
+green). Dropped: `mp3` (was `source_file` with 0 diffs), `channels` (always 1), `status` (only
+`replaced_tts`), `words` (derivable; `hila.load_cuts` derives `len(cut_line.split())`), the
+sheet-era slot stats `uses`/`score`/`slot_category`/`slot_clip_text`, `archive_folder` (it is
+`member_path`'s parent; `transcribe_rust_whisper` derives it), and the five folds-and-notes
+columns `rationale`/`event_note`/`vorbis_note`/`correction_evidence`/`sheet_needs_review` —
+each folded into `notes` as a labelled ` | `-separated segment, read back with
+`ledger.folded()`. `archive` renamed `ref`; the 7 hila sheet columns became `sheet_id` +
+`sheet_text` (`speech | category | note`, split by `ledger.sheet_parts()`). Order is the
+approved six groups left→right: identity, the words, shipping/binding, decisions, provenance,
+and files/timing/ASR numbers deliberately far right.
+
+**Mirror rows dropped (Q1).** Rust/Hoxton `kind=id` rows no longer restate their pool's
+`t_start`/`t_end`/`verdict`/clip+Whisper stats (1,682 list-cells gone with the column); they
+keep `take_index` + `source_file` as the binding pointer. Hila's id rows are the primary
+per-id take record (ids within a slot bind different takes — 184 (slot,take) pairs exist only
+on id rows) and keep theirs. No (id,take) explosion: pools rotate takes at runtime.
+
+**Sheet rows to `references/sheets/community_inventory.csv`.** The 1,379 `kind=sheet` rows
+(Clover 1,377 + Hila 2) left the ledgers: 7,872 → 6,493 rows. The side file keeps
+`heister, bank, stream_id, community_line, sheet_note, sheet_needs_review`; the per-id sheet
+links stay on the ledgers as `sheet_id`/`sheet_text`.
+
+**Take files renamed (Q7, the owner's scheme).** Every cited file in
+`references/voice/{Geralt,Miranda,Arivus}/` is now `<slot>.<take_index>.<text>.<ext>` — the
+original filename's line text after the heister/session/style prefixes, e.g.
+`mission.swat_van.1.SWAT-подкатил!.mp3` — 617 assigned; the 18 files that feed more than one
+slot keep the name of their first citing row (Q11); the 119 files no ledger row cites are
+`unmapped.<original>` (Q8). Split archives renamed `Rust.7z.001–.003`, `Hila.7z.001–.002`,
+`Sydney.7z.001–.003` (same bytes; `Clover`/`Hoxton` were already clean). No rename manifest —
+git history is the record (Q10); `pack_slots.EXCLUSIONS`/`MOVES`/`SINGLE_MOVES` keys and every
+test pin follow the new names.
+
+**Consumers and rebuild.** `as_takes_table`/`takes_of`/`beardlib`/`hila.load_splits` read
+`source_file` only; `load_cuts` sources `words`/`vorbis`/`correction` from the fold; README and
+`REFERENCE.md` §4 rewritten (6,493 rows / 49 columns / side file / archive table);
+`intent_audit.csv` regenerated (unchanged — sheet rows never fed it); the three VO packs
+rebuilt (`Miranda …44c8a7eb299c`, `Arivus …85769d1d1990`, `Geralt …b0210ae5fe63`); also fixed
+the five `load_takes(CFG.takes_csv)` call sites in `test_vo_beardlib_pack.py` that needed
+`beardlib=True` (they had only ever run without `lupa`, which the restarted sandbox now has).
+Suite: 1,199 passed, 23 skipped, 6 failed — the four known baseline failures plus
+`test_repo_weight`'s two HEAD-reading checks, which go green when this commit lands.
+
+## 2026-12-13 — one folder per character, the take archives deleted, three line-facts fixed
+
+**The ask.** "I want voice_src folders in references/voice. And only single folder for
+characters. Delete archives. I want pack to be build form voice files directly. And change big
+tables accordingly. You can remove unnecessary information, but big tables should always be
+standardized" — plus the three line-facts: "SWAT-подкатил! = mission_swat_van", "ЛОЛСАМ! =
+Лоусон!", "А ревоз! = Аривус".
+
+**One folder per character.** The ten take archives were unpacked into
+`references/voice/Geralt/`, `references/voice/Miranda/` and `references/voice/Arivus/`
+(one flat folder each; on a basename collision the v2 bytes win — proven on
+`Геральт-civ.down.mp3`) and `git rm`'d: 189 / 253 / 294 files. The five reference split
+archives stay. The builds read the folders: `StreamMod.source_dir` / `BeardlibMod.source_dir`
+replace the `archives=` tuples (the zipfile/py7zr extraction left `clips.py`),
+`hila.refresh_pieces` globs `MIRA_DIR`, `status.INPUTS` checks existence. Ledger `archive`
+values and prose citations now name the folders (2,465 rust + 2,003 hila + 186 hoxton
+replacements), and `tests/test_voice_files.py` pins every `source_file` inside its folder.
+
+**The three line-facts, applied as fixes.** (a) The Geralt «SWAT подкатил!» take moved from
+slot `assault.incoming` to a new `mission.swat_van` slot row (bank `robbers_mission_gen`,
+event p42, `geralt_mission_swat_van_1`); assault's takes renumber 2..4 → 1..3 (`pools()`
+forbids gaps), its 7 id rows mirror the new take 1, and the four robbers "SWAT van" ids
+(49427850, 94448810, 430706044, 538932589) ship the take instead of staying vanilla:
++1 slot row, +4 shipped ids, +1 event redirect (169 → 170), 840 shipped ids. (b) «ЛОЛСАМ!» →
+«Лоусон!» and (c) «А ревоз!» → «Аривус!» on the two callout takes and the nine
+`call_teammate.hoxton` pool lines; the raw ASR transcripts stay as evidence and the two
+verdicts go MATCH → DIFFERS with ear-confirmed notes. `intent_audit.csv` regenerated.
+
+**Standardization held.** The ledgers stay the 65-column standard (`ledger.py --check` green),
+the packs rebuilt byte-differentially (arivus/gertalt README text, geralt main.xml + the
+mission redirect), and the suite is back at the four known baseline failures.
+
+## 2026-12-13 — voice_src: the three packs' takes, extracted for pruning
+
+**The ask.** "Extract all voice files to the git — by Geralt, Miranda, Arivus — that way we
+can delete unwanted tracks."
+
+**What landed.** `tools/extract_voice_src.py` mirrors every audio member of the three packs'
+recording archives into `voice_src/<Character>/<archive>/` — Geralt (the superseded
+`GERALT VOICE (PAYDAY 2).zip` + `Geralt-Over-Rust VO v2.zip`, cp866 names decoded), Miranda
+(`LAWSON VOICE` + the four `Mira …` batches), Arivus (`ARIVUS VOICE` + the two
+`Arivus 2026.12.12` batches): **770 files, 24 MB**, Cyrillic names intact. The reference
+archives (Hila/Rust/Sydney sheet WAVs, Hoxton/Clover) stay archive-only — they are supplied
+references, not pack takes.
+
+**Prune flow.** Delete a take with `git rm voice_src/…`, then drop its ledger row and repack;
+the extraction refills missing files only, so a deletion survives a re-run (`--force` restores).
+`tests/test_voice_src.py` pins the mirror member-for-member (770) and names the path whenever
+the archive still holds what `voice_src/` lost — a deletion becomes a decision, not an accident.
+
+## 2026-12-13 — the old exclusions and the phrase-proven re-link
+
+**The ask.** "Remap all files with the old exclusions — no свинопасс, no shouting at stealth
+(be it marking camera, guards or placing bodybags) — then redo the dists to implement changes."
+
+**свинопасс, located by transcription.** The word is nowhere in the repo, so all517 Russian
+candidate takes were run through whisper.cpp (`build/asr/`, ggml-small-q5_1): exactly two hits,
+both `Геральт-civ.down.mp3` / `Геральт-civ.down (5).mp3` saying "А ну, свинопасы! Живо на землю!".
+Neither ships — the first lives only in the superseded `GERALT VOICE (PAYDAY 2).zip` (no ledger
+row), the second is one of the two v2 archive files pinned as unmapped by
+`tests/test_vo_takes.py`. `test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass`
+now keeps all three facts true.
+
+**No shout on a stealth slot.** `drop.body` (s13) fires while the crew is still in stealth, and
+its only takes shouted: Geralt's «Мешки тут!» `[Calling-out]` and Arivus's two
+«Мешки здесь!» `[calling-out-concentrated]`. They are declared in the new
+`pack_slots.EXCLUSIONS`, their rows keep provenance but carry no `event_ids`, so
+`load_takes(beardlib=True)` drops them: the Geralt pack goes196→195 oggs, the Arivus pack
+186→184, both lose their s13 redirect, and vanilla plays the bodybag line.
+`mark.camera`/`mark.guard` takes were surveyed across all pools and are already whispers
+(`[Stealthy]`/`[whispering]`) — nothing to move.
+
+**Phrase-proven event re-link (88 rows, hoxton).** The community Heister Voice IDs sheet maps a
+phrase to its event; every Hoxton row's own `whisper_line` was joined against it:
+15 rows re-filed onto the slot their event belongs to with the Arivus take metadata
+(`Time to go`→`move.go`, `Hurry`→`inspire.run`, `Move`/`Move it`→`inspire.move`),4 linked onto
+`callout.bain`/`spot.generic`,6 filled their slot's events (`callout.*`, `mission.murkies`),
+30 gained the phrase-proven event beside the slot's group (`Come with me`+`p20`, `Get moving`+`p15`,
+`I got the drill`+`g61`, …),12 got event-only links (climbing/roof/jump lines, `Spotted the mark.`),
+2 left the wrong `assault.retreat` link for `g07`/`callout.exit`,5 pseudo-slot categories
+(`p12`/`v28`) became real event links.
+
+**Dists redone.** `voices_stream` (byte-identical — Hila untouched), `voices_arivus` and
+`voices_geralt` rebuilt with the exclusions; `.sha256` sidecars follow.
+
+**Gates.** ruff clean, `ledger.py --check` 7,872 valid, `audit_intents.py --check` 152 slots
+(regenerated), `publish check .` PASS 0/0, `check_links.py` PASS, pytest4 failed / 1,161 passed /
+40 skipped — the four remaining are the pre-existing baseline (geralt main xml id/clip event
+set, determinism trace, tasks build targets, vo_stream_pack `[hila]`).
+
+## 2026-12-13 — one README: the five entry documents fold into the root
+
+**The ask.** "Combine all the readmes into one. Quite often agents miss a lot of context on the
+file structure."
+
+**What merged.** `tools/README.md` (three pipelines + shared invariants), `voice_lines_vox/README.md`
+(the VO data), `tools/pd2-las/README.md` (outfits and head packs) and `references/README.md` (the
+archive catalog) are folded into the root `README.md` as sections, with a new `Repository map`
+above them, the `pd2-las` Further-reading links rewritten, and the four sources deleted. Every
+test-pinned fragment stays verbatim (the `1,085 rows over 75/85 slots` sentences, the Mira MP3
+counts, the `robbers_mission_gen` ID mapping, the `Authoritative 198` take row, `Do not write
+commands, invariants or open work anywhere else`, the pd2-las header sequence
+`Status / Commands / File map / Do not / Next / Further reading` scoped to the pd2-las section).
+
+**Re-pointed.** 54 markdown references across 13 files (AGENTS, NOTICE, HANDOFF, renders, port,
+REFERENCE, DECISIONS, MODLOG, knowledge) now point at `README.md`; `tests/test_agent_docs.py`
+tracks the smaller doc set (`tools/README.md`, `tools/pd2-las/README.md`, `references/README.md`
+dropped), `test_doc_paths_resolve`, `test_pd2_las_status`, `test_one_pack_table`,
+`test_repo_weight`, `test_render_rules` and `test_stream_tables` read the root document, and
+`tests/test_doc_paths_resolve.py` now requires `references/sheets/Soundbanks.7z.001` (the
+143-bank dump) to be catalogued — it is, so that long-standing baseline failure is gone.
+
+**Gates.** ruff clean, `ledger.py --check` 7,872 valid, `audit_intents.py --check` 152 slots,
+`publish check .` PASS 0/0, `check_links.py` PASS 0 broken, pytest 4 failed / 1,159 passed /
+40 skipped — the four remaining failures are the pre-existing baseline (geralt main xml,
+determinism trace, tasks build targets, vo_stream_pack `[hila]`).
+
 ## 2026-12-10 — the phrase matrix: справка ↔ reference audio ↔ canonical routing
 
 **The ask.** "Как сверить справку и канон? Может использовать референс раст, кловер, хилы и раста?"
@@ -28,7 +225,7 @@ match its phrase; `f46x_any` has no take, so the interrogation stays vanilla unt
 **Event-less rows are recorded, not shipped.** `load_takes(beardlib=True)` excludes rows without
 `event_ids`: `cop.drop` and `civ.nophone` keep their v2 rows (every source file stays referenced)
 but ship no `<sound>`/`<redirect>` — the pack went from all-takes to routable-takes, and the brief
-lists both as retired `done` rows with the reason. Counts live in `voice_lines_vox/README.md`.
+lists both as retired `done` rows with the reason. Counts live in `README.md`.
 
 **Also.** `dist/Geralt` rebuilt (hash sidecar re-verified); `dist/Miranda` was found reverted to its
 pre-D141 bytes by the sandbox snapshot and rebuilt — byte-identical to the recorded D141 hash, which
@@ -41,7 +238,7 @@ events back to vanilla Rust until a "Help me!" take exists), and the two `civ.no
 into `civ.dontmove` so the existing track keeps answering `f03b`. `revive.critical` gained a suggested
 line that carries the slot's real meaning ("you can't go down again") — both current takes (Miranda
 and Geralt) lack that context and await replacement audio. The pack ships 185 oggs / 117 redirects;
-counts live in `voice_lines_vox/README.md`. Full suite green except the three pre-existing doc
+counts live in `README.md`. Full suite green except the three pre-existing doc
 failures.
 
 ## 2026-12-09 — redundancy: one fact, one owner
@@ -66,7 +263,7 @@ across 190 files ("## Verification", "## Open questions") are `knowledge/TEMPLAT
    now labelled as the closed ask and kept for the reasoning.
 3. **The Whisper caveat appeared in three sheets.** Stated once in the brief, pointed at from the
    mission sheet.
-4. **`voice_lines_vox/README.md` repeated the sheet's own totals** (146 takes / 56 slots / ~2.6) —
+4. **`README.md` repeated the sheet's own totals** (146 takes / 56 slots / ~2.6) —
    a number that goes stale every time the sheet is regenerated. Removed; the sheet states its own.
    The README also never linked the two mission deliverables, which is exactly how a second
    hand-written copy would start. Both are linked now.
@@ -145,7 +342,7 @@ Rust table. What was stale was what the *prose* said about them:
 **What changed.** D73 gets a correction note, D76 an amendment (the map is filled; what remains is
 in-game ear verification plus a builder that no longer exists; and concretely, 48 of the recording
 sheet's 56 slots — 731 ids — are re-keyable today, while 8 slots have no `char_rust` id at all), D77
-and D78 lose their stale clause, and the prose was fixed in `tools/README.md`,
+and D78 lose their stale clause, and the prose was fixed in `README.md`,
 `tools/import_voiceline_sheet.py`, `voice_lines_vox/shared/sheets/README.md`, the
 `tests/test_stream_tables.py` docstring and the 2026-12-01 audit's moved path.
 
@@ -584,7 +781,7 @@ against the `.glb`; D119 in `docs/pd2-las/DECISIONS.md`.
 
 **What came back.** Exactly those three, byte for byte, sha256 re-verified against the recorded digests: `references/templates/2b/2b.model` and `fps_2b.model` (the D92 digests `f2d09f97…` / `7de45adb…`), and `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` (`86fc084c…`, the digest `docs/pd2-las/honoka-tmc-format.md` records). NOT restored: `2b.rar` (the LAS registration, retired with the line) and every L4D2/LAS/Geralt input — the omission in `[tool.coverage.run]` is unchanged.
 
-**What was re-tightened, not widened.** The two permanent-removal skip budgets that outlived their reason (`2B template models were removed from` 28x, `Honoka TMC source archive is not present` 4x) are deleted from `check_skip_budget.ALLOWED`; the stale "nothing restores the templates" notes in `extract_2b.py`, `tests/conftest.py`, `tests/test_pd2_las_status.py`, `tests/test_build_models.py`, `tools/pd2-las/README.md`, `recover_env.sh`, `build_models.py` (the `require_templates` refusal), `build_honoko2_dae.py`, `render_honoka.py`, `docs/pd2-las/honoka-tmc-format.md` now describe the restore. D117 in DECISIONS; D115/D116 left untouched as history.
+**What was re-tightened, not widened.** The two permanent-removal skip budgets that outlived their reason (`2B template models were removed from` 28x, `Honoka TMC source archive is not present` 4x) are deleted from `check_skip_budget.ALLOWED`; the stale "nothing restores the templates" notes in `extract_2b.py`, `tests/conftest.py`, `tests/test_pd2_las_status.py`, `tests/test_build_models.py`, `README.md`, `recover_env.sh`, `build_models.py` (the `require_templates` refusal), `build_honoko2_dae.py`, `render_honoka.py`, `docs/pd2-las/honoka-tmc-format.md` now describe the restore. D117 in DECISIONS; D115/D116 left untouched as history.
 
 **State.** The suite runs the template/TMC tests again instead of skipping them; gates green locally; the `packs` job rebuilds all six from scratch on the next push.
 
@@ -668,7 +865,7 @@ the native `mod_overrides` replacement of Hop to It. The LAS one is gone.
 
 **What went.** `dist/Miranda/OfficeSuite.zip` and its `.sha256`; the row in `packs.py`; the `honokodae`
 make target and `tasks.py` entry; the `fresh.py` builder; `status.LAS_TARGETS` is one outfit again
-(`build`); the duplicate bunny row in `tools/pd2-las/README.md`; `honokodae` out of `AGENTS.md`'s
+(`build`); the duplicate bunny row in `README.md`; `honokodae` out of `AGENTS.md`'s
 target row, `test_tasks`, `test_determinism`.
 
 **What did not.** The body. `build_honoko2_dae.py` writes it to `build/honoko2/dist/OfficeSuite.zip`
@@ -713,7 +910,7 @@ Pieces are flat-coloured because the materials name game textures the archive do
 profile and the full rig; `--only-glasses` renders it alone and `--unified` writes
 `docs/renders/miranda/model/over-hila/miranda_l4d2_over_hila_glasses.png` (`43_...`).
 `tests/test_render_rules.py::test_hila_glasses_sheet_source_is_the_tracked_archive` keeps it reading the tracked
-`.7z`, and `references/README.md` now lists the archive.
+`.7z`, and `README.md` now lists the archive.
 
 **Held to / open.** It is not a fitted accessory: the seat is hand-set, the arms pass through the hair, and a real
 `a_head` check still needs the game. No pack byte changed.
@@ -1001,7 +1198,7 @@ straight out of the archive and halved them into the head atlas on every build. 
 is that read made a file: `references/textures/geralt_head_{df,nm}.{png,dds}`, written at the VTF's own
 2048x2048 - the picture *before* the builder's 1024 halving, not a copy of the pack's quadrant - with the
 normal in Diesel's packed layout under the same Y flip. A re-run is byte-identical; the four files are
-33.0 MB in total, 19 MB of it new, and the `textures/` row in `references/README.md` says so.
+33.0 MB in total, 19 MB of it new, and the `textures/` row in `README.md` says so.
 
 The diffuse keeps the port's alpha (255 everywhere): the head is solid, and the pack's `18` in the
 atlas' specular channel is the builder's own. Nothing in `dist/` reads the new files back - the builder
@@ -1113,7 +1310,7 @@ this one. Tracked zips: thirteen → twelve.
 
 The dated journal that stood here before this entry was removed on 2026-11-14, at the owner's direction:
 the project's self-description starts from the present. What the packs are and how they are built lives in
-`tools/pd2-las/README.md`; the dated evidence of how the tracked bytes came about lives in `docs/audits/`.
+`README.md`; the dated evidence of how the tracked bytes came about lives in `docs/audits/`.
 The text of the removed entries is in git (`git log -- tools/pd2-las/MODLOG.md`).
 
 ## 2026-11-15 — the Honoka pack is tracked
@@ -1294,7 +1491,7 @@ test duplicated or empty, but three references had outlived what they named:
 `docs/pd2-las/in-game-checklist.md` had sections for `Miranda_L4D2_LAS` and `Christie_LAS` only, so the
 two packs whose bytes are newest and unverified — `Christie_Clover_LAS` and the `Honoko5` jewelry diffuse —
 had no checklist to be checked against. Both now have one, numbered in the page's existing style, and
-`tools/pd2-las/README.md`'s "Next" lists them.
+`README.md`'s "Next" lists them.
 
 ## 2026-11-22 — OfficeSuite gains a first-person arms unit
 
@@ -1474,7 +1671,7 @@ route, and a new test pins the packaging — no BeardLib zip in `dist/Hila`, no 
 that builds one, no builder file. `tests/test_hila_cut_edges.py` follows the rename.
 
 Docs: `docs/pd2-voice-mod-install.md` now opens on the one pack that ships, with §1–§6 marked as the
-record of the dropped route; `voice_lines_vox/README.md`, `tools/README.md`, `tools/pd2-las/README.md`
+record of the dropped route; `README.md`, `README.md`, `README.md`
 and the in-game checklist follow; `HANDOFF.md`'s row records the pack as dropped rather than as an
 install-environment failure.
 
@@ -1607,7 +1804,7 @@ Both are edge measurements, not guesses, and `tests/test_hila_cut_edges.py` now 
 again: the `cop.hands` test asserts a fricative in the head of the clip, a high-band-free vowel in
 the middle, a gap at the end, and — so the diagnosis cannot go stale — that 0.420 s is still the
 fricative it was mistaken for; the `civ.nophone` test asserts the take is whole, from its first
-sound to the gap after it. `voice_lines_vox/README.md`'s "known gaps" list says the same in one
+sound to the gap after it. `README.md`'s "known gaps" list says the same in one
 line each.
 
 `slot_picks.csv` carries the two rows with their reasoning, `hila_intent_fit.csv` and
@@ -2016,7 +2213,7 @@ is the change it proposed, executed. Paths in the entries above this one are as 
 
 **Grouped.** 63 tracked files became 59, in `characters/` (4), `templates/` (6), `textures/` (3),
 `honoka/` (31, the old `Honoka/`), `voice/` (7) and `sheets/` (7). Grouped by what reads them, so the
-folder a file is in says which builder wants it. `references/README.md` now names every one of them —
+folder a file is in says which builder wants it. `README.md` now names every one of them —
 it named 22 of 63 before, which is why `2b.rar` (a build input) and `Hoxier Hoxton V2.zip` (a
 curiosity) read the same.
 
@@ -2038,7 +2235,7 @@ check` then rebuilt all 13 from a copy of the new tree: **13 of 13 same**.
 
 **Also.** `status.INPUTS` dropped the removed diffuse and gained the six `voice/` archives the stream
 targets read, so `ready` is now honest for them; the suit-unit search in `build_joy_head_mods.py`
-walks `references/` recursively instead of one level; `references/README.md` documents the sheets and
+walks `references/` recursively instead of one level; `README.md` documents the sheets and
 voice packs it had never named. The suite is 1060 passed, 13 skipped (2 `test_repo_weight` tests read
 HEAD and pass once this lands); `pack_checksum.py` 13 match; `check_links.py` 433/0; `um publish
 check .` PASS, 0 warnings.
@@ -2405,3 +2602,44 @@ everywhere else. The doc-path floor drops 295 → 288 to match the documents tha
 
 **Held to:** `pytest tests/` → 1156 passed, 40 skipped, 0 failed; `build_vo_mod.py --mod hila`
 re-run byte-for-byte; `check_decisions_index.py` (D152 in the index).
+
+## 2026-12-13 — the ledgers are standardized: 67 → 65 columns, `bank` tells the truth
+
+The five ledgers were audited column by column and standardized; `You can drop information as
+you see fit` applied. Two columns were 100% empty and are gone from `FIELDS`:
+`splits` (nothing carried one since the `shared/` deletion — `as_takes_table` now reads
+`r.get("splits", "")` so the retired takes schema keeps its column) and `vanilla_reason`
+(the mission-cuts projection still *constructs* it from `notes` on `left vanilla` rows;
+`hila.load_cuts` reads it with `.get`). 67 → 65 columns, `python3 tools/vo/ledger.py --check`
+validates all 7,872 rows against the new schema.
+
+`bank` now holds the real `soundbanks/streamed/` folder on every row: the 472 Hoxton and 306
+Clover archive rows said `bank = Hoxton/Clover` (archive names, not banks) and now say
+`robbers_mission_gen`, with the archive identity where it belongs — `archive`/`archive_folder`.
+`transcript_bank` names the source artifact (`Hoxton.7z`, `Clover.7z`), not a vague alias.
+`left_vanilla`/`vorbis` are `true`/`false` on every `id`/`slot`/`callout` row (1,552 blanks
+filled; the 1,379 `kind=sheet` blanks are the documented rule), every cell is stripped, and the
+one double-spaced community line is fixed. `engine` gains a closed vocabulary in `ledger.py`
+(`ENGINES`: the two faster-whisper small ct2 int8 variants and `manual` for Arivus's
+purpose-authored takes) which the validator now enforces.
+
+The rename rippled exactly where it should: the `mission_cuts` projection is Hila's table and
+now guards on `heister == "Hila"` (the source_row guard already kept foreign rows out of the
+mission takes). `tests/test_big_table.py`'s bank map and archive filter, `tests/test_intent_
+vocabulary.py`'s by-bank keys, and `tests/test_vo_schema.py`'s engine assertion follow.
+`REFERENCE.md` §4 and `README.md` carry the corrected row table (7,872 total), the sheet-row
+blank rules and the engine vocabulary.
+
+Two pre-existing reds are fixed honestly: the archive-provenance test (its engine assertion
+denied `manual`; its counts dict was missing the Arivus archives and said Geralt 187 where the
+table holds 198 — and its strict `fmt` branch now recognizes a BeardLib clip row, whose
+provenance is its source `mp3`), and `intent_audit.csv`, which was already stale at the base
+commit (the tool has read 68 both-voice slots all along; the file said 61 — verified by running
+the audit against the `f0f2fa8` worktree). Also `import sys` was missing from `ledger.py`
+(latent F821 on the unknown-heister CLI path).
+
+**Held to:** `python3 tools/vo/ledger.py --check` → all 5 ledgers valid (7,872 rows);
+`python3 tools/audit_intents.py --check` → up to date (152 slots); `ruff check .` → clean;
+`pytest tests/` → 1158 passed, 40 skipped, 5 failed — the same 5 pre-existing failures as the
+base commit (geralt main xml, determinism trace, references-readme catalog, tasks build targets,
+hila cut-table answered-twice).

@@ -4,11 +4,11 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 196 routable MP3 takes from `Geralt-Over-Rust VO v2.zip` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups (2 of the 198 ledger rows
+  1. All 196 routable MP3 takes from `references/voice/Geralt/` ship as trimmed mono 44.1 kHz
+     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups (2 of the 197 ledger rows
      are the 2026-12-10 phrase-matrix retirement `cop.drop` — recorded, event-less, shipped
-     nowhere); all six named-special kill pools retain every v2 take, and no clip from the
-     superseded archive is active.
+     nowhere); all six named-special kill pools retain every take, and no clip outside the
+     source folder is active.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
   3. Without `beardlib_sound_fix.lua`, BeardLib 5.2.0 reproduces all three `<Sounds>` bugs
@@ -49,8 +49,11 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    "arivus": {"oggs": 186, "events": 157},
-    "geralt": {"oggs": 196, "events": 169},
+    # arivus: 184 = 186 − 2 drop.body oggs excluded as stealth shouts (EXCLUSIONS);
+    # 156 = 157 − the s13 redirect they carried
+    "arivus": {"oggs": 184, "events": 156},
+    # geralt: 195 = 196 − the excluded «Мешки тут!» drop.body ogg; 168 = 169 − s13
+    "geralt": {"oggs": 195, "events": 168},
 }
 
 CFG = geralt.CONFIG
@@ -650,12 +653,12 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("#VANILLA_POSTED") == 0
     assert lua.eval("#PLAYED_BUFFERS") == 2
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv).callouts
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
         if r["slot"] == "call_teammate.hila"
     }
     assert lua.eval("PLAYED_BUFFERS[1].source:is_relative()") is True  # 1st-person Rust (already on frame 1!)
     assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv).callouts
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
         if r["slot"] == "call_teammate.hoxton"
     }
     assert lua.eval("PLAYED_BUFFERS[2].source:is_relative()") is False  # 3rd-person/AI 3D spatialized
@@ -672,7 +675,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv).by_slot["kill.dozer"]
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["kill.dozer"]
     }
 
     # 3. Every multi-take pool (including all six named-special kill pools)
@@ -714,7 +717,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv).by_slot["pager.clear"]
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["pager.clear"]
     }
     assert lua.eval("#VANILLA_POSTED") == 2
 
@@ -763,7 +766,7 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         rust_fp:set_switch("int_ext", "first")
         """
     )
-    rows = takes.load_takes(CFG.takes_csv).rows
+    rows = takes.load_takes(CFG.takes_csv, beardlib=True).rows
     all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
     assert len(all_events) == EXPECT["geralt"]["events"]
     for idx, ev in enumerate(all_events, 1):
