@@ -11,7 +11,7 @@ and the ME2 `source_transcripts.csv`) are removed. Nothing here overrides the pr
 ## 1. Install contract
 
 **Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,062
-`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates the 35 Ogg Vorbis
+`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates the 33 Ogg Vorbis
 fallback takes for the 27 Wwise Vorbis ids. `Geralt_VO_over_Rust`: SuperBLT + BeardLib 5.x
 (required for `<Sounds prefix="rb16">` redirects).
 
@@ -25,7 +25,7 @@ PAYDAY 2/
          ├─ mod.txt               ← makes the folder appear in the main-menu mod list
          ├─ README.txt
          ├─ hooks/beardlib_sound_fix.lua  ← idempotent BeardLib 5.2.0 XAudio lifecycle fix
-         ├─ voicelines/mira_*.ogg ← 35 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots
+         ├─ voicelines/mira_*.ogg ← 33 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots
          ├─ hila_stream_map.csv + hila_mission_stream_map.csv  ← build manifests
          └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream
 ```
@@ -62,11 +62,15 @@ play. Kept on 2026-11-24/25 as evidence; removed from `dist/` on 2026-11-25. The
 what the game itself uses and is the only one heard working. Do not resurrect it without a new reason.
 
 **Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 860 `regular_vox` `.stream` files (all 887
-ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voicelines/mira_*.ogg` +
+ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 33 `voicelines/mira_*.ogg` +
 `hooks/beardlib_sound_fix.lua` across 12 bark events; 0 removed slots; 0 `left_vanilla`) +
 202/202 `robbers_mission_gen` `.stream` files. Total 1,062 — 100% pure Mira MP3
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
 (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 `regular_vox` slots.
+The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the civilians
+in check.") were incorrectly filed under `g26` (use cable ties). Their source sheet says
+"Watch the civilians": they now route through `civ.watch` / BeardLib `g27`. This
+corrects the manifest and redirect; live in-game playback still needs confirmation.
 `Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
 `references/voice/Geralt/` across 88 bark groups — 58 slot groups (all in the ledger, 85-slot
 metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on

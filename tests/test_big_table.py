@@ -187,7 +187,7 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     fallback = [r for r in rows if r["route"] == "hybrid"]
     assert {r["group_id"] for r in fallback} == {
         "mira_mark_dozer", "mira_mark_taser", "mira_mark_sniper", "mira_assault_retreat",
-        "mira_mark_shield", "mira_cloaker" and "mira_mark_cloaker", "mira_civ_ties"}
+        "mira_mark_shield", "mira_mark_cloaker", "mira_civ_watch"}
 
 
 def test_routes_names_and_events_match_the_shipped_geralt_main_xml():

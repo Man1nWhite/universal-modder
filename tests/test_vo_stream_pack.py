@@ -658,6 +658,29 @@ def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
     assert out2[1][7] == "0.700"
 
 
+def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
+    """Reported vanilla 'Make sure they behave' is g27, not cable-tie event g26."""
+    cfg = CONFIGS["hila"]
+    lines = {r["stream_id"]: r for r in ledger.read_ledger(cfg.ledger_csv)
+             if r["stream_id"] in {"180008979", "395725229"}}
+    assert set(lines) == {"180008979", "395725229"}
+    for row in lines.values():
+        assert row["route"] == "hybrid" and row["vorbis"] == "true"
+        assert row["category"] == "civ.watch" and row["slot_event_ids"] == "g27"
+        assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.watch.")
+        assert "Watch the civilians" in row["sheet_text"]
+    with zipfile.ZipFile(cfg.out_zip) as z:
+        prefix = f"{cfg.install}/"
+        root = ET.fromstring(z.read(prefix + "main.xml"))
+        redirects = {(r.get("id"), r.get("to"), r.get("prefix"))
+                     for r in root.findall("./Sounds/redirect")}
+        assert ("g27", "mira_civ_watch", "rb21") in redirects
+        assert ("g26", "mira_civ_watch", "rb21") not in redirects
+        assert prefix + "voicelines/mira_civ_watch.ogg" in z.namelist()
+        for line_id in lines:
+            assert prefix + f"{cfg.bank}/{line_id}.stream" not in z.namelist()
+
+
 def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
     """Hila's stream pack bundles a hybrid BeardLib <Sounds prefix="rb21"> fallback for
     the 7 Wwise Vorbis-affected slots (27 IDs), reusing the idempotent D99 Lua fix."""
@@ -667,7 +690,7 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
     vorbis = set(stream.load_vorbis_ids(cfg))
     vorbis_slots = sorted({slot for line_id, slot, _a in stream.load_ids(cfg) if line_id in vorbis})
     assert vorbis_slots == [
-        "assault.retreat", "civ.ties", "mark.cloaker",
+        "assault.retreat", "civ.watch", "mark.cloaker",
         "mark.dozer", "mark.shield", "mark.sniper", "mark.taser",
     ]
     with zipfile.ZipFile(cfg.out_zip) as z:
@@ -682,8 +705,8 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         assert sounds_el is not None and sounds_el.get("directory") == "voicelines"
         sounds = {el.get("id"): el.get("path") for el in sounds_el.findall("sound")}
         picks = stream.load_picks(cfg)
-        # one direct <sound> per take of the seven fallback slots (D141: 35 takes),
-        # each with its own ogg; the <random> groups below reference the same ids
+        # one direct <sound> per take of the seven fallback slots; multi-take
+        # slots also get <random> groups, while single-take slots use the sound directly
         assert len(sounds) == sum(len(picks[s]) for s in vorbis_slots)
         for sid, rel in sounds.items():
             assert sid and sid.startswith("mira_")
@@ -692,7 +715,7 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
             assert z.read(ogg_member)[:4] == b"OggS"
         by_gid = {f"mira_{s.replace('.', '_')}": s for s in vorbis_slots}
         groups = {el.get("id"): el for el in sounds_el.findall("random")}
-        assert set(groups) == set(by_gid)
+        assert set(groups) | {gid for gid in by_gid if gid in sounds} == set(by_gid)
         for gid, rnd in groups.items():
             n_takes = len(picks[by_gid[gid]])
             want = [gid] if n_takes == 1 else [f"{gid}_{i}" for i in range(1, n_takes + 1)]
