@@ -53,12 +53,30 @@ EXPECT = {
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
     # geralt: 195 = 196 − the excluded «Мешки тут!» drop.body ogg; 168 = 169 − s13
-    "geralt": {"oggs": 195, "events": 168},
+    "geralt": {"oggs": 196, "events": 170},
 }
 
 CFG = geralt.CONFIG
 MOD = CFG.mod_folder
 FOLDER = MOD + "/"
+
+
+
+def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
+    """The reported vanilla l02x kneel bark must not remain an uncovered Rust slot."""
+    from vo import ledger
+
+    rows = ledger.read_ledger(CFG.ledger_csv)
+    ids = [r for r in rows if r["bank"] == "char_rust" and r["kind"] == "id"
+           and r["category"] == "cop.kneel"]
+    assert len(ids) == 8
+    assert all(r["route"] == "beardlib" and r["sound_id"] == "geralt_cop_kneel"
+               for r in ids)
+    with zipfile.ZipFile(CFG.out_zip) as z:
+        xml = z.read(FOLDER + "main.xml").decode("utf-8")
+        assert FOLDER + "voicelines/cop_kneel.ogg" in z.namelist()
+        for ev in ("l02x_sin", "l02x_plu"):
+            assert f'<redirect id="{ev}" to="geralt_cop_kneel" prefix="rb16"/>' in xml
 
 
 def _lua_runtime():

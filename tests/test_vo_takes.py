@@ -68,7 +68,7 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 197, "slots": 66,
+    "geralt": {"rows": 198, "slots": 67,
                "pools": {
                    "assault.incoming": 3, "assault.ready": 2, "assault.retreat": 2,
                    "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
@@ -186,7 +186,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     # the recording archive was unpacked into one folder per character (2026-12-13)
     assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
-    assert len(table.rows) == 197
+    assert len(table.rows) == 198
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
     assert len(archive_mp3s) == 189
@@ -209,6 +209,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
     assert reused == {
         "caution.watch.1.Осторожно.mp3",
+        "cop.hands.3.cop.hands.mp3",
         "civ.dontmove.1.civ.dontmove (2).mp3",
         "downed.want_fight.1.downed.want_fight.mp3",
         "inspire.run.1.Давай-же!.mp3",
@@ -230,8 +231,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
     # 143 minus the `mission.swat_van` take, reclassified into the mission bank (2026-12-13);
     # `assault.incoming` keeps its other three takes, so the distinct slot count does not move
-    assert len(slot_rows) == 142
-    assert len({r["slot"] for r in slot_rows}) == 66
+    assert len(slot_rows) == 143
+    assert len({r["slot"] for r in slot_rows}) == 67
     # ... and the three that left it became callout rows, so the callout pools all keep their size
     assert len(table.callouts) == 55
     assert len({r["slot"] for r in table.callouts}) == 30
@@ -277,9 +278,10 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
                 continue  # retired slot rows carry no event
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
-    # pinned total redirect count (Geralt slot+callout routes)
-    # 168: s13 (drop.body) left the map when the shouting take was excluded (EXCLUSIONS)
-    assert len(redirected) == 168
+    # The excluded drop.body shout still has no s13 redirect; the borrowed
+    # surrender line now answers both l02x kneel variants.
+    assert len(redirected) == 170
+    assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
