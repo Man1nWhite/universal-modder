@@ -62,6 +62,10 @@ def _rust() -> list[dict]:
     return [r for r in _rows() if r["heister"] == "Rust"]
 
 
+def _hoxton() -> list[dict]:
+    return [r for r in _rows() if r["heister"] == "Hoxton"]
+
+
 def test_schema_totals_and_kinds():
     for filename in FILES.values():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
@@ -87,8 +91,8 @@ def test_schema_totals_and_kinds():
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
     # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack (plus the
     # mission.swat_van slot row that moved into Rust's mission bank, 2026-12-13), Hila's
-    # id-keyed mission bank, and Hoxton's Arivus BeardLib pack (D151 — the takes a `.stream`
-    # bank deals live in its ledger too)
+    # id-keyed mission bank, and Hoxton's Arivus pack (regular_vox slot metadata rows plus
+    # event-only callout rows shipped as a BeardLib Sounds layer in the stream pack).
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
         ("Rust", "char_rust"), ("Rust", "robbers_mission_gen"),
         ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
@@ -188,6 +192,43 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     assert {r["group_id"] for r in fallback} == {
         "mira_mark_dozer", "mira_mark_taser", "mira_mark_sniper", "mira_assault_retreat",
         "mira_mark_shield", "mira_cloaker" and "mira_mark_cloaker", "mira_civ_ties"}
+
+
+def test_routes_and_take_indices_match_the_shipped_hoxton_manifests():
+    """The Hoxton (Arivus) pack is dealt by this ledger: the shipped manifests are the oracle."""
+    with zipfile.ZipFile(ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip") as zf:
+        def manifest(name: str) -> dict[str, dict]:
+            text = zf.read(f"Arivus VO over Old Hoxton/{name}").decode("utf-8")
+            return {r["hoxton_id"]: r for r in csv.DictReader(io.StringIO(text))}
+        regular = manifest("arivus_hoxton_stream_map.csv")
+        mission = manifest("arivus_hoxton_mission_stream_map.csv")
+        xml = zf.read("Arivus VO over Old Hoxton/main.xml").decode("utf-8")
+        oggs = {n.rsplit("/", 1)[-1] for n in zf.namelist() if n.endswith(".ogg")}
+
+    rows = [r for r in _hoxton() if r["kind"] == "id"]
+    assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 1519
+    assert sum(1 for r in rows if r["state"] == "shipped (.stream, mission bank)") == 199
+    for r in rows:
+        m = regular[r["stream_id"]] if r["bank"] == "regular_vox" else mission[r["stream_id"]]
+        assert r["take_index"] == m["take_index"], r
+        assert r["source_file"] == m["source_ogg"], r
+        if r["route"] == "stream":
+            assert r["t_start"] == m["t_start"] and r["t_end"] == m["t_end"], r
+            assert not m["skipped"], r
+        else:
+            # unmapped/vanilla/reference rows are not written as .stream files
+            assert m["skipped"], r
+
+    # event-only callouts ship as a BeardLib Sounds layer (no stream id), like Hila's
+    # Vorbis fallback but for event redirects instead of Vorbis ids.
+    callouts = [r for r in _hoxton() if r["kind"] == "callout"]
+    assert len(callouts) == 22
+    assert all(r["route"] == "beardlib" and r["state"] == "shipped (BeardLib)" for r in callouts)
+    assert {r["ogg_name"] for r in callouts} == oggs
+    for r in callouts:
+        assert f'<sound id="{r["sound_id"]}" path="{r["ogg_name"]}"/>' in xml
+        for ev in r["event_ids"].split("|"):
+            assert f'<redirect id="{ev}" to="{r["group_id"]}" prefix="{r["prefix"]}"/>' in xml
 
 
 def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
@@ -301,9 +342,10 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
     assert len(hc) == 2514
     # 2,514 = 306 Clover archive ids + 472 + 1,550 + 186 Hoxton (472 archive Hoxton-bank ids
-    # + 1,550 regular_vox ids classified/linked to Arivus slots + 186 Arivus BeardLib take
-    # rows). Clover's 1,377 sheet rows moved to references/sheets/ (2026-12-14); Hoxton's
-    # regular_vox rows are kind=id (classified/linked, like Rust/Hila vanilla ids).
+    # + 1,550 regular_vox ids classified/linked to Arivus slots + 186 regular_vox clip rows:
+    # 164 slot metadata rows + 22 event-only BeardLib callout rows). Clover's 1,377 sheet rows
+    # moved to references/sheets/ (2026-12-14); Hoxton's regular_vox rows are kind=id
+    # (classified/linked, like Rust/Hila vanilla ids).
     assert not [r for r in hc if r["kind"] == "sheet"]
     # the 1,550 Hoxton regular_vox vanilla rows are classified/linked id rows (no longer sheet)
     hoxton_rv = [r for r in hc if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"]

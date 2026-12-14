@@ -81,9 +81,14 @@ BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive 
 `Geralt_VO_over_Rust_Stream` (historical): 315 `.stream` files for the 29 slots the set carries
 (alternate takes `civ.down` (2..4), `mask.go` (2), `inspire.faster` (2) left unused). Retired and
 deleted from `dist/` 2026-11-28 (D89); superseded by `Geralt_VO_over_Rust` (D99).
-`Arivus over Old Hoxton`: 324 `.stream` files — 18 slots the set carries plus
-`call_teammate.hey_you` (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
-Retired and deleted from `dist/` 2026-11-28 (D89); never heard in game.
+`Arivus_VO_over_Old_Hoxton`: 1,718 `.stream` files — 1,519 `regular_vox` + 199 `robbers_mission_gen` —
+built the same way as `Miranda_Lawson_VO_over_Hila_Stream` (id-keyed Wwise `.stream` replacements,
+one file per voice-line id, no event table). 22 event-only callout takes (11 groups, 12 event
+redirects) ship as a BeardLib `<Sounds prefix="rb5">` Ogg layer in the same pack (the same hybrid
+pattern Miranda uses for Vorbis ids), with `hooks/beardlib_sound_fix.lua`. 186 recorded takes total
+(164 slot + 22 callout); 31 regular_vox ids and 273 mission-bank ids remain vanilla
+(unmapped / no-take / reference). Manifests: `arivus_hoxton_stream_map.csv` and
+`arivus_hoxton_mission_stream_map.csv`.
 
 ## 2. The `.stream` file format
 

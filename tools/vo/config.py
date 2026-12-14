@@ -46,6 +46,8 @@ class StreamMod:
     beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
     extra_banks: tuple[ExtraStreamBank, ...] = ()  # auxiliary `.stream` banks (e.g. robbers_mission_gen)
     language: str = "en"                        # spoken language of the mod's takes for Whisper ASR
+    render_lua: Callable | None = None           # BeardLib XAudio lifecycle fix hook (used when a Sounds layer ships)
+    afilter: str = ""                            # optional ffmpeg -af filter before peak normalization
 
 
 @dataclass(frozen=True)

@@ -1,8 +1,8 @@
-"""Arivus (White) Russian voice over Old Hoxton: paths and the BeardLib text renderers.
+"""Arivus (White) Russian voice over Old Hoxton: paths and the stream-pack text renderers.
 
 Everything in this module is Arivus's own: his takes live in the ledger's Hoxton
 rows, his source folder, and the main.xml / mod.txt / README / lifecycle-hook
-text of his pack. The BeardLib backend in `vo.beardlib` does the trimming and
+text of his pack. The `.stream` backend in `vo.stream` does the cutting and
 packaging from `CONFIG` without knowing whose voice it is.
 """
 from __future__ import annotations
@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-from .config import BeardlibMod  # noqa: E402
+from . import ledger  # noqa: E402
+from .config import ExtraStreamBank, StreamMod  # noqa: E402
 
 #: the purpose-authored takes, loose under references/voice/Arivus (the recording
 #: archives were unpacked here and deleted on 2026-12-13; one folder per character)
@@ -21,9 +22,9 @@ SOURCE_DIR = ROOT / "references/voice/Arivus"
 LEDGER = ROOT / "voice_lines_vox/big_table_hoxton.csv"
 DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip"
 
-MOD_FOLDER = "Arivus VO over Old Hoxton"
-MOD_NAME = "Arivus VO over Old Hoxton"
-ZIP_EPOCH = (2020, 1, 1, 0, 0, 0)
+INSTALL = "Arivus VO over Old Hoxton"
+BANK = "soundbanks/streamed/regular_vox"
+ZIP_DATE = (2020, 1, 1, 0, 0, 0)
 
 
 def render_sound_fix_lua() -> str:
@@ -170,65 +171,103 @@ apply_beardlib_sound_fix()
 """
 
 
-def render_readme(num_clips: int, num_slots: int, num_events: int) -> str:
-    return f"""{MOD_NAME} - PAYDAY 2 Voice Pack
-====================================
+def render_readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float,
+                  n_removed: int, n_vanilla: int) -> str:
+    """The README.txt inside the zip."""
+    rows = ledger.read_ledger(CONFIG.ledger_csv)
+    mission = [r for r in rows
+               if r["bank"] == ledger.bank_of(CONFIG.extra_banks[0].bank)
+               and r["kind"] == "id"] if CONFIG.extra_banks else []
+    mis_written = sum(1 for r in mission if r.get("state") == "shipped (.stream, mission bank)")
+    mis_vanilla = len(mission) - mis_written
+    callouts = [r for r in rows if r["kind"] == "callout" and r.get("route") == "beardlib"]
+    n_callouts = len(callouts)
+    n_callout_groups = len({r["group_id"] for r in callouts})
+    callout_events = len({ev for r in callouts for ev in (r.get("event_ids") or "").split("|") if ev})
+    return f"""Arivus VO over Old Hoxton
 
-Replaces Old Hoxton's (`rb5`) combat barks and callouts with Arivus (White) Russian
-voice lines while leaving uncovered Hoxton lines as vanilla.
+WHAT IT IS
+Old Hoxton's (rb5) voice lines, replaced by Arivus (White) Russian clips, one game file per line:
+this pack writes {n_files} files into soundbanks/streamed/regular_vox/ under
+Hoxton's own voice-line ids and {mis_written} files into
+soundbanks/streamed/robbers_mission_gen/. The game plays a line by its id, so
+the clip answers that line whether it comes from a bark event, a heist script
+or a teammate callout.
 
-Prerequisites
--------------
-  - SuperBLT (provides the `blt.xaudio` OpenAL API)
-  - BeardLib 5.x (provides `<Sounds>` event redirection on `prefix=\"rb5\"`)
+REQUIRES
+A working copy of PAYDAY 2 with SuperBLT (or any BLT build): the .stream file
+replacements work with SuperBLT alone. BeardLib 5.x (with SuperBLT XAudio) is
+optional and activates the bundled <Sounds prefix="rb5"> callout layer for the
+{n_callout_groups} event-only callout groups ({n_callouts} Ogg takes, {callout_events} event redirects) that have no
+stream id and cannot be delivered as .stream files.
 
-Install (pick ONE folder - do not install in both at once)
-----------------------------------------------------------
-  1. Extract `{MOD_FOLDER}` into `PAYDAY 2/assets/mod_overrides/` so that
-     `PAYDAY 2/assets/mod_overrides/{MOD_FOLDER}/main.xml` exists.
-     (Alternative: `PAYDAY 2/mods/{MOD_FOLDER}/main.xml`.)
-  2. Start PAYDAY 2 and play a heist as Old Hoxton (or with Old Hoxton as an AI / co-op teammate).
+INSTALL
+  1. Close PAYDAY 2.
+  2. Copy the whole folder "Arivus VO over Old Hoxton" into
+       ...\\Steam\\steamapps\\common\\PAYDAY 2\\mods\\
+     Final check: PAYDAY 2\\mods\\Arivus VO over Old Hoxton\\main.xml must exist.
+     Do not nest it twice (mods\\Arivus VO over Old Hoxton\\Arivus VO over Old Hoxton\\main.xml is wrong).
+  3. Start the game and play a heist with Old Hoxton (or with him as an AI
+     teammate). His barks are Arivus now.
 
-Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots + direct callouts; {num_events} event redirects)
------------------------------------------------------------------------------------------------------------------------------------
-  - Purpose-authored Arivus Russian takes from `references/voice/Arivus/`.
-  - `<random>` selects one member of each multi-take pool per trigger.
-  - Uncovered Hoxton lines remain vanilla Hoxton audio.
-  - Other heisters are untouched even when posting an event also redirected for Old Hoxton.
+UNINSTALL
+Delete this folder, or untick it in the main-menu Mods list.
 
-Uninstall
----------
-Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
+HOW IT REPLACES LINES
+Every heister voice line is soundbanks/streamed/<bank>/<id>.stream. Replacing the
+file under that id replaces the line. The clips are cut from the Arivus source
+takes and encoded to IMA ADPCM (Wwise RIFF container). Event-only callouts that
+have no stream id are shipped as a BeardLib <Sounds prefix="rb5"> redirect layer
+(voicelines/*.ogg) in the same pack.
 
-Build
------
-`python3 tools/build_vo_mod.py --mod arivus` (requires the Arivus source folder
-`references/voice/Arivus/`).
+CONTENTS
+  main.xml                                  mod marker + optional BeardLib <Sounds prefix="rb5"> callout layer
+  mod.txt                                   BLT mod-list metadata
+  hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix
+  voicelines/                               {n_callouts} Ogg Vorbis takes for the {n_callout_groups} event-only callout groups
+  soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
+  soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files ({mis_vanilla} left vanilla)
+  arivus_hoxton_stream_map.csv              regular_vox id -> slot -> source clip (build manifest)
+  arivus_hoxton_mission_stream_map.csv      robbers_mission_gen id -> slot -> source clip (build manifest)
+
+Source takes: references/voice/Arivus/ (unpacked per-character folder).
+Mapping: the per-id ledger voice_lines_vox/big_table_hoxton.csv.
+Nothing outside this folder is touched: music, radio, other heisters and all
+vanilla files stay as they are.
 """
 
 
-def render_mod_txt(num_clips: int, num_intents: int, num_events: int) -> str:
+def mod_txt() -> str:
     return (
         "{\n"
-        f'  "name": "{MOD_NAME}",\n'
-        '  "description": "Arivus (White) Russian voice pack over Old Hoxton (rb5): '
-        f'{num_clips} Ogg Vorbis takes across {num_intents} intents ({num_events} bark events), '
-        'with BeardLib 5.2.0 XAudio lifecycle fix. Uncovered lines stay vanilla.",\n'
-        '  "author": "universal-modder",\n'
-        '  "version": "1.0.0",\n'
-        '  "blt_version": 2\n'
+        f'\t"name" : "Arivus VO over Old Hoxton",\n'
+        '\t"description" : "Replaces Old Hoxton\'s (rb5) heister voice lines with Arivus (White) Russian clips across regular_vox and robbers_mission_gen (.stream + BeardLib callout layer).",\n'
+        '\t"author" : "universal-modder",\n'
+        '\t"version" : "1.0",\n'
+        '\t"priority" : 0\n'
         "}\n"
     )
 
 
-def render_main_xml(takes: list[dict[str, str]]) -> str:
-    """Render BeardLib `main.xml` mirroring the other `<Sounds>` packs."""
+def main_xml() -> str:
+    """A mod folder BLT loads. The soundbanks are overrides; callouts are added by the builder when present."""
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        f'<mod name={saxutils.quoteattr(INSTALL)} version="1.0">\n'
+        "  <!-- The soundbanks/ directory is the whole mod: BLT serves the files, the\n"
+        "       game reads them by voice-line id. No hooks, no scripts. -->\n"
+        "</mod>\n"
+    )
+
+
+def render_callout_main_xml(clips: list[dict[str, str]]) -> str:
+    """Render BeardLib main.xml for event-only callout clips (no stream id)."""
     groups: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
-    for row in takes:
+    for row in clips:
         groups.setdefault(row["group_id"], []).append(row)
 
     lines = [
-        f'<mod name={saxutils.quoteattr(MOD_NAME)} min_lib_ver="3.38" core_class="hooks/beardlib_sound_fix.lua">',
+        f'<mod name={saxutils.quoteattr(INSTALL)} min_lib_ver="3.38" core_class="hooks/beardlib_sound_fix.lua">',
         '\t<Hooks directory="hooks">',
         '\t\t<hook source_file="lib/setups/setup" file="beardlib_sound_fix.lua"/>',
         "\t</Hooks>",
@@ -262,22 +301,60 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-CONFIG = BeardlibMod(
+def load_ids() -> list[tuple[str, str, str]]:
+    """(id, slot, also_slots) per `regular_vox` id — the backend reader (D145)."""
+    from . import stream as stream_mod
+    return stream_mod.load_ids(CONFIG)
+
+
+def load_vorbis_ids() -> dict[str, str]:
+    """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
+    from . import stream as stream_mod
+    return stream_mod.load_vorbis_ids(CONFIG)
+
+
+def load_vanilla_ids() -> dict[str, str]:
+    """Ids the pack leaves vanilla although their slot ships: id -> the reason."""
+    from . import stream as stream_mod
+    return stream_mod.load_vanilla_ids(CONFIG)
+
+
+def load_removed() -> dict[str, dict]:
+    """Slots the pack does not answer (the ledger carries none)."""
+    from . import stream as stream_mod
+    return stream_mod.load_removed(CONFIG)
+
+
+def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]]:
+    """This bank's take pools, read from the ledger; every row is a slot take."""
+    rows = ledger.read_ledger(CONFIG.ledger_csv) if rows is None else rows
+    return ledger.pools([r for r in rows if r["bank"] == ledger.bank_of(CONFIG.bank)])
+
+
+CONFIG = StreamMod(
     name="arivus",
     ledger_csv=LEDGER,
-    takes_csv=LEDGER,  # D151: derived
+    takes_csv=LEDGER,  # D151: derived — the ledger is the only takes input
     out_zip=DEFAULT_OUT,
     source_dir=SOURCE_DIR,
-    mod_folder=MOD_FOLDER,
-    mod_name=MOD_NAME,
-    prefix="rb5",
-    manifest_name="arivus_hoxton_vo_map.csv",
-    zip_epoch=ZIP_EPOCH,
-    target_peak_dbfs=-0.5,
-    render_main_xml=render_main_xml,
-    render_mod_txt=render_mod_txt,
+    install=INSTALL,
+    bank=BANK,
+    id_column="hoxton_id",
+    manifest_name="arivus_hoxton_stream_map.csv",
+    zip_date=ZIP_DATE,
+    target_peak_dbfs=-1.5,
+    removed_note="removed: no Arivus take recorded for this slot",
+    vanilla_note="left vanilla",
     render_readme=render_readme,
-    render_lua=render_sound_fix_lua,
+    render_mod_txt=mod_txt,
+    render_main_xml=main_xml,
     language="ru",
+    render_lua=render_sound_fix_lua,
     afilter="acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=6dB",
+    extra_banks=(
+        ExtraStreamBank(
+            bank="soundbanks/streamed/robbers_mission_gen",
+            manifest_name="arivus_hoxton_mission_stream_map.csv",
+        ),
+    ),
 )

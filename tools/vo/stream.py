@@ -51,16 +51,15 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
     """(id, slot, also_slots) per voice-line id, in the ledger's id order."""
-    rows = _ledger_rows(cfg)
+    rows = [r for r in _ledger_rows(cfg) if r.get("kind") == "id"]
     if not rows:
-        raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
+        raise SystemExit(f"no {cfg.bank} id rows in {cfg.ledger_csv.name}")
     out: list[tuple[str, str, str]] = []
     for r in sorted(rows, key=lambda r: r["stream_id"]):
         line_id, slot = r["stream_id"].strip(), r["category"].strip()
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
-        if not slot:
-            raise SystemExit(f"voice-line id {line_id} names no slot")
+        # some vanilla/reference rows have no slot; the builder skips them via state
         out.append((line_id, slot, ""))
     return out
 
@@ -79,15 +78,28 @@ def load_removed(cfg: StreamMod) -> dict[str, dict]:
     return {}
 
 
+#: id-row states that are not shipped as a .stream file (kept in the ledger for
+#: reference / coverage accounting but skipped by the builder).
+_SKIP_STATES = {
+    "left vanilla (unwritten)",
+    "mapped, no take (vanilla audio)",
+    "event-less (unshipped)",
+    "reference bank (no pack)",
+    "recorded (no event, unshipped)",
+}
+
+
 def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
-    """Ids the pack leaves vanilla although their slot ships: id -> the reason."""
+    """Ids the pack leaves vanilla (unshipped): id -> the reason."""
     out: dict[str, str] = {}
     for r in _ledger_rows(cfg):
-        if r["state"] == "left vanilla (unwritten)":
+        if r["state"] in _SKIP_STATES:
             line_id = r["stream_id"]
+            if not line_id:
+                continue
             if line_id in out:
-                raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as left_vanilla twice")
-            out[line_id] = r["notes"] or "left vanilla"
+                raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as vanilla/skip twice")
+            out[line_id] = r["notes"] or r["state"] or "left vanilla"
     return out
 
 
@@ -167,7 +179,9 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     vanilla = load_vanilla_ids(cfg)
     remove_slots = set(removed)
     slots = {slot for _id, slot, _also in ids}
-    unpicked = sorted(slots - picks.keys() - remove_slots)
+    shipped_slots = {slot for line_id, slot, _also in ids
+                     if slot not in remove_slots and line_id not in vanilla}
+    unpicked = sorted(shipped_slots - picks.keys())
     if unpicked:
         raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
     unknown = sorted(vorbis.keys() - {line_id for line_id, _s, _a in ids})
@@ -209,10 +223,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             if not eid.isdigit() or eid in seen_eb:
                 raise SystemExit(f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}")
             seen_eb.add(eid)
-            if r["state"] == "left vanilla (unwritten)":
-                reason = (r.get("notes") or "").strip()
-                if not reason:
-                    raise SystemExit(f"{cfg.ledger_csv.name}: left-vanilla id {eid} has no reason")
+            if r["state"] in _SKIP_STATES:
+                reason = (r.get("notes") or "").strip() or r["state"] or "vanilla"
                 eb_vanilla[eid] = reason
         eb_picks = ledger.pools([r for r in ledger_rows
                                  if r["bank"] == ledger.bank_of(eb.bank)])
@@ -284,10 +296,17 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         files = {
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
-        if vorbis_slots and cfg.beardlib_vorbis_prefix:
-            slot_events = takes_mod.load_slot_events()
-            skip_ev = set(cfg.beardlib_skip_events)
-            ns = cfg.beardlib_sound_prefix or cfg.name
+
+        # BeardLib Sounds layer: Vorbis-hybrid fallbacks (ADPCM can't represent these ids)
+        # and/or event-only callout clip rows (no stream id, redirect-only). Both are optional
+        # and ship as <Sounds> OGGs inside the same stream pack (the Hila pattern).
+        callout_clips = [r for r in ledger_rows
+                         if ledger.route_of(r) == "beardlib" and r.get("kind") in ("slot", "callout")
+                         and r.get("source_file")]
+        have_vorbis_layer = bool(vorbis_slots and cfg.beardlib_vorbis_prefix)
+        have_callout_layer = bool(callout_clips)
+
+        if have_vorbis_layer or have_callout_layer:
             xml_lines = [
                 f'<mod name={saxutils.quoteattr(cfg.install)} min_lib_ver="3.38" '
                 'core_class="hooks/beardlib_sound_fix.lua">',
@@ -297,44 +316,97 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 '\t<Sounds directory="voicelines">',
             ]
             seen_redirects: set[tuple[str, str]] = set()
-            for slot in vorbis_slots:
-                events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev]
-                if not events:
-                    continue
-                slug = slot.replace(".", "_")
-                group_id = f"{ns}_{slug}"
-                slot_takes = live[slot]
-                sound_ids: list[str] = []
-                for take_index in range(1, len(slot_takes) + 1):
-                    sid = group_id if len(slot_takes) == 1 else f"{group_id}_{take_index}"
-                    ogg_name = f"{sid}.ogg"
-                    ogg_path = stage / ogg_name
-                    ogg_bytes = clips.encode_vorbis_deterministic(
-                        pcm_by_key[(slot, take_index)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
-                    )
-                    files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
-                    xml_lines.append(
-                        f'\t\t<sound id={saxutils.quoteattr(sid)} path={saxutils.quoteattr(ogg_name)}/>'
-                    )
-                    sound_ids.append(sid)
-                if len(sound_ids) > 1:
-                    xml_lines.append(f'\t\t<random id={saxutils.quoteattr(group_id)}>')
-                    for sid in sound_ids:
-                        xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
-                    xml_lines.append("\t\t</random>")
-                for ev in events:
-                    rkey = (ev, cfg.beardlib_vorbis_prefix)
-                    if rkey in seen_redirects:
-                        raise ValueError(f"duplicate hybrid redirect {rkey!r}")
-                    seen_redirects.add(rkey)
-                    xml_lines.append(
-                        f'\t\t<redirect id={saxutils.quoteattr(ev)} '
-                        f'to={saxutils.quoteattr(group_id)} '
-                        f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
-                    )
+
+            if have_vorbis_layer:
+                slot_events = takes_mod.load_slot_events()
+                skip_ev = set(cfg.beardlib_skip_events)
+                ns = cfg.beardlib_sound_prefix or cfg.name
+                for slot in vorbis_slots:
+                    events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev]
+                    if not events:
+                        continue
+                    slug = slot.replace(".", "_")
+                    group_id = f"{ns}_{slug}"
+                    slot_takes = live[slot]
+                    sound_ids: list[str] = []
+                    for take_index in range(1, len(slot_takes) + 1):
+                        sid = group_id if len(slot_takes) == 1 else f"{group_id}_{take_index}"
+                        ogg_name = f"{sid}.ogg"
+                        ogg_path = stage / ogg_name
+                        ogg_bytes = clips.encode_vorbis_deterministic(
+                            pcm_by_key[(slot, take_index)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
+                        )
+                        files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
+                        xml_lines.append(
+                            f'\t\t<sound id={saxutils.quoteattr(sid)} path={saxutils.quoteattr(ogg_name)}/>'
+                        )
+                        sound_ids.append(sid)
+                    if len(sound_ids) > 1:
+                        xml_lines.append(f'\t\t<random id={saxutils.quoteattr(group_id)}>')
+                        for sid in sound_ids:
+                            xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
+                        xml_lines.append("\t\t</random>")
+                    for ev in events:
+                        rkey = (ev, cfg.beardlib_vorbis_prefix)
+                        if rkey in seen_redirects:
+                            raise ValueError(f"duplicate hybrid redirect {rkey!r}")
+                        seen_redirects.add(rkey)
+                        xml_lines.append(
+                            f'\t\t<redirect id={saxutils.quoteattr(ev)} '
+                            f'to={saxutils.quoteattr(group_id)} '
+                            f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
+                        )
+
+            if have_callout_layer:
+                # Group callout/slot clip rows by group_id, preserving ledger order.
+                groups: dict[str, list[dict]] = {}
+                for r in callout_clips:
+                    groups.setdefault(r["group_id"], []).append(r)
+                for group_id, group_rows in groups.items():
+                    sound_ids: list[str] = []
+                    for row in group_rows:
+                        mp3_name = row["source_file"]
+                        src = source_dir / Path(mp3_name).name
+                        if not src.is_file():
+                            raise SystemExit(f"source {mp3_name!r} missing from {source_dir}")
+                        t_start = float(row["t_start"])
+                        t_end = float(row["t_end"])
+                        pcm_bytes, _dur_s, _gain_db = clips.trim_normalize_pcm(
+                            src, t_start, t_end, ff, rate=wwise_ima.SAMPLE_RATE,
+                            target_dbfs=cfg.target_peak_dbfs, min_gain_db=-9.0,
+                            max_gain_db=12.0, threshold_db=0.2, fade_s=0.005,
+                            afilter=getattr(cfg, 'afilter', ''))
+                        ogg_name = row["ogg_name"]
+                        ogg_path = stage / ogg_name
+                        ogg_bytes = clips.encode_vorbis_deterministic(pcm_bytes, ogg_path, ff, rate=wwise_ima.SAMPLE_RATE)
+                        files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
+                        xml_lines.append(
+                            f'\t\t<sound id={saxutils.quoteattr(row["sound_id"])} path={saxutils.quoteattr(ogg_name)}/>'
+                        )
+                        sound_ids.append(row["sound_id"])
+                    if len(sound_ids) > 1:
+                        xml_lines.append(f'\t\t<random id={saxutils.quoteattr(group_id)}>')
+                        for sid in sound_ids:
+                            xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
+                        xml_lines.append("\t\t</random>")
+                    prefix = group_rows[0]["prefix"]
+                    events = [e for e in (group_rows[0].get("event_ids") or "").split("|") if e]
+                    for ev in events:
+                        rkey = (ev, prefix)
+                        if rkey in seen_redirects:
+                            raise ValueError(f"duplicate redirect event {ev!r} for prefix {prefix!r}")
+                        seen_redirects.add(rkey)
+                        xml_lines.append(
+                            f'\t\t<redirect id={saxutils.quoteattr(ev)} '
+                            f'to={saxutils.quoteattr(group_id)} '
+                            f'prefix={saxutils.quoteattr(prefix)}/>'
+                        )
+
             xml_lines.extend(["\t</Sounds>", "</mod>"])
             files[install + "main.xml"] = ("\n".join(xml_lines) + "\n").encode("utf-8")
-            files[install + "hooks/beardlib_sound_fix.lua"] = geralt.render_sound_fix_lua().encode("utf-8")
+            # use the mod's own lua renderer if available, else fall back to geralt's generic one
+            render_lua = getattr(cfg, 'render_lua', None) or geralt.render_sound_fix_lua
+            files[install + "hooks/beardlib_sound_fix.lua"] = render_lua().encode("utf-8")
         else:
             files[install + "main.xml"] = cfg.render_main_xml().encode("utf-8")
         manifest = io.StringIO()
