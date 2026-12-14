@@ -6,12 +6,13 @@ One archive, two trees, so a fresh install is two copy steps instead of seven pa
   assets/mod_overrides/   the four asset packs, each zip's own top folder exactly as
                           their READMEs install it (Arivus v2, Geralt armour, Miranda
                           v3, OfficeSuite over Bunny)
-  mods/                   the three VO packs (BeardLib/Stream) plus the OfficeSuite
-                          Bunny Forearm Fix, which ships *inside*
-                          OfficeSuite_over_Bunny.zip and whose mod.txt hooks SuperBLT
-                          -- its README says to copy that folder into mods/
+  mods/                   the Geralt and Miranda VO packs plus the OfficeSuite Bunny
+                          Forearm Fix, which ships *inside* OfficeSuite_over_Bunny.zip;
+                          an included note explains that the large Arivus stream pack
+                          is installed separately from its own archive
 
-Inputs are the seven tracked pack zips, re-read rather than rebuilt. Every entry keeps
+Inputs are the six bundled pack zips, re-read rather than rebuilt, plus the Arivus
+install note. Every source entry keeps
 its source timestamp, attributes and compression, so the same inputs rebuild the
 bundle byte-identically.
 """
@@ -33,8 +34,14 @@ from pack_checksum import write_pack_checksum  # noqa: E402
 #: every pack is its name, so `dist_paths` resolves each one).
 ASSETS = ("Arivus_over_Hoxton_v2", "Geralt_Armor_over_Rust", "Miranda_over_Hila_v3",
           "OfficeSuite_over_Bunny")
-#: The VO packs, in bundle order.
-MODS = ("Arivus_VO_over_Old_Hoxton", "Geralt_VO_over_Rust", "Miranda_Lawson_VO_over_Hila_Stream")
+#: The VO packs small enough to keep this convenience bundle under GitHub's file-size limit.
+MODS = ("Geralt_VO_over_Rust", "Miranda_Lawson_VO_over_Hila_Stream")
+ARIVUS_INSTALL_NOTE = """Arivus VO over Old Hoxton Stream is distributed as a separate archive because its
+id-keyed voice bank is too large to fit in this convenience bundle.
+
+Install dist/Arivus/Arivus_VO_over_Old_Hoxton_Stream.zip separately by extracting it
+into the PAYDAY 2 root (the archive contains its own mods/ folder).
+"""
 #: Carried inside OfficeSuite_over_Bunny.zip; moved to mods/ per its own install
 #: instructions (SuperBLT mod: hook on blackmarkettweakdata, script forearm_fix.lua).
 FOREARM_PREFIX = "OfficeSuite over Bunny/OfficeSuite Bunny Forearm Fix/"
@@ -81,7 +88,10 @@ def build() -> int:
                         written += 1
         for payload in moved:
             dst.writestr(*payload)
-            written += 1
+        note = zipfile.ZipInfo("mods/README_Arivus_VO.txt")
+        note.compress_type = zipfile.ZIP_DEFLATED
+        dst.writestr(note, ARIVUS_INSTALL_NOTE.encode("utf-8"))
+        written += 1
     tmp.replace(OUT)
     write_pack_checksum(OUT, ROOT)
     print(f"{OUT.relative_to(ROOT)}: {written} entries, {OUT.stat().st_size} bytes (+.sha256)")

@@ -110,6 +110,7 @@ VALID_STATES = {
     "fallback (Vorbis hybrid; no ADPCM .stream)",
     "event-less (unshipped)",
     "recorded (no event, unshipped)",
+    "recorded (stream take pool)",
 }
 
 VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
@@ -137,7 +138,7 @@ def bank_of(bank: str) -> str:
 
 
 #: the heisters whose takes a rig owns (`big_table_<heister>.csv`); the others are references only
-PACK_HEISTERS = ("Hila", "Rust")
+PACK_HEISTERS = ("Hila", "Hoxton", "Rust")
 
 
 def read_ledger(path: Path) -> list[dict[str, str]]:
@@ -242,9 +243,12 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
       rows that carry no `source_row`, i.e. no mission take of their own).
     """
     clips = [r for r in rows
-             if r.get("bank") == bank and r["kind"] in ("slot", "callout")]
+             if r.get("bank") == bank and r["kind"] in ("slot", "callout")
+             and r.get("state") != "recorded (stream take pool)"]
     id_rows = [r for r in rows
                if r.get("bank") == bank and r["kind"] == "id" and r.get("take_index")]
+    # A BeardLib pack's takes are its shipped clip rows. An id-keyed pack instead
+    # carries the exact take deal on each id row; retained clip rows are inventory.
     projected = clips or id_rows
     if bank == "robbers_mission_gen":
         # the mission bank's pool is its `mission_takes` rows again: the clip rows say what ships,

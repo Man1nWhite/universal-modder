@@ -1,219 +1,80 @@
-"""Arivus (White) Russian voice over Old Hoxton: paths and the BeardLib text renderers.
+"""Arivus (White) Russian voice over Old Hoxton: paths and stream-pack text.
 
-Everything in this module is Arivus's own: his takes live in the ledger's Hoxton
-rows, his source folder, and the main.xml / mod.txt / README / lifecycle-hook
-text of his pack. The BeardLib backend in `vo.beardlib` does the trimming and
-packaging from `CONFIG` without knowing whose voice it is.
+The Arivus voice uses the same id-keyed Wwise `.stream` route as Miranda over
+Hila. The Hoxton ledger assigns each numeric voice-line id to a curated Arivus
+take; this module supplies only the paths and install text to the generic stream
+backend.
 """
 from __future__ import annotations
 
-import xml.sax.saxutils as saxutils
-from collections import OrderedDict
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[2]
 
-from .config import BeardlibMod  # noqa: E402
+from .config import ExtraStreamBank, StreamMod  # noqa: E402
 
-#: the purpose-authored takes, loose under references/voice/Arivus (the recording
-#: archives were unpacked here and deleted on 2026-12-13; one folder per character)
 SOURCE_DIR = ROOT / "references/voice/Arivus"
 LEDGER = ROOT / "voice_lines_vox/big_table_hoxton.csv"
-DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip"
+DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton_Stream.zip"
 
-MOD_FOLDER = "Arivus VO over Old Hoxton"
-MOD_NAME = "Arivus VO over Old Hoxton"
-ZIP_EPOCH = (2020, 1, 1, 0, 0, 0)
+INSTALL = "Arivus VO over Old Hoxton Stream"
+BANK = "soundbanks/streamed/regular_vox"
+ZIP_DATE = (2026, 12, 14, 0, 0, 0)
 
 
-def render_sound_fix_lua() -> str:
-    """Return `hooks/beardlib_sound_fix.lua` fixing BeardLib 5.2.0's <Sounds> lifecycle."""
-    return r"""-- Arivus VO over Old Hoxton: BeardLib 5.2.0 <Sounds> lifecycle fix.
--- Same four-bug lifecycle fix used by the other BeardLib VO packs.
+def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float,
+           n_removed: int, n_vanilla: int) -> str:
+    """Install/build notes for the pure id-keyed stream pack."""
+    mission_ids = 472
+    mission_written = 199
+    mission_vanilla = mission_ids - mission_written
+    return f"""{INSTALL}
 
-local function ensure_xaudio()
-	if blt and blt.xaudio and blt.xaudio.setup then
-		if not blt.xaudio.issetup or not blt.xaudio.issetup() then
-			blt.xaudio.setup()
-		end
-	end
-	return XAudio ~= nil
-end
+WHAT IT IS
+Replaces Old Hoxton's (`rb5`) supported Russian voice lines with purpose-authored
+Arivus (White) recordings. The pack writes {n_files} Wwise IMA ADPCM `.stream`
+files into `soundbanks/streamed/regular_vox/` and {mission_written} into
+`soundbanks/streamed/robbers_mission_gen/`. Each file is named for the game's
+numeric voice-line ID; no event redirects or audio hooks are used.
 
-local function ensure_mixed_sound_source()
-	if not XAudio then
-		return false
-	end
-	if not MixedSoundSource and BeardLib and BeardLib.ModPath then
-		local base = BeardLib.ModPath
-		local mss_path = (Path and Path.Combine and Path:Combine(base, "Classes/MixedSoundSource.lua"))
-			or (base .. "Classes/MixedSoundSource.lua")
-		local exists = (FileIO and FileIO.Exists and FileIO:Exists(mss_path))
-			or (SystemFS and SystemFS.exists and SystemFS:exists(mss_path))
-		if exists then
-			dofile(mss_path)
-		end
-	end
-	if MixedSoundSource and not MixedSoundSource._um_stop_patched then
-		MixedSoundSource._um_stop_patched = true
-		local orig_init = MixedSoundSource.init
-		function MixedSoundSource:init(sound_id, queue, engine_source, clbk, cookie)
-			orig_init(self, sound_id, queue, engine_source, clbk, cookie)
-			if engine_source then
-				if engine_source.is_relative and engine_source:is_relative() then
-					self:set_relative(true)
-				elseif engine_source.get_position then
-					local pos = engine_source:get_position()
-					if pos then
-						self:set_position(pos)
-					end
-				end
-			end
-		end
-		function MixedSoundSource:stop()
-			self._queue = {}
-			if not self:is_closed() then
-				MixedSoundSource.super.stop(self)
-				self:close()
-			end
-		end
-	end
-	return MixedSoundSource ~= nil
-end
+REQUIRES
+SuperBLT (or another BLT build that loads soundbank stream overrides). BeardLib
+is not required.
 
-local function spec_key(data)
-	return table.concat({
-		tostring(data.id or ""),
-		tostring(data.prefix or ""),
-		tostring(data.prefixes_strict and "1" or "0"),
-		tostring(data.full_path or ""),
-	}, "\0")
-end
+INSTALL
+  1. Close PAYDAY 2.
+  2. Copy the whole `{INSTALL}` folder into `PAYDAY 2/mods/`.
+  3. Start the game and play as Old Hoxton, or with him as an AI/co-op teammate.
 
-local function apply_beardlib_sound_fix()
-	if not BeardLib or not BeardLib.Managers or not BeardLib.Managers.Sound then
-		return
-	end
-	local sm = BeardLib.Managers.Sound
-	local has_xaudio = ensure_xaudio()
-	ensure_mixed_sound_source()
-	if has_xaudio then
-		sm.Closed = false
-	end
-	if sm._um_sound_fix_v1 then
-		return
-	end
-	sm._um_sound_fix_v1 = true
-	sm._um_persistent_map = sm._um_persistent_map or {}
-	sm._um_persistent_list = sm._um_persistent_list or {}
-	local orig_add_buffer = sm.AddBuffer
-	function sm:AddBuffer(data, force)
-		if ensure_xaudio() then
-			ensure_mixed_sound_source()
-			self.Closed = false
-		end
-		if type(data) == "table" and data.full_path and not data.unload then
-			local k = spec_key(data)
-			if data.close_previous then
-				for i = #self._um_persistent_list, 1, -1 do
-					local prev = self._um_persistent_list[i]
-					if prev.id == data.id and self:ComparePrefixes(prev, data.id, data.prefixes) then
-						self._um_persistent_map[spec_key(prev)] = nil
-						table.remove(self._um_persistent_list, i)
-					end
-				end
-			end
-			if not self._um_persistent_map[k] then
-				self._um_persistent_map[k] = data
-				table.insert(self._um_persistent_list, data)
-			else
-				self._um_persistent_map[k] = data
-			end
-		end
-		return orig_add_buffer(self, data, force)
-	end
-	local orig_open = sm.Open
-	function sm:Open()
-		if ensure_xaudio() then
-			ensure_mixed_sound_source()
-			self.Closed = false
-			for _, spec in ipairs(self._um_persistent_list) do
-				if not self:GetLoadedBuffer(spec.id, spec.prefixes, true) then
-					if not spec.load_on_play then
-						local buffer = XAudio.Buffer:new(spec.full_path)
-						buffer.data = spec
-						table.insert(self.buffers, buffer)
-					else
-						table.insert(self.buffers, spec)
-					end
-					if not self:GetSound(spec.id, spec.prefixes) then
-						self:AddSoundID(spec)
-					end
-				end
-			end
-			if SoundDevice then
-				for _, redirect in ipairs(self.redirects) do
-					if redirect.id then
-						self:StoreFloat(redirect.id)
-					end
-				end
-			end
-		end
-		if not self._um_open_hooked and XAudio and SoundSource and Unit then
-			self._um_open_hooked = true
-			return orig_open(self)
-		end
-	end
-end
+COVERAGE
+  * {n_files} of {n_ids} regular-voice IDs have Arivus audio assigned.
+  * {mission_written} of {mission_ids} `robbers_mission_gen` IDs use the same
+    curated slot takes; {mission_vanilla} mission-bank IDs stay vanilla.
+  * {n_vanilla} regular-voice IDs stay vanilla because they are unclassified,
+    have no assigned take, or are intentionally excluded from replacement.
+  * {n_removed} IDs answer removed slots; no slots are removed by this pack.
+  * {n_vorbis} IDs are marked as Wwise Vorbis and left to the vanilla bank.
 
-apply_beardlib_sound_fix()
+The shipped clips are cut from `references/voice/Arivus/` and encoded as mono,
+44.1 kHz Wwise IMA ADPCM. The Hoxton ledger is the build input and records the
+per-ID take assignment and trim window. The regular-voice manifest is
+`hoxton_stream_map.csv`; the mission-bank manifest is `hoxton_mission_stream_map.csv`.
+
+UNINSTALL
+Delete `{INSTALL}` from `PAYDAY 2/mods/`.
+
+BUILD
+`python3 tools/build_vo_mod.py --mod arivus`
 """
 
 
-def render_readme(num_clips: int, num_slots: int, num_events: int) -> str:
-    return f"""{MOD_NAME} - PAYDAY 2 Voice Pack
-====================================
-
-Replaces Old Hoxton's (`rb5`) combat barks and callouts with Arivus (White) Russian
-voice lines while leaving uncovered Hoxton lines as vanilla.
-
-Prerequisites
--------------
-  - SuperBLT (provides the `blt.xaudio` OpenAL API)
-  - BeardLib 5.x (provides `<Sounds>` event redirection on `prefix=\"rb5\"`)
-
-Install (pick ONE folder - do not install in both at once)
-----------------------------------------------------------
-  1. Extract `{MOD_FOLDER}` into `PAYDAY 2/assets/mod_overrides/` so that
-     `PAYDAY 2/assets/mod_overrides/{MOD_FOLDER}/main.xml` exists.
-     (Alternative: `PAYDAY 2/mods/{MOD_FOLDER}/main.xml`.)
-  2. Start PAYDAY 2 and play a heist as Old Hoxton (or with Old Hoxton as an AI / co-op teammate).
-
-Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots + direct callouts; {num_events} event redirects)
------------------------------------------------------------------------------------------------------------------------------------
-  - Purpose-authored Arivus Russian takes from `references/voice/Arivus/`.
-  - `<random>` selects one member of each multi-take pool per trigger.
-  - Uncovered Hoxton lines remain vanilla Hoxton audio.
-  - Other heisters are untouched even when posting an event also redirected for Old Hoxton.
-
-Uninstall
----------
-Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
-
-Build
------
-`python3 tools/build_vo_mod.py --mod arivus` (requires the Arivus source folder
-`references/voice/Arivus/`).
-"""
-
-
-def render_mod_txt(num_clips: int, num_intents: int, num_events: int) -> str:
+def mod_txt() -> str:
     return (
         "{\n"
-        f'  "name": "{MOD_NAME}",\n'
-        '  "description": "Arivus (White) Russian voice pack over Old Hoxton (rb5): '
-        f'{num_clips} Ogg Vorbis takes across {num_intents} intents ({num_events} bark events), '
-        'with BeardLib 5.2.0 XAudio lifecycle fix. Uncovered lines stay vanilla.",\n'
+        f'  "name": "{INSTALL}",\n'
+        '  "description": "Arivus (White) Russian voice replacement for Old Hoxton; '
+        'numeric-id Wwise .stream files, no BeardLib required.",\n'
         '  "author": "universal-modder",\n'
         '  "version": "1.0.0",\n'
         '  "blt_version": 2\n'
@@ -221,63 +82,63 @@ def render_mod_txt(num_clips: int, num_intents: int, num_events: int) -> str:
     )
 
 
-def render_main_xml(takes: list[dict[str, str]]) -> str:
-    """Render BeardLib `main.xml` mirroring the other `<Sounds>` packs."""
-    groups: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
-    for row in takes:
-        groups.setdefault(row["group_id"], []).append(row)
-
-    lines = [
-        f'<mod name={saxutils.quoteattr(MOD_NAME)} min_lib_ver="3.38" core_class="hooks/beardlib_sound_fix.lua">',
-        '\t<Hooks directory="hooks">',
-        '\t\t<hook source_file="lib/setups/setup" file="beardlib_sound_fix.lua"/>',
-        "\t</Hooks>",
-        '\t<Sounds directory="voicelines">',
-    ]
-    seen_redirects: set[tuple[str, str]] = set()
-    for group_id, group_rows in groups.items():
-        for row in group_rows:
-            sid = saxutils.quoteattr(row["sound_id"])
-            opath = saxutils.quoteattr(row["ogg_name"])
-            lines.append(f"\t\t<sound id={sid} path={opath}/>")
-        if len(group_rows) > 1:
-            lines.append(f"\t\t<random id={saxutils.quoteattr(group_id)}>")
-            for row in group_rows:
-                lines.append(f"\t\t\t<sound id={saxutils.quoteattr(row['sound_id'])}/>")
-            lines.append("\t\t</random>")
-        prefix = group_rows[0]["prefix"]
-        events = [e for e in group_rows[0]["event_ids"].split("|") if e]
-        for ev in events:
-            key = (ev, prefix)
-            if key in seen_redirects:
-                raise ValueError(f"duplicate redirect event {ev!r} for prefix {prefix!r}")
-            seen_redirects.add(key)
-            lines.append(
-                f"\t\t<redirect id={saxutils.quoteattr(ev)} "
-                f"to={saxutils.quoteattr(group_id)} "
-                f"prefix={saxutils.quoteattr(prefix)}/>"
-            )
-    lines.append("\t</Sounds>")
-    lines.append("</mod>")
-    return "\n".join(lines) + "\n"
+def main_xml() -> str:
+    """BLT mod marker; the stream soundbanks are the complete runtime payload."""
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        f'<mod name="{escape(INSTALL)}" version="1.0">\n'
+        "  <!-- The soundbanks/ folders replace voice lines by numeric ID. -->\n"
+        "</mod>\n"
+    )
 
 
-CONFIG = BeardlibMod(
+def load_ids():
+    from . import stream
+    return stream.load_ids(CONFIG)
+
+
+def load_vorbis_ids():
+    from . import stream
+    return stream.load_vorbis_ids(CONFIG)
+
+
+def load_vanilla_ids():
+    from . import stream
+    return stream.load_vanilla_ids(CONFIG)
+
+
+def load_removed():
+    from . import stream
+    return stream.load_removed(CONFIG)
+
+
+def load_picks():
+    from . import stream
+    return stream.load_picks(CONFIG)
+
+
+CONFIG = StreamMod(
     name="arivus",
     ledger_csv=LEDGER,
-    takes_csv=LEDGER,  # D151: derived
+    takes_csv=LEDGER,
     out_zip=DEFAULT_OUT,
     source_dir=SOURCE_DIR,
-    mod_folder=MOD_FOLDER,
-    mod_name=MOD_NAME,
-    prefix="rb5",
-    manifest_name="arivus_hoxton_vo_map.csv",
-    zip_epoch=ZIP_EPOCH,
-    target_peak_dbfs=-0.5,
-    render_main_xml=render_main_xml,
-    render_mod_txt=render_mod_txt,
-    render_readme=render_readme,
-    render_lua=render_sound_fix_lua,
+    install=INSTALL,
+    bank=BANK,
+    id_column="hoxton_id",
+    manifest_name="hoxton_stream_map.csv",
+    zip_date=ZIP_DATE,
+    target_peak_dbfs=-1.5,
+    removed_note="removed: no assigned Arivus take",
+    vanilla_note="left vanilla",
+    render_readme=readme,
+    render_mod_txt=mod_txt,
+    render_main_xml=main_xml,
+    extra_banks=(
+        ExtraStreamBank(
+            bank="soundbanks/streamed/robbers_mission_gen",
+            manifest_name="hoxton_mission_stream_map.csv",
+        ),
+    ),
     language="ru",
-    afilter="acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=6dB",
 )

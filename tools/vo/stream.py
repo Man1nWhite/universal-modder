@@ -55,11 +55,14 @@ def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
     if not rows:
         raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
     out: list[tuple[str, str, str]] = []
-    for r in sorted(rows, key=lambda r: r["stream_id"]):
+    for r in sorted((row for row in rows if row["kind"] == "id"),
+                    key=lambda r: r["stream_id"]):
         line_id, slot = r["stream_id"].strip(), r["category"].strip()
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
-        if not slot:
+        # A genuinely unclassified line may still be explicitly left vanilla. It
+        # has no pool/slot, but is retained in the manifest as an ID-level decision.
+        if not slot and r["state"] != "left vanilla (unwritten)":
             raise SystemExit(f"voice-line id {line_id} names no slot")
         out.append((line_id, slot, ""))
     return out
@@ -92,7 +95,12 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
 
 
 def load_picks(cfg: StreamMod) -> dict[str, list[dict]]:
-    """This bank's take pools, read from the ledger (D151: nothing reads `packs/` to build)."""
+    """This bank's take pools, read from its ledger rows (D151: no retired takes table).
+
+    Stream-route ID rows state the deal. Retained `kind=slot`/`callout` rows can
+    also carry additional takes that no ID happened to receive, so the pool reader
+    merges and deduplicates those source-inventory rows by take index.
+    """
     return ledger.pools(_ledger_rows(cfg))
 
 
@@ -166,7 +174,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     removed = load_removed(cfg)
     vanilla = load_vanilla_ids(cfg)
     remove_slots = set(removed)
-    slots = {slot for _id, slot, _also in ids}
+    slots = {slot for line_id, slot, _also in ids if slot and line_id not in vanilla}
     unpicked = sorted(slots - picks.keys() - remove_slots)
     if unpicked:
         raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))

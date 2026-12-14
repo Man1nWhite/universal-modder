@@ -31,63 +31,24 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "arivus": {"rows": 186, "slots": 69,
+    "arivus": {"rows": 157, "slots": 68,
                "pools": {
-                   "ack.copy": 3,
-                   "ammo.low": 3,
-                   "assault.incoming": 4,
-                   "assault.ready": 2,
-                   "assault.retreat": 2,
-                   "call_teammate.hey_you": 2,
-                   "call_teammate.rust": 2,
-                   "civ.dontmove": 4,
-                   "civ.down": 4,
-                   "civ.talk": 2,
-                   "civ.ties": 2,
-                   "civ.watch": 2,
-                   "cop.hands": 10,
-                   "cop.kneel": 3,
-                   "cuffed.pick": 2,
-                   "curse.slow": 2,
-                   "drop.ammo": 3,
-                   "drop.body": 2,
-                   "drop.medic": 2,
-                   "hurt.hit": 2,
-                   "inspire.faster": 2,
-                   "inspire.get_up": 2,
-                   "inspire.move": 2,
-                   "inspire.run": 3,
-                   "kill.cloaker": 3,
-                   "kill.dozer": 3,
-                   "kill.medic": 2,
-                   "kill.shield": 3,
-                   "kill.sniper": 3,
-                   "kill.taser": 3,
-                   "loot.secured": 2,
-                   "mark.camera": 4,
-                   "mark.captain": 3,
-                   "mark.cloaker": 3,
-                   "mark.dozer": 3,
-                   "mark.guard": 2,
-                   "mark.medic": 2,
-                   "mark.taser": 3,
-                   "mark.turret": 4,
-                   "move.down": 2,
-                   "move.generic": 2,
-                   "move.go": 3,
-                   "move.hold": 2,
-                   "move.in": 2,
-                   "move.left": 2,
-                   "move.right": 2,
-                   "move.this_way": 2,
-                   "move.up": 2,
-                   "pager.clear": 4,
-                   "revive.critical": 2,
-                   "revived.thanks": 3,
-                   "spot.place": 5,
-                   "tech.drill_jam": 2,
-                   "tech.drilling": 2,
-                   "win.generic": 3,
+                   "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
+                   "assault.ready": 2, "assault.retreat": 2,
+                   "call_teammate.hey_you": 2, "call_teammate.rust": 2,
+                   "callout.done": 4, "callout.door_opened": 2,
+                   "civ.dontmove": 4, "civ.down": 4, "civ.ties": 2,
+                   "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
+                   "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
+                   "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+                   "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
+                   "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
+                   "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
+                   "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
+                   "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
+                   "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
+                   "revive.critical": 2, "revived.thanks": 3, "spot.place": 5,
+                   "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
                }},
     "hila": {"rows": 184, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
@@ -654,7 +615,9 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
             for r in hits:
                 assert r["category"] == slot, (source, r["category"])
                 assert r["event_ids"] == "", source
-                assert r["state"] in {"event-less (unshipped)",
+                assert r["state"] in {"left vanilla (unwritten)",
+                                      "recorded (stream take pool)",
+                                      "event-less (unshipped)",
                                       "recorded (no event, unshipped)"}, (source, r["state"])
                 assert not r["route"], source
                 assert reason in r["notes"], source
@@ -684,16 +647,17 @@ def test_phrase_proven_refiles_carry_their_destination_slot():
                                          "Move", "Move it", "Move it!"}]
     assert len(refiled) == 15, sorted(r["stream_id"] for r in refiled)
     for r in refiled:
-        want = {"Time to go": ("move.go", "g13|g17", "arivus_move_go_1"),
-                "Time to go!": ("move.go", "g13|g17", "arivus_move_go_1"),
-                "Hurry": ("inspire.run", "g09", "arivus_inspire_run_1"),
-                "Move": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
-                "Move it": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
-                "Move it!": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+        want = {"Time to go": ("move.go", "g13|g17"),
+                "Time to go!": ("move.go", "g13|g17"),
+                "Hurry": ("inspire.run", "g09"),
+                "Move": ("inspire.move", "p14|p16"),
+                "Move it": ("inspire.move", "p14|p16"),
+                "Move it!": ("inspire.move", "p14|p16"),
                }[r["whisper_line"]]
-        assert (r["category"], r["event_ids"], r["sound_id"]) == want, r["stream_id"]
+        assert (r["category"], r["event_ids"]) == want, r["stream_id"]
         assert r["slot_event_ids"] == want[1]
-        assert r["route"] == "beardlib"
+        assert r["route"] == "stream"
+        assert not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
     # and a phrase-proven event rides along on the slot it could not move to
     assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
                for r in rows)

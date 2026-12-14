@@ -1,9 +1,9 @@
 """One config per VO mod: everything a backend needs, nothing it must guess.
 
-A mod is a voice over a heister: Hila's lines replaced by Miranda (the id-keyed
-Wwise `.stream` route) or Rust's barks replaced by Geralt (the BeardLib `<Sounds>`
-route). A future mod is a new config here plus its takes table and sources — the
-backends take no mod-specific branches.
+A mod is a voice over a heister: Hila's lines replaced by Miranda and Old Hoxton's
+lines replaced by Arivus (the id-keyed Wwise `.stream` route), or Rust's barks
+replaced by Geralt (the BeardLib `<Sounds>` route). A future mod is a new config here
+plus its ledger and sources — the backends take no mod-specific branches.
 """
 from __future__ import annotations
 
