@@ -148,21 +148,22 @@ def load_cuts():
     for r in rows:
         if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
             continue
+        speech, phrase, _note = ledger.sheet_parts(r["sheet_text"])
         out.append({
             "id": r["stream_id"],
             "sheet_id": r["sheet_id"],
-            "hila_speech": r["sheet_speech"],
-            "hila_category": r["sheet_category"],
+            "hila_speech": speech,
+            "hila_category": phrase,
             "intent": r["intent"],
             "slot": r["category"],
             "cut_line": r["cut_line"],
-            "words": r["words"],
+            "words": str(len(r["cut_line"].split())),
             "overlap_with_original": r["overlap_with_original"],
             "vorbis": r["vorbis"],
-            "vorbis_note": r["vorbis_note"],
+            "vorbis_note": ledger.folded(r, "vorbis"),
             "left_vanilla": r["left_vanilla"],
             "vanilla_reason": r.get("vanilla_reason", ""),
-            "correction_evidence": r["correction_evidence"],
+            "correction_evidence": ledger.folded(r, "correction"),
         })
     return out
 
@@ -197,7 +198,7 @@ def load_splits():
         splits = (r.get("splits") or "").strip()
         if not splits:
             continue
-        base = Path(r.get("source_file") or r.get("mp3") or "").name
+        base = Path(r.get("source_file") or "").name
         if not base:
             continue
         phrases = []

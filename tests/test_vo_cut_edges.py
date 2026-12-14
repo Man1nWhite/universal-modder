@@ -37,15 +37,15 @@ RATE = 44100
 HF_BAND = (4000, 9000)
 #: the source files the current picks cut from (one folder per character, matched by file name)
 SOURCES = (
-    "Mira-civ.down.mp3",                       # civ.down take 1
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-19-21-[calling-out-concentrated]Hey!.mp3",     # call_teammate.hey_you take 1
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-19-21-[calling-out-concentrated]Hey!(1).mp3",  # call_teammate.hey_you take 2
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d.mp3",     # cop.hands take 1
-    "Mira-(Confident-Tactical-Voice)-2026-12-05-14-07-[calling-out-concentrated]\u201cHands-up!\u201d(1).mp3",  # cop.hands take 2
-    "Mira-civ.nophone.mp3",                    # civ.nophone
-    "Mira-Hoxton.mp3",                         # call_teammate.hoxton take 1
-    "Mira-Hoxton (2).mp3",                     # call_teammate.hoxton take 2
-    "Mira-Rust.mp3",                           # call_teammate.rust take 1
+    "civ.down.1.civ.down.mp3",                 # civ.down take 1
+    "call_teammate.hey_you.1.Hey!.mp3",        # call_teammate.hey_you take 1
+    "call_teammate.hey_you.2.Hey!(1).mp3",     # call_teammate.hey_you take 2
+    "cop.hands.1.\u201cHands-up!\u201d.mp3",          # cop.hands take 1
+    "cop.hands.2.\u201cHands-up!\u201d(1).mp3",       # cop.hands take 2
+    "civ.nophone.1.civ.nophone.mp3",           # civ.nophone
+    "call_teammate.hoxton.1.Hoxton.mp3",       # call_teammate.hoxton take 1
+    "call_teammate.hoxton.2.Hoxton (2).mp3",   # call_teammate.hoxton take 2
+    "call_teammate.rust.1.Rust.mp3",           # call_teammate.rust take 1
 )
 
 

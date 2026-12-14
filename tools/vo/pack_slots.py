@@ -26,7 +26,7 @@ the right event, but the slot's `cut_line`, `token` and name were taken from a n
 `RENAMES` re-keys the slot in every table at once, so nothing is left behind and no id goes silent.
 
 Some rows are duplicates of another slot's recording (`downed.want_fight` and `downed.need_help`
-both ship `Mira-downed.need_help.mp3`). Those are *not* moves: the slot carries its own ids, and
+both ship `downed.need_help.1.downed.need_help.mp3`). Those are *not* moves: the slot carries its own ids, and
 The pack deals those ids across the pool, so dropping the duplicate leaves ids
 with no take and the builder ships them silent. They are recorded in `intent_audit.csv` instead.
 """
@@ -50,9 +50,9 @@ MOVES: dict[str, dict[tuple[str, str], str]] = {
     "rust_geralt": {
         # "Grab this shit!" is an order to move the loot, not a confirmation that a bag is secured.
         # Shipped as `loot.secured` it plays p27/p28 ("Loot Bag Secured") with the wrong content.
-        ("loot.secured", "Геральт-2026-12-10-00-07-[Calling-out-confident]-Хватай-это-всё!.mp3"): "callout.loot_move",
-        ("loot.secured", "Геральт-2026-12-10-00-08-[Calling-out-confident]-Хватай-это-дерьмо!.mp3"): "callout.loot_move",
-        ("loot.secured", "Геральт-2026-12-10-00-13-[Calling-out-confident]-Вынесем-это-дерьмо!.mp3"): "callout.loot_move",
+        ("loot.secured", "callout.loot_move.1.Хватай-это-всё!.mp3"): "callout.loot_move",
+        ("loot.secured", "callout.loot_move.2.Хватай-это-дерьмо!.mp3"): "callout.loot_move",
+        ("loot.secured", "callout.loot_move.5.Вынесем-это-дерьмо!.mp3"): "callout.loot_move",
     },
 }
 
@@ -81,7 +81,7 @@ SINGLE_MOVES: dict[str, dict[tuple[str, str], tuple[str, str, str]]] = {
     "hila_miranda": {
         # g09 ``Hurry`` takes the by-name call, not the Inspire revive surge (f36x): "Pull yourself
         # together! You've been through worse!" is urging a *downed* teammate on their feet
-        ("revive.hold", "Mira-revive.hold.mp3"): (
+        ("revive.hold", "inspire.get_up.3.revive.hold.mp3"): (
             "inspire.get_up", "On your feet.", "inspire_revive"),
     },
     "rust_geralt": {},
@@ -96,13 +96,13 @@ SINGLE_MOVES: dict[str, dict[tuple[str, str], tuple[str, str, str]]] = {
 #: drops them and the pack ships vanilla for that event instead.
 EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {
     "rust_geralt": {
-        ("drop.body", "Геральт-2026-12-09-23-49-[Calling-out]-Мешки-тут!.mp3"):
+        ("drop.body", "drop.body.1.Мешки-тут!.mp3"):
             "shout at stealth: drop.body (s13) left vanilla",
     },
     "arivus_hoxton": {
-        ("drop.body", "Arivus-White-2026-12-12-12-29-[calling-out-concentrated]мешки-здесь.mp3"):
+        ("drop.body", "drop.body.1.мешки-здесь.mp3"):
             "shout at stealth: drop.body (s13) left vanilla",
-        ("drop.body", "Arivus-White-2026-12-12-12-29-[calling-out-concentrated]мешки-здесь(1).mp3"):
+        ("drop.body", "drop.body.2.мешки-здесь(1).mp3"):
             "shout at stealth: drop.body (s13) left vanilla",
     },
 }

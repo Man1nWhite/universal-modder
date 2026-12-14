@@ -51,13 +51,13 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")
     takes = []
     for clip in ledger_clips:
-        if not (clip.get("mp3") or clip.get("source_file")):
+        if not clip.get("source_file"):
             raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['sound_id']!r} names no source")
         takes.append({
             "slot": clip["category"],
             "kind": clip["kind"],
             "take_index": clip["take_index"],
-            "source_file": clip["mp3"] or clip["source_file"],
+            "source_file": clip["source_file"],
             "t_start": clip["t_start"],
             "t_end": clip["t_end"],
             "splits": clip.get("splits", ""),

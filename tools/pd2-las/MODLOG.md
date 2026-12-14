@@ -1,3 +1,54 @@
+## 2026-12-14 — the ledgers cut to 49 standardized columns, sheet rows to a side file, take files renamed
+
+**The ask.** "Give me ideas to optimize columns and rows, but still keep structure standardized
+between all big tables. Something like Multiple takes = multiple rows, not `mp3; mp3; mp3`. And
+do we actually need all columns." + "important info for my read should be closer to the left side.
+Less important like clip timing - to the right" + "you can rename everything in references/voice
+as you see fit" (eleven answers in two ask_user rounds plus one).
+
+**65 → 49 columns, one identical header on all five ledgers** (`ledger.py FIELDS`, `--check`
+green). Dropped: `mp3` (was `source_file` with 0 diffs), `channels` (always 1), `status` (only
+`replaced_tts`), `words` (derivable; `hila.load_cuts` derives `len(cut_line.split())`), the
+sheet-era slot stats `uses`/`score`/`slot_category`/`slot_clip_text`, `archive_folder` (it is
+`member_path`'s parent; `transcribe_rust_whisper` derives it), and the five folds-and-notes
+columns `rationale`/`event_note`/`vorbis_note`/`correction_evidence`/`sheet_needs_review` —
+each folded into `notes` as a labelled ` | `-separated segment, read back with
+`ledger.folded()`. `archive` renamed `ref`; the 7 hila sheet columns became `sheet_id` +
+`sheet_text` (`speech | category | note`, split by `ledger.sheet_parts()`). Order is the
+approved six groups left→right: identity, the words, shipping/binding, decisions, provenance,
+and files/timing/ASR numbers deliberately far right.
+
+**Mirror rows dropped (Q1).** Rust/Hoxton `kind=id` rows no longer restate their pool's
+`t_start`/`t_end`/`verdict`/clip+Whisper stats (1,682 list-cells gone with the column); they
+keep `take_index` + `source_file` as the binding pointer. Hila's id rows are the primary
+per-id take record (ids within a slot bind different takes — 184 (slot,take) pairs exist only
+on id rows) and keep theirs. No (id,take) explosion: pools rotate takes at runtime.
+
+**Sheet rows to `references/sheets/community_inventory.csv`.** The 1,379 `kind=sheet` rows
+(Clover 1,377 + Hila 2) left the ledgers: 7,872 → 6,493 rows. The side file keeps
+`heister, bank, stream_id, community_line, sheet_note, sheet_needs_review`; the per-id sheet
+links stay on the ledgers as `sheet_id`/`sheet_text`.
+
+**Take files renamed (Q7, the owner's scheme).** Every cited file in
+`references/voice/{Geralt,Miranda,Arivus}/` is now `<slot>.<take_index>.<text>.<ext>` — the
+original filename's line text after the heister/session/style prefixes, e.g.
+`mission.swat_van.1.SWAT-подкатил!.mp3` — 617 assigned; the 18 files that feed more than one
+slot keep the name of their first citing row (Q11); the 119 files no ledger row cites are
+`unmapped.<original>` (Q8). Split archives renamed `Rust.7z.001–.003`, `Hila.7z.001–.002`,
+`Sydney.7z.001–.003` (same bytes; `Clover`/`Hoxton` were already clean). No rename manifest —
+git history is the record (Q10); `pack_slots.EXCLUSIONS`/`MOVES`/`SINGLE_MOVES` keys and every
+test pin follow the new names.
+
+**Consumers and rebuild.** `as_takes_table`/`takes_of`/`beardlib`/`hila.load_splits` read
+`source_file` only; `load_cuts` sources `words`/`vorbis`/`correction` from the fold; README and
+`REFERENCE.md` §4 rewritten (6,493 rows / 49 columns / side file / archive table);
+`intent_audit.csv` regenerated (unchanged — sheet rows never fed it); the three VO packs
+rebuilt (`Miranda …44c8a7eb299c`, `Arivus …85769d1d1990`, `Geralt …b0210ae5fe63`); also fixed
+the five `load_takes(CFG.takes_csv)` call sites in `test_vo_beardlib_pack.py` that needed
+`beardlib=True` (they had only ever run without `lupa`, which the restarted sandbox now has).
+Suite: 1,199 passed, 23 skipped, 6 failed — the four known baseline failures plus
+`test_repo_weight`'s two HEAD-reading checks, which go green when this commit lands.
+
 ## 2026-12-13 — one folder per character, the take archives deleted, three line-facts fixed
 
 **The ask.** "I want voice_src folders in references/voice. And only single folder for

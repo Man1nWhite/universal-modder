@@ -6,7 +6,7 @@ Requires py7zr (the repository dependency). Split volumes are concatenated in or
 not an audio integrity test or a transcription.
 
 Since D153 the ledger is the absorbed record of these rows (every ``kind=id`` row carries
-``archive``, ``archive_folder``, ``member_path`` and ``uncompressed_bytes``), so this tool's
+``ref``, ``member_path`` and ``uncompressed_bytes``), so this tool's
 output is an **untracked, regenerable audit**: it re-reads the archives and writes
 ``build/reference_audio_inventory.csv`` for comparison with the ledger.
 """
@@ -18,9 +18,9 @@ import py7zr
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
-    'Rust': ('Rust-20261204T164847Z-1-001.7z', 3),
-    'Sydney': ('sydney-20261204T164843Z-1-001.7z', 3),
-    'Hila': ('Hila-20261204T164856Z-1-001.7z', 2),
+    'Rust': ('Rust.7z', 3),
+    'Sydney': ('Sydney.7z', 3),
+    'Hila': ('Hila.7z', 2),
     'Hoxton': ('Hoxton.7z', 1),
     'Clover': ('Clover.7z', 1),
 }

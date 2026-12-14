@@ -48,9 +48,9 @@ def test_the_folders_are_flat_and_hold_the_unpacked_sets():
 
 
 def test_take_rows_cite_the_folder_not_a_deleted_archive():
-    """`archive` on an mp3 take row is the folder; the reference WAV archives stay archived."""
+    """`ref` on an mp3 take row is the folder; the reference WAV archives stay archived."""
     for heister, folder in FOLDERS.items():
         want = f"references/voice/{folder}"
         for r in _rows(heister):
             if r["fmt"] == "mp3":
-                assert r["archive"] == want, (heister, r["stream_id"], r["archive"])
+                assert r["ref"] == want, (heister, r["stream_id"], r["ref"])

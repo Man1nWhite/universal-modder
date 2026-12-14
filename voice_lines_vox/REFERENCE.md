@@ -43,8 +43,7 @@ elsewhere; removal is complete.
 **If a line still sounds vanilla.** It is one of: (a) one of the 27 Vorbis ids when BeardLib 5.x is
 not installed (or event `s32x_sin`, intentionally skipped in the BeardLib fallback because `p31`
 overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots; 0 `left_vanilla` ids in the Hila ledger;
-     the mission bank ships 202 of its 204 ledger rows — 2 are `kind=sheet` review-flagged folds
-     and ship nothing); (c) an uncovered Rust bark/mission
+     the mission bank ships all 202 of its ledger rows); (c) an uncovered Rust bark/mission
 line in `Geralt_VO_over_Rust` (117 event redirects are active); (d) another pack installed after
 this one writing the same ids — last wins.
 
@@ -186,7 +185,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 | Hila pack bank — written | 860 written · 27 Vorbis · 0 removed-slot (0 slots) · 0 left vanilla on purpose |
 | robbers_mission_gen — community slice held | 897 rows |
 | robbers_mission_gen — primary archives | Hila 202 (196 in kept sheet) · Rust 230 (224 in kept sheet) · Sydney 232 (231 in kept sheet) |
-| robbers_mission_gen — ledger rows | Hila 204 = 202 shipped + 2 `kind=sheet` rows (review-flagged, ship nothing) |
+| robbers_mission_gen — ledger rows | Hila 202 = 202 shipped (the 2 review-flagged sheet folds live in `references/sheets/community_inventory.csv`) |
 | char_rust — primary bank | 1,085 ids (0 shared with community regular_vox or kept robbers_mission_gen) |
 | char_rust — slot mapping | 1,085/1,085 ids (75/85 slots) |
 | char_sydney — union | 1,078 ids (CSV 1,037 · .docx 1,077 · .pdf 1,077; 1 CSV-only id) |
@@ -201,13 +200,15 @@ reference archives and the retired community sheet exports (D151/D153) and read 
 
 | ledger | rows | banks |
 |---|---|---|
-| `big_table_clover.csv` | 1,683 | `robbers_mission_gen` 306 archive rows + `regular_vox` 1,377 `kind=sheet` folds |
+| `big_table_clover.csv` | 306 | `robbers_mission_gen` 306 archive rows |
 | `big_table_hoxton.csv` | 2,208 | `regular_vox` 1,550 id rows + `robbers_mission_gen` 472 archive rows, plus 164 `slot` and 22 `callout` Arivus clip rows |
-| `big_table_hila.csv` | 1,158 | `regular_vox` 887 + `robbers_mission_gen` 204, plus 67 mission `slot` takes |
+| `big_table_hila.csv` | 1,156 | `regular_vox` 887 + `robbers_mission_gen` 202, plus 67 mission `slot` takes |
 | `big_table_rust.csv` | 1,513 | `char_rust` 1,283 (1,085 id + 143 `slot` + 55 `callout`) + `robbers_mission_gen` 230 |
 | `big_table_sydney.csv` | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 |
 
-That is **7,872 rows**. The two packs are built *from* these files: `vo.stream` takes the ids, the
+That is **6,493 rows** over the standardized **49 columns** (identical header on all five; the
+1,379 community-sheet rows moved to `references/sheets/community_inventory.csv`, 2026-12-14). The
+two packs are built *from* these files: `vo.stream` takes the ids, the
 vanilla/Vorbis flags and the exact per-id take from the ledger, and `vo.beardlib` takes the 382 clip
 rows (`sound_id`/`group_id`/`ogg_name`/`prefix`/`event_ids`) as the clip list. Both rebuilds are
 byte-identical to the tracked zips. Every take, trim, split and source lives on the row that deals
@@ -215,26 +216,22 @@ it — nothing reads a separate takes or cuts table.
 
 **Columns.**
 
-- `kind` — `id` (a numeric-stream row: a voice-line id), `slot`/`callout` (a BeardLib take, one
+- `kind` — `id` (a numeric-stream row: a voice-line id) or `slot`/`callout` (a BeardLib take, one
   row per take that cycles a slot's ids or answers a callout group; Rust's 143 slot rows and 55
-  callout groups) or `sheet` (a community-sheet row: the sheet record that ships nothing, kept for
-  reference). A `slot`/`callout` row has a blank `stream_id`; a `sheet` row carries `stream_id`
-  (the sheet's id, digits) plus `community_line`/`sheet_note`/`sheet_needs_review` and no take,
-  slot or archive.
+  callout groups). A `slot`/`callout` row has a blank `stream_id`. (The community-sheet rows are
+  `kind=sheet` no more: they live in `references/sheets/community_inventory.csv`.)
 - `bank` — the `soundbanks/streamed/<bank>/` folder, and always the real one: the archive a row
-  was extracted from lives in `archive`/`archive_folder`, never in `bank`. A pack writes one or two
+  was extracted from lives in `ref`, never in `bank`. A pack writes one or two
   of these.
 - `state` — what the **pack** does with the id, not whether a slot is mapped. `shipped (.stream)`
   (860 Hila), `fallback (Vorbis hybrid; no ADPCM .stream)` (27 Hila), `shipped (.stream, mission
-  bank)` (202 Hila; the same bank's 2 `kind=sheet` rows ship nothing), `recorded (id-keyed bank; the ids carry it)` (the 67 mission
+  bank)` (202 Hila), `recorded (id-keyed bank; the ids carry it)` (the 67 mission
   take rows: 202 ids are written, the take rows carry their own Whisper columns), `shipped (BeardLib)`
   (840 Rust), `mapped, no take (vanilla audio)` (237 Rust: the slot has event names but no recorded
   take), `event-less (unshipped)` (8 Rust `cop.drop`), `recorded (no event, unshipped)` (the 2
   `cop.drop` takes), `left vanilla (unwritten)` (Rust's 230 mission ids, all Hila 0), `reference
-  bank (no pack)` (Sydney, Hoxton, Clover). A `kind=sheet` row has a blank `state`: it ships
-  nothing, so there is no pack behaviour to state. `left_vanilla`, `vorbis` and
-  `sheet_needs_review` are `true`/`false` on every `id`/`slot`/`callout` row and blank only on
-  `kind=sheet` rows, for the same reason.
+  bank (no pack)` (Sydney, Hoxton, Clover). `left_vanilla` and `vorbis` are `true`/`false` on
+  every row.
 - `route` — how a shipping id ships: `stream` (an id-keyed Wwise file), `beardlib` (an Ogg plus
   event redirects), `hybrid` (the BeardLib fallback for an id the vanilla bank streams as Vorbis),
   blank when nothing ships.
@@ -254,7 +251,7 @@ it — nothing reads a separate takes or cuts table.
   re-voice of the same barks), its own `callout.*` where Hila has no id, and `call_teammate` for a
   call by name. Sydney: a per-category mapping from her free-text `.docx` labels, both tables, so her
   wording lands on the same tokens.
-  Blank only where nothing exists upstream: all of Clover's 1,683 rows, Hoxton's 472
+  Blank only where nothing exists upstream: all of Clover's 306 rows, Hoxton's 472
   `robbers_mission_gen` archive rows, the 135 Hoxton `regular_vox` ids no category names, and
   Rust's 230 vanilla mission-bank ids (Clover and the Hoxton archive carry no categories at all).
   The builder refuses an unknown token;
@@ -265,16 +262,20 @@ it — nothing reads a separate takes or cuts table.
 - `pack_line` — the line the pack plays. Hila: the assigned take's `clip_text`. Rust: the slot's
   **Russian** pool joined by ` | `. It is *not* the English reference line (that is
   the slot's row in `big_table_hila.csv`/`big_table_rust.csv`).
-- `mp3`, `t_start`, `t_end`, `verdict` — the take's source and trim, and the Whisper verdict:
+- `source_file`, `t_start`, `t_end`, `verdict` — the take's source and trim, and the Whisper verdict:
   `MATCH`, `CONTAINS`, `HOMOPHONE`, `PARTIAL`, `DIFFERS`, `NO-SPEECH`, `TRANSCRIBED-INTENT`,
   `TRANSCRIBED-NEW`. `HOMOPHONE` (D148) means the only difference between the take and its
   `clip_text` is a known mishearing (`tools/vo/homophones.py`): the recording is right and the
   transcription is not, so `whisper_transcript` keeps what was heard and `whisper_note` names every
   respelling applied. Re-judge the stored transcripts after a rules change with
   `python3 tools/verify_vo_whisper.py --pack-type <hila|hila_mission|geralt> --recheck-verdicts`
-  (no audio, no model). On a
-  Rust `char_rust` row `mp3`/`t_start`/`t_end`/`verdict` describe the slot's whole pool (the
-  `<random>` picks the take); `source_file`/`take_index` name the clip that group ships.
+  (no audio, no model). On a Rust `char_rust`/Hoxton id row the mirrored take window and stats
+  were dropped (2026-12-14): the row keeps `take_index` + `source_file` as its binding pointer to
+  the clip row that carries the actual `t_start`/`t_end`/`verdict`. Hila's id rows *are* the
+  per-id take record (ids within a slot bind different takes), so theirs stay.
+  Take files are named `<slot>.<take_index>.<text>.mp3` since 2026-12-14 — the original
+  filename's line text after the heister/session/style prefixes (a file feeding several slots
+  keeps the name of its first citing row); files no ledger row cites are `unmapped.<original>`.
 - Sydney `category` is the fine `.docx` category; `notes` starts with the community CSV's coarser
   `note` (a reuse group: `Name`, `Hurt`, `Command`, `Special Unit`, `Timer`, …), so a `notes` that
   differs from `category` is not a contradiction. Where the `.docx` and the CSV disagree on which

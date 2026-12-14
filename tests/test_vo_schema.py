@@ -113,14 +113,9 @@ def test_shared_slots_and_cuts_schema_and_fk():
     assert len(slots) == 85
     for slot, r in slots.items():
         assert r["slot_event_ids"] or slot in ("cop.drop", "civ.nophone"), slot
-        assert int(r["uses"]) >= 1, slot
-        assert r["status"] in {"kept", "replaced_tts"}, r
-        if r["score"]:
-            assert 0.0 <= float(r["score"]) <= 10.0, slot
 
     # the per-id (cuts) FK: every regular_vox row names a slot in the shared table
     ids_seen: set[str] = set()
-    slot_counts: Counter[str] = Counter()
     for r in regular_ids:
         line_id = r["stream_id"]
         assert line_id.isdigit() and line_id not in ids_seen, line_id
@@ -128,18 +123,11 @@ def test_shared_slots_and_cuts_schema_and_fk():
         if r["sheet_id"]:
             assert r["sheet_id"].isdigit()
         assert r["category"] in slots, f"cuts FK missing slot {r['category']!r}"
-        slot_counts[r["category"]] += 1
-        assert int(r["words"]) == len(r["cut_line"].split()), f"cuts.words drift on {line_id}"
         assert 0.0 <= float(r["overlap_with_original"]) <= 1.0
         assert r["vorbis"] in BOOLS
         assert r["left_vanilla"] in BOOLS
         assert r["cut_line"] == slots[r["category"]]["cut_line"], (
             f"cuts.cut_line drift on {line_id}: {r['cut_line']!r}")
-        assert r["slot_clip_text"] == slots[r["category"]]["slot_clip_text"], (
-            f"cuts.slot_clip_text drift on {line_id}: {r['slot_clip_text']!r}")
-
-    for slot, r in slots.items():
-        assert int(r["uses"]) == slot_counts[slot], f"slots.uses drift on {slot}"
 
 
 def test_archive_provenance_is_carried_on_every_row():
@@ -154,33 +142,34 @@ def test_archive_provenance_is_carried_on_every_row():
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         with open(VOX / f"big_table_{name}.csv", newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                if not r["archive"]:
+                if not r["ref"]:
                     continue
-                archive_counts[r["archive"]] += 1
+                archive_counts[r["ref"]] += 1
                 if r["fmt"] == "pcm":
                     assert r["member_path"], f"{name}:{r['stream_id']} archive row names no member"
                 assert r["engine"] in ENGINES, r["engine"]
                 if r["fmt"]:
                     # an inventory row: the extracted audio file itself
                     assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
-                    assert int(r["rate_hz"]) > 0 and r["channels"] == "1", r
+                    assert int(r["rate_hz"]) > 0, r
                     if r["fmt"] == "pcm":
                         assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
                         assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
                 else:
                     # a BeardLib clip row: its provenance is the source mp3 it takes from
-                    assert r["mp3"], r["stream_id"]
+                    assert r["source_file"], r["stream_id"]
                 assert r["transcript_bank"], r["stream_id"]
     # the take archives were unpacked into one folder per character (2026-12-13), so the
-    # take rows cite `references/voice/<Char>`; the reference split archives stay as-is
+    # take rows cite `references/voice/<Char>`; the split archives were renamed to
+    # Rust/Hila/Sydney.7z.NNN (2026-12-14) and stay as-is otherwise
     assert archive_counts == {
         "Clover.7z": 306,
         "Hoxton.7z": 472,
-        "Hila-20261204T164856Z-1-001.7z": 1089,
+        "Hila.7z": 1089,
         "references/voice/Miranda": 67,
-        "Rust-20261204T164847Z-1-001.7z": 1315,
+        "Rust.7z": 1315,
         "references/voice/Geralt": 198,
-        "sydney-20261204T164843Z-1-001.7z": 1310,
+        "Sydney.7z": 1310,
         "references/voice/Arivus": 186,
     }
 
@@ -215,14 +204,12 @@ def test_pack_hila_miranda_tables_and_fks():
     t1_by_slot = _assert_core_takes(tk_rows, "hila")
     for r in tk_rows:
         assert r["slot"] in slots, f"hila take FK missing slot {r['slot']!r}"
-        assert slots[r["slot"]]["status"] != "removed", f"take targets removed slot {r['slot']!r}"
         assert r["cut_line"] == slots[r["slot"]]["cut_line"], (
             f"hila takes.csv cut_line drift on {r['slot']}#{r['take_index']}: "
             f"{r['cut_line']!r} != {slots[r['slot']]['cut_line']!r}"
         )
-    for slot, s_row in slots.items():
+    for slot in slots:
         assert slot in t1_by_slot, f"active slot {slot} has no take 1"
-        assert s_row["slot_clip_text"] == t1_by_slot[slot]["clip_text"], f"slots.clip_text drift on {slot}"
 
     # Pure Mira MP3 pack (D138): 0 active ME2 OGGs in regular_vox or mission takes
     assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
@@ -249,8 +236,8 @@ def test_pack_hila_miranda_tables_and_fks():
 
     mc_fields, mc_rows = _ledger_takes("mission_cuts")
     assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
-    # the 202 shipped mission ids — the 2 kind=sheet rows ship nothing and are
-    # left out of the projection (they stay in the ledger as review-flagged rows)
+    # the 202 shipped mission ids — the 2 community-sheet rows ship nothing and were
+    # never part of this projection (they live in references/sheets/ since 2026-12-14)
     assert len(mc_rows) == 202
     reg_ids = {r["stream_id"] for r in regular_ids}
     mc_ids: set[str] = set()
@@ -317,7 +304,7 @@ def test_ledger_provenance_keys_agree_across_the_tables():
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         rows = _ledger_rows(name)
         for r in rows:
-            if not r["archive"]:
+            if not r["ref"]:
                 continue
             if r["fmt"] != "pcm":
                 continue
@@ -329,24 +316,22 @@ def test_ledger_provenance_keys_agree_across_the_tables():
     rust = [r for r in _ledger_rows("rust") if r["fmt"] == "pcm"]
     assert all(r["stream_id"].isdigit() for r in rust)
     assert all(r["member_path"] for r in rust)
-    assert len({r["archive"] for r in rust}) == 1
+    assert len({r["ref"] for r in rust}) == 1
 
 
 def test_pruned_sheets_keep_only_active_heisters():
-    """The sheets fold into the ledgers, so no sheet csv is left; the kind=sheet rows
-    carry the community line and the note, never a category that would shadow the one
-    the per-id record already holds."""
+    """No `shared/sheets/` csv, no kind=sheet row in a ledger: the community-sheet record
+    lives in `references/sheets/community_inventory.csv` (2026-12-14) and keeps only the
+    heisters whose sheet rows were kept — Clover and Hila."""
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
-        for r in _ledger_rows(name):
-            if r["kind"] == "sheet":
-                assert r["bank"] in ("regular_vox", "robbers_mission_gen"), r
-                assert r["heister"].lower() == name, r
-                assert r["sheet_needs_review"] in BOOLS, r
-                assert r["community_line"].strip(), r
-                assert r["state"] == "", r
-                assert not r["category"] and not r["intent"], r
-                assert not r["take_index"] and not r["source_file"] and not r["archive"], r
-                assert not r["sheet_id"] and not r["slot_clip_text"], r
+        assert not [r for r in _ledger_rows(name) if r["kind"] == "sheet"], name
+    side = ROOT / "references" / "sheets" / "community_inventory.csv"
+    with side.open(newline="", encoding="utf-8") as f:
+        side_rows = list(csv.DictReader(f))
+    assert {r["heister"] for r in side_rows} == {"Clover", "Hila"}
+    for r in side_rows:
+        assert r["community_line"].strip(), r
+        assert r["sheet_needs_review"] in BOOLS, r
 
 
 def test_all_ledgers_pass_row_level_validation():

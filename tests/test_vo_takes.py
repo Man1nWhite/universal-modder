@@ -234,32 +234,34 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     assert table_sources <= archive_mp3s
     # five files of the folder are not referenced by `char_rust`: the two that never mapped,
     # the two old-batch civ.down variants the flatten kept, and the SWAT take — it now ships
-    # from the mission bank's `mission.swat_van` row (2026-12-13)
+    # from the mission bank's `mission.swat_van` row (2026-12-13). The four that no ledger
+    # row names carry the `unmapped.` prefix (2026-12-14 rename).
     assert archive_mp3s - table_sources == {
-        "Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
-        "Геральт-civ.down (3).mp3",
-        "Геральт-civ.down (4).mp3",
-        "Геральт-civ.down (5).mp3",
-        "Геральт-2026-12-10-00-01-[Calling-out-confident]-SWAT-подкатил!.mp3",
+        "unmapped.Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
+        "unmapped.Геральт-civ.down (3).mp3",
+        "unmapped.Геральт-civ.down (4).mp3",
+        "unmapped.Геральт-civ.down (5).mp3",
+        "mission.swat_van.1.SWAT-подкатил!.mp3",
     }
-    # source files intentionally reused across slots (alias/redirect coverage reuse)
+    # source files intentionally reused across slots (alias/redirect coverage reuse);
+    # each keeps one name, taken from its first citing row (2026-12-14 rename)
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
     assert reused == {
-        "Геральт-2026-12-09-23-39-[Calling-out,-pissed]-Осторожно.mp3",
-        "Геральт-2026-12-09-23-41-[Calling-out,-pissed-yet-confident]-Прочь!.mp3",
-        "Геральт-2026-12-09-23-43-[Calling-out,-pissed-yet-confident]-Давай-же!.mp3",
-        "Геральт-2026-12-09-23-44-[Calling-out,-pissed-yet-confident]-Здесь!.mp3",
-        "Геральт-2026-12-09-23-58-[Calling-out-confident]-Нашел!.mp3",
-        "Геральт-2026-12-10-08-47-[Calling-out-with-pride]-Давай-дальше! (1).mp3",
-        "Геральт-2026-12-10-08-47-[Calling-out-with-pride]-Давай-дальше!.mp3",
-        "Геральт-civ.dontmove (2).mp3",
-        "Геральт-downed.want_fight.mp3",
-        "Геральт-move.generic.mp3",
+        "caution.watch.1.Осторожно.mp3",
+        "civ.dontmove.1.civ.dontmove (2).mp3",
+        "downed.want_fight.1.downed.want_fight.mp3",
+        "inspire.run.1.Давай-же!.mp3",
+        "move.go.1.Прочь!.mp3",
+        "move.go.2.Давай-дальше! (1).mp3",
+        "move.go.3.Давай-дальше!.mp3",
+        "move.this_way.1.move.generic.mp3",
+        "spot.place.1.Здесь!.mp3",
+        "spot.place.2.Нашел!.mp3",
     }
     assert all("references/voice/Geralt" in r["note"] for r in table.rows)
     assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
-    # 101 minus the SWAT take, which now ships from the mission bank
-    assert sum("-2026-" in r["source_file"] for r in table.rows) == 100
+    # (the session dates left the filenames in the 2026-12-14 rename: the names now read
+    # <slot>.<take_index>.<text>, so a "-2026-" count no longer means anything)
 
     slot_events = takes.load_slot_events()
     # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as

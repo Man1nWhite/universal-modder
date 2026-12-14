@@ -4,7 +4,7 @@
 read back here by the pack builders (`vo.stream`, `vo.beardlib`). It answers,
 for every voice-line id in every bank a pack touches, three questions:
 
-* **what plays** — the take that id deals (`take_index` + `mp3` + `t_start`/`t_end`),
+* **what plays** — the take that id deals (`take_index` + `source_file` + `t_start`/`t_end`),
   or that it stays vanilla (`state`), and why;
 * **how it ships** — the route (`route`: `stream` = id-keyed Wwise file,
   `beardlib` = Ogg + event redirect, `hybrid` = BeardLib fallback for a Vorbis id,
@@ -17,10 +17,9 @@ The ledger is deliberately flat and denormalized, and is the **only** build inpu
 take-level metadata a rig needs (the source wording, its ASR evidence, the trim window)
 is carried here too, so nothing reads a takes or cut table to build a
 pack. The five ledgers replaced the per-take `shared/` tables in 2026-12; `shared/` is removed
-and nothing reads it. The columns that came from those tables are
-marked in the schema comment below; the ids no pack ships take the `kind=sheet` row
-(no audio, no take, no slot — the line and the note), with the sheet's note and
-`sheet_needs_review` carried (and never a separate `shared/sheets/`).
+and nothing reads it. The community-sheet rows (`kind=sheet`: no audio, no take, no slot —
+the line and the note) moved out of the ledgers into the side file
+`references/sheets/community_inventory.csv`, one row per kept sheet line.
 """
 from __future__ import annotations
 
@@ -29,38 +28,66 @@ import sys
 from pathlib import Path
 
 FIELDS = [
-    # --- identity/review (the original 36, unchanged in order) ---
-    "heister", "kind", "stream_id", "category", "intent", "cut_line", "community_line",
-    "whisper_line", "pack_line", "bank", "state", "route", "event_ids", "prefix", "take_index",
-    "source_file", "sound_id", "group_id", "ogg_name", "mp3", "t_start", "t_end", "verdict",
-    "notes",
-    "clip_text", "takes_note", "whisper_transcript", "duration_s", "n_ids",
-    "example_id", "avg_logprob", "no_speech_prob", "whisper_note", "source_row",
-    "named_by",
-    # --- cuts.csv (Hila's per-id sheet record) ---
-    "sheet_id", "sheet_speech", "sheet_category", "words", "overlap_with_original",
-    "vorbis", "vorbis_note", "left_vanilla", "correction_evidence",
-    # --- slots.csv (the slot table: the canonical/semantic record per slot) ---
-    # NOTE: the history columns old_source_file/old_t_start/old_t_end/old_clip_text/
-    # removed_reason/removed_date were pruned — they were always empty once no slot
-    # carries status=="removed", so they carried no information (see test_vo_schema).
-    "slot_category", "slot_event_ids", "slot_clip_text", "uses", "event_note", "score",
-    "rationale", "status",
-    # --- reference_audio_inventory.csv + transcripts.csv (audio provenance, per PCM/MP3 row) ---
-    "archive", "archive_folder", "member_path", "uncompressed_bytes",
-    "fmt", "rate_hz", "channels", "audio_duration_s", "engine",
-    "transcript_bank", "whisper_draft_note",
-    # --- sheets (community sheet record: carried on the kind=sheet row only) ---
-    "sheet_note", "sheet_needs_review",
+    # --- identity: what the row is ---
+    "heister", "kind", "bank", "stream_id", "category", "intent",
+    # --- the words: what is said (left of the fold, the read) ---
+    "pack_line", "cut_line", "whisper_line", "community_line", "clip_text", "whisper_transcript",
+    # --- shipping/binding: where the line goes ---
+    "state", "route", "event_ids", "prefix", "sound_id", "group_id", "ogg_name",
+    "take_index", "left_vanilla", "vorbis",
+    # --- decisions: why it is so ---
+    "notes", "takes_note", "whisper_note",
+    # --- provenance: where the record came from ---
+    "ref", "engine", "transcript_bank", "whisper_draft_note", "fmt",
+    "sheet_id", "sheet_text", "named_by", "source_row", "slot_event_ids",
+    # --- files + numbers: the evidence, deliberately far right ---
+    "source_file", "t_start", "t_end", "duration_s", "verdict",
+    "avg_logprob", "no_speech_prob", "audio_duration_s", "rate_hz",
+    "uncompressed_bytes", "overlap_with_original", "n_ids", "example_id", "member_path",
 ]
 
+#: the community-sheet rows moved out of the ledgers into this side file (one row per
+#: kept sheet line): `references/sheets/community_inventory.csv`
+SHEET_FIELDS = ["heister", "bank", "stream_id", "community_line", "sheet_note",
+                "sheet_needs_review"]
+
+
+def folded(row: dict[str, str], label: str) -> str:
+    """The `<label>: <value>` segment a dropped column left behind in `notes`.
+
+    The cuts-era columns (`rationale`, `event_note`, `vorbis_note`, `correction_evidence`,
+    `sheet_needs_review`) were folded into `notes` as labelled ` | `-separated segments;
+    this reads one back (empty when the row never had it).
+    """
+    prefix = f"{label}: "
+    for part in (row.get("notes") or "").split(" | "):
+        if part.startswith(prefix):
+            return part[len(prefix):]
+    return ""
+
+
+def sheet_parts(text: str) -> tuple[str, str, str]:
+    """Split a `sheet_text` cell into (speech, category, note).
+
+    The cell joins the non-empty of the three with ` | ` in that fixed order. The data
+    keeps the invariant this relies on: a row either carries speech+category together
+    (Hila's per-id sheet record) or the note alone (a one-line sheet citation) — never a
+    mix of speech and note without the category.
+    """
+    parts = (text or "").split(" | ")
+    if len(parts) == 1:
+        return "", "", parts[0]
+    speech = parts[0]
+    category = parts[1]
+    note = parts[2] if len(parts) > 2 else ""
+    return speech, category, note
+
 #: `kind=id` — one row per voice-line id, the unit a `.stream` build writes and the unit a
-#: BeardLib pack covers by group. `kind=sheet` — a community-sheet row whose id no pack ships
-#: (kept for reference, never built from): `stream_id` is the id, everything else is blank.
-#: `kind=slot`/`callout` — one row per BeardLib take, for the
+#: BeardLib pack covers by group. `kind=slot`/`callout` — one row per BeardLib take, for the
 #: groups a pack ships that no numeric id reaches (Rust's direct callouts): `stream_id` is
 #: blank. See D151 for the slot/callout rename of the pre-2026-12 `clip` kind.
-KINDS = {"id", "slot", "callout", "sheet"}
+#: (`kind=sheet` rows left the ledgers for `references/sheets/community_inventory.csv`.)
+KINDS = {"id", "slot", "callout"}
 
 #: `state` values that mean the id ships the pack's audio (route says how)
 SHIPPING_STATES = {
@@ -229,8 +256,8 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
         return [{"slot": r["category"], "id": r["stream_id"], "named_by": r["named_by"]}
                 for r in rows if r["bank"] == "char_rust" and r["stream_id"]]
     if bank == "mission_cuts":
-        # the shipped mission ids — Hila's table: the kind=sheet rows ship nothing and stay in
-        # the ledger, and no other heister's ledger feeds this projection
+        # the shipped mission ids — Hila's table; no other heister's ledger feeds this
+        # projection (the community-sheet rows live in references/sheets/)
         return [{"id": r["stream_id"], "hila_speech": r["community_line"],
                  "slot": r["category"], "cut_line": r["cut_line"],
                  "left_vanilla": ("true" if r["state"] == "left vanilla (unwritten)" else "false"),
@@ -249,7 +276,7 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
         seen.add((r["category"], r["take_index"], kind))
         out.append({
             "slot": r["category"], "kind": kind, "take_index": r["take_index"],
-            "source_file": r["source_file"] or r["mp3"], "t_start": r["t_start"],
+            "source_file": r["source_file"], "t_start": r["t_start"],
             "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
             "clip_text": r["clip_text"], "note": r["takes_note"],
             "n_ids": r["n_ids"], "example_id": r["example_id"], "duration_s": r["duration_s"],
@@ -303,7 +330,7 @@ def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
     for r in rows:
         if r.get("category") != slot or not r.get("take_index"):
             continue
-        if not (r.get("source_file") or r.get("mp3")):
+        if not r.get("source_file"):
             # an id row can name its slot's take number without the ledger recording the clip on
             # *that* bank: Hila's mission bank falls back to the main bank's pool for the 8 slots
             # it does not voice itself, and names their takes in `take_index` only
@@ -314,9 +341,9 @@ def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
         out.append({
             "slot": slot,
             "take_index": r["take_index"],
-            "source_file": r.get("source_file", "") or r.get("mp3", ""),
-            # the source the build cuts from (`mp3` is the takes table's own column name for it)
-            "source_ogg": r.get("mp3", "") or r.get("source_file", ""),
+            "source_file": r["source_file"],
+            # the source the build cuts from
+            "source_ogg": r["source_file"],
             "t_start": r.get("t_start", ""),
             "t_end": r.get("t_end", ""),
             "splits": r.get("splits", ""),
@@ -433,15 +460,12 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 if key in seen_ids:
                     errs.append(f"{where}: duplicate (bank, stream_id) {key!r}")
                 seen_ids.add(key)
-        elif kind == "sheet":
-            if not sid.isdigit():
-                errs.append(f"{where}: kind=sheet requires numeric stream_id")
         else:  # slot/callout
             if sid:
                 errs.append(f"{where}: kind={kind} must not have stream_id")
 
         # booleans
-        for col in ("vorbis", "left_vanilla", "sheet_needs_review"):
+        for col in ("vorbis", "left_vanilla"):
             v = r.get(col, "")
             if v and v not in VALID_BOOL:
                 errs.append(f"{where}: {col} must be true/false, got {v!r}")
@@ -481,10 +505,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                     if _is_float(a) and _is_float(b) and float(a) >= float(b):
                         errs.append(f"{where}: t_start >= t_end ({a} >= {b})")
 
-        # pooled-field consistency (Rust multi-take id rows pool mp3/t_start/t_end/verdict)
-        mp3 = r.get("mp3", "")
+        # pooled-field consistency (the id rows that pooled t_start/t_end/verdict are
+        # single-valued since the take mirrors moved to the take rows)
         pooled_cols = {"verdict": _split_pooled(verdict) if verdict else [],
-                       "mp3": _split_pooled(mp3) if mp3 else [],
                        "t_start": _split_pooled(ts) if ts else [],
                        "t_end": _split_pooled(te) if te else []}
         pooled_counts = {k: len(v) for k, v in pooled_cols.items() if ";" in ("; ".join(v)) and len(v) > 1}
@@ -501,22 +524,13 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                         errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
 
         # kind-specific invariants
-        if kind == "sheet":
-            for col in ("take_index", "source_file", "category", "intent", "archive", "mp3", "sheet_id", "slot_clip_text", "state"):
-                if r.get(col, ""):
-                    errs.append(f"{where}: kind=sheet must not have {col}={r.get(col)!r}")
-            if not r.get("community_line", "").strip():
-                errs.append(f"{where}: kind=sheet must have community_line")
-            if r.get("sheet_needs_review", "") not in VALID_BOOL:
-                errs.append(f"{where}: kind=sheet must have sheet_needs_review true/false")
-
         if kind in ("slot", "callout"):
             if not r.get("category"):
                 errs.append(f"{where}: kind={kind} must have category")
             if not r.get("take_index"):
                 errs.append(f"{where}: kind={kind} must have take_index")
-            if not r.get("source_file") and not r.get("mp3"):
-                errs.append(f"{where}: kind={kind} must have source_file or mp3")
+            if not r.get("source_file"):
+                errs.append(f"{where}: kind={kind} must have source_file")
 
         if kind == "id" and state in SHIPPING_STATES:
             if not r.get("category"):
@@ -531,11 +545,11 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: shipped id row must have pack_line")
 
         # numeric fields (when present)
-        for col in ("n_ids", "uncompressed_bytes", "rate_hz", "channels"):
+        for col in ("n_ids", "uncompressed_bytes", "rate_hz"):
             v = r.get(col, "")
             if v and (not v.lstrip("-").isdigit()):
                 errs.append(f"{where}: {col} must be integer, got {v!r}")
-        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s", "overlap_with_original", "score"):
+        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s", "overlap_with_original"):
             v = r.get(col, "")
             if v and not _is_float(v):
                 errs.append(f"{where}: {col} must be numeric, got {v!r}")
