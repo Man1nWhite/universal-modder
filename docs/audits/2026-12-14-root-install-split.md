@@ -1,0 +1,7 @@
+# Root-install archive split — 2026-12-14
+
+The old tracked `dist/InGameFolder/InGameFolder.zip` (75.1 MiB) contained older VO pack bytes. Repacking the current native Arivus stream ZIP with the other six constituents into one ZIP would exceed GitHub's 100 MB per-file limit. It must not be offered as an updated install.
+
+`tools/build_ingame_folder.py` now produces two complementary root-relative archives: `InGameFolder_Assets.zip` (42,823,240 bytes, 54 files: four mod_overrides packs and the OfficeSuite Bunny Forearm Fix in `mods/`) and `InGameFolder_VO.zip` (87,075,528 bytes, 3,016 files: current Arivus, Geralt and Miranda VO packs in `mods/`). Both remain tracked deliverables, despite the repository's default 25 MiB cap, because users need a directly extractable fresh install; their exceptions are explicit in `tests/test_repo_weight.py`. This duplicates already tracked pack contents and increases clone weight; consider release assets instead for a future distribution redesign. Both archives are below 100,000,000 bytes.
+
+Extract **both** into the PAYDAY 2 root, and remove the obsolete BeardLib folder `mods/Arivus VO over Old Hoxton/` before installing the new `mods/Arivus VO over Old Hoxton Stream/`. This is packaging only: the Rust cop-kneel, Hila `g27` and Hoxton revive playback changes still require an in-game test. The archives are checked against constituent ZIP entries and payload digests in `tests/test_ingame_folder.py`; a second build was byte-identical.

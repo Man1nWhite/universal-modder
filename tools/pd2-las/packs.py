@@ -60,9 +60,12 @@ PACKS: dict[str, Pack] = {
         Pack("Head_Menu_Icons", "Icons", "head_icons",
              ("tools/build_head_menu_icons.py",),
              "the owner-edited blackmarket menu icons of the three head packs, unpacked as standalone 128x128 .dds files"),
-        Pack("InGameFolder", "InGameFolder", "ingame_folder",
+        Pack("InGameFolder_Assets", "InGameFolder", "ingame_folder",
              ("tools/build_ingame_folder.py",),
-             "the drop-into-the-PAYDAY-2-root bundle: the four asset packs under assets/mod_overrides and the three VO packs plus the OfficeSuite Bunny Forearm Fix under mods/"),
+             "the root-install asset bundle: four mod_overrides replacements and the Bunny Forearm Fix under mods/"),
+        Pack("InGameFolder_VO", "InGameFolder", "ingame_folder",
+             ("tools/build_ingame_folder.py",),
+             "the root-install voice bundle: Arivus, Geralt and Miranda VO packs under mods/; extract beside InGameFolder_Assets"),
     )
 }
 

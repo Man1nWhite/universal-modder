@@ -61,7 +61,7 @@ BUILDERS = {
     "miranda_v3": ["tools/build_miranda_v3_mod.py"],
     # The icon bundle: unpacks the owner-edited icons of references/ (D140); reads no other pack.
     "head_icons": ["tools/build_head_menu_icons.py"],
-    # Repacks the seven pack zips above into the PAYDAY 2 root drop-in; reads those zips.
+    # Repacks seven constituent zips into two complementary PAYDAY 2 root-install archives.
     "ingame_folder": ["tools/build_ingame_folder.py"],
 }
 
