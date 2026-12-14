@@ -27,6 +27,7 @@ of them.
 | [`README.md`](README.md) | this page: fork overview, the three pipelines, the VO ledgers, the pd2-las pack table, the archive catalog |
 | `dist/` | the tracked pack ZIPs with `.sha256` sidecars, grouped by character (`Miranda/`, `Geralt/`, `Arivus/`, `Icons/`); rebuilt byte-for-byte by the builders |
 | `references/` | the provenance shelf: source archives the builders read — characters, templates, textures, honoka, voice, sheets (catalog below) |
+| `voice_src/` | the Geralt, Miranda and Arivus source takes extracted member-for-member from `references/voice/` by `tools/extract_voice_src.py`, one folder per archive — the set to prune (`git rm`) before repacking |
 | `voice_lines_vox/` | the five VO ledgers `big_table_*.csv` (the only takes input), `REFERENCE.md` (install/format/column contract), `intent_audit.csv`/`.md` |
 | `tools/` | the builders: `build_vo_mod.py`, the head/body pack builders, `vo/` (ledger and pack code), `pd2-las/` (the make targets and pack table), `pd2-port/` (sibling pipeline, link/skip/status checks) |
 | `tests/` | the suite; `make -sC tools/pd2-las test` runs it, `green` runs everything CI checks |
@@ -158,6 +159,11 @@ Houston and Bodhi, `Tokoyami Hila.7z`, and legacy Marine `char_rust`/transcripts
 `Hoxton.7z.001` (moved from the repository root) and `Clover.7z.001` were inventoried and
 Whisper-small transcribed on 2026-12-05. Their archive folders are *not* verified game bank paths;
 transcriptions are machine drafts, not lines confirmed by listening.
+The three packs' own take archives are additionally extracted member-for-member under
+`voice_src/` (`Geralt/`, `Miranda/`, `Arivus/`, one folder per archive) by
+`tools/extract_voice_src.py`, so a take can be pruned with `git rm` and then dropped from its
+ledger row and repacked — `tests/test_voice_src.py` fails while the archive still holds what
+`voice_src/` lost.
 **Secondary source of truth:** the per-heister ledgers [`big_table_clover.csv`](voice_lines_vox/big_table_clover.csv),
 [`big_table_hila.csv`](voice_lines_vox/big_table_hila.csv), [`big_table_hoxton.csv`](voice_lines_vox/big_table_hoxton.csv),
 [`big_table_rust.csv`](voice_lines_vox/big_table_rust.csv) and [`big_table_sydney.csv`](voice_lines_vox/big_table_sydney.csv) are the

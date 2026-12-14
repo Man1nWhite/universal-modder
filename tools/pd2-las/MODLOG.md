@@ -1,3 +1,21 @@
+## 2026-12-13 — voice_src: the three packs' takes, extracted for pruning
+
+**The ask.** "Extract all voice files to the git — by Geralt, Miranda, Arivus — that way we
+can delete unwanted tracks."
+
+**What landed.** `tools/extract_voice_src.py` mirrors every audio member of the three packs'
+recording archives into `voice_src/<Character>/<archive>/` — Geralt (the superseded
+`GERALT VOICE (PAYDAY 2).zip` + `Geralt-Over-Rust VO v2.zip`, cp866 names decoded), Miranda
+(`LAWSON VOICE` + the four `Mira …` batches), Arivus (`ARIVUS VOICE` + the two
+`Arivus 2026.12.12` batches): **770 files, 24 MB**, Cyrillic names intact. The reference
+archives (Hila/Rust/Sydney sheet WAVs, Hoxton/Clover) stay archive-only — they are supplied
+references, not pack takes.
+
+**Prune flow.** Delete a take with `git rm voice_src/…`, then drop its ledger row and repack;
+the extraction refills missing files only, so a deletion survives a re-run (`--force` restores).
+`tests/test_voice_src.py` pins the mirror member-for-member (770) and names the path whenever
+the archive still holds what `voice_src/` lost — a deletion becomes a decision, not an accident.
+
 ## 2026-12-13 — the old exclusions and the phrase-proven re-link
 
 **The ask.** "Remap all files with the old exclusions — no свинопасс, no shouting at stealth
