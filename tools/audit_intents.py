@@ -70,6 +70,9 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "move.hold": ("homonym", "'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive"),
     # D150 renames. The ids and takes already answered the right event in both of these; the slot
     # name, `cut_line` and token were taken from a neighbouring bark and were what was wrong.
+    "cop.kneel": ("register", "l02x orders a cop to kneel; no dedicated Geralt kneel take exists, "
+                                 "so the pack reuses his cop.hands surrender threat «Сдавайся или пристрелю!» "
+                                 "(Surrender or I'll shoot) rather than playing vanilla Rust"),
     "civ.watch": ("match", "g27 is 'Watch the Civilians' (was named `civ.killthreat` with the "
                            "`cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, "
                            "the same intent as `civ.ties`"),
