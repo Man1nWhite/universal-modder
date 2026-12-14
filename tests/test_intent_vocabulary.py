@@ -123,7 +123,12 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     hoxton_all = by_bank[("Hoxton", "robbers_mission_gen")] + by_bank[("Hoxton", "regular_vox")]
     for r in hoxton_all:
         if r.get("category", "").strip():
-            assert r["intent"], r  # classified row carries a token
+            # Eight ambiguous Hoxton vanilla-only ids use a non-shipping placeholder
+            # slot so the stream manifest can enumerate them; no intent is asserted.
+            if r["bank"] == "regular_vox" and r["notes"].startswith("ambiguous"):
+                assert r["state"] == "left vanilla (unwritten)" and not r["intent"]
+            else:
+                assert r["intent"], r  # classified row carries a token
         if r.get("intent", "").strip():
             assert r["category"], r  # no intent without category
 

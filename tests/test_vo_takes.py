@@ -654,8 +654,12 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
             for r in hits:
                 assert r["category"] == slot, (source, r["category"])
                 assert r["event_ids"] == "", source
-                assert r["state"] in {"event-less (unshipped)",
-                                      "recorded (no event, unshipped)"}, (source, r["state"])
+                if table == "arivus_hoxton":
+                    assert r["state"] in {"left vanilla (unwritten)",
+                                          "recorded (id-keyed bank; the ids carry it)"}, (source, r["state"])
+                else:
+                    assert r["state"] in {"event-less (unshipped)",
+                                          "recorded (no event, unshipped)"}, (source, r["state"])
                 assert not r["route"], source
                 assert reason in r["notes"], source
 
@@ -691,10 +695,12 @@ def test_phrase_proven_refiles_carry_their_destination_slot():
                 "Move it": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
                 "Move it!": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
                }[r["whisper_line"]]
-        assert (r["category"], r["event_ids"], r["sound_id"]) == want, r["stream_id"]
+        assert r["category"] == want[0], r["stream_id"]
+        assert not r["event_ids"] and not r["sound_id"]  # id-keyed, not event redirected
         assert r["slot_event_ids"] == want[1]
-        assert r["route"] == "beardlib"
-    # and a phrase-proven event rides along on the slot it could not move to
-    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
-               for r in rows)
+        assert r["route"] == "stream"
+        assert r["take_index"]
+    # The phrase remains filed on its move.this_way slot, with no BeardLib redirect.
+    assert any(r["whisper_line"] == "Come with me" and r["category"] == "move.this_way"
+               and not r["event_ids"] for r in rows)
     assert by_stream  # keeps the local used

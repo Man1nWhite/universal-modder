@@ -51,9 +51,9 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
     """(id, slot, also_slots) per voice-line id, in the ledger's id order."""
-    rows = _ledger_rows(cfg)
+    rows = [r for r in _ledger_rows(cfg) if r["kind"] == "id"]
     if not rows:
-        raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
+        raise SystemExit(f"no {cfg.bank} id rows in {cfg.ledger_csv.name}")
     out: list[tuple[str, str, str]] = []
     for r in sorted(rows, key=lambda r: r["stream_id"]):
         line_id, slot = r["stream_id"].strip(), r["category"].strip()
@@ -166,7 +166,9 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     removed = load_removed(cfg)
     vanilla = load_vanilla_ids(cfg)
     remove_slots = set(removed)
-    slots = {slot for _id, slot, _also in ids}
+    # A ledger may classify uncovered ids without providing a take (Hoxton has
+    # several such slots). Only slots with an id we actually write need a clip.
+    slots = {slot for line_id, slot, _also in ids if line_id not in vanilla}
     unpicked = sorted(slots - picks.keys() - remove_slots)
     if unpicked:
         raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
@@ -243,7 +245,10 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     # a bare TemporaryDirectory() leaked it until interpreter shutdown.
     with tempfile.TemporaryDirectory(prefix=f"{cfg.name}_stream_") as work:
         stage = Path(work)
-        live = {slot: p for slot, p in picks.items() if slot not in remove_slots}
+        needed = slots | {r["category"] for _eb, eb_rows, _p, eb_vanilla in extra_loaded
+                          for r in eb_rows if r["stream_id"] not in eb_vanilla}
+        live = {slot: p for slot, p in picks.items() if slot not in remove_slots
+                and slot in needed}
         all_extra_takes = {slot: t for _eb, _rows, eb_picks, _van in extra_loaded for slot, t in eb_picks.items()}
         available = clips.available_by_name(source_dir)
         source_bases = {Path(p["source_ogg"]).name

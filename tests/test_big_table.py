@@ -27,7 +27,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 
 #: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,208
-#: (1,550 regular_vox id rows + 472 archive id rows + 186 Arivus BeardLib take rows: 164 slot +
+#: (1,550 regular_vox id rows + 472 archive id rows + 186 Arivus take-pool rows: 164 slot +
 #: 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
 #: takes), Rust 1,513 (1,283 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
@@ -87,7 +87,7 @@ def test_schema_totals_and_kinds():
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
     # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack (plus the
     # mission.swat_van slot row that moved into Rust's mission bank, 2026-12-13), Hila's
-    # id-keyed mission bank, and Hoxton's Arivus BeardLib pack (D151 — the takes a `.stream`
+    # id-keyed mission bank, and Hoxton's Arivus Stream pack (D151 — the takes a `.stream`
     # bank deals live in its ledger too)
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
         ("Rust", "char_rust"), ("Rust", "robbers_mission_gen"),

@@ -141,9 +141,9 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 **Rules.**
 - **R1. The ID is the handle.** Wwise strips every name; a line is a file
   `soundbanks/streamed/<bank>/<id>.stream`. Line text is evidence, never an override.
-- **R2. Install only one shared-bank .stream pack** — today `Miranda_Lawson_VO_over_Hila_Stream`.
-  The Geralt/Arivus shared-bank stream packs were retired and deleted 2026-11-28 (D89). Rust
-  ships via BeardLib `<Sounds>` event redirects.
+- **R2. Install only one shared-bank .stream pack** — choose either `Miranda_Lawson_VO_over_Hila_Stream` or `Arivus_VO_over_Old_Hoxton`, never both.
+  The *old* Geralt/Arivus shared-bank stream packs were retired in D89; Arivus now has
+  a separately rebuilt, ledger-backed .stream pack. Rust ships via BeardLib `<Sounds>`.
 - **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
   covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;

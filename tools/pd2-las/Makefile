@@ -57,7 +57,7 @@ miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROM
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_vo_mod.py --mod hila)
 
-voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian BeardLib takes over Old Hoxton (prefix rb5) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Arivus/
+voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian id-keyed .stream files over Old Hoxton (regular_vox + mission bank) -> dist/Arivus/
 	$(call BUILD,tools/build_vo_mod.py --mod arivus)
 
 voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
