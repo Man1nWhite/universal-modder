@@ -1,4 +1,14 @@
-## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle
+## 2026-12-14 — split InGameFolder archives after native Arivus conversion
+
+The native Arivus stream pack pushed the combined root-install ZIP beyond GitHub's
+100 MB per-file limit. Superseding the single-ZIP decision recorded below, `ingame_folder`
+now emits `InGameFolder_Assets.zip` (four asset packs plus the Bunny forearm fix) and
+`InGameFolder_VO.zip` (Arivus, Geralt, and Miranda). Both retain PAYDAY 2-root-relative paths,
+are deterministic repacks of tracked pack ZIPs, and are each below 100 MB. The fresh-build
+dependency list includes all seven input pack builders; `tests/test_ingame_folder.py` checks
+archive integrity, root paths, expected contents, and the GitHub limit.
+
+## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle (superseded)
 
 **The ask.** "Create a new `InGameFolder.zip` in `dist/` — a drop-into-the-PAYDAY-2-root
 archive" with `assets/mod_overrides/` holding the four asset packs (`Arivus_over_Hoxton_v2`,

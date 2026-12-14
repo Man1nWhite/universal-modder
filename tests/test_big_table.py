@@ -29,7 +29,7 @@ from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 #: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,208
 #: (1,550 regular_vox ids + 472 mission-bank ids + 186 retained Arivus source-take rows:
 #: 164 slot + 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
-#: takes), Rust 1,513 (1,283 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
+#: takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
 EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1514, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
@@ -235,9 +235,8 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
     assert {r["ogg_name"] for r in clips if not r["route"]} == {
         "cop_drop_1.ogg", "cop_drop_2.ogg", "drop_body.ogg"}
     assert len({r["sound_id"] for r in clips}) == 199
-    # 97 groups in the ledger: the pack's 96 shipping slots (the 95 that shipped before plus
-    # `mission.swat_van`, 2026-12-13) plus event-less `cop.drop`, which is recorded but posts
-    # no event (D151)
+    # 98 groups in the ledger: 97 shipping groups (including the new `cop.kneel` alias) plus
+    # event-less `cop.drop`, which is recorded but posts no event.
     assert len({r["group_id"] for r in clips}) == 98
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}

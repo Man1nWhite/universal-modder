@@ -71,21 +71,23 @@ The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the
 in check.") were incorrectly filed under `g26` (use cable ties). Their source sheet says
 "Watch the civilians": they now route through `civ.watch` / BeardLib `g27`. This
 corrects the manifest and redirect; live in-game playback still needs confirmation.
-`Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
-`references/voice/Geralt/` across 88 bark groups — 58 slot groups (all in the ledger, 85-slot
-metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on
-`prefix="rb16"`. All 189 source MP3s of the folder back the take rows of `big_table_rust.csv`
-(D151): 184 `char_rust`, the `mission.swat_van` row of the mission bank, 4 unmapped; the 2 event-less
-`cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 840 in a shipping slot get a
-Geralt line: 237 sit in slots that carry event names but no recorded take (they play vanilla Rust
-audio, `state` = `mapped, no take (vanilla audio)`) and 8 are `event-less (unshipped)`.
+`Geralt_VO_over_Rust`: 196 mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/`
+across 97 groups — 67 slot groups (including the new kneel group) + 30 direct callout groups
+(`callout.*`, `mission.*`, `call_teammate.hila`) — with 170 event redirects on `prefix="rb16"`.
+The `cop.kneel` take reuses the existing `cop.hands` surrender recording (`Сдавайся или пристрелю!`)
+for `l02x_sin` and `l02x_plu`; no separate kneel recording was added. All 189 source MP3s in the
+folder back the take rows of `big_table_rust.csv` (D151): 184 `char_rust`, the `mission.swat_van`
+row of the mission bank, and 4 unmapped. The two event-less `cop.drop` takes and the excluded
+`drop.body` shout ship no redirect. Of the 1,085 `char_rust` ids, 844 now ship and 229 are mapped
+to slots without a recorded take (vanilla Rust audio); 12 are event-less. The mission bank adds
+4 routed IDs and 226 that stay vanilla.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
 `PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).
 `Geralt_VO_over_Rust_Stream` (historical): 315 `.stream` files for the 29 slots the set carries
 (alternate takes `civ.down` (2..4), `mask.go` (2), `inspire.faster` (2) left unused). Retired and
 deleted from `dist/` 2026-11-28 (D89); superseded by `Geralt_VO_over_Rust` (D99).
-`Arivus over Old Hoxton`: 324 `.stream` files — 18 slots the set carries plus
+`Arivus over Old Hoxton` (historical prototype): 324 `.stream` files — 18 slots the set carries plus
 `call_teammate.hey_you` (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
 Retired and deleted from `dist/` 2026-11-28 (D89); never heard in game.
 
@@ -134,6 +136,7 @@ bytes — which is what makes offline encoding possible and what makes the per-b
 An ADPCM pack cannot write these ids; they are written nowhere and covered by the optional BeardLib
 `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed. Flagged `vorbis=true`;
 `big_table_hila.csv` reports them with state `fallback (Vorbis hybrid; no ADPCM .stream)`.
+The two “Watch the civilians” Vorbis IDs (`180008979`, `395725229`) are routed through `g27` (`civ.watch`), corrected from `g26` after the in-game report: “Make sure they behave” belongs to the watch-civilians bark, not “Use Cable Ties.”
 
 **Codec and build.** `tools/pd2-las/wwise_ima.py` — read/decode/encode/write a `.stream`: header,
 duration, peak. Reproducible (integer-only numpy batches; `-fflags +bitexact`; per-block start-index
@@ -145,11 +148,11 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 **Rules.**
 - **R1. The ID is the handle.** Wwise strips every name; a line is a file
   `soundbanks/streamed/<bank>/<id>.stream`. Line text is evidence, never an override.
-- **R2. Do not install competing replacements for the same heister/IDs.** The current shared-bank
-  stream packs are `Miranda_Lawson_VO_over_Hila_Stream` (Hila IDs) and
-  `Arivus_VO_over_Old_Hoxton_Stream` (Hoxton IDs); they target different IDs. Geralt over Rust
-  still ships via BeardLib `<Sounds>` event redirects. The older D89 shared-bank prototypes are
-  retired and are not the current builds.
+- **R2. Shared-bank stream packs coexist only while their IDs stay disjoint.** The current
+  `Miranda_Lawson_VO_over_Hila_Stream` and `Arivus_VO_over_Old_Hoxton` have no overlapping
+  shipped IDs in `regular_vox` or `robbers_mission_gen`; the test suite guards that invariant.
+  Geralt over Rust ships via BeardLib `<Sounds>` event redirects. The older D89 shared-bank
+  prototypes are retired.
 - **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
   covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
@@ -209,10 +212,10 @@ reference archives and the retired community sheet exports (D151/D153) and read 
 | `big_table_clover.csv` | 306 | `robbers_mission_gen` 306 archive rows |
 | `big_table_hoxton.csv` | 2,208 | `regular_vox` 1,550 id rows + `robbers_mission_gen` 472 id rows, plus 164 `slot` and 22 `callout` Arivus source-take rows |
 | `big_table_hila.csv` | 1,156 | `regular_vox` 887 + `robbers_mission_gen` 202, plus 67 mission `slot` takes |
-| `big_table_rust.csv` | 1,513 | `char_rust` 1,283 (1,085 id + 143 `slot` + 55 `callout`) + `robbers_mission_gen` 230 |
+| `big_table_rust.csv` | 1,514 | `char_rust` 1,284 (1,085 id + 144 `slot` + 55 `callout`) + `robbers_mission_gen` 230 |
 | `big_table_sydney.csv` | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 |
 
-That is **6,493 rows** over the standardized **49 columns** (identical header on all five; the
+That is **6,494 rows** over the standardized **49 columns** (identical header on all five; the
 1,379 community-sheet rows moved to `references/sheets/community_inventory.csv`, 2026-12-14). The
 three voice packs are built *from* these files: `vo.stream` takes the ids, the
 vanilla/Vorbis flags and the exact per-id take from the ledger; `vo.beardlib` takes the Rust clip
@@ -235,9 +238,9 @@ row when no numeric ID routes it) — nothing reads a separate takes or cuts tab
   (860 Hila; 1,510 Hoxton), `fallback (Vorbis hybrid; no ADPCM .stream)` (27 Hila), `shipped (.stream,
   mission bank)` (202 Hila; 199 Hoxton), `recorded (id-keyed bank; the ids carry it)` (Hila's 67
   mission take rows), `recorded (stream take pool)` (Hoxton's 186 retained source-take rows),
-  `shipped (BeardLib)` (840 Rust), `mapped, no take (vanilla audio)` (237 Rust),
-  `event-less (unshipped)` (8 Rust `cop.drop`), `recorded (no event, unshipped)` (Rust's 2
-  `cop.drop` takes), `left vanilla (unwritten)` (Rust's 230 mission IDs; Hoxton's 40 regular and
+  `shipped (BeardLib)` (848 Rust), `mapped, no take (vanilla audio)` (229 Rust),
+  `event-less (unshipped)` (12 Rust), `recorded (no event, unshipped)` (Rust's 3
+  takes, including the excluded `drop.body` shout), `left vanilla (unwritten)` (Rust's 230 mission IDs; Hoxton's 40 regular and
   273 mission IDs), and `reference bank (no pack)` (Sydney and Clover). `left_vanilla` and `vorbis`
   are `true`/`false` on every row.
 - `route` — how a shipping id ships: `stream` (an id-keyed Wwise file), `beardlib` (an Ogg plus

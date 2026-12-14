@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
-"""Assemble dist/InGameFolder/InGameFolder.zip: the drop-into-the-PAYDAY-2-root bundle.
+"""Assemble the root-install bundles without a GitHub-over-limit ZIP.
 
-One archive, two trees, so a fresh install is two copy steps instead of seven packs:
+The previous single archive grew past GitHub's 100 MB per-file limit when the
+Arivus native `.stream` pack replaced its much smaller Ogg version. `ingame_folder`
+now writes two complementary archives, each to extract into the PAYDAY 2 root:
 
-  assets/mod_overrides/   the four asset packs, each zip's own top folder exactly as
-                          their READMEs install it (Arivus v2, Geralt armour, Miranda
-                          v3, OfficeSuite over Bunny)
-  mods/                   the Geralt and Miranda VO packs plus the OfficeSuite Bunny
-                          Forearm Fix, which ships *inside* OfficeSuite_over_Bunny.zip;
-                          an included note explains that the large Arivus stream pack
-                          is installed separately from its own archive
+  InGameFolder_Assets.zip  assets/mod_overrides/ replacements + the Bunny fix in mods/
+  InGameFolder_VO.zip      the three voice packs under mods/
 
-Inputs are the six bundled pack zips, re-read rather than rebuilt, plus the Arivus
-install note. Every source entry keeps
-its source timestamp, attributes and compression, so the same inputs rebuild the
-bundle byte-identically.
+Together they install the same content as the retired one-archive bundle. Inputs
+are the tracked constituent pack zips; source timestamps, attributes and
+compression are kept so both outputs rebuild byte-identically.
 """
 
 from __future__ import annotations
@@ -30,24 +26,22 @@ import determinism  # noqa: E402  (the pinned numeric code path every builder en
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
-#: The asset packs, in bundle order (pack names from the one table; the ZIP stem of
-#: every pack is its name, so `dist_paths` resolves each one).
-ASSETS = ("Arivus_over_Hoxton_v2", "Geralt_Armor_over_Rust", "Miranda_over_Hila_v3",
-          "OfficeSuite_over_Bunny")
-#: The VO packs small enough to keep this convenience bundle under GitHub's file-size limit.
-MODS = ("Geralt_VO_over_Rust", "Miranda_Lawson_VO_over_Hila_Stream")
-ARIVUS_INSTALL_NOTE = """Arivus VO over Old Hoxton Stream is distributed as a separate archive because its
-id-keyed voice bank is too large to fit in this convenience bundle.
-
-Install dist/Arivus/Arivus_VO_over_Old_Hoxton_Stream.zip separately by extracting it
-into the PAYDAY 2 root (the archive contains its own mods/ folder).
-"""
-#: Carried inside OfficeSuite_over_Bunny.zip; moved to mods/ per its own install
-#: instructions (SuperBLT mod: hook on blackmarkettweakdata, script forearm_fix.lua).
+ASSETS = (
+    "Arivus_over_Hoxton_v2",
+    "Geralt_Armor_over_Rust",
+    "Miranda_over_Hila_v3",
+    "OfficeSuite_over_Bunny",
+)
+MODS = (
+    "Arivus_VO_over_Old_Hoxton",
+    "Geralt_VO_over_Rust",
+    "Miranda_Lawson_VO_over_Hila_Stream",
+)
 FOREARM_PREFIX = "OfficeSuite over Bunny/OfficeSuite Bunny Forearm Fix/"
 FOREARM_TARGET = "mods/OfficeSuite Bunny Forearm Fix/"
-
-OUT = ROOT / "dist" / "InGameFolder" / "InGameFolder.zip"
+OUT_DIR = ROOT / "dist" / "InGameFolder"
+OUT_ASSETS = OUT_DIR / "InGameFolder_Assets.zip"
+OUT_VO = OUT_DIR / "InGameFolder_VO.zip"
 
 
 def _entry(info: zipfile.ZipInfo, source: zipfile.ZipFile, name: str) -> tuple[zipfile.ZipInfo, bytes]:
@@ -61,40 +55,39 @@ def _entry(info: zipfile.ZipInfo, source: zipfile.ZipFile, name: str) -> tuple[z
     return new, source.read(info)
 
 
-def build() -> int:
-    determinism.enter(__file__)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    tmp = OUT.with_suffix(".zip.tmp")
+def _write_bundle(out: Path, packs: tuple[str, ...], prefix: str, *, move_forearm: bool = False) -> int:
+    """Write one root-relative bundle from the named constituent packs."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".zip.tmp")
     moved: list[tuple[zipfile.ZipInfo, bytes]] = []
     written = 0
     with zipfile.ZipFile(tmp, "w") as dst:
-        for prefix, group in (("assets/mod_overrides/", ASSETS), ("mods/", MODS)):
-            for name in group:
-                with zipfile.ZipFile(dist_path(ROOT, f"{name}.zip")) as src:
-                    for info in src.infolist():
-                        if info.is_dir():
-                            continue
-                        if info.filename.startswith(FOREARM_PREFIX):
-                            moved.append(
-                                _entry(
-                                    info,
-                                    src,
-                                    FOREARM_TARGET + info.filename[len(FOREARM_PREFIX):],
-                                )
-                            )
-                            continue
-                        payload = _entry(info, src, prefix + info.filename)
-                        dst.writestr(*payload)
-                        written += 1
+        for pack_name in packs:
+            with zipfile.ZipFile(dist_path(ROOT, f"{pack_name}.zip")) as src:
+                for info in src.infolist():
+                    if info.is_dir():
+                        continue
+                    if move_forearm and info.filename.startswith(FOREARM_PREFIX):
+                        moved.append(_entry(
+                            info, src,
+                            FOREARM_TARGET + info.filename[len(FOREARM_PREFIX):],
+                        ))
+                        continue
+                    dst.writestr(*_entry(info, src, prefix + info.filename))
+                    written += 1
         for payload in moved:
             dst.writestr(*payload)
-        note = zipfile.ZipInfo("mods/README_Arivus_VO.txt")
-        note.compress_type = zipfile.ZIP_DEFLATED
-        dst.writestr(note, ARIVUS_INSTALL_NOTE.encode("utf-8"))
-        written += 1
-    tmp.replace(OUT)
-    write_pack_checksum(OUT, ROOT)
-    print(f"{OUT.relative_to(ROOT)}: {written} entries, {OUT.stat().st_size} bytes (+.sha256)")
+            written += 1
+    tmp.replace(out)
+    write_pack_checksum(out, ROOT)
+    print(f"{out.relative_to(ROOT)}: {written} entries, {out.stat().st_size} bytes (+.sha256)")
+    return written
+
+
+def build() -> int:
+    determinism.enter(__file__)
+    _write_bundle(OUT_ASSETS, ASSETS, "assets/mod_overrides/", move_forearm=True)
+    _write_bundle(OUT_VO, MODS, "mods/")
     return 0
 
 
