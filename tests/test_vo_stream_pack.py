@@ -72,6 +72,20 @@ LORE_TERMS = re.compile(r"\bthermal clips?\b", re.I)
 BEARDLIB = "Miranda_Lawson_VO_over_Hila"
 
 
+def test_hila_and_hoxton_shared_bank_stream_ids_do_not_collide():
+    """Both standalone mods may be installed together only while their ids are disjoint."""
+    configs = (CONFIGS["hila"], CONFIGS["arivus"])
+    for bank in ("regular_vox", "robbers_mission_gen"):
+        id_sets = []
+        for cfg in configs:
+            rows = ledger.read_ledger(cfg.ledger_csv)
+            id_sets.append({r["stream_id"] for r in rows
+                            if r["bank"] == bank and r["kind"] == "id"
+                            and r["route"] == "stream"})
+        assert id_sets[0] and id_sets[1]
+        assert not id_sets[0] & id_sets[1], (bank, id_sets[0] & id_sets[1])
+
+
 def _removed_slots(cfg):
     return set(stream.load_removed(cfg))
 
