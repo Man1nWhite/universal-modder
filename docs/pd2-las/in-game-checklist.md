@@ -4,7 +4,7 @@
 > and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
 > retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
 > 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the three VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -229,9 +229,16 @@ the tracked ones.
    has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
    `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
    `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
-1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
-   deleted. Nothing to install for Old Hoxton VO any more (see `voice_lines_vox/REFERENCE.md`
-   for the retired pack record).
+1f. **`Arivus_VO_over_Old_Hoxton` — native ID-keyed stream route (D154).** The retired
+   `Arivus_VO_over_Hoxton_Stream` prototype (D89) is historical; the current pack is a new build
+   using the Miranda-style Wwise IMA route. Extract `dist/Arivus/Arivus_VO_over_Old_Hoxton.zip`
+   into `PAYDAY 2\\mods\\` and test Old Hoxton in a heist. SuperBLT is required; BeardLib is not.
+   Check that replacement barks and the 199 mapped mission-bank IDs play, the documented skipped IDs
+   remain vanilla, and the 162 takes are cleanly trimmed and audible without truncation. Repeat a
+   bark to assess variation, and cycle menu → heist → menu to check that the native files persist.
+   The route is ID-keyed, not scoped by the `rb5` switch; listen for any unexpected same-ID reuse by
+   another speaker. Record the installed zip hash with the result. This build has not yet been heard
+   in game.
 2. **No loader noise.** `mods/logs/` should show the mod folder loaded and no error from it: the pack
    has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
 3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's

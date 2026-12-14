@@ -55,11 +55,14 @@ def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
     if not rows:
         raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
     out: list[tuple[str, str, str]] = []
-    for r in sorted(rows, key=lambda r: r["stream_id"]):
+    for r in sorted((r for r in rows if r["kind"] == "id"),
+                    key=lambda r: r["stream_id"]):
         line_id, slot = r["stream_id"].strip(), r["category"].strip()
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
-        if not slot:
+        if not slot and r["state"] not in {"left vanilla (unwritten)",
+                                             "mapped, no take (vanilla audio)",
+                                             "event-less (unshipped)"}:
             raise SystemExit(f"voice-line id {line_id} names no slot")
         out.append((line_id, slot, ""))
     return out
@@ -69,7 +72,7 @@ def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
     out = {}
     for r in _ledger_rows(cfg):
-        if ledger.route_of(r) == "hybrid":
+        if r["kind"] == "id" and ledger.route_of(r) == "hybrid":
             out[r["stream_id"]] = r["notes"]
     return out
 
@@ -83,7 +86,9 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
     """Ids the pack leaves vanilla although their slot ships: id -> the reason."""
     out: dict[str, str] = {}
     for r in _ledger_rows(cfg):
-        if r["state"] == "left vanilla (unwritten)":
+        if r["kind"] == "id" and r["state"] in {
+            "left vanilla (unwritten)", "mapped, no take (vanilla audio)", "event-less (unshipped)"
+        }:
             line_id = r["stream_id"]
             if line_id in out:
                 raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as left_vanilla twice")
@@ -93,7 +98,13 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
 
 def load_picks(cfg: StreamMod) -> dict[str, list[dict]]:
     """This bank's take pools, read from the ledger (D151: nothing reads `packs/` to build)."""
-    return ledger.pools(_ledger_rows(cfg))
+    rows = _ledger_rows(cfg)
+    active_slots = {r["category"] for r in rows
+                    if r["kind"] == "id" and ledger.route_of(r) == "stream"}
+    pools = ledger.pools(rows)
+    # A ledger can preserve takes for a recorded event that has no numeric ID (for
+    # example, direct BeardLib callouts). Such takes are evidence, not stream clips.
+    return {slot: pool for slot, pool in pools.items() if slot in active_slots}
 
 
 def asserted_take(row: dict) -> int:
@@ -166,7 +177,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     removed = load_removed(cfg)
     vanilla = load_vanilla_ids(cfg)
     remove_slots = set(removed)
-    slots = {slot for _id, slot, _also in ids}
+    slots = {slot for line_id, slot, _also in ids
+             if slot and line_id not in vanilla and slot not in remove_slots}
     unpicked = sorted(slots - picks.keys() - remove_slots)
     if unpicked:
         raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
@@ -209,13 +221,15 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             if not eid.isdigit() or eid in seen_eb:
                 raise SystemExit(f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}")
             seen_eb.add(eid)
-            if r["state"] == "left vanilla (unwritten)":
+            if r["state"] in {"left vanilla (unwritten)", "mapped, no take (vanilla audio)",
+                               "event-less (unshipped)"}:
                 reason = (r.get("notes") or "").strip()
                 if not reason:
                     raise SystemExit(f"{cfg.ledger_csv.name}: left-vanilla id {eid} has no reason")
                 eb_vanilla[eid] = reason
         eb_picks = ledger.pools([r for r in ledger_rows
-                                 if r["bank"] == ledger.bank_of(eb.bank)])
+                                 if r["bank"] == ledger.bank_of(eb.bank)
+                                 and r["kind"] in ("slot", "callout")])
         # An auxiliary bank may name a slot the primary bank also voices: its ids then deal the
         # same pool (the mission bank's `ack.copy` and the main bank's are one pool). What it may
         # not do is claim a *different* pool under the same name, which would build two clips for

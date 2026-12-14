@@ -57,7 +57,7 @@ miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROM
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
 	$(call BUILD,tools/build_vo_mod.py --mod hila)
 
-voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian BeardLib takes over Old Hoxton (prefix rb5) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Arivus/
+voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Arivus Russian voice over Old Hoxton using id-keyed Wwise .stream files in regular_vox + robbers_mission_gen, no BeardLib -> dist/Arivus/
 	$(call BUILD,tools/build_vo_mod.py --mod arivus)
 
 voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
@@ -69,7 +69,7 @@ head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of t
 	$(call BUILD,tools/build_head_menu_icons.py)
 
 # Repacks the seven pack zips above (no rebuild), so it runs last in `all`.
-ingame_folder:  ## InGameFolder: the four asset packs under assets/mod_overrides and the three VO packs plus the Bunny forearm fix under mods -> dist/InGameFolder/
+ingame_folder:  ## InGameFolder_Assets + InGameFolder_VO: two root-install archives under dist/InGameFolder/ (assets + Bunny fix, then all three VO packs)
 	$(call BUILD,tools/build_ingame_folder.py)
 
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/

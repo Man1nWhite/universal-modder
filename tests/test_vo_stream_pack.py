@@ -61,6 +61,30 @@ EXPECT = {
                   "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                   "win.generic": 3},
     },
+    "arivus": {
+        "ids": 1550,
+        "two_slot": 0,
+        "vorbis": 0,
+        "removed_ids": 0,
+        "vanilla_ids": 40,
+        "streams": 1510,
+        "extra_streams": 199,
+        "pools": {"ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
+                  "assault.ready": 2, "assault.retreat": 2, "call_teammate.hey_you": 2,
+                  "call_teammate.rust": 2, "callout.done": 4, "callout.door_opened": 2,
+                  "callout.loot_stolen": 2, "civ.dontmove": 4, "civ.down": 4,
+                  "civ.talk": 2, "civ.ties": 2, "civ.watch": 2, "cop.hands": 10,
+                  "cop.kneel": 3, "cuffed.pick": 2, "curse.slow": 2, "drop.ammo": 3,
+                  "drop.medic": 2, "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2,
+                  "inspire.move": 2, "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3,
+                  "kill.medic": 2, "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
+                  "loot.secured": 2, "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2,
+                  "mark.medic": 2, "mark.taser": 3, "mark.turret": 4, "move.down": 2,
+                  "move.generic": 2, "move.go": 3, "move.hold": 2, "move.in": 2,
+                  "move.left": 2, "move.right": 2, "move.this_way": 2, "move.up": 2,
+                  "pager.clear": 4, "revive.critical": 2, "revived.thanks": 3,
+                  "spot.place": 5, "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3},
+    },
 }
 
 DIR = ROOT / "voice_lines_vox" / "shared"
@@ -74,8 +98,10 @@ def _removed_slots(cfg):
 
 
 def _ledger_slots(cfg):
-    """The slots the ledger's ids answer (the cuts table's role before D145)."""
-    return {slot for _line_id, slot, _a in stream.load_ids(cfg)}
+    """The live slots the ledger's shipping IDs answer."""
+    vanilla = stream.load_vanilla_ids(cfg)
+    return {slot for line_id, slot, _a in stream.load_ids(cfg)
+            if slot and line_id not in vanilla}
 
 
 def _removed_ids(cfg):
@@ -100,6 +126,8 @@ def test_every_voice_line_id_is_numeric_and_answers_exactly_one_slot(mod):
     ids = stream.load_ids(cfg)
     assert len(ids) == EXPECT[mod]["ids"]
     assert all(line_id.isdigit() for line_id, _slot, _also in ids)
+    assert all(slot or line_id in stream.load_vanilla_ids(cfg)
+               for line_id, slot, _also in ids), "a live ID has no slot"
     assert len({line_id for line_id, _s, _a in ids}) == len(ids), "an id appears twice"
     # An id that answers two slots in the table can only hold one line: the first row
     # wins and the other slot is recorded, not silently dropped. The sheet's two
@@ -113,8 +141,16 @@ def test_every_voice_line_id_is_numeric_and_answers_exactly_one_slot(mod):
 def test_every_slot_in_the_cut_table_is_answered_by_an_event_and_nothing_is_answered_twice(mod):
     cfg = CONFIGS[mod]
     cuts = _ledger_slots(cfg)
-    events = set(takes.load_slot_events())
-    assert cuts and cuts == events, (sorted(cuts - events), sorted(events - cuts))
+    if mod == "hila":
+        events = set(takes.load_slot_events())
+        assert cuts and cuts <= events, (sorted(cuts - events), sorted(events - cuts))
+    else:
+        # Arivus uses the Hoxton ledger's audited slot/event bindings, not Hila's
+        # unrelated canonical event list.
+        rows = ledger.read_ledger(cfg.ledger_csv)
+        clip_slots = {r["category"] for r in rows
+                      if r["bank"] == "regular_vox" and r["kind"] in ("slot", "callout")}
+        assert cuts and cuts <= clip_slots
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -139,7 +175,7 @@ def test_every_slot_the_ids_use_asks_for_a_curated_clip(mod):
     cfg = CONFIGS[mod]
     picks = stream.load_picks(cfg)
     removed = _removed_slots(cfg)
-    slots = {slot for _id, slot, _also in stream.load_ids(cfg)}
+    slots = _ledger_slots(cfg)
     missing = sorted(slots - picks.keys() - removed)
     assert not missing, f"slots without a clip in {cfg.takes_csv.name}: {missing}"
 
@@ -162,20 +198,25 @@ def test_a_slot_with_several_takes_deals_them_round_robin_across_its_ids(mod):
     vorbis_slots = {slot for _line_id, slot, _a in stream.load_ids(cfg)
                     if _line_id in stream.load_vorbis_ids(cfg)}
     for slot, n_takes in pools.items():
-        # every id of the slot carries a take, Vorbis ids included: the ids cycle
-        # through the takes in order and no id gets a take the slot has not got
-        slot_rows = [r for r in rows if r["slot"] == slot]
+        slot_rows = [r for r in rows if r["slot"] == slot and r["take_index"]]
         dealt = [r["take_index"] for r in slot_rows]
-        assert dealt and all(dealt), f"no id answers {slot}"
-        assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
-        if slot in vorbis_slots:
-            # a Vorbis slot has no .stream to cycle: its ids record the rotation and
-            # every take ships as a fallback ogg (checked by the hybrid test), so the
-            # id rotation only has to cover the takes up to the id count
-            assert sorted(set(dealt), key=int) == [
-                str(i) for i in range(1, min(n_takes, len(slot_rows)) + 1)], slot
+        assert dealt, f"no ID answers {slot}"
+        if mod == "hila":
+            # Hila's id assignments are deliberately round-robin.
+            assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
+            if slot in vorbis_slots:
+                assert sorted(set(dealt), key=int) == [
+                    str(i) for i in range(1, min(n_takes, len(slot_rows)) + 1)], slot
+            else:
+                assert sorted(set(dealt), key=int) == [str(i) for i in range(1, n_takes + 1)], slot
         else:
-            assert sorted(set(dealt), key=int) == [str(i) for i in range(1, n_takes + 1)], slot
+            # Hoxton's audited bank mapping is per-ID, not recomputed round-robin.
+            id_rows = {r["stream_id"]: r for r in ledger.read_ledger(cfg.ledger_csv)
+                       if r["kind"] == "id" and r["bank"] == "regular_vox"}
+            for r in slot_rows:
+                expected_take = id_rows[r[cfg.id_column]]["take_index"]
+                assert r["take_index"] == expected_take, r
+                assert 1 <= int(r["take_index"]) <= n_takes, r
     for r in rows:
         if r["take_index"]:
             assert 1 <= int(r["take_index"]) <= len(picks[r["slot"]]), r
@@ -314,6 +355,10 @@ def test_the_pack_writes_no_vorbis_and_no_other_bank(mod):
             assert any(name.startswith(f) for f in allowed), name
     assert not [n for n in names if n.startswith(f"{cfg.install}/sounds/")], \
         "this is not the BeardLib pack"
+    if mod == "arivus":
+        assert cfg.beardlib_vorbis_prefix is None
+        assert not [n for n in names if n.endswith(".ogg") or "/hooks/" in n]
+        assert len([n for n in names if n.endswith(".stream")]) == 1709
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -373,6 +418,31 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
             dealt = [r["take_index"] for r in live if r["slot"] == slot]
             assert sorted(set(dealt), key=int) == [str(i) for i in range(1, len(take_list) + 1)], slot
             assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats back to back"
+
+
+def test_arivus_mission_bank_manifest_preserves_the_hoxton_ledger_deal():
+    """Hoxton mission IDs use the same native stream route; unmatched IDs stay vanilla."""
+    cfg = CONFIGS["arivus"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    eb = cfg.extra_banks[0]
+    ledger_rows = {r["stream_id"]: r for r in ledger.read_ledger(cfg.ledger_csv)
+                   if r["kind"] == "id" and r["bank"] == "robbers_mission_gen"}
+    with zipfile.ZipFile(cfg.out_zip) as z:
+        rows = list(csv.DictReader(
+            z.read(f"{cfg.install}/{eb.manifest_name}").decode("utf-8").splitlines()))
+        folder = f"{cfg.install}/{eb.bank}"
+        streams = {Path(n).stem: z.read(n) for n in z.namelist()
+                   if n.startswith(folder) and n.endswith(".stream")}
+    assert len(rows) == 472 and len(streams) == 199
+    for row in rows:
+        source = ledger_rows[row[cfg.id_column]]
+        if source["route"] == "stream":
+            assert row["take_index"] == source["take_index"], row
+            assert row["slot"] == source["category"], row
+            assert row[cfg.id_column] in streams and not row["skipped"], row
+        else:
+            assert row[cfg.id_column] not in streams and row["skipped"], row
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)

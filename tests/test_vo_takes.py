@@ -684,17 +684,18 @@ def test_phrase_proven_refiles_carry_their_destination_slot():
                                          "Move", "Move it", "Move it!"}]
     assert len(refiled) == 15, sorted(r["stream_id"] for r in refiled)
     for r in refiled:
-        want = {"Time to go": ("move.go", "g13|g17", "arivus_move_go_1"),
-                "Time to go!": ("move.go", "g13|g17", "arivus_move_go_1"),
-                "Hurry": ("inspire.run", "g09", "arivus_inspire_run_1"),
-                "Move": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
-                "Move it": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
-                "Move it!": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+        want = {"Time to go": ("move.go", "g13|g17"),
+                "Time to go!": ("move.go", "g13|g17"),
+                "Hurry": ("inspire.run", "g09"),
+                "Move": ("inspire.move", "p14|p16"),
+                "Move it": ("inspire.move", "p14|p16"),
+                "Move it!": ("inspire.move", "p14|p16"),
                }[r["whisper_line"]]
-        assert (r["category"], r["event_ids"], r["sound_id"]) == want, r["stream_id"]
-        assert r["slot_event_ids"] == want[1]
-        assert r["route"] == "beardlib"
-    # and a phrase-proven event rides along on the slot it could not move to
-    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
-               for r in rows)
-    assert by_stream  # keeps the local used
+        assert (r["category"], r["slot_event_ids"]) == want, r["stream_id"]
+        assert not r["event_ids"] and not r["sound_id"], r["stream_id"]
+        assert r["route"] == "stream"
+    # The stream route keeps the canonical event association on the slot record,
+    # even though each numeric ID itself no longer carries a BeardLib redirect.
+    assert any(r["whisper_line"] == "Come with me" and r["category"] == "move.this_way"
+               and "f41_sin" in r["slot_event_ids"].split("|") for r in rows)
+    assert by_stream

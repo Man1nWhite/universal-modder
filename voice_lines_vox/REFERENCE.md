@@ -12,8 +12,9 @@ and the ME2 `source_transcripts.csv`) are removed. Nothing here overrides the pr
 
 **Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,062
 `.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates the 35 Ogg Vorbis
-fallback takes for the 27 Wwise Vorbis ids. `Geralt_VO_over_Rust`: SuperBLT + BeardLib 5.x
-(required for `<Sounds prefix="rb16">` redirects).
+fallback takes for the 27 Wwise Vorbis ids. `Arivus_VO_over_Old_Hoxton`: SuperBLT only; both
+soundbanks are native ID-keyed `.stream` overrides, with no BeardLib or Lua. `Geralt_VO_over_Rust`:
+SuperBLT + BeardLib 5.x (required for `<Sounds prefix="rb16">` redirects).
 
 **Layout.**
 
@@ -81,9 +82,14 @@ BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive 
 `Geralt_VO_over_Rust_Stream` (historical): 315 `.stream` files for the 29 slots the set carries
 (alternate takes `civ.down` (2..4), `mask.go` (2), `inspire.faster` (2) left unused). Retired and
 deleted from `dist/` 2026-11-28 (D89); superseded by `Geralt_VO_over_Rust` (D99).
-`Arivus over Old Hoxton`: 324 `.stream` files — 18 slots the set carries plus
-`call_teammate.hey_you` (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
-Retired and deleted from `dist/` 2026-11-28 (D89); never heard in game.
+`Arivus_VO_over_Old_Hoxton`: the current build follows the Miranda-style ID-keyed route. It writes
+1,510/1,550 `regular_vox` IDs and 199/472 `robbers_mission_gen` IDs; the remaining 40 + 273 IDs
+are explicitly left vanilla. The 162 usable Arivus takes are dealt from the Hoxton ledger and
+encoded as mono 44.1 kHz Wwise IMA `.stream` files. Ten recorded event groups have no numeric ID
+and cannot be represented by this route; the two event-less `drop.body` takes are also unshipped.
+Install into `PAYDAY 2/mods/`; SuperBLT is required, BeardLib is not. In-game verification is
+pending. This replaces the retired 324-file prototype (18 slots plus a borrowed Hoxton callout),
+which was deleted from `dist/` 2026-11-28 (D89) and never heard in game.
 
 ## 2. The `.stream` file format
 
@@ -141,9 +147,10 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 **Rules.**
 - **R1. The ID is the handle.** Wwise strips every name; a line is a file
   `soundbanks/streamed/<bank>/<id>.stream`. Line text is evidence, never an override.
-- **R2. Install only one shared-bank .stream pack** — today `Miranda_Lawson_VO_over_Hila_Stream`.
-  The Geralt/Arivus shared-bank stream packs were retired and deleted 2026-11-28 (D89). Rust
-  ships via BeardLib `<Sounds>` event redirects.
+- **R2. Install only one shared-bank .stream pack per set of IDs.** The current stream packs are
+  `Miranda_Lawson_VO_over_Hila_Stream` and `Arivus_VO_over_Old_Hoxton`; the Hoxton and Hila ID
+  sets are disjoint. Historical Arivus/Geralt shared-bank prototypes were retired 2026-11-28 (D89).
+  Rust ships via BeardLib `<Sounds>` event redirects.
 - **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
   covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
@@ -208,17 +215,18 @@ reference archives and the retired community sheet exports (D151/D153) and read 
 
 That is **6,493 rows** over the standardized **49 columns** (identical header on all five; the
 1,379 community-sheet rows moved to `references/sheets/community_inventory.csv`, 2026-12-14). The
-two packs are built *from* these files: `vo.stream` takes the ids, the
-vanilla/Vorbis flags and the exact per-id take from the ledger, and `vo.beardlib` takes the 382 clip
-rows (`sound_id`/`group_id`/`ogg_name`/`prefix`/`event_ids`) as the clip list. Both rebuilds are
-byte-identical to the tracked zips. Every take, trim, split and source lives on the row that deals
-it — nothing reads a separate takes or cuts table.
+three current VO packs are built *from* these files: `vo.stream` takes the IDs, vanilla/Vorbis
+flags and exact per-ID take from the ledger; `vo.beardlib` takes the Rust clip rows and their
+BeardLib names as the Ogg/event-redirect list. Arivus's 186 Hoxton take rows feed 162 numeric-ID
+slots and 10 event groups with no numeric ID; the event-less `drop.body` slot is also recorded but unshipped. Every take, trim, split and
+source lives on the row that deals it — nothing reads a separate takes or cuts table.
 
 **Columns.**
 
-- `kind` — `id` (a numeric-stream row: a voice-line id) or `slot`/`callout` (a BeardLib take, one
-  row per take that cycles a slot's ids or answers a callout group; Rust's 143 slot rows and 55
-  callout groups). A `slot`/`callout` row has a blank `stream_id`. (The community-sheet rows are
+- `kind` — `id` (a numeric voice-line ID) or `slot`/`callout` (one row per recorded take that
+  either feeds a slot's IDs or names a direct event group; Rust has 143 slot rows and 55 callout
+  groups). A `slot`/`callout` row has a blank `stream_id`. For Arivus, only takes linked to a
+  numeric ID ship via `.stream`; direct-event-only rows stay recorded but unshipped. (The community-sheet rows are
   `kind=sheet` no more: they live in `references/sheets/community_inventory.csv`.)
 - `bank` — the `soundbanks/streamed/<bank>/` folder, and always the real one: the archive a row
   was extracted from lives in `ref`, never in `bank`. A pack writes one or two
@@ -229,9 +237,10 @@ it — nothing reads a separate takes or cuts table.
   take rows: 202 ids are written, the take rows carry their own Whisper columns), `shipped (BeardLib)`
   (840 Rust), `mapped, no take (vanilla audio)` (237 Rust: the slot has event names but no recorded
   take), `event-less (unshipped)` (8 Rust `cop.drop`), `recorded (no event, unshipped)` (the 2
-  `cop.drop` takes), `left vanilla (unwritten)` (Rust's 230 mission ids, all Hila 0), `reference
-  bank (no pack)` (Sydney, Hoxton, Clover). `left_vanilla` and `vorbis` are `true`/`false` on
-  every row.
+  `cop.drop` takes), `recorded (no numeric id, unshipped)` (Arivus direct-event takes without an
+  ID), `left vanilla (unwritten)` (Rust's 230 mission IDs + Hoxton's 40 regular and 273 mission
+  IDs), `reference bank (no pack)` (Sydney, Clover). `left_vanilla` and `vorbis` are `true`/`false`
+  on every row.
 - `route` — how a shipping id ships: `stream` (an id-keyed Wwise file), `beardlib` (an Ogg plus
   event redirects), `hybrid` (the BeardLib fallback for an id the vanilla bank streams as Vorbis),
   blank when nothing ships.

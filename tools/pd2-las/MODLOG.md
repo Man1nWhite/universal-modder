@@ -1,3 +1,14 @@
+## 2026-12-14 — Split the root-install bundles to stay below GitHub's per-file limit
+
+The Arivus VO route now ships 1,709 Wwise IMA `.stream` files, increasing the one-file
+`InGameFolder.zip` beyond GitHub's 100 MB hard limit. Keep the same drop-into-the-PAYDAY-2-root
+install, but split it into two archives from the same seven constituent pack zips:
+`InGameFolder_Assets.zip` carries the four native asset packs plus the Bunny forearm fix under
+`mods/`; `InGameFolder_VO.zip` carries the three VO packs under `mods/`. Extract both into the
+PAYDAY 2 root. The builder preserves source timestamps/attributes/compression and writes both
+checksums. Both output archives remain below the host's per-file ceiling, and `fresh.py` verifies
+them through the shared `ingame_folder` target.
+
 ## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle
 
 **The ask.** "Create a new `InGameFolder.zip` in `dist/` — a drop-into-the-PAYDAY-2-root

@@ -110,6 +110,7 @@ VALID_STATES = {
     "fallback (Vorbis hybrid; no ADPCM .stream)",
     "event-less (unshipped)",
     "recorded (no event, unshipped)",
+    "recorded (no numeric id, unshipped)",
 }
 
 VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
@@ -137,7 +138,7 @@ def bank_of(bank: str) -> str:
 
 
 #: the heisters whose takes a rig owns (`big_table_<heister>.csv`); the others are references only
-PACK_HEISTERS = ("Hila", "Rust")
+PACK_HEISTERS = ("Hila", "Hoxton", "Rust")
 
 
 def read_ledger(path: Path) -> list[dict[str, str]]:
@@ -327,7 +328,10 @@ def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
     """
     out = []
     seen: set[str] = set()
-    for r in rows:
+    # A clip row is the take record for a slot/callout pool. Prefer it over an
+    # id row that may intentionally retain only the (slot, take_index) binding.
+    ordered = sorted(rows, key=lambda r: 0 if r.get("kind") in ("slot", "callout") else 1)
+    for r in ordered:
         if r.get("category") != slot or not r.get("take_index"):
             continue
         if not r.get("source_file"):
@@ -519,9 +523,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: pooled field part counts disagree: {detail}")
             else:
                 n = next(iter(counts))
-                for k, v in pooled_cols.items():
-                    if v and len(v) != n:
-                        errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
+                for col_name, parts in pooled_cols.items():
+                    if parts and len(parts) != n:
+                        errs.append(f"{where}: {col_name} has {len(parts)} part(s) but pooled fields have {n}")
 
         # kind-specific invariants
         if kind in ("slot", "callout"):
@@ -652,8 +656,8 @@ def _cli(argv: list[str] | None = None) -> int:
         if errs:
             problems[path.name] = errs
             print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
+            for err in errs[:20]:
+                print(f"  - {err}")
             if len(errs) > 20:
                 print(f"  ... and {len(errs) - 20} more")
         else:
