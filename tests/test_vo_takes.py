@@ -290,6 +290,10 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
         assert primary["take_index"] == "1"
+        if not primary["event_ids"]:
+            # phrase-matrix retirement (cop.drop, civ.nophone) or an EXCLUSIONS take
+            # (the drop.body shout): the pool keeps its rows, ships no redirect
+            continue
         expected_events = slot_events[slot]
         assert primary["event_ids"] == "|".join(expected_events)
         assert {r["event_ids"] for r in by_intent[slot]} == {primary["event_ids"]}
@@ -306,7 +310,8 @@ def test_geralt_takes_cover_the_v2_archive_and_join_slot_events():
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
     # pinned total redirect count (Geralt slot+callout routes)
-    assert len(redirected) == 169
+    # 168: s13 (drop.body) left the map when the shouting take was excluded (EXCLUSIONS)
+    assert len(redirected) == 168
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -617,3 +622,72 @@ def test_the_inspire_surge_take_is_not_a_revive_hold():
     holds = [r["clip_text"] for r in rows if r["slot"] == "revive.hold"]
     assert not any("Pull yourself together" in t for t in holds)
     assert len(holds) == 4
+
+
+def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
+    """The owner's standing exclusions: no свинопасс take ships, no shout on a stealth slot.
+
+    The superseded `GERALT VOICE (PAYDAY 2).zip` holds a `Геральт-civ.down.mp3` that transcribes
+    to "А ну, свинопасы! Живо на землю!" — that archive feeds no ledger row, and no ledger may
+    ever carry the word. The bodybag callouts «Мешки тут!» / «Мешки здесь!» are `[Calling-out]`
+    takes filed on `drop.body` (s13), which fires while the crew is still in stealth: they are
+    declared in `pack_slots.EXCLUSIONS`, their rows keep provenance, and they carry no
+    `event_ids`, so `load_takes(beardlib=True)` drops them and the pack ships vanilla for s13.
+    """
+    from vo.pack_slots import EXCLUSIONS
+
+    ledgers = {"rust_geralt": geralt.CONFIG.takes_csv,
+               "arivus_hoxton": CONFIGS["arivus"].takes_csv}
+    for table, entries in EXCLUSIONS.items():
+        with ledgers[table].open(newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        for (slot, source), reason in entries.items():
+            hits = [r for r in rows if r["source_file"] == source]
+            assert hits, f"{table}: excluded recording missing from the ledger: {source}"
+            for r in hits:
+                assert r["category"] == slot, (source, r["category"])
+                assert r["event_ids"] == "", source
+                assert r["state"] in {"event-less (unshipped)",
+                                      "recorded (no event, unshipped)"}, (source, r["state"])
+                assert not r["route"], source
+                assert reason in r["notes"], source
+
+    for name in ("clover", "hila", "hoxton", "rust", "sydney"):
+        text = (ROOT / "voice_lines_vox" / f"big_table_{name}.csv").read_text(
+            encoding="utf-8-sig").lower()
+        assert "свинопас" not in text, f"big_table_{name}.csv carries the свинопасс line"
+        assert "geralt voice (payday 2)" not in text, \
+            f"big_table_{name}.csv sources the superseded GERALT VOICE archive"
+
+
+def test_phrase_proven_refiles_carry_their_destination_slot():
+    """The whisper line decides the slot, not the category copy it inherited.
+
+    The Heister Voice IDs sheet maps a phrase to its event; where that event belongs to a
+    slot the Arivus pack ships, the Hoxton row follows it — `Time to go` answers g17 on
+    `move.go` (not p24 on `assault.retreat`), `Hurry` answers g09 on `inspire.run`, and a
+    vanilla `Move`/`Move it` answers p14|p16 on `inspire.move`.
+    """
+    with CONFIGS["arivus"].takes_csv.open(newline="", encoding="utf-8-sig") as f:
+        rows = [r for r in csv.DictReader(f) if r["kind"] == "id"]
+    by_stream = {r["stream_id"]: r for r in rows}
+    refiled = [r for r in rows
+               if r["category"] in {"move.go", "inspire.run", "inspire.move"}
+               and r["whisper_line"] in {"Time to go", "Time to go!", "Hurry",
+                                         "Move", "Move it", "Move it!"}]
+    assert len(refiled) == 15, sorted(r["stream_id"] for r in refiled)
+    for r in refiled:
+        want = {"Time to go": ("move.go", "g13|g17", "arivus_move_go_1"),
+                "Time to go!": ("move.go", "g13|g17", "arivus_move_go_1"),
+                "Hurry": ("inspire.run", "g09", "arivus_inspire_run_1"),
+                "Move": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+                "Move it": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+                "Move it!": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+               }[r["whisper_line"]]
+        assert (r["category"], r["event_ids"], r["sound_id"]) == want, r["stream_id"]
+        assert r["slot_event_ids"] == want[1]
+        assert r["route"] == "beardlib"
+    # and a phrase-proven event rides along on the slot it could not move to
+    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
+               for r in rows)
+    assert by_stream  # keeps the local used

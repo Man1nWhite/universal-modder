@@ -51,7 +51,7 @@ curse.slow,curse,Frustration at a setback,,,Too slow.,What's taking so long?,,,m
 downed.need_help,downed_help,"Asking for a revive or backup while down, or telling the crew what to do",f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|f11y_sin|f11z_sin,f11a_sin Dallas Help me up! / f11e_plu Guys I need Help!,I need help.,I need backup!,"Давай! Делай, что нужно!",,match,
 downed.want_fight,downed_help,"Asking for a revive or backup while down, or telling the crew what to do",s05a_sin,"s05a_sin (I feel terrible, c'mon heal me)",I need backup.,I need backup!,"Давай! Делай, что нужно!",,register,"s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register"
 drop.ammo,deploy_equip,Dropping or deploying equipment,s01x_plu,s01x_plu I Placed Ammo Bag,Ammo here.,Ammo Bag here!,Патроны здесь!,,match,
-drop.body,deploy_equip,Dropping or deploying equipment,s13,s13 Bodybag Case Placed,Bag,Body bags here.,Мешки тут!,,match,
+drop.body,deploy_equip,Dropping or deploying equipment,,,Bag,Body bags here.,Мешки тут!,,match,
 drop.fak,deploy_equip,Dropping or deploying equipment,,,First aid here.,First aid here!,,,match,
 drop.medic,deploy_equip,Dropping or deploying equipment,s02x_plu,s02x_plu I placed Doctor Bag,Medic bag here.,Medic bag here!,Аптечка здесь!,,match,
 hurt.hit,low_health,"Reacting to being hurt, or asking for a medic bag",,,I am hit.,I'm HIT! | I'm hit!,,,match,

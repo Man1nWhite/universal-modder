@@ -88,6 +88,26 @@ SINGLE_MOVES: dict[str, dict[tuple[str, str], tuple[str, str, str]]] = {
 }
 
 
+#: takes table -> (slot, source_file) -> why the take ships nowhere. The old exclusions: a take
+#: whose words do not belong where it was filed (the свинопасс line lives only in the superseded
+#: `GERALT VOICE (PAYDAY 2).zip` and has no ledger row at all), and a take that SHOUTS at a
+#: stealth slot — marking cameras/guards, placing bodybags — where the game expects a whisper.
+#: Excluded rows keep their row for provenance but lose `event_ids`, so `load_takes(beardlib=True)`
+#: drops them and the pack ships vanilla for that event instead.
+EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {
+    "rust_geralt": {
+        ("drop.body", "Геральт-2026-12-09-23-49-[Calling-out]-Мешки-тут!.mp3"):
+            "shout at stealth: drop.body (s13) left vanilla",
+    },
+    "arivus_hoxton": {
+        ("drop.body", "Arivus-White-2026-12-12-12-29-[calling-out-concentrated]мешки-здесь.mp3"):
+            "shout at stealth: drop.body (s13) left vanilla",
+        ("drop.body", "Arivus-White-2026-12-12-12-29-[calling-out-concentrated]мешки-здесь(1).mp3"):
+            "shout at stealth: drop.body (s13) left vanilla",
+    },
+}
+
+
 def _stem(slot: str) -> str:
     return slot.replace(".", "_")
 

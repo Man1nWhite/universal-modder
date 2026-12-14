@@ -201,7 +201,10 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
     # appear in no manifest — the archive ships 196
     assert len(clips) == 198
     assert {r["ogg_name"] for r in clips if r["route"]} == oggs
-    assert {r["ogg_name"] for r in clips if not r["route"]} == {"cop_drop_1.ogg", "cop_drop_2.ogg"}
+    # drop_body.ogg joins them: the drop.body shout is excluded (EXCLUSIONS), so its clip
+    # records the take but posts no route
+    assert {r["ogg_name"] for r in clips if not r["route"]} == {
+        "cop_drop_1.ogg", "cop_drop_2.ogg", "drop_body.ogg"}
     assert len({r["sound_id"] for r in clips}) == 198
     # 96 groups in the ledger: the pack's 95 shipping slots plus event-less `cop.drop`, which
     # is recorded but posts no event (D151)
@@ -220,9 +223,11 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
 def test_rust_states_say_what_the_pack_does():
     rust = _rust()
     ids = [r for r in rust if r["bank"] == "char_rust" and r["kind"] == "id"]
-    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 840
+    # 836: four restatements of the excluded drop.body shout left the shipping set
+    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 836
     assert sum(1 for r in ids if r["state"] == "mapped, no take (vanilla audio)") == 237
-    assert sum(1 for r in ids if r["state"] == "event-less (unshipped)") == 8
+    # 12: the 8 event-less ids + the 4 restatements of the excluded drop.body shout
+    assert sum(1 for r in ids if r["state"] == "event-less (unshipped)") == 12
     assert all(r["mp3"] and r["take_index"] for r in ids if r["state"] == "shipped (BeardLib)")
     assert all(not r["mp3"] and not r["take_index"] for r in ids
                if r["state"] == "mapped, no take (vanilla audio)")

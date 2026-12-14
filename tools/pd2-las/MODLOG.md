@@ -1,3 +1,43 @@
+## 2026-12-13 — the old exclusions and the phrase-proven re-link
+
+**The ask.** "Remap all files with the old exclusions — no свинопасс, no shouting at stealth
+(be it marking camera, guards or placing bodybags) — then redo the dists to implement changes."
+
+**свинопасс, located by transcription.** The word is nowhere in the repo, so all517 Russian
+candidate takes were run through whisper.cpp (`build/asr/`, ggml-small-q5_1): exactly two hits,
+both `Геральт-civ.down.mp3` / `Геральт-civ.down (5).mp3` saying "А ну, свинопасы! Живо на землю!".
+Neither ships — the first lives only in the superseded `GERALT VOICE (PAYDAY 2).zip` (no ledger
+row), the second is one of the two v2 archive files pinned as unmapped by
+`tests/test_vo_takes.py`. `test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass`
+now keeps all three facts true.
+
+**No shout on a stealth slot.** `drop.body` (s13) fires while the crew is still in stealth, and
+its only takes shouted: Geralt's «Мешки тут!» `[Calling-out]` and Arivus's two
+«Мешки здесь!» `[calling-out-concentrated]`. They are declared in the new
+`pack_slots.EXCLUSIONS`, their rows keep provenance but carry no `event_ids`, so
+`load_takes(beardlib=True)` drops them: the Geralt pack goes196→195 oggs, the Arivus pack
+186→184, both lose their s13 redirect, and vanilla plays the bodybag line.
+`mark.camera`/`mark.guard` takes were surveyed across all pools and are already whispers
+(`[Stealthy]`/`[whispering]`) — nothing to move.
+
+**Phrase-proven event re-link (88 rows, hoxton).** The community Heister Voice IDs sheet maps a
+phrase to its event; every Hoxton row's own `whisper_line` was joined against it:
+15 rows re-filed onto the slot their event belongs to with the Arivus take metadata
+(`Time to go`→`move.go`, `Hurry`→`inspire.run`, `Move`/`Move it`→`inspire.move`),4 linked onto
+`callout.bain`/`spot.generic`,6 filled their slot's events (`callout.*`, `mission.murkies`),
+30 gained the phrase-proven event beside the slot's group (`Come with me`+`p20`, `Get moving`+`p15`,
+`I got the drill`+`g61`, …),12 got event-only links (climbing/roof/jump lines, `Spotted the mark.`),
+2 left the wrong `assault.retreat` link for `g07`/`callout.exit`,5 pseudo-slot categories
+(`p12`/`v28`) became real event links.
+
+**Dists redone.** `voices_stream` (byte-identical — Hila untouched), `voices_arivus` and
+`voices_geralt` rebuilt with the exclusions; `.sha256` sidecars follow.
+
+**Gates.** ruff clean, `ledger.py --check` 7,872 valid, `audit_intents.py --check` 152 slots
+(regenerated), `publish check .` PASS 0/0, `check_links.py` PASS, pytest4 failed / 1,161 passed /
+40 skipped — the four remaining are the pre-existing baseline (geralt main xml id/clip event
+set, determinism trace, tasks build targets, vo_stream_pack `[hila]`).
+
 ## 2026-12-13 — one README: the five entry documents fold into the root
 
 **The ask.** "Combine all the readmes into one. Quite often agents miss a lot of context on the
