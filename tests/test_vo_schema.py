@@ -168,7 +168,7 @@ def test_archive_provenance_is_carried_on_every_row():
         "Hila.7z": 1089,
         "references/voice/Miranda": 67,
         "Rust.7z": 1315,
-        "references/voice/Geralt": 198,
+        "references/voice/Geralt": 199,
         "Sydney.7z": 1310,
         "references/voice/Arivus": 186,
     }

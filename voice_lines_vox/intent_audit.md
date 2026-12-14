@@ -28,13 +28,14 @@ gives that event — not against the slot's name and not against English vocabul
 
 ## The numbers
 
-- `152` slots read; `68` voiced by **both** Miranda and Geralt.
-- `139` slots `match`; `13` carry a note:
+- `152` slots read; `69` voiced by **both** Miranda and Geralt.
+- `138` slots `match`; `14` carry a note:
 
 | slot | intent | verdict | note |
 | --- | --- | --- | --- |
 | `assault.incoming` | `assault_state` | sarcasm | «SWAT подкатил!» is a SWAT-van arrival, not a wave-start bark: the token is `assault_state`, and the van has its own slot |
 | `assault.retreat` | `assault_end` | register | «Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back' |
+| `cop.kneel` | `intimidate_cop` | register | l02x orders a cop to kneel; no dedicated Geralt kneel take exists, so the pack reuses his cop.hands surrender threat «Сдавайся или пристрелю!» (Surrender or I'll shoot) rather than playing vanilla Rust |
 | `downed.want_fight` | `downed_help` | register | s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register |
 | `inspire.get_up` | `inspire_revive` | homonym | 'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. D150: 'Pull yourself together! You've been through worse!' was filed as `revive.hold` and is the same surge, so it moved here |
 | `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word |

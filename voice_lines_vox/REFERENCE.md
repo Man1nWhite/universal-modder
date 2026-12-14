@@ -47,7 +47,9 @@ overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots; 0 `l
 line in `Geralt_VO_over_Rust` (117 event redirects are active); (d) another pack installed after
 this one writing the same ids — last wins.
 
-**Troubleshooting the install.** 1. `mods/<folder>/main.xml` must exist exactly one folder deep.
+**Troubleshooting the install.** On upgrade, remove the obsolete `mods/Arivus VO over Old Hoxton/` BeardLib folder before extracting the new `mods/Arivus VO over Old Hoxton Stream/` folder. The tracked `InGameFolder.zip` still bundles the obsolete folder; use the standalone Arivus ZIP until the bundle can be republished. A BLT log line saying it is *setting up* a mod confirms metadata discovery, not that BeardLib's redirects fired or that a particular `.stream` id was loaded. For Hila's "Make sure they behave", the updated Miranda `main.xml` must redirect `g27` to `mira_civ_watch`; for Rust cop kneel, the updated Geralt `main.xml` must redirect both `l02x_sin` and `l02x_plu` to `geralt_cop_kneel`. The 48-byte `char_hila.bnk`, `char_rust.bnk`, and `char_sydney.bnk` files on main contain only a `BKHD` header (no `HIRC`/`DIDX`/`DATA`), so they cannot establish event-to-clip mappings.
+
+1. `mods/<folder>/main.xml` must exist exactly one folder deep.
 2. `mods/logs/`: if anything about the BLT build failed, it says so there; the `.stream` pack logs
 nothing on success — silence is normal. 3. Main menu → Mods: the pack (from `mod.txt`) is listed
 and enabled. 4. A replaced id sounds like the pack voice; a vanilla id sounds like
@@ -71,13 +73,13 @@ The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the
 in check.") were incorrectly filed under `g26` (use cable ties). Their source sheet says
 "Watch the civilians": they now route through `civ.watch` / BeardLib `g27`. This
 corrects the manifest and redirect; live in-game playback still needs confirmation.
-`Geralt_VO_over_Rust`: 185 mono 44.1 kHz Ogg Vorbis takes from
-`references/voice/Geralt/` across 88 bark groups — 58 slot groups (all in the ledger, 85-slot
-metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 117 redirects on
+`Geralt_VO_over_Rust`: 196 mono 44.1 kHz Ogg Vorbis takes from
+`references/voice/Geralt/` across 89 bark groups — 59 slot groups (all in the ledger, 85-slot
+metadata shared) + 30 direct callout groups (`callout.*`, `mission.*`, `call_teammate.hila`) — = 170 redirected events on
 `prefix="rb16"`. All 189 source MP3s of the folder back the take rows of `big_table_rust.csv`
-(D151): 184 `char_rust`, the `mission.swat_van` row of the mission bank, 4 unmapped; the 2 event-less
-`cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 840 in a shipping slot get a
-Geralt line: 237 sit in slots that carry event names but no recorded take (they play vanilla Rust
+(D151): 198 `char_rust` take rows, the `mission.swat_van` row of the mission bank, 4 unmapped; the 2 event-less
+`cop.drop` takes ship nowhere. Of the 1,085 `char_rust` ids, only the 848 in a shipping slot get a
+Geralt line: 229 sit in slots that carry event names but no recorded take (they play vanilla Rust
 audio, `state` = `mapped, no take (vanilla audio)`) and 8 are `event-less (unshipped)`.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
@@ -212,7 +214,7 @@ reference archives and the retired community sheet exports (D151/D153) and read 
 | `big_table_clover.csv` | 306 | `robbers_mission_gen` 306 archive rows |
 | `big_table_hoxton.csv` | 2,208 | `regular_vox` 1,550 id rows + `robbers_mission_gen` 472 archive rows, plus 164 `slot` and 22 `callout` Arivus clip rows |
 | `big_table_hila.csv` | 1,156 | `regular_vox` 887 + `robbers_mission_gen` 202, plus 67 mission `slot` takes |
-| `big_table_rust.csv` | 1,513 | `char_rust` 1,283 (1,085 id + 143 `slot` + 55 `callout`) + `robbers_mission_gen` 230 |
+| `big_table_rust.csv` | 1,514 | `char_rust` 1,284 (1,085 id + 144 `slot` + 55 `callout`) + `robbers_mission_gen` 230 |
 | `big_table_sydney.csv` | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 |
 
 That is **6,493 rows** over the standardized **49 columns** (identical header on all five; the
@@ -236,7 +238,7 @@ it — nothing reads a separate takes or cuts table.
   (860 Hila), `fallback (Vorbis hybrid; no ADPCM .stream)` (27 Hila), `shipped (.stream, mission
   bank)` (202 Hila), `recorded (id-keyed bank; the ids carry it)` (the 67 mission
   take rows: 202 ids are written, the take rows carry their own Whisper columns), `shipped (BeardLib)`
-  (840 Rust), `mapped, no take (vanilla audio)` (237 Rust: the slot has event names but no recorded
+  (848 Rust), `mapped, no take (vanilla audio)` (229 Rust: the slot has event names but no recorded
   take), `event-less (unshipped)` (8 Rust `cop.drop`), `recorded (no event, unshipped)` (the 2
   `cop.drop` takes), `left vanilla (unwritten)` (Rust's 230 mission ids, all Hila 0), `reference
   bank (no pack)` (Sydney, Hoxton, Clover). `left_vanilla` and `vorbis` are `true`/`false` on

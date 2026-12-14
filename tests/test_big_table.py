@@ -31,7 +31,7 @@ from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 #: 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
 #: takes), Rust 1,513 (1,283 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1513, "Sydney": 1310}
+EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1514, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
     # `bank` is always the real soundbanks/streamed/ folder: both archives hold
@@ -67,7 +67,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 6493
+    assert len(rows) == sum(EXPECTED.values()) == 6494
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -199,24 +199,27 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
     # D151: 198 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
     # appear in no manifest — the archive ships 196
-    assert len(clips) == 198
+    assert len(clips) == 199
     assert {r["ogg_name"] for r in clips if r["route"]} == oggs
     # drop_body.ogg joins them: the drop.body shout is excluded (EXCLUSIONS), so its clip
     # records the take but posts no route
     assert {r["ogg_name"] for r in clips if not r["route"]} == {
         "cop_drop_1.ogg", "cop_drop_2.ogg", "drop_body.ogg"}
-    assert len({r["sound_id"] for r in clips}) == 198
+    assert len({r["sound_id"] for r in clips}) == 199
     # 97 groups in the ledger: the pack's 96 shipping slots (the 95 that shipped before plus
     # `mission.swat_van`, 2026-12-13) plus event-less `cop.drop`, which is recorded but posts
     # no event (D151)
-    assert len({r["group_id"] for r in clips}) == 97
+    assert len({r["group_id"] for r in clips}) == 98
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
         if r["kind"] == "id" and r["route"] == "beardlib":
             c = by_sound[r["sound_id"]]
-            for column in ("group_id", "ogg_name", "prefix", "event_ids", "take_index"):
+            for column in ("group_id", "ogg_name", "prefix", "take_index"):
                 assert r[column] == c[column], (r["stream_id"], column)
+            # Some vanilla id rows record additional community event aliases; the
+            # clip event they actually redirect through must still be among them.
+            assert set(c["event_ids"].split("|")) <= set(r["event_ids"].split("|"))
             assert f'<sound id="{c["sound_id"]}" path="{c["ogg_name"]}"/>' in xml
             assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
 
@@ -225,8 +228,8 @@ def test_rust_states_say_what_the_pack_does():
     rust = _rust()
     ids = [r for r in rust if r["bank"] == "char_rust" and r["kind"] == "id"]
     # 836: four restatements of the excluded drop.body shout left the shipping set
-    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 836
-    assert sum(1 for r in ids if r["state"] == "mapped, no take (vanilla audio)") == 237
+    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 844
+    assert sum(1 for r in ids if r["state"] == "mapped, no take (vanilla audio)") == 229
     # 12: the 8 event-less ids + the 4 restatements of the excluded drop.body shout
     assert sum(1 for r in ids if r["state"] == "event-less (unshipped)") == 12
     assert all(r["source_file"] and r["take_index"] for r in ids if r["state"] == "shipped (BeardLib)")
