@@ -1,3 +1,32 @@
+## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle
+
+**The ask.** "Create a new `InGameFolder.zip` in `dist/` — a drop-into-the-PAYDAY-2-root
+archive" with `assets/mod_overrides/` holding the four asset packs (`Arivus_over_Hoxton_v2`,
+`Geralt_Armor_over_Rust`, `Miranda_over_Hila_v3`, `OfficeSuite_over_Bunny`) and `mods/` holding
+the three VO mods (`Arivus_VO_over_Old_Hoxton`, `Geralt_VO_over_Rust`,
+`Miranda_Lawson_VO_over_Hila_Stream`), plus: "In `OfficeSuite_over_Bunny.zip` there is one
+folder with forearm fix — it should go to `mods`."
+
+**`dist/InGameFolder/InGameFolder.zip`** (1,546 entries, 78,709,903 bytes) is a pure repack of
+the seven tracked pack zips by the new `tools/build_ingame_folder.py` (make `ingame_folder`):
+each source zip's own top folder lands under `assets/mod_overrides/` (asset packs) or `mods/`
+(VO packs), and `OfficeSuite over Bunny/OfficeSuite Bunny Forearm Fix/` is lifted out of the
+OfficeSuite pack to `mods/OfficeSuite Bunny Forearm Fix/` — its `mod.txt` hooks SuperBLT
+(`blackmarkettweakdata`) and its README says to copy that folder into `mods/`, so the fix now
+installs where it belongs instead of inside an `assets/` outfit. Entries replay their source
+timestamp, attributes and compression, so unchanged inputs rebuild the bundle byte-identical
+(verified: `82f49719c51be91563…`). The builder enters `determinism.enter` like every other
+builder and writes its sidecar through `pack_checksum.write_pack_checksum`.
+
+**One table, everything else follows.** `packs.py` gained `Pack("InGameFolder",
+"InGameFolder", "ingame_folder", …)`; the Makefile rule, `tools/tasks.py`
+(`TASKS`/`BUILDERS`/`all`), `fresh.py` `BUILDERS` (with `BUILDER_DEPS` on the six packs it
+re-reads), the README pack table and `test_repo_weight`'s allowlist (the same ~78 MB of
+already-tracked content a second time) all derive from or sit beside that entry.
+`test_dist_layout`/`status`/`dist_paths` needed no edit — they walk the table. The stale
+`test_the_build_targets_are_the_ones_make_logs` literal was brought up to date (it had been
+missing `voices_arivus` since that target landed), so that baseline failure is gone.
+
 ## 2026-12-14 — the ledgers cut to 49 standardized columns, sheet rows to a side file, take files renamed
 
 **The ask.** "Give me ideas to optimize columns and rows, but still keep structure standardized

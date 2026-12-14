@@ -46,6 +46,12 @@ ALLOWED: dict[str, str] = {
         "stays tracked as the deliverable (D9) that pack_checksum.py and fresh.py verify from "
         "the tree; see docs/audits/2026-12-07-vo-pack-over-cap.md."
     ),
+    "dist/InGameFolder/InGameFolder.zip": (
+        "The PAYDAY 2 root drop-in bundle (ingame_folder): repacks the seven pack zips this "
+        "README ships for a fresh install -- assets/mod_overrides (Arivus v2, Geralt armour, "
+        "Miranda v3, OfficeSuite over Bunny) plus mods (the three VO packs and the OfficeSuite "
+        "Bunny Forearm Fix) -- so it is the same already-tracked content a second time (~78 MB)."
+    ),
 }
 
 #: `name.7z.001` / `name.zip.002` — one archive spread over numbered volumes
