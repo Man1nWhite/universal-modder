@@ -523,9 +523,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: pooled field part counts disagree: {detail}")
             else:
                 n = next(iter(counts))
-                for k, v in pooled_cols.items():
-                    if v and len(v) != n:
-                        errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
+                for k, parts in pooled_cols.items():
+                    if parts and len(parts) != n:
+                        errs.append(f"{where}: {k} has {len(parts)} part(s) but pooled fields have {n}")
 
         # kind-specific invariants
         if kind in ("slot", "callout"):
@@ -639,9 +639,9 @@ def _cli(argv: list[str] | None = None) -> int:
         path = ledger_path_for(h, args.dir)
         try:
             rows = read_ledger(path)
-        except SystemExit as e:
-            problems[path.name] = [str(e)]
-            print(f"FAIL  {path.name}: {e}")
+        except SystemExit as exc:
+            problems[path.name] = [str(exc)]
+            print(f"FAIL  {path.name}: {exc}")
             continue
         errs = validate_rows(rows, name=path.name)
         # file-level checks
@@ -656,8 +656,8 @@ def _cli(argv: list[str] | None = None) -> int:
         if errs:
             problems[path.name] = errs
             print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
+            for err in errs[:20]:
+                print(f"  - {err}")
             if len(errs) > 20:
                 print(f"  ... and {len(errs) - 20} more")
         else:
