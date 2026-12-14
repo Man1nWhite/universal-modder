@@ -130,7 +130,6 @@ def test_every_slot_has_a_curated_pick_or_is_removed(mod):
     cfg = CONFIGS[mod]
     picks = stream.load_picks(cfg)
     removed = stream.load_removed(cfg)
-    cuts = _ledger_slots(cfg)
     active = {slot for line_id, slot, _ in stream.load_ids(cfg)
               if line_id not in stream.load_vanilla_ids(cfg)}
     assert active <= set(picks) | set(removed), sorted(active - (set(picks) | set(removed)))

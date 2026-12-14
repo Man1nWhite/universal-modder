@@ -518,10 +518,10 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 detail = ", ".join(f"{k}={n}" for k, n in sorted(pooled_counts.items()))
                 errs.append(f"{where}: pooled field part counts disagree: {detail}")
             else:
-                n = next(iter(counts))
-                for k, v in pooled_cols.items():
-                    if v and len(v) != n:
-                        errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
+                pooled_count = next(iter(counts))
+                for k, parts in pooled_cols.items():
+                    if parts and len(parts) != pooled_count:
+                        errs.append(f"{where}: {k} has {len(parts)} part(s) but pooled fields have {pooled_count}")
 
         # kind-specific invariants
         if kind in ("slot", "callout"):
@@ -652,8 +652,8 @@ def _cli(argv: list[str] | None = None) -> int:
         if errs:
             problems[path.name] = errs
             print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
+            for error in errs[:20]:
+                print(f"  - {error}")
             if len(errs) > 20:
                 print(f"  ... and {len(errs) - 20} more")
         else:

@@ -141,11 +141,16 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 **Rules.**
 - **R1. The ID is the handle.** Wwise strips every name; a line is a file
   `soundbanks/streamed/<bank>/<id>.stream`. Line text is evidence, never an override.
-- **R2. Install only one shared-bank .stream pack** — choose either `Miranda_Lawson_VO_over_Hila_Stream` or `Arivus_VO_over_Old_Hoxton`, never both.
-  The *old* Geralt/Arivus shared-bank stream packs were retired in D89; Arivus now has
-  a separately rebuilt, ledger-backed .stream pack. Rust ships via BeardLib `<Sounds>`.
-- **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
-  covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
+- **R2. Shared-bank stream packs can coexist only when their ids do not collide.**
+  The current Miranda/Hila and Arivus/Hoxton packs have 0 overlapping shipped ids
+  in either `regular_vox` or `robbers_mission_gen`, so both may be installed. Check
+  id sets again before adding a third pack. The *old* Geralt/Arivus shared-bank stream
+  packs were retired in D89; Arivus now has a separately rebuilt, ledger-backed
+  .stream pack. Rust ships via BeardLib `<Sounds>`.
+- **R3. Uncovered slots stay VANILLA.** For Hila, 27 ids are Wwise Vorbis (skipped on
+  the .stream layer; covered by the optional BeardLib fallback), with 0 removed slots
+  and 0 `left_vanilla` ids. Hoxton has no Vorbis ids; 40 regular_vox and 273 mission-bank
+  ids are deliberately left vanilla.
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
   `sheet_needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
 - **R5. Machine transcripts are unverified DRAFTS.** Whisper-small rows are a reading aid, never
