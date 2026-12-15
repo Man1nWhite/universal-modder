@@ -8,6 +8,11 @@ using ``faster-whisper`` and the pinned npm Whisper small weights
 (``tools/verify_vo_whisper.py --fetch-model``), and writes the drafts to
 ``build/transcripts.csv`` (untracked output; the ledger carries the absorbed drafts).
 
+**D156: the five reference archives were deleted from ``references/voice/`` on 2026-12-15.**
+Their member inventory, drafts and verdicts live on the ledger rows; this tool now fails
+closed unless ``--wav-dir`` already holds the extracted WAVs (it never deletes anything and
+cannot re-download what is gone — recover the archives from git history first).
+
 To stay fast on CPU without sacrificing accuracy, short clips are packed into ~27 s windows
 separated by 1.4 s of silence and aligned back to their exact clip spans using Whisper word
 timestamps; any clip that comes back empty, has an ambiguous word near a silence boundary,
@@ -41,10 +46,11 @@ LEDGERS = {
     "Clover": ROOT / "voice_lines_vox" / "big_table_clover.csv",
 }
 
+#: archive stem (the tracked names before D156 deleted them) and expected WAV count
 CHARACTER_ARCHIVES = {
-    "Rust": ("Rust-20261204T164847Z-1-001.7z", 1315),
-    "Hila": ("Hila-20261204T164856Z-1-001.7z", 1089),
-    "Sydney": ("sydney-20261204T164843Z-1-001.7z", 1310),
+    "Rust": ("Rust.7z", 1315),
+    "Hila": ("Hila.7z", 1089),
+    "Sydney": ("Sydney.7z", 1310),
     "Hoxton": ("Hoxton.7z", 472),
     "Clover": ("Clover.7z", 306),
 }
@@ -79,9 +85,13 @@ def extract_archive(character: str, out_dir: Path) -> Path:
         return out_dir
     import py7zr
 
-    parts = sorted(VOICE_DIR.glob(f"{archive_name}.*"))
+    parts = sorted(VOICE_DIR.glob(f"{archive_name}*"))
     if not parts:
-        raise SystemExit(f"missing {VOICE_DIR / archive_name}.* parts")
+        raise SystemExit(
+            f"missing {VOICE_DIR / archive_name}* parts: the reference archives were deleted "
+            "on 2026-12-15 (D156). The ledger rows carry the absorbed drafts; restore the "
+            "archives from git history or point --wav-dir at extracted WAVs."
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         joined = Path(td) / f"{character.lower()}.7z"

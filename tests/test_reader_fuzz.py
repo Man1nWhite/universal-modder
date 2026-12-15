@@ -141,13 +141,12 @@ def test_dds_corruption_uses_value_error(cut, flip):
 
 def test_model_reader_accepts_every_distributed_model_and_recovered_2b_template():
     models = []
-    for archive in sorted((ROOT / "dist").rglob("*.zip")):
-        with zipfile.ZipFile(archive) as zf:
+    for archive in sorted((ROOT / "dist").rglob("*.7z")):
+        with sevenzip_pack.Archive(archive) as zf:
             models.extend((f"{archive.name}:{name}", zf.read(name))
                           for name in zf.namelist() if name.endswith(".model"))
-    if not all((TEMPLATES / name).is_file() for name in TEMPLATE_FILES):
-        pytest.skip(MISSING)
-    models.extend((str(path), path.read_bytes()) for path in TEMPLATES.rglob("*.model"))
+    if all((TEMPLATES / name).is_file() for name in TEMPLATE_FILES):
+        models.extend((str(path), path.read_bytes()) for path in TEMPLATES.rglob("*.model"))
     assert models, "expected distributed or recovered .model fixtures"
     for label, blob in models:
         try:

@@ -12,7 +12,7 @@ Writes, through the same emitters the other head packs use:
 D127) once `Miranda_over_Hila_v2` was accepted; `ensure_miranda_custom()` still
 builds its Diesel archive into `build/xps_heads/Miranda_Custom_over_Hila.7z` on
 demand as the v1 reference intermediate for `tests/test_xps_heads.py` and
-`tests/test_miranda_v2.py`.
+`tests/test_miranda_v3.py`.
 
 Both are *heads only*: nothing else of the outfit, no body, no first-person
 arms, no voice. What each pack replaces is the target's `g_head` drawable, so

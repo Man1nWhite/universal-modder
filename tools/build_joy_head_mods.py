@@ -43,8 +43,8 @@ from pack_checksum import write_pack_checksum  # noqa: E402
 
 #: The 128-byte uncompressed BGRA8 128x128 DDS header used for character icons (D91).
 ICON_HEADER = ROOT / "references" / "textures" / "icon_header_128x128_bgra8.dds"
-#: The owner's edited menu icons of the three head packs (D141); `Miranda_over_Hila_v2`
-#: still composes its icon from the atlas, under ICON_HEADER.
+#: The owner's edited menu icons of the three head packs (D141); the retired
+#: `Miranda_over_Hila_v2` composed its icon from the atlas, under ICON_HEADER.
 EDITED_ICONS = ROOT / "references" / "textures" / "Head_Menu_Icons_Edited.zip"
 
 WILD_UNIT_DIR = "units/pd2_dlc_wild/characters/npc_criminals_wild_1"
@@ -937,7 +937,8 @@ def edited_icon_dds(name: str) -> bytes:
     """One of the owner's edited menu icons (D141) as a pack's `.texture` member.
 
     The archive's members are raw DDS buffers — single-level 128x128 DXT5 — so the
-    pack ships the owner's file byte for byte, the same bytes `Head_Menu_Icons` bundles.
+    pack ships the owner's file byte for byte, the same bytes the retired
+    `Head_Menu_Icons` bundle shipped (D140, retired in D156).
     """
     with zipfile.ZipFile(EDITED_ICONS) as zf:
         try:

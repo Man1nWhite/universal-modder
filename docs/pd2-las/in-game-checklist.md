@@ -3,8 +3,10 @@
 > **2026-12-01:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
 > and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
 > retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
-> 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> 2026-11-29. **2026-12-15:** `Miranda_over_Hila_v2` was retired and deleted from `dist/` as
+> superseded by `Miranda_over_Hila_v3` (same head + the D137 face-normal tile, D156). What ships
+> now is what this page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`,
+> `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`, and the three VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -375,9 +377,10 @@ rebuilt with the neck's diffuse gradient and downward normals levelled (D137), a
 `Miranda_over_Hila_v3` — the same head with the supplied face normal tile — was rebuilt with it.
 Steps 1, 3 and 4 stand as checked. The rebuild has not been in game.
 
-Pack to install: `dist/Miranda/Miranda_over_Hila_v2.7z` → extract `Miranda over Hila v2`
-(or `dist/Miranda/Miranda_over_Hila_v3.7z` → extract `Miranda over Hila v3` for the D137 custom
-face-normal variant; install only one at a time) into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
+Pack to install: `dist/Miranda/Miranda_over_Hila_v3.7z` → extract `Miranda over Hila v3`
+into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only. (The v2 pack's build was verified in game
+before it was retired in D156; v3 carries the same head with the D137 neck fixes and the
+supplied face-normal tile, and has not itself been seen in game.)
 
 1. **Hair drape over Hila's collar and shoulders (D124/D125).** Rotate Hila in the character menu and test
    both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair drapes cleanly

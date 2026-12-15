@@ -53,15 +53,15 @@ INPUTS = (
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",
     "references/templates/ccmt_acc_bunny.7z",
-    # the head packs' icon header (D91); the owner-edited menu icons the bundle unpacks (D140)
-    # and the three edited head packs install byte for byte (D141)
+    # the head packs' icon header (D91); the owner-edited menu icons the three edited head
+    # packs install byte for byte (D141)
     "references/textures/icon_header_128x128_bgra8.dds",   # the head packs' icon header
     "references/textures/Head_Menu_Icons_Edited.zip",
     "references/templates/Heister - FPS Gloves in TPS 2.zip",
     # Arivus_over_Hoxton_v2: the owner's scene, and the digest the builder actually reads
     "references/templates/Arivus Head BLEND.7z",
     "references/arivus_v2/head_v2.json",
-    # Miranda_over_Hila_v2: the owner's Blender scene, and the digest the builder reads
+    # Miranda_over_Hila_v3 (the v2 sculpt, D124/D137): the owner's Blender scene, and the digest
     "references/characters/Miranda.blend",
     "references/miranda_v2/head_v2.json",
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",

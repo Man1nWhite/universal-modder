@@ -25,9 +25,9 @@ of them.
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | the instruction file every harness loads; one command per question |
 | [`README.md`](README.md) | this page: fork overview, the three pipelines, the VO ledgers, the pd2-las pack table, the archive catalog |
-| `dist/` | the tracked pack `.7z` archives with `.sha256` sidecars, grouped by character (`Miranda/`, `Geralt/`, `Arivus/`, `Icons/`); rebuilt byte-for-byte by the builders |
+| `dist/` | the tracked pack `.7z` archives with `.sha256` sidecars, grouped by character (`Miranda/`, `Geralt/`, `Arivus/`, `InGameFolder/`); rebuilt byte-for-byte by the builders |
 | `references/` | the provenance shelf: source archives the builders read — characters, templates, textures, honoka, voice, sheets (catalog below) |
-| `references/voice/` | one folder per character for the packs' own takes (`Geralt/`, `Miranda/`, `Arivus/` — the ten take archives were unpacked into them and deleted, 2026-12-13), plus the five reference split archives the ledgers' provenance columns cite |
+| `references/voice/` | one folder per character for the packs' own takes (`Geralt/`, `Miranda/`, `Arivus/` — the ten take archives were unpacked into them and deleted, 2026-12-13); the five reference split archives the ledgers' provenance columns cite were deleted 2026-12-15 (D156) |
 | `voice_lines_vox/` | the five VO ledgers `big_table_*.csv` (the only takes input), `REFERENCE.md` (install/format/column contract), `intent_audit.csv`/`.md` |
 | `tools/` | the builders: `build_vo_mod.py`, the head/body pack builders, `vo/` (ledger and pack code), `pd2-las/` (the make targets and pack table), `pd2-port/` (sibling pipeline, link/skip/status checks) |
 | `tests/` | the suite; `make -sC tools/pd2-las test` runs it, `green` runs everything CI checks |
@@ -38,9 +38,9 @@ of them.
 
 PAYDAY 2 packs, tracked in `dist/` and rebuilt byte for byte by CI: the OfficeSuite body as a native
 outfit over Hop to It (`OfficeSuite_over_Bunny`), the XPS head pack over Rust
-(`Geralt_Armor_over_Rust`, D113, accepted in game), the Blender-sculpted Miranda heads over Hila
-(`Miranda_over_Hila_v2`, D124–D126, accepted in game, superseding the v1 XPS head
-`Miranda_Custom_over_Hila`; plus `Miranda_over_Hila_v3` with the owner's custom face-normal tile, D137), a head
+(`Geralt_Armor_over_Rust`, D113, accepted in game), the Blender-sculpted Miranda head over Hila
+(`Miranda_over_Hila_v3`, D124–D126 + D137, accepted in game, superseding the v1 XPS head
+`Miranda_Custom_over_Hila` and the retired v2 pack, D156), a head
 replacement over Old Hoxton sculpted in the owner's Blender scene (`Arivus_over_Hoxton_v2`),
 and the fork's audio — Miranda
 Lawson's barks and mission callouts over Hila's `rb21` voice lines, as id-keyed Wwise IMA ADPCM `.stream` files
@@ -57,14 +57,13 @@ which builds what, how a pack is installed and what the pipelines share.
 
 - Browse the `.7z` packs and their checksum sidecars in [`dist/`](dist/): [Miranda](dist/Miranda/),
   [Geralt](dist/Geralt/) and [Arivus](dist/Arivus/). The Miranda folder holds the OfficeSuite body
-  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v2` and `Miranda_over_Hila_v3` heads over Hila,
-  and the voice swap; [Icons](dist/Icons/) holds `Head_Menu_Icons.7z`, the owner-edited
-  blackmarket menu icons of the three head packs, unpacked as `.dds` files (D140) — the same
-  bytes the three head packs now install in-game (D141). The retired
+  over the vanilla bunny outfit, the Blender-sculpted `Miranda_over_Hila_v3` head over Hila,
+  and the voice swap. The retired
   lines are gone as packs: `OfficeSuite.zip` and `Miranda_L4D2_LAS.zip` on 2026-11-28 (D103, D104),
   the L4D2 over-Hila head pack, both Geralt v2 hairstyle packs and the split-head Rust pack on
-  2026-11-29, and `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on
-  2026-12-01 (D126, D127); `OfficeSuite` lives on as a build intermediate under `build/` (inside
+  2026-11-29, `Miranda_Custom_over_Hila.zip` + `Miranda_Custom_over_Hila_GLB.zip` on
+  2026-12-01 (D126, D127), and `Miranda_over_Hila_v2` + the `Head_Menu_Icons` bundle on
+  2026-12-15 (D156); `OfficeSuite` lives on as a build intermediate under `build/` (inside
   `OfficeSuite_over_Bunny.7z`) and git history keeps the rest.
 - The ME2 Romance line was retired on 2026-11-26: the Romance LAS outfit, the Romance head over
   Hila, the native OfficeSuite + Romance override (D82) and `OfficeSuite_Head` (D83). Active pack
@@ -84,16 +83,15 @@ not exist), every target has the same name in `tools/tasks.py`:
 `python tools/tasks.py status`, `python tools/tasks.py bunny`, `python tools/tasks.py green`.
 `tests/test_tasks.py` fails while the two lists differ, so a target added to one is added to the
 other. The build targets write their builder's log to `build/pd2-las/<target>.log` either way. Which archive feeds which
-pack: [Source and reference archives](#source-and-reference-archives). ZIPs are grouped by character in `dist/` (the one exception is
-the `Icons/` folder, which holds a resource bundle rather than a mod); their internal mod
+pack: [Source and reference archives](#source-and-reference-archives). Archives are grouped by character in `dist/`; their internal mod
 folders remain the installable names.
 
 | | `tools/pd2-las/` — 2B retarget / COLLADA / GLB exporter | Native heister & VO overrides |
 | --- | --- | --- |
-| Builds | Standalone LAS packs are retired (D103, D104, D115) and the orphaned L4D2/Geralt-v2 builders were pruned in D120; `tools/pd2-las/build_models.py` stays as the 2B retarget/authoring library, `build_honoko2_dae.py` builds the `OfficeSuite` body on demand from COLLADA + TMC skinning for `OfficeSuite_over_Bunny`, and `model_to_glb.py` stays as the Diesel `.model` → glTF 2.0 exporter library (`Miranda_Custom_over_Hila_GLB` retired in D127) | `Arivus_over_Hoxton_v2` (`tools/build_arivus_v2_mod.py` over `tools/build_joy_head_mods.py`, make `heads_v2`, D101/D102); `Miranda_over_Hila_v2` (`tools/build_miranda_v2_mod.py` from `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json` + D118/D125 atlases, make `miranda_v2`, D124–D126) and `Miranda_over_Hila_v3` (`tools/build_miranda_v3_mod.py` adding `references/textures/HMF_HED_PROMiranda_Face_Norm.png`, make `miranda_v3`, D137); the head-only XPS pack `Geralt_Armor_over_Rust` (`tools/build_xps_head_mods.py`, make `xps_heads`, D113; `Miranda_Custom_over_Hila` retired in D126 and its `.glb` pack in D127); `OfficeSuite_over_Bunny` (`tools/pd2-las/build_bunny_body_mod.py`, make `bunny`, D85). Audio packs: `Miranda_Lawson_VO_over_Hila_Stream` (`tools/build_vo_mod.py --mod hila`, id-keyed `.stream` route over `wwise_ima.py` + optional BeardLib `<Sounds prefix="rb21">` Vorbis fallback, make `voices_stream`); `Arivus_VO_over_Old_Hoxton` (`tools/build_vo_mod.py --mod arivus`, make `voices_arivus`) shipping Arivus Russian voice as id-keyed Wwise `.stream` files over Old Hoxton (no BeardLib required); `Geralt_VO_over_Rust` (`tools/build_vo_mod.py --mod geralt`, make `voices_geralt`) shipping 196 v2 Geralt Ogg Vorbis takes over Rust (the 2 event-less `cop.drop` takes ship nowhere) (`prefix="rb16"`) via BeardLib `<Sounds>` plus `beardlib_sound_fix.lua` (D99); packaging and install contract in [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/REFERENCE.md) |
+| Builds | Standalone LAS packs are retired (D103, D104, D115) and the orphaned L4D2/Geralt-v2 builders were pruned in D120; `tools/pd2-las/build_models.py` stays as the 2B retarget/authoring library, `build_honoko2_dae.py` builds the `OfficeSuite` body on demand from COLLADA + TMC skinning for `OfficeSuite_over_Bunny`, and `model_to_glb.py` stays as the Diesel `.model` → glTF 2.0 exporter library (`Miranda_Custom_over_Hila_GLB` retired in D127) | `Arivus_over_Hoxton_v2` (`tools/build_arivus_v2_mod.py` over `tools/build_joy_head_mods.py`, make `heads_v2`, D101/D102); `Miranda_over_Hila_v3` (`tools/build_miranda_v3_mod.py` over the v2 head library `tools/build_miranda_v2_mod.py`, from `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json` + D118/D125 atlases + `references/textures/HMF_HED_PROMiranda_Face_Norm.png`, make `miranda_v3`, D124–D126, D137); the head-only XPS pack `Geralt_Armor_over_Rust` (`tools/build_xps_head_mods.py`, make `xps_heads`, D113; `Miranda_Custom_over_Hila` retired in D126 and its `.glb` pack in D127); `OfficeSuite_over_Bunny` (`tools/pd2-las/build_bunny_body_mod.py`, make `bunny`, D85). Audio packs: `Miranda_Lawson_VO_over_Hila_Stream` (`tools/build_vo_mod.py --mod hila`, id-keyed `.stream` route over `wwise_ima.py` + optional BeardLib `<Sounds prefix="rb21">` Vorbis fallback, make `voices_stream`); `Arivus_VO_over_Old_Hoxton` (`tools/build_vo_mod.py --mod arivus`, make `voices_arivus`) shipping Arivus Russian voice as id-keyed Wwise `.stream` files over Old Hoxton (no BeardLib required); `Geralt_VO_over_Rust` (`tools/build_vo_mod.py --mod geralt`, make `voices_geralt`) shipping 196 v2 Geralt Ogg Vorbis takes over Rust (the 2 event-less `cop.drop` takes ship nowhere) (`prefix="rb16"`) via BeardLib `<Sounds>` plus `beardlib_sound_fix.lua` (D99); packaging and install contract in [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/REFERENCE.md) |
 | Voice-line id tables | `tools/build_stream_tables.py` (make `voices_tables`) writes on-demand shared tables to `build/vo/`, reading the 1,085 measured `char_rust` IDs from the ledger (`voice_lines_vox/big_table_rust.csv`'s `char_rust` id rows, 1,085 rows over 75/85 slots — the id -> line map is **filled**, awaiting in-game ear/event verification plus a builder, the stream builder having been pruned in D120; D76 as amended). The five ledgers under `voice_lines_vox/big_table_*.csv` (6,494 rows across Hoxton/Clover/Hila/Rust/Sydney) are the **only** takes input since D151 — the pre-ledger `shared/` tables and the `packs/` they carried were retired and removed in this migration (nothing reads them). The install contract and format write-up live in [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/REFERENCE.md); the mission route is scoped, not built, in `docs/pd2-las/MISSION_VO_ROUTE.md` |
-| Start at | this page's [pd2-las section](#pd2-las-outfits-and-head-packs); the dated record is `docs/pd2-las/HANDOFF.md` | the docstrings of `tools/build_xps_head_mods.py`, `tools/build_miranda_v2_mod.py`, `tools/build_miranda_v3_mod.py`, `tools/build_arivus_v2_mod.py` and `tools/pd2-las/build_bunny_body_mod.py`. Renders: `docs/renders/README.md` — every render is tracked there, `build/` is not a render destination (D110) |
-| Pack layout | (nothing ships from this tree any more) | `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`, `Miranda_Lawson_VO_over_Hila_Stream`, `Arivus_VO_over_Old_Hoxton`, `Geralt_VO_over_Rust` — native replacements, VO packs and mod_overrides outfits under their character folders in `dist/`, plus `Head_Menu_Icons` (the head packs' owner-edited menu icons as `.dds`, D140) in `dist/Icons/`, plus `InGameFolder_Assets` + `InGameFolder_VO` (two root-install archives: assets/Bunny fix and all three VO mods) in `dist/InGameFolder/` |
+| Start at | this page's [pd2-las section](#pd2-las-outfits-and-head-packs); the dated record is `docs/pd2-las/HANDOFF.md` | the docstrings of `tools/build_xps_head_mods.py`, `tools/build_miranda_v3_mod.py` (over the `tools/build_miranda_v2_mod.py` library), `tools/build_arivus_v2_mod.py` and `tools/pd2-las/build_bunny_body_mod.py`. Renders: `docs/renders/README.md` — every render is tracked there, `build/` is not a render destination (D110) |
+| Pack layout | (nothing ships from this tree any more) | `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`, `Miranda_Lawson_VO_over_Hila_Stream`, `Arivus_VO_over_Old_Hoxton`, `Geralt_VO_over_Rust` — native replacements, VO packs and mod_overrides outfits under their character folders in `dist/`, plus `InGameFolder_Assets` + `InGameFolder_VO` (two root-install archives: assets/Bunny fix and all three VO mods) in `dist/InGameFolder/` |
 | Install | extract into `PAYDAY 2\assets\mod_overrides\`; needs SuperBLT + BeardLib + Legendary Armour Skins | head/outfit overrides: `PAYDAY 2\assets\mod_overrides\`; VO packs: `PAYDAY 2\mods\` (`Miranda_Lawson_VO_over_Hila_Stream`) or `assets\mod_overrides\` / `mods\` (`Arivus_VO_over_Old_Hoxton`, `Geralt_VO_over_Rust`) |
 | `.model` dialect | plain container, shifted types, float normals (byte-exact to the game-tested 2B template) | |
 | Rig work | `skeleton_map.json` + the retarget in `build_models.py` | |
@@ -154,11 +152,12 @@ Working data for PAYDAY 2 voice-line packs.
 Houston and Bodhi, `Tokoyami Hila.7z`, and legacy Marine `char_rust`/transcripts were pruned on
 2026-12-04).
 
-**Supplied character audio references:** Rust, Sydney, Hila, Hoxton and Clover under
-`references/voice/` are the source of truth for their supplied audio and member IDs.
-`Hoxton.7z.001` (moved from the repository root) and `Clover.7z.001` were inventoried and
-Whisper-small transcribed on 2026-12-05. Their archive folders are *not* verified game bank paths;
-transcriptions are machine drafts, not lines confirmed by listening.
+**Supplied character audio references:** the five reference split archives (Rust, Sydney,
+Hila, Hoxton, Clover) were deleted from `references/voice/` on 2026-12-15 to save space
+(D156): every member was already inventoried onto the ledger rows (`ref` column, transcripts
+and archives named per row) before the deletion, and the ledgers are now the only record.
+Their archive folders were *not* verified game bank paths; transcriptions are machine drafts,
+not lines confirmed by listening.
 The three packs' own takes now live unpacked in `references/voice/Geralt/`,
 `references/voice/Miranda/` and `references/voice/Arivus/` — one folder per character, the ten
 take archives deleted 2026-12-13 — so a take can be pruned with `git rm` and then dropped from
@@ -196,7 +195,7 @@ The install contract lives in [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/R
 
 ### Files
 
-Miranda's regular and mission recording batches are complete (`robbers_mission_gen` `202/202` shipped). The Geralt bark-side recording plan (what still needs recording, one row per slot) was pruned on 2026-12-11: the tracked ledgers below are the sources a session plans from, and `MISSION_VO_ROUTE` scopes the mission bank. Since D151 the ledgers are the **only** takes input: the per-take `packs/` tables are retired. Since D152 the shared/ tables are deleted (the ledgers carry every column they had — the raw drafts are regenerated under gitignored `build/` on demand by `tools/transcribe_rust_whisper.py` and the member inventory by `tools/inventory_voice_references.py`, not kept twice), and every take's source, trim, wording and Whisper verdict lives on the ledger row that deals it.
+Miranda's regular and mission recording batches are complete (`robbers_mission_gen` `202/202` shipped). The Geralt bark-side recording plan (what still needs recording, one row per slot) was pruned on 2026-12-11: the tracked ledgers below are the sources a session plans from, and `MISSION_VO_ROUTE` scopes the mission bank. Since D151 the ledgers are the **only** takes input: the per-take `packs/` tables are retired. Since D152 the shared/ tables are deleted (the ledgers carry every column they had — the raw drafts were regenerated under gitignored `build/` on demand by `tools/transcribe_rust_whisper.py`, whose input archives were deleted on 2026-12-15 (D156), not kept twice), and every take's source, trim, wording and Whisper verdict lives on the ledger row that deals it.
 
 | File | Role |
 | --- | --- |
@@ -230,14 +229,12 @@ After unpacking the inputs, every builder runs in Python; no Source compile step
 | Tracked pack (`dist/<group>/<name>.7z`) | Source archive | Builder | `make` target |
 | --- | --- | --- | --- |
 | `Geralt_Armor_over_Rust` — **head-only** replacement from the owner's XPS scene (D113): Geralt's armoured head over Rust's `g_head`, repacked into a 2048² atlas (`Miranda_Custom_over_Hila` was retired in D126 and its `.glb` pack in D127) | `references/characters/Geralt armor set.zip` | `tools/build_xps_head_mods.py` | `xps_heads` |
-| `Miranda_over_Hila_v2` — **head-only** Hila replacement from the owner's Blender scene (`references/characters/Miranda.blend`, D124–D126): keeps `mat0` (`mtr_head`, skin-matched to `OfficeSuite_over_Bunny`) and the D118 atlases while re-sculpting `mat1` (`mtr_hair`) outward/backward so the long hair drapes outside Hila's collar and shoulders | `references/characters/Miranda.blend` → `references/miranda_v2/head_v2.json`, plus D118 XPS/eye textures and `references/honoka/L_3.dds` | `tools/build_miranda_v2_mod.py` | `miranda_v2` |
 | `Miranda_over_Hila_v3` — v2's head geometry, skin-matched diffuse and neck fixes with the owner's `HMF_HED_PROMiranda_Face_Norm.png` face-normal tile (D137) | v2's tracked inputs plus `references/textures/HMF_HED_PROMiranda_Face_Norm.png` | `tools/build_miranda_v3_mod.py` | `miranda_v3` |
 | `OfficeSuite_over_Bunny` — replaces the vanilla **Hop to It** outfit with the OfficeSuite body and FPS arms (D85; builds the intermediate body into `build/honoko2/dist/`, D103; the FPS arms are cut at the `Arm` joints and bound to the arm chains alone, as vanilla's are, D134) | `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae` + `references/templates/ccmt_acc_bunny.7z` | `tools/pd2-las/build_bunny_body_mod.py` | `bunny` |
 | `Miranda_Lawson_VO_over_Hila_Stream` — id-keyed Wwise IMA ADPCM `.stream` files named after Hila's voice-line ids in `soundbanks/streamed/{regular_vox,robbers_mission_gen}/`, plus an optional BeardLib `<Sounds prefix="rb21">` Ogg fallback for Wwise Vorbis IDs (install contract in [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/REFERENCE.md)) | `references/voice/Miranda/` (the five recording batches unpacked `2026-12-13`; archives deleted; the 866-ME2-ogg provenance archive was deleted earlier; 0 active ME2 OGGs were shipped) | `tools/build_vo_mod.py --mod hila` over `wwise_ima.py` | `voices_stream` |
 | `Arivus_over_Hoxton_v2` — Old Hoxton head replacement (`g_head_old_hoxton` across heist, menu and Safe House models) from the owner's Blender scene with D79 neck skirt, legacy `0xFFFFFFFF` geometry channels, shared `matgroup` preservation and `1.17x` rig rescale (D97, D101, D102) | `references/templates/Arivus Head BLEND.7z` → `references/arivus_v2/head_v2.json` | `tools/build_arivus_v2_mod.py` over `tools/build_joy_head_mods.py` | `heads_v2` |
 | `Arivus_VO_over_Old_Hoxton` — Arivus Russian voice over Old Hoxton as id-keyed Wwise IMA ADPCM `.stream` files in `regular_vox` and `robbers_mission_gen`; no BeardLib or event redirects | `references/voice/Arivus/` + `voice_lines_vox/big_table_hoxton.csv` | `tools/build_vo_mod.py --mod arivus` | `voices_arivus` |
 | `Geralt_VO_over_Rust` — 196 Russian v2 takes as mono 44.1 kHz Ogg Vorbis over Rust (`prefix="rb16"`) via BeardLib `<Sounds>` plus `beardlib_sound_fix.lua` so XAudio buffers survive `Setup:unload_packages` into heists (D99) | `references/voice/Geralt/` + `voice_lines_vox/big_table_rust.csv` (D151: the ledger carries every take) | `tools/build_vo_mod.py --mod geralt` | `voices_geralt` |
-| `Head_Menu_Icons` — the owner-edited blackmarket character-menu icons of the three head packs (`Arivus_over_Hoxton_v2`, `Miranda_over_Hila_v3`, `Geralt_Armor_over_Rust`) unpacked as standalone 128x128 `.dds` files (D140): a resource bundle, not a mod, so it installs nothing itself — and since D141 the three packs install these same bytes in-game | `references/textures/Head_Menu_Icons_Edited.zip` (the owner's edits, PR #148) | `tools/build_head_menu_icons.py` | `head_icons` |
 | `InGameFolder` — one drop-into-the-PAYDAY-2-root archive. Four packs under `assets/mod_overrides/` (Arivus v2, Geralt armour, Miranda v3, OfficeSuite over Bunny), plus the three VO packs and the OfficeSuite Bunny Forearm Fix under `mods/`. Extract into the PAYDAY 2 root | tracked pack `.7z`s in `dist/` (re-read, not rebuilt) | `tools/build_ingame_folder.py` | `ingame_folder` |
 
 See `docs/pd2-las/HANDOFF.md` for in-game evidence.
@@ -254,7 +251,7 @@ From the repo root, `make -sC tools/pd2-las` with no target lists them.
 ```sh
 make -sC tools/pd2-las env      # fresh clone or restarted sandbox: missing tracked files, pinned .venv; ends with status
 make -sC tools/pd2-las status   # the JSON above; when something is missing, its "hint" is the command to run
-make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v2 | miranda_v3 | voices_stream | voices_arivus | voices_geralt | head_icons | all
+make -sC tools/pd2-las bunny    # or heads_v2 | xps_heads | miranda_v3 | voices_stream | voices_arivus | voices_geralt | ingame_folder | all
 make -sC tools/pd2-las fresh    # every tracked pack built again in a copy, each archive against its sha256, no tolerance
 make -sC tools/pd2-las test     # the whole suite, offline
 make -sC tools/pd2-las green    # everything the test workflow checks, test and fresh included, one line each
@@ -303,8 +300,8 @@ make -sC tools/pd2-las green    # everything the test workflow checks, test and 
 ### Next
 
 1. In-game checks (`docs/pd2-las/in-game-checklist.md`) still need a human with PAYDAY 2: the jewelry swap,
-   the OfficeSuite palm cut and its first-person arms after D134, `Arivus_over_Hoxton_v2`'s rescaled envelope, `Miranda_over_Hila_v2`/`Miranda_over_Hila_v3`'s draped hair and face normal, `Miranda_Lawson_VO_over_Hila_Stream`'s D138/D139 expansion,
-   and `Geralt_VO_over_Rust`. The XPS head (`Geralt_Armor_over_Rust`) and `Miranda_over_Hila_v2` were accepted in game (D119, D126); a rebuild of any pack reopens its checklist.
+   the OfficeSuite palm cut and its first-person arms after D134, `Arivus_over_Hoxton_v2`'s rescaled envelope, `Miranda_over_Hila_v3`'s draped hair and face normal, `Miranda_Lawson_VO_over_Hila_Stream`'s D138/D139 expansion,
+   and `Geralt_VO_over_Rust`. The XPS head (`Geralt_Armor_over_Rust`) and `Miranda_over_Hila_v2` (whose head `Miranda_over_Hila_v3` carries) were accepted in game (D119, D126); a rebuild of any pack reopens its checklist.
 
 ### Further reading
 
@@ -327,7 +324,7 @@ source provenance are in the [render index](docs/renders/README.md).
 | `references/templates/` | the 2B rig donor models, vanilla PD2 unit templates, the Arivus `.blend`, and the Honoka Outfit-109 TMC archive |
 | `references/textures/` | supplied head/eye/face-normal texture overrides (`old_hoxton_head_df.dds`, `Miranda_Eyes_Diff.zip`, `HMF_HED_PROMiranda_Face_Norm.png`), the 128-byte character icon header, the owner-edited menu icons (`Head_Menu_Icons_Edited.zip`), and reference head/render assets (`stylized_anime_female_head.glb`, `image-4.png`) |
 | `references/honoka/` | the DOAXVV Collada export and the DDS garment/override textures `build_honoko2_dae.py` reads |
-| `references/voice/` | the packs the two VO routes copy containers, tables and clips from |
+| `references/voice/` | the unpacked take folders the VO builders copy clips from (`Miranda/`, `Arivus/`, `Geralt/`); the five reference split archives were deleted 2026-12-15 (D156) |
 | `references/sheets/` | the community voice-line sheets, held as the full exports, plus `community_inventory.csv` — the ledgers' 1,379 `kind=sheet` rows moved here (2026-12-14) |
 | `references/arivus_v2/` | the owner's v2 Arivus head, re-sculpted from the Blender scene |
 | `references/miranda_v2/` | the owner's v2 Miranda head digest, re-sculpted from `Miranda.blend` |
@@ -345,8 +342,8 @@ tracked packs in `dist/` and their builders keep what follows.
 | Archive | Source Format | Consumed By | Outputs in `dist/` |
 |---|---|---|---|
 | `Geralt armor set.zip` | The XPS Geralt armour set: source meshes/textures the head is cut from | `tools/build_xps_head_mods.py` (`xps_heads`) | `dist/Geralt/Geralt_Armor_over_Rust.7z` |
-| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_miranda_v3_mod.py` (`miranda_v3`), `tools/build_xps_head_mods.py` (`build_miranda_custom`) | `dist/Miranda/Miranda_over_Hila_v2.7z`, `dist/Miranda/Miranda_over_Hila_v3.7z` |
-| `Miranda.blend` | Owner's Blender 5.1 scene of Miranda's `g_head` with re-sculpted lower hair draped outside Hila's collar and shoulders | `tools/pd2-las/miranda_v2_from_blend.py` → `references/miranda_v2/head_v2.json` → `tools/build_miranda_v2_mod.py` (`miranda_v2`), `tools/build_miranda_v3_mod.py` (`miranda_v3`) | `dist/Miranda/Miranda_over_Hila_v2.7z`, `dist/Miranda/Miranda_over_Hila_v3.7z` |
+| `Miranda Lawson Custom Outfit.zip` | The XPS Miranda Lawson custom outfit: source meshes/textures the head is cut from | `tools/build_miranda_v3_mod.py` (`miranda_v3`), `tools/build_xps_head_mods.py` (`build_miranda_custom`) | `dist/Miranda/Miranda_over_Hila_v3.7z` |
+| `Miranda.blend` | Owner's Blender 5.1 scene of Miranda's `g_head` with re-sculpted lower hair draped outside Hila's collar and shoulders | `tools/pd2-las/miranda_v2_from_blend.py` → `references/miranda_v2/head_v2.json` → `tools/build_miranda_v2_mod.py` (library) → `tools/build_miranda_v3_mod.py` (`miranda_v3`) | `dist/Miranda/Miranda_over_Hila_v3.7z` |
 
 ### `references/templates/` — 55 MB
 
@@ -364,11 +361,11 @@ tracked packs in `dist/` and their builders keep what follows.
 
 | File | Purpose | Consumed By |
 |---|---|---|
-| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 96..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) → `tools/build_miranda_v2_mod.py`, `tools/build_miranda_v3_mod.py`, `tools/build_xps_head_mods.py` → `dist/Miranda/Miranda_over_Hila_v2.7z`, `dist/Miranda/Miranda_over_Hila_v3.7z` (D118) |
+| `Miranda_Eyes_Diff.zip` | User-supplied 256×256 RGB PNG (`Miranda_Eyes_Diff.png`, PR #101) overriding `HMF_HED_PROMiranda_Eye_Diff.png` on `24_MirandaEyes` UVs: crisp blue iris detail and upper-left catchlights (3,622 modified texels inside `x: 96..158, y: 87..170`) | `tools/pd2-las/xps_head_plans.py` (`MIRANDA_CUSTOM.texture_overrides`) → `tools/build_miranda_v3_mod.py`, `tools/build_xps_head_mods.py` → `dist/Miranda/Miranda_over_Hila_v3.7z` (D118) |
 | `HMF_HED_PROMiranda_Face_Norm.png` | User-supplied custom Miranda face normal-map tile overriding `HMF_HED_PROMiranda_Face_Norm` in the v3 head atlas (D137) | `tools/build_miranda_v3_mod.py` → `dist/Miranda/Miranda_over_Hila_v3.7z` |
 | `old_hoxton_head_df.dds` | The user's supplied 2048×2048 DXT5 edit of the Arivus head/hair atlas (not vanilla Hoxton UVs), and the current build input. The 2026-11-28 upload supersedes the `old_hoxton_head_df(1).dds` retouch: 73,493 texels (1.75%) repainted inside one face box, softer and warmer skin with lighter brows, every other texel and the alpha cutout untouched. The name is older than the file — the *first* edit once carried it and was removed on 2026-11-26 — so trust the sha256 (`c1397b75…`), not the name. | `tools/build_joy_head_mods.py` (`build_arivus_hoxton_mod`): preserves the supplied base-level BC3 blocks and builds cutout-aware mips for `dist/Arivus/Arivus_over_Hoxton_v2.7z` |
 | `icon_header_128x128_bgra8.dds` | A 128-byte DDS header, no pixels: the header the earlier reference Joy icon carried, which every head pack's 128x128 character icon is written under (extracted once from `Ada Wong over Joy.7z` on 2026-11-27, D91; the archive and one-off extractor are gone, D120) | `tools/build_joy_head_mods.py` (`ICON_HEADER`); `tools/build_xps_head_mods.py` |
-| `Head_Menu_Icons_Edited.zip` | The owner's edited blackmarket character-menu icons of the three head packs — `Arivus_over_Hoxton_v2.dds`, `Geralt_Armor_over_Rust.dds`, `Miranda_over_Hila_v3.dds` — as single-level 128x128 DXT5 DDS files (the packs' own icons were uncompressed BGRA8; PR #148) | `tools/build_head_menu_icons.py` → `dist/Icons/Head_Menu_Icons.7z` (D140); the head packs' builders install the same bytes in-game (D141) |
+| `Head_Menu_Icons_Edited.zip` | The owner's edited blackmarket character-menu icons of the three head packs — `Arivus_over_Hoxton_v2.dds`, `Geralt_Armor_over_Rust.dds`, `Miranda_over_Hila_v3.dds` — as single-level 128x128 DXT5 DDS files (the packs' own icons were uncompressed BGRA8; PR #148) | the head packs' builders install the same bytes in-game (D141); the `Head_Menu_Icons` bundle that unpacked them was retired in D156 |
 | `stylized_anime_female_head.glb`, `image-4.png` | Owner-supplied stylized female `.glb` mesh and reference image kept on the provenance shelf | Provenance / reference (no tracked pack reads them today) |
 
 ### `references/honoka/` — 13 MB
@@ -382,21 +379,21 @@ tracked packs in `dist/` and their builders keep what follows.
 
 Unpacked Honoka sources read by `build_honoko2_dae.py`; findings in `docs/pd2-las/honoka-tmc-format.md`.
 
-### `references/voice/` — approximately 222 MiB
+### `references/voice/` — three unpacked take folders
 
-| Archive | What it is | Consumed By |
+The five reference split archives (`Rust.7z.001`–`.003`, `Sydney.7z.001`–`.003`,
+`Hila.7z.001`–`.002`, `Hoxton.7z.001`, `Clover.7z.001`, ~222 MiB) were deleted on 2026-12-15
+to save space (D156). Their member inventory, transcripts and provenance stay on the ledger
+rows (`ref` column of the five `voice_lines_vox/big_table_*.csv`); no tool rebuilds from them.
+
+| Folder | What it is | Consumed By |
 |---|---|---|
 | `references/voice/Miranda/` | Purpose-authored Miranda takes — the five recording batches unpacked into one folder (2026-12-13, archives deleted; every file renamed `<slot>.<take_index>.<text>.mp3` on 2026-12-14, the 6 files no ledger row cites as `unmapped.<original>`): LAWSON (batch 1, 36 MP3s; `36/36` used) for slots the ME2 barks did not cover; 2026.12.05 (batch 2, 46 mono 44.1 kHz MP3s under `Mira/`; `43/46` used: restores all 18 previously removed Hila slots and upgrades 9 ME2 slots (D135), plus 2 `Target-spotted!` takes reused in mission takes (D138)); 20261205 2 (batch 3, 112 mono 44.1 kHz MP3s, SHA-256 `9ff1bd97…`; `112/112` used: `75` `regular_vox` + `37` `robbers_mission_gen`: eliminates all remaining ME2 OGGs and `regular_vox` `left_vanilla` IDs and adds `146/202` mission `.stream`s (D138)); 20261205 3 (batch 4, 31 mono 44.1 kHz MP3s; `28/31` used: closes the remaining `56` `robbers_mission_gen` IDs (`202/202` active, D139); its `2` `Lira!` callouts and `1` duplicate greeting stay unused per D142); 2026-12-10 (batch 5, 28 mono 44.1 kHz MP3s; `28/28` used: fresh takes for the seven Wwise-Vorbis slots the `.stream` layer cannot replace (D141)) | `tools/vo/hila.py` (`MIRA_DIR`) via `tools/build_vo_mod.py --mod hila` |
 | `references/voice/Arivus/` | Russian Arivus sources for Old Hoxton — `ARIVUS VOICE (PAYDAY 2).zip` + `Arivus 2026.12.12.7z` + `Arivus 2026.12.12 2.7z` unpacked into one folder (2026-12-13, archives deleted; every file renamed `<slot>.<take_index>.<text>` on 2026-12-14, the 109 files no ledger row cites as `unmapped.<original>`). The Hoxton ledger identifies each selected member. | `tools/build_vo_mod.py --mod arivus` |
 | `references/voice/Geralt/` | Active Russian Geralt source — 189 MP3s: `Geralt-Over-Rust VO v2.zip`'s 187 plus 2 old-batch `civ.down` variants, unpacked 2026-12-13 (both Geralt archives deleted; every name of the superseded `GERALT VOICE (PAYDAY 2).zip` is present but its 2 unique files sit unmapped, so no superseded audio is active; every file renamed `<slot>.<take_index>.<text>.mp3` on 2026-12-14, the 4 files no ledger row cites as `unmapped.<original>`). The pack ships 196 routed takes (198 take rows; the 2 `cop.drop` takes ship nowhere by the 2026-12-10 phrase matrix; 4 source files remain unmapped); take/event assignments are provisional and still need listening and in-game verification. | `tools/vo/geralt.py` (`GERALT_DIR`) via `tools/build_vo_mod.py --mod geralt` → `dist/Geralt/Geralt_VO_over_Rust.7z` |
-| `Rust.7z.001`–`.003` | Primary Rust reference WAV archive (1,085 `char_rust` + 230 `robbers_mission_gen`); renamed from `Rust-20261204T164847Z-1-001.7z.NNN` (2026-12-14, same bytes) | the Rust rows of [`big_table_rust.csv`](voice_lines_vox/big_table_rust.csv) (`ref`/provenance columns of the ledger; no tool rebuilds them) |
-| `Sydney.7z.001`–`.003` | Primary Sydney reference WAV archive (1,078 `char_sydney` + 232 `robbers_mission_gen`); renamed from `sydney-20261204T164843Z-1-001.7z.NNN` (2026-12-14, same bytes) | the Sydney rows of [`big_table_sydney.csv`](voice_lines_vox/big_table_sydney.csv) (`ref`/provenance columns of the ledger; no tool rebuilds them) |
-| `Hila.7z.001`–`.002` | Primary Hila reference WAV archive (887 `char_hila` + 202 `robbers_mission_gen`); renamed from `Hila-20261204T164856Z-1-001.7z.NNN` (2026-12-14, same bytes) | the Hila rows of [`big_table_hila.csv`](voice_lines_vox/big_table_hila.csv) (`ref`/provenance columns of the ledger; no tool rebuilds them) |
-| `Hoxton.7z.001` | Supplied Hoxton reference audio (472 `Hoxton/<numeric id>.english.wav` members); moved from the repository root on 2026-12-05, SHA-256 `58c503cc2d4be238862a7c8beb33ea06cb61b05570dad9885abccab60e1d9db6`. All members passed `py7zr`'s `testzip()`. | the Hoxton rows of [`big_table_hoxton.csv`](voice_lines_vox/big_table_hoxton.csv) (machine drafts carried on the ledger rows; no pack routing change). |
-| `Clover.7z.001` | Existing supplied Clover reference archive (306 WAV members; `py7zr` integrity test passed). Earlier VO docs incorrectly said no Clover archive was present. | the Clover rows of [`big_table_clover.csv`](voice_lines_vox/big_table_clover.csv) (machine drafts carried on the ledger rows; no pack routing change). |
 
-SHA-256 identity record of the supplied voice archives (of the compressed parts, not the WAVs;
-`*.7z.001` for single-volume archives):
+SHA-256 identity record of the deleted reference archives (kept because the ledgers' `ref`
+column names the archives and git history holds the bytes):
 
 ```text
 Rust .001    d9cd817cc6286269bf3eeed17c5c2b67d6b6913736dc5b11231317d96ec630a3
@@ -456,10 +453,11 @@ XPS scenes replaced. Git history keeps them all.
 
 ### Primary character voice references (2026-12-04)
 
-The user-designated primary **audio** references for Rust, Sydney, and Hila are the corresponding
-archives in `references/voice/`: `Rust.7z.001`–`.003`, `Sydney.7z.001`–`.003`, and `Hila.7z.001`–`.002`
-(renamed 2026-12-14 from the dated `…-20261204T…-1-001.7z.NNN` names; same bytes).
-Keep all parts together. On 2026-12-04, `Tokoyami Hila.7z`, `Houston.7z.001`, `Bodhi Voicelines.zip`,
+The user-designated primary **audio** references for Rust, Sydney, and Hila were the
+`Rust.7z.001`–`.003`, `Sydney.7z.001`–`.003`, and `Hila.7z.001`–`.002` split archives in
+`references/voice/` (renamed 2026-12-14 from the dated `…-20261204T…-1-001.7z.NNN` names);
+they were deleted on 2026-12-15 (D156) after their member inventory and transcripts were
+carried onto the ledgers. On 2026-12-04, `Tokoyami Hila.7z`, `Houston.7z.001`, `Bodhi Voicelines.zip`,
 and duplicate root copies of `Rust-*.7z.001`/`.003` were pruned to scope VO data strictly to the 5
 active heisters (**Hoxton, Hila, Rust, Sydney, Clover**).
 On 2026-12-05, `Hoxton.7z.001` and `Clover.7z.001` were also inventoried and transcribed with

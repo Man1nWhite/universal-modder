@@ -29,18 +29,6 @@ CAP = 25 << 20
 
 #: repo-relative paths (or their split-archive stem) allowed past CAP, each with the reason.
 ALLOWED: dict[str, str] = {
-    "references/voice/Rust.7z": (
-        "Owner-designated primary Rust reference WAV archive (char_rust 1,085 + "
-        "robbers_mission_gen 230); see README.md."
-    ),
-    "references/voice/Sydney.7z": (
-        "Owner-designated primary Sydney reference WAV archive (char_sydney 1,078 + "
-        "robbers_mission_gen 232); see README.md."
-    ),
-    "references/voice/Hila.7z": (
-        "Owner-designated primary Hila reference WAV archive (char_hila 887 + "
-        "robbers_mission_gen 202); see README.md."
-    ),
     "dist/InGameFolder/InGameFolder.7z": (
         "Root-install bundle: four mod_overrides packs plus the three VO packs and the Bunny "
         "forearm fix; a deterministic .7z repack of the seven tracked deliverables (D155), "

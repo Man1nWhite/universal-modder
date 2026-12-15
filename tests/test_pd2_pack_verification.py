@@ -21,7 +21,7 @@ import check_mesh_geometry as mesh  # noqa: E402
 from pack_checksum import sidecar_path, write_checksum  # noqa: E402
 
 #: Live tracked Diesel `.model` pack with multi-drawable `.object` XML (g_body, g_head, g_hands, s_body).
-MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_over_Hila_v2.7z"
+MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_over_Hila_v3.7z"
 #: Live tracked soundbank/VO pack without `.model` entries.
 VO_PACK = ROOT / "dist" / "Geralt" / "Geralt_VO_over_Rust.7z"
 

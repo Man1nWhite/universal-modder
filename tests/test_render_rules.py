@@ -263,10 +263,10 @@ def _unmapped_model_renders(paths: list[Path], root: Path, mapped: set[str]) -> 
     return renders - mapped
 
 
-#: renders kept as provenance that no tool regenerates any more. Every entry here was
-#: deleted with the 2026-11-29 sweep, so the tuple is empty; anything not produced by the
-#: current renderers is an error, not an archive.
-ARCHIVED_RENDERS = ()
+#: renders kept as provenance that no tool regenerates any more. The 2026-11-29 sweep
+#: left the tuple empty; `miranda_over_hila_v2_sheet.png` joined it when the v2 pack was
+#: retired (D156) and its sheet stayed in the tree as the record of that build.
+ARCHIVED_RENDERS = ("miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png",)
 
 
 def test_every_tracked_model_render_sheet_belongs_to_render_mod_previews():

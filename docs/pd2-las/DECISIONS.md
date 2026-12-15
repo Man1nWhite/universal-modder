@@ -72,6 +72,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D153](#d153--the-fold-rows-are-kindsheet-rows-the-loss-is-recorded-not-hidden) — fold rows are `kind=sheet`; the accepted loss is recorded in the record, not hidden
 , [D154](#d154--arivus-moves-to-the-id-keyed-stream-route-exactly-as-mirandas-pack-builds) — Arivus over Old Hoxton builds as an id-keyed `.stream` pack, exactly as Miranda's does
 , [D155](#d155--every-tracked-pack-is-a-deterministic-7z-and-ingamefolder-is-one-archive) — every `dist/` pack is a deterministic LZMA2 `.7z`, and `InGameFolder` is one archive
+, [D156](#d156--the-retired-v2-miranda-head-the-icon-bundle-and-the-five-reference-voice-archives-are-deleted) — the v2 Miranda pack, the icon bundle and the five reference voice archives are deleted
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5482,3 +5483,59 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_pd2_pack_verification.py`, `tests/test_las_outfit_pack.py`,
   `tests/test_one_implementation.py`, `tests/test_repo_weight.py`, `tests/test_reader_fuzz.py`.
 - **Status:** shipped; every pack is a `.7z` with a `.sha256` sidecar and the bundle is one file.
+
+### D156 — The retired v2 Miranda head, the icon bundle and the five reference voice archives are deleted
+
+- **Decided:** 2026-12-15, on the user's ask to delete to save space: `dist/Icons/Head_Menu_Icons.7z`,
+  `dist/Miranda/Miranda_over_Hila_v2.7z`, and the ten `references/voice/{Clover,Hila,Hoxton,Rust,Sydney}.7z.NNN`
+  split volumes, "all useful info is extracted already".
+- **Decision.**
+  1. **`Miranda_over_Hila_v2` is retired as a pack.** `Miranda_over_Hila_v3` (D137) is the same
+     head geometry, skin-matched diffuse and neck fixes with the owner's face-normal tile, and it
+     was already the only head pack the README, checklist and D141 icon work pointed at. The Pack
+     row, `fresh.BUILDERS["miranda_v2"]`, the Makefile/tasks targets and the v2 test diffs are
+     removed. **`tools/build_miranda_v2_mod.py` stays as the head library** `v3` imports
+     (`read_mesh`, `scene_atoms`, `clear_hair_neck_and_collar`, `upright_neck_normals`,
+     `level_neck_tone`, `match_skin_tone_to_honoka`); its `PACK`, `build()` and CLI are deleted
+     (an import-time `dist_path` of a retired pack raised `ValueError`). `head_v2.json` and
+     `Miranda.blend` stay: v3 builds from them.
+  2. **`Head_Menu_Icons` is retired.** The bundle was a resource-only archive whose three DDS
+     files already ship byte-for-byte inside `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust` and
+     `Miranda_over_Hila_v3` (D141); the source archive
+     `references/textures/Head_Menu_Icons_Edited.zip` stays and `tests/test_head_menu_icons.py`
+     holds each pack's icon to it. `tools/build_head_menu_icons.py` is deleted; `dist/Icons/` is
+     gone and `.gitignore` no longer re-includes it.
+  3. **The five reference voice archives are deleted.** `Rust.7z.001–.003`,
+     `Sydney.7z.001–.003`, `Hila.7z.001–.002`, `Hoxton.7z.001` and `Clover.7z.001` (~222 MiB)
+     had already been inventoried onto the ledger rows — member paths, numeric stream IDs,
+     Whisper drafts and verdicts all live in `voice_lines_vox/big_table_*.csv` — and no builder
+     reads them. `tools/inventory_voice_references.py` (which read only those archives) is
+     deleted; `tools/transcribe_rust_whisper.py` keeps its ledger-driven inventory but its
+     `CHARACTER_ARCHIVES` names are corrected to the 2026-12-14 tracked names and it fails closed
+     when no `--wav-dir` holds extracted WAVs. The README's SHA-256 block stays as the identity
+     record; git history holds the bytes.
+  4. **The render of the v2 sheet is kept as provenance.** `miranda_over_hila_v2_sheet.png` can
+     no longer be regenerated (`render_mod_previews.py` drops `render_miranda_v2_sheet` and imports
+     the v2 sheet into `ARCHIVED_RENDERS`; the posed audit sheet renders `Miranda_over_Hila_v3.7z`
+     instead). The in-game checklist names `Miranda_over_Hila_v3` as the pack to install.
+  5. **The three D155 leftovers are fixed** while the readers were being touched: the sidecar
+     names in `tests/test_pd2_las_status.py` are `.7z.sha256`, `tests/test_dist_checksums.py`
+     parametrizes over `dist/**/*.7z`, and `tests/test_reader_fuzz.py` reads distributed models
+     through `sevenzip_pack.Archive`.
+- **Why.** Clone and checkout weight: the ten voice volumes were 222 MB of a 362 MB `references/`
+  with every member already on a ledger row; the icon bundle duplicated bytes all three head packs
+  install; the v2 pack duplicated v3 with one fewer normal tile.
+- **Measured.** Deleted from the tree (`git rm`): `Head_Menu_Icons.7z` 12,587 B + sidecar;
+  `Miranda_over_Hila_v2.7z` 4,632,452 B + sidecar; the voice parts 222 MB total (Clover .001
+  20.35 MB; Hila .001/.002 26.21+12.56 MB; Hoxton .001 25.43 MB; Rust .001–.003
+  26.21+26.21+6.77 MB; Sydney .001–.003 26.21+26.21+12.88 MB). `dist/` goes from ten packs to
+  eight; `packs.PACKS`, `fresh.BUILDERS`, the Makefile and `tools/tasks.py` list the same eight.
+  **`git rm` shrinks the checked-out tree and future commits only — the existing `.git` history
+  (~2.9 GB) still carries every byte until a history rewrite (`git filter-repo`) and a force-push.**
+- **Held to:** `tests/test_miranda_v2.py` (library unit tests), `tests/test_miranda_v3.py`
+  (shipped v3 pack invariants), `tests/test_head_menu_icons.py`, `tests/test_icon_header.py`,
+  `tests/test_xps_heads.py`, `tests/test_dist_checksums.py`, `tests/test_pd2_las_status.py`,
+  `tests/test_reader_fuzz.py`, `tests/test_repo_weight.py`, `tests/test_tasks.py`,
+  `tests/test_determinism.py`, `tests/test_one_implementation.py`, `tests/test_render_rules.py`.
+- **Status:** deleted and rebuilt clean: `status` lists eight tracked packs, `--check` on
+  `Miranda_over_Hila_v3` still reproduces the tracked bytes, and the full suite passes.

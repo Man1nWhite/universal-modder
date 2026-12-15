@@ -17,7 +17,7 @@ def test_every_dist_zip_is_paired_and_every_sidecar_names_a_zip():
     assert distribution_zips(REPO)
 
 
-@pytest.mark.parametrize("pack", sorted(DIST.rglob("*.zip")), ids=lambda p: p.name)
+@pytest.mark.parametrize("pack", sorted(DIST.rglob("*.7z")), ids=lambda p: p.name)
 def test_published_zip_matches_its_checksum(pack):
     assert pack.stat().st_size > 1024, f"{pack.name} is not a real pack"
     verify_checksum(pack, REPO)

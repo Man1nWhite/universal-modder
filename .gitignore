@@ -16,7 +16,6 @@ dist/*
 !dist/Geralt/
 !dist/Arivus/
 !dist/Miranda/
-!dist/Icons/
 !dist/InGameFolder/
 *.egg-info/
 # captures and scratch
