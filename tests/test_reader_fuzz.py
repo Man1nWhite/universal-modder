@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import struct
 import sys
-import zipfile
 import zlib
 
 import pytest
@@ -21,6 +20,7 @@ import smd  # noqa: E402
 import vpk  # noqa: E402
 import vtf  # noqa: E402
 from extract_2b import MISSING, TEMPLATE_FILES, TEMPLATES  # noqa: E402
+import sevenzip_pack  # noqa: E402
 import wwise_ima  # noqa: E402
 from test_gma import FILES as GMA_FILES, build_gma  # noqa: E402
 from test_inspect_textures import _vtf  # noqa: E402
@@ -43,11 +43,16 @@ VTF_BLOB = _vtf()
 SMD_BLOB = HAND_WRITTEN.encode("utf-8")
 WWISE_BLOB = wwise_ima.header(1, 36) + bytes(36)
 def _tracked_model() -> bytes:
-    for archive in sorted((ROOT / "dist").rglob("*.zip")):
-        with zipfile.ZipFile(archive) as zf:
-            member = next((name for name in zf.namelist() if name.endswith(".model")), None)
-            if member:
-                return zf.read(member)
+    for archive in sorted(p for p in (ROOT / "dist").rglob("*") if p.suffix in sevenzip_pack.SUFFIXES and p.is_file()):
+        if archive.name.endswith(".sha256"):
+            continue
+        try:
+            with sevenzip_pack.Archive(archive) as zf:
+                member = next((name for name in zf.namelist() if name.endswith(".model")), None)
+                if member:
+                    return zf.read(member)
+        except sevenzip_pack.ARCHIVE_ERRORS:
+            continue
     raise RuntimeError("no tracked pack contains a .model fixture")
 
 

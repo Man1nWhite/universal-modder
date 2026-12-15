@@ -20,7 +20,7 @@ from .config import BeardlibMod  # noqa: E402
 GERALT_DIR = ROOT / "references/voice/Geralt"
 #: D151: the takes table is retired; the ledger's Rust rows carry every clip's metadata
 LEDGER = ROOT / "voice_lines_vox/big_table_rust.csv"
-DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip"
+DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.7z"
 
 MOD_FOLDER = "Geralt VO over Rust"
 MOD_NAME = "Geralt VO over Rust"

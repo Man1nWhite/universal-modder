@@ -6,10 +6,10 @@
 
 check   builds every distribution pack in build/fresh/tree, including the
         native Hila replacement after its body and head donors
-        and compares generated ZIPs to the verified digests of the original
-        ZIPs. A copied pack does not count as a rebuild.
-        No tolerance: a zip is the tracked bytes or it is not. Exit status 1 when
-        one is not; what differs inside it is listed member by member.
+        and compares generated archives (.7z) to the verified digests of the
+        original archives. A copied pack does not count as a rebuild.
+        No tolerance: an archive is the tracked bytes or it is not. Exit status 1
+        when one is not; what differs inside it is listed member by member.
 matrix  the same build under other numeric code paths (CONFIGS), two at a time,
         each in its own copy under build/vary/. Prints which zips move against
         the first configuration and, with --trace, where each builder first
@@ -28,7 +28,6 @@ import shutil
 import subprocess
 import sys
 import time
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -38,6 +37,7 @@ sys.path.insert(0, str(HERE))
 
 import determinism  # noqa: E402
 from pack_checksum import distribution_zips, sha256_file, verify_checksum  # noqa: E402
+from sevenzip_pack import ARCHIVE_ERRORS, Archive  # noqa: E402
 from status import head_paths, target as make_target  # noqa: E402
 import trace_run  # noqa: E402
 
@@ -276,7 +276,7 @@ def run_builders(
 
 
 def _members(path: Path) -> dict:
-    with zipfile.ZipFile(path) as z:
+    with Archive(path) as z:
         return {info.filename.split("/", 1)[-1]: z.read(info) for info in z.infolist() if not info.is_dir()}
 
 
@@ -405,13 +405,13 @@ def check(args) -> int:
     for rel in different:
         try:
             explanations = explain(REPO / rel, tree / rel)
-        except zipfile.BadZipFile as error:
-            explanations = [f"not a readable ZIP: {error}"]
+        except ARCHIVE_ERRORS as error:
+            explanations = [f"not a readable archive: {error}"]
         for line in explanations:
             details.append(f"{Path(rel).name}: {line}")
     for line in details:
         print("    " + line)
-    summary = f"{len(zips) - len(different)} of {len(zips)} tracked zips are the tracked bytes after a fresh build"
+    summary = f"{len(zips) - len(different)} of {len(zips)} tracked archives are the tracked bytes after a fresh build"
     if args.builders:
         summary += f" (selected builders: {', '.join(plan)})"
     if different:

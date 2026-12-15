@@ -17,15 +17,15 @@ used to quote and get wrong:
   the checkout (a restarted sandbox deletes ``dist/`` and ``build/``).
 - ``packs``: per pack in ``dist/`` its size, its sha256, the make target that
   rebuilds it, and ``is``:
-    ``tracked``  the zip is byte for byte what git tracks (``ok`` where there is no git to ask)
+    ``tracked``  the archive is byte for byte what git tracks (``ok`` where there is no git to ask)
     ``changed``  the pair matches locally but is new or differs from HEAD
-    ``broken``   the zip does not equal its ``.sha256``
-    ``missing``  the zip or its ``.sha256`` is not there
+    ``broken``   the archive does not equal its ``.sha256``
+    ``missing``  the archive or its ``.sha256`` is not there
   Every builder writes the ``.sha256`` itself, so only the
   comparison with the commit says that a rebuild reproduced the tracked bytes.
 - ``next``:  the command to run now.
 
-Whether a pack was seen in game is not in a zip: docs/pd2-las/HANDOFF.md.
+Whether a pack was seen in game is not in an archive: docs/pd2-las/HANDOFF.md.
 """
 
 from __future__ import annotations
@@ -123,7 +123,8 @@ def pack_paths(include_head: bool = False) -> dict[str, str]:
         # `make status` reports the loss instead of forgetting it (see the two staged-deletion
         # tests). The entries drop out on their own in the commit that removes them.
         paths |= set(git("ls-tree", "-rz", "--name-only", "HEAD", "--", "dist") or [])
-    zips = {rel.removesuffix(".sha256") for rel in paths if rel.endswith((".zip", ".zip.sha256"))}
+    zips = {rel.removesuffix(".sha256") for rel in paths
+            if rel.endswith((".7z", ".zip", ".7z.sha256", ".zip.sha256"))}
     packs = {Path(rel).stem: rel for rel in sorted(zips)}
     return {name: packs[name] for name in [*TARGETS, *sorted(packs.keys() - TARGETS.keys())] if name in packs}
 
@@ -249,7 +250,7 @@ def collect(only: list[str] | None = None, full: bool = False) -> dict:
             hint = ENV
         status = {"ready": hint is None, "hint": hint, "env": env, "packs": packs}
     if "changed" in states and not hint:
-        status["note"] = ("changed: new bytes, not committed. Meant: commit the zip with its .sha256. "
+        status["note"] = ("changed: new bytes, not committed. Meant: commit the .7z with its .sha256. "
                           "Not meant: git checkout -- dist")
     status["next"] = hint or GREEN
     return status

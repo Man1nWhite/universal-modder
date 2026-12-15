@@ -9,6 +9,7 @@ dependencies = [
     "pillow>=10",
     "numpy>=1.24",
     "pyyaml>=6",
+    "py7zr>=1.1",
 ]
 
 [project.optional-dependencies]
@@ -103,6 +104,7 @@ files = [
     "tools/pd2-las/dist_paths.py",
     "tools/pd2-las/status.py",
     "tools/pd2-las/archive_cache.py",
+    "tools/pd2-las/sevenzip_pack.py",
     "um",
     "tools/vo/config.py",
     "tools/vo/clips.py",

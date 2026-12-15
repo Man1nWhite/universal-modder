@@ -12,8 +12,8 @@ Provides:
 - Old Hoxton Arivus v2 neck-skirt closure and package assembly (`build_arivus_hoxton_mod`).
 
 The retired L4D2, ME2 Romance, and Geralt v1 builders that originally lived in this module were
-removed in the repository prune (D115, D120). All packages use fixed `2020-01-01 00:00:00` zip
-timestamps via `las_outfit_pack.zip_bytes` so builds are byte-reproducible.
+removed in the repository prune (D115, D120). All packages use one fixed `2020-01-01 00:00:00`
+timestamp via `sevenzip_pack.sevenzip_bytes` so builds are byte-reproducible.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 import archive_cache  # noqa: E402
 import dds  # noqa: E402
 import diesel_model as dm  # noqa: E402
-import las_outfit_pack  # noqa: E402
+import sevenzip_pack  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 #: The 128-byte uncompressed BGRA8 128x128 DDS header used for character icons (D91).
@@ -1015,7 +1015,7 @@ def render_head_portrait(
 
 
 def write_deterministic_zip(files: dict[str, bytes], out_zip_paths: list[Path]) -> None:
-    raw = las_outfit_pack.zip_bytes((name, files[name]) for name in sorted(files))
+    raw = sevenzip_pack.sevenzip_bytes((name, files[name]) for name in sorted(files))
     for zp in out_zip_paths:
         zp.parent.mkdir(parents=True, exist_ok=True)
         zp.write_bytes(raw)

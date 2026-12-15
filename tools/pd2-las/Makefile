@@ -68,8 +68,8 @@ voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust
 head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of the three head packs as .dds -> dist/Icons/
 	$(call BUILD,tools/build_head_menu_icons.py)
 
-# Repackages the tracked assets and voice packs into two root-install archives.
-ingame_folder:  ## InGameFolder_Assets + InGameFolder_VO: two root-install archives under dist/InGameFolder/
+# Repackages the tracked assets and voice packs into one root-install archive.
+ingame_folder:  ## InGameFolder: one root-install .7z with every pack under dist/InGameFolder/
 	$(call BUILD,tools/build_ingame_folder.py)
 
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/
@@ -84,5 +84,5 @@ fresh:      ## every tracked pack built again in a copy of the tree and compared
 test:       ## the whole suite, offline
 	cd "$(ROOT)" && $(PY) -m pytest -q tests
 
-green:      ## everything the test workflow checks (lint, suite, um, knowledge base, publish check, all distribution ZIPs), one line each
+green:      ## everything the test workflow checks (lint, suite, um, knowledge base, publish check, all distribution archives), one line each
 	@cd "$(ROOT)" && $(PY) tools/pd2-port/check_all.py --full

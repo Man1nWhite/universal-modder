@@ -1,10 +1,9 @@
-"""Tests for `dist/Miranda/Miranda_over_Hila_v3.zip`."""
+"""Tests for `dist/Miranda/Miranda_over_Hila_v3.7z`."""
 from __future__ import annotations
 
 import io
 import subprocess
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -15,11 +14,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 
+import sevenzip_pack  # noqa: E402
 import xps_head_atlas as atlas_mod  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
-V2_PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
-V3_PACK = dist_path(ROOT, "Miranda_over_Hila_v3.zip")
+V2_PACK = dist_path(ROOT, "Miranda_over_Hila_v2.7z")
+V3_PACK = dist_path(ROOT, "Miranda_over_Hila_v3.7z")
 V2_PREFIX = "Miranda over Hila v2"
 V3_PREFIX = "Miranda over Hila v3"
 STEM = "npc_criminal_ecp_female"
@@ -27,7 +27,7 @@ HILA_DIR = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female"
 
 
 def _members(path: Path) -> dict[str, bytes]:
-    with zipfile.ZipFile(path) as zf:
+    with sevenzip_pack.Archive(path) as zf:
         return {name: zf.read(name) for name in zf.namelist()}
 
 

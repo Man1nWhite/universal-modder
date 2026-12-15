@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +25,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import build_models as bm  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import extract_2b  # noqa: E402
+import sevenzip_pack  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 TEMPLATES = extract_2b.TEMPLATES
@@ -34,7 +34,7 @@ needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.M
 #: pack, the unit inside it, and the drawable that carries the outfit body
 #: The OfficeSuite body is a build intermediate since 2026-11-28 (D103): the LAS pack it
 #: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
-OFFICE_BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
+OFFICE_BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.7z"
 needs_body = pytest.mark.skipif(not OFFICE_BODY.is_file(),
                                 reason="the OfficeSuite body is a build intermediate (D103)")
 PACKS = (
@@ -72,16 +72,16 @@ def test_the_landmark_is_the_hand_joint_and_the_knuckles_on_the_rig():
 
 
 def _info(pack: str) -> dict:
-    path = OFFICE_BODY if pack == "OfficeSuite" else dist_path(ROOT, f"{pack}.zip")
+    path = OFFICE_BODY if pack == "OfficeSuite" else dist_path(ROOT, f"{pack}.7z")
     if not path.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(path) as z:
+    with sevenzip_pack.Archive(path) as z:
         return json.loads(z.read(f"{pack}/BUILD_INFO.json"))
 
 
 def _body_model(pack: str, stem: str):
-    path = OFFICE_BODY if pack == "OfficeSuite" else dist_path(ROOT, f"{pack}.zip")
-    with zipfile.ZipFile(path) as z:
+    path = OFFICE_BODY if pack == "OfficeSuite" else dist_path(ROOT, f"{pack}.7z")
+    with sevenzip_pack.Archive(path) as z:
         blob = z.read(f"{pack}/assets/units/{stem}/skins/{stem}/{stem}.model")
     return bm.template(dm.ModelFile.read(blob))
 

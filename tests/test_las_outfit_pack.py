@@ -16,7 +16,6 @@ import io
 import json
 import struct
 import sys
-import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -26,6 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
 import las_outfit_pack as lop  # noqa: E402
+import sevenzip_pack  # noqa: E402
 
 UNIT_BASE = "units/sample/skins/sample"
 TPP_UNIT = f"{UNIT_BASE}/sample"
@@ -98,8 +98,8 @@ def test_every_lua_file_in_every_tracked_pack_compiles():
         luajit21 = None
     runtime = (luajit21 or lupa).LuaRuntime(unpack_returned_tuples=True)
     compile_lua = runtime.eval("function(s) local f, err = loadstring(s) return err end")
-    for pack in sorted((REPO / "dist").rglob("*.zip")):
-        with zipfile.ZipFile(pack) as archive:
+    for pack in sorted((REPO / "dist").rglob("*.7z")):
+        with sevenzip_pack.Archive(pack) as archive:
             for name in (name for name in archive.namelist() if name.endswith(".lua")):
                 error = compile_lua(archive.read(name).decode("utf-8"))
                 assert error is None, (pack.name, name, error)
@@ -187,14 +187,14 @@ def test_localization_covers_all_three_strings():
 
 
 # ------------------------------------------------------------------ zip, icon
-def test_zip_is_reproducible(tmp_path):
-    zips = []
+def test_archive_is_reproducible(tmp_path):
+    packs = []
     for side in ("a", "b"):
         pack = tmp_path / side / "Sample_LAS"
         pack.mkdir(parents=True)
         (pack / "main.xml").write_text("<table/>")
-        zips.append(lop.zip_pack(pack).read_bytes())
-    assert zips[0] == zips[1]
+        packs.append(sevenzip_pack.sevenzip_pack(pack).read_bytes())
+    assert packs[0] == packs[1]
 
 
 def test_icon_crop_stays_inside_the_preview_sheet():

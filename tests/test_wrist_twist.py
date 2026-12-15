@@ -29,12 +29,13 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import build_models as bm  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import extract_2b  # noqa: E402
+import sevenzip_pack  # noqa: E402
 
 TEMPLATES = extract_2b.TEMPLATES
 needs_templates = pytest.mark.skipif(not TEMPLATES.exists(), reason=extract_2b.MISSING)
 #: The OfficeSuite body is a build intermediate since 2026-11-28 (D103): the LAS pack it
 #: shipped is retired and `make -sC tools/pd2-las bunny` writes the body here.
-BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
+BODY = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.7z"
 
 
 def _template():
@@ -55,7 +56,7 @@ def _frames(template):
 def _outfit(pack=BODY, stem="officesuite"):
     """(template, verts, weights as bone-name dicts, per-vertex slice index, atoms) of `g_body`."""
     pack = Path(pack)
-    with zipfile.ZipFile(pack) as z:
+    with sevenzip_pack.Archive(pack) as z:
         raw = z.read(_member(z, pack, stem))
     mf = dm.ModelFile.read(raw)
     template = bm.template(mf)
@@ -103,7 +104,7 @@ def _member(z, pack, stem):
 
 def _info_text(pack):
     path = Path(pack)
-    with zipfile.ZipFile(path) as z:
+    with sevenzip_pack.Archive(path) as z:
         return json.loads(z.read("OfficeSuite/BUILD_INFO.json"))
 
 

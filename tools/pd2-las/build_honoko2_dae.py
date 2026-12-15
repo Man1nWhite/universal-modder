@@ -26,7 +26,7 @@ export `references/honoka/Honoka_DOAXVV_Secret_Reportout.dae`:
   the 2B PD2 skeleton via `tmc_skeleton_map.json` + `build_models.retarget_maps`.
 * **One third-person BODY_ONLY LAS pack (`LegendaryArmours.officesuite`)** — the
   alternate suit and jewelry diffuses plus waist/hip/cuff fit adjustments, and a
-  deterministic body tree, and a `.zip` of it in ``build/honoko2/dist`` (the LAS pack it
+  deterministic body tree, and a `.7z` of it in ``build/honoko2/dist`` (the LAS pack it
   used to ship in ``dist/Miranda`` was retired on 2026-11-28, D103; ``build_bunny_body_mod.py``
   builds this body on demand). `Honoko2`..`Honoko4`, the
   earlier base/slim/alternate-suit builds of this same source, are no longer tracked
@@ -74,6 +74,7 @@ sys.path.insert(0, str(HERE))
 import determinism  # noqa: E402
 import extract_2b  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
+import sevenzip_pack  # noqa: E402
 
 DEFAULT_TEMPLATES = extract_2b.TEMPLATES
 #: The LAS pack this builder used to ship was retired on 2026-11-28 (D103); the body is
@@ -1375,8 +1376,8 @@ def build_pack(
     )
 
     out.mkdir(parents=True, exist_ok=True)
-    zip_out = out / f"{spec.pack_dir}.zip"
-    built_zip = lop.zip_pack(pack)
+    zip_out = out / f"{spec.pack_dir}.7z"
+    built_zip = sevenzip_pack.sevenzip_pack(pack)
     if built_zip != zip_out:
         shutil.copy2(built_zip, zip_out)
     if zip_out.resolve().is_relative_to(REPO / "dist"):
@@ -1423,7 +1424,7 @@ def main(argv=None) -> int:
     ap.add_argument("--templates", type=Path, default=DEFAULT_TEMPLATES,
                     help="directory containing 2b.model (default: the tracked references/templates/2b/)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
-                    help="directory for the OfficeSuite*.zip packs + .sha256 (default: build/honoko2/dist)")
+                    help="directory for the OfficeSuite*.7z packs + .sha256 (default: build/honoko2/dist)")
     ap.add_argument("--work-dir", type=Path, default=DEFAULT_WORK,
                     help="working directory for intermediate model/pack tree (default: build/honoko2)")
     ap.add_argument("--dae", type=Path, default=DAE_PATH)

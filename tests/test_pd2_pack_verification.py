@@ -16,13 +16,14 @@ TOOLS = ROOT / "tools"
 sys.path[:0] = [str(TOOLS / "pd2-las"), str(TOOLS / "pd2-port")]
 
 import check_all  # noqa: E402
+import sevenzip_pack  # noqa: E402
 import check_mesh_geometry as mesh  # noqa: E402
 from pack_checksum import sidecar_path, write_checksum  # noqa: E402
 
 #: Live tracked Diesel `.model` pack with multi-drawable `.object` XML (g_body, g_head, g_hands, s_body).
-MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_over_Hila_v2.zip"
+MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_over_Hila_v2.7z"
 #: Live tracked soundbank/VO pack without `.model` entries.
-VO_PACK = ROOT / "dist" / "Geralt" / "Geralt_VO_over_Rust.zip"
+VO_PACK = ROOT / "dist" / "Geralt" / "Geralt_VO_over_Rust.7z"
 
 
 def cli(script, *args):
@@ -67,7 +68,7 @@ def test_selected_pack_with_invalid_sidecar_fails_as_a_check(tmp_path, capsys, c
 @pytest.mark.parametrize("changed", ["stale-names", "one-stale-name", "all-disabled"])
 def test_mesh_geometry_rejects_missing_enabled_drawables(tmp_path, capsys, changed):
     pack = tmp_path / "bad-drawables.zip"
-    with zipfile.ZipFile(MODEL_PACK) as good, zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as bad:
+    with sevenzip_pack.Archive(MODEL_PACK) as good, zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as bad:
         for name in good.namelist():
             data = good.read(name)
             if name.endswith("/npc_criminal_ecp_female.object"):
@@ -91,7 +92,7 @@ def test_mesh_geometry_rejects_missing_enabled_drawables(tmp_path, capsys, chang
 
 def test_mesh_geometry_names_uncovered_drawables(tmp_path, capsys, monkeypatch):
     pack = tmp_path / "no-tangents.zip"
-    with zipfile.ZipFile(MODEL_PACK) as good, zipfile.ZipFile(pack, "w") as bad:
+    with sevenzip_pack.Archive(MODEL_PACK) as good, zipfile.ZipFile(pack, "w") as bad:
         for entry in good.namelist():
             if entry.endswith(("/npc_criminal_ecp_female.model", "/npc_criminal_ecp_female.object")):
                 bad.writestr(entry, good.read(entry))

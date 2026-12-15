@@ -19,7 +19,7 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
 
 - Take sizes, hashes and counts from `status` and `green`, not from a document.
 - No `make` (native Windows)? `python tools/tasks.py <target>` runs the same targets (a test keeps the lists equal).
-- A rebuilt pack needs no document edited: commit the zip with its `.sha256` (`status` prints it if
+- A rebuilt pack needs no document edited: commit the `.7z` with its `.sha256` (`status` prints it if
   the builder writes the sidecar itself; `make -sC tools/pd2-las status` is the check).
 - A strange git state (`HEAD` behind the branch, uncommitted work, "deleted" `dist/`) is **never** a
   reason for `git reset --hard`, `git checkout -- .` or `git clean -fd`: each discards unpushed work,

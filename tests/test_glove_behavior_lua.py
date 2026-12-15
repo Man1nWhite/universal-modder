@@ -524,11 +524,11 @@ def test_a_deliberately_chosen_glove_still_wins_on_an_own_hands_outfit():
 def test_bunny_companion_disables_only_forearm_adapter(companion_first):
     """Run the shipped hook with BeardLib in either init order, without changing gloves."""
     import json
-    import zipfile
+    import sevenzip_pack
 
-    pack = REPO / "dist/Miranda/OfficeSuite_over_Bunny.zip"
+    pack = REPO / "dist/Miranda/OfficeSuite_over_Bunny.7z"
     prefix = "OfficeSuite over Bunny/OfficeSuite Bunny Forearm Fix/"
-    with zipfile.ZipFile(pack) as z:
+    with sevenzip_pack.Archive(pack) as z:
         manifest = json.loads(z.read(prefix + "mod.txt"))
         assert manifest["hooks"] == [{"hook_id": "lib/tweak_data/blackmarkettweakdata",
                                       "script_path": "forearm_fix.lua"}]

@@ -8,9 +8,9 @@ BeardLib `<Sounds>` route (OGG takes plus event redirects, vanilla elsewhere).
 mod-specific branches. A new voice is a new mod module plus a registry entry —
 see `tools/vo/mods.py`.
 
-    python tools/build_vo_mod.py --mod hila              # dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip
-    python tools/build_vo_mod.py --mod geralt             # dist/Geralt/Geralt_VO_over_Rust.zip
-    python tools/build_vo_mod.py --mod hila --out build/hila_stream.zip
+    python tools/build_vo_mod.py --mod hila              # dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z
+    python tools/build_vo_mod.py --mod geralt             # dist/Geralt/Geralt_VO_over_Rust.7z
+    python tools/build_vo_mod.py --mod hila --out build/hila_stream.7z
     python tools/build_vo_mod.py --mod hila --pieces      # refresh hila_slot_pieces.csv
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ def main(argv=None) -> int:
     p.add_argument("--mod", required=True, choices=sorted(mods.CONFIGS),
                    help="the voice to build")
     p.add_argument("--out", type=Path, default=None,
-                   help="output zip path (default: the mod's tracked pack; "
+                   help="output archive path (default: the mod's tracked pack; "
                         "ignored by --pieces)")
     p.add_argument("--no-normalize", action="store_true",
                    help="skip per-clip level matching (.stream route only)")

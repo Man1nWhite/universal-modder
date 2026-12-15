@@ -279,9 +279,11 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
     # The excluded drop.body shout still has no s13 redirect; the borrowed
-    # surrender line now answers both l02x kneel variants.
-    assert len(redirected) == 170
+    # surrender line now answers both l02x kneel variants; g51 joined
+    # assault.retreat (bank-proven event, 2026-12-14).
+    assert len(redirected) == 171
     assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
+    assert redirected["g51"] == "assault.retreat"
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -386,10 +388,23 @@ def test_the_event_table_has_one_row_per_slot():
 
 
 def test_an_event_name_is_claimed_by_one_slot_only():
+    """One event answers one slot, with one bank-proven exception.
+
+    `g27` answers `civ.watch` (its sheet slot: "Watch the civilians.") and also
+    `civ.ties`: ids 180008979 / 395725229 ("Make sure they behave.") hang under
+    g27 in the regular_vox HIRC (depth-6, 2026-12-14), so Hila's hybrid fallback
+    must redirect g27 too. A redirect is keyed by event, so any *new* multi-claim
+    has to be reviewed here — and the builders still raise on a duplicate.
+    """
+    allowed = {("civ.ties", "civ.watch")}
     seen = {}
     for slot, ids in takes.load_slot_events().items():
         for ev in ids:
-            assert ev not in seen, f"{ev} claimed by {seen[ev]} and {slot}"
+            if ev in seen:
+                first, second = seen[ev], slot
+                assert tuple(sorted((first, second))) in allowed, \
+                    f"{ev} claimed by {first} and {second}"
+                continue
             seen[ev] = slot
     assert seen
 

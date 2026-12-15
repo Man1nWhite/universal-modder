@@ -9,7 +9,6 @@ from __future__ import annotations
 import ast
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -21,6 +20,7 @@ for directory in (PORT, LAS):
 import diesel_model  # noqa: E402
 import dmodel  # noqa: E402
 import extract_2b  # noqa: E402
+import sevenzip_pack  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 SEED = 0x9E3779B97F4A7C13      # the constant the idstring hash starts from
@@ -104,16 +104,16 @@ def _strings(path: Path) -> str:
 
 
 def _pack(name: str) -> dict:
-    with zipfile.ZipFile(dist_path(REPO, f"{name}.zip")) as z:
+    with sevenzip_pack.Archive(dist_path(REPO, f"{name}.7z")) as z:
         return {info.filename: z.read(info) for info in z.infolist()}
 
 
 def test_the_registration_files_have_one_writer():
-    """main.xml, the hook, the strings, the unit file, the glove adapter and the zip are written in one place.
+    """main.xml, the hook, the strings, the unit file and the glove adapter are written in one place.
 
     las_outfit_pack.py, build_honoko2_dae.py, build_joy_head_mods.py, build_bunny_body_mod.py
     and build_xps_head_mods.py all route through las_outfit_pack.py for LAS registration XML/Lua
-    and deterministic zipping.
+    and the one deterministic archive writer, `sevenzip_pack.sevenzip_bytes`.
     """
     marks = {'<Hooks directory="hooks">': "main.xml", "LegendaryArmours = LegendaryArmours or {}": "the hook",
              "bm_menu_": "the strings", '<unit type="dah" slot="1">': "the unit file", "_GloveAdapter": "the glove adapter"}
@@ -121,11 +121,32 @@ def test_the_registration_files_have_one_writer():
         assert [path.name for path in WRITERS if mark in _strings(path)] == ["las_outfit_pack.py"], what
     zippers = [path.name for path in WRITERS
                if any(isinstance(node, ast.Attribute) and node.attr == "ZipInfo" for node in ast.walk(_tree(path)))]
-    assert zippers == ["las_outfit_pack.py"], zippers
+    assert zippers == [], zippers
+    # the archive writer itself is one module, and every tool that writes a pack goes through it
+    assert (REPO / "tools/pd2-las/sevenzip_pack.py").is_file()
+    # resave_arivus_blend.py is the one other 7z writer: it rewrites the tracked Blender
+    # template in `references/templates/`, a source archive, not a distribution pack.
+    REFERENCE_WRITERS = {"resave_arivus_blend.py"}
+    bypass = []
+    for path in _tools():
+        if path.name == "sevenzip_pack.py" or path.name in REFERENCE_WRITERS:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "SevenZipFile(" in text and re.search(r"SevenZipFile\([^)]*mode\s*=\s*[\"']w", text):
+            bypass.append(path.name)
+    assert not bypass, f"tools write a 7z directly instead of via sevenzip_pack: {bypass}"
+    # the five pack writers write no archive themselves: each goes through
+    # sevenzip_pack directly or through build_joy_head_mods.write_deterministic_zip
+    for path in WRITERS:
+        text = path.read_text(encoding="utf-8")
+        writes_zip = re.search(r"zipfile\.ZipFile\([^)]*[\"']w", text)
+        assert not writes_zip, f"{path.name} writes a zip itself"
+        assert ("sevenzip_pack" in text or "write_deterministic_zip" in text
+                or "las_outfit_pack" in text), path.name
 
 
 def test_that_writer_gives_each_tracked_pack_its_files():
-    """Every model pack zip in dist/ is written byte-for-byte by `las_outfit_pack.zip_bytes`."""
+    """Every model pack in dist/ is written byte-for-byte by `sevenzip_pack.sevenzip_bytes`."""
     import build_honoko2_dae
     import las_outfit_pack as writer
 
@@ -138,7 +159,7 @@ def test_that_writer_gives_each_tracked_pack_its_files():
             assert spec.item_id in writer.render_glove_adapter_lua(told.item_id, told.display_name)
     for name in ("OfficeSuite_over_Bunny", "Arivus_over_Hoxton_v2",
                  "Geralt_Armor_over_Rust", "Miranda_over_Hila_v2"):
-        assert writer.zip_bytes(_pack(name).items()) == dist_path(REPO, f"{name}.zip").read_bytes(), name
+        assert sevenzip_pack.sevenzip_bytes(_pack(name).items()) == dist_path(REPO, f"{name}.7z").read_bytes(), name
 
 
 def test_the_flag_follows_whether_the_pack_has_a_head():

@@ -6,11 +6,11 @@
 
 Writes, through the same emitters the other head packs use:
 
-    dist/Geralt/Geralt_Armor_over_Rust.zip        (npc_criminal_wild_1)
+    dist/Geralt/Geralt_Armor_over_Rust.7z         (npc_criminal_wild_1)
 
 `Miranda_Custom_over_Hila` (v1) was retired in D126 (and its `.glb` pack in
 D127) once `Miranda_over_Hila_v2` was accepted; `ensure_miranda_custom()` still
-builds its Diesel zip into `build/xps_heads/Miranda_Custom_over_Hila.zip` on
+builds its Diesel archive into `build/xps_heads/Miranda_Custom_over_Hila.7z` on
 demand as the v1 reference intermediate for `tests/test_xps_heads.py` and
 `tests/test_miranda_v2.py`.
 
@@ -433,11 +433,11 @@ def build_geralt_armor() -> None:
         f"{prefix}/{wild}/npc_criminal_wild_1_head_df.texture": head_df_dds,
         f"{prefix}/{wild}/npc_criminal_wild_1_head_nm.texture": head_nm_dds,
     }
-    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.zip")])
+    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.7z")])
 
 
 DEFAULT_MIRANDA_INTERMEDIATE = (
-    Path(__file__).resolve().parent.parent / "build" / "xps_heads" / "Miranda_Custom_over_Hila.zip"
+    Path(__file__).resolve().parent.parent / "build" / "xps_heads" / "Miranda_Custom_over_Hila.7z"
 )
 
 

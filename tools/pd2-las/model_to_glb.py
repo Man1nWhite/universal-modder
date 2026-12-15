@@ -54,14 +54,14 @@ oracle, ``runtime_verified`` stays false. Ad-hoc exports go under ``build/``
 (`AGENTS.md`, "What you ship", D74).
 
     # a pack: every .model inside, plus every .texture it references
-    .venv/bin/python tools/pd2-las/model_to_glb.py dist/Arivus/Arivus_over_Hoxton_v2.zip --all-textures
+    .venv/bin/python tools/pd2-las/model_to_glb.py dist/Arivus/Arivus_over_Hoxton_v2.7z --all-textures
 
     # one unit with its textures found two directories up
     .venv/bin/python tools/pd2-las/model_to_glb.py path/to/npc_criminals_suit_1.model \\
         --textures path/to/characters -o build/arivus
 
     # only the replaced head, with the bind-pose skin
-    .venv/bin/python tools/pd2-las/model_to_glb.py pack.zip --drawable g_head_old_hoxton --skin
+    .venv/bin/python tools/pd2-las/model_to_glb.py pack.7z --drawable g_head_old_hoxton --skin
 """
 from __future__ import annotations
 
@@ -70,7 +70,6 @@ import io
 import json
 import re
 import sys
-import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -83,6 +82,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import diesel_model as dm  # noqa: E402
+import sevenzip_pack  # noqa: E402
 import tmc_export  # noqa: E402  (the tree's one glTF binary writer)
 
 ROOT = HERE.parents[1]
@@ -112,7 +112,7 @@ class SourceError(RuntimeError):
 
 
 class Source:
-    """Read access to a unit's files: a ZIP pack, or a directory and extra roots.
+    """Read access to a unit's files: a `.7z`/`.zip` pack, or a directory and extra roots.
 
     Entries are keyed by lower-case relative path. Lookups accept the ``file=``
     value a ``.material_config`` gives (``units/.../old_hoxton_head_p_df``),
@@ -121,10 +121,10 @@ class Source:
 
     def __init__(self, path: Path, extra_roots: list[Path] | None = None) -> None:
         self.path = Path(path)
-        self._zip: zipfile.ZipFile | None = None
+        self._zip: sevenzip_pack.Archive | None = None
         self._files: dict[str, str] = {}          # lower-case rel path -> key
-        if self.path.is_file() and self.path.suffix.lower() == ".zip":
-            self._zip = zipfile.ZipFile(self.path)
+        if self.path.is_file() and self.path.suffix.lower() in sevenzip_pack.SUFFIXES:
+            self._zip = sevenzip_pack.Archive(self.path)
             for n in self._zip.namelist():
                 if not n.endswith("/"):
                     self._files[n.lower()] = n
@@ -142,13 +142,13 @@ class Source:
                         self._files.setdefault(p.relative_to(root).as_posix().lower(), str(p))
 
     def close(self) -> None:
-        """Release the ZIP handle, if this source opened one (a directory needs none).
+        """Release the archive handle, if this source opened one (a directory needs none).
 
         The handle is deliberately **not** set to None: `read()` branches on it, and
         a closed source that fell through to `Path(key).read_bytes()` would try to
-        read a ZIP-internal relative path off the working directory. Keeping the
-        closed `ZipFile` makes a read after close raise, which is what it should do.
-        `ZipFile.close()` is idempotent, so calling this twice is still safe.
+        read an archive-internal relative path off the working directory. Keeping the
+        closed archive makes a read after close raise, which is what it should do.
+        `Archive.close()` is idempotent, so calling this twice is still safe.
         """
         if self._zip is not None:
             self._zip.close()
@@ -758,7 +758,7 @@ def models_in(src: Source, pattern: str | None) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source", help="a .model, a .zip pack, or a directory holding them")
+    ap.add_argument("source", help="a .model, a .7z/.zip pack, or a directory holding them")
     ap.add_argument("-o", "--out", default=None,
                     help="output directory (default: build/model_glb/<model stem>/)")
     ap.add_argument("--model", default=None,
@@ -841,7 +841,7 @@ def main(argv: list[str] | None = None) -> int:
                 for w in r["warnings"][:5]:
                     print(f"  warning    {w}")
             return 0
-    except (SourceError, OSError, zipfile.BadZipFile) as exc:
+    except (SourceError, OSError, *sevenzip_pack.ARCHIVE_ERRORS) as exc:
         raise SystemExit(f"model_to_glb: {exc}") from exc
 
 

@@ -1,4 +1,4 @@
-"""`Arivus_over_Hoxton_v2.zip`: the owner's Blender scene as a head pack over Old Hoxton.
+"""`Arivus_over_Hoxton_v2.7z`: the owner's Blender scene as a head pack over Old Hoxton.
 
 The pack builds from the tracked mesh digest `references/arivus_v2/head_v2.json` (extracted
 from `references/templates/Arivus Head BLEND.7z`, which also holds the archived v1 GLB export
@@ -25,7 +25,6 @@ import json
 import struct
 import sys
 import tempfile
-import zipfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -40,11 +39,12 @@ import arivus_v2_from_blend as arivus  # noqa: E402
 import build_arivus_v2_mod as bav2  # noqa: E402
 import build_joy_head_mods as bj  # noqa: E402
 import diesel_model as dm  # noqa: E402
+import sevenzip_pack  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
-PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
+PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.7z")
 MESH = ROOT / "references/arivus_v2/head_v2.json"
 SCENE = ROOT / "references/templates/Arivus Head BLEND.7z"
 ARCHIVED_V1_GLB = "Arivus Head GLB/arivus_head_over_old_hoxton.glb"
@@ -92,7 +92,7 @@ def _radii(points: np.ndarray, queries: np.ndarray, radius: float, chunk: int = 
 
 @lru_cache(maxsize=1)
 def _members() -> dict[str, bytes]:
-    with zipfile.ZipFile(PACK) as zf:
+    with sevenzip_pack.Archive(PACK) as zf:
         return {name.split("/", 1)[1]: zf.read(name) for name in zf.namelist()}
 
 

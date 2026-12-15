@@ -1,4 +1,4 @@
-"""Every `dist/<group>/<pack>.zip` named by a script or a live doc must be the file that is there.
+"""Every `dist/<group>/<pack>.7z` named by a script or a live doc must be the file that is there.
 
 The packs were renamed and regrouped twice (Honoka → Miranda, Christie and the four unused head
 variants retired, `dist/Hila/` folded into `dist/Miranda/`). Each time, prose and code kept the old
@@ -7,7 +7,7 @@ script naming a pack that no longer renders, a `--zip` example pointing at a del
 Nothing caught those because nothing read the literals back against the tree.
 
 This test reads them back. It scans every tracked `.py` and `.md` outside the historical records,
-resolves each `dist/...zip` literal through `dist_paths.dist_path()` — the one function that knows
+resolves each `dist/...7z` literal through `dist_paths.dist_path()` — the one function that knows
 which folder a pack lives in — and asserts the path it computes is the path that was written.
 
 `tests/` is skipped on purpose: those literals are `tmp_path` fixtures (`dist/char/outfit.zip`),
@@ -35,8 +35,8 @@ HISTORICAL = (
     "tests/",
 )
 
-#: `dist/<group>/<name>.zip`
-LITERAL = re.compile(r"dist/([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+\.zip)")
+#: `dist/<group>/<name>.7z`
+LITERAL = re.compile(r"dist/([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+\.7z)")
 
 #: a scan that suddenly sees almost nothing is broken, not green
 MIN_LITERALS = 20
@@ -60,7 +60,7 @@ def scanned_files() -> list[Path]:
 
 
 def pack_literals() -> list[tuple[str, str, str]]:
-    """(file, literal, pack basename) for every `dist/...zip` mention in a live file."""
+    """(file, literal, pack basename) for every `dist/...7z` mention in a live file."""
     found: list[tuple[str, str, str]] = []
     for path in scanned_files():
         rel = path.relative_to(ROOT).as_posix()
@@ -76,7 +76,7 @@ def pack_literals() -> list[tuple[str, str, str]]:
 def test_the_scan_sees_the_packs():
     literals = pack_literals()
     assert len(literals) >= MIN_LITERALS, (
-        f"only {len(literals)} `dist/...zip` literals found; the scanner is broken, not the tree"
+        f"only {len(literals)} `dist/...7z` literals found; the scanner is broken, not the tree"
     )
     assert len({name for _, _, name in literals}) >= 5, "the scan sees fewer than five distinct packs"
 
@@ -104,4 +104,4 @@ def test_the_written_folder_is_the_one_dist_path_computes():
 def test_a_retired_pack_name_is_rejected_not_invented(tmp_path):
     """A name with no group must raise, so a typo cannot silently create a folder."""
     with pytest.raises(ValueError):
-        dist_path(tmp_path, "Christie_LAS.zip")
+        dist_path(tmp_path, "Christie_LAS.7z")

@@ -17,7 +17,6 @@ from __future__ import annotations
 import csv
 import io
 import sys
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +24,7 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
+import sevenzip_pack  # noqa: E402
 
 #: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,208
 #: (1,550 regular_vox ids + 472 mission-bank ids + 186 retained Arivus source-take rows:
@@ -157,7 +157,7 @@ def test_the_sheet_rows_carry_only_the_sheet_record():
 
 def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     """The Hila pack is dealt by this ledger: the shipped manifests are the oracle."""
-    with zipfile.ZipFile(ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip") as zf:
+    with sevenzip_pack.Archive(ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z") as zf:
         def manifest(name: str) -> dict[str, dict]:
             text = zf.read(f"Miranda Lawson VO over Hila Stream/{name}").decode("utf-8")
             return {r["hila_id"]: r for r in csv.DictReader(io.StringIO(text))}
@@ -187,7 +187,7 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     fallback = [r for r in rows if r["route"] == "hybrid"]
     assert {r["group_id"] for r in fallback} == {
         "mira_mark_dozer", "mira_mark_taser", "mira_mark_sniper", "mira_assault_retreat",
-        "mira_mark_shield", "mira_mark_cloaker", "mira_civ_watch"}
+        "mira_mark_shield", "mira_mark_cloaker", "mira_civ_ties"}
 
 
 def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
@@ -220,7 +220,7 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
 
 
 def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
-    with zipfile.ZipFile(ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip") as zf:
+    with sevenzip_pack.Archive(ROOT / "dist/Geralt/Geralt_VO_over_Rust.7z") as zf:
         xml = zf.read("Geralt VO over Rust/main.xml").decode("utf-8")
         oggs = {n.rsplit("/", 1)[-1] for n in zf.namelist() if n.endswith(".ogg")}
 
