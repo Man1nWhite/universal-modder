@@ -19,7 +19,7 @@ import gma  # noqa: E402
 import smd  # noqa: E402
 import vpk  # noqa: E402
 import vtf  # noqa: E402
-from extract_2b import MISSING, TEMPLATE_FILES, TEMPLATES  # noqa: E402
+from extract_2b import TEMPLATE_FILES, TEMPLATES  # noqa: E402
 import sevenzip_pack  # noqa: E402
 import wwise_ima  # noqa: E402
 from test_gma import FILES as GMA_FILES, build_gma  # noqa: E402

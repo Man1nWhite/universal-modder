@@ -58,7 +58,7 @@ def _writer_class(stamp: tuple[int, ...]) -> type[SevenZipFile]:
 
     class _DeterministicSevenZipFile(SevenZipFile):
         @staticmethod
-        def _make_file_info_from_name(bio, size, arcname):  # type: ignore[override]
+        def _make_file_info_from_name(bio, size, arcname):
             return FileInfoDict(
                 origin=None,
                 data=bio,
@@ -136,7 +136,7 @@ class _MemoryWriter(Py7zIO):
     def __init__(self) -> None:
         self.bio = io.BytesIO()
 
-    def write(self, s: bytes) -> int:
+    def write(self, s: bytes | bytearray) -> int:
         return self.bio.write(s)
 
     def read(self, size: int | None = None) -> bytes:

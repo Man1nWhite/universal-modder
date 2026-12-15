@@ -43,8 +43,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 
 import build_joy_head_mods as joy  # noqa: E402
-import build_xps_head_mods as xps_mods  # noqa: E402
-import xps_head_plans as plans  # noqa: E402
 
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 L3_DDS = ROOT / "references/honoka/L_3.dds"
