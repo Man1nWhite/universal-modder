@@ -51,21 +51,19 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
     """(id, slot, also_slots) per voice-line id, in the ledger's id order."""
-    rows = [r for r in _ledger_rows(cfg) if r["kind"] == "id"]
+    rows = _ledger_rows(cfg)
     if not rows:
         raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
     out: list[tuple[str, str, str]] = []
-    for r in sorted(rows, key=lambda r: r["stream_id"]):
+    for r in sorted((row for row in rows if row["kind"] == "id"),
+                    key=lambda r: r["stream_id"]):
         line_id, slot = r["stream_id"].strip(), r["category"].strip()
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
-        if not slot:
-            # an unclassified id (Hoxton's ambiguous vanilla lines) names no slot, so the
-            # pack can neither deal it a take nor write it a file: it ships nothing and
-            # never reaches the manifest. A *shipping* row without a slot is a bug.
-            if r["state"] != "left vanilla (unwritten)":
-                raise SystemExit(f"voice-line id {line_id} names no slot")
-            continue
+        # A genuinely unclassified line may still be explicitly left vanilla. It
+        # has no pool/slot, but is retained in the manifest as an ID-level decision.
+        if not slot and r["state"] != "left vanilla (unwritten)":
+            raise SystemExit(f"voice-line id {line_id} names no slot")
         out.append((line_id, slot, ""))
     return out
 
@@ -74,42 +72,21 @@ def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
     """The ids the vanilla bank streams as Wwise Vorbis: not ours to write in ADPCM."""
     out = {}
     for r in _ledger_rows(cfg):
-        if r["kind"] == "id" and ledger.route_of(r) == "hybrid":
+        if ledger.route_of(r) == "hybrid":
             out[r["stream_id"]] = r["notes"]
     return out
 
 
 def load_removed(cfg: StreamMod) -> dict[str, dict]:
-    """Slots the pack maps but answers with no take: id -> the row, with its reason.
-
-    The ledger's `mapped, no take (vanilla audio)` rows are ids classified to a slot
-    whose pool nothing ships for (Hoxton: `mark.generic`, `tech.generic`, `callout.exit`).
-    Their slot must not be dealt, so the build leaves it vanilla for every id of it.
-    """
-    out: dict[str, dict] = {}
-    for r in _ledger_rows(cfg):
-        if r["kind"] != "id" or not r["state"].startswith("mapped, no take"):
-            continue
-        slot = r["category"].strip()
-        if not slot:
-            continue
-        entry = dict(r)
-        entry["reason"] = (r["notes"] or "").strip() or "mapped to a slot with no take that ships"
-        out.setdefault(slot, entry)
-    return out
+    """Slots the pack does not answer, left for the vanilla line (none in the ledger)."""
+    return {}
 
 
 def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
-    """Ids the pack leaves vanilla although their slot ships: id -> the reason.
-
-    A row that names no slot is not a pack decision: it ships nothing and is not
-    listed here (`load_ids` never yields it either).
-    """
+    """Ids the pack leaves vanilla although their slot ships: id -> the reason."""
     out: dict[str, str] = {}
     for r in _ledger_rows(cfg):
-        if r["kind"] == "id" and r["state"] == "left vanilla (unwritten)":
-            if not r["category"].strip():
-                continue
+        if r["state"] == "left vanilla (unwritten)":
             line_id = r["stream_id"]
             if line_id in out:
                 raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as left_vanilla twice")
@@ -118,7 +95,12 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
 
 
 def load_picks(cfg: StreamMod) -> dict[str, list[dict]]:
-    """This bank's take pools, read from the ledger (D151: nothing reads `packs/` to build)."""
+    """This bank's take pools, read from its ledger rows (D151: no retired takes table).
+
+    Stream-route ID rows state the deal. Retained `kind=slot`/`callout` rows can
+    also carry additional takes that no ID happened to receive, so the pool reader
+    merges and deduplicates those source-inventory rows by take index.
+    """
     return ledger.pools(_ledger_rows(cfg))
 
 
@@ -192,7 +174,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     removed = load_removed(cfg)
     vanilla = load_vanilla_ids(cfg)
     remove_slots = set(removed)
-    slots = {slot for _id, slot, _also in ids}
+    slots = {slot for line_id, slot, _also in ids if slot and line_id not in vanilla}
     unpicked = sorted(slots - picks.keys() - remove_slots)
     if unpicked:
         raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
@@ -257,11 +239,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         if divergent:
             raise SystemExit(f"the {ledger.bank_of(eb.bank)} bank gives a different pool than the "
                              f"primary bank for: " + ", ".join(divergent))
-        # only ids this pack ships ask for a slot: rows in a state the pack does not ship
-        # (e.g. the community `reference bank (no pack)` rows) name no live slot
-        eb_live_slots = {r["category"].strip() for r in eb_rows
-                         if r["stream_id"] not in eb_vanilla
-                         and r["state"] in ledger.SHIPPING_STATES}
+        eb_live_slots = {r["category"].strip() for r in eb_rows if r["stream_id"] not in eb_vanilla}
         eb_unpicked = sorted(slot for slot in eb_live_slots
                              if slot not in eb_picks and slot not in picks)
         if eb_unpicked:
@@ -424,10 +402,6 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 if eid in eb_vanilla:
                     skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
                     ew.writerow([eid, slot, "", "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
-                    continue
-                if r["state"] not in ledger.SHIPPING_STATES:
-                    # a row the pack does not ship (e.g. a community reference id): it is
-                    # ledger fact, not a pack id — no file, no manifest row
                     continue
                 slot_takes = eb_picks.get(slot) or live[slot]
                 t_idx = asserted_take(r)

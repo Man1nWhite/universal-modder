@@ -10,11 +10,12 @@ payload offset 9). Depth-ordered reverse walks from a media id name the *direct*
 deeper hops merge into the bank's shared containers, so only the minimum-depth events count.
 
 **Root causes.**
-1. **Rust `cop.kneel`** — no Geralt take exists anywhere (189 archive files, no kneel line; the
-   4 unmapped files are "Наконец-то, нашел!" + 3 `civ.down`), and `big_table_rust` has no
-   `cop.kneel` slot row — the 8 ids stay `mapped, no take` and play vanilla **by design** until
-   a Geralt "On your knees!" take is recorded. (Hila's same slot ships Mira's take; Hoxton has
-   3 recorded Russian takes.)
+1. **Rust `cop.kneel`** — no dedicated Geralt kneel recording exists (189 archive files, no
+   kneel line; the 4 unmapped files are "Наконец-то, нашел!" + 3 `civ.down`). The bank walk
+   named the real events (`l02x_sin`/`l02x_plu`); the parallel #183 work then answered them by
+   **reusing the `cop.hands` surrender take** ("Сдавайся или пристрелю!") as `cop_kneel.ogg`,
+   so the merged tree ships the answer without a new recording. (Hila's same slot ships Mira's
+   take; Hoxton has 3 recorded Russian takes.)
 2. **Hoxton "bad shape"** — the 4 ids' direct events are **`s09b` / `s09c`** (Old Hoxton's
    personal events), *not* the sheet's `f36x_any`; the old BeardLib pack redirected neither, so
    the line fell through to vanilla. The id-keyed Arivus pack ships all 4 ids, so D154 already
@@ -25,24 +26,20 @@ deeper hops merge into the bank's shared containers, so only the minimum-depth e
    through to vanilla. Same defect class: the 4 Vorbis `assault.retreat` ids hang under
    **`g51`** (the sheet's `p24` lives in `robbers_mission_gen`).
 
-**What changed.** `slot_event_ids` gained `g27` on `civ.ties` and `g51` on `assault.retreat`
-across the hila/hoxton/rust ledgers (first-wins source: hila); hila's id `event_ids` corrected
-(`g26` → `g27` on the two civ.ties Vorbis ids, `p24` → `p24|g51` on the four retreat ids) with
-bank-check notes; hoxton's four bad-shape notes rewritten. Tests: the Miranda redirect pin
-12 → **14** (asserts `g27`/`g51` present, `s32x_sin` still skipped), the Geralt redirect pin
-168 → **169**, and the one-event-one-slot test now documents the bank-proven `g27` dual claim
-(`civ.watch` + `civ.ties`) — the builders still raise on a duplicate redirect. `README.md`
-catalogues the three user-uploaded `char_*.bnk` files (48-B header-only stubs, PR #185).
+**What changed (merged tree).** `g51` joined `assault.retreat`'s `slot_event_ids` across the
+hila/hoxton/rust ledgers (hila's four retreat id rows also carry `event_ids` `p24|g51`), closing
+the one gap #183 did not have; `g27` is claimed by `civ.watch` alone (the #183 classification —
+category = intent `watch_civs` = the sheet's "Watch the civilians" — adopted over this branch's
+earlier `civ.ties` filing), so every ledger keeps one-event-one-slot with no exceptions; hoxton's
+four bad-shape notes carry the `s09b`/`s09c` bank-check evidence. The three user-uploaded
+`char_*.bnk` files (48-B header-only stubs, PR #185) are catalogued in the README.
 
-**Measured.** Rebuilds: `--mod hila` → 14 redirects (`g27 → mira_civ_ties`, `g51 →
-mira_assault_retreat`, both `rb21`); `--mod geralt` → 170 redirected events on `rb16`;
-`--mod arivus` → byte-identical to the D154 build (`9294bc75df24…`, all four bad-shape
-`.stream` files present); `ingame_folder` → 129,410,879 B locally — GitHub rejects that
-blob (123.4 MiB, over the hard 100 MB per-file limit; the push was declined with GH001),
-so this commit leaves the tracked bundle at the pre-D154 78,709,903 B. A fresh bundle is
-two commands locally: `python tools/build_ingame_folder.py` (or `make -sC tools/pd2-las
-ingame_folder`) after the pack builds; until the bundle moves to a release asset or Git
-LFS it cannot follow the pack zips into the tree.
+**Measured (pre-merge builds of this branch).** `--mod hila` → 14 redirects (`g27 →
+mira_civ_ties`, `g51 → mira_assault_retreat`, both `rb21`); `--mod geralt` → 170 redirected
+events on `rb16`; `--mod arivus` → byte-identical to this branch's D154 build
+(`9294bc75df24…`, all four bad-shape `.stream` files present). The merged tree re-pins these
+in the rebuild that follows the merge (main's #183 zips + the `g51` port), and the
+`.7z`/single-bundle packaging rework supersedes this branch's GH001 workaround.
 
 ## 2026-12-14 — Arivus over Old Hoxton moves to the id-keyed `.stream` route (D154)
 
@@ -95,7 +92,17 @@ row, Arivus bullet, D89 sentence, pack table), `voice_lines_vox/REFERENCE.md` (i
 contract, layout, R2/R3, coverage, state counts), `DECISIONS.md` D154, Makefile/tasks/packs
 help text. Not yet heard in game.
 
-## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle
+## 2026-12-14 — split InGameFolder archives after native Arivus conversion
+
+The native Arivus stream pack pushed the combined root-install ZIP beyond GitHub's
+100 MB per-file limit. Superseding the single-ZIP decision recorded below, `ingame_folder`
+now emits `InGameFolder_Assets.zip` (four asset packs plus the Bunny forearm fix) and
+`InGameFolder_VO.zip` (Arivus, Geralt, and Miranda). Both retain PAYDAY 2-root-relative paths,
+are deterministic repacks of tracked pack ZIPs, and are each below 100 MB. The fresh-build
+dependency list includes all seven input pack builders; `tests/test_ingame_folder.py` checks
+archive integrity, root paths, expected contents, and the GitHub limit.
+
+## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle (superseded)
 
 **The ask.** "Create a new `InGameFolder.zip` in `dist/` — a drop-into-the-PAYDAY-2-root
 archive" with `assets/mod_overrides/` holding the four asset packs (`Arivus_over_Hoxton_v2`,

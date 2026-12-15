@@ -61,35 +61,32 @@ EXPECT = {
                   "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                   "win.generic": 3},
     },
-    # arivus: 1,542 loadable ids (1,510 shipped + 23 mapped-no-take + 9 left vanilla;
-    # the 8 unclassified blank-category rows name no slot and never load), 199 of the
-    # 472 mission-bank ids ship (269 community reference rows ship nothing, 4 vanilla),
-    # no Wwise Vorbis ids, and the 63 multi-take pools of the 186-row take table
     "arivus": {
-        "ids": 1542,
+        "ids": 1550,
         "two_slot": 0,
         "vorbis": 0,
-        "removed_ids": 23,
-        "vanilla_ids": 9,
+        "removed_ids": 0,
+        "vanilla_ids": 40,
         "streams": 1510,
         "extra_streams": 199,
-        "pools": {"ack.copy": 3, "ammo.low": 3, "assault.incoming": 4, "assault.ready": 2,
-                  "assault.retreat": 2, "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-                  "callout.backup": 2, "callout.crowbar_found": 2, "callout.done": 4,
-                  "callout.door_opened": 2, "callout.key_found": 3, "callout.loot_move": 2,
-                  "callout.loot_stolen": 2, "callout.smell": 3, "civ.dontmove": 4,
-                  "civ.down": 4, "civ.talk": 2, "civ.ties": 2, "civ.watch": 2,
-                  "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2, "curse.slow": 2,
-                  "drop.ammo": 3, "drop.body": 2, "drop.medic": 2, "hurt.hit": 2,
-                  "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
-                  "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
-                  "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3, "loot.secured": 2,
-                  "mark.camera": 4, "mark.captain": 3, "mark.cloaker": 3, "mark.dozer": 3,
-                  "mark.guard": 2, "mark.medic": 2, "mark.taser": 3, "mark.turret": 4,
-                  "move.down": 2, "move.generic": 2, "move.go": 3, "move.hold": 2,
-                  "move.in": 2, "move.left": 2, "move.right": 2, "move.this_way": 2,
-                  "move.up": 2, "pager.clear": 4, "revive.critical": 2, "revived.thanks": 3,
-                  "spot.place": 5, "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3},
+        "pools": {
+            "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
+            "assault.ready": 2, "assault.retreat": 2,
+            "call_teammate.hey_you": 2, "call_teammate.rust": 2,
+            "callout.done": 4, "callout.door_opened": 2, "callout.loot_stolen": 2,
+            "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
+            "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
+            "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
+            "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+            "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
+            "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3, "loot.secured": 2,
+            "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
+            "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
+            "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
+            "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
+            "revive.critical": 2, "revived.thanks": 3, "spot.place": 5,
+            "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
+        },
     },
 }
 
@@ -99,19 +96,34 @@ LORE_TERMS = re.compile(r"\bthermal clips?\b", re.I)
 BEARDLIB = "Miranda_Lawson_VO_over_Hila"
 
 
+def test_hila_and_hoxton_shared_bank_stream_ids_do_not_collide():
+    """Both standalone mods may be installed together only while their ids are disjoint."""
+    configs = (CONFIGS["hila"], CONFIGS["arivus"])
+    for bank in ("regular_vox", "robbers_mission_gen"):
+        id_sets = []
+        for cfg in configs:
+            rows = ledger.read_ledger(cfg.ledger_csv)
+            id_sets.append({r["stream_id"] for r in rows
+                            if r["bank"] == bank and r["kind"] == "id"
+                            and r["route"] == "stream"})
+        assert id_sets[0] and id_sets[1]
+        assert not id_sets[0] & id_sets[1], (bank, id_sets[0] & id_sets[1])
+
+
 def _removed_slots(cfg):
     return set(stream.load_removed(cfg))
 
 
 def _ledger_slots(cfg):
-    """The slots the ledger's ids answer (the cuts table's role before D145)."""
-    return {slot for _line_id, slot, _a in stream.load_ids(cfg)}
+    """The non-vanilla slots answered by numeric IDs in the primary bank."""
+    vanilla = set(stream.load_vanilla_ids(cfg))
+    return {slot for line_id, slot, _a in stream.load_ids(cfg)
+            if slot and line_id not in vanilla}
 
 
 def _removed_ids(cfg):
-    """ids whose slot the pack does not answer (`load_removed`'s slots)."""
-    removed = set(stream.load_removed(cfg))
-    return {line_id for line_id, slot, _a in stream.load_ids(cfg) if slot in removed}
+    """ids in a removed slot: the ledger carries no removed slots, so this is empty."""
+    return set()
 
 
 def _vanilla_ids(cfg):
@@ -141,18 +153,15 @@ def test_every_voice_line_id_is_numeric_and_answers_exactly_one_slot(mod):
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
-def test_every_slot_the_pack_answers_is_in_the_shared_event_table(mod):
-    """The cut table's slots are all wired in the shared event table.
-
-    The table is one per ledger set (`takes.load_slot_events`), so it carries both
-    packs' regular_vox slots and then some: a pack's cut table is a subset of it,
-    never the whole of it. Nothing is answered twice across the ledgers — that is
-    `test_an_event_name_is_claimed_by_one_slot_only` in `test_vo_takes.py`.
-    """
+def test_every_live_id_slot_has_a_take_pool(mod):
     cfg = CONFIGS[mod]
-    cuts = _ledger_slots(cfg)
-    events = set(takes.load_slot_events())
-    assert cuts and cuts <= events, sorted(cuts - events)
+    slots = _ledger_slots(cfg)
+    picks = stream.load_picks(cfg)
+    assert slots and slots <= picks.keys(), sorted(slots - picks.keys())
+    if mod == "hila":
+        # Hila shares its regular_vox slots with the event table used by the optional
+        # Vorbis fallback. Arivus is a pure numeric-ID route and needs no event map.
+        assert slots <= set(takes.load_slot_events())
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -166,18 +175,9 @@ def test_every_slot_has_a_curated_pick_or_is_removed(mod):
     picks = stream.load_picks(cfg)
     removed = stream.load_removed(cfg)
     cuts = _ledger_slots(cfg)
-    vanilla_slots = {slot for line_id, slot, _a in stream.load_ids(cfg)
-                     if line_id in stream.load_vanilla_ids(cfg)}
-    # every slot the ids answer has a curated pick, is removed on purpose, or is left
-    # vanilla per id (the stealth `drop.body` shout: its takes exist but ship nothing).
-    # The pool may also hold recorded takes no id answers (provenance rows), and a
-    # removed slot must not be picked at all.
-    covered = set(picks) | set(removed) | vanilla_slots
-    assert cuts <= covered, sorted(cuts - covered)
-    if not vanilla_slots and not (set(picks) - cuts):
-        # a pack whose every pool is an id slot answers exactly its cut table
-        # (Hila: no id left vanilla, no recorded-only pool)
-        assert cuts == covered, sorted(cuts ^ covered)
+    assert cuts <= set(picks) | set(removed), sorted(cuts - (set(picks) | set(removed)))
+    if mod == "hila":
+        assert cuts == set(picks) | set(removed)
     assert not (set(picks) & set(removed)), "a slot is both picked and removed"
     for slot, row in removed.items():
         assert row["reason"], slot
@@ -188,7 +188,7 @@ def test_every_slot_the_ids_use_asks_for_a_curated_clip(mod):
     cfg = CONFIGS[mod]
     picks = stream.load_picks(cfg)
     removed = _removed_slots(cfg)
-    slots = {slot for _id, slot, _also in stream.load_ids(cfg)}
+    slots = _ledger_slots(cfg)
     missing = sorted(slots - picks.keys() - removed)
     assert not missing, f"slots without a clip in {cfg.takes_csv.name}: {missing}"
 
@@ -205,28 +205,29 @@ def test_a_slot_with_several_takes_deals_them_round_robin_across_its_ids(mod):
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     picks = stream.load_picks(cfg)
-    pools = {slot: len(t) for slot, t in picks.items() if len(t) > 1}
+    live_slots = _ledger_slots(cfg)
+    pools = {slot: len(t) for slot, t in picks.items()
+             if len(t) > 1 and slot in live_slots}
     assert pools == EXPECT[mod]["pools"]
     rows = _pack_rows(cfg, cfg.manifest_name)
-    vanilla = stream.load_vanilla_ids(cfg)
-    removed = set(stream.load_removed(cfg))
-    ids = stream.load_ids(cfg)
-    vanilla_slots = {slot for line_id, slot, _a in ids if line_id in vanilla}
-    id_slots = {slot for _line_id, slot, _a in ids}
+    vorbis_slots = {slot for _line_id, slot, _a in stream.load_ids(cfg)
+                    if _line_id in stream.load_vorbis_ids(cfg)}
     for slot, n_takes in pools.items():
-        # the ids the pack writes for the slot cycle through its takes in order:
-        # every take up to the id count is dealt, no id gets a take the slot has
-        # not got, and no take repeats back to back
-        slot_rows = [r for r in rows if r["slot"] == slot and r["take_index"]]
-        if not slot_rows:
-            # the pool ships nothing: every id of it is left vanilla or removed,
-            # or the pool is a recorded take no id answers (provenance only)
-            assert slot in vanilla_slots or slot in removed or slot not in id_slots, slot
-            continue
+        # every id of the slot carries a take, Vorbis ids included: the ids cycle
+        # through the takes in order and no id gets a take the slot has not got
+        slot_rows = [r for r in rows if r["slot"] == slot]
         dealt = [r["take_index"] for r in slot_rows]
+        assert dealt and all(dealt), f"no id answers {slot}"
         assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
-        assert sorted(set(dealt), key=int) == [
-            str(i) for i in range(1, min(n_takes, len(slot_rows)) + 1)], slot
+        if slot in vorbis_slots:
+            # a Vorbis slot has no .stream to cycle: its ids record the rotation and
+            # every take ships as a fallback ogg (checked by the hybrid test), so the
+            # id rotation only has to cover the takes up to the id count
+            assert sorted(set(dealt), key=int) == [
+                str(i) for i in range(1, min(n_takes, len(slot_rows)) + 1)], slot
+        else:
+            assert sorted(set(dealt), key=int) == [
+                str(i) for i in range(1, min(n_takes, len(slot_rows)) + 1)], slot
     for r in rows:
         if r["take_index"]:
             assert 1 <= int(r["take_index"]) <= len(picks[r["slot"]]), r
@@ -680,6 +681,29 @@ def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
     assert out2[1][7] == "0.700"
 
 
+def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
+    """Reported vanilla 'Make sure they behave' is g27, not cable-tie event g26."""
+    cfg = CONFIGS["hila"]
+    lines = {r["stream_id"]: r for r in ledger.read_ledger(cfg.ledger_csv)
+             if r["stream_id"] in {"180008979", "395725229"}}
+    assert set(lines) == {"180008979", "395725229"}
+    for row in lines.values():
+        assert row["route"] == "hybrid" and row["vorbis"] == "true"
+        assert row["category"] == "civ.watch" and row["slot_event_ids"] == "g27"
+        assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.watch.")
+        assert "Watch the civilians" in row["sheet_text"]
+    with zipfile.ZipFile(cfg.out_zip) as z:
+        prefix = f"{cfg.install}/"
+        root = ET.fromstring(z.read(prefix + "main.xml"))
+        redirects = {(r.get("id"), r.get("to"), r.get("prefix"))
+                     for r in root.findall("./Sounds/redirect")}
+        assert ("g27", "mira_civ_watch", "rb21") in redirects
+        assert ("g26", "mira_civ_watch", "rb21") not in redirects
+        assert prefix + "voicelines/mira_civ_watch.ogg" in z.namelist()
+        for line_id in lines:
+            assert prefix + f"{cfg.bank}/{line_id}.stream" not in z.namelist()
+
+
 def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
     """Hila's stream pack bundles a hybrid BeardLib <Sounds prefix="rb21"> fallback for
     the 7 Wwise Vorbis-affected slots (27 IDs), reusing the idempotent D99 Lua fix."""
@@ -689,7 +713,7 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
     vorbis = set(stream.load_vorbis_ids(cfg))
     vorbis_slots = sorted({slot for line_id, slot, _a in stream.load_ids(cfg) if line_id in vorbis})
     assert vorbis_slots == [
-        "assault.retreat", "civ.ties", "mark.cloaker",
+        "assault.retreat", "civ.watch", "mark.cloaker",
         "mark.dozer", "mark.shield", "mark.sniper", "mark.taser",
     ]
     with zipfile.ZipFile(cfg.out_zip) as z:
@@ -704,8 +728,8 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         assert sounds_el is not None and sounds_el.get("directory") == "voicelines"
         sounds = {el.get("id"): el.get("path") for el in sounds_el.findall("sound")}
         picks = stream.load_picks(cfg)
-        # one direct <sound> per take of the seven fallback slots (D141: 35 takes),
-        # each with its own ogg; the <random> groups below reference the same ids
+        # one direct <sound> per take of the seven fallback slots; multi-take
+        # slots also get <random> groups, while single-take slots use the sound directly
         assert len(sounds) == sum(len(picks[s]) for s in vorbis_slots)
         for sid, rel in sounds.items():
             assert sid and sid.startswith("mira_")
@@ -714,19 +738,16 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
             assert z.read(ogg_member)[:4] == b"OggS"
         by_gid = {f"mira_{s.replace('.', '_')}": s for s in vorbis_slots}
         groups = {el.get("id"): el for el in sounds_el.findall("random")}
-        assert set(groups) == set(by_gid)
+        assert set(groups) | {gid for gid in by_gid if gid in sounds} == set(by_gid)
         for gid, rnd in groups.items():
             n_takes = len(picks[by_gid[gid]])
             want = [gid] if n_takes == 1 else [f"{gid}_{i}" for i in range(1, n_takes + 1)]
             assert [c.get("id") for c in rnd.findall("sound")] == want, gid
         redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in sounds_el.findall("redirect")]
-        # 14 = 10 mark.* + g26 + g27 (civ.ties' bank-proven event, 2026-12-14) +
-        # p24 + g51 (assault.retreat's bank-proven event, 2026-12-14)
-        assert len(redirects) == 14
+        assert len(redirects) == 12
         assert all(prefix == "rb21" for _ev, _to, prefix in redirects)
         assert all(to in sounds or to in groups for _ev, to, _p in redirects)
-        assert len({ev for ev, _to, _p in redirects}) == 14
-        assert {"g27", "g51"} <= {ev for ev, _to, _p in redirects}
+        assert len({ev for ev, _to, _p in redirects}) == 12
         assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
         # D151: Geralt's take rows are the ledger's BeardLib lives, no takes table

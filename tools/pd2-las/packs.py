@@ -53,16 +53,19 @@ PACKS: dict[str, Pack] = {
              "Miranda's voice lines as one id-keyed Wwise .stream per Hila slot"),
         Pack("Arivus_VO_over_Old_Hoxton", "Arivus", "voices_arivus",
              ("tools/build_vo_mod.py", "--mod", "arivus"),
-             "Arivus Russian voice lines as id-keyed Wwise .stream files over Old Hoxton (SuperBLT only)"),
+             "Arivus Russian voice over Old Hoxton as id-keyed Wwise .stream files, no BeardLib required"),
         Pack("Geralt_VO_over_Rust", "Geralt", "voices_geralt",
              ("tools/build_vo_mod.py", "--mod", "geralt"),
              "Geralt's 196 shipped v2 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),
         Pack("Head_Menu_Icons", "Icons", "head_icons",
              ("tools/build_head_menu_icons.py",),
              "the owner-edited blackmarket menu icons of the three head packs, unpacked as standalone 128x128 .dds files"),
-        Pack("InGameFolder", "InGameFolder", "ingame_folder",
+        Pack("InGameFolder_Assets", "InGameFolder", "ingame_folder",
              ("tools/build_ingame_folder.py",),
-             "the drop-into-the-PAYDAY-2-root bundle: the four asset packs under assets/mod_overrides and the three VO packs plus the OfficeSuite Bunny Forearm Fix under mods/"),
+             "root-install asset bundle: four mod_overrides replacements plus the Bunny forearm fix under mods/"),
+        Pack("InGameFolder_VO", "InGameFolder", "ingame_folder",
+             ("tools/build_ingame_folder.py",),
+             "root-install voice bundle: Arivus, Geralt and Miranda packs under mods/; extract beside InGameFolder_Assets"),
     )
 }
 

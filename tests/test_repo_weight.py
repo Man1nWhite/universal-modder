@@ -46,19 +46,16 @@ ALLOWED: dict[str, str] = {
         "stays tracked as the deliverable (D9) that pack_checksum.py and fresh.py verify from "
         "the tree; see docs/audits/2026-12-07-vo-pack-over-cap.md."
     ),
-    "dist/InGameFolder/InGameFolder.zip": (
-        "The PAYDAY 2 root drop-in bundle (ingame_folder): repacks the seven pack zips this "
-        "README ships for a fresh install -- assets/mod_overrides (Arivus v2, Geralt armour, "
-        "Miranda v3, OfficeSuite over Bunny) plus mods (the three VO packs and the OfficeSuite "
-        "Bunny Forearm Fix) -- so it is the same already-tracked content a second time. The "
-        "tracked copy is the 78.7 MB pre-D154 repack: a current repack is ~129 MB, past "
-        "GitHub's hard 100 MB per-file cap (GH001), until the bundle moves to a release "
-        "asset or Git LFS."
-    ),
     "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip": (
-        "The id-keyed Old Hoxton VO pack (voices_arivus): D154 rebuilt it past the cap on "
-        "2026-12-14 (1,709 .stream files, 54 MB), and it stays tracked as the deliverable (D9) "
-        "that pack_checksum.py and fresh.py verify from the tree."
+        "Native Arivus voice pack: 1,709 ledger-assigned Wwise IMA streams for Hoxton's "
+        "regular and mission banks, rebuilt by the deterministic VO builder."
+    ),
+    "dist/InGameFolder/InGameFolder_Assets.zip": (
+        "Root-install asset bundle: four mod_overrides packs plus the Bunny forearm fix; "
+        "a deterministic repack of tracked deliverables."
+    ),
+    "dist/InGameFolder/InGameFolder_VO.zip": (
+        "Root-install voice bundle: a deterministic repack of all three tracked VO packs."
     ),
 }
 

@@ -67,7 +67,7 @@ BUILDERS = {
 
 #: Explicit builder dependencies within a single fresh tree; independent builders run in parallel.
 BUILDER_DEPS: dict[str, tuple[str, ...]] = {
-    "ingame_folder": ("bunny", "xps_heads", "miranda_v3", "voices_stream", "voices_arivus", "voices_geralt"),
+    "ingame_folder": ("bunny", "heads_v2", "xps_heads", "miranda_v3", "voices_stream", "voices_arivus", "voices_geralt"),
 }
 
 _NO_512 = "X86_V4 AVX512_ICL AVX512_SPR"
@@ -99,9 +99,15 @@ def tracked_zips() -> list[str]:
                              cwd=REPO, capture_output=True)
     if listing.returncode:
         raise SystemExit(f"cannot list build inputs: {os.fsdecode(listing.stderr).strip()}")
-    # HEAD is the fallback record for tracked packs; a staged deletion is filtered out of it
+    # HEAD is the fallback record for tracked packs whose working-tree files are absent.
+    # Respect staged deletions so a rename/replacement does not resurrect its old archive path.
     paths = {os.fsdecode(raw) for raw in listing.stdout.split(b"\0") if raw}
-    paths |= set(head_paths("dist", root=REPO) or ())
+    head = set(head_paths("dist", root=REPO) or ())
+    deleted = subprocess.run(
+        ["git", "diff", "--cached", "--no-renames", "--name-only", "--diff-filter=D", "-z", "--", "dist"],
+        cwd=REPO, capture_output=True, check=True,
+    ).stdout
+    paths |= head - {os.fsdecode(raw) for raw in deleted.split(b"\0") if raw}
     try:
         return distribution_zips(REPO, paths)
     except ValueError as error:

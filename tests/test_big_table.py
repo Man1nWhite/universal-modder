@@ -27,11 +27,11 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 
 #: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,208
-#: (1,550 regular_vox id rows + 472 archive id rows + 186 Arivus BeardLib take rows: 164 slot +
-#: 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
-#: takes), Rust 1,513 (1,283 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
+#: (1,550 regular_vox ids + 472 mission-bank ids + 186 retained Arivus source-take rows:
+#: 164 slot + 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
+#: takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1513, "Sydney": 1310}
+EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1514, "Sydney": 1310}
 FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
 BANKS = {
     # `bank` is always the real soundbanks/streamed/ folder: both archives hold
@@ -67,7 +67,7 @@ def test_schema_totals_and_kinds():
         with (VOX / filename).open(newline="", encoding="utf-8") as f:
             assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 6493
+    assert len(rows) == sum(EXPECTED.values()) == 6494
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -87,8 +87,8 @@ def test_schema_totals_and_kinds():
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
     # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack (plus the
     # mission.swat_van slot row that moved into Rust's mission bank, 2026-12-13), Hila's
-    # id-keyed mission bank, and Hoxton's Arivus BeardLib pack (D151 — the takes a `.stream`
-    # bank deals live in its ledger too)
+    # id-keyed mission bank, and Hoxton's Arivus stream pack (the take inventory and exact
+    # per-ID assignments both live in its ledger)
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
         ("Rust", "char_rust"), ("Rust", "robbers_mission_gen"),
         ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
@@ -187,7 +187,36 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     fallback = [r for r in rows if r["route"] == "hybrid"]
     assert {r["group_id"] for r in fallback} == {
         "mira_mark_dozer", "mira_mark_taser", "mira_mark_sniper", "mira_assault_retreat",
-        "mira_mark_shield", "mira_cloaker" and "mira_mark_cloaker", "mira_civ_ties"}
+        "mira_mark_shield", "mira_mark_cloaker", "mira_civ_watch"}
+
+
+def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
+    rows = [r for r in _rows() if r["heister"] == "Hoxton"]
+    regular = [r for r in rows if r["bank"] == "regular_vox"]
+    regular_ids = [r for r in regular if r["kind"] == "id"]
+    mission = [r for r in rows if r["bank"] == "robbers_mission_gen" and r["kind"] == "id"]
+    pool_rows = [r for r in regular if r["kind"] in {"slot", "callout"}]
+
+    assert len(regular_ids) == 1550
+    shipped = [r for r in regular_ids if r["state"] == "shipped (.stream)"]
+    vanilla = [r for r in regular_ids if r["state"] == "left vanilla (unwritten)"]
+    assert len(shipped) == 1510 and len(vanilla) == 40
+    assert all(r["route"] == "stream" and r["take_index"] for r in shipped)
+    assert all(r["source_file"] and r["t_start"] and r["t_end"] for r in shipped)
+    assert all(not r["route"] and not r["take_index"] for r in vanilla)
+    assert len(pool_rows) == 186
+    assert all(r["state"] == "recorded (stream take pool)" and not r["route"]
+               for r in pool_rows)
+
+    mission_shipped = [r for r in mission if r["state"] == "shipped (.stream, mission bank)"]
+    mission_vanilla = [r for r in mission if r["state"] == "left vanilla (unwritten)"]
+    assert len(mission) == 472 and len(mission_shipped) == 199 and len(mission_vanilla) == 273
+    assert all(r["route"] == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
+               for r in mission_shipped)
+    assert all(not r["route"] and not r["take_index"] for r in mission_vanilla)
+    # None of the Hoxton VO rows still advertises an Ogg/BeardLib binding.
+    assert all(not r["prefix"] and not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
+               for r in rows)
 
 
 def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
@@ -199,24 +228,27 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
     # D151: 198 recorded takes, of which the 2 event-less `cop.drop` ones ship no Ogg and so
     # appear in no manifest — the archive ships 196
-    assert len(clips) == 198
+    assert len(clips) == 199
     assert {r["ogg_name"] for r in clips if r["route"]} == oggs
     # drop_body.ogg joins them: the drop.body shout is excluded (EXCLUSIONS), so its clip
     # records the take but posts no route
     assert {r["ogg_name"] for r in clips if not r["route"]} == {
         "cop_drop_1.ogg", "cop_drop_2.ogg", "drop_body.ogg"}
-    assert len({r["sound_id"] for r in clips}) == 198
-    # 97 groups in the ledger: the pack's 96 shipping slots (the 95 that shipped before plus
-    # `mission.swat_van`, 2026-12-13) plus event-less `cop.drop`, which is recorded but posts
-    # no event (D151)
-    assert len({r["group_id"] for r in clips}) == 97
+    assert len({r["sound_id"] for r in clips}) == 199
+    # 98 groups in the ledger: 97 shipping groups (including the new `cop.kneel` alias) plus
+    # event-less `cop.drop`, which is recorded but posts no event.
+    assert len({r["group_id"] for r in clips}) == 98
     # id rows that reach a group agree with that group's clip row
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
         if r["kind"] == "id" and r["route"] == "beardlib":
             c = by_sound[r["sound_id"]]
-            for column in ("group_id", "ogg_name", "prefix", "event_ids", "take_index"):
+            # The per-ID event evidence may include aliases that the curated slot-level
+            # redirect deliberately does not route. Runtime names and take assignment
+            # must still agree with the clip row.
+            for column in ("group_id", "ogg_name", "prefix", "take_index"):
                 assert r[column] == c[column], (r["stream_id"], column)
+            assert set(c["event_ids"].split("|")) <= set(r["event_ids"].split("|"))
             assert f'<sound id="{c["sound_id"]}" path="{c["ogg_name"]}"/>' in xml
             assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
 
@@ -225,8 +257,8 @@ def test_rust_states_say_what_the_pack_does():
     rust = _rust()
     ids = [r for r in rust if r["bank"] == "char_rust" and r["kind"] == "id"]
     # 836: four restatements of the excluded drop.body shout left the shipping set
-    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 836
-    assert sum(1 for r in ids if r["state"] == "mapped, no take (vanilla audio)") == 237
+    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 844
+    assert sum(1 for r in ids if r["state"] == "mapped, no take (vanilla audio)") == 229
     # 12: the 8 event-less ids + the 4 restatements of the excluded drop.body shout
     assert sum(1 for r in ids if r["state"] == "event-less (unshipped)") == 12
     assert all(r["source_file"] and r["take_index"] for r in ids if r["state"] == "shipped (BeardLib)")
@@ -301,7 +333,7 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
     assert len(hc) == 2514
     # 2,514 = 306 Clover archive ids + 472 + 1,550 + 186 Hoxton (472 archive Hoxton-bank ids
-    # + 1,550 regular_vox ids classified/linked to Arivus slots + 186 Arivus BeardLib take
+    # + 1,550 regular_vox ids classified/linked to Arivus slots + 186 Arivus source-take
     # rows). Clover's 1,377 sheet rows moved to references/sheets/ (2026-12-14); Hoxton's
     # regular_vox rows are kind=id (classified/linked, like Rust/Hila vanilla ids).
     assert not [r for r in hc if r["kind"] == "sheet"]

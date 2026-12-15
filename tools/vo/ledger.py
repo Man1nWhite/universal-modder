@@ -110,6 +110,7 @@ VALID_STATES = {
     "fallback (Vorbis hybrid; no ADPCM .stream)",
     "event-less (unshipped)",
     "recorded (no event, unshipped)",
+    "recorded (stream take pool)",
 }
 
 VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
@@ -137,7 +138,7 @@ def bank_of(bank: str) -> str:
 
 
 #: the heisters whose takes a rig owns (`big_table_<heister>.csv`); the others are references only
-PACK_HEISTERS = ("Hila", "Rust")
+PACK_HEISTERS = ("Hila", "Hoxton", "Rust")
 
 
 def read_ledger(path: Path) -> list[dict[str, str]]:
@@ -242,9 +243,12 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
       rows that carry no `source_row`, i.e. no mission take of their own).
     """
     clips = [r for r in rows
-             if r.get("bank") == bank and r["kind"] in ("slot", "callout")]
+             if r.get("bank") == bank and r["kind"] in ("slot", "callout")
+             and r.get("state") != "recorded (stream take pool)"]
     id_rows = [r for r in rows
                if r.get("bank") == bank and r["kind"] == "id" and r.get("take_index")]
+    # A BeardLib pack's takes are its shipped clip rows. An id-keyed pack instead
+    # carries the exact take deal on each id row; retained clip rows are inventory.
     projected = clips or id_rows
     if bank == "robbers_mission_gen":
         # the mission bank's pool is its `mission_takes` rows again: the clip rows say what ships,
@@ -519,9 +523,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: pooled field part counts disagree: {detail}")
             else:
                 n = next(iter(counts))
-                for k, v in pooled_cols.items():
-                    if v and len(v) != n:
-                        errs.append(f"{where}: {k} has {len(v)} part(s) but pooled fields have {n}")
+                for k, parts in pooled_cols.items():
+                    if parts and len(parts) != n:
+                        errs.append(f"{where}: {k} has {len(parts)} part(s) but pooled fields have {n}")
 
         # kind-specific invariants
         if kind in ("slot", "callout"):
@@ -635,9 +639,9 @@ def _cli(argv: list[str] | None = None) -> int:
         path = ledger_path_for(h, args.dir)
         try:
             rows = read_ledger(path)
-        except SystemExit as e:
-            problems[path.name] = [str(e)]
-            print(f"FAIL  {path.name}: {e}")
+        except SystemExit as exc:
+            problems[path.name] = [str(exc)]
+            print(f"FAIL  {path.name}: {exc}")
             continue
         errs = validate_rows(rows, name=path.name)
         # file-level checks
@@ -652,8 +656,8 @@ def _cli(argv: list[str] | None = None) -> int:
         if errs:
             problems[path.name] = errs
             print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
+            for err in errs[:20]:
+                print(f"  - {err}")
             if len(errs) > 20:
                 print(f"  ... and {len(errs) - 20} more")
         else:

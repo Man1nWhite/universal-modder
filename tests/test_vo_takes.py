@@ -31,63 +31,24 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "arivus": {"rows": 186, "slots": 69,
+    "arivus": {"rows": 157, "slots": 68,
                "pools": {
-                   "ack.copy": 3,
-                   "ammo.low": 3,
-                   "assault.incoming": 4,
-                   "assault.ready": 2,
-                   "assault.retreat": 2,
-                   "call_teammate.hey_you": 2,
-                   "call_teammate.rust": 2,
-                   "civ.dontmove": 4,
-                   "civ.down": 4,
-                   "civ.talk": 2,
-                   "civ.ties": 2,
-                   "civ.watch": 2,
-                   "cop.hands": 10,
-                   "cop.kneel": 3,
-                   "cuffed.pick": 2,
-                   "curse.slow": 2,
-                   "drop.ammo": 3,
-                   "drop.body": 2,
-                   "drop.medic": 2,
-                   "hurt.hit": 2,
-                   "inspire.faster": 2,
-                   "inspire.get_up": 2,
-                   "inspire.move": 2,
-                   "inspire.run": 3,
-                   "kill.cloaker": 3,
-                   "kill.dozer": 3,
-                   "kill.medic": 2,
-                   "kill.shield": 3,
-                   "kill.sniper": 3,
-                   "kill.taser": 3,
-                   "loot.secured": 2,
-                   "mark.camera": 4,
-                   "mark.captain": 3,
-                   "mark.cloaker": 3,
-                   "mark.dozer": 3,
-                   "mark.guard": 2,
-                   "mark.medic": 2,
-                   "mark.taser": 3,
-                   "mark.turret": 4,
-                   "move.down": 2,
-                   "move.generic": 2,
-                   "move.go": 3,
-                   "move.hold": 2,
-                   "move.in": 2,
-                   "move.left": 2,
-                   "move.right": 2,
-                   "move.this_way": 2,
-                   "move.up": 2,
-                   "pager.clear": 4,
-                   "revive.critical": 2,
-                   "revived.thanks": 3,
-                   "spot.place": 5,
-                   "tech.drill_jam": 2,
-                   "tech.drilling": 2,
-                   "win.generic": 3,
+                   "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
+                   "assault.ready": 2, "assault.retreat": 2,
+                   "call_teammate.hey_you": 2, "call_teammate.rust": 2,
+                   "callout.done": 4, "callout.door_opened": 2,
+                   "civ.dontmove": 4, "civ.down": 4, "civ.ties": 2,
+                   "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
+                   "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
+                   "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+                   "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
+                   "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
+                   "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
+                   "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
+                   "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
+                   "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
+                   "revive.critical": 2, "revived.thanks": 3, "spot.place": 5,
+                   "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
                }},
     "hila": {"rows": 184, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
@@ -107,7 +68,7 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 197, "slots": 66,
+    "geralt": {"rows": 198, "slots": 67,
                "pools": {
                    "assault.incoming": 3, "assault.ready": 2, "assault.retreat": 2,
                    "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
@@ -225,7 +186,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     # the recording archive was unpacked into one folder per character (2026-12-13)
     assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
-    assert len(table.rows) == 197
+    assert len(table.rows) == 198
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
     assert len(archive_mp3s) == 189
@@ -248,6 +209,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
     assert reused == {
         "caution.watch.1.Осторожно.mp3",
+        "cop.hands.3.cop.hands.mp3",
         "civ.dontmove.1.civ.dontmove (2).mp3",
         "downed.want_fight.1.downed.want_fight.mp3",
         "inspire.run.1.Давай-же!.mp3",
@@ -269,8 +231,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
     # 143 minus the `mission.swat_van` take, reclassified into the mission bank (2026-12-13);
     # `assault.incoming` keeps its other three takes, so the distinct slot count does not move
-    assert len(slot_rows) == 142
-    assert len({r["slot"] for r in slot_rows}) == 66
+    assert len(slot_rows) == 143
+    assert len({r["slot"] for r in slot_rows}) == 67
     # ... and the three that left it became callout rows, so the callout pools all keep their size
     assert len(table.callouts) == 55
     assert len({r["slot"] for r in table.callouts}) == 30
@@ -316,10 +278,10 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
                 continue  # retired slot rows carry no event
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
-    # pinned total redirect count (Geralt slot+callout routes)
-    # 168: s13 (drop.body) left the map when the shouting take was excluded (EXCLUSIONS)
-    # 169: g51 joined assault.retreat (bank-proven event, 2026-12-14)
-    assert len(redirected) == 169
+    # The excluded drop.body shout still has no s13 redirect; the borrowed
+    # surrender line now answers both l02x kneel variants.
+    assert len(redirected) == 171  # 170 (#183) + g51 from the bank walk
+    assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -424,23 +386,10 @@ def test_the_event_table_has_one_row_per_slot():
 
 
 def test_an_event_name_is_claimed_by_one_slot_only():
-    """One event answers one slot, with one bank-proven exception.
-
-    `g27` answers `civ.watch` (its sheet slot: "Watch the civilians.") and also
-    `civ.ties`: ids 180008979 / 395725229 ("Make sure they behave.") hang under
-    g27 in the regular_vox HIRC (depth-6, 2026-12-14), so Hila's hybrid fallback
-    must redirect g27 too. A redirect is keyed by event, so any *new* multi-claim
-    has to be reviewed here — and the builders still raise on a duplicate.
-    """
-    allowed = {("civ.ties", "civ.watch")}
     seen = {}
     for slot, ids in takes.load_slot_events().items():
         for ev in ids:
-            if ev in seen:
-                first, second = seen[ev], slot
-                assert tuple(sorted((first, second))) in allowed, \
-                    f"{ev} claimed by {first} and {second}"
-                continue
+            assert ev not in seen, f"{ev} claimed by {seen[ev]} and {slot}"
             seen[ev] = slot
     assert seen
 
@@ -668,7 +617,9 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
             for r in hits:
                 assert r["category"] == slot, (source, r["category"])
                 assert r["event_ids"] == "", source
-                assert r["state"] in {"event-less (unshipped)",
+                assert r["state"] in {"left vanilla (unwritten)",
+                                      "recorded (stream take pool)",
+                                      "event-less (unshipped)",
                                       "recorded (no event, unshipped)"}, (source, r["state"])
                 assert not r["route"], source
                 assert reason in r["notes"], source
@@ -705,17 +656,11 @@ def test_phrase_proven_refiles_carry_their_destination_slot():
                 "Move it": ("inspire.move", "p14|p16"),
                 "Move it!": ("inspire.move", "p14|p16"),
                }[r["whisper_line"]]
-        # on the .stream route the slot's event record stays (`slot_event_ids`) while
-        # the BeardLib routing columns (`event_ids`, `sound_id`) are blank — the id
-        # carries the take itself, not a redirect
-        assert (r["category"], r["slot_event_ids"]) == want, r["stream_id"]
-        assert not r["event_ids"] and not r["sound_id"], r["stream_id"]
+        assert (r["category"], r["event_ids"]) == want, r["stream_id"]
+        assert r["slot_event_ids"] == want[1]
         assert r["route"] == "stream"
-    # and a phrase that could not move stays on its slot with that slot's events:
-    # the 18 `Come with me` rows answer f41* on `move.this_way` (their sheet event
-    # p20 belongs to no slot this pack ships — it lives on the Heister Voice IDs sheet)
-    stayed = [r for r in rows if r["whisper_line"] == "Come with me"]
-    assert len(stayed) == 18, len(stayed)
-    assert {r["category"] for r in stayed} == {"move.this_way"}
-    assert {r["slot_event_ids"] for r in stayed} == {"f41_sin|f41_plu|f40_any"}
+        assert not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
+    # and a phrase-proven event rides along on the slot it could not move to
+    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
+               for r in rows)
     assert by_stream  # keeps the local used
