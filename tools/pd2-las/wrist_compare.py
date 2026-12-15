@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -26,11 +25,14 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+sys.path.insert(0, str(HERE.parent))  # tools/ for packio
+import packio  # noqa: E402
+
 import build_models as bm  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import preview_textured as pt  # noqa: E402
 
-GLOVES = REPO / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
+GLOVES = REPO / "references" / "templates" / "Heister - FPS Gloves in TPS 2.7z"
 UNITS = "Heister - FPS Gloves in TPS/Heister - FPS Gloves in TPS/units/"
 GLOVE_MODELS = {
     "sydney": UNITS + "pd2_dlc_opera/characters/npc_criminals_fem_3/npc_criminal_sydney.model",
@@ -192,8 +194,7 @@ def render(out: Path, before: Path | None = None, body: Path | None = None,
            size: int = 520) -> Path:
     """Draw the junction before and/or after the wrist pass; returns the sheet's path."""
     body = body or REPO / "build/honoko2/officesuite/officesuite.model"
-    with zipfile.ZipFile(GLOVES) as z:
-        glove_data = read_drawable(z.read(GLOVE_MODELS[glove]), "g_hands")
+    glove_data = read_drawable(packio.read_archive(GLOVES)[GLOVE_MODELS[glove]], "g_hands")
     template = glove_data["template"]
     planes = bm.palm_planes(template)
     posed = pose_matrices(template, wrist_poses(template, side)[pose])

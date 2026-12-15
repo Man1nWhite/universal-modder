@@ -15,7 +15,7 @@ def test_character_folders_and_retired_pack_names():
     names = set(pack_names())
     expected_folders = {dist_path(ROOT, f"{name}.zip").parent.name for name in names}
     assert {p.name for p in dist.iterdir() if p.is_dir()} == expected_folders
-    assert {path.stem for path in dist.rglob('*.zip')} == names
+    assert {path.stem for path in dist.rglob('*.7z')} == names
     # the retired packs have no folder any more: asking dist_path for one is an error
     with pytest.raises(ValueError):
         dist_path(ROOT, 'Christie_LAS.zip')
@@ -31,14 +31,14 @@ def test_character_folders_and_retired_pack_names():
         dist_path(ROOT, 'Miranda_L4D2_LAS.zip')
     with pytest.raises(ValueError):
         dist_path(ROOT, 'Miranda_LAS.zip')  # the builder's own name for it, gone too
-    assert not list(dist.glob('*.zip'))
+    assert not list(dist.glob('*.zip')) and not list(dist.glob('*.7z'))
 
 
 def test_character_archives_live_in_references():
     refs = ROOT / 'references'
-    for name in ('characters/Geralt armor set.zip',
-                 'characters/Miranda Lawson Custom Outfit.zip',
-                 'textures/Miranda_Eyes_Diff.zip',
+    for name in ('characters/Geralt armor set.7z',
+                 'characters/Miranda Lawson Custom Outfit.7z',
+                 'textures/Miranda_Eyes_Diff.7z',
                  'templates/Arivus Head BLEND.7z', 'templates/npc_criminals_suit_1.7z',
                  'templates/ccmt_acc_bunny.7z'):
         assert (refs / name).is_file()

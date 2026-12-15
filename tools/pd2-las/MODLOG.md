@@ -1,3 +1,35 @@
+## 2026-12-14 — every shipped archive becomes `.7z` at LZMA2 preset 9, and InGameFolder is one file again
+
+**The ask.** "I actually want to go back to single fine [file] instead of InGameFolder split.
+Change all .zip to .7z with maxed level of compression. Implement everything else."
+
+**What changed.**
+- `tools/packio.py` is the one archive I/O: LZMA2 preset 9 (the maximum py7zr offers), staged
+  temp files with a pinned mtime so the bytes depend only on the content (`writestr` stamps
+  `now` and would break `fresh.py`'s byte-identical rebuild comparison), plus a `packio.open()`
+  read view that answers the zipfile calls the readers make, for either suffix — a `.zip`
+  input still reads.
+- Every tracked pack and every tracked `references/` archive was converted in place from
+  `.zip` to `.7z` with its sidecar rewritten; `fresh.py`, `pack_checksum`,
+  `status.pack_paths`, `dist_paths` and the builders all speak `.7z`.
+- `tools/build_ingame_folder.py` went back to ONE `dist/InGameFolder/InGameFolder.7z`
+  (30,164,703 B, 3,070 entries): the four `assets/mod_overrides/` packs plus the OfficeSuite
+  Bunny Forearm Fix and the three VO mods under `mods/`. The split `InGameFolder_Assets.zip` +
+  `InGameFolder_VO.zip` pair is retired — and with it this branch's GH001 push workaround
+  (the single file is far under GitHub's 100 MiB per-file limit).
+- The VO builders (`tools/vo/stream.py`, `tools/vo/beardlib.py`), the head/icon builders and
+  the bunny/LAS writers all route through packio; `build_bunny_body_mod` no longer calls
+  `las_outfit_pack.zip_bytes` (that helper still zips build intermediates such as
+  `build/honoko2/dist/OfficeSuite.zip`, which stays a `.zip` on purpose — it is not shipped).
+- The tests read packs through `packio` and name `.7z`; `test_ingame_folder` now asserts the
+  single bundle's layout.
+
+**Measured.** `fresh.py check` → **10 of 10** tracked packs byte-identical after a fresh
+build; `pytest -q tests` → **1,180 passed, 45 skipped, 0 failed**. Shrinkage at the same
+content: Hila VO 28,022,053 → 5,747,401 B, Arivus VO 54,108,742 → 4,457,054 B, the FPS
+gloves reference 20,398,323 → 5,858,052 B; the bundle itself 123,420,434 (two files) →
+30,164,703 B (one).
+
 ## 2026-12-14 — three vanilla-line reports: the bank walk names the real events (s09b/s09c, g27, g51)
 
 **The ask.** In-game reports: vanilla Rust on `cop.kneel`, vanilla Old Hoxton on "You're in a
@@ -92,7 +124,7 @@ row, Arivus bullet, D89 sentence, pack table), `voice_lines_vox/REFERENCE.md` (i
 contract, layout, R2/R3, coverage, state counts), `DECISIONS.md` D154, Makefile/tasks/packs
 help text. Not yet heard in game.
 
-## 2026-12-14 — split InGameFolder archives after native Arivus conversion
+## 2026-12-14 — split InGameFolder archives after native Arivus conversion (superseded: one `.7z` again, see above)
 
 The native Arivus stream pack pushed the combined root-install ZIP beyond GitHub's
 100 MB per-file limit. Superseding the single-ZIP decision recorded below, `ingame_folder`

@@ -21,7 +21,7 @@ def dist_path(root: Path, name: str) -> Path:
     suffix = ".sha256" if name.endswith(".sha256") else ""
     base = name.removesuffix(suffix) if suffix else name
     base = _RENAMED.get(base, base)
-    stem = base.removesuffix(".zip")
+    stem = base.removesuffix(".7z").removesuffix(".zip")
     if stem in GROUPS:
         return root / "dist" / GROUPS[stem] / (base + suffix)
     raise ValueError(f"Unknown distribution pack: {name}")

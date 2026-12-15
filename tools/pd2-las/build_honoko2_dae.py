@@ -71,6 +71,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+sys.path.insert(0, str(HERE.parent))  # tools/ for packio
+import packio  # noqa: E402
+
 import determinism  # noqa: E402
 import extract_2b  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
@@ -81,7 +84,7 @@ DEFAULT_TEMPLATES = extract_2b.TEMPLATES
 DEFAULT_OUT = REPO / "build" / "honoko2" / "dist"
 DEFAULT_WORK = REPO / "build" / "honoko2"
 DAE_PATH = REPO / "references" / "honoka" / "Honoka_DOAXVV_Secret_Reportout.dae"
-SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"  # tracked again 2026-11-29 (D117): the kept bunny chain rebuilds from it
+SOURCE_ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.7z"  # tracked again 2026-11-29 (D117): the kept bunny chain rebuilds from it
 TMC_NAME = "Honoka_DOAXVV_Secret_Report.TMC"
 TEX_DIR = REPO / "references" / "honoka"
 
@@ -1455,8 +1458,7 @@ def main(argv=None) -> int:
     zip_sha = _hl.sha256(args.source_zip.read_bytes()).hexdigest()
 
     with tempfile.TemporaryDirectory(prefix="honoko2_tmc_") as td:
-        with zipfile.ZipFile(args.source_zip) as zf:
-            tmc_bytes = zf.read(TMC_NAME)
+        tmc_bytes = packio.read_archive(args.source_zip)[TMC_NAME]
         tmc_sha = _hl.sha256(tmc_bytes).hexdigest()
         tmc_path = Path(td) / TMC_NAME
         tmc_path.write_bytes(tmc_bytes)

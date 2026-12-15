@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import struct
 import sys
-import zipfile
 import zlib
 
 import pytest
@@ -12,8 +11,9 @@ from pathlib import Path
 from hypothesis import given, settings, strategies as st
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "tools" / "pd2-las"), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las"), str(ROOT / "tests")]
 
+import packio  # noqa: E402
 import dds_encode  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import gma  # noqa: E402
@@ -43,11 +43,11 @@ VTF_BLOB = _vtf()
 SMD_BLOB = HAND_WRITTEN.encode("utf-8")
 WWISE_BLOB = wwise_ima.header(1, 36) + bytes(36)
 def _tracked_model() -> bytes:
-    for archive in sorted((ROOT / "dist").rglob("*.zip")):
-        with zipfile.ZipFile(archive) as zf:
-            member = next((name for name in zf.namelist() if name.endswith(".model")), None)
-            if member:
-                return zf.read(member)
+    for archive in sorted((ROOT / "dist").rglob("*.7z")):
+        members = packio.read_archive(archive)
+        member = next((name for name in members if name.endswith(".model")), None)
+        if member:
+            return members[member]
     raise RuntimeError("no tracked pack contains a .model fixture")
 
 
@@ -136,10 +136,10 @@ def test_dds_corruption_uses_value_error(cut, flip):
 
 def test_model_reader_accepts_every_distributed_model_and_recovered_2b_template():
     models = []
-    for archive in sorted((ROOT / "dist").rglob("*.zip")):
-        with zipfile.ZipFile(archive) as zf:
-            models.extend((f"{archive.name}:{name}", zf.read(name))
-                          for name in zf.namelist() if name.endswith(".model"))
+    for archive in sorted((ROOT / "dist").rglob("*.7z")):
+        members = packio.read_archive(archive)
+        models.extend((f"{archive.name}:{name}", members[name])
+                      for name in members if name.endswith(".model"))
     if not all((TEMPLATES / name).is_file() for name in TEMPLATE_FILES):
         pytest.skip(MISSING)
     models.extend((str(path), path.read_bytes()) for path in TEMPLATES.rglob("*.model"))

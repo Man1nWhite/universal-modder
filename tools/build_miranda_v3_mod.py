@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build `Miranda_over_Hila_v3.zip`: Miranda v2 with `HMF_HED_PROMiranda_Face_Norm.png` face normals.
+"""Build `Miranda_over_Hila_v3.7z`: Miranda v2 with `HMF_HED_PROMiranda_Face_Norm.png` face normals.
 
-    make -sC tools/pd2-las miranda_v3       # writes dist/Miranda/Miranda_over_Hila_v3.zip
+    make -sC tools/pd2-las miranda_v3       # writes dist/Miranda/Miranda_over_Hila_v3.7z
     .venv/bin/python tools/build_miranda_v3_mod.py --check   # ... and fails if bytes move
 
 Reuses the v2 sculpted head geometry, skin-tone-matched diffuse atlas, and Hila
@@ -30,7 +30,7 @@ import xps_head_plans as plans  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 FACE_NORM_PNG = ROOT / "references/textures/HMF_HED_PROMiranda_Face_Norm.png"
-PACK = dist_path(ROOT, "Miranda_over_Hila_v3.zip")
+PACK = dist_path(ROOT, "Miranda_over_Hila_v3.7z")
 PREFIX = "Miranda over Hila v3"
 
 

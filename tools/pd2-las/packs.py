@@ -6,7 +6,7 @@ thing in its own words, so adding or retiring a pack meant six edits and the one
 were missed only failed somewhere else. This is the table they are checked against
 (`tests/test_one_pack_table.py`): edit here first, then the view that disagrees fails.
 
-A pack is one `<name>.zip` in `dist/<group>/` with a `<name>.zip.sha256` beside it. Its
+A pack is one `<name>.7z` in `dist/<group>/` with a `<name>.7z.sha256` beside it. Its
 `builder` is the argv after the interpreter, run from the repository root; several packs
 may share one builder.
 """
@@ -19,7 +19,7 @@ from dataclasses import dataclass
 class Pack:
     """Where a pack lives and what rebuilds it."""
 
-    name: str                    # <name>.zip in dist/
+    name: str                    # <name>.7z in dist/
     group: str                   # dist/<group>/
     make: str                    # make -sC tools/pd2-las <make>
     builder: tuple[str, ...]     # argv after the interpreter, from the repo root
@@ -27,7 +27,7 @@ class Pack:
 
     @property
     def rel(self) -> str:
-        return f"dist/{self.group}/{self.name}.zip"
+        return f"dist/{self.group}/{self.name}.7z"
 
 
 PACKS: dict[str, Pack] = {
@@ -60,12 +60,9 @@ PACKS: dict[str, Pack] = {
         Pack("Head_Menu_Icons", "Icons", "head_icons",
              ("tools/build_head_menu_icons.py",),
              "the owner-edited blackmarket menu icons of the three head packs, unpacked as standalone 128x128 .dds files"),
-        Pack("InGameFolder_Assets", "InGameFolder", "ingame_folder",
+        Pack("InGameFolder", "InGameFolder", "ingame_folder",
              ("tools/build_ingame_folder.py",),
-             "root-install asset bundle: four mod_overrides replacements plus the Bunny forearm fix under mods/"),
-        Pack("InGameFolder_VO", "InGameFolder", "ingame_folder",
-             ("tools/build_ingame_folder.py",),
-             "root-install voice bundle: Arivus, Geralt and Miranda packs under mods/; extract beside InGameFolder_Assets"),
+             "one root-install archive: the four mod_overrides assets, the three VO packs and the Bunny forearm fix under mods/"),
     )
 }
 

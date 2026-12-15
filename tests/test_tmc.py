@@ -1,7 +1,7 @@
 """Tests for the DOAXVV ``.TMC`` reader (Honoka "Secret Report" outfit).
 
 The TMC lives inside the tracked third-party source archive
-``references/templates/Outfit for Honoka-109-1-1-1628020933.zip`` and is extracted to a
+``references/templates/Outfit for Honoka-109-1-1-1628020933.7z`` and is extracted to a
 ``tmp_path`` once per session. The reader must:
 
 * decode the per-mesh skin palettes inline in the ``WGT_*`` ``NodeLay``
@@ -13,6 +13,7 @@ The TMC lives inside the tracked third-party source archive
 """
 import sys
 import zipfile
+import packio  # noqa: E402
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +22,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 
-ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.zip"
+ZIP = REPO / "references" / "templates" / "Outfit for Honoka-109-1-1-1628020933.7z"
 TMC_NAME = "Honoka_DOAXVV_Secret_Report.TMC"
 
 
@@ -30,7 +31,7 @@ def tmc_path(tmp_path_factory):
     if not ZIP.is_file():
         pytest.skip("Honoka TMC source archive is not present")
     dst = tmp_path_factory.mktemp("honoka") / TMC_NAME
-    with zipfile.ZipFile(ZIP) as z:
+    with packio.open(ZIP) as z:
         dst.write_bytes(z.read(TMC_NAME))
     return dst
 

@@ -4,7 +4,7 @@ Original upload, archived without alteration: a character-menu frame of the `Mir
 head over Hila in the `OfficeSuite_over_Bunny` outfit — the white blouse, black blazer, brooch
 and chain are the outfit, and the head, hair, lashes and eyes are this pack's.
 
-Pack: `dist/Miranda/Miranda_over_Hila_v2.zip` (D124 Blender-sculpted head with D125 skin-tone
+Pack: `dist/Miranda/Miranda_over_Hila_v2.7z` (D124 Blender-sculpted head with D125 skin-tone
 match to Honoka's `L_3.dds` and radial neck/collar hair clearance). The installed bytes were not
 hash-verified from the screenshot; the frame shows both D125 fixes in game — Miranda's face and
 neck match Honoka's chest skin tone, and the wavy hair drapes cleanly outside the white collar on

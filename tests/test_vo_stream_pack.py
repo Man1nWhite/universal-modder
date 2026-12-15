@@ -20,6 +20,8 @@ import zipfile
 from dataclasses import replace
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,7 +134,7 @@ def _vanilla_ids(cfg):
 
 
 def _pack_rows(cfg, name):
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         return list(csv.DictReader(
             z.read(f"{cfg.install}/{name}").decode("utf-8").splitlines()))
 
@@ -276,7 +278,7 @@ def test_the_pack_holds_one_stream_per_id_except_the_vorbis_removed_and_vanilla_
     vorbis = set(stream.load_vorbis_ids(cfg))
     removed_ids = _removed_ids(cfg)
     vanilla_ids = _vanilla_ids(cfg)
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         names = z.namelist()
     folder = f"{cfg.install}/{cfg.bank}"
     streams = [n for n in names if n.startswith(folder)]
@@ -322,7 +324,7 @@ def test_every_stream_is_mono_ima_adpcm_at_44100_in_whole_blocks(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         for name in [n for n in z.namelist() if n.endswith(".stream")]:
             blob = z.read(name)
             channels, rate, data = wwise_ima.read(blob)
@@ -336,7 +338,7 @@ def test_the_manifest_in_the_pack_agrees_with_what_is_in_it(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         rows = list(csv.DictReader(
             z.read(f"{cfg.install}/{cfg.manifest_name}").decode("utf-8").splitlines()))
         folder = f"{cfg.install}/{cfg.bank}"
@@ -358,7 +360,7 @@ def test_the_pack_writes_no_vorbis_and_no_other_bank(mod):
         pytest.skip("dist/ is absent from this sandbox snapshot")
     allowed = (f"{cfg.install}/{cfg.bank}",
                *(f"{cfg.install}/{eb.bank}" for eb in cfg.extra_banks))
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         names = z.namelist()
         for name in [n for n in names if n.endswith(".stream")]:
             blob = z.read(name)
@@ -373,7 +375,7 @@ def test_the_folder_says_what_it_is_to_the_loader_and_to_blt(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         root = ET.fromstring(z.read(f"{cfg.install}/main.xml"))
         assert root.tag == "mod" and root.get("name") == cfg.install
         meta = json.loads(z.read(f"{cfg.install}/mod.txt"))
@@ -385,7 +387,7 @@ def test_the_stream_pack_carries_its_own_map(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         names = z.namelist()
     assert any(n.endswith(cfg.manifest_name) for n in names), names[:5]
     for eb in cfg.extra_banks:
@@ -402,7 +404,7 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     assert len(cfg.extra_banks) == 1
     eb = cfg.extra_banks[0]
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         rows = list(csv.DictReader(
             z.read(f"{cfg.install}/{eb.manifest_name}").decode("utf-8").splitlines()))
         folder = f"{cfg.install}/{eb.bank}"
@@ -515,7 +517,7 @@ def _minimal_stream_cfg(tmp_path, ledger_rows=None):
         w.writerows(rows)
     return replace(CONFIGS["hila"], ledger_csv=ledger_csv, source_dir=tmp_path,
                    extra_banks=(),
-                   out_zip=tmp_path / "pack.zip",
+                   out_zip=tmp_path / "pack.7z",
                    install="mod", bank="soundbanks/streamed/test", manifest_name="manifest.csv",
                    render_mod_txt=lambda: "mod", render_main_xml=lambda: "<mod/>",
                    render_readme=lambda *args: "readme")
@@ -569,7 +571,7 @@ def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeyp
     monkeypatch.setattr(stream.wwise_ima, "read", lambda blob: (1, stream.wwise_ima.SAMPLE_RATE, b"\0\0"))
     stats = stream.build(cfg, source_dir=source)
     assert stats["streams"] == 1
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         assert "mod/soundbanks/streamed/test/1.stream" in z.namelist()
 
 
@@ -692,7 +694,7 @@ def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
         assert row["category"] == "civ.watch" and row["slot_event_ids"] == "g27"
         assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.watch.")
         assert "Watch the civilians" in row["sheet_text"]
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         prefix = f"{cfg.install}/"
         root = ET.fromstring(z.read(prefix + "main.xml"))
         redirects = {(r.get("id"), r.get("to"), r.get("prefix"))
@@ -716,7 +718,7 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         "assault.retreat", "civ.watch", "mark.cloaker",
         "mark.dozer", "mark.shield", "mark.sniper", "mark.taser",
     ]
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with packio.open(cfg.out_zip) as z:
         names = set(z.namelist())
         lua_path = f"{cfg.install}/hooks/beardlib_sound_fix.lua"
         assert lua_path in names
@@ -744,10 +746,10 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
             want = [gid] if n_takes == 1 else [f"{gid}_{i}" for i in range(1, n_takes + 1)]
             assert [c.get("id") for c in rnd.findall("sound")] == want, gid
         redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in sounds_el.findall("redirect")]
-        assert len(redirects) == 12
+        assert len(redirects) == 13
         assert all(prefix == "rb21" for _ev, _to, prefix in redirects)
         assert all(to in sounds or to in groups for _ev, to, _p in redirects)
-        assert len({ev for ev, _to, _p in redirects}) == 12
+        assert len({ev for ev, _to, _p in redirects}) == 13
         assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
         # D151: Geralt's take rows are the ledger's BeardLib lives, no takes table

@@ -2,14 +2,14 @@
 """Pack OfficeSuite over the vanilla Hop to It (`bunny`) outfit as a native `mod_overrides` zip.
 
     .venv/bin/python tools/pd2-las/build_bunny_body_mod.py
-    .venv/bin/python tools/pd2-las/build_bunny_body_mod.py --out build/OfficeSuite_over_Bunny.zip
+    .venv/bin/python tools/pd2-las/build_bunny_body_mod.py --out build/OfficeSuite_over_Bunny.7z
 
 Reads the OfficeSuite body — the 5% slim DOAXVV Honoka "Secret Report" outfit with the
 D70 palm cut and the D75 ``ForeArmRoll`` wrist twist — which it builds itself through
 ``build_honoko2_dae.py`` into ``build/honoko2/dist/OfficeSuite.zip`` when that intermediate
 is not on disk (the LAS pack it used to ship was retired on 2026-11-28, D103), and
 ``references/templates/ccmt_acc_bunny.7z`` (the vanilla ``player_styles.bunny``
-units), and emits ``dist/Miranda/OfficeSuite_over_Bunny.zip`` for installation in
+units), and emits ``dist/Miranda/OfficeSuite_over_Bunny.7z`` for installation in
 ``PAYDAY 2\\assets\\mod_overrides\\`` without BeardLib or Legendary Armour Skins. A bundled SuperBLT companion disables
 the vanilla glove forearm adapter for Bunny; install it separately in ``mods/``.
 
@@ -65,7 +65,9 @@ import diesel_model as dm  # noqa: E402
 import hila_texture_atlas as hta  # noqa: E402
 import tangents  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
-from las_outfit_pack import zip_bytes  # noqa: E402
+if str(HERE.parent) not in sys.path:
+    sys.path.insert(0, str(HERE.parent))
+import packio  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 #: `build/honoko2/dist/OfficeSuite.zip`, written by `build_honoko2_dae.py`. It used to be a
@@ -74,7 +76,7 @@ from pack_checksum import write_pack_checksum  # noqa: E402
 DEFAULT_SOURCE = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 DEFAULT_BUNNY_ARCHIVE = ROOT / "references/templates/ccmt_acc_bunny.7z"
 DEFAULT_CACHE = ROOT / "build/pd2-las/ccmt_acc_bunny"
-DEFAULT_OUT = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
+DEFAULT_OUT = dist_path(ROOT, "OfficeSuite_over_Bunny.7z")
 
 MOD_PREFIX = "OfficeSuite over Bunny"
 COMPANION = "OfficeSuite Bunny Forearm Fix"
@@ -814,7 +816,7 @@ def build_members(
     fps_report: dict[str, Any] | None = None,
     seam_report: dict[str, Any] | None = None,
 ) -> dict[str, bytes]:
-    """Build all zip entries for ``OfficeSuite_over_Bunny.zip``.
+    """Build all zip entries for ``OfficeSuite_over_Bunny.7z``.
 
     ``fps_report``, when given, receives what `trim_fps_arms` took off the first-person arms;
     ``seam_report`` likewise receives what `stitch_center_seam` snapped (D136).
@@ -912,7 +914,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--work-dir", type=Path, default=DEFAULT_CACHE,
                     help="extraction cache directory (default: build/pd2-las/ccmt_acc_bunny)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT,
-                    help="output zip path (default: dist/Miranda/OfficeSuite_over_Bunny.zip)")
+                    help="output zip path (default: dist/Miranda/OfficeSuite_over_Bunny.7z)")
     args = ap.parse_args(argv)
     determinism.enter(__file__)
 
@@ -936,9 +938,10 @@ def main(argv: list[str] | None = None) -> int:
               f"{trim['verts_before']} -> {trim['verts_after']} vertices, "
               f"{trim['verts_rebound']} rebound to the arm, "
               f"{len(trim['bones_dropped'])} torso bones out of the palette")
-    raw = zip_bytes([(name, files[name]) for name in sorted(files)], stamp=STAMP)
+    entries = [(name, files[name]) for name in sorted(files)]
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes(raw)
+    packio.write_archive(args.out, entries, mtime=packio.mtime_of(STAMP))
+    raw = args.out.read_bytes()
     out_resolved = args.out.resolve()
     # write_pack_checksum already picks the portable basename-only sidecar when the
     # pack is outside ROOT/dist; passing None here used to crash on repo.resolve().

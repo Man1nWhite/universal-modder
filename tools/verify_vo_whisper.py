@@ -9,10 +9,10 @@ with Whisper, and compares the transcript to the slot's ``cut_line`` / ``clip_te
 
 Two pack types (``--pack-type``), one report shape:
 
-- ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
+- ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.7z`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
   in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/big_table_hila.csv``.
-- ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
+- ``geralt``: ``Geralt_VO_over_Rust.7z`` — one Ogg Vorbis take per row (plus
   ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
   ``voice_lines_vox/big_table_rust.csv``.
 
@@ -48,6 +48,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+import packio  # noqa: E402
 
 # The Whisper small (CTranslate2 int8) weights, split into four npm tarballs.
 # Pinned by version; the joined model.bin is verified against MODEL_SHA256.
@@ -188,7 +191,7 @@ def iter_clips(pack_type: str, pack: Path):
     ``rows`` are the manifest rows sharing this exact audio (one per id for hila,
     one per take for geralt); ``key`` selects their takes-table row.
     """
-    with zipfile.ZipFile(pack) as z:
+    with packio.open(pack) as z:
         names = z.namelist()
         if pack_type in ("hila", "hila_mission"):
             sys.path[:0] = [str(ROOT / "tools" / "pd2-las")]

@@ -13,7 +13,7 @@ Provides:
 
 The retired L4D2, ME2 Romance, and Geralt v1 builders that originally lived in this module were
 removed in the repository prune (D115, D120). All packages use fixed `2020-01-01 00:00:00` zip
-timestamps via `las_outfit_pack.zip_bytes` so builds are byte-reproducible.
+timestamps via `packio.archive_bytes` (LZMA2 preset 9) so builds are byte-reproducible.
 """
 from __future__ import annotations
 
@@ -32,20 +32,21 @@ ROOT = Path(__file__).resolve().parent.parent
 #: Derived archive trees under build/ are reused only while the input archive
 #: and all previously extracted files still match their recorded hashes.
 EXTRACT_DIR = ROOT / "build" / "head-mods"
+sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 
 import archive_cache  # noqa: E402
 import dds  # noqa: E402
 import diesel_model as dm  # noqa: E402
-import las_outfit_pack  # noqa: E402
+import packio  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 #: The 128-byte uncompressed BGRA8 128x128 DDS header used for character icons (D91).
 ICON_HEADER = ROOT / "references" / "textures" / "icon_header_128x128_bgra8.dds"
 #: The owner's edited menu icons of the three head packs (D141); `Miranda_over_Hila_v2`
 #: still composes its icon from the atlas, under ICON_HEADER.
-EDITED_ICONS = ROOT / "references" / "textures" / "Head_Menu_Icons_Edited.zip"
+EDITED_ICONS = ROOT / "references" / "textures" / "Head_Menu_Icons_Edited.7z"
 
 WILD_UNIT_DIR = "units/pd2_dlc_wild/characters/npc_criminals_wild_1"
 WILD_ICON_PATH = "guis/dlcs/wild/textures/pd2/blackmarket/icons/characters/wild.texture"
@@ -939,11 +940,11 @@ def edited_icon_dds(name: str) -> bytes:
     The archive's members are raw DDS buffers — single-level 128x128 DXT5 — so the
     pack ships the owner's file byte for byte, the same bytes `Head_Menu_Icons` bundles.
     """
-    with zipfile.ZipFile(EDITED_ICONS) as zf:
-        try:
-            icon = zf.read(name)
-        except KeyError as error:
-            raise SystemExit(f"{EDITED_ICONS.relative_to(ROOT)} has no {name}") from error
+    icons = packio.read_archive(EDITED_ICONS)
+    try:
+        icon = icons[name]
+    except KeyError as error:
+        raise SystemExit(f"{EDITED_ICONS.relative_to(ROOT)} has no {name}") from error
     if icon[:4] != b"DDS ":
         raise SystemExit(f"{name} in {EDITED_ICONS.relative_to(ROOT)} is not a DDS file")
     return icon
@@ -1015,7 +1016,7 @@ def render_head_portrait(
 
 
 def write_deterministic_zip(files: dict[str, bytes], out_zip_paths: list[Path]) -> None:
-    raw = las_outfit_pack.zip_bytes((name, files[name]) for name in sorted(files))
+    raw = packio.archive_bytes((name, files[name]) for name in sorted(files))
     for zp in out_zip_paths:
         zp.parent.mkdir(parents=True, exist_ok=True)
         zp.write_bytes(raw)
@@ -1116,15 +1117,15 @@ def build_arivus_hoxton_mod(
     suit_model = patch_suit_model(suit_bytes(f"{SUIT_UNIT_STEM}.model"), packed_suit_head)
     suit_menu_model = patch_suit_model(suit_bytes(f"{SUIT_MENU_STEM}.model"), packed_suit_head)
 
-    fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
-    with zipfile.ZipFile(fps_zip) as zf:
-        chill_model = patch_suit_model(
-            zf.read(f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/npc_criminals_suit_chill.model"),
-            packed_chill_head,
-        )
-        chill_mtr = patch_old_hoxton_material_config(
-            zf.read(f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/mtr_old_hoxton.material_config")
-        )
+    fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.7z"
+    fps = packio.read_archive(fps_zip)
+    chill_model = patch_suit_model(
+        fps[f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/npc_criminals_suit_chill.model"],
+        packed_chill_head,
+    )
+    chill_mtr = patch_old_hoxton_material_config(
+        fps[f"{FPS_GLOVES_ZIP_PREFIX}{CHILL_UNIT_DIR}/mtr_old_hoxton.material_config"]
+    )
 
     files: dict[str, bytes] = {
         f"{prefix}/{OLD_HOXTON_ICON_PATH}": icon_dds,

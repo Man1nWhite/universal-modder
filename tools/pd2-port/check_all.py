@@ -27,6 +27,8 @@ import zipfile
 from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
+_dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import packio  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -96,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         if pack.is_file():
             has_models = True
             try:
-                with zipfile.ZipFile(pack) as zf:
+                with packio.open(pack) as zf:
                     has_models = any(n.endswith(".model") for n in zf.namelist())
             except zipfile.BadZipFile:
                 has_models = True

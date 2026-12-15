@@ -88,17 +88,17 @@ def write_pack_checksum(pack: Path, repo: Path) -> str:
 def distribution_zips(root: Path, recorded: Iterable[str] = ()) -> list[str]:
     """Inventory both halves, optionally including paths already recorded by git.
 
-    Returns sorted, deduplicated ZIP paths. Validates that every ZIP has a
+    Returns sorted, deduplicated `.7z` paths. Validates that every archive has a
     matching .sha256 sidecar and vice versa, with distinct error messages
     for missing vs orphan sidecars to aid debugging.
     """
     paths = set(recorded)
     if (root / "dist").is_dir():
         paths.update(p.relative_to(root).as_posix() for p in (root / "dist").rglob("*") if p.is_file())
-    zips = sorted({rel for rel in paths if rel.endswith(".zip")})
+    zips = sorted({rel for rel in paths if rel.endswith(".7z")})
     # Deduplicate sidecar check: normalize recorded paths to avoid double counting
     missing = [rel for rel in zips if not (root / rel).is_file() or not sidecar_path(root / rel).is_file()]
-    orphan = sorted(rel for rel in paths if rel.endswith(".zip.sha256") and rel.removesuffix(".sha256") not in paths and rel.removesuffix(".sha256") not in zips)
+    orphan = sorted(rel for rel in paths if rel.endswith(".7z.sha256") and rel.removesuffix(".sha256") not in paths and rel.removesuffix(".sha256") not in zips)
     if missing or orphan:
         details = []
         if missing:

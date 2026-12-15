@@ -41,6 +41,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(Path(__file__).resolve().parents[2] / "tools") not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import packio  # noqa: E402
 
 import vtf as vtfmod  # noqa: E402
 from gma import VTX_SUFFIXES, GmaArchive, GmaError  # noqa: E402
@@ -105,7 +108,7 @@ def open_container(path: Path) -> _Container:
         arc = VpkArchive(path.read_bytes(), name=str(path))
         return _Container([e.path for e in arc.entries], arc.read, str(path))
     if kind == "zip":
-        with zipfile.ZipFile(path) as zf:
+        with packio.open(path) as zf:
             names = [n for n in zf.namelist() if not n.endswith("/")]
             inner = [n for n in names if n.lower().endswith((".gma", ".vpk"))]
             if len(inner) == 1:
@@ -245,7 +248,7 @@ def _read_meta(read, names: list[str]) -> dict:
 
 def open_nested(zip_path: Path, inner: str) -> _Container:
     """Open the single `.gma`/`.vpk` member of a zip without unpacking to disk."""
-    with zipfile.ZipFile(zip_path) as zf:
+    with packio.open(zip_path) as zf:
         data = zf.read(inner)
     if inner.lower().endswith(".gma"):
         arc = GmaArchive(data, name=f"{zip_path}!{inner}")

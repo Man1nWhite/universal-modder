@@ -63,13 +63,13 @@ voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian id-keyed Wwise .stream voi
 voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
-# Reads only the tracked reference archive (references/textures/Head_Menu_Icons_Edited.zip),
+# Reads only the tracked reference archive (references/textures/Head_Menu_Icons_Edited.7z),
 # so it needs no ordering beside the other builders.
 head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of the three head packs as .dds -> dist/Icons/
 	$(call BUILD,tools/build_head_menu_icons.py)
 
 # Repackages the tracked assets and voice packs into two root-install archives.
-ingame_folder:  ## InGameFolder_Assets + InGameFolder_VO: two root-install archives under dist/InGameFolder/
+ingame_folder:  ## InGameFolder: one root-install archive under dist/InGameFolder/
 	$(call BUILD,tools/build_ingame_folder.py)
 
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/

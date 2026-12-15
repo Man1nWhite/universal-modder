@@ -20,6 +20,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import packio  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
@@ -157,7 +159,7 @@ def test_the_sheet_rows_carry_only_the_sheet_record():
 
 def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     """The Hila pack is dealt by this ledger: the shipped manifests are the oracle."""
-    with zipfile.ZipFile(ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip") as zf:
+    with packio.open(ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z") as zf:
         def manifest(name: str) -> dict[str, dict]:
             text = zf.read(f"Miranda Lawson VO over Hila Stream/{name}").decode("utf-8")
             return {r["hila_id"]: r for r in csv.DictReader(io.StringIO(text))}
@@ -220,7 +222,7 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
 
 
 def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
-    with zipfile.ZipFile(ROOT / "dist/Geralt/Geralt_VO_over_Rust.zip") as zf:
+    with packio.open(ROOT / "dist/Geralt/Geralt_VO_over_Rust.7z") as zf:
         xml = zf.read("Geralt VO over Rust/main.xml").decode("utf-8")
         oggs = {n.rsplit("/", 1)[-1] for n in zf.namelist() if n.endswith(".ogg")}
 

@@ -46,15 +46,15 @@ def test_fresh_inventory_fails_for_missing_sidecar_before_build(fresh_checkout):
     fresh, tmp_path = fresh_checkout
     dist = tmp_path / "dist" / "character"
     dist.mkdir(parents=True)
-    pack = dist / "pack.zip"
+    pack = dist / "pack.7z"
     pack.write_bytes(b"zip")
     with pytest.raises(SystemExit, match="incomplete ZIP/checksum inventory"):
         fresh.tracked_zips()
     Path(str(pack) + ".sha256").write_text("digest")
-    assert fresh.tracked_zips() == ["dist/character/pack.zip"]
+    assert fresh.tracked_zips() == ["dist/character/pack.7z"]
     subprocess.run(["git", "add", "dist"], cwd=tmp_path, check=True)
     Path(str(pack) + ".sha256").unlink()
-    with pytest.raises(SystemExit, match="pack.zip"):
+    with pytest.raises(SystemExit, match="pack.7z"):
         fresh.tracked_zips()
 
 
@@ -63,9 +63,9 @@ def fresh_builder(fresh_checkout, monkeypatch):
     from pack_checksum import write_checksum
 
     fresh, root = fresh_checkout
-    built_rel = Path("dist/Geralt/Geralt_Armor_over_Rust.zip")
+    built_rel = Path("dist/Geralt/Geralt_Armor_over_Rust.7z")
     # any other tracked pack: the point is that a subset build keeps it as an input
-    dep_rel = Path("dist/Miranda/OfficeSuite_over_Bunny.zip")
+    dep_rel = Path("dist/Miranda/OfficeSuite_over_Bunny.7z")
     for rel in (built_rel, dep_rel):
         pack = root / rel
         pack.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +99,7 @@ def test_fresh_subset_keeps_the_other_packs_as_inputs(fresh_builder, capsys):
 import hashlib
 from pathlib import Path
 out = Path({output.as_posix()!r})
-sidecar = out.with_suffix('.zip.sha256')
+sidecar = out.with_suffix('.7z.sha256')
 assert not out.exists() and not sidecar.exists()
 out.parent.mkdir(parents=True, exist_ok=True)
 raw = Path({dependency.as_posix()!r}).read_bytes()

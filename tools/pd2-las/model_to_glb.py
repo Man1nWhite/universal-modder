@@ -54,7 +54,7 @@ oracle, ``runtime_verified`` stays false. Ad-hoc exports go under ``build/``
 (`AGENTS.md`, "What you ship", D74).
 
     # a pack: every .model inside, plus every .texture it references
-    .venv/bin/python tools/pd2-las/model_to_glb.py dist/Arivus/Arivus_over_Hoxton_v2.zip --all-textures
+    .venv/bin/python tools/pd2-las/model_to_glb.py dist/Arivus/Arivus_over_Hoxton_v2.7z --all-textures
 
     # one unit with its textures found two directories up
     .venv/bin/python tools/pd2-las/model_to_glb.py path/to/npc_criminals_suit_1.model \\
@@ -82,6 +82,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+if str(Path(__file__).resolve().parents[2] / "tools") not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import packio  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import tmc_export  # noqa: E402  (the tree's one glTF binary writer)
 
@@ -123,8 +126,8 @@ class Source:
         self.path = Path(path)
         self._zip: zipfile.ZipFile | None = None
         self._files: dict[str, str] = {}          # lower-case rel path -> key
-        if self.path.is_file() and self.path.suffix.lower() == ".zip":
-            self._zip = zipfile.ZipFile(self.path)
+        if self.path.is_file() and self.path.suffix.lower() in (".zip", ".7z"):
+            self._zip = packio.open(self.path)
             for n in self._zip.namelist():
                 if not n.endswith("/"):
                     self._files[n.lower()] = n

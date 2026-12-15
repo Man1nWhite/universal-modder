@@ -28,14 +28,16 @@ import shutil
 import subprocess
 import sys
 import time
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PY = REPO / ".venv" / "bin" / "python"
+sys.path.insert(0, str(HERE.parent))  # tools/ for packio
 sys.path.insert(0, str(HERE))
 
+import packio  # noqa: E402
+import py7zr  # noqa: E402
 import determinism  # noqa: E402
 from pack_checksum import distribution_zips, sha256_file, verify_checksum  # noqa: E402
 from status import head_paths, target as make_target  # noqa: E402
@@ -276,8 +278,7 @@ def run_builders(
 
 
 def _members(path: Path) -> dict:
-    with zipfile.ZipFile(path) as z:
-        return {info.filename.split("/", 1)[-1]: z.read(info) for info in z.infolist() if not info.is_dir()}
+    return {name.split("/", 1)[-1]: data for name, data in packio.read_archive(path).items()}
 
 
 def _count(a: bytes, b: bytes) -> int:
@@ -405,8 +406,8 @@ def check(args) -> int:
     for rel in different:
         try:
             explanations = explain(REPO / rel, tree / rel)
-        except zipfile.BadZipFile as error:
-            explanations = [f"not a readable ZIP: {error}"]
+        except (py7zr.exceptions.Bad7zFile, EOFError) as error:
+            explanations = [f"not a readable archive: {error}"]
         for line in explanations:
             details.append(f"{Path(rel).name}: {line}")
     for line in details:

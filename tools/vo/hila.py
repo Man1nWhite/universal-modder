@@ -44,7 +44,7 @@ FORBIDDEN = re.compile(r"\b(?:shepard|commander|commando|thermal clips?)\b", re.
 
 INSTALL = "Miranda Lawson VO over Hila Stream"
 BANK = "soundbanks/streamed/regular_vox"
-DEFAULT_OUT = ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip"
+DEFAULT_OUT = ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z"
 ZIP_DATE = (2026, 11, 25, 0, 0, 0)
 
 # Filename stems that actually sound like the slot (ME2/3 scene), not spreadsheet hints.

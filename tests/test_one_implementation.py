@@ -9,7 +9,6 @@ from __future__ import annotations
 import ast
 import re
 import sys
-import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -18,6 +17,7 @@ for directory in (PORT, LAS):
     if str(directory) not in sys.path:
         sys.path.insert(0, str(directory))
 
+import packio  # noqa: E402
 import diesel_model  # noqa: E402
 import dmodel  # noqa: E402
 import extract_2b  # noqa: E402
@@ -104,8 +104,8 @@ def _strings(path: Path) -> str:
 
 
 def _pack(name: str) -> dict:
-    with zipfile.ZipFile(dist_path(REPO, f"{name}.zip")) as z:
-        return {info.filename: z.read(info) for info in z.infolist()}
+    import packio
+    return packio.read_archive(dist_path(REPO, f"{name}.7z"))
 
 
 def test_the_registration_files_have_one_writer():
@@ -125,7 +125,7 @@ def test_the_registration_files_have_one_writer():
 
 
 def test_that_writer_gives_each_tracked_pack_its_files():
-    """Every model pack zip in dist/ is written byte-for-byte by `las_outfit_pack.zip_bytes`."""
+    """Every model pack in dist/ is written byte-for-byte by `packio.archive_bytes`."""
     import build_honoko2_dae
     import las_outfit_pack as writer
 
@@ -138,7 +138,7 @@ def test_that_writer_gives_each_tracked_pack_its_files():
             assert spec.item_id in writer.render_glove_adapter_lua(told.item_id, told.display_name)
     for name in ("OfficeSuite_over_Bunny", "Arivus_over_Hoxton_v2",
                  "Geralt_Armor_over_Rust", "Miranda_over_Hila_v2"):
-        assert writer.zip_bytes(_pack(name).items()) == dist_path(REPO, f"{name}.zip").read_bytes(), name
+        assert packio.archive_bytes(_pack(name).items()) == dist_path(REPO, f"{name}.7z").read_bytes(), name
 
 
 def test_the_flag_follows_whether_the_pack_has_a_head():

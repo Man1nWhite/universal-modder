@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build `Miranda_over_Hila_v2.zip`: the owner's Blender-sculpted Miranda head over Hila (D124).
+"""Build `Miranda_over_Hila_v2.7z`: the owner's Blender-sculpted Miranda head over Hila (D124).
 
 Two junction fixes ride along (D137, from the 2026-12-05 captures of this head over
 `OfficeSuite_over_Bunny`): `level_neck_tone` flattens the neck diffuse's darkening toward
@@ -7,7 +7,7 @@ the jaw against its own z 157..162 reference, and `upright_neck_normals` levels 
 throat normals' downward tilt, so the neck meets the body's chest without a tone or
 shading step. The sculpt's positions are never moved.
 
-    make -sC tools/pd2-las miranda_v2       # writes dist/Miranda/Miranda_over_Hila_v2.zip
+    make -sC tools/pd2-las miranda_v2       # writes dist/Miranda/Miranda_over_Hila_v2.7z
     .venv/bin/python tools/build_miranda_v2_mod.py --check   # ... and fails if bytes move
 
 Reads the owner's Blender scene (`references/characters/Miranda.blend`) through the
@@ -45,12 +45,12 @@ from dist_paths import dist_path  # noqa: E402
 
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 L3_DDS = ROOT / "references/honoka/L_3.dds"
-PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
+PACK = dist_path(ROOT, "Miranda_over_Hila_v2.7z")
 PREFIX = "Miranda over Hila v2"
 
 # Outer radial envelope (cm around XY=(0, 4.5)) of OfficeSuite_over_Bunny's shirt collar
 # + vanilla ecp_female's g_body collar across Z=148..167.5 (14 x 32 angular sectors).
-# Kept inline so miranda_v2 builds independently of OfficeSuite_over_Bunny.zip in `fresh`.
+# Kept inline so miranda_v2 builds independently of OfficeSuite_over_Bunny.7z in `fresh`.
 _COLLAR_CENTER_XY = (0.0, 4.5)
 _COLLAR_Z = (
     148.0, 149.5, 151.0, 152.5, 154.0, 155.5, 157.0,

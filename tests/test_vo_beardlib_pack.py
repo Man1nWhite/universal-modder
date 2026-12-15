@@ -2,7 +2,7 @@
 
 Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, and
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
-against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
+against the shipped `dist/Geralt/Geralt_VO_over_Rust.7z` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
   1. All 196 routable MP3 takes from `references/voice/Geralt/` ship as trimmed mono 44.1 kHz
      Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups (2 of the 197 ledger rows
@@ -27,6 +27,8 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+
+import packio  # noqa: E402
 
 import pytest
 
@@ -70,7 +72,7 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     assert len(ids) == 8
     assert all(r["route"] == "beardlib" and r["sound_id"] == "geralt_cop_kneel"
                for r in ids)
-    with zipfile.ZipFile(CFG.out_zip) as z:
+    with packio.open(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
         assert FOLDER + "voicelines/cop_kneel.ogg" in z.namelist()
         for ev in ("l02x_sin", "l02x_plu"):
@@ -451,7 +453,7 @@ def test_shipped_pack_contains_trimmed_mono_44k1_vorbis_oggs_and_zero_streams(mo
     folder = cfg.mod_folder + "/"
 
     ff = clips.ffmpeg_bin()
-    with zipfile.ZipFile(pack_path) as zf:
+    with packio.open(pack_path) as zf:
         names = set(zf.namelist())
         assert f"{folder}main.xml" in names
         assert f"{folder}mod.txt" in names
@@ -499,7 +501,7 @@ def _boot_beardlib_sound_vm(
 ) -> tuple[object, str]:
     """Boot LuaJIT with verbatim BeardLib 5.2.0 sound classes and load shipped `main.xml`."""
     pack_path = CFG.out_zip
-    with zipfile.ZipFile(pack_path) as zf:
+    with packio.open(pack_path) as zf:
         xml_text = zf.read(f"{FOLDER}main.xml").decode("utf-8")
         fix_lua = zf.read(f"{FOLDER}hooks/beardlib_sound_fix.lua").decode("utf-8")
         ogg_members = [n for n in zf.namelist() if n.endswith(".ogg")]

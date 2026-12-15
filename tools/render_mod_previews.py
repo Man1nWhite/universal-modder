@@ -29,6 +29,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "pd2-las"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tools/ for packio
+import packio  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 import numpy as np
@@ -389,11 +391,11 @@ def _parts_from_model_with_matcfg(
 
 
 def load_bunny_body_parts(zip_path: Path) -> tuple[list, list, Image.Image]:
-    """Load TPP body, FPS arms, and outfit icon from `OfficeSuite_over_Bunny.zip`."""
+    """Load TPP body, FPS arms, and outfit icon from `OfficeSuite_over_Bunny.7z`."""
     tag = "OfficeSuite over Bunny"
     unit_root = f"{tag}/units/pd2_dlc_ccmt/characters/ccmt_acc_bunny"
     tex_cache: dict[str, np.ndarray] = {}
-    with zipfile.ZipFile(zip_path) as zf:
+    with packio.open(zip_path) as zf:
         mf_tpp = dm.ModelFile.read(
             zf.read(f"{unit_root}/ccmt_acc_bunny_female_average/ccmt_acc_bunny_female_average.model")
         )
@@ -527,17 +529,17 @@ def render_bunny_posed_audit_sheet(
     """Six-panel verification sheet: heister collar, posed LBS, 1-weight shadow, normal relief, glove cuff, FPS alignment."""
     from build_bunny_body_mod import FPS_UNIT, MOD_PREFIX, UNIT_ROOT, ensure_bunny_extracted
 
-    with zipfile.ZipFile(office_zip) as zos:
+    with packio.open(office_zip) as zos:
         mf_os = dm.ModelFile.read(zos.read("OfficeSuite/assets/units/officesuite/skins/officesuite/officesuite.model"))
     hl_names = dm.decode_custom_hashlist(mf_os.by_type(dm.CUSTOM_HASHLIST)[0].payload)["names"]
     h2name = {dm.hash64(n): n for n in hl_names}
 
-    with zipfile.ZipFile(bunny_zip) as zb:
+    with packio.open(bunny_zip) as zb:
         df_atlas = np.asarray(Image.open(io.BytesIO(zb.read(f"{MOD_PREFIX}/{UNIT_ROOT}/acc_bunny_df.texture"))).convert("RGBA"))
         nm_atlas = np.asarray(Image.open(io.BytesIO(zb.read(f"{MOD_PREFIX}/{UNIT_ROOT}/acc_bunny_nm.texture"))).convert("RGBA"))
         mf_favg = dm.ModelFile.read(zb.read(f"{MOD_PREFIX}/{UNIT_ROOT}/ccmt_acc_bunny_female_average/ccmt_acc_bunny_female_average.model"))
 
-    with zipfile.ZipFile(head_zip) as zh:
+    with packio.open(head_zip) as zh:
         hpfx = zh.namelist()[0].split("/")[0]
         mf_hila = dm.ModelFile.read(zh.read(f"{hpfx}/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model"))
         h_df = np.asarray(Image.open(io.BytesIO(zh.read(f"{hpfx}/units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female_head_df.texture"))).convert("RGBA"))
@@ -598,9 +600,9 @@ def render_bunny_posed_audit_sheet(
     pert_n /= np.maximum(np.linalg.norm(pert_n, axis=1, keepdims=True), 1e-8)
     clay_tex = np.full((32, 32, 4), [220, 225, 235, 255], dtype=np.uint8)
 
-    with zipfile.ZipFile(ROOT / "references/templates/Heister - FPS Gloves in TPS 2.zip") as zg:
-        sy_name = next(n for n in zg.namelist() if n.endswith("npc_criminal_sydney.model") and "chill" not in n)
-        mf_sy = dm.ModelFile.read(zg.read(sy_name))
+    glove_members = packio.read_archive(ROOT / "references/templates/Heister - FPS Gloves in TPS 2.7z")
+    sy_name = next(n for n in glove_members if n.endswith("npc_criminal_sydney.model") and "chill" not in n)
+    mf_sy = dm.ModelFile.read(glove_members[sy_name])
     md_sy = next(
         dm.decode_model_data(s.payload) for s in mf_sy.by_type(dm.MODEL_DATA)
         if dm.decode_model_data(s.payload)["version"] != 6 and dm.decode_model_data(s.payload)["name_hash"] == dm.hash64("g_hands")
@@ -655,7 +657,7 @@ def render_bunny_posed_audit_sheet(
         canvas.paste(im, (c * W_cell, 58 + r * H_cell))
     add_header_and_badges(
         canvas,
-        "dist/Miranda/OfficeSuite_over_Bunny.zip — Collar, Posed LBS, Shadow, Normal-Map, Glove & FPS Audit",
+        "dist/Miranda/OfficeSuite_over_Bunny.7z — Collar, Posed LBS, Shadow, Normal-Map, Glove & FPS Audit",
         "Hila head seam | Posed 3-weight LBS & 1-weight s_body | DXT5nm tangent relief | Sydney glove cuff | FPS alignment vs vanilla bunny",
         icon_im,
     )
@@ -796,7 +798,7 @@ def _heister_parts_from_pack(
     same drawables through here.
     """
     zp = dist_path(ROOT, zip_name)
-    with zipfile.ZipFile(zp) as zf:
+    with packio.open(zp) as zf:
         prefix = [n.split("/")[0] for n in zf.namelist()][0]
         mbytes = zf.read(f"{prefix}/{model_rel}")
         head_df = np.asarray(Image.open(io.BytesIO(zf.read(f"{prefix}/{head_df_rel}"))).convert("RGBA"))
@@ -915,7 +917,7 @@ def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
     """The XPS head pack (D113): Geralt over Rust (v1 Miranda retired in D126)."""
     wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1"
     specs = (
-        ("geralt", "Geralt_Armor_over_Rust.zip", wild, ("wild", "wild"),
+        ("geralt", "Geralt_Armor_over_Rust.7z", wild, ("wild", "wild"),
          "Geralt_Armor_over_Rust — the XPS head over Rust (D113)",
          "Head only: Rust's body, collar and suit are the game's | Flat suit stand-in | Offline render",
          (186.0, 11.0), (97.5, 2.40)),
@@ -945,7 +947,7 @@ def render_miranda_v2_sheet(out_path: Path) -> Image.Image:
     """`Miranda_over_Hila_v2` preview sheet: portrait, 3/4, back collar/hair, full rig + icon."""
     ecp = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female"
     return render_heister_head_sheet(
-        "Miranda_over_Hila_v2.zip",
+        "Miranda_over_Hila_v2.7z",
         f"{ecp}.model",
         f"{ecp}_head_df.texture",
         f"{ecp}_head_df.texture",
@@ -967,13 +969,13 @@ def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
     parts, drawn by `rasterize_parts` from `old_hoxton_head_df.texture`. Returns the
     `Collar & Head 3/4 (32°)` panel for the complete `dist/` overview grid.
     """
-    zp = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
-    with zipfile.ZipFile(zp) as zf:
+    zp = dist_path(ROOT, "Arivus_over_Hoxton_v2.7z")
+    with packio.open(zp) as zf:
         prefix = [n.split("/")[0] for n in zf.namelist()][0]
         icon_im = decode_bgra_icon(
             zf.read(f"{prefix}/guis/textures/pd2/blackmarket/icons/characters/old_hoxton.texture")
         )
-    v2 = heister_head_parts("Arivus_over_Hoxton_v2.zip")
+    v2 = heister_head_parts("Arivus_over_Hoxton_v2.7z")
     W, H = 360, 480
     cameras = (
         (0.0, 173.8, 10.8, 135.0, 0.0, "Portrait Front (0°)"),
@@ -998,7 +1000,7 @@ def render_arivus_v2_sheet(out_path: Path) -> Image.Image:
         canvas.paste(image, (i * W, header))
     add_header_and_badges(
         canvas,
-        "dist/Arivus/Arivus_over_Hoxton_v2.zip — Old Hoxton Head Replacement (Arivus v2)",
+        "dist/Arivus/Arivus_over_Hoxton_v2.7z — Old Hoxton Head Replacement (Arivus v2)",
         "8,692 triangles (hair doubled) | crown re-sculpted from Blender scene | heist, menu & Safe House models | Offline preview",
         icon_im,
     )
@@ -1016,7 +1018,7 @@ def heister_head_parts(zip_name: str) -> list[tuple]:
     its materials are in a head pack, so those are stand-ins and the sheet says so.
     """
     zp = dist_path(ROOT, zip_name)
-    with zipfile.ZipFile(zp) as zf:
+    with packio.open(zp) as zf:
         prefix = [n.split("/")[0] for n in zf.namelist()][0]
         model_bytes = zf.read(f"{prefix}/units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_1.model")
         atlas = np.asarray(Image.open(io.BytesIO(
@@ -1173,10 +1175,10 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     tpp_bunny, fps_bunny, icon_bunny = load_bunny_body_parts(
-        dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
+        dist_path(ROOT, "OfficeSuite_over_Bunny.7z")
     )
     render_las_sheet(
-        "dist/Miranda/OfficeSuite_over_Bunny.zip — Native mod_overrides Outfit over Hop to It (bunny)",
+        "dist/Miranda/OfficeSuite_over_Bunny.7z — Native mod_overrides Outfit over Hop to It (bunny)",
         "Replaces all 5 third-person ccmt_acc_bunny_*.model variants + ccmt_acc_fps_bunny_male.model + bunny.texture icon | 4096x2048 BC3 6-tile atlas (D85), no BeardLib / LAS",
         tpp_bunny,
         fps_bunny,
@@ -1185,15 +1187,15 @@ def main(argv: list[str] | None = None) -> None:
         has_head=False,
     )
     render_fps_sheet(
-        "dist/Miranda/OfficeSuite_over_Bunny.zip — First-Person Arms (ccmt_acc_fps_bunny_male.model)",
+        "dist/Miranda/OfficeSuite_over_Bunny.7z — First-Person Arms (ccmt_acc_fps_bunny_male.model)",
         "Player, three-quarter, side and top-down views, auto-framed | shifted into the bunny FPS rig frame, inside co_box bounds",
         fps_bunny,
         target_for("36_OfficeSuite_over_Bunny_fps.png"),
     )
     render_bunny_posed_audit_sheet(
-        dist_path(ROOT, "OfficeSuite_over_Bunny.zip"),
+        dist_path(ROOT, "OfficeSuite_over_Bunny.7z"),
         office_body_zip(),
-        dist_path(ROOT, "Miranda_over_Hila_v2.zip"),
+        dist_path(ROOT, "Miranda_over_Hila_v2.7z"),
         tpp_bunny,
         fps_bunny,
         icon_bunny,

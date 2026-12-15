@@ -25,13 +25,13 @@ import hashlib
 import io
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 from xml.sax import saxutils
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
+import packio  # noqa: E402
 import wwise_ima  # noqa: E402
 
 from . import clips, geralt, ledger
@@ -137,16 +137,12 @@ def cut_clip(cfg: StreamMod, slot: str, pick: dict,
 
 
 def write_zip(out: Path, files: dict[str, bytes], zip_date: tuple) -> tuple[int, str]:
-    """The pack plus its `.sha256` sidecar: sorted names, one pinned date, level 9."""
+    """The pack plus its `.sha256` sidecar: sorted names, one pinned date, LZMA2 preset 9."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for name in sorted(files):
-            info = zipfile.ZipInfo(name)
-            info.date_time = zip_date
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, files[name])
-    data = buf.getvalue()
+    data = packio.archive_bytes(
+        ((name, files[name]) for name in sorted(files)),
+        mtime=packio.mtime_of(zip_date),
+    )
     out.write_bytes(data)
     sha = hashlib.sha256(data).hexdigest()
     try:

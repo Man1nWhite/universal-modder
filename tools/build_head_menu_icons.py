@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build `Head_Menu_Icons.zip`: the owner-edited menu icons of the three head packs, as .dds (D140).
+"""Build `Head_Menu_Icons.7z`: the owner-edited menu icons of the three head packs, as .dds (D140).
 
-    make -sC tools/pd2-las head_icons          # writes dist/Icons/Head_Menu_Icons.zip
+    make -sC tools/pd2-las head_icons          # writes dist/Icons/Head_Menu_Icons.7z
     python tools/build_head_menu_icons.py       # the same, no make needed
 
 Each head pack installs one blackmarket character-menu icon, and
-`references/textures/Head_Menu_Icons_Edited.zip` — the owner's edited copies of
+`references/textures/Head_Menu_Icons_Edited.7z` — the owner's edited copies of
 those three icons, as standalone `.dds` files — is this pack's source: the bundle
 unpacks its members byte for byte. It is a resource zip, not a mod, so it installs
 nothing; the head packs keep shipping their own in-game icons.
@@ -19,23 +19,23 @@ from __future__ import annotations
 
 import struct
 import sys
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                       # the repository root: this file lives in tools/
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 
 import determinism  # noqa: E402
-import las_outfit_pack  # noqa: E402
+import packio  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
-#: the pack this writes: `dist/Icons/Head_Menu_Icons.zip`
+#: the pack this writes: `dist/Icons/Head_Menu_Icons.7z`
 PACK = "Head_Menu_Icons"
 #: the owner-edited icons this pack unpacks (PR #148)
-SOURCE = ROOT / "references/textures/Head_Menu_Icons_Edited.zip"
+SOURCE = ROOT / "references/textures/Head_Menu_Icons_Edited.7z"
 #: the three menu icons, in the names the bundle ships them under
 NAMES: tuple[str, ...] = (
     "Arivus_over_Hoxton_v2.dds",
@@ -73,13 +73,12 @@ def validated(name: str, icon: bytes) -> bytes:
 
 def main() -> int:
     determinism.enter(__file__)
-    with zipfile.ZipFile(SOURCE) as source:
-        listed = set(source.namelist())
-        if missing := [name for name in NAMES if name not in listed]:
-            raise SystemExit(f"{SOURCE}: missing {', '.join(missing)}")
-        files = {name: validated(name, source.read(name)) for name in NAMES}
-    raw = las_outfit_pack.zip_bytes((name, files[name]) for name in sorted(files))
-    out = dist_path(ROOT, f"{PACK}.zip")
+    source = packio.read_archive(SOURCE)
+    if missing := [name for name in NAMES if name not in source]:
+        raise SystemExit(f"{SOURCE}: missing {', '.join(missing)}")
+    files = {name: validated(name, source[name]) for name in NAMES}
+    raw = packio.archive_bytes((name, files[name]) for name in sorted(files))
+    out = dist_path(ROOT, f"{PACK}.7z")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(raw)
     sha = write_pack_checksum(out, ROOT)

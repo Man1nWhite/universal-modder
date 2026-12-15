@@ -17,7 +17,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import io
 from pathlib import Path
+import sys
 import zipfile
+
+if str(Path(__file__).resolve().parents[2] / "tools") not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import packio  # noqa: E402
 
 import numpy as np
 from PIL import Image
@@ -109,7 +114,7 @@ class HeadPlan:
 
 GERALT_ARMOR = HeadPlan(
     name="Geralt armor set",
-    archive="Geralt armor set.zip",
+    archive="Geralt armor set.7z",
     scene="Geralt armor set/xps.xps",
     face="40_geralt head",
     eyes="4_geralt eye",
@@ -140,7 +145,7 @@ GERALT_ARMOR = HeadPlan(
 
 MIRANDA_CUSTOM = HeadPlan(
     name="Miranda Lawson Custom Outfit",
-    archive="Miranda Lawson Custom Outfit.zip",
+    archive="Miranda Lawson Custom Outfit.7z",
     scene="Miranda Lawson Custom Outfit/xps.xps",
     face="24_MirandaFace",
     eyes="24_MirandaEyes",
@@ -174,7 +179,7 @@ MIRANDA_CUSTOM = HeadPlan(
     # kills the plastic glare while keeping natural dark/black hair with crisp strands.
     card_art={
         "hair": {
-            "spec_archive": "Miranda Lawson Custom Outfit.zip",
+            "spec_archive": "Miranda Lawson Custom Outfit.7z",
             "spec": "HMF_HIR_PROMiranda_Spec.tga",
             "base": 10.5,
             "spec_gain": 30.0,
@@ -190,7 +195,7 @@ MIRANDA_CUSTOM = HeadPlan(
     # User-supplied 256x256 eye diffuse override (PR #101): crisp blue iris detail and
     # upper-left catchlight on the exact `24_MirandaEyes` UV layout.
     texture_overrides={
-        "eyes": ("references/textures/Miranda_Eyes_Diff.zip", "Miranda_Eyes_Diff.png"),
+        "eyes": ("references/textures/Miranda_Eyes_Diff.7z", "Miranda_Eyes_Diff.png"),
     },
     cutout_alpha=20,
     orthonormal_tangents=True,
@@ -254,7 +259,7 @@ def build_parts(plan: HeadPlan, scene: xi.XpsScene | None = None):
                     )
         for tile_name, (zip_rel, member) in plan.texture_overrides.items():
             tile = atlas.HEAD_TILES[tile_name]
-            with zipfile.ZipFile(REPO_ROOT / zip_rel) as zf:
+            with packio.open(REPO_ROOT / zip_rel) as zf:
                 with Image.open(io.BytesIO(zf.read(member))) as im:
                     images[tile_name] = atlas.fit_image(im, (tile.w, tile.h))
         if not parts:

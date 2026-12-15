@@ -6,7 +6,7 @@ pack, and what would it take to ship them?"* It does not change the pack.
 ## What is missing
 
 Rust has **230 numeric IDs** in `soundbanks/streamed/robbers_mission_gen/`. The active
-`Geralt_VO_over_Rust.zip` is now built from the 187 MP3s in `Geralt-Over-Rust VO v2.zip` and ships
+`Geralt_VO_over_Rust.7z` is now built from the 187 MP3s in `Geralt-Over-Rust VO v2.zip` and ships
 185 Ogg Vorbis takes (the 2 event-less `cop.drop` takes ship nowhere) with 117 unique BeardLib
 event redirects across 88 bark groups: 58 slot groups (all named in the ledger's `char_rust` rows;
 60 slot groups in the full table, two of which — the 2 `cop.drop` takes — ship none) and 30 direct-event

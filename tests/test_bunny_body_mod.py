@@ -1,4 +1,4 @@
-"""Verification of `dist/Miranda/OfficeSuite_over_Bunny.zip` (D85).
+"""Verification of `dist/Miranda/OfficeSuite_over_Bunny.7z` (D85).
 
 Checks the native `mod_overrides` Hop to It (`player_styles.bunny`, `ccmt_acc_bunny`)
 replacement pack offline without needing the 2B templates unpacked:
@@ -24,6 +24,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -44,7 +46,7 @@ from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
-PACK = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
+PACK = dist_path(ROOT, "OfficeSuite_over_Bunny.7z")
 #: the OfficeSuite body, a build intermediate since the LAS pack was retired (D103)
 SOURCE = ROOT / "build" / "honoko2" / "dist" / "OfficeSuite.zip"
 #: The body is a build intermediate since the LAS pack was retired (D103); without it these
@@ -112,7 +114,7 @@ def test_members_cover_all_five_body_types_fps_materials_textures_and_icon():
         *(f"{PREFIX}{UNIT_ROOT}/{u}/{u}.model" for u in (*TPP_UNITS, FPS_UNIT)),
         *(f"{PREFIX}{UNIT_ROOT}/{u}/{u}.object" for u in (*TPP_UNITS, FPS_UNIT)),
     ])
-    with zipfile.ZipFile(PACK) as zf, zipfile.ZipFile(SOURCE) as src:
+    with packio.open(PACK) as zf, packio.open(SOURCE) as src:
         names = zf.namelist()
         assert names == expected
         assert not any(n.endswith(".unit") for n in names)
@@ -137,7 +139,7 @@ def test_members_cover_all_five_body_types_fps_materials_textures_and_icon():
 def test_all_models_parse_in_both_parsers_with_valid_skinbones_and_bounds():
     co_box_hash = dm.hash64("co_box")
     g_arms_hash = dm.hash64("g_arms")
-    with zipfile.ZipFile(PACK) as zf:
+    with packio.open(PACK) as zf:
         for stem in (*TPP_UNITS, FPS_UNIT):
             raw = zf.read(f"{PREFIX}{UNIT_ROOT}/{stem}/{stem}.model")
             mf = dm.ModelFile.read(raw)
@@ -210,7 +212,7 @@ def test_atlas_preserves_texel_identity_and_bone_local_geometry():
     g_arms_hash = dm.hash64("g_arms")
     slot_by_hash = {dm.hash64(f"officesuite_{s}"): s for s in hta.TILES}
 
-    with zipfile.ZipFile(PACK) as zf, zipfile.ZipFile(SOURCE) as src:
+    with packio.open(PACK) as zf, packio.open(SOURCE) as src:
         atlas_im = np.asarray(
             Image.open(io.BytesIO(zf.read(f"{PREFIX}{UNIT_ROOT}/acc_bunny_df.texture"))).convert("RGBA")
         )
@@ -358,7 +360,7 @@ def test_glb_skin_export_reports_no_missing_textures_or_warnings(tmp_path: Path)
 def test_tangents_sbody_headers_and_bc3_mip_chain_invariants():
     import struct
 
-    with zipfile.ZipFile(PACK) as zf, zipfile.ZipFile(SOURCE) as src:
+    with packio.open(PACK) as zf, packio.open(SOURCE) as src:
         mf_src = dm.ModelFile.read(src.read("OfficeSuite/assets/units/officesuite/skins/officesuite/officesuite.model"))
         mf_dst = dm.ModelFile.read(
             zf.read(f"{PREFIX}{UNIT_ROOT}/ccmt_acc_bunny_female_average/ccmt_acc_bunny_female_average.model")
@@ -488,7 +490,7 @@ def test_first_person_arms_start_at_the_arm_joints_and_ride_the_arm_chains_alone
     with py7zr.SevenZipFile(ROOT / "references/templates/ccmt_acc_bunny.7z", mode="r") as archive:
         archive.extract(path=tmp_path, targets=[member])
     vanilla = _first_person_arms((tmp_path / member).read_bytes())
-    with zipfile.ZipFile(PACK) as zf:
+    with packio.open(PACK) as zf:
         ours = _first_person_arms(zf.read(f"{PREFIX}{UNIT_ROOT}/{FPS_UNIT}/{FPS_UNIT}.model"))
 
     left_arm, right_arm = ARM_HASHES
@@ -651,7 +653,7 @@ def test_center_seam_is_shut_in_the_shipped_pack():
     shipped pack, so it runs where the OfficeSuite intermediate was never built."""
     hips_hash = dm.hash64("Hips")
     tile_x, tile_y, tile_side = hta.TILES["body"]
-    with zipfile.ZipFile(PACK) as zf:
+    with packio.open(PACK) as zf:
         for unit in TPP_UNITS:
             mf = dm.ModelFile.read(zf.read(f"{PREFIX}{UNIT_ROOT}/{unit}/{unit}.model"))
             objs, worlds = _worlds(mf)

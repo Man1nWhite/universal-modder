@@ -30,36 +30,36 @@ def test_sidecar_path():
 
 
 def test_read_checksum_handles_crlf(tmp_path):
-    pack = tmp_path / "outfit.zip"
+    pack = tmp_path / "outfit.7z"
     pack.write_bytes(b"pack")
     digest = sha256_file(pack)
-    sidecar_path(pack).write_text(f"{digest}  outfit.zip\r\n", encoding="utf-8")
+    sidecar_path(pack).write_text(f"{digest}  outfit.7z\r\n", encoding="utf-8")
     assert read_checksum(pack, tmp_path, portable=True) == digest
 
 
 def test_read_checksum_handles_whitespace(tmp_path):
-    pack = tmp_path / "outfit.zip"
+    pack = tmp_path / "outfit.7z"
     pack.write_bytes(b"pack")
     digest = sha256_file(pack)
-    sidecar_path(pack).write_text(f"{digest}  outfit.zip \n", encoding="utf-8")
+    sidecar_path(pack).write_text(f"{digest}  outfit.7z \n", encoding="utf-8")
     # Should handle trailing whitespace gracefully
     assert read_checksum(pack, tmp_path, portable=True) == digest.lower()
 
 
 def test_read_checksum_rejects_multiline(tmp_path):
-    pack = tmp_path / "outfit.zip"
+    pack = tmp_path / "outfit.7z"
     pack.write_bytes(b"pack")
     digest = sha256_file(pack)
-    sidecar_path(pack).write_text(f"{digest}  outfit.zip\nextra line\n", encoding="utf-8")
+    sidecar_path(pack).write_text(f"{digest}  outfit.7z\nextra line\n", encoding="utf-8")
     with pytest.raises(ValueError, match="expected one"):
         read_checksum(pack, tmp_path, portable=True)
 
 
 def test_read_checksum_case_insensitive(tmp_path):
-    pack = tmp_path / "outfit.zip"
+    pack = tmp_path / "outfit.7z"
     pack.write_bytes(b"pack")
     digest = sha256_file(pack).upper()
-    sidecar_path(pack).write_text(f"{digest}  outfit.zip\n", encoding="utf-8")
+    sidecar_path(pack).write_text(f"{digest}  outfit.7z\n", encoding="utf-8")
     # Should accept uppercase and return lowercase
     result = read_checksum(pack, tmp_path, portable=True)
     assert result == digest.lower()
@@ -69,14 +69,14 @@ def test_read_checksum_case_insensitive(tmp_path):
 def test_read_checksum_portable_vs_relative(tmp_path):
     dist = tmp_path / "dist" / "char"
     dist.mkdir(parents=True)
-    pack = dist / "outfit.zip"
+    pack = dist / "outfit.7z"
     pack.write_bytes(b"pack")
     digest = sha256_file(pack)
     # Relative path sidecar should work
-    sidecar_path(pack).write_text(f"{digest}  dist/char/outfit.zip\n")
+    sidecar_path(pack).write_text(f"{digest}  dist/char/outfit.7z\n")
     assert verify_checksum(pack, tmp_path) == digest
     # Portable (basename only) should also work with portable=True
-    sidecar_path(pack).write_text(f"{digest}  outfit.zip\n")
+    sidecar_path(pack).write_text(f"{digest}  outfit.7z\n")
     assert verify_checksum(pack, tmp_path, portable=True) == digest
     # But basename-only should fail without portable flag when relative expected
     with pytest.raises(ValueError, match="does not name"):
@@ -86,19 +86,19 @@ def test_read_checksum_portable_vs_relative(tmp_path):
 def test_distribution_zips_deduplication(tmp_path):
     # Create dist structure
     (tmp_path / "dist" / "Char").mkdir(parents=True)
-    p = tmp_path / "dist" / "Char" / "outfit.zip"
+    p = tmp_path / "dist" / "Char" / "outfit.7z"
     p.write_bytes(b"zip content")
     digest = sha256_file(p)
-    sidecar_path(p).write_text(f"{digest}  dist/Char/outfit.zip\n")
+    sidecar_path(p).write_text(f"{digest}  dist/Char/outfit.7z\n")
     # Pass duplicate recorded entries - should deduplicate
-    zips = distribution_zips(tmp_path, recorded=["dist/Char/outfit.zip", "dist/Char/outfit.zip"])
-    assert zips == ["dist/Char/outfit.zip"]
+    zips = distribution_zips(tmp_path, recorded=["dist/Char/outfit.7z", "dist/Char/outfit.7z"])
+    assert zips == ["dist/Char/outfit.7z"]
     assert len(zips) == 1
 
 
 def test_distribution_zips_missing_sidecar(tmp_path):
     (tmp_path / "dist" / "Char").mkdir(parents=True)
-    p = tmp_path / "dist" / "Char" / "outfit.zip"
+    p = tmp_path / "dist" / "Char" / "outfit.7z"
     p.write_bytes(b"zip")
     # No sidecar - should raise with detailed message
     with pytest.raises(ValueError, match="missing sidecar or ZIP"):
@@ -107,8 +107,8 @@ def test_distribution_zips_missing_sidecar(tmp_path):
 
 def test_distribution_zips_orphan_sidecar(tmp_path):
     (tmp_path / "dist" / "Char").mkdir(parents=True)
-    p = tmp_path / "dist" / "Char" / "orphan.zip.sha256"
-    p.write_text("a" * 64 + "  dist/Char/orphan.zip\n")
+    p = tmp_path / "dist" / "Char" / "orphan.7z.sha256"
+    p.write_text("a" * 64 + "  dist/Char/orphan.7z\n")
     with pytest.raises(ValueError, match="orphan sidecar"):
         distribution_zips(tmp_path)
 
@@ -120,30 +120,30 @@ def test_distribution_zips_no_dist(tmp_path):
 
 
 def test_write_checksum_portable(tmp_path):
-    pack = tmp_path / "scratch" / "outfit.zip"
+    pack = tmp_path / "scratch" / "outfit.7z"
     pack.parent.mkdir(parents=True)
     pack.write_bytes(b"hello")
     digest = write_checksum(pack, root=None)
-    assert sidecar_path(pack).read_text().endswith("  outfit.zip\n")
+    assert sidecar_path(pack).read_text().endswith("  outfit.7z\n")
     assert verify_checksum(pack, tmp_path, portable=True) == digest
 
 
 def test_write_checksum_relative(tmp_path):
     dist = tmp_path / "dist" / "Char"
     dist.mkdir(parents=True)
-    pack = dist / "outfit.zip"
+    pack = dist / "outfit.7z"
     pack.write_bytes(b"hello")
     digest = write_checksum(pack, root=tmp_path)
     content = sidecar_path(pack).read_text()
-    assert "dist/Char/outfit.zip" in content
+    assert "dist/Char/outfit.7z" in content
     assert verify_checksum(pack, tmp_path) == digest
 
 
 def test_verify_checksum_mismatch(tmp_path):
-    pack = tmp_path / "outfit.zip"
+    pack = tmp_path / "outfit.7z"
     pack.write_bytes(b"pack content")
     digest = sha256_file(pack)
-    sidecar_path(pack).write_text(f"{digest}  outfit.zip\n")
+    sidecar_path(pack).write_text(f"{digest}  outfit.7z\n")
     # Corrupt the pack
     pack.write_bytes(b"different content")
     with pytest.raises(ValueError, match="does not match"):

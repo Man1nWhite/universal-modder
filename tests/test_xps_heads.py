@@ -22,6 +22,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import numpy as np
 import pytest
 
@@ -37,7 +39,7 @@ import build_xps_head_mods as builder  # noqa: E402
 import xps_head_plans as plans  # noqa: E402
 import xps_import as xi  # noqa: E402
 
-GERALT_ZIP = REPO / "references" / "characters" / "Geralt armor set.zip"
+GERALT_ZIP = REPO / "references" / "characters" / "Geralt armor set.7z"
 MIRANDA_ZIP = REPO / "references" / "characters" / "Miranda Lawson Custom Outfit.zip"
 
 
@@ -262,7 +264,7 @@ def _head(model_bytes: bytes, draw: str = "g_head") -> tuple[dict, dict, dm.Mode
 
 
 def _model_member(zip_path: Path) -> bytes:
-    with zipfile.ZipFile(zip_path) as zf:
+    with packio.open(zip_path) as zf:
         name = next(n for n in zf.namelist() if n.endswith(".model") and "menu" not in n)
         return zf.read(name)
 
@@ -273,7 +275,7 @@ def _miranda_intermediate() -> Path:
 
 @pytest.fixture(scope="module")
 def pack_models() -> dict[str, tuple[dict, dict, dm.ModelFile]]:
-    geralt_path = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip"
+    geralt_path = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.7z"
     if not geralt_path.is_file():
         pytest.skip(f"{geralt_path.name} is not built; run make -sC tools/pd2-las xps_heads")
     packs = {
@@ -333,13 +335,13 @@ def test_every_material_the_head_names_is_declared_and_reads_the_atlas(pack_mode
     # `Geralt_Armor_over_Rust` carries the heist, `_cc` and the Safe House (chill) copy,
     # the same three files the L4D2-era Rust pack ships.
     expected = {"Geralt_Armor_over_Rust": 3, "Miranda_Custom_over_Hila": 2}
-    packs = {"Geralt_Armor_over_Rust": REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.zip",
+    packs = {"Geralt_Armor_over_Rust": REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.7z",
              "Miranda_Custom_over_Hila": _miranda_intermediate()}
     for name, (md, gd, mf) in pack_models.items():
         ids = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)["material_ids"]
         wanted = {dm.decode_material(mf.by_id(i).payload)["name_hash"] for i in ids}
         prefix = "mtr_criminal_wild_1" if name.startswith("Geralt") else "mtr_criminal_ecp_female"
-        with zipfile.ZipFile(packs[name]) as zf:
+        with packio.open(packs[name]) as zf:
             configs = [n for n in zf.namelist()
                        if n.rsplit("/", 1)[-1] in (f"{prefix}.material_config",
                                                    f"{prefix}_cc.material_config")]
@@ -409,13 +411,13 @@ def test_the_crushed_card_art_is_lifted_without_stopping_being_black():
 
 
 def test_miranda_eyes_come_from_supplied_override_zip():
-    """`Miranda_Custom_over_Hila` wears `references/textures/Miranda_Eyes_Diff.zip` (PR #101, D118)."""
+    """`Miranda_Custom_over_Hila` wears `references/textures/Miranda_Eyes_Diff.7z` (PR #101, D118)."""
     import io
     from PIL import Image
 
     plan = plans.MIRANDA_CUSTOM
     assert plan.texture_overrides.get("eyes") == (
-        "references/textures/Miranda_Eyes_Diff.zip",
+        "references/textures/Miranda_Eyes_Diff.7z",
         "Miranda_Eyes_Diff.png",
     )
     _, images, _, _, _ = plans.build_parts(plan)
@@ -429,7 +431,7 @@ def test_miranda_eyes_come_from_supplied_override_zip():
     assert int(images["eyes"][..., :3].max()) >= 245
 
     pack_zip = _miranda_intermediate()
-    with zipfile.ZipFile(pack_zip) as zf:
+    with packio.open(pack_zip) as zf:
         df_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_df.texture")))
     df_rgba = np.asarray(Image.open(io.BytesIO(df_bytes)).convert("RGBA"))
     et = atlas.HEAD_TILES["eyes"]
@@ -452,7 +454,7 @@ def test_miranda_hair_stays_raven_black_and_matte_across_mips():
     assert float(rgb.std()) >= 3.5, "strand relief from HMF_HIR_PROMiranda_Spec.tga must survive"
 
     pack_zip = _miranda_intermediate()
-    with zipfile.ZipFile(pack_zip) as zf:
+    with packio.open(pack_zip) as zf:
         df_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_df.texture")))
         nm_bytes = zf.read(next(n for n in zf.namelist() if n.endswith("_head_nm.texture")))
 

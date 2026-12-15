@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""Assemble the root-install bundles without a GitHub-over-limit ZIP.
+"""Assemble the root-install bundle: one `.7z` to extract into the PAYDAY 2 root.
 
-The previous single archive grew past GitHub's 100 MB per-file limit when the
-Arivus native `.stream` pack replaced its much smaller Ogg version. `ingame_folder`
-now writes two complementary archives, each to extract into the PAYDAY 2 root:
+`InGameFolder.7z` holds the content of every tracked pack — the four asset packs
+under `assets/mod_overrides/`, the three voice packs under `mods/`, and the
+OfficeSuite Bunny Forearm Fix lifted to `mods/` per its own install instructions
+(`mod.txt` hooks SuperBLT, its README says to copy the folder into `mods/`).
+Inputs are the tracked constituent `.7z` archives; `packio` writes every entry
+with a pinned mtime at LZMA2 preset 9, so unchanged inputs rebuild the bundle
+byte-identically.
 
-  InGameFolder_Assets.zip  assets/mod_overrides/ replacements + the Bunny fix in mods/
-  InGameFolder_VO.zip      the three voice packs under mods/
-
-Together they install the same content as the retired one-archive bundle. Inputs
-are the tracked constituent pack zips; source timestamps, attributes and
-compression are kept so both outputs rebuild byte-identically.
+The two-archive split that GitHub's per-file size limit once forced was retired
+the same day the repo moved every pack to `.7z` (MODLOG): a single archive only
+ships while it stays under GitHub's hard per-file limit.
 """
 
 from __future__ import annotations
 
 import sys
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
+import packio  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
@@ -40,54 +41,31 @@ MODS = (
 FOREARM_PREFIX = "OfficeSuite over Bunny/OfficeSuite Bunny Forearm Fix/"
 FOREARM_TARGET = "mods/OfficeSuite Bunny Forearm Fix/"
 OUT_DIR = ROOT / "dist" / "InGameFolder"
-OUT_ASSETS = OUT_DIR / "InGameFolder_Assets.zip"
-OUT_VO = OUT_DIR / "InGameFolder_VO.zip"
+OUT = OUT_DIR / "InGameFolder.7z"
 
 
-def _entry(info: zipfile.ZipInfo, source: zipfile.ZipFile, name: str) -> tuple[zipfile.ZipInfo, bytes]:
-    """Replay one source entry under `name`, keeping its timestamp and attributes."""
-    new = zipfile.ZipInfo(name, date_time=info.date_time)
-    new.compress_type = info.compress_type
-    new.external_attr = info.external_attr
-    new.internal_attr = info.internal_attr
-    new.create_system = info.create_system
-    new.comment = info.comment
-    return new, source.read(info)
-
-
-def _write_bundle(out: Path, packs: tuple[str, ...], prefix: str, *, move_forearm: bool = False) -> int:
-    """Write one root-relative bundle from the named constituent packs."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".zip.tmp")
-    moved: list[tuple[zipfile.ZipInfo, bytes]] = []
-    written = 0
-    with zipfile.ZipFile(tmp, "w") as dst:
-        for pack_name in packs:
-            with zipfile.ZipFile(dist_path(ROOT, f"{pack_name}.zip")) as src:
-                for info in src.infolist():
-                    if info.is_dir():
-                        continue
-                    if move_forearm and info.filename.startswith(FOREARM_PREFIX):
-                        moved.append(_entry(
-                            info, src,
-                            FOREARM_TARGET + info.filename[len(FOREARM_PREFIX):],
-                        ))
-                        continue
-                    dst.writestr(*_entry(info, src, prefix + info.filename))
-                    written += 1
-        for payload in moved:
-            dst.writestr(*payload)
-            written += 1
-    tmp.replace(out)
-    write_pack_checksum(out, ROOT)
-    print(f"{out.relative_to(ROOT)}: {written} entries, {out.stat().st_size} bytes (+.sha256)")
-    return written
+def _entries(packs: tuple[str, ...], prefix: str, *, move_forearm: bool = False) -> list[tuple[str, bytes]]:
+    """One pack family's members under `prefix`, with the forearm fix relocated."""
+    entries: list[tuple[str, bytes]] = []
+    moved: list[tuple[str, bytes]] = []
+    for pack_name in packs:
+        members = packio.read_archive(dist_path(ROOT, f"{pack_name}.7z"))
+        for name, data in members.items():
+            if move_forearm and name.startswith(FOREARM_PREFIX):
+                moved.append((FOREARM_TARGET + name[len(FOREARM_PREFIX):], data))
+                continue
+            entries.append((prefix + name, data))
+    entries.extend(moved)
+    return entries
 
 
 def build() -> int:
     determinism.enter(__file__)
-    _write_bundle(OUT_ASSETS, ASSETS, "assets/mod_overrides/", move_forearm=True)
-    _write_bundle(OUT_VO, MODS, "mods/")
+    entries = _entries(ASSETS, "assets/mod_overrides/", move_forearm=True)
+    entries += _entries(MODS, "mods/")
+    packio.write_archive(OUT, entries)
+    write_pack_checksum(OUT, ROOT)
+    print(f"{OUT.relative_to(ROOT)}: {len(entries)} entries, {OUT.stat().st_size} bytes (+.sha256)")
     return 0
 
 

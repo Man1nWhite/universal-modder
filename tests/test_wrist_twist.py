@@ -20,6 +20,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import numpy as np
 import pytest
 
@@ -237,7 +239,7 @@ def test_the_cut_and_the_bracelet_are_where_they_were(side):
 
 # ---------------------------------------------------------------- the bug itself, posed
 
-GLOVES = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
+GLOVES = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.7z"
 GLOVE_UNITS = "Heister - FPS Gloves in TPS/Heister - FPS Gloves in TPS/units/"
 GLOVES_BY_NAME = {
     "sydney": GLOVE_UNITS + "pd2_dlc_opera/characters/npc_criminals_fem_3/npc_criminal_sydney.model",
@@ -248,7 +250,7 @@ needs_gloves = pytest.mark.skipif(not GLOVES.is_file(), reason="the glove refere
 
 
 def _glove_hands(which):
-    with zipfile.ZipFile(GLOVES) as z:
+    with packio.open(GLOVES) as z:
         mf = dm.ModelFile.read(z.read(GLOVES_BY_NAME[which]))
     template = bm.template(mf)
     md = next(dm.decode_model_data(s.payload) for s in mf.by_type(dm.MODEL_DATA)

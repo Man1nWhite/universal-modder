@@ -3,7 +3,7 @@
 
 Shared retargeting, mesh-authoring, FPS-arm cutting, palm-plane measurement, and
 `.model` assembly routines used by `tools/pd2-las/build_honoko2_dae.py` (the
-`OfficeSuite` body intermediate behind `OfficeSuite_over_Bunny.zip`) and its
+`OfficeSuite` body intermediate behind `OfficeSuite_over_Bunny.7z`) and its
 preview/verification helpers.
 
 Conversion conventions (all mirrored from `2b.model`, which is a known-good

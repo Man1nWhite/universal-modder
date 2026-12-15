@@ -7,6 +7,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -19,7 +21,7 @@ import build_joy_head_mods as builder  # noqa: E402
 def test_pack_uses_supplied_bc3_base_and_complete_cutout_mips():
     source = builder.ARIVUS_DIFFUSE.read_bytes()
     prefix = 'Arivus over Hoxton v2/units/payday2/characters/shared_textures/'
-    with zipfile.ZipFile(ROOT / 'dist/Arivus/Arivus_over_Hoxton_v2.zip') as z:
+    with packio.open(ROOT / 'dist/Arivus/Arivus_over_Hoxton_v2.7z') as z:
         diffuse = z.read(prefix + 'old_hoxton_head_df.texture')
         assert z.read(prefix + 'old_hoxton_head_p_df.texture') == diffuse
     assert diffuse[:4] == b'DDS ' and diffuse[84:88] == b'DXT5'

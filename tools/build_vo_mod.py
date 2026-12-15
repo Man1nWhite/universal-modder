@@ -8,8 +8,8 @@ BeardLib `<Sounds>` route (OGG takes plus event redirects, vanilla elsewhere).
 mod-specific branches. A new voice is a new mod module plus a registry entry —
 see `tools/vo/mods.py`.
 
-    python tools/build_vo_mod.py --mod hila              # dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip
-    python tools/build_vo_mod.py --mod geralt             # dist/Geralt/Geralt_VO_over_Rust.zip
+    python tools/build_vo_mod.py --mod hila              # dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z
+    python tools/build_vo_mod.py --mod geralt             # dist/Geralt/Geralt_VO_over_Rust.7z
     python tools/build_vo_mod.py --mod hila --out build/hila_stream.zip
     python tools/build_vo_mod.py --mod hila --pieces      # refresh hila_slot_pieces.csv
 """

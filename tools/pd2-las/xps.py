@@ -4,9 +4,9 @@
 Two archives under `references/characters/` carry a head this repository now builds
 a pack from, and neither is a format anything here could read before:
 
-* `Geralt armor set.zip` — the Witcher 3 Nilfgaardian armour set, XPS XNAaraL,
+* `Geralt armor set.7z` — the Witcher 3 Nilfgaardian armour set, XPS XNAaraL,
   version 2.15 (tangents on disk, four bone weights per vertex).
-* `Miranda Lawson Custom Outfit.zip` — Mass Effect 2's Miranda in a custom outfit,
+* `Miranda Lawson Custom Outfit.7z` — Mass Effect 2's Miranda in a custom outfit,
   XPS XNAaraL, version 3.15 (no tangents, a per-vertex weight count in front of the
   indices).
 

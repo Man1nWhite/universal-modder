@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -68,7 +70,7 @@ _dist_sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 from dist_paths import dist_path  # noqa: E402
 SHIPPED_MODELS = [
     (
-        "Miranda_over_Hila_v2.zip",
+        "Miranda_over_Hila_v2.7z",
         "Miranda over Hila v2",
         "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model",
     ),
@@ -88,7 +90,7 @@ class TestShippedHeisterModels:
     def test_every_geometry_section_round_trips(self, zip_name, prefix, model_rel):
         import zipfile
 
-        with zipfile.ZipFile(dist_path(REPO, zip_name)) as z:
+        with packio.open(dist_path(REPO, zip_name)) as z:
             mf = dm.ModelFile.read(z.read(f"{prefix}/{model_rel}"))
         geoms = mf.by_type(dm.GEOMETRY)
         assert geoms, "no geometry sections"
@@ -101,7 +103,7 @@ class TestShippedHeisterModels:
         import zipfile
 
         zip_name, prefix, model_rel = SHIPPED_MODELS[0]
-        with zipfile.ZipFile(dist_path(REPO, zip_name)) as z:
+        with packio.open(dist_path(REPO, zip_name)) as z:
             mf = dm.ModelFile.read(z.read(f"{prefix}/{model_rel}"))
         md_by_hash = {dm.decode_model_data(s.payload)["name_hash"]: s for s in mf.by_type(dm.MODEL_DATA)}
         md = dm.decode_model_data(md_by_hash[dm.hash64("g_armorbag")].payload)

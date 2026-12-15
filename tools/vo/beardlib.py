@@ -18,12 +18,12 @@ import csv
 import io
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 import determinism  # noqa: E402  (the pinned numeric code path every builder enters)
+import packio  # noqa: E402
 from pack_checksum import write_pack_checksum  # noqa: E402
 
 from . import clips, ledger
@@ -152,13 +152,11 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     files_to_pack[f"{cfg.mod_folder}/hooks/beardlib_sound_fix.lua"] = cfg.render_lua().encode("utf-8")
 
     out_zip = out or cfg.out_zip
-    out_zip.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for arcname in sorted(files_to_pack):
-            info = zipfile.ZipInfo(arcname, date_time=cfg.zip_epoch)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            zf.writestr(info, files_to_pack[arcname])
+    packio.write_archive(
+        out_zip,
+        ((arcname, files_to_pack[arcname]) for arcname in sorted(files_to_pack)),
+        mtime=packio.mtime_of(cfg.zip_epoch),
+    )
 
     write_pack_checksum(out_zip, ROOT)
     print(

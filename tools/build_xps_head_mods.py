@@ -6,11 +6,11 @@
 
 Writes, through the same emitters the other head packs use:
 
-    dist/Geralt/Geralt_Armor_over_Rust.zip        (npc_criminal_wild_1)
+    dist/Geralt/Geralt_Armor_over_Rust.7z        (npc_criminal_wild_1)
 
 `Miranda_Custom_over_Hila` (v1) was retired in D126 (and its `.glb` pack in
 D127) once `Miranda_over_Hila_v2` was accepted; `ensure_miranda_custom()` still
-builds its Diesel zip into `build/xps_heads/Miranda_Custom_over_Hila.zip` on
+builds its Diesel archive into `build/xps_heads/Miranda_Custom_over_Hila.7z` on
 demand as the v1 reference intermediate for `tests/test_xps_heads.py` and
 `tests/test_miranda_v2.py`.
 
@@ -40,6 +40,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-port"))
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 
@@ -47,6 +48,7 @@ import build_joy_head_mods as joy  # noqa: E402
 import dds  # noqa: E402
 import determinism  # noqa: E402
 import xps_head_atlas as atlas_mod  # noqa: E402
+import packio  # noqa: E402
 import xps_head_plans as plans  # noqa: E402
 import xps_import as xi  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
@@ -399,26 +401,26 @@ def build_geralt_armor() -> None:
 
     icon_dds = joy.edited_icon_dds("Geralt_Armor_over_Rust.dds")   # D141: the owner's edited menu icon
 
-    fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
+    fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.7z"
+    fps = packio.read_archive(fps_zip)
     wild = joy.WILD_UNIT_DIR
     chill = joy.CHILL_UNIT_DIR
-    with zipfile.ZipFile(fps_zip) as zf:
-        model = joy.patch_female_heister_model(
-            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1.model"),
-            head_drawables=["g_head"],
-            collapse_drawables=[],
-            head_mat_name="mtr_head",
-            hair_mat_name="mtr_hair",
-            packed_head=packed,
-        )
-        obj = zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1.object")
-        menu_obj = zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1_menu.object")
-        mtr = joy.patch_wild_material_config(
-            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/mtr_criminal_wild_1.material_config"))
-        mtr_cc = joy.patch_wild_material_config(
-            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/mtr_criminal_wild_1_cc.material_config"))
-        chill_mtr = joy.patch_wild_material_config(
-            zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{chill}/mtr_criminal_wild_1.material_config"))
+    model = joy.patch_female_heister_model(
+        fps[f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1.model"],
+        head_drawables=["g_head"],
+        collapse_drawables=[],
+        head_mat_name="mtr_head",
+        hair_mat_name="mtr_hair",
+        packed_head=packed,
+    )
+    obj = fps[f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1.object"]
+    menu_obj = fps[f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/npc_criminal_wild_1_menu.object"]
+    mtr = joy.patch_wild_material_config(
+        fps[f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/mtr_criminal_wild_1.material_config"])
+    mtr_cc = joy.patch_wild_material_config(
+        fps[f"{joy.FPS_GLOVES_ZIP_PREFIX}{wild}/mtr_criminal_wild_1_cc.material_config"])
+    chill_mtr = joy.patch_wild_material_config(
+        fps[f"{joy.FPS_GLOVES_ZIP_PREFIX}{chill}/mtr_criminal_wild_1.material_config"])
 
     prefix = "Geralt Armor over Rust"
     files = {
@@ -433,11 +435,11 @@ def build_geralt_armor() -> None:
         f"{prefix}/{wild}/npc_criminal_wild_1_head_df.texture": head_df_dds,
         f"{prefix}/{wild}/npc_criminal_wild_1_head_nm.texture": head_nm_dds,
     }
-    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.zip")])
+    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.7z")])
 
 
 DEFAULT_MIRANDA_INTERMEDIATE = (
-    Path(__file__).resolve().parent.parent / "build" / "xps_heads" / "Miranda_Custom_over_Hila.zip"
+    Path(__file__).resolve().parent.parent / "build" / "xps_heads" / "Miranda_Custom_over_Hila.7z"
 )
 
 

@@ -46,7 +46,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 *Packs and characters* — [D9](#d9--built-packs-are-tracked-in-git-and-must-rebuild-byte-for-byte), [D10](#d10--a-variant-is-its-own-pack-with-its-own-las-id), [D13](#d13--the-skyrim-outfit-route-is-cancelled), [D36](#d36--the-honoka-pack-is-committed-to-dist-tracked-but-not-fresh-verified), [D37](#d37--the-tracked-honoka-pack-was-rebuilt-with-the-source-connector-filter), [D38](#d38--in-game-menu-captures-were-supplied-for-honoka-and-both-christie-packs-the-handoff-table-is-the-truth-for-what-was-in-game), [D40](#d40--the-tmc-only-honoka-pack-is-deleted-the-dae-build-honoko2-is-the-one-that-stays), [D41](#d41--hilas-head-packs-are-built-from-her-own-unit-and-only-they-wear-the-supplied-eye), [D42](#d42--honoko3-is-honoko2s-mesh-scaled-5-about-the-rigs-bones-both-packs-ship), [D43](#d43--the-supplied-eye-is-repainted-the-two-hila-packs-rebuild-at-a-re-measured-zoom), [D44](#d44--honoko4-is-honoko3-in-the-users-alternate-suit-honoko34-open-the-layer-gaps-the), [D45](#d45--honoko5-the-third-colourway-of-the-same-slim-build), [D46](#d46--revised-honoko5-colourway-and-miranda-nostril-normals), [D47](#d47--group-shipped-packs-and-consolidate-source-archives), [D48](#d48--match-romance-over-hila-head-skin-closer-to-the-honoko-body), [D49](#d49--christie-is-rebuilt-from-source-without-head-or-hands-christie_las_slim-is-removed), [D50](#d50--honoko5-fitjewelry-updates-christie_clover_las-glb-outfit-and-archived-menu-captures), [D51](#d51--dist-is-the-sole-tracked-home-for-built-zips-duplicate-buildpd2-laszip-copies-removed), [D52](#d52--honoko5-and-miranda-romance-directly-replace-hila), [D53](#d53--officesuite-ships-a-first-person-arms-unit), [D54](#d54--honoko5-is-renamed-to-officesuite), [D55](#d55--officesuite-ships-the-outfits-own-hands-the-hila-override-drops-the-stock-gloves), [D56](#d56--officesuite_head-is-a-separate-whole-character-pack-not-a-change-to-officesuite), [D57](#d57--honoko2-honoko3-and-honoko4-are-removed-officesuite-is-the-working-pack), [D58](#d58--an-outfit-with-its-own-modelled-hands-never-draws-a-default-glove), [D59](#d59--the-officesuite-packs-cut-the-hands-where-the-palm-begins-not-at-the-wrist), [D60](#d60--the-palm-cut-is-made-on-the-plane-and-a-handless-outfit-spawns-no-glove-and-no-forearm), [D62](#d62--the-palms-are-cut-4-cm-past-the-palm-line-so-the-arm-ends-inside-the-glove), [D63](#d63--the-extension-is-15-cm-as-far-into-the-glove-as-its-own-geometry-allows), [D64](#d64--the-arivus-shave-fills-from-grown-beard-matched-skin-and-real-structure--no-ring-no-seam-no-flat-panel), [D65](#d65--the-palm-cut-goes-back-to-125-cm-the-arms-fattest-half-centimetre-was-still-in-the-gloves-cuff), [D66](#d66--the-shave-fills-the-beard-not-the-face), [D69](#d69--arivus-the-shaved-area-takes-the-skins-chroma-not-a-new-one), [D70](#d70--the-palm-extensions-are-reverted-the-cut-is-on-the-crease-again), [D72](#d72--arivus-the-beard-is-found-the-rectangle-and-the-collar-gap-are-gone), [D79](#d79--arivus-the-neck-is-a-neck-again-and-the-head-is-skinned-to-its-own-palette), [D82](#d82--the-native-hila-override-is-retired-officesuite_head-carries-the-same-body-and-head), [D83](#d83--the-romance-line-is-retired-and-the-tracker-chain-that-only-it-used), [D84](#d84--the-supplied-eye-reaches-the-outfit-pack-too-and-the-head-pack-is-rebuilt-from-the-picture-it-names), [D85](#d85--officesuite_over_bunny-ships-officesuite-as-a-native-mod_overrides-replacement-of-hop-to-it-bunny), [D86](#d86--miranda_l4d2_over_hila-leans-forward-onto-the-female-heister-neck-and-eyewear-posture),  [D90](#d90--geralts-beard-is-a-tracked-pair-of-textures-and-both-the-pack-and-the-hand-out-read-it), [D91](#d91--the-ada-reference-archive-leaves-the-tree-128-bytes-of-its-icon-header-stay), [D92](#d92--the-two-2b-template-models-are-tracked-the-rar-is-provenance-not-a-build-step), [D96](#d96--geralt_over_rust-reads-the-supplied-1024x1024-face-dds-pair-as-build-inputs), [D97](#d97--arivus-v2-ships-the-owners-blender-scene-as-a-second-head-pack), [D98](#d98--the-arivus-atlas-is-the-file-not-the-name-and-both-packs-rebuild-from-one-diffuse), [D101](#d101--retire-arivus-v1--glb-packs-fix-three-diesel-model-defects-in-arivus_over_hoxton_v2), [D102](#d102--rescale-arivus_over_hoxton_v2-onto-vanilla-old-hoxtons-head-and-accessory-envelope), [D104](#d104--the-l4d2-las-pack-is-retired-its-outfit-is-a-build-intermediate-of-the-over-hila-head-pack), [D103](#d103--the-officesuite-las-pack-is-retired-its-body-is-a-build-intermediate-of-the-bunny-pack), [D105](#d105--the-over-hila-head-rises-125-cm-on-the-neck-and-is-squeezed-into-hilas-own-silhouette), [D106](#d106--the-hair-keeps-its-squeezed-silhouette-but-the-squeeze-is-relaxed-before-it-ships), [D107](#d107--a-contour-on-the-masked-geralt-head-renders-the-head-black-the-build-is-reverted), [D108](#d108--geralts-head-ships-as-vanillas-two-atom-head-pair-contoured-shell-plus-masked-cards), [D109](#d109--geralts-beard-ships-darker-than-the-supplied-art-because-it-read-as-frost-in-game), [D110](#d110--every-render-is-written-into-docsrenders-build-is-not-a-render-destination), [D111](#d111--the-strand-art-carries-the-separation-now-a-levels-remap-on-rusts-hair-an-orthonormal-tangent-frame-on-his-cards-a-gated-lift-on-hilas), [D112](#d112--d111-darkened-too-timidly-and-lifted-too-flatly-rusts-hair-drops-another-35--the-beard-drops-to-045-hilas-lift-becomes-a-linear-floor), [D113](#d113--the-two-xps-heads-are-one-reader-one-mapper-and-two-packs-that-differ-only-in-their-plans), [D114](#d114--mirandas-card-art-is-lifted-out-of-the-crush-and-her-lash-fan-is-cut-at-vanillas-own-coverage), [D115](#d115--the-las-line-is-retired-four-packs-the-2b-reference-and-every-input-that-existed-only-for-them-are-deleted)
 , [D116](#d116--the-retired-las-chain-leaves-the-coverage-denominator-the-61-floor-stays)
 , [D117](#d117--the-bunny-chains-build-inputs-are-tracked-again-2brar-stays-deleted)
-, [D118](#d118--mirandas-xps-head-wears-miranda_eyes_diffzip-and-matte-raven-black-spec-infused-hair)
+, [D118](#d118--mirandas-xps-head-wears-miranda_eyes_diff7z-and-matte-raven-black-spec-infused-hair)
 , [D119](#d119--mirandas-xps-head-is-accepted-in-game-and-ships-as-a-glb-interchange-pack)
 , [D124](#d124--miranda_over_hila_v2-ships-the-owners-blender-hair-sculpt-over-hila-keeping-d118-atlases)
 , [D125](#d125--miranda_over_hila_v2-matches-officesuite_over_bunny-skin-and-clears-neckcollar-clipping)
@@ -1382,7 +1382,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 ### D84 — The supplied eye reaches the outfit pack too, and the head pack is rebuilt from the picture it names
 
-- **Decided:** 2026-11-28, by the user, who asked for "the eye texture of `Miranda_Lawson_VO_over_Hila_Stream.zip`"
+- **Decided:** 2026-11-28, by the user, who asked for "the eye texture of `Miranda_Lawson_VO_over_Hila_Stream.7z`"
   to be replaced with `references/textures/EYE_Diff.png`, and, told that pack is audio only, chose both
   Miranda packs.
 - **Why the request could not be taken literally:** the stream pack is 699 Wwise `.stream` files, a
@@ -1442,7 +1442,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 - **Decided:** 2026-11-27, from the user's supplied `references/templates/ccmt_acc_bunny.7z` template and
   request for an `OfficeSuite` outfit replacement mod.
-- **Decision:** `dist/Miranda/OfficeSuite_over_Bunny.zip` (`make -sC tools/pd2-las bunny`,
+- **Decision:** `dist/Miranda/OfficeSuite_over_Bunny.7z` (`make -sC tools/pd2-las bunny`,
   `tools/pd2-las/build_bunny_body_mod.py`) packages the tracked `dist/Miranda/OfficeSuite.zip` body, shadow
   caster, first-person arms and menu icon over the vanilla **Hop to It** (`player_styles.bunny`,
   `units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/`) outfit for installation directly under
@@ -1472,11 +1472,11 @@ from documents, tests and tools, so they never change; the headings are appendix
   `suit_default_gloves.bunny = "heist_default"` and `hnd_forearms` (`glovestweakdata.lua`), whereas picking
   any dress/short glove in the BlackMarket Gloves tab pairs cleanly with the D70 palm cut and D75
   `ForeArmRoll` wrist twist inherited from `OfficeSuite.zip`.
-- **Carried by:** `tools/pd2-las/build_bunny_body_mod.py`, `dist/Miranda/OfficeSuite_over_Bunny.zip` (+
+- **Carried by:** `tools/pd2-las/build_bunny_body_mod.py`, `dist/Miranda/OfficeSuite_over_Bunny.7z` (+
   `.sha256`), `references/templates/ccmt_acc_bunny.7z`, and the preview sheets under
   `docs/renders/honoka/model/over-bunny/`.
 - **Held to:** `tests/test_bunny_body_mod.py`, `tools/pd2-port/check_all.py --pack
-  dist/Miranda/OfficeSuite_over_Bunny.zip`, and `fresh.py check`.
+  dist/Miranda/OfficeSuite_over_Bunny.7z`, and `fresh.py check`.
 - **Source:** `references/templates/ccmt_acc_bunny.7z`, `tools/pd2-las/build_bunny_body_mod.py`,
   `tools/pd2-las/hila_texture_atlas.py`; D70, D75, D82.
 - **Status:** holds; not yet seen in game (`runtime_verified: false`, D31).
@@ -1656,7 +1656,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 - **Decided:** 2026-11-28, by the user: *"Make Arivus v2 over Hoxton.zip"* from the tracked
   `references/templates/Arivus Head BLEND.7z`, and *"Re-save it in the repo"* for the scene itself.
-- **Decision:** `Arivus_over_Hoxton_v2.zip` is its own pack, built by
+- **Decision:** `Arivus_over_Hoxton_v2.7z` is its own pack, built by
   `tools/build_arivus_v2_mod.py` through `build_arivus_hoxton_mod` with the head handed in instead of
   cut from `Random4.dff`. The mesh comes from the tracked digest `references/arivus_v2/head_v2.json`,
   which `tools/pd2-las/arivus_v2_from_blend.py` wrote once from the scene. v1 stays exactly as it
@@ -1720,7 +1720,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 ### D101 — Retire Arivus v1 & GLB packs; fix three Diesel `.model` defects in `Arivus_over_Hoxton_v2`
 
 - **Decided:** 2026-11-28, after the user reported a PAYDAY 2 (`1.0.0-159542`) startup crash with
-  `Arivus_over_Hoxton_v2.zip` installed (`Access violation reading address 0x00000009fdddff08` on thread
+  `Arivus_over_Hoxton_v2.7z` installed (`Access violation reading address 0x00000009fdddff08` on thread
   `Main` at `lib/setups/menusetup.lua:76`, `MenuSetup:load_packages()`) and requested retiring the old
   v1 Arivus pack, its Random4 `.dff` source archive, its v1 render sheet, and the standalone GLB pack
   while keeping the Arivus voice reference files (`references/voice/ARIVUS VOICE (PAYDAY 2).zip` and
@@ -1732,7 +1732,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   in `tools/build_joy_head_mods.py`, `tests/test_arivus_glb_pack.py`, `tests/test_arivus_shave.py`, and
   `docs/renders/arivus/model/over-hoxton/` (preserving the archived v1 `.glb` inside
   `references/templates/Arivus Head BLEND.7z` as provenance and test baseline), and rebuild
-  `dist/Arivus/Arivus_over_Hoxton_v2.zip` with three Diesel `.model` fixes in
+  `dist/Arivus/Arivus_over_Hoxton_v2.7z` with three Diesel `.model` fixes in
   `patch_female_heister_model` / `build_arivus_hoxton_mod`.
 - **Why (measured on the shipped bytes):**
   1. **Hybrid `0xFFFFFFFF` / `DODB` v1 container crash (`menusetup.lua:76` `load_packages()`):**
@@ -1808,7 +1808,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tests/test_arivus_neck_fit.py`, `tests/test_arivus_diffuse.py`, and `make -sC tools/pd2-las green`.
 - **Source:** user in-game screenshots (`2026-11-28`); `tools/build_arivus_v2_mod.py`,
   `tools/build_joy_head_mods.py`, `references/templates/npc_criminals_suit_1.7z`.
-- **Status:** holds; awaiting the user's in-game check of the rescaled `Arivus_over_Hoxton_v2.zip`.
+- **Status:** holds; awaiting the user's in-game check of the rescaled `Arivus_over_Hoxton_v2.7z`.
 
 ### D104 — The L4D2 LAS pack is retired; its outfit is a build intermediate of the over-Hila head pack
 
@@ -2225,7 +2225,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 - **Decided:** 2026-11-29, by the user: *"make another set of replacement mods. Geralt armor set over
   Rust. And Mirage Lawson Custom Outfit over Hila. Only heads"*
-- **Decision:** `dist/Geralt/Geralt_Armor_over_Rust.zip` and `dist/Miranda/Miranda_Custom_over_Hila.zip`
+- **Decision:** `dist/Geralt/Geralt_Armor_over_Rust.7z` and `dist/Miranda/Miranda_Custom_over_Hila.zip`
   replace the target's `g_head` drawable and nothing else — no body, no outfit, no first-person arms,
   no voice. Both are built by one script, `tools/build_xps_head_mods.py`, from one reader
   (`tools/pd2-las/xps.py`), one mapper (`xps_import.py`), one tile table (`xps_head_atlas.py`) and two
@@ -2320,7 +2320,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   the packing was right and the route still did not produce a line. The id-keyed `.stream` pack
   (`..._Stream.zip`) was built on the same picks the next day, installed, and reported working. Two
   routes, one of them verified in game: ship that one.
-- **Decision:** `dist/Hila/` holds `Miranda_Lawson_VO_over_Hila_Stream.zip` and nothing else. The
+- **Decision:** `dist/Hila/` holds `Miranda_Lawson_VO_over_Hila_Stream.7z` and nothing else. The
   `voices` make target, the `voices` stage in `fresh.py`, `status.TARGETS`' entry and the builder
   itself are gone; `tools/build_hila_voice_mod.py` became `tools/hila_voice_clips.py`, which keeps
   the half the stream pack *does* use — archive listing, picks and splits, `cut_ogg`/`cut_ogg_ranges`,
@@ -2750,7 +2750,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 ### D99 — `Geralt_VO_over_Rust` ships via BeardLib `<Sounds>` (`prefix="rb16"`) plus a Lua `SoundManager` lifecycle fix
 
 - **Decided:** 2026-11-28, by the user (`route = beardlib_patched`, `takes = all_36`, `uncovered = vanilla`).
-- **Decision:** `dist/Geralt/Geralt_VO_over_Rust.zip` (`make -sC tools/pd2-las voices_geralt`, built by
+- **Decision:** `dist/Geralt/Geralt_VO_over_Rust.7z` (`make -sC tools/pd2-las voices_geralt`, built by
   `tools/build_geralt_vo_mod.py` from `voice_lines_vox/geralt/rust_beardlib_takes.csv` and
   `references/voice/GERALT VOICE (PAYDAY 2).zip`) ships all 36 Geralt takes as trimmed, `-1.0 dBFS`
   level-matched, 44.1 kHz mono Ogg Vorbis clips in `Geralt VO over Rust/voicelines/*.ogg`:
@@ -2817,7 +2817,7 @@ from documents, tests and tools, so they never change; the headings are appendix
     ids, 0 `left_vanilla`, `call_teammate.clover` gone.
   - `voice_lines_vox/packs/hila_miranda/takes.csv` `158 -> 156` rows, `85` slots
     (`144 MATCH`, `12 PARTIAL`, `0` ME2 OGGs), `42` pools (`call_teammate.clover` gone).
-  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`: `27,732,776 ->
+  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`: `27,732,776 ->
     27,721,769` B, SHA-256 `b072b9b142dd…`, still `1,062` `.stream` (`860` `regular_vox`
     + `202` `robbers_mission_gen`) `+ 7` `.ogg` and `225 -> 223` take rows: the 8 ids keep
     their `.stream` files, now holding the `"Hey!"` takes dealt to them. `vo_master.xlsx` +
@@ -2830,7 +2830,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Source:** `voice_lines_vox/shared/{cuts,slots}.csv`,
   `voice_lines_vox/packs/hila_miranda/takes.csv`, `tools/vo/hila.py`,
   `tools/build_vo_master.py`; D67, D138, D139.
-- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; offline
+- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`; offline
   verified; **not yet ear-verified in game**. D139's point 2 is superseded by this entry —
   its record, and the `robbers_mission_gen` completion it decided, stand.
 
@@ -2950,8 +2950,8 @@ from documents, tests and tools, so they never change; the headings are appendix
      sources (and `cuts.csv` feeds the intent fitter), but no builder reads them.
 - **Measured, not asserted:**
   - **Both packs rebuild byte-identically from the ledgers**, on this machine, from the
-    tracked archives: `dist/Geralt/Geralt_VO_over_Rust.zip` `7b7a13b3c52a…` and
-    `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` `beea2b001104…` — the same digests
+    tracked archives: `dist/Geralt/Geralt_VO_over_Rust.7z` `7b7a13b3c52a…` and
+    `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z` `beea2b001104…` — the same digests
     as before the change, so nothing in `dist/` moves.
   - `python tools/build_big_table.py --check` → up to date (4,677 rows; banks: Clover 306,
     Hoxton 472, char_rust 1,270, char_sydney 1,078, regular_vox 887, robbers_mission_gen 664).
@@ -4003,13 +4003,13 @@ from documents, tests and tools, so they never change; the headings are appendix
   palm cut, the D75 wrist twist) still ships, inside the bunny pack.
 - **Proved, not assumed:** from an empty `build/`, `build_bunny_body_mod.py` built the body
   (`5,768,993 B`, sha256 `1b34bbea…` — the bytes the retired pack carried) and then wrote
-  `dist/Miranda/OfficeSuite_over_Bunny.zip` **byte-identical** to the tracked one. So retiring the pack
+  `dist/Miranda/OfficeSuite_over_Bunny.7z` **byte-identical** to the tracked one. So retiring the pack
   costs no shipped byte; it costs the LAS registration, which is the thing being retired.
 - **What moves with it:** three render sheets depicted the pack (`24_OfficeSuite`, `35_OfficeSuite_fps`,
   `37_OfficeSuite_wrist`). They stay as provenance and now read the body build through
   `office_body_zip()`; their captions name the OfficeSuite body rather than a pack. The duplicate
   bunny row in `README.md` folds into one. `docs/pd2-las/in-game-checklist.md` marks its
-  two OfficeSuite install sections retired and points at `OfficeSuite_over_Bunny.zip`.
+  two OfficeSuite install sections retired and points at `OfficeSuite_over_Bunny.7z`.
 - **Tests:** `test_pd2_las.py`, `test_palm_cut.py`, `test_wrist_twist.py` and `test_bunny_body_mod.py`
   read the body through one `OFFICE_BODY`/`SOURCE` constant and skip when the intermediate is absent;
   the invariant list (`ITEMS`) keeps `Miranda_LAS` only; the builder lists in `test_tasks`,
@@ -4144,9 +4144,9 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Status:** holds; the six tracked packs, the rebuild gate and the coverage floor are all
   intact, at the price of three files the kept pack never stopped needing.
 
-### D118 — Miranda's XPS head wears `Miranda_Eyes_Diff.zip` and matte raven-black `Spec`-infused hair
+### D118 — Miranda's XPS head wears `Miranda_Eyes_Diff.7z` and matte raven-black `Spec`-infused hair
 
-- **Decided:** 2026-11-29, after PR #101 uploaded `references/textures/Miranda_Eyes_Diff.zip` and
+- **Decided:** 2026-11-29, after PR #101 uploaded `references/textures/Miranda_Eyes_Diff.7z` and
   the owner asked to rebuild `Miranda_Custom_over_Hila.zip` with the new eye diffuse and fix the
   remaining hair defects (*"kill the glare and keep natural dark/black hair"*).
 - **Why:** Two independent problems remained on `Miranda_Custom_over_Hila` after D114:
@@ -4164,7 +4164,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      `Scalp_Diff` (`p50 = [8, 8, 8]`, `p95 = [28, 28, 27]`) while still lacking individual strands.
 - **Decision:**
   1. **Eye diffuse override:** `MIRANDA_CUSTOM.texture_overrides` maps the `eyes` tile to
-     `references/textures/Miranda_Eyes_Diff.zip` (`Miranda_Eyes_Diff.png`, 256×256 RGB PNG: 3,622
+     `references/textures/Miranda_Eyes_Diff.7z` (`Miranda_Eyes_Diff.png`, 256×256 RGB PNG: 3,622
      repainted iris/catchlight pixels on `24_MirandaEyes` UVs).
   2. **Raven-black strand diffuse (`infuse_strand_spec`):** compose the `hair` tile from
      `HMF_HIR_PROMiranda_Spec.tga` strand relief + `Diff` luminance onto a neutral raven-black
@@ -4178,13 +4178,13 @@ from documents, tests and tools, so they never change; the headings are appendix
      covered texels only so mips neither perforate D108-style nor bloat thin lash fans); enable
      `orthonormal_tangents = True` (`tangents.tangent_frames`, `max|U·V| = 0.0000`); and attenuate
      `hair` normal XY by `0.45` (`nm_A_std = 4.82`, matching accepted Geralt's `5.31`).
-- **Not this:** touching `Geralt_Armor_over_Rust.zip` (`9f7f6ad40fd2…` stays byte-for-bit identical)
+- **Not this:** touching `Geralt_Armor_over_Rust.7z` (`9f7f6ad40fd2…` stays byte-for-bit identical)
   or any other accepted pack; inventing unattested Diesel render templates; or dropping cutout alpha
   without coverage-preserving mips (D108).
 - **Proved, not assumed:** `Miranda_Custom_over_Hila.zip` rebuilds deterministically (`8,548,853` B,
   `8838a744facb…`); BC3 mips `0..4` hold exact `{0, 20}` cutout alpha with `0.710..0.816` hair
   coverage and `0.232..0.350` lash coverage; `g_head` tangents measure `max|U·V| = 0.0000` on both
-  atoms; `Geralt_Armor_over_Rust.zip` remains `9f7f6ad40fd2…`. Pinned in `tests/test_xps_heads.py`.
+  atoms; `Geralt_Armor_over_Rust.7z` remains `9f7f6ad40fd2…`. Pinned in `tests/test_xps_heads.py`.
 - **Status:** offline verified (`make -sC tools/pd2-las green`); awaiting in-game check.
 
 ### D119 — Miranda's XPS head is accepted in game, and ships as a GLB interchange pack
@@ -4213,7 +4213,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      the tracked head zip, so `fresh` builds `xps_heads` first.
   3. Only the heist unit's model is exported. The pack's menu twin differs from it in its `SkinBones`
      bone offset alone, and shipping it would double the geometry for that one number.
-- **Not this:** re-exporting from the XPS scene (`references/characters/Miranda Lawson Custom Outfit.zip`) —
+- **Not this:** re-exporting from the XPS scene (`references/characters/Miranda Lawson Custom Outfit.7z`) —
   a second source that can drift from the shipped bytes; shipping the DDS atlas copies (5.6 MB each,
   and the GLB already carries PNG copies of both); a game binary or a `mod_overrides` layout in the
   GLB pack (nothing in it installs anywhere); reviving the retired `glb` name with a second pack it
@@ -4264,7 +4264,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      `tools/pd2-port/check_skip_budget.py` and the deleted modules from `pyproject.toml` `omit`.
   4. **Repaired tool defaults, VO workbook, CI/Makefile, and docs:** updated `build_vo_master.py`
      (`VOICE_ARCHIVES`, `SOURCES`, `D97` -> `D99`) and regenerated `voice_lines_vox/vo_master.*`;
-     updated `check_mesh_geometry.py`'s default pack to `dist/Miranda/OfficeSuite_over_Bunny.zip` and
+     updated `check_mesh_geometry.py`'s default pack to `dist/Miranda/OfficeSuite_over_Bunny.7z` and
      taught `check_all.py --pack` to skip mesh checks on non-`.model` packs; fixed `gen_docs_index.py`
      leaf-render counting, `.PHONY` in `tools/pd2-las/Makefile`, duplicate pins in `.github/workflows/test.yml`,
      and stale references across READMEs, docs, KB notes, and the Diesel engine skill.
@@ -4334,7 +4334,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      The flag is deliberately not set when the engine globals are absent, so a later `Open()`
      can still do the wrapping.
   4. **Two packs rebuilt, nothing else.** `Miranda_Custom_over_Hila_GLB.zip` and
-     `Geralt_VO_over_Rust.zip` with their `.sha256` sidecars. Inside the GLB only the node
+     `Geralt_VO_over_Rust.7z` with their `.sha256` sidecars. Inside the GLB only the node
      names/matrices and the `inverseBindMatrices` accessor moved: positions, normals, UVs,
      `JOINTS_0`, `WEIGHTS_0`, indices and both embedded 2048² PNG atlases are byte-identical
      (verified accessor by accessor). Inside the voice pack only
@@ -4432,7 +4432,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   6. **`--check` is proved at the writer, not at a mock.** `test_arivus_v2` spies on
      `bav2.v1.build_arivus_hoxton_mod` and lets the real `bav2.build` run, so the test shows where
      the rebuild actually writes instead of where a mocked `build` was handed a path.
-- **Bytes:** two packs move, and only their documentation members. `Geralt_VO_over_Rust.zip`'s
+- **Bytes:** two packs move, and only their documentation members. `Geralt_VO_over_Rust.7z`'s
   `README.txt` and `hooks/beardlib_sound_fix.lua` header now describe **four** bugs, the fourth being
   D121's `Open()` wrap guard; the executable Lua is byte-identical line for line and 39 members,
   including all 36 OGG clips, are unchanged. `Miranda_Custom_over_Hila_GLB.zip`'s `README.txt` now
@@ -4472,7 +4472,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      normals from scene corner normals so welded seams do not split, per-corner UVs in `uv0`
      convention, `19,496` `mtr_head` + `20,176` `mtr_hair` triangles).
   2. **Pure-Python builder + D118 atlases.** `tools/build_miranda_v2_mod.py` (`make` target
-     `miranda_v2`, tracked in `tools/pd2-las/packs.py` as `dist/Miranda/Miranda_over_Hila_v2.zip`)
+     `miranda_v2`, tracked in `tools/pd2-las/packs.py` as `dist/Miranda/Miranda_over_Hila_v2.7z`)
      reads `references/miranda_v2/head_v2.json` (verifying `blend_sha256`), drops
      `break_hair_at_collar()`, applies `compute_joy_head_weights(..., bone_offset=1, jaw_lift=7.5)`
      (re-anchoring the sculpted lower hair below `z = 156 cm` onto `Spine2` so shoulder/back locks
@@ -4511,12 +4511,12 @@ from documents, tests and tools, so they never change; the headings are appendix
      Enforces `>= 1.55 cm * smooth_ramp(z)` clearance from `mat0` neck (`z < 167 cm`) and
      `>= R_collar(z, angle) + 0.85 cm` outer radial clearance against an inline `14 x 32`
      bilinear outer envelope of `OfficeSuite_over_Bunny` + vanilla Hila collars (`_COLLAR_Z`,
-     `_COLLAR_ENVELOPE_RAD`, keeping `miranda_v2` independent of `OfficeSuite_over_Bunny.zip` in
+     `_COLLAR_ENVELOPE_RAD`, keeping `miranda_v2` independent of `OfficeSuite_over_Bunny.7z` in
      parallel `fresh` builds), propagated through 22 deterministic Laplacian smoothing iterations on
      welded hair vertices and blended onto recomputed smooth normals (`mat1` lashes `u >= 0.5` and
      `mat0` vertices untouched).
 - **Not this:** modifying `Miranda_Custom_over_Hila.zip` (`8838a744facb…`), reading
-  `dist/Miranda/OfficeSuite_over_Bunny.zip` at build time (which would couple `miranda_v2` to
+  `dist/Miranda/OfficeSuite_over_Bunny.7z` at build time (which would couple `miranda_v2` to
   `bunny` in `fresh check`), or cutting hair triangles out around the collar (`break_hair_at_collar`
   was dropped in D124).
 - **Held to:** `tests/test_miranda_v2.py` (`test_skin_tone_matches_honoka_body` and
@@ -4524,7 +4524,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   pose and `±15°` `Neck`/`Head` yaw plus `>= 0.70 cm` clearance against `OfficeSuite_over_Bunny`),
   `tools/build_miranda_v2_mod.py --check`, and `make -sC tools/pd2-las green`.
 - **Source:** the owner's 2026-11-30 in-game screenshots (`image-51.webp`, `image-55.webp`);
-  `references/honoka/L_3.dds`, `dist/Miranda/OfficeSuite_over_Bunny.zip`.
+  `references/honoka/L_3.dds`, `dist/Miranda/OfficeSuite_over_Bunny.7z`.
 - **Status:** accepted in game (D126).
 
 ### D126 — Mark `Miranda_over_Hila_v2` done and retire `Miranda_Custom_over_Hila`, preserving its GLB interchange
@@ -4538,7 +4538,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   1. **Accept `Miranda_over_Hila_v2` as done.** Archive the owner's in-game frame in
      `docs/renders/miranda/in-game/miranda-over-hila-v2/2026-12-01/` with `manifest.json`, update
      `HANDOFF.md` and `in-game-checklist.md`, and switch the posed `OfficeSuite_over_Bunny` audit
-     sheet (`tools/render_mod_previews.py`) to compose against `Miranda_over_Hila_v2.zip`.
+     sheet (`tools/render_mod_previews.py`) to compose against `Miranda_over_Hila_v2.7z`.
   2. **Delete the v1 tracked pack (`Miranda_Custom_over_Hila.zip`).** Remove
      `dist/Miranda/Miranda_Custom_over_Hila.zip`, its `.sha256` sidecar, its registry entry in
      `tools/pd2-las/packs.py`, and its render sheet
@@ -4608,7 +4608,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   exact attested templates and preserved texture paths across all three configs; the full Arivus test
   set passes (`44 passed`), lint passes, and `tools/build_arivus_v2_mod.py --check` reproduces the
   tracked ZIP byte for byte.
-- **Status:** shipped in `dist/Arivus/Arivus_over_Hoxton_v2.zip`; awaiting an in-game behind-wall check.
+- **Status:** shipped in `dist/Arivus/Arivus_over_Hoxton_v2.7z`; awaiting an in-game behind-wall check.
 
 
 ### D129 — Whisper clip check: transcribe the shipped Hila clips, record the verdicts, recommend re-cuts
@@ -4623,7 +4623,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      `tools/verify_hila_stream_whisper.py` (new, standalone — no make/`tasks.py` target,
      since it needs network for the one-time weight fetch and heavy pip packages, so it
      stays out of the offline `green` chain) decodes every `.stream` in the tracked
-     `Miranda_Lawson_VO_over_Hila_Stream.zip` with `wwise_ima`, de-duplicates the 699
+     `Miranda_Lawson_VO_over_Hila_Stream.7z` with `wwise_ima`, de-duplicates the 699
      files to 61 unique clips, and transcribes each with Whisper small (CTranslate2
      int8, `faster-whisper`, local CPU). Weights: `@skillninja/shortmovie-telop-model-p0..p3@1.0.0`
      on `registry.npmjs.org`, joined `model.bin` pinned by SHA-256
@@ -4911,7 +4911,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   `references/templates/ccmt_acc_bunny.7z`, the sheets under
   `docs/renders/honoka/model/over-bunny/` (panel 6 of the posed sheet overlays the arms on
   vanilla's); D53, D85.
-- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.zip`; **not seen in game**. That the
+- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.7z`; **not seen in game**. That the
   strips in the capture are this geometry is a reading of the model, not of the frame — the
   first-person check in `docs/pd2-las/in-game-checklist.md` is open again.
 
@@ -4923,7 +4923,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   1. `tools/vo/hila.py`, `tools/pd2-las/status.py`, `tools/build_vo_master.py`: added `references/voice/Mira 2026.12.05.7z.001` (`sha256 0a590e0486d6…`, zero basename overlap with `LAWSON VOICE (PAYDAY 2).7z`).
   2. `voice_lines_vox/shared/transcripts.csv`: appended 46 Whisper-small rows (`4,583` → `4,629`). Two archive files stay unreferenced by `takes.csv` only because `Nothing-to-report.-All-clear(1).mp3` is byte-identical to its primary and `pager.cover` has a single live Hila ID (`dsp_stop_all`).
   3. `voice_lines_vox/shared/slots.csv` & `voice_lines_vox/packs/hila_miranda/takes.csv`: `0` removed slots (`80/80` active: `20` `kept`, `60` `replaced_tts`), `122` takes across `80` slots (`20` multi-take pools; every take silence-trimmed with 30 ms pre-roll / 50 ms post-roll below `-45 dBFS`).
-  4. Rebuilt `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip` (`693` → `846` `.stream` files: `887` IDs − `27` Vorbis − `0` removed − `14` `left_vanilla`), ran `tools/verify_vo_whisper.py --pack-type hila` over all 846 decoded `.stream` files (`122` unique clips: `115 MATCH`, `7 PARTIAL` homophones, `0 DIFFERS`, `0 NO-SPEECH`), updated `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip.sha256`, and rebuilt `vo_master.xlsx` + `vo_master/*.csv`.
+  4. Rebuilt `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z` (`693` → `846` `.stream` files: `887` IDs − `27` Vorbis − `0` removed − `14` `left_vanilla`), ran `tools/verify_vo_whisper.py --pack-type hila` over all 846 decoded `.stream` files (`122` unique clips: `115 MATCH`, `7 PARTIAL` homophones, `0 DIFFERS`, `0 NO-SPEECH`), updated `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z.sha256`, and rebuilt `vo_master.xlsx` + `vo_master/*.csv`.
 - **Not this:** `call_teammate.hey_you` (`142` IDs across 18 named teammates) had no per-heister recordings in `Mira 2026.12.05.7z.001` and keeps its 6-take ME2 `"You!"` pool; the `27` Wwise Vorbis IDs (`1` in `assault.ready`, `2` in `civ.ties`) and `14` `left_vanilla` keyword-collision IDs remain vanilla Hila by format/routing rule.
 - **Held to:** `tests/test_vo_takes.py`, `tests/test_vo_stream_pack.py`, `tests/test_vo_schema.py`, `tests/test_vo_cut_edges.py`, `tests/test_decisions_index.py`, `python tools/audit_voice_rows.py`, `python tools/build_vo_master.py --check`, and `make -sC tools/pd2-las green`.
 - **Status:** holds. Not yet heard in game.
@@ -4969,7 +4969,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   runs the stitch on a hand-built strip. `fresh` rebuilds the tracked bytes.
 - **Source:** `tools/pd2-las/build_bunny_body_mod.py` (`stitch_center_seam`), the captures
   above, the sheets under `docs/renders/honoka/model/over-bunny/`; D85, D134.
-- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.zip`; **not seen in game**.
+- **Status:** shipped in `dist/Miranda/OfficeSuite_over_Bunny.7z`; **not seen in game**.
   The neck check in `docs/pd2-las/in-game-checklist.md` is open.
 
 ### D137 — `Miranda_over_Hila_v2`'s neck meets the body without a tone or shading step
@@ -5014,8 +5014,8 @@ from documents, tests and tools, so they never change; the headings are appendix
   `tools/build_miranda_v3_mod.py`, the captures above, the sheets under
   `docs/renders/miranda/model/over-hila-v2/` and `docs/renders/honoka/model/over-bunny/`;
   D118, D125, D126.
-- **Status:** shipped in `dist/Miranda/Miranda_over_Hila_v2.zip` and
-  `dist/Miranda/Miranda_over_Hila_v3.zip`; **not seen in game**. The neck check in
+- **Status:** shipped in `dist/Miranda/Miranda_over_Hila_v2.7z` and
+  `dist/Miranda/Miranda_over_Hila_v3.7z`; **not seen in game**. The neck check in
   `docs/pd2-las/in-game-checklist.md` is open.
 
 ### D138 — Wire `Mira 20261205 2.7z` (112/112 takes): pure-Mira `regular_vox` + `robbers_mission_gen` expansion
@@ -5027,12 +5027,12 @@ from documents, tests and tools, so they never change; the headings are appendix
   3. **Archive usage & `shared/transcripts.csv`:** `LAWSON VOICE (PAYDAY 2).7z` `36/36`, `Mira 2026.12.05.7z.001` `43/46` (`3` unused: dup `Nothing-to-report(1)`, alt pager `False-alarm(1)`, superseded `Hold-position!`), `Mira 20261205 2.7z` **`112/112`** (`75` regular + `37` mission, `0` unused). Appended `112` Whisper-small rows to `shared/transcripts.csv` (`4,629 -> 4,741`).
   4. **Hybrid BeardLib `<Sounds prefix="rb21">` Vorbis fallback (retained from `86b0c9d`):** `7` mono 44.1 kHz Ogg Vorbis clips (`voicelines/mira_*.ogg`), `12` redirects (`s32x_sin` skipped), and idempotent `hooks/beardlib_sound_fix.lua` covering all `27` Wwise Vorbis IDs when BeardLib 5.x + SuperBLT XAudio are present.
 - **Measured, not asserted:**
-  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`: `19,652,080 -> 26,020,986` B, SHA-256 `59932b68e388…` (`1,006` `.stream` = `860` `regular_vox` + `146` `robbers_mission_gen`, `+ 7` `.ogg`). `dist/Geralt/Geralt_VO_over_Rust.zip` untouched (`793,383` B, `9585c5b32bd7`).
+  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`: `19,652,080 -> 26,020,986` B, SHA-256 `59932b68e388…` (`1,006` `.stream` = `860` `regular_vox` + `146` `robbers_mission_gen`, `+ 7` `.ogg`). `dist/Geralt/Geralt_VO_over_Rust.7z` untouched (`793,383` B, `9585c5b32bd7`).
   - Decoded ADPCM `.stream` Whisper-small (`faster-whisper 1.2.1`, CT2 int8, `beam_size=5`, `en`) verification: `regular_vox` **`144 MATCH`, `12 PARTIAL`** (`0 DIFFERS`, `0 NO-SPEECH`; only 1 new homophone: `spot.generic#3` `"Last chance!"` vs `"LOST CHANCE!"`); `robbers_mission_gen` **`34 MATCH`, `5 PARTIAL`** (`0 DIFFERS`, `0 NO-SPEECH`; homophones `mission.arrived#1`, `mission.keycard_found#1`, `mission.keycard_worked#1`, `mission.next_one#1`, `mission.stealing_loot#1`). `0` edge warnings `>= -45 dBFS` outside trim windows across all `112` batch-3 MP3s.
 - **Caveat (not verified offline):** `references/voice/Hila-20261204T164856Z-1-001.7z.*` stores decoded `44100 Hz` mono PCM WAVs for `robbers_mission_gen` without raw Wwise `fmt` tags, so unflagged Wwise Vorbis IDs inside the `146` mission `.stream`s cannot be ruled out offline without checking raw vanilla `.stream` headers or testing in game.
 - **Held to:** `tests/test_vo_{schema,takes,stream_pack,cut_edges,beardlib_pack}.py`, `tools/audit_voice_rows.py`, `tools/build_vo_master.py --check`, `sha256sum -c`.
 - **Source:** `tools/vo/{config,stream,hila}.py`, `tools/verify_vo_whisper.py`, `tools/build_vo_master.py`, `tools/pd2-las/status.py`, `voice_lines_vox/shared/{cuts,slots,transcripts}.csv`, `voice_lines_vox/packs/hila_miranda/{takes,mission_cuts,mission_takes}.csv`; D135.
-- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; **not yet ear-verified in game**.
+- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`; **not yet ear-verified in game**.
 
 ### D139 — Wire `Mira 20261205 3.7z` (31 files, 30 take rows): `robbers_mission_gen` 202/202 and the `call_teammate.clover` "Lira!" pool
 
@@ -5042,12 +5042,12 @@ from documents, tests and tools, so they never change; the headings are appendix
   2. **`call_teammate.clover` gets its "Lira!" takes (user-directed slot):** 2 of the archive's 3 `Lira!` takes join `takes.csv` (`156 -> 158`); a `call_teammate.clover` row joins `shared/slots.csv` (`85 -> 86`: uses `8`, `cut_line="Clover."`, `clip_text="Lira!"`, fit `9`, `replaced_tts`) and re-keys the 8 `call_teammate.hey_you` ids in `shared/cuts.csv` (`hey_you` deal unchanged `71/71`, `clover` `4/4` dealt `113313295`/`178196989`). Its event `f21n_sin` (Lua `playerstandard: come`, Clover's character code) splits off `move.follow` (`20 -> 19` come-codes) — the same pattern as `f21d_sin -> call_teammate.hoxton` and `f21w_sin -> call_teammate.rust` — so exactly one slot claims each event name.
   3. **Archive usage & `shared/transcripts.csv`:** `Mira 20261205 3.7z` `31/31` files transcribed with the pinned Whisper-small (`faster-whisper` CT2 int8, `en`, beam 5) and silence-trimmed at both edges (`0` edge warnings `>= -45 dBFS`); `30` ship as take rows (`28` mission + `2` clover), `1` (greeting take 2) is transcripts-only. Appended `31` rows (`4,741 -> 4,772`).
 - **Measured, not asserted:**
-  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`: `26,020,986 -> 27,732,776` B, SHA-256 `6180efad1b71…` (`1,062` `.stream` = `860` `regular_vox` + `202` `robbers_mission_gen`, `+ 7` `.ogg`, `225` take rows). `dist/Geralt/Geralt_VO_over_Rust.zip` untouched.
+  - `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`: `26,020,986 -> 27,732,776` B, SHA-256 `6180efad1b71…` (`1,062` `.stream` = `860` `regular_vox` + `202` `robbers_mission_gen`, `+ 7` `.ogg`, `225` take rows). `dist/Geralt/Geralt_VO_over_Rust.7z` untouched.
   - Decoded ADPCM Whisper-small verification: `regular_vox` **`144 MATCH`, `14 PARTIAL`** (`0 DIFFERS`, `0 NO-SPEECH`; new: `call_teammate.clover` takes 1-2 heard `Lyra!` vs `Lira!` — phonetic near-match; the 4 hand-resolved ear-verified rows `kill.cloaker`, `kill.dozer`, `mark.cloaker`, `mark.dozer` were restored after the verify pass rewrote their notes); `robbers_mission_gen` **`58 MATCH`, `9 PARTIAL`** (`0 DIFFERS`; new: `mission.chopper#2` `Chopla!`, `mission.oneoff_bain#1` `Bane?`, `mission.oneoff_get_keycard#1` `Get the key card!`, `mission.oneoff_fwb_speech#1` `38/39` — the decoded stream hears `going to` where the source transcription says `gonna`).
 - **Caveat (not verified offline):** as in D138, unflagged Wwise Vorbis IDs inside the `202` mission `.stream`s cannot be ruled out offline without raw vanilla `.stream` headers or an in-game check.
 - **Held to:** `tests/test_vo_{schema,takes,stream_pack,cut_edges,beardlib_pack}.py`, `tests/test_decisions_index.py`, `tools/audit_voice_rows.py`, `tools/build_vo_master.py --check`, `sha256sum -c`.
 - **Source:** `tools/vo/{config,stream,hila}.py`, `tools/verify_vo_whisper.py`, `tools/build_vo_master.py`, `voice_lines_vox/shared/{cuts,slots,transcripts}.csv`, `voice_lines_vox/packs/hila_miranda/{takes,mission_cuts,mission_takes}.csv`; D135, D138.
-- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`; **not yet ear-verified in game**.
+- **Status:** shipped in `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`; **not yet ear-verified in game**.
   Amended: point 2 (the `call_teammate.clover` "Lira!" slot) was reversed on 2026-12-08 by D142 —
   the callout is the generic "Hey, you." again and those takes do not ship; the
   `robbers_mission_gen` part of this entry stands.
@@ -5058,7 +5058,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   `.dds` files, delivered as a single zip in `dist/`; the same day, rebuilt from the
   owner's own edited copies of those icons.
 - **Decision:**
-  1. **One resource bundle, not a mod:** `dist/Icons/Head_Menu_Icons.zip` holds the
+  1. **One resource bundle, not a mod:** `dist/Icons/Head_Menu_Icons.7z` holds the
      blackmarket character-menu icons of `Arivus_over_Hoxton_v2`,
      `Miranda_over_Hila_v3` and `Geralt_Armor_over_Rust` as `<pack name>.dds`. It
      installs nothing itself; at D140 the head packs still shipped their own in-game
@@ -5067,7 +5067,7 @@ from documents, tests and tools, so they never change; the headings are appendix
      extracted from the shipped packs' `guis/**/blackmarket/icons/characters/*.texture`
      members — raw DDS buffers, the tracked 128x128 uncompressed BGRA8 header of D91
      plus one level of pixels — and the owner's edited copies then arrived as
-     `references/textures/Head_Menu_Icons_Edited.zip` (PR #148). That archive is now
+     `references/textures/Head_Menu_Icons_Edited.7z` (PR #148). That archive is now
      the pack's only input: a tracked reference, not another pack's output, so
      `tools/build_head_menu_icons.py` carries no `fresh.BUILDER_DEPS` entry (D25 does
      not apply) and `tests/test_head_menu_icons.py` holds the bundle to its bytes. The
@@ -5081,9 +5081,9 @@ from documents, tests and tools, so they never change; the headings are appendix
 - **Held to:** `tests/test_head_menu_icons.py`, `tests/test_one_pack_table.py`,
   `tests/test_dist_checksums.py`, `python tools/pd2-las/pack_checksum.py`.
 - **Source:** `tools/build_head_menu_icons.py`,
-  `references/textures/Head_Menu_Icons_Edited.zip`, `tools/pd2-las/{packs,fresh,status}.py`,
+  `references/textures/Head_Menu_Icons_Edited.7z`, `tools/pd2-las/{packs,fresh,status}.py`,
   `tools/pd2-las/Makefile`, `tools/tasks.py`, `tests/test_head_menu_icons.py`; D25, D91.
-- **Status:** shipped in `dist/Icons/Head_Menu_Icons.zip`; at D140 not a game-facing
+- **Status:** shipped in `dist/Icons/Head_Menu_Icons.7z`; at D140 not a game-facing
   change (the packs were untouched) — D141 made it one for the three head packs.
 
 ### D141 — The three edited head packs install the owner's edited menu icons
@@ -5095,7 +5095,7 @@ from documents, tests and tools, so they never change; the headings are appendix
   1. **The packs install D140's bytes.** `build_arivus_hoxton_mod`,
      `build_geralt_armor`, and `build_miranda_v3_mod` stopped composing a portrait icon
      and read their `guis/**/blackmarket/icons/characters/*.texture` member from
-     `references/textures/Head_Menu_Icons_Edited.zip` instead (`joy.edited_icon_dds`,
+     `references/textures/Head_Menu_Icons_Edited.7z` instead (`joy.edited_icon_dds`,
      `EDITED_ICONS`): the archive's `<pack name>.dds`, byte for byte. One source now
      feeds both the `Head_Menu_Icons` bundle and the three packs, so they cannot drift.
   2. **v2 is untouched, by name.** `Miranda_over_Hila_v2` was not named and still
@@ -5120,8 +5120,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 
 - **Decided:** 2026-12-11, on the user's ask: "I want you to fix intent and provided mirand and geralv
   voiceline mapping and create new dists" — answered with "the existing mapping is wrong — fix it" and
-  "both VO packs" (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`,
-  `dist/Geralt/Geralt_VO_over_Rust.zip`). No mapping sheet was ever attached; the work is a correction
+  "both VO packs" (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`,
+  `dist/Geralt/Geralt_VO_over_Rust.7z`). No mapping sheet was ever attached; the work is a correction
   of the take→slot assignments already in the tracked tables.
 - **Decision:**
   1. **A take is filed by the event it answers, not by the pool it was convenient to put it in.**
@@ -5328,7 +5328,7 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **The pack is rebuilt from what it actually builds.** `tools/build_vo_mod.py --mod hila` is run
   with the `kind=sheet` rows (D153) left out of the mission-bank id set — two rows
   (39508356/48755212, review-flagged) that the builder would otherwise name without takes — and
-  the rebuilt zip (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip`, 28,023,695 B,
+  the rebuilt zip (`dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`, 28,023,695 B,
   `263e742eb9eb2c983fc3881f40f375ee6c2527f7c81c9f9b5ea9a9b0865554dd`, 1062 streams = 860 primary
   + 202 mission extras) is byte-identical across rebuilds.
 
@@ -5458,7 +5458,7 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   the base commit and touch neither this work (`test_routes_names_and_events_match_the_shipped_geralt_main_xml`:
   Rust id 2901370's `event_ids` disagree with its clip row; `test_determinism.py::test_two_traces_are_compared_by_function`:
   the `fresh.BUILDERS` literal predates `voices_arivus`/`ingame_folder`).
-  `tools/build_vo_mod.py --mod arivus` → `dist/Arivus/Arivus_VO_over_Old_Hoxton.zip`
+  `tools/build_vo_mod.py --mod arivus` → `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`
   (54,108,742 B, `9294bc75df24…`): 1,709 `.stream` files (1,510/1,542 primary + 199/472 mission),
   186 takes cut, 23 removed, 9 vanilla, 2,752 s of audio. `tools/build_ingame_folder.py` rebuilt
   (the bundle re-reads the VO zips). The hila pack rebuilds byte-identical (loaders unchanged for

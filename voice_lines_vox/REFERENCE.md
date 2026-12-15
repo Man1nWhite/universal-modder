@@ -32,7 +32,7 @@ PAYDAY 2/
 
 **Steps.** 1. Unzip into `PAYDAY 2/mods/` so that `mods/Miranda Lawson VO over Hila Stream/main.xml`
 exists (one folder deep — double nesting is the classic failure). For
-`Geralt_VO_over_Rust.zip`, extract `Geralt VO over Rust` into `PAYDAY 2/assets/mod_overrides/` (or `mods/`).
+`Geralt_VO_over_Rust.7z`, extract `Geralt VO over Rust` into `PAYDAY 2/assets/mod_overrides/` (or `mods/`).
 2. Start the game. 3. Play a heist as the pack's heister. 4. Without BeardLib, the Miranda
 `.stream` files play with no Lua activity; with BeardLib 5.x installed,
 `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across heist transitions.

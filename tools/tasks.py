@@ -45,7 +45,7 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "head_icons": (["{py}", "tools/build_head_menu_icons.py"],
                    "Head_Menu_Icons -> dist/Icons/ (the head packs' owner-edited menu icons as .dds)"),
     "ingame_folder": (["{py}", "tools/build_ingame_folder.py"],
-                      "InGameFolder_Assets + InGameFolder_VO -> dist/InGameFolder/ (two complementary PAYDAY 2 root-install archives)"),
+                      "InGameFolder -> dist/InGameFolder/ (one PAYDAY 2 root-install archive)"),
     "voices_tables": (["{py}", "tools/build_stream_tables.py"], "the Rust stream tables -> build/vo/"),
     "xps_heads": (["{py}", "tools/build_xps_head_mods.py"], "Geralt_Armor_over_Rust -> dist/Geralt/"),
     "miranda_v2": (["{py}", "tools/build_miranda_v2_mod.py"],

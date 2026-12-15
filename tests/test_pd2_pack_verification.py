@@ -7,6 +7,9 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+if str(Path(__file__).resolve().parents[2] / "tools") not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import packio  # noqa: E402
 from types import SimpleNamespace
 
 import pytest
@@ -20,9 +23,9 @@ import check_mesh_geometry as mesh  # noqa: E402
 from pack_checksum import sidecar_path, write_checksum  # noqa: E402
 
 #: Live tracked Diesel `.model` pack with multi-drawable `.object` XML (g_body, g_head, g_hands, s_body).
-MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_over_Hila_v2.zip"
+MODEL_PACK = ROOT / "dist" / "Miranda" / "Miranda_over_Hila_v2.7z"
 #: Live tracked soundbank/VO pack without `.model` entries.
-VO_PACK = ROOT / "dist" / "Geralt" / "Geralt_VO_over_Rust.zip"
+VO_PACK = ROOT / "dist" / "Geralt" / "Geralt_VO_over_Rust.7z"
 
 
 def cli(script, *args):
@@ -31,7 +34,7 @@ def cli(script, *args):
 
 
 def test_selected_pack_only_gets_its_own_checksum_and_geometry(tmp_path):
-    pack = tmp_path / "selected pack.zip"
+    pack = tmp_path / "selected pack.7z"
     shutil.copyfile(MODEL_PACK, pack)
     write_checksum(pack)
     result = cli("check_all.py", "--pack", pack)
@@ -43,7 +46,7 @@ def test_selected_pack_only_gets_its_own_checksum_and_geometry(tmp_path):
 
 
 def test_selected_non_model_pack_skips_geometry_cleanly(tmp_path):
-    pack = tmp_path / "selected vo.zip"
+    pack = tmp_path / "selected vo.7z"
     shutil.copyfile(VO_PACK, pack)
     write_checksum(pack)
     result = cli("check_all.py", "--pack", pack)
@@ -67,7 +70,7 @@ def test_selected_pack_with_invalid_sidecar_fails_as_a_check(tmp_path, capsys, c
 @pytest.mark.parametrize("changed", ["stale-names", "one-stale-name", "all-disabled"])
 def test_mesh_geometry_rejects_missing_enabled_drawables(tmp_path, capsys, changed):
     pack = tmp_path / "bad-drawables.zip"
-    with zipfile.ZipFile(MODEL_PACK) as good, zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as bad:
+    with packio.open(MODEL_PACK) as good, zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as bad:
         for name in good.namelist():
             data = good.read(name)
             if name.endswith("/npc_criminal_ecp_female.object"):
@@ -91,7 +94,7 @@ def test_mesh_geometry_rejects_missing_enabled_drawables(tmp_path, capsys, chang
 
 def test_mesh_geometry_names_uncovered_drawables(tmp_path, capsys, monkeypatch):
     pack = tmp_path / "no-tangents.zip"
-    with zipfile.ZipFile(MODEL_PACK) as good, zipfile.ZipFile(pack, "w") as bad:
+    with packio.open(MODEL_PACK) as good, zipfile.ZipFile(pack, "w") as bad:
         for entry in good.namelist():
             if entry.endswith(("/npc_criminal_ecp_female.model", "/npc_criminal_ecp_female.object")):
                 bad.writestr(entry, good.read(entry))

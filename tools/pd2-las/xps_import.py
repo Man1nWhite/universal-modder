@@ -32,6 +32,7 @@ remapped XPS head drops into the same builders (`_prepare_combined_head_arrays`,
 """
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 import zipfile
@@ -39,6 +40,17 @@ import zipfile
 import numpy as np
 
 import xps
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # tools/ for packio
+import packio  # noqa: E402
+
+
+def _read_archive(path: Path) -> dict[str, bytes]:
+    """Members of a `.zip` or `.7z` reference archive as `{name: bytes}`."""
+    if path.suffix.lower() == ".7z":
+        return packio.read_archive(path)
+    with zipfile.ZipFile(path) as zf:
+        return {info.filename: zf.read(info) for info in zf.infolist() if not info.is_dir()}
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -232,26 +244,28 @@ def merge_parts(parts: list[SourcePart]) -> dict[str, np.ndarray]:
 
 @dataclass
 class XpsScene:
-    """A reference `.zip`/`.xps` opened lazily: the scene and its sibling textures.
+    """A reference `.zip`/`.7z`/`.xps` opened once: the scene and its sibling textures.
 
-    The archive handle is opened once and cached, so `texture()` does not re-read
-    the ZIP central directory on every lookup; use it as a context manager (or
-    call `close()`) to release the handle deterministically.
+    Archive members are read into memory on `open()` (the tracked reference
+    archives are a few MB), so `texture()` never re-reads the archive and the
+    image bytes do not depend on a handle staying open.
     """
 
     archive: Path | None
     scene: Path
     model: xps.XpsModel
-    _zip: zipfile.ZipFile | None = field(default=None, init=False, repr=False, compare=False)
+    _members: dict[str, bytes] | None = field(default=None, init=False, repr=False, compare=False)
 
     @classmethod
     def open(cls, path: Path | str) -> "XpsScene":
         path = Path(path)
-        if path.suffix.lower() == ".zip":
-            with zipfile.ZipFile(path) as zf:
-                member = next(n for n in zf.namelist() if n.lower().endswith(".xps"))
-                model = xps.read_bytes(zf.read(member))
-            return cls(path, path.parent / member, model)
+        if path.suffix.lower() in (".zip", ".7z"):
+            members = _read_archive(path)
+            member = next(n for n in members if n.lower().endswith(".xps"))
+            model = xps.read_bytes(members[member])
+            scene = cls(path, path.parent / member, model)
+            scene._members = members
+            return scene
         return cls(None, path, xps.read(path))
 
     def mesh(self, prefix: str) -> xps.XpsMesh:
@@ -270,23 +284,21 @@ class XpsScene:
         import io
 
         if self.archive is not None:
-            zf = self._archive_zip()
-            member = _find_member(zf.namelist(), name)
+            members = self._archive_members()
+            member = _find_member(list(members), name)
             # the bytes are copied into BytesIO, so the image does not depend on
-            # the archive handle staying open after this returns
-            return Image.open(io.BytesIO(zf.read(member)))
+            # the archive snapshot staying alive after this returns
+            return Image.open(io.BytesIO(members[member]))
         return Image.open(self.scene.parent / name)
 
-    def _archive_zip(self) -> zipfile.ZipFile:
-        if self._zip is None:
-            self._zip = zipfile.ZipFile(self.archive)
-        return self._zip
+    def _archive_members(self) -> dict[str, bytes]:
+        if self._members is None:
+            self._members = _read_archive(self.archive)
+        return self._members
 
     def close(self) -> None:
-        """Release the cached archive handle, if one was opened."""
-        if self._zip is not None:
-            self._zip.close()
-            self._zip = None
+        """Drop the cached archive snapshot, if one was read."""
+        self._members = None
 
     def __enter__(self) -> "XpsScene":
         return self

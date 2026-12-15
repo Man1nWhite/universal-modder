@@ -17,6 +17,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -26,7 +28,7 @@ sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 HEADER = REPO / "references" / "textures" / "icon_header_128x128_bgra8.dds"
 #: the one shipped pack whose icon is still composed under ICON_HEADER (D91); since D141
 #: Arivus, Geralt, and Miranda v3 ship the owner's edited DXT5 icons (test_head_menu_icons)
-V2_PACK = REPO / "dist" / "Miranda" / "Miranda_over_Hila_v2.zip"
+V2_PACK = REPO / "dist" / "Miranda" / "Miranda_over_Hila_v2.7z"
 #: a 128x128 uncompressed BGRA8 DDS: 32 bpp, RGB + alpha masks, one level, 65,536 payload bytes
 ICON_PAYLOAD = 128 * 128 * 4
 
@@ -59,7 +61,7 @@ def test_the_header_describes_the_icon_the_packs_ship():
 @pytest.mark.skipif(not V2_PACK.is_file(), reason="dist/ is absent from this sandbox snapshot")
 def test_the_shipped_icon_reads_as_the_header_plus_its_own_pixels():
     """The one composed icon still shipped (Miranda v2) is this header and 65,536 bytes."""
-    with zipfile.ZipFile(V2_PACK) as z:
+    with packio.open(V2_PACK) as z:
         name = next(n for n in z.namelist() if n.endswith("icons/characters/ecp_female.texture"))
         icon = z.read(name)
     assert len(icon) == 128 + ICON_PAYLOAD

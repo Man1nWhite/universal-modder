@@ -36,7 +36,7 @@ HISTORICAL = (
 )
 
 #: `dist/<group>/<name>.zip`
-LITERAL = re.compile(r"dist/([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+\.zip)")
+LITERAL = re.compile(r"dist/([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+\.7z)")
 
 #: a scan that suddenly sees almost nothing is broken, not green
 MIN_LITERALS = 20
@@ -60,7 +60,7 @@ def scanned_files() -> list[Path]:
 
 
 def pack_literals() -> list[tuple[str, str, str]]:
-    """(file, literal, pack basename) for every `dist/...zip` mention in a live file."""
+    """(file, literal, pack basename) for every `dist/...7z` mention in a live file."""
     found: list[tuple[str, str, str]] = []
     for path in scanned_files():
         rel = path.relative_to(ROOT).as_posix()
@@ -76,7 +76,7 @@ def pack_literals() -> list[tuple[str, str, str]]:
 def test_the_scan_sees_the_packs():
     literals = pack_literals()
     assert len(literals) >= MIN_LITERALS, (
-        f"only {len(literals)} `dist/...zip` literals found; the scanner is broken, not the tree"
+        f"only {len(literals)} `dist/...7z` literals found; the scanner is broken, not the tree"
     )
     assert len({name for _, _, name in literals}) >= 5, "the scan sees fewer than five distinct packs"
 

@@ -1,4 +1,4 @@
-"""`Miranda_over_Hila_v2.zip`: the owner's Blender-sculpted Miranda head over Hila.
+"""`Miranda_over_Hila_v2.7z`: the owner's Blender-sculpted Miranda head over Hila.
 
 The pack builds from the tracked mesh digest `references/miranda_v2/head_v2.json` (extracted
 from `references/characters/Miranda.blend`) and reuses the D118 Miranda atlas pipeline
@@ -31,6 +31,8 @@ import zipfile
 from functools import lru_cache
 from pathlib import Path
 
+import packio  # noqa: E402
+
 import numpy as np
 from PIL import Image
 
@@ -48,7 +50,7 @@ from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
-PACK = dist_path(ROOT, "Miranda_over_Hila_v2.zip")
+PACK = dist_path(ROOT, "Miranda_over_Hila_v2.7z")
 MESH = ROOT / "references/miranda_v2/head_v2.json"
 BLEND = ROOT / "references/characters/Miranda.blend"
 PREFIX = "Miranda over Hila v2"
@@ -69,7 +71,7 @@ EXPECTED_FILES = {
 
 @lru_cache(maxsize=1)
 def _members(pack: Path = PACK) -> dict[str, bytes]:
-    with zipfile.ZipFile(pack) as zf:
+    with packio.open(pack) as zf:
         return {name.split("/", 1)[1]: zf.read(name) for name in zf.namelist()}
 
 
@@ -128,7 +130,7 @@ def test_digest_matches_blend_and_counts():
 def test_zip_inventory_and_material_configs():
     files = _members(PACK)
     assert set(files) == EXPECTED_FILES
-    with zipfile.ZipFile(PACK) as zf:
+    with packio.open(PACK) as zf:
         assert all(name.startswith(f"{PREFIX}/") for name in zf.namelist())
 
     for cfg in (
@@ -324,8 +326,8 @@ def test_hair_clears_neck_and_officesuite_collar():
         assert float(d_p.min()) >= 0.35
 
     # 3. OfficeSuite_over_Bunny collar/upper body clearance >= 0.70 cm (was clipping by -2.54 cm)
-    bunny_zip = dist_path(ROOT, "OfficeSuite_over_Bunny.zip")
-    with zipfile.ZipFile(bunny_zip) as zf:
+    bunny_zip = dist_path(ROOT, "OfficeSuite_over_Bunny.7z")
+    with packio.open(bunny_zip) as zf:
         bmf = dm.ModelFile.read(
             zf.read(
                 "OfficeSuite over Bunny/units/pd2_dlc_ccmt/characters/ccmt_acc_bunny/"

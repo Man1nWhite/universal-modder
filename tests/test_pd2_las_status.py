@@ -90,7 +90,7 @@ def test_status_covers_every_tracked_pack_and_agrees_with_the_sidecars():
     the suite is what tells an agent that nothing else needs editing.
     """
     status = _load()
-    sidecars = sorted(path.name[: -len(".zip.sha256")] for path in (REPO / "dist").rglob("*.zip.sha256"))
+    sidecars = sorted(path.name[: -len(".7z.sha256")] for path in (REPO / "dist").rglob("*.7z.sha256"))
     if not sidecars:
         pytest.skip("dist/ is absent from this sandbox snapshot")
     short, full = status.collect()["packs"], status.collect(full=True)["packs"]
@@ -104,9 +104,9 @@ def test_status_covers_every_tracked_pack_and_agrees_with_the_sidecars():
             continue    # lost from the worktree, pending the commit that removes it from HEAD
         assert pack["make"] == status.target(name), name
         assert pack["make"], f"{name}: no make target rebuilds it"
-        path = dist_path(REPO, f"{name}.zip")
+        path = dist_path(REPO, f"{name}.7z")
         assert pack["is"] in {"tracked", "changed", "ok"}, f"{name}: the zip is not its .sha256"
-        assert pack["sha256"] == (dist_path(REPO, f"{name}.zip.sha256")).read_text().split()[0], name
+        assert pack["sha256"] == (dist_path(REPO, f"{name}.7z.sha256")).read_text().split()[0], name
         assert short[name]["sha256"] == pack["sha256"][:12] and pack["bytes"] == path.stat().st_size, name
     one = status.collect(only=["Arivus_over_Hoxton_v2"])
     assert list(one["packs"]) == ["Arivus_over_Hoxton_v2"]
@@ -119,7 +119,7 @@ def status_checkout(tmp_path, monkeypatch):
     status = _load()
     monkeypatch.setattr(status, "REPO", tmp_path)
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
-    pack = dist_path(tmp_path, "Arivus_over_Hoxton_v2.zip")
+    pack = dist_path(tmp_path, "Arivus_over_Hoxton_v2.7z")
     pack.parent.mkdir(parents=True)
     pack.write_bytes(b"first build")
     write_checksum(pack, root=tmp_path)

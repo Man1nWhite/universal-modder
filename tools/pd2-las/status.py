@@ -46,9 +46,9 @@ from pack_checksum import read_checksum, sha256_file, sidecar_path  # noqa: E402
 
 #: archives and inputs the builders read (repo-relative)
 INPUTS = (
-    "references/characters/Geralt armor set.zip",
-    "references/characters/Miranda Lawson Custom Outfit.zip",
-    "references/textures/Miranda_Eyes_Diff.zip",
+    "references/characters/Geralt armor set.7z",
+    "references/characters/Miranda Lawson Custom Outfit.7z",
+    "references/textures/Miranda_Eyes_Diff.7z",
     "references/textures/old_hoxton_head_df.dds",
     "references/templates/npc_criminals_suit_1.7z",
     "references/templates/npc_criminals_ecp_female.7z",
@@ -56,8 +56,8 @@ INPUTS = (
     # the head packs' icon header (D91); the owner-edited menu icons the bundle unpacks (D140)
     # and the three edited head packs install byte for byte (D141)
     "references/textures/icon_header_128x128_bgra8.dds",   # the head packs' icon header
-    "references/textures/Head_Menu_Icons_Edited.zip",
-    "references/templates/Heister - FPS Gloves in TPS 2.zip",
+    "references/textures/Head_Menu_Icons_Edited.7z",
+    "references/templates/Heister - FPS Gloves in TPS 2.7z",
     # Arivus_over_Hoxton_v2: the owner's scene, and the digest the builder actually reads
     "references/templates/Arivus Head BLEND.7z",
     "references/arivus_v2/head_v2.json",
@@ -71,7 +71,7 @@ INPUTS = (
     # garment maps OfficeSuite does not override (D117 restored all of these)
     "references/templates/2b/2b.model",
     "references/templates/2b/fps_2b.model",
-    "references/templates/Outfit for Honoka-109-1-1-1628020933.zip",
+    "references/templates/Outfit for Honoka-109-1-1-1628020933.7z",
     "references/honoka/L_3.dds",
     "references/honoka/L_4.dds",
     "references/honoka/L_8.dds",
@@ -123,7 +123,7 @@ def pack_paths(include_head: bool = False) -> dict[str, str]:
         # `make status` reports the loss instead of forgetting it (see the two staged-deletion
         # tests). The entries drop out on their own in the commit that removes them.
         paths |= set(git("ls-tree", "-rz", "--name-only", "HEAD", "--", "dist") or [])
-    zips = {rel.removesuffix(".sha256") for rel in paths if rel.endswith((".zip", ".zip.sha256"))}
+    zips = {rel.removesuffix(".sha256") for rel in paths if rel.endswith((".zip", ".zip.sha256", ".7z", ".7z.sha256"))}
     packs = {Path(rel).stem: rel for rel in sorted(zips)}
     return {name: packs[name] for name in [*TARGETS, *sorted(packs.keys() - TARGETS.keys())] if name in packs}
 
