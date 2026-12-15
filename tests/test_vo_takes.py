@@ -318,7 +318,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
             redirected[ev] = slot
     # pinned total redirect count (Geralt slot+callout routes)
     # 168: s13 (drop.body) left the map when the shouting take was excluded (EXCLUSIONS)
-    assert len(redirected) == 168
+    # 169: g51 joined assault.retreat (bank-proven event, 2026-12-14)
+    assert len(redirected) == 169
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in
@@ -423,10 +424,23 @@ def test_the_event_table_has_one_row_per_slot():
 
 
 def test_an_event_name_is_claimed_by_one_slot_only():
+    """One event answers one slot, with one bank-proven exception.
+
+    `g27` answers `civ.watch` (its sheet slot: "Watch the civilians.") and also
+    `civ.ties`: ids 180008979 / 395725229 ("Make sure they behave.") hang under
+    g27 in the regular_vox HIRC (depth-6, 2026-12-14), so Hila's hybrid fallback
+    must redirect g27 too. A redirect is keyed by event, so any *new* multi-claim
+    has to be reviewed here — and the builders still raise on a duplicate.
+    """
+    allowed = {("civ.ties", "civ.watch")}
     seen = {}
     for slot, ids in takes.load_slot_events().items():
         for ev in ids:
-            assert ev not in seen, f"{ev} claimed by {seen[ev]} and {slot}"
+            if ev in seen:
+                first, second = seen[ev], slot
+                assert tuple(sorted((first, second))) in allowed, \
+                    f"{ev} claimed by {first} and {second}"
+                continue
             seen[ev] = slot
     assert seen
 
@@ -684,17 +698,24 @@ def test_phrase_proven_refiles_carry_their_destination_slot():
                                          "Move", "Move it", "Move it!"}]
     assert len(refiled) == 15, sorted(r["stream_id"] for r in refiled)
     for r in refiled:
-        want = {"Time to go": ("move.go", "g13|g17", "arivus_move_go_1"),
-                "Time to go!": ("move.go", "g13|g17", "arivus_move_go_1"),
-                "Hurry": ("inspire.run", "g09", "arivus_inspire_run_1"),
-                "Move": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
-                "Move it": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
-                "Move it!": ("inspire.move", "p14|p16", "arivus_inspire_move_1"),
+        want = {"Time to go": ("move.go", "g13|g17"),
+                "Time to go!": ("move.go", "g13|g17"),
+                "Hurry": ("inspire.run", "g09"),
+                "Move": ("inspire.move", "p14|p16"),
+                "Move it": ("inspire.move", "p14|p16"),
+                "Move it!": ("inspire.move", "p14|p16"),
                }[r["whisper_line"]]
-        assert (r["category"], r["event_ids"], r["sound_id"]) == want, r["stream_id"]
-        assert r["slot_event_ids"] == want[1]
-        assert r["route"] == "beardlib"
-    # and a phrase-proven event rides along on the slot it could not move to
-    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
-               for r in rows)
+        # on the .stream route the slot's event record stays (`slot_event_ids`) while
+        # the BeardLib routing columns (`event_ids`, `sound_id`) are blank — the id
+        # carries the take itself, not a redirect
+        assert (r["category"], r["slot_event_ids"]) == want, r["stream_id"]
+        assert not r["event_ids"] and not r["sound_id"], r["stream_id"]
+        assert r["route"] == "stream"
+    # and a phrase that could not move stays on its slot with that slot's events:
+    # the 18 `Come with me` rows answer f41* on `move.this_way` (their sheet event
+    # p20 belongs to no slot this pack ships — it lives on the Heister Voice IDs sheet)
+    stayed = [r for r in rows if r["whisper_line"] == "Come with me"]
+    assert len(stayed) == 18, len(stayed)
+    assert {r["category"] for r in stayed} == {"move.this_way"}
+    assert {r["slot_event_ids"] for r in stayed} == {"f41_sin|f41_plu|f40_any"}
     assert by_stream  # keeps the local used

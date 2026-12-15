@@ -1,3 +1,100 @@
+## 2026-12-14 — three vanilla-line reports: the bank walk names the real events (s09b/s09c, g27, g51)
+
+**The ask.** In-game reports: vanilla Rust on `cop.kneel`, vanilla Old Hoxton on "You're in a
+bad shape", vanilla Hila on "Make sure they behave" — root-cause each line, fix what is fixable.
+
+**How.** `references/sheets/Soundbanks.7z.001`'s `regular_vox.bnk` was walked offline for the
+first time (Wwise event names hash with **FNV-1**; HIRC objects are `[u8 type][u32 len][payload]`,
+type 4 = event, type 3 = action, types 5/6/7/9 = containers, type 2 = sound with the media id at
+payload offset 9). Depth-ordered reverse walks from a media id name the *direct* linked events —
+deeper hops merge into the bank's shared containers, so only the minimum-depth events count.
+
+**Root causes.**
+1. **Rust `cop.kneel`** — no Geralt take exists anywhere (189 archive files, no kneel line; the
+   4 unmapped files are "Наконец-то, нашел!" + 3 `civ.down`), and `big_table_rust` has no
+   `cop.kneel` slot row — the 8 ids stay `mapped, no take` and play vanilla **by design** until
+   a Geralt "On your knees!" take is recorded. (Hila's same slot ships Mira's take; Hoxton has
+   3 recorded Russian takes.)
+2. **Hoxton "bad shape"** — the 4 ids' direct events are **`s09b` / `s09c`** (Old Hoxton's
+   personal events), *not* the sheet's `f36x_any`; the old BeardLib pack redirected neither, so
+   the line fell through to vanilla. The id-keyed Arivus pack ships all 4 ids, so D154 already
+   covers it — the ledger's "linked events never fire this id" notes were wrong (the line was
+   heard in game) and were rewritten.
+3. **Hila "Make sure they behave"** — ids `180008979`/`395725229` hang under **`g27`**
+   (depth-6), not the sheet's `g26`; the pack redirected only `g26`, so a `g27` play fell
+   through to vanilla. Same defect class: the 4 Vorbis `assault.retreat` ids hang under
+   **`g51`** (the sheet's `p24` lives in `robbers_mission_gen`).
+
+**What changed.** `slot_event_ids` gained `g27` on `civ.ties` and `g51` on `assault.retreat`
+across the hila/hoxton/rust ledgers (first-wins source: hila); hila's id `event_ids` corrected
+(`g26` → `g27` on the two civ.ties Vorbis ids, `p24` → `p24|g51` on the four retreat ids) with
+bank-check notes; hoxton's four bad-shape notes rewritten. Tests: the Miranda redirect pin
+12 → **14** (asserts `g27`/`g51` present, `s32x_sin` still skipped), the Geralt redirect pin
+168 → **169**, and the one-event-one-slot test now documents the bank-proven `g27` dual claim
+(`civ.watch` + `civ.ties`) — the builders still raise on a duplicate redirect. `README.md`
+catalogues the three user-uploaded `char_*.bnk` files (48-B header-only stubs, PR #185).
+
+**Measured.** Rebuilds: `--mod hila` → 14 redirects (`g27 → mira_civ_ties`, `g51 →
+mira_assault_retreat`, both `rb21`); `--mod geralt` → 170 redirected events on `rb16`;
+`--mod arivus` → byte-identical to the D154 build (`9294bc75df24…`, all four bad-shape
+`.stream` files present); `ingame_folder` → 129,410,879 B locally — GitHub rejects that
+blob (123.4 MiB, over the hard 100 MB per-file limit; the push was declined with GH001),
+so this commit leaves the tracked bundle at the pre-D154 78,709,903 B. A fresh bundle is
+two commands locally: `python tools/build_ingame_folder.py` (or `make -sC tools/pd2-las
+ingame_folder`) after the pack builds; until the bundle moves to a release asset or Git
+LFS it cannot follow the pack zips into the tree.
+
+## 2026-12-14 — Arivus over Old Hoxton moves to the id-keyed `.stream` route (D154)
+
+**The ask.** "Make the **Arivus over Hoxton VO mod** be built the same way as the **Miranda over
+Hila VO mod**" — the Hila pack builds `tools/vo/stream.py` into Wwise IMA ADPCM `.stream` files
+keyed by the ids, while the Arivus pack builds `tools/vo/beardlib.py` into OGG takes plus
+`<Sounds>` redirects on `prefix="rb5"` — with full authority to change
+`voice_lines_vox/big_table_hoxton.csv` to accomplish it.
+
+**What changed.** `tools/vo/arivus.py` is now a `StreamMod`: primary bank `regular_vox`, an
+`ExtraStreamBank` for `robbers_mission_gen`, manifests `arivus_stream_map.csv` +
+`arivus_mission_stream_map.csv`, no BeardLib fallback to render (his ledger carries no Wwise
+Vorbis ids), install folder and zip name unchanged — `vo.beardlib` builds Geralt only. The
+ledger was rewritten in place (2,208 rows, keys unchanged): 1,510 + 199 shipped id rows got
+`state="shipped (.stream)"`, `route="stream"`, blank BeardLib columns and a real take binding
+(`take_index` dealt round-robin per slot in `stream_id` string order, `t_start`/`t_end`/
+`source_file` copied from the slot's clip row; the mission rows copy the primary pool's take 1,
+which keeps the extra bank a prefix of the primary pool — 0 divergent slots); the 184
+non-excluded clip rows became `recorded (id-keyed bank; the ids carry it)` with blank `route`
+(the pool the ids deal, kept for provenance — the 186-row projection `test_vo_takes` pins is
+untouched); the 9 `drop.body` ids and the 4 mission mapped-no-take ids became
+`left vanilla (unwritten)` (the stealth-shout exclusion now enforced by the builder's vanilla
+path); the 23 `regular_vox` mapped-no-take ids and the 269 community reference rows keep their
+states. `tools/vo/stream.py` gained what the ledger needs: `load_ids`/`load_vanilla_ids` skip a
+blank-category row only when it is `left vanilla (unwritten)` (a shipping row without a slot is
+still a hard error) and filter `kind == "id"`, `load_removed` reads the mapped-no-take ids into
+slot → row-with-reason (`remove_slots`), and the auxiliary-bank loop ships only
+`SHIPPING_STATES` rows, so community reference ids produce neither a `.stream` nor a manifest
+row (Hila's loop output is unchanged — byte-identical rebuild).
+
+**Measured.** `pytest tests/` → 1,185 passed, 40 skipped, 2 failed — both failures pre-exist at
+the base commit (`test_routes_names_and_events_match_the_shipped_geralt_main_xml`: Rust id
+2901370's `event_ids` vs its clip row; `test_determinism.py::test_two_traces_are_compared_by_function`:
+the `fresh.BUILDERS` literal predates `voices_arivus`/`ingame_folder`) and touch neither this
+work. `tools/build_vo_mod.py --mod arivus` → `dist/Arivus/Arivus_VO_over_Old_Hoxton.zip`
+(54,108,742 B, `9294bc75df24…`): 1,709 `.stream` files (1,510/1,542 primary + 199/472 mission),
+186 takes cut, 23 removed, 9 vanilla, 2,752 s of audio; `voices_arivus` and `ingame_folder`
+re-ran so the bundle re-reads it. Hoxton ids have no offline Vorbis source (the community sheet
+carries no fmt, `Hoxton.7z.001` is decoded PCM, no vanilla `.stream` files exist), so every row
+stays `vorbis=false` — the D138 posture, with its in-game caveat.
+
+**Tests.** `test_vo_stream_pack.py`: new `EXPECT["arivus"]`, the cut-table test is now a subset
+of the shared event table (the table carries both packs' slots), the curated-pick test allows
+recorded-only pools and per-id vanilla slots, the round-robin test skips pools whose ids all
+ship nothing and deals `1..min(takes, ids)`, `_removed_ids` computes removed-slot ids.
+`test_vo_beardlib_pack.py`: Arivus drops out with the config type (Geralt stays).
+`test_vo_takes.py`: the phrase-refile test asserts the stream contract (slot +
+`slot_event_ids`, blank BeardLib columns, `route="stream"`). Docs: README (audio row, install
+row, Arivus bullet, D89 sentence, pack table), `voice_lines_vox/REFERENCE.md` (install
+contract, layout, R2/R3, coverage, state counts), `DECISIONS.md` D154, Makefile/tasks/packs
+help text. Not yet heard in game.
+
 ## 2026-12-14 — `InGameFolder.zip`: the drop-into-the-PAYDAY-2-root bundle
 
 **The ask.** "Create a new `InGameFolder.zip` in `dist/` — a drop-into-the-PAYDAY-2-root

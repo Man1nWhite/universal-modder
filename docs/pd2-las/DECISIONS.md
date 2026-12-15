@@ -70,6 +70,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D151](#d151--the-ledger-carries-the-takes-so-packs-is-retired) — `packs/` deleted; the big tables carry every take, uniformly
 , [D152](#d152--the-shared-voice-tables-are-deleted-the-ledgers-are-the-only-input) — `shared/` deleted; the ledgers are the only take input
 , [D153](#d153--the-fold-rows-are-kindsheet-rows-the-loss-is-recorded-not-hidden) — fold rows are `kind=sheet`; the accepted loss is recorded in the record, not hidden
+, [D154](#d154--arivus-moves-to-the-id-keyed-stream-route-exactly-as-mirandas-pack-builds) — Arivus over Old Hoxton builds as an id-keyed `.stream` pack, exactly as Miranda's does
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5397,3 +5398,79 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_vo_stream_pack.py`.
 - **Status:** the five ledgers are the only tracked record; 2,929 `kind=sheet` rows; the raw
   drafts and hand corrections live in git history and nowhere else.
+
+### D154 — Arivus moves to the id-keyed `.stream` route, exactly as Miranda's pack builds
+
+- **Decided:** 2026-12-14, on the user's ask: "Make the **Arivus over Hoxton VO mod** be built the
+  same way as the **Miranda over Hila VO mod**" — `--mod arivus` off the `BeardlibMod` config
+  (OGG takes + `<Sounds>` redirects on `prefix="rb5"`) onto the `StreamMod` config — with full
+  authority to change `voice_lines_vox/big_table_hoxton.csv` to accomplish it.
+- **Decision.**
+  1. **`tools/vo/arivus.py` is a `StreamMod`.** Primary bank `soundbanks/streamed/regular_vox`,
+     auxiliary `ExtraStreamBank(soundbanks/streamed/robbers_mission_gen)`, `id_column=arivus_id`,
+     manifests `arivus_stream_map.csv` + `arivus_mission_stream_map.csv`, no
+     `beardlib_vorbis_prefix` (no hybrid fallback to render), `language=ru`,
+     `out_zip` and the install folder unchanged (`Arivus VO over Old Hoxton`), zip name unchanged.
+     The BeardLib renderers (`render_main_xml(takes)`, the `beardlib_sound_fix.lua` hook, the old
+     README/mod.txt) are replaced by the stream route's simple `main.xml` marker + `mod.txt` +
+     a README that states the SuperBLT-only contract. `vo.beardlib` now builds Geralt only.
+  2. **The ledger was rewritten (the granted big_table authority).** Row count and keys unchanged
+     (2,208 rows): the 1,510 shipped `regular_vox` id rows and the 199 shipped mission id rows got
+     `state="shipped (.stream)"`, `route="stream"`, blank BeardLib columns
+     (`event_ids`/`prefix`/`sound_id`/`group_id`/`ogg_name`) and a real take binding —
+     `take_index` dealt round-robin per slot in `stream_id` (string) order, exactly the order
+     `stream.load_ids` yields, with `t_start`/`t_end`/`source_file` copied from the slot's clip row
+     (mission rows copy the primary slot's take 1, which is also what makes the extra bank a
+     prefix of the primary pool — 0 divergent slots). The 184 non-excluded clip rows became
+     `recorded (id-keyed bank; the ids carry it)` with blank `route`: they are the pool the ids
+     deal, kept for provenance (the 186-row projection `test_vo_takes` pins is untouched). The 9
+     `drop.body` ids became `left vanilla (unwritten)` (`left_vanilla=true`, take binding and
+     BeardLib names cleared) — the owner's stealth-shout exclusion, now enforced by the stream
+     builder's vanilla path instead of a blank `event_ids`; their 2 clip rows keep
+     `recorded (no event, unshipped)` so `pack_slots.EXCLUSIONS` still finds them. The 4 mission
+     `mapped, no take (vanilla audio)` ids became `left vanilla (unwritten)` (the extra-bank loop
+     already understands that state), the 23 `regular_vox` mapped-no-take rows keep their state
+     (they name no take — binding already empty), the 8 blank-category rows keep theirs and gain
+     `left_vanilla=true`, and the 269 `reference bank (no pack)` mission rows are untouched.
+  3. **`vo/stream.py` grows the three things the ledger now needs.** `load_ids` skips a
+     blank-category row only when its state is `left vanilla (unwritten)` (an unclassified id
+     names no slot, ships nothing, never reaches the manifest; a shipping row without a slot is
+     still a hard error) and filters `kind == "id"`; `load_vanilla_ids` skips the same rows (so
+     `unknown_vanilla` cannot fire on them); `load_removed` reads the `mapped, no take*` id rows
+     into slot → row-with-reason (`mark.generic`, `tech.generic`, `callout.exit` — the build's
+     `remove_slots`); the auxiliary-bank loop derives its live slots from rows in
+     `ledger.SHIPPING_STATES` and skips every other state when writing, so the 269 community
+     reference ids produce neither a `.stream` nor a manifest row (Hila's loop output is
+     unchanged: her bank has no such rows).
+- **Why.** The `.stream` route is the one the game itself uses and the only one heard working
+  (D61, REFERENCE §1); the BeardLib `<Sounds>` route never made an Arivus line play any more than
+  the retired Hila one did, and the user asked for parity with Miranda's pack. The id space is
+  proven disjoint from Hila's (0 shared ids), so both packs install side by side (R2 amended).
+  The old `Arivus_VO_over_Old_Hoxton_Stream` zips deleted in D89 were the *shared-bank design*
+  attempt; this is the id-keyed pack under the standing zip/folder name, and the `char_*`
+  shared-bank design stays retired.
+- **Vorbis.** Hoxton's ids have no offline fmt source (the community sheet carries no fmt column,
+  `Hoxton.7z.001` holds decoded PCM, no vanilla `.stream` files exist in the tree), so every row
+  stays `vorbis=false` and the pack renders no fallback — the same all-false posture D138 accepted
+  for Hila's non-Vorbis ids, with the same caveat: if the game streams any of these ids as Wwise
+  Vorbis, those lines stay vanilla until an in-game ear check says otherwise.
+- **Measured.** `pytest tests/` → 1,185 passed, 40 skipped, 2 failed — both failures pre-exist at
+  the base commit and touch neither this work (`test_routes_names_and_events_match_the_shipped_geralt_main_xml`:
+  Rust id 2901370's `event_ids` disagree with its clip row; `test_determinism.py::test_two_traces_are_compared_by_function`:
+  the `fresh.BUILDERS` literal predates `voices_arivus`/`ingame_folder`).
+  `tools/build_vo_mod.py --mod arivus` → `dist/Arivus/Arivus_VO_over_Old_Hoxton.zip`
+  (54,108,742 B, `9294bc75df24…`): 1,709 `.stream` files (1,510/1,542 primary + 199/472 mission),
+  186 takes cut, 23 removed, 9 vanilla, 2,752 s of audio. `tools/build_ingame_folder.py` rebuilt
+  (the bundle re-reads the VO zips). The hila pack rebuilds byte-identical (loaders unchanged for
+  her: 887/0/0/27/85).
+- **Held to:** `tests/test_vo_stream_pack.py` (new `EXPECT["arivus"]`; the cut-table test is now a
+  subset of the shared event table — the table carries both packs' slots, so equality was never
+  true; the curated-pick test allows recorded-only pools and per-id vanilla slots; the round-robin
+  test skips pools whose ids all ship nothing and deals `1..min(takes, ids)`; `_removed_ids`
+  computes removed-slot ids instead of hardcoding none), `tests/test_vo_beardlib_pack.py`
+  (Arivus drops out with the config type; `EXPECT` keeps Geralt), `tests/test_vo_takes.py`
+  (the phrase-refile test asserts the stream contract: slot + `slot_event_ids`, blank BeardLib
+  columns, `route="stream"`), `tests/test_big_table.py`, `tests/test_vo_schema.py`,
+  `tests/test_intent_vocabulary.py`, `tests/test_voice_files.py` (all unchanged and green).
+- **Status:** shipped as the rebuilt tracked zips; not yet heard in game (the `.stream` route is
+  in-game-verified only for Miranda, D61/F4).

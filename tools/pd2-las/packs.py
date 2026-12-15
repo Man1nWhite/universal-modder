@@ -53,7 +53,7 @@ PACKS: dict[str, Pack] = {
              "Miranda's voice lines as one id-keyed Wwise .stream per Hila slot"),
         Pack("Arivus_VO_over_Old_Hoxton", "Arivus", "voices_arivus",
              ("tools/build_vo_mod.py", "--mod", "arivus"),
-             "Arivus Russian Ogg Vorbis takes over Old Hoxton (prefix rb5) via BeardLib <Sounds> + XAudio lifecycle fix"),
+             "Arivus Russian voice lines as id-keyed Wwise .stream files over Old Hoxton (SuperBLT only)"),
         Pack("Geralt_VO_over_Rust", "Geralt", "voices_geralt",
              ("tools/build_vo_mod.py", "--mod", "geralt"),
              "Geralt's 196 shipped v2 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),

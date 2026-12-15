@@ -47,11 +47,9 @@ EVENT_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMod))
 
-#: per-mod BeardLib facts the suite pins (shipped clips)
+#: per-mod BeardLib facts the suite pins (shipped clips). Arivus moved to the
+#: id-keyed `.stream` route (`test_vo_stream_pack.py`), so only Geralt ships here.
 EXPECT = {
-    # arivus: 184 = 186 − 2 drop.body oggs excluded as stealth shouts (EXCLUSIONS);
-    # 156 = 157 − the s13 redirect they carried
-    "arivus": {"oggs": 184, "events": 156},
     # geralt: 195 = 196 − the excluded «Мешки тут!» drop.body ogg; 168 = 169 − s13
     "geralt": {"oggs": 195, "events": 168},
 }

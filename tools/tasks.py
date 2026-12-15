@@ -40,7 +40,7 @@ TASKS: dict[str, tuple[list[str], str]] = {
     "bunny": (["{py}", "tools/pd2-las/build_bunny_body_mod.py"],
               "OfficeSuite_over_Bunny -> dist/Miranda/ (builds the OfficeSuite body itself)"),
     "voices_stream": (["{py}", "tools/build_vo_mod.py", "--mod", "hila"], "Miranda_Lawson_VO_over_Hila_Stream -> dist/Miranda/"),
-    "voices_arivus": (["{py}", "tools/build_vo_mod.py", "--mod", "arivus"], "Arivus_VO_over_Old_Hoxton -> dist/Arivus/"),
+    "voices_arivus": (["{py}", "tools/build_vo_mod.py", "--mod", "arivus"], "Arivus_VO_over_Old_Hoxton (.stream route) -> dist/Arivus/"),
     "voices_geralt": (["{py}", "tools/build_vo_mod.py", "--mod", "geralt"], "Geralt_VO_over_Rust -> dist/Geralt/"),
     "head_icons": (["{py}", "tools/build_head_menu_icons.py"],
                    "Head_Menu_Icons -> dist/Icons/ (the head packs' owner-edited menu icons as .dds)"),
