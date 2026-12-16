@@ -8,6 +8,10 @@ document for the repository's file structure, pipelines, VO data and source arch
 **Agents start at [`AGENTS.md`](AGENTS.md).** It has one command per question, and this page repeats none
 of them.
 
+**Arena session environment:** Expect `.venv/` to be deleted after each session. It is disposable and
+not tracked, so assume a new session starts without it; run `make -sC tools/pd2-las env` to restore
+the pinned environment before tests or builds.
+
 ## Contents
 
 - [Repository map](#repository-map)
