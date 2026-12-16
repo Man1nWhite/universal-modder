@@ -66,25 +66,24 @@ EXPECT = {
         "two_slot": 0,
         "vorbis": 0,
         "removed_ids": 0,
-        "vanilla_ids": 40,
-        "streams": 1510,
+        "vanilla_ids": 262,
+        "streams": 1288,
         "extra_streams": 199,
         "pools": {
             "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
             "assault.ready": 2, "assault.retreat": 2,
             "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-            "callout.done": 4, "callout.door_opened": 2, "callout.loot_stolen": 2,
             "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
-            "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
+            "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
             "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
-            "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+            "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
             "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
             "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3, "loot.secured": 2,
-            "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-            "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
-            "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
-            "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
-            "revive.critical": 2, "revived.thanks": 3, "spot.place": 5,
+            "mark.camera": 4, "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2,
+            "mark.medic": 2, "mark.taser": 3, "mark.turret": 4,
+            "move.down": 2, "move.generic": 2, "move.go": 3, "move.hold": 2,
+            "move.in": 2, "move.left": 2, "move.right": 2, "move.this_way": 2,
+            "move.up": 2, "pager.clear": 4, "revived.thanks": 3, "spot.place": 5,
             "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
         },
     },
@@ -210,14 +209,21 @@ def test_a_slot_with_several_takes_deals_them_round_robin_across_its_ids(mod):
              if len(t) > 1 and slot in live_slots}
     assert pools == EXPECT[mod]["pools"]
     rows = _pack_rows(cfg, cfg.manifest_name)
-    vorbis_slots = {slot for _line_id, slot, _a in stream.load_ids(cfg)
-                    if _line_id in stream.load_vorbis_ids(cfg)}
+    all_ids = stream.load_ids(cfg)
+    vanilla_ids = stream.load_vanilla_ids(cfg)
+    removed_slots = set(stream.load_removed(cfg))
+    vorbis_ids = stream.load_vorbis_ids(cfg)
+    vorbis_slots = {slot for line_id, slot, _a in all_ids if line_id in vorbis_ids}
     for slot, n_takes in pools.items():
-        # every id of the slot carries a take, Vorbis ids included: the ids cycle
-        # through the takes in order and no id gets a take the slot has not got
-        slot_rows = [r for r in rows if r["slot"] == slot]
+        # Every live ID has a take (Vorbis IDs included); vanilla IDs stay in the
+        # manifest with a blank take and must not shift the deal's round-robin order.
+        slot_rows = [r for r in rows if r["slot"] == slot and r["take_index"]]
         dealt = [r["take_index"] for r in slot_rows]
-        assert dealt and all(dealt), f"no id answers {slot}"
+        assert dealt, f"no id answers {slot}"
+        expected_ids = {line_id for line_id, id_slot, _also in all_ids
+                        if id_slot == slot and line_id not in vanilla_ids
+                        and id_slot not in removed_slots}
+        assert {r[cfg.id_column] for r in slot_rows} == expected_ids, slot
         assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
         if slot in vorbis_slots:
             # a Vorbis slot has no .stream to cycle: its ids record the rotation and

@@ -231,11 +231,20 @@ the tracked ones.
    has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
    `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
    `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
-1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
-   deleted. Nothing to install for Old Hoxton VO any more (see `voice_lines_vox/REFERENCE.md`
-   for the retired pack record).
-2. **No loader noise.** `mods/logs/` should show the mod folder loaded and no error from it: the pack
-   has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
+1f. **`Arivus_VO_over_Old_Hoxton` — current id-keyed `.stream` pack (D154/D157; not yet heard in game).**
+   Install `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: close PAYDAY 2, then extract the whole
+   `Arivus VO over Old Hoxton` folder into `PAYDAY 2\\mods\\` (not `assets\\mod_overrides\\`).
+   SuperBLT, or another BLT build that loads soundbank stream overrides, is required; BeardLib is
+   not. Remove any older Arivus VO folder first and leave only this pack installed.
+   - Confirm the mod folder loads without an error. Play as Old Hoxton and with him as an AI/co-op
+     teammate; check regular barks and the supported mission-bank lines. In particular, listen for
+     movement/escort, Inspire, civilian-command and teammate-call barks. The pack replaces by numeric
+     voice-line ID using `.stream` files; it has no event redirects, Lua hooks or BeardLib dependency.
+   - The current build covers 1,288/1,550 regular IDs and 199/472 mission-bank IDs; 262 regular and
+     273 mission IDs intentionally stay vanilla. A remaining vanilla line is not by itself a loader
+     failure—record its spoken line and, if available, the numeric ID from the game log.
+2. **Arivus loader/noise.** `mods/logs/` should show `Arivus VO over Old Hoxton` loaded with no
+   error: this pack has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
 3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's
    voice (the `robbers_mission_gen` bank); a heister bark that is still Hila's is either one of the 27
    Vorbis ids (`voice_lines_vox/big_table_hila.csv`, `vorbis=true`) or a second pack writing the same

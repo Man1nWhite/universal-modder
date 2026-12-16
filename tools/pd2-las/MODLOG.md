@@ -2653,3 +2653,36 @@ the audit against the `f0f2fa8` worktree). Also `import sys` was missing from `l
 `pytest tests/` → 1158 passed, 40 skipped, 5 failed — the same 5 pre-existing failures as the
 base commit (geralt main xml, determinism trace, references-readme catalog, tasks build targets,
 hila cut-table answered-twice).
+
+## 2026-12-15 — Arivus's Hoxton IDs follow the streamed-bank reachability audit (D157)
+
+D154's id-keyed `.stream` route stays; its 1,510 primary-ID count is superseded. The extracted
+`regular_vox` bank walk reaches 1,339 of 1,550 Hoxton IDs from 189 event names. Unique pool-backed
+events reclassify 295 of 309 one-pool disagreements; the other 14 (eight blank-category
+ambiguities and six `mark.generic`/g23 mismatches) remain exactly as adjudicated and vanilla.
+The 226 unique-event/no-take IDs stay vanilla rather than borrowing another bark. The 181
+multi-claim IDs now resolve only to backed pools: 82 name calls to `call_teammate.hey_you`, the
+19 Hoxton/Rust/follow aliases split 13 `hey_you` + six `move.this_way`, the 14 Hoxton/cuff/follow
+aliases split 13 `hey_you` + the `Fucker` curse on `curse.shit`, plus pager, drill, ties, ack and
+flash/tear reactions. The 110 `noclaim` and 211 `nobank` classifications do not move.
+
+The ledger keeps each destination's exact take and trims. Reclassified rows also carry the
+canonical destination intent and `slot_event_ids` (346 intent updates, 525 slot-map updates); the
+per-ID `event_ids` and source notes remain provenance, with the reached event recorded in the
+`bank:` note. A minimum-change re-deal writes 1,288 primary streams (262 regular IDs left vanilla)
+plus the unchanged 199 mission streams (273 mission IDs vanilla), 1,487 `.stream` files total.
+Where changed IDs alone cannot satisfy the no-repeat pool deal, the fallback makes 44 same-pool
+take changes; the final full-live solve changes 130 take assignments in eight pools while leaving
+classification evidence alone. Capturing the actual third solver call yielded exactly the same
+130 IDs as the row-level report; every resulting take's source, trim and provenance match its
+destination pool. The 2,208-row ledger still has 186 source-pool rows; 149 projected takes cover
+63 live slots, and the builder sees 79 pools (16 not referenced by live IDs).
+
+`voice_lines_vox/REFERENCE.md`, the pinned inventory expectations and the decision index now
+report that result. The deterministic rebuild of
+`dist/Arivus/Arivus_VO_over_Old_Hoxton.7z` is 4,365,619 B with SHA-256
+`e26343b0583d9da0fe0a7e5f664c1585d2192cccbbc20c984753aba31006b47c`.
+
+**Held to:** `python tools/vo/ledger.py --check` → all 5 ledgers valid (6,494 rows);
+`pytest -q tests/test_vo_stream_pack.py tests/test_vo_takes.py tests/test_big_table.py tests/test_vo_schema.py tests/test_decisions_index.py tests/test_intent_vocabulary.py`
+→ 133 passed; full `pytest -q` → 1,191 passed, 40 skipped; pack sidecar matches the archive SHA-256.

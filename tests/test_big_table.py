@@ -200,7 +200,7 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     assert len(regular_ids) == 1550
     shipped = [r for r in regular_ids if r["state"] == "shipped (.stream)"]
     vanilla = [r for r in regular_ids if r["state"] == "left vanilla (unwritten)"]
-    assert len(shipped) == 1510 and len(vanilla) == 40
+    assert len(shipped) == 1288 and len(vanilla) == 262
     assert all(r["route"] == "stream" and r["take_index"] for r in shipped)
     assert all(r["source_file"] and r["t_start"] and r["t_end"] for r in shipped)
     assert all(not r["route"] and not r["take_index"] for r in vanilla)
@@ -217,6 +217,47 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     # None of the Hoxton VO rows still advertises an Ogg/BeardLib binding.
     assert all(not r["prefix"] and not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
                for r in rows)
+
+
+def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():
+    ids = {r["stream_id"]: r for r in _rows()
+           if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"}
+    blank = {"101759875", "111001935", "154429687", "156284016",
+             "220377451", "362945805", "368561768", "97615609"}
+    for line_id in blank:
+        row = ids[line_id]
+        assert row["category"] == "" and row["state"] == "left vanilla (unwritten)", row
+        assert not row["route"] and not row["take_index"] and not row["source_file"], row
+
+    g23 = {"421242775", "519575314", "590360786", "750784848", "83109057", "87838968"}
+    for line_id in g23:
+        row = ids[line_id]
+        assert row["category"] == "mark.generic" and row["slot_event_ids"] == "g23", row
+        assert row["state"] == "left vanilla (unwritten)" and not row["take_index"], row
+
+
+def test_hoxton_multi_event_aliases_keep_their_pool_backed_source_classes():
+    ids = {r["stream_id"]: r for r in _rows()
+           if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"}
+    follow_name_calls = {
+        "11669749", "12220358", "1782828", "236512", "19371893", "28337680",
+        "283555", "31546519", "32339927", "38382499", "41499291", "64388200",
+        "67390034",
+    }
+    come_with_me = {"1164531", "15336978", "25562705", "2620068", "28495002", "31876325"}
+    named_calls = {
+        "104016206", "1255800", "144619498", "230387244", "2347806", "275699038",
+        "31445723", "38060295", "394662236", "49833669", "54638662", "629696759",
+        "79022201",
+    }
+    for line_id in follow_name_calls | named_calls:
+        assert ids[line_id]["category"] == "call_teammate.hey_you", ids[line_id]
+        assert ids[line_id]["state"] == "shipped (.stream)" and ids[line_id]["take_index"], ids[line_id]
+    for line_id in come_with_me:
+        assert ids[line_id]["category"] == "move.this_way", ids[line_id]
+        assert ids[line_id]["state"] == "shipped (.stream)" and ids[line_id]["take_index"], ids[line_id]
+    curse = ids["36972299"]
+    assert curse["category"] == "curse.shit" and curse["state"] == "shipped (.stream)"
 
 
 def test_routes_names_and_events_match_the_shipped_geralt_main_xml():

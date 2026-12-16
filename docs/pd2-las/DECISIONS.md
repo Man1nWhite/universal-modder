@@ -73,6 +73,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D154](#d154--arivus-moves-to-the-id-keyed-stream-route-exactly-as-mirandas-pack-builds) — Arivus over Old Hoxton builds as an id-keyed `.stream` pack, exactly as Miranda's does
 , [D155](#d155--every-tracked-pack-is-a-deterministic-7z-and-ingamefolder-is-one-archive) — every `dist/` pack is a deterministic LZMA2 `.7z`, and `InGameFolder` is one archive
 , [D156](#d156--the-retired-v2-miranda-head-the-icon-bundle-and-the-five-reference-voice-archives-are-deleted) — the v2 Miranda pack, the icon bundle and the five reference voice archives are deleted
+, [D157](#d157--hoxtons-bank-walk-reclassifies-the-arivus-stream-ids) — the bank-event walk reclassifies Hoxton's Arivus stream IDs and re-deals takes against the selected pools
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -3141,7 +3142,6 @@ from documents, tests and tools, so they never change; the headings are appendix
   `voice_lines_vox/{REFERENCE.md,intent_audit.csv}`; D22, D146, D147.
 - **Status:** verdicts re-judged; intent re-checked per take; recovery advice replaced; offline
   verified; no in-game change.
-
 ## Environment, tests and documents
 
 ### D14 — Inputs live in `models/` and `references/`
@@ -5437,8 +5437,9 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **Held to:** `tests/test_vo_stream_pack.py`, `tests/test_vo_beardlib_pack.py`,
   `tests/test_vo_takes.py`, `tests/test_big_table.py`, `tests/test_vo_schema.py`,
   `tests/test_intent_vocabulary.py`, `tests/test_voice_files.py`.
-- **Status:** shipped as the tracked pack; not yet heard in game (the `.stream` route is
-  in-game-verified only for Miranda, D61/F4).
+- **Status:** D157 supersedes this entry's Hoxton classifications and stream-count figures; the
+  id-keyed `.stream` route decision remains in force. The current pack is tracked but not yet heard
+  in game (the route is in-game-verified only for Miranda, D61/F4).
 
 ### D155 — Every tracked pack is a deterministic `.7z`, and `InGameFolder` is one archive
 
@@ -5539,3 +5540,69 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_determinism.py`, `tests/test_one_implementation.py`, `tests/test_render_rules.py`.
 - **Status:** deleted and rebuilt clean: `status` lists eight tracked packs, `--check` on
   `Miranda_over_Hila_v3` still reproduces the tracked bytes, and the full suite passes.
+
+### D157 — Hoxton's bank walk reclassifies the Arivus stream IDs
+
+- **Decided:** 2026-12-15, continuing D154's user-authorized ledger rewrite to make the Arivus
+  Old Hoxton pack use the same id-keyed `.stream` route as Miranda. This supersedes D154's
+  classifications and stream counts, not its route decision.
+- **Evidence.** Walked the extracted `regular_vox` Wwise bank from 189 regular voice events
+  (1,339 of Hoxton's 1,550 IDs reached at least one event), then joined each reached event to
+  the slot map in `tools/vo/takes.py`. The starting buckets were 513 `sp_same`, 309 `sp_diff`,
+  226 `snp` (one claimed slot, but no Arivus take), 181 multi-claim IDs, 110 `noclaim` and
+  211 `nobank`.
+- **Decision.**
+  1. **A unique bank link wins only when the destination has a take.** Of the 309 `sp_diff`
+     rows, 295 move to their uniquely claimed, pool-backed category and receive that pool's
+     take; 226 `snp` rows receive their unique category but stay vanilla because no matching
+     Arivus take exists (four were already vanilla). Reclassified rows receive the destination
+     slot's canonical cross-heister `intent` and `slot_event_ids`; their per-ID `event_ids` and
+     source notes are retained, with the exact walked bank event recorded in the `bank:` note.
+     This synchronizes 346 intent values and 525 slot maps. The 110 `noclaim` and 211 `nobank`
+     classifications are left alone.
+  2. **Do not erase the source's explicit exceptions.** Eight deliberately blank ambiguous
+     categories (`101759875`, `111001935`, `154429687`, `156284016`, `220377451`, `362945805`,
+     `368561768`, `97615609`) and six `mark.generic`/g23 bank-mismatch decisions
+     (`421242775`, `519575314`, `590360786`, `750784848`, `83109057`, `87838968`) keep their
+     original category and vanilla state, despite a reachable alias. Tests pin all 14.
+  3. **Resolve shared media IDs to recorded pools, not nonexistent aliases.** The 82
+     `cuffed.pick`/`move.follow` name-call IDs use `call_teammate.hey_you` (D71/D142). The 19
+     `call_teammate.hoxton`/`call_teammate.rust`/`move.follow` rows split into 13 `hey_you` and
+     six `move.this_way` rows. The 14 `call_teammate.hoxton`/`cuffed.pick`/`move.follow` rows
+     split into 13 generic `hey_you` calls and the `Fucker` curse (`36972299`) on `curse.shit`.
+     The remaining shared groups resolve to `pager.clear` (42), `tech.drill_jam` (10),
+     `civ.ties` (4), `ack.copy` (2), and the eight flash/tear reactions split as three
+     `nade.flash`, two `nade.tear`, and three `curse.shit`. No live ID is assigned to the
+     poolless `move.follow` or `call_teammate.hoxton` targets.
+  4. **A deal follows the destination pool.** The ledger stores each ID's exact
+     `take_index`, source clip and trim. A minimum-change dynamic program preserves existing
+     assignments where possible while restoring the builder's no-adjacent-repeat/all-takes-used
+     invariant. It synchronized or re-dealt 598 live IDs; when the narrower solve could not
+     satisfy the invariant, 44 same-pool fallback assignments and 130 last-resort full-live
+     assignments changed take indices across eight pools. The 130-ID set was captured from the
+     actual third solver call and matched the row-level report exactly (130/130), with no
+     second-stage rows mixed in. The last resort changes take bindings only, not
+     category/event/source classification; every resulting take's source metadata matches its
+     destination pool. `noclaim`/`nobank` classifications remain protected.
+  5. **The current ledger/build inventory is 1,288 regular `.stream` IDs + 199 mission-bank
+     IDs = 1,487 streams; 262 regular IDs and 273 mission IDs stay vanilla.** The 2,208-row
+     Hoxton ledger still has 186 Arivus source-pool rows; 149 projected assigned takes cover
+     63 live slots, from 79 recorded pools (16 unreferenced). `REFERENCE.md` and the pack
+     expectations now report the current counts.
+- **Why.** The bank graph supplies the actual reachable event for an ID, while the transcript
+  and prior source categories resolve genuinely shared aliases. Where no compatible take exists,
+  leaving the vanilla line is preferable to borrowing a different slot's audio (D71). The
+  exception set keeps the deliberately ambiguous blanks and known g23 mismatches from being
+  silently reclassified.
+- **Measured.** Rebuilt with `make -sC tools/pd2-las voices_arivus`:
+  `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`, 4,365,619 B,
+  SHA-256 `e26343b0583d9da0fe0a7e5f664c1585d2192cccbbc20c984753aba31006b47c`.
+  `tools/vo/ledger.py --check` validates all five ledgers (6,494 rows); the targeted stream,
+  take, big-table, schema, decision-index and intent-vocabulary tests pass (133 passed), and
+  the full suite passes (1,191 passed, 40 skipped).
+- **Held to:** `tests/test_vo_stream_pack.py`, `tests/test_vo_takes.py`,
+  `tests/test_big_table.py`, `tests/test_vo_schema.py`, `tests/test_decisions_index.py`,
+  `tests/test_intent_vocabulary.py`, `voice_lines_vox/REFERENCE.md`, and
+  `tools/vo/ledger.py --check`.
+- **Status:** pack rebuilt and checksum verified; still not heard in game (D154's status remains
+  true—the `.stream` route is in-game-verified only for Miranda).

@@ -31,23 +31,23 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "arivus": {"rows": 157, "slots": 68,
+    "arivus": {"rows": 149, "slots": 63,
                "pools": {
                    "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
                    "assault.ready": 2, "assault.retreat": 2,
                    "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-                   "callout.done": 4, "callout.door_opened": 2,
-                   "civ.dontmove": 4, "civ.down": 4, "civ.ties": 2,
-                   "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
+                   "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
+                   "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
                    "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
-                   "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+                   "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+                   "inspire.run": 3,
                    "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
                    "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
                    "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-                   "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
+                   "mark.camera": 2, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
                    "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
                    "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
-                   "revive.critical": 2, "revived.thanks": 3, "spot.place": 5,
+                   "revived.thanks": 3, "spot.place": 5,
                    "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
                }},
     "hila": {"rows": 184, "slots": 85,
@@ -647,23 +647,25 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
             f"big_table_{name}.csv sources the superseded GERALT VOICE archive"
 
 
-def test_phrase_proven_refiles_carry_their_destination_slot():
-    """The whisper line decides the slot, not the category copy it inherited.
+def test_phrase_and_bank_evidence_keep_their_destination_slot():
+    """The sheet phrase routes some IDs; the bank walk overrides eight conflicting aliases.
 
-    The Heister Voice IDs sheet maps a phrase to its event; where that event belongs to a
-    slot the Arivus pack ships, the Hoxton row follows it — `Time to go` answers g17 on
-    `move.go` (not p24 on `assault.retreat`), `Hurry` answers g09 on `inspire.run`, and a
-    vanilla `Move`/`Move it` answers p14|p16 on `inspire.move`.
+    The phrase matrix keeps `Time to go` on g13|g17 (`move.go`), `Hurry` on g09
+    (`inspire.run`), and the bank-unreachable `Move`/`Move it` lines on p14|p16
+    (`inspire.move`). Where the streamed bank instead links a phrase ID to g18 or f40_any,
+    the unique reachable event wins: `inspire.faster` or `move.this_way`, respectively.
+    Refiled rows also carry their destination slot's canonical `slot_event_ids` and intent;
+    the per-ID `event_ids` and sheet note remain as source evidence.
     """
     with CONFIGS["arivus"].takes_csv.open(newline="", encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f) if r["kind"] == "id"]
     by_stream = {r["stream_id"]: r for r in rows}
-    refiled = [r for r in rows
-               if r["category"] in {"move.go", "inspire.run", "inspire.move"}
-               and r["whisper_line"] in {"Time to go", "Time to go!", "Hurry",
-                                         "Move", "Move it", "Move it!"}]
-    assert len(refiled) == 15, sorted(r["stream_id"] for r in refiled)
-    for r in refiled:
+    phrase_rows = [r for r in rows
+                   if r["category"] in {"move.go", "inspire.run", "inspire.move"}
+                   and r["whisper_line"] in {"Time to go", "Time to go!", "Hurry",
+                                             "Move", "Move it", "Move it!"}]
+    assert len(phrase_rows) == 7, sorted(r["stream_id"] for r in phrase_rows)
+    for r in phrase_rows:
         want = {"Time to go": ("move.go", "g13|g17"),
                 "Time to go!": ("move.go", "g13|g17"),
                 "Hurry": ("inspire.run", "g09"),
@@ -675,7 +677,26 @@ def test_phrase_proven_refiles_carry_their_destination_slot():
         assert r["slot_event_ids"] == want[1]
         assert r["route"] == "stream"
         assert not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
-    # and a phrase-proven event rides along on the slot it could not move to
-    assert any(r["whisper_line"] == "Come with me" and "p20" in r["event_ids"].split("|")
-               for r in rows)
-    assert by_stream  # keeps the local used
+
+    bank_refiles = {
+        "110232256": ("move.this_way", "f40_any"),
+        "374392642": ("move.this_way", "f40_any"),
+        "60087369": ("move.this_way", "f40_any"),
+        "62193481": ("move.this_way", "f40_any"),
+        "249376513": ("inspire.faster", "g18"),
+        "297105486": ("inspire.faster", "g18"),
+        "362703986": ("inspire.faster", "g18"),
+        "672427020": ("inspire.faster", "g18"),
+    }
+    destination_maps = {
+        "move.this_way": "f41_sin|f41_plu|f40_any",
+        "inspire.faster": "g18",
+    }
+    destination_intents = {"move.this_way": "squad_move", "inspire.faster": "inspire"}
+    for line_id, (slot, bank_event) in bank_refiles.items():
+        row = by_stream[line_id]
+        assert row["category"] == slot and row["state"] == "shipped (.stream)", row
+        assert row["intent"] == destination_intents[slot], row
+        assert row["slot_event_ids"] == destination_maps[slot], row
+        assert row["route"] == "stream" and row["take_index"] and row["source_file"], row
+        assert f"bank: {bank_event}" in row["notes"], row

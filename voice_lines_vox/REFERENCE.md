@@ -235,12 +235,12 @@ row when no numeric ID routes it) — nothing reads a separate takes or cuts tab
   was extracted from lives in `ref`, never in `bank`. A pack writes one or two
   of these.
 - `state` — what the **pack** does with the id, not whether a slot is mapped. `shipped (.stream)`
-  (860 Hila; 1,510 Hoxton), `fallback (Vorbis hybrid; no ADPCM .stream)` (27 Hila), `shipped (.stream,
+  (860 Hila; 1,288 Hoxton), `fallback (Vorbis hybrid; no ADPCM .stream)` (27 Hila), `shipped (.stream,
   mission bank)` (202 Hila; 199 Hoxton), `recorded (id-keyed bank; the ids carry it)` (Hila's 67
   mission take rows), `recorded (stream take pool)` (Hoxton's 186 retained source-take rows),
   `shipped (BeardLib)` (848 Rust), `mapped, no take (vanilla audio)` (229 Rust),
   `event-less (unshipped)` (12 Rust), `recorded (no event, unshipped)` (Rust's 3
-  takes, including the excluded `drop.body` shout), `left vanilla (unwritten)` (Rust's 230 mission IDs; Hoxton's 40 regular and
+  takes, including the excluded `drop.body` shout), `left vanilla (unwritten)` (Rust's 230 mission IDs; Hoxton's 262 regular and
   273 mission IDs), and `reference bank (no pack)` (Sydney and Clover). `left_vanilla` and `vorbis`
   are `true`/`false` on every row.
 - `route` — how a shipping id ships: `stream` (an id-keyed Wwise file), `beardlib` (an Ogg plus
