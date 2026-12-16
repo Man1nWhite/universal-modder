@@ -23,6 +23,6 @@ def test_every_pack_inventory_agrees_with_status_pack_names():
 
     assert "Miranda_L4D2_LAS" not in names
 
-    folders = {dist_path(REPO, f"{name}.zip").parent.name for name in names}
+    folders = {dist_path(REPO, f"{name}.7z").parent.name for name in names}
     actual_folders = {path.name for path in (REPO / "dist").iterdir() if path.is_dir()}
     assert actual_folders == folders

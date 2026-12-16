@@ -10,7 +10,7 @@ no approvals. `smoke` proves the CLI and the Windows-only code paths on the othe
 | `test` | every gate that reads the tree: checksums, ruff, mypy, links, docs index, VO workbook check, the suite (+ coverage floor), skip budget, `um` CLI, knowledge base, publish check | ~4 min | no |
 | `changes` | pull requests only: did this change touch `dist/`, `tools/` or `references/`? | seconds | no, it feeds `packs` |
 | `smoke` | Windows and macOS: the launchers, the CLI help, the pure quoting/launch tests | ~2 min | no |
-| `packs` | `tools/pd2-las/fresh.py check`: every tracked ZIP built again from scratch and compared byte for byte | ~15 min | no |
+| `packs` | `tools/pd2-las/fresh.py check`: every tracked `.7z` built again from scratch and compared byte for byte | ~15 min | no |
 
 `packs` runs on a push to `main`, a tag, the nightly schedule, a manual run with
 `rebuild_packs`, a pull request labelled `rebuild-packs`, and — the 2026-11-26 addition — a

@@ -14,7 +14,6 @@ the D72 bytes.
 from __future__ import annotations
 
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -24,9 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
 
 import diesel_model as dm  # noqa: E402
+import sevenzip_pack  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
-PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
+PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.7z")
 PREFIX = "Arivus over Hoxton v2"
 MODELS = (
     "units/payday2/characters/npc_criminals_suit_1/npc_criminals_suit_1.model",
@@ -57,7 +57,7 @@ def _drawable(mf: dm.ModelFile, name: str) -> tuple[np.ndarray, np.ndarray, dict
 
 
 def _model(model_rel: str) -> dm.ModelFile:
-    with zipfile.ZipFile(PACK) as zf:
+    with sevenzip_pack.Archive(PACK) as zf:
         return dm.ModelFile.read(zf.read(f"{PREFIX}/{model_rel}"))
 
 

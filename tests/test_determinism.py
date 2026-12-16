@@ -11,7 +11,6 @@ import platform
 import runpy
 import subprocess
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +22,7 @@ sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 import determinism  # noqa: E402
 import diesel_model as dm  # noqa: E402
 import fresh  # noqa: E402
+import sevenzip_pack  # noqa: E402
 import status  # noqa: E402
 import tangents  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
@@ -120,11 +120,11 @@ def test_tangent_frames_in_the_tracked_models_follow_from_the_file():
     again on whatever CPU runs it. Before 2026-11-12 they came from the float64
     values of the build, and 1,484 of them had a sign that rounding had chosen.
     """
-    bunny = dist_path(REPO, "OfficeSuite_over_Bunny.zip")
+    bunny = dist_path(REPO, "OfficeSuite_over_Bunny.7z")
     if not bunny.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     checked = ruled = 0
-    with zipfile.ZipFile(bunny) as z:
+    with sevenzip_pack.Archive(bunny) as z:
         for member in sorted(n for n in z.namelist() if n.endswith(".model")):
             for geometry, geo, face_lists in _geometries(z.read(member)):
                 if not geo["uvdir_u"]:
@@ -211,4 +211,4 @@ def test_two_traces_are_compared_by_function(tmp_path):
     assert {Path(path).stem for path in fresh.tracked_zips()} == set(status.pack_names())
     assert list(fresh.BUILDERS) == [
         "bunny", "voices_stream", "heads_v2", "voices_arivus", "voices_geralt", "xps_heads",
-        "miranda_v2", "miranda_v3", "head_icons", "ingame_folder"]
+        "miranda_v3", "ingame_folder"]

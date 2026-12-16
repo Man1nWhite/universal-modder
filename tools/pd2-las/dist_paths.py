@@ -1,4 +1,4 @@
-"""Paths of shipped packs; ZIP filenames are independent of their internal mod folders.
+"""Paths of shipped packs; archive filenames are independent of their internal mod folders.
 
 `tools/pd2-las/packs.py` is the table this reads: pack name → `dist/` folder. `dist/` groups a
 pack by what it replaces - the Miranda family in `Miranda/` (the DOAXVV `OfficeSuite` body, the
@@ -21,7 +21,11 @@ def dist_path(root: Path, name: str) -> Path:
     suffix = ".sha256" if name.endswith(".sha256") else ""
     base = name.removesuffix(suffix) if suffix else name
     base = _RENAMED.get(base, base)
-    stem = base.removesuffix(".zip")
+    stem = base
+    for ext in (".7z", ".zip"):
+        if stem.endswith(ext):
+            stem = stem[: -len(ext)]
+            break
     if stem in GROUPS:
         return root / "dist" / GROUPS[stem] / (base + suffix)
     raise ValueError(f"Unknown distribution pack: {name}")

@@ -108,7 +108,7 @@ sidecar.write_text(f'{{hashlib.sha256(raw).hexdigest()}}  {{out.as_posix()}}\\n'
 """)
     assert fresh.main(["check", "--builders", "xps_heads"]) == 0
     log = capsys.readouterr().out
-    assert "1 of 1 tracked zips are the tracked bytes after a fresh build" in log
+    assert "1 of 1 tracked archives are the tracked bytes after a fresh build" in log
     assert dependency.as_posix() not in log
 
 

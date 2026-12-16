@@ -16,7 +16,6 @@ import re
 import struct
 import sys
 import xml.etree.ElementTree as ET
-import zipfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -25,6 +24,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+import sevenzip_pack  # noqa: E402
 import build_vo_mod as vo_mod  # noqa: E402
 import wwise_ima  # noqa: E402
 from vo import clips, hila, ledger, stream, takes  # noqa: E402
@@ -66,25 +66,24 @@ EXPECT = {
         "two_slot": 0,
         "vorbis": 0,
         "removed_ids": 0,
-        "vanilla_ids": 40,
-        "streams": 1510,
+        "vanilla_ids": 262,
+        "streams": 1288,
         "extra_streams": 199,
         "pools": {
             "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
             "assault.ready": 2, "assault.retreat": 2,
             "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-            "callout.done": 4, "callout.door_opened": 2, "callout.loot_stolen": 2,
             "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
-            "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
+            "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
             "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
-            "hurt.hit": 2, "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
+            "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
             "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
             "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3, "loot.secured": 2,
-            "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-            "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
-            "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
-            "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
-            "revive.critical": 2, "revived.thanks": 3, "spot.place": 5,
+            "mark.camera": 4, "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2,
+            "mark.medic": 2, "mark.taser": 3, "mark.turret": 4,
+            "move.down": 2, "move.generic": 2, "move.go": 3, "move.hold": 2,
+            "move.in": 2, "move.left": 2, "move.right": 2, "move.this_way": 2,
+            "move.up": 2, "pager.clear": 4, "revived.thanks": 3, "spot.place": 5,
             "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
         },
     },
@@ -132,7 +131,7 @@ def _vanilla_ids(cfg):
 
 
 def _pack_rows(cfg, name):
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         return list(csv.DictReader(
             z.read(f"{cfg.install}/{name}").decode("utf-8").splitlines()))
 
@@ -210,14 +209,21 @@ def test_a_slot_with_several_takes_deals_them_round_robin_across_its_ids(mod):
              if len(t) > 1 and slot in live_slots}
     assert pools == EXPECT[mod]["pools"]
     rows = _pack_rows(cfg, cfg.manifest_name)
-    vorbis_slots = {slot for _line_id, slot, _a in stream.load_ids(cfg)
-                    if _line_id in stream.load_vorbis_ids(cfg)}
+    all_ids = stream.load_ids(cfg)
+    vanilla_ids = stream.load_vanilla_ids(cfg)
+    removed_slots = set(stream.load_removed(cfg))
+    vorbis_ids = stream.load_vorbis_ids(cfg)
+    vorbis_slots = {slot for line_id, slot, _a in all_ids if line_id in vorbis_ids}
     for slot, n_takes in pools.items():
-        # every id of the slot carries a take, Vorbis ids included: the ids cycle
-        # through the takes in order and no id gets a take the slot has not got
-        slot_rows = [r for r in rows if r["slot"] == slot]
+        # Every live ID has a take (Vorbis IDs included); vanilla IDs stay in the
+        # manifest with a blank take and must not shift the deal's round-robin order.
+        slot_rows = [r for r in rows if r["slot"] == slot and r["take_index"]]
         dealt = [r["take_index"] for r in slot_rows]
-        assert dealt and all(dealt), f"no id answers {slot}"
+        assert dealt, f"no id answers {slot}"
+        expected_ids = {line_id for line_id, id_slot, _also in all_ids
+                        if id_slot == slot and line_id not in vanilla_ids
+                        and id_slot not in removed_slots}
+        assert {r[cfg.id_column] for r in slot_rows} == expected_ids, slot
         assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{slot} repeats a take back to back"
         if slot in vorbis_slots:
             # a Vorbis slot has no .stream to cycle: its ids record the rotation and
@@ -276,7 +282,7 @@ def test_the_pack_holds_one_stream_per_id_except_the_vorbis_removed_and_vanilla_
     vorbis = set(stream.load_vorbis_ids(cfg))
     removed_ids = _removed_ids(cfg)
     vanilla_ids = _vanilla_ids(cfg)
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         names = z.namelist()
     folder = f"{cfg.install}/{cfg.bank}"
     streams = [n for n in names if n.startswith(folder)]
@@ -322,7 +328,7 @@ def test_every_stream_is_mono_ima_adpcm_at_44100_in_whole_blocks(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         for name in [n for n in z.namelist() if n.endswith(".stream")]:
             blob = z.read(name)
             channels, rate, data = wwise_ima.read(blob)
@@ -336,7 +342,7 @@ def test_the_manifest_in_the_pack_agrees_with_what_is_in_it(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         rows = list(csv.DictReader(
             z.read(f"{cfg.install}/{cfg.manifest_name}").decode("utf-8").splitlines()))
         folder = f"{cfg.install}/{cfg.bank}"
@@ -358,7 +364,7 @@ def test_the_pack_writes_no_vorbis_and_no_other_bank(mod):
         pytest.skip("dist/ is absent from this sandbox snapshot")
     allowed = (f"{cfg.install}/{cfg.bank}",
                *(f"{cfg.install}/{eb.bank}" for eb in cfg.extra_banks))
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         names = z.namelist()
         for name in [n for n in names if n.endswith(".stream")]:
             blob = z.read(name)
@@ -373,7 +379,7 @@ def test_the_folder_says_what_it_is_to_the_loader_and_to_blt(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         root = ET.fromstring(z.read(f"{cfg.install}/main.xml"))
         assert root.tag == "mod" and root.get("name") == cfg.install
         meta = json.loads(z.read(f"{cfg.install}/mod.txt"))
@@ -385,7 +391,7 @@ def test_the_stream_pack_carries_its_own_map(mod):
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         names = z.namelist()
     assert any(n.endswith(cfg.manifest_name) for n in names), names[:5]
     for eb in cfg.extra_banks:
@@ -402,7 +408,7 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     assert len(cfg.extra_banks) == 1
     eb = cfg.extra_banks[0]
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         rows = list(csv.DictReader(
             z.read(f"{cfg.install}/{eb.manifest_name}").decode("utf-8").splitlines()))
         folder = f"{cfg.install}/{eb.bank}"
@@ -569,7 +575,7 @@ def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeyp
     monkeypatch.setattr(stream.wwise_ima, "read", lambda blob: (1, stream.wwise_ima.SAMPLE_RATE, b"\0\0"))
     stats = stream.build(cfg, source_dir=source)
     assert stats["streams"] == 1
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         assert "mod/soundbanks/streamed/test/1.stream" in z.namelist()
 
 
@@ -682,24 +688,25 @@ def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
 
 
 def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
-    """Reported vanilla 'Make sure they behave' is g27, not cable-tie event g26."""
+    """Reported vanilla 'Make sure they behave' is g27, under the civ.ties slot (D150/D154)."""
     cfg = CONFIGS["hila"]
     lines = {r["stream_id"]: r for r in ledger.read_ledger(cfg.ledger_csv)
              if r["stream_id"] in {"180008979", "395725229"}}
     assert set(lines) == {"180008979", "395725229"}
     for row in lines.values():
         assert row["route"] == "hybrid" and row["vorbis"] == "true"
-        assert row["category"] == "civ.watch" and row["slot_event_ids"] == "g27"
-        assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.watch.")
+        assert row["category"] == "civ.ties" and row["slot_event_ids"] == "g26|s32x_sin|g27"
+        assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.ties.")
         assert "Watch the civilians" in row["sheet_text"]
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         prefix = f"{cfg.install}/"
         root = ET.fromstring(z.read(prefix + "main.xml"))
         redirects = {(r.get("id"), r.get("to"), r.get("prefix"))
                      for r in root.findall("./Sounds/redirect")}
-        assert ("g27", "mira_civ_watch", "rb21") in redirects
-        assert ("g26", "mira_civ_watch", "rb21") not in redirects
-        assert prefix + "voicelines/mira_civ_watch.ogg" in z.namelist()
+        assert ("g27", "mira_civ_ties", "rb21") in redirects
+        assert ("g26", "mira_civ_ties", "rb21") in redirects
+        assert ("g51", "mira_assault_retreat", "rb21") in redirects
+        assert prefix + "voicelines/mira_civ_ties_1.ogg" in z.namelist()
         for line_id in lines:
             assert prefix + f"{cfg.bank}/{line_id}.stream" not in z.namelist()
 
@@ -713,10 +720,10 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
     vorbis = set(stream.load_vorbis_ids(cfg))
     vorbis_slots = sorted({slot for line_id, slot, _a in stream.load_ids(cfg) if line_id in vorbis})
     assert vorbis_slots == [
-        "assault.retreat", "civ.watch", "mark.cloaker",
+        "assault.retreat", "civ.ties", "mark.cloaker",
         "mark.dozer", "mark.shield", "mark.sniper", "mark.taser",
     ]
-    with zipfile.ZipFile(cfg.out_zip) as z:
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
         names = set(z.namelist())
         lua_path = f"{cfg.install}/hooks/beardlib_sound_fix.lua"
         assert lua_path in names
@@ -738,16 +745,19 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
             assert z.read(ogg_member)[:4] == b"OggS"
         by_gid = {f"mira_{s.replace('.', '_')}": s for s in vorbis_slots}
         groups = {el.get("id"): el for el in sounds_el.findall("random")}
-        assert set(groups) | {gid for gid in by_gid if gid in sounds} == set(by_gid)
+        assert set(groups) == set(by_gid)
         for gid, rnd in groups.items():
             n_takes = len(picks[by_gid[gid]])
             want = [gid] if n_takes == 1 else [f"{gid}_{i}" for i in range(1, n_takes + 1)]
             assert [c.get("id") for c in rnd.findall("sound")] == want, gid
         redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in sounds_el.findall("redirect")]
-        assert len(redirects) == 12
+        # 14 = 10 mark.* + g26 + g27 (civ.ties' bank-proven event, 2026-12-14) +
+        # p24 + g51 (assault.retreat's bank-proven event, 2026-12-14)
+        assert len(redirects) == 14
         assert all(prefix == "rb21" for _ev, _to, prefix in redirects)
         assert all(to in sounds or to in groups for _ev, to, _p in redirects)
-        assert len({ev for ev, _to, _p in redirects}) == 12
+        assert len({ev for ev, _to, _p in redirects}) == 14
+        assert {"g27", "g51"} <= {ev for ev, _to, _p in redirects}
         assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
         # D151: Geralt's take rows are the ledger's BeardLib lives, no takes table

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Run the repository's verification chain and print a one-line verdict.
 
-    python tools/pd2-port/check_all.py --pack ZIP  # checksum and geometry checks for one ZIP
+    python tools/pd2-port/check_all.py --pack ARCHIVE  # checksum and geometry checks for one pack
     make -sC tools/pd2-las green                   # everything the test workflow checks
 
 Without ``--pack`` nothing is verified about one specific pack: the LAS-guide audits that used to
 run here read the ME2 Romance source and the pack built from it, and that whole line was retired on
-2026-11-26 (D83). ``--pack`` checks a Diesel ``.model`` pack ZIP against its own sidecar and its
-geometry, and never inherits an audit result from an unrelated source or pack.
+2026-11-26 (D83). ``--pack`` checks a Diesel ``.model`` pack archive (.7z, or a scratch .zip)
+against its own sidecar and its geometry, and never inherits an audit result from
+an unrelated source or pack.
 
 ``--full`` (``green``) runs the lint, types, CLI help, knowledge base, publish check, links, docs
 index, suite and skip budget, and an independent rebuild of every tracked ZIP. Run
@@ -23,11 +24,11 @@ import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
 from pack_checksum import verify_checksum  # noqa: E402
+from sevenzip_pack import ARCHIVE_ERRORS, Archive  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -68,7 +69,7 @@ def um_groups() -> tuple[str, bool, str]:
 
 
 def check_tracked_pack(pack: Path) -> tuple[str, bool, str]:
-    """Check the selected ZIP against its own sidecar, with a usable error."""
+    """Check the selected archive against its own sidecar, with a usable error."""
     name = "pack matches its checksum"
     try:
         digest = verify_checksum(pack, ROOT, portable=not pack.is_relative_to(ROOT / "dist"))
@@ -90,15 +91,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  repo: {ROOT}")
         print(f"  pack: {pack}")
         name, ok, detail = check_tracked_pack(pack)
-        RERUN[name] = f"inspect the ZIP and sidecar for {pack}"
+        RERUN[name] = f"inspect the archive and sidecar for {pack}"
         print(f"  [{'ok  ' if ok else 'FAIL'}] {name:<34}         {detail}")
         results.append((name, ok, detail))
         if pack.is_file():
             has_models = True
             try:
-                with zipfile.ZipFile(pack) as zf:
+                with Archive(pack) as zf:
                     has_models = any(n.endswith(".model") for n in zf.namelist())
-            except zipfile.BadZipFile:
+            except ARCHIVE_ERRORS:
                 has_models = True
             if has_models:
                 results.append(stage("winding and tangent frame",
@@ -124,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
             results.append(stage("pytest suite", ["-m", "pytest", "-q", "-rsxX", "tests", "--cov", "--cov-fail-under=63"], keep=report))
             results.append(stage("skip budget", [str(HERE / "check_skip_budget.py"), "--report", str(report)]))
         RERUN["skip budget"] = ".venv/bin/python tools/pd2-port/check_skip_budget.py"
-        results.append(stage("every tracked zip, built again",
+        results.append(stage("every tracked archive, built again",
                               [str(ROOT / "tools" / "pd2-las" / "fresh.py"), "check"]))
 
     bad = [n for n, ok, _ in results if not ok]

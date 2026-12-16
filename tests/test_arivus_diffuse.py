@@ -4,7 +4,6 @@ from __future__ import annotations
 import io
 import struct
 import sys
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -13,13 +12,15 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools' / 'pd2-las'))
 import build_joy_head_mods as builder  # noqa: E402
+import sevenzip_pack  # noqa: E402
 
 
 def test_pack_uses_supplied_bc3_base_and_complete_cutout_mips():
     source = builder.ARIVUS_DIFFUSE.read_bytes()
     prefix = 'Arivus over Hoxton v2/units/payday2/characters/shared_textures/'
-    with zipfile.ZipFile(ROOT / 'dist/Arivus/Arivus_over_Hoxton_v2.zip') as z:
+    with sevenzip_pack.Archive(ROOT / 'dist/Arivus/Arivus_over_Hoxton_v2.7z') as z:
         diffuse = z.read(prefix + 'old_hoxton_head_df.texture')
         assert z.read(prefix + 'old_hoxton_head_p_df.texture') == diffuse
     assert diffuse[:4] == b'DDS ' and diffuse[84:88] == b'DXT5'

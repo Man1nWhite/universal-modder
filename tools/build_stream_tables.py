@@ -55,7 +55,7 @@ TARGETS = {
         "model": "npc_criminal_wild_1",
         "voice": "rb16",
         "bank": "char_rust",
-        "pack": "Geralt_VO_over_Rust.zip",
+        "pack": "Geralt_VO_over_Rust.7z",
         # D151: `packs/` is retired; the ledger's `char_rust` rows are the takes
         "picks": "voice_lines_vox/big_table_rust.csv",
         "dedicated": "the primary Rust reference archive ships `char_rust` (1085 ids), but whether his heister "

@@ -25,7 +25,6 @@ import struct
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -33,6 +32,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+import sevenzip_pack  # noqa: E402
 from vo import clips, geralt, takes  # noqa: E402
 from vo.config import BeardlibMod  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
@@ -72,7 +72,7 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     assert len(ids) == 8
     assert all(r["route"] == "beardlib" and r["sound_id"] == "geralt_cop_kneel"
                for r in ids)
-    with zipfile.ZipFile(CFG.out_zip) as z:
+    with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
         assert FOLDER + "voicelines/cop_kneel.ogg" in z.namelist()
         for ev in ("l02x_sin", "l02x_plu"):
@@ -453,7 +453,7 @@ def test_shipped_pack_contains_trimmed_mono_44k1_vorbis_oggs_and_zero_streams(mo
     folder = cfg.mod_folder + "/"
 
     ff = clips.ffmpeg_bin()
-    with zipfile.ZipFile(pack_path) as zf:
+    with sevenzip_pack.Archive(pack_path) as zf:
         names = set(zf.namelist())
         assert f"{folder}main.xml" in names
         assert f"{folder}mod.txt" in names
@@ -501,7 +501,7 @@ def _boot_beardlib_sound_vm(
 ) -> tuple[object, str]:
     """Boot LuaJIT with verbatim BeardLib 5.2.0 sound classes and load shipped `main.xml`."""
     pack_path = CFG.out_zip
-    with zipfile.ZipFile(pack_path) as zf:
+    with sevenzip_pack.Archive(pack_path) as zf:
         xml_text = zf.read(f"{FOLDER}main.xml").decode("utf-8")
         fix_lua = zf.read(f"{FOLDER}hooks/beardlib_sound_fix.lua").decode("utf-8")
         ogg_members = [n for n in zf.namelist() if n.endswith(".ogg")]

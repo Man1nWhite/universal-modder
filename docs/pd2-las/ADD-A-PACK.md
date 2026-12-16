@@ -1,6 +1,6 @@
 # Add or retire a distribution pack
 
-The packs in `dist/` are bytes in git: a `<name>.zip`, a `<name>.zip.sha256` beside it, and a
+The packs in `dist/` are bytes in git: a `<name>.7z`, a `<name>.7z.sha256` beside it, and a
 builder that reproduces them. This is the runbook for the two changes that touch all of that.
 `tools/pd2-las/packs.py` is the table every other view is checked against; nothing else needs
 to be found by hand.
@@ -8,13 +8,13 @@ to be found by hand.
 ## Add a pack
 
 1. **Decide the identity.** The name is `<Character>_<what it replaces>_<variant>` and the
-   folder is `dist/<group>/` — `Miranda`, `Geralt`, `Arivus` (or `Icons` for standalone icon resource bundles). A pack that replaces a whole character or outfit goes to the character's folder;
+   folder is `dist/<group>/` — `Miranda`, `Geralt`, `Arivus` (or `InGameFolder` for the root-install bundles). A pack that replaces a whole character or outfit goes to the character's folder;
    an `*_over_<heister>` head replacement goes to `dist/Miranda/` (or its own character's).
 2. **Add one row to `tools/pd2-las/packs.py`**: name, group, make target, builder argv, one
    line of `what`. Pack two outputs under one target only if one builder writes both.
 3. **Write the builder** under `tools/`, or extend an existing one. It must print nothing that
-   is not part of its log, write the zip deterministically (`las_outfit_pack.zip_bytes` /
-   `las_outfit_pack.zip_pack`, fixed timestamps, the declared code path of `determinism.py`)
+   is not part of its log, write the archive deterministically (`sevenzip_pack.sevenzip_bytes` /
+   `sevenzip_pack.sevenzip_pack`, fixed timestamps, the declared code path of `determinism.py`)
    and let `pack_checksum` write the sidecar.
 4. **Add the make target** in `tools/pd2-las/Makefile` (one `$(call BUILD,...)` line) and the
    matching entry in `tools/tasks.py`, or the table tests fail. `make -sC tools/pd2-las help`
@@ -26,7 +26,7 @@ to be found by hand.
    instructions in `docs/pd2-las/in-game-checklist.md`. Regenerate `docs/README.md`
    (`python tools/gen_docs_index.py`) after adding or renaming a document.
 7. **Prove it:** `make -sC tools/pd2-las green` locally, or push and let `test` + `packs` run.
-   `packs` rebuilds every tracked zip from scratch and compares it with the sidecar.
+   `packs` rebuilds every tracked `.7z` from scratch and compares it with the sidecar.
 
 ## Retire a pack
 
@@ -36,11 +36,11 @@ to be found by hand.
    helpers and the docstrings that describe them. A builder that is left calling
    `build_x(..., [])` to "keep the shared pass" is doing the work and throwing it away; if a
    pass is still needed, the pack that needs it must call it.
-3. **`git rm` the zip and its sidecar.** `status.pack_paths()` follows the index, so tests stop
+3. **`git rm` the archive and its sidecar.** `status.pack_paths()` follows the index, so tests stop
    seeing the pack in the same commit that removes it; `make status` still reports it as
    `missing` until the deletion is committed.
 4. **Sweep the references:** `tests/test_pack_paths_resolve.py` fails on any
-   `dist/<group>/<name>.zip` left in a script or a live doc; `dist_paths.dist_path()` raises on
+   `dist/<group>/<name>.7z` left in a script or a live doc; `dist_paths.dist_path()` raises on
    a name with no folder, so a stale name cannot silently create one. Dated records
    (`docs/audits/`, `docs/pd2-las/DECISIONS.md`, `tools/pd2-las/MODLOG.md`, the per-batch
    `docs/renders/**/README.md`) are history and are allowed to keep the old name.

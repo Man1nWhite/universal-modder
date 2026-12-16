@@ -3,8 +3,10 @@
 > **2026-12-01:** `Miranda_Custom_over_Hila` (v1) and `Miranda_Custom_over_Hila_GLB` were retired
 > and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
 > retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
-> 2026-11-29. What ships now is what this page checks: `OfficeSuite_over_Bunny`,
-> `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`, `Arivus_over_Hoxton_v2`, and the two VO packs.
+> 2026-11-29. **2026-12-15:** `Miranda_over_Hila_v2` was retired and deleted from `dist/` as
+> superseded by `Miranda_over_Hila_v3` (same head + the D137 face-normal tile, D156). What ships
+> now is what this page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`,
+> `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`, and the three VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -12,7 +14,7 @@ Report failures with the item number and a screenshot.
 ## OfficeSuite — the jewelry diffuse (2026-11-18)
 
 **Retired, D103:** the LAS pack is gone. The outfit installs only as
-`dist/Miranda/OfficeSuite_over_Bunny.zip` (extract `OfficeSuite over Bunny/` into
+`dist/Miranda/OfficeSuite_over_Bunny.7z` (extract `OfficeSuite over Bunny/` into
 `PAYDAY 2\assets\mod_overrides\`, plus the bundled `mods/` companion); the checks below
 still describe the body it carries.
 Only the jewelry diffuse changed (`references/honoka/Tex_23(L_23)2.dds`, D50); the geometry, the
@@ -35,7 +37,7 @@ first-person unit entirely.
 
 ## OfficeSuite — the palms are cut, and no glove is spawned over them (2026-11-25, D60/D70)
 
-Install `dist/Miranda/OfficeSuite_over_Bunny.zip` as above. The body has no hands in it: everything from where
+Install `dist/Miranda/OfficeSuite_over_Bunny.7z` as above. The body has no hands in it: everything from where
 the palm begins outwards is gone, and D70 has reverted the D62/D63/D65 extensions, so the cut is back
 **on that line** (`palm_cut` in `BUILD_INFO.json`: `extend_cm` and `clipped_to_cm` both `0.0`,
 `kept_to_cm` -0.76 / -0.79 after the slim) with the rim capped. The plane is D60's: through the PD2
@@ -167,11 +169,11 @@ the tracked ones.
    `<Sounds prefix="rb21">` Ogg fallback (`35` takes since D141, was `7`) when BeardLib 5.x is installed;
    `0` `left_vanilla` IDs remain).
 1e. **`Geralt_VO_over_Rust` v2 — user-tested 2026-12-10; drill routes corrected in the follow-up build.**
-   Extract `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.zip` into
+   Extract `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.7z` into
    `PAYDAY 2\assets\mod_overrides\` (or `PAYDAY 2\mods\`, never both; requires SuperBLT + BeardLib).
    The user's first test reported Rust on hostage orders, only some civilian-threat lines heard, a repair
    bark at drill completion, and Miranda's Hila voice on a retreat line. The installed ZIP hash was not
-   measured. The current candidate is the tracked `dist/Geralt/Geralt_VO_over_Rust.zip`; its adjacent
+   measured. The current candidate is the tracked `dist/Geralt/Geralt_VO_over_Rust.7z`; its adjacent
    `.sha256` sidecar identifies the build, which still needs an in-game pass.
 
    **Drill fix in this build:** `g21` (drill mounted) uses the two `Сверлим!` takes; `d04_sin` (jammed
@@ -229,11 +231,20 @@ the tracked ones.
    has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
    `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
    `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
-1f. **`Arivus_VO_over_Hoxton_Stream` — removed 2026-11-28 (D89).** Never heard in game; the zip was
-   deleted. Nothing to install for Old Hoxton VO any more (see `voice_lines_vox/REFERENCE.md`
-   for the retired pack record).
-2. **No loader noise.** `mods/logs/` should show the mod folder loaded and no error from it: the pack
-   has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
+1f. **`Arivus_VO_over_Old_Hoxton` — current id-keyed `.stream` pack (D154/D157; not yet heard in game).**
+   Install `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: close PAYDAY 2, then extract the whole
+   `Arivus VO over Old Hoxton` folder into `PAYDAY 2\\mods\\` (not `assets\\mod_overrides\\`).
+   SuperBLT, or another BLT build that loads soundbank stream overrides, is required; BeardLib is
+   not. Remove any older Arivus VO folder first and leave only this pack installed.
+   - Confirm the mod folder loads without an error. Play as Old Hoxton and with him as an AI/co-op
+     teammate; check regular barks and the supported mission-bank lines. In particular, listen for
+     movement/escort, Inspire, civilian-command and teammate-call barks. The pack replaces by numeric
+     voice-line ID using `.stream` files; it has no event redirects, Lua hooks or BeardLib dependency.
+   - The current build covers 1,288/1,550 regular IDs and 199/472 mission-bank IDs; 262 regular and
+     273 mission IDs intentionally stay vanilla. A remaining vanilla line is not by itself a loader
+     failure—record its spoken line and, if available, the numeric ID from the game log.
+2. **Arivus loader/noise.** `mods/logs/` should show `Arivus VO over Old Hoxton` loaded with no
+   error: this pack has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
 3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's
    voice (the `robbers_mission_gen` bank); a heister bark that is still Hila's is either one of the 27
    Vorbis ids (`voice_lines_vox/big_table_hila.csv`, `vorbis=true`) or a second pack writing the same
@@ -244,7 +255,7 @@ the tracked ones.
 
 ## Arivus over Old Hoxton v2 — Blender re-sculpt, `.model` fixes, rig rescale & contour (D97, D101, D102, D128)
 
-Pack to install: `dist/Arivus/Arivus_over_Hoxton_v2.zip` → extract the `Arivus over Hoxton v2`
+Pack to install: `dist/Arivus/Arivus_over_Hoxton_v2.7z` → extract the `Arivus over Hoxton v2`
 folder into `PAYDAY 2\assets\mod_overrides\` (remove any older `Arivus over Hoxton` folder first).
 Put Old Hoxton in the menu/lobby, in a heist, and in the Safe House (`npc_criminals_suit_chill.model`).
 
@@ -299,7 +310,7 @@ was rebuilt with the body skin's centre seam stitched onto the centre plane (D13
 third-person models and the shadow caster carry it; the head pack's half of the junction is
 D137. Steps 1, 3, 4 and 5 stand as checked. The rebuild has not been in game.
 
-Pack to install: `dist/Miranda/OfficeSuite_over_Bunny.zip` → extract the `OfficeSuite over Bunny`
+Pack to install: `dist/Miranda/OfficeSuite_over_Bunny.7z` → extract the `OfficeSuite over Bunny`
 folder into `PAYDAY 2\assets\mod_overrides\`. Copy its `OfficeSuite Bunny Forearm Fix` folder
 into `PAYDAY 2\mods\` and restart. The companion needs SuperBLT; BeardLib and Legendary Armour Skins
 are not required. Remove the companion if reverting to the vanilla Bunny outfit.
@@ -336,7 +347,7 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
 scar and eye colour all read correctly, with and without `a_head` sunglasses. The steps below stay as the
 record of what was checked (and of what to re-check if the pack is ever rebuilt).
 
-Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.zip` → extract the `Geralt Armor over Rust`
+Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.7z` → extract the `Geralt Armor over Rust`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head. Rust only; the Safe House `chill` unit gets the material, not the mesh.
 
 1. **Only the head changed.** The outfit, the body and the first-person arms stay vanilla Rust; what
@@ -375,9 +386,10 @@ rebuilt with the neck's diffuse gradient and downward normals levelled (D137), a
 `Miranda_over_Hila_v3` — the same head with the supplied face normal tile — was rebuilt with it.
 Steps 1, 3 and 4 stand as checked. The rebuild has not been in game.
 
-Pack to install: `dist/Miranda/Miranda_over_Hila_v2.zip` → extract `Miranda over Hila v2`
-(or `dist/Miranda/Miranda_over_Hila_v3.zip` → extract `Miranda over Hila v3` for the D137 custom
-face-normal variant; install only one at a time) into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only.
+Pack to install: `dist/Miranda/Miranda_over_Hila_v3.7z` → extract `Miranda over Hila v3`
+into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only. (The v2 pack's build was verified in game
+before it was retired in D156; v3 carries the same head with the D137 neck fixes and the
+supplied face-normal tile, and has not itself been seen in game.)
 
 1. **Hair drape over Hila's collar and shoulders (D124/D125).** Rotate Hila in the character menu and test
    both her vanilla outfit and `OfficeSuite_over_Bunny`: the re-sculpted lower hair drapes cleanly

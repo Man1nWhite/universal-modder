@@ -25,8 +25,8 @@ import dist_paths  # noqa: E402
 
 
 def test_the_table_matches_the_tree():
-    """One `.zip` per pack in its folder, and nothing else in `dist/`."""
-    on_disk = {path.stem: path.parent.name for path in (ROOT / "dist").rglob("*.zip")}
+    """One `.7z` per pack in its folder, and nothing else in `dist/`."""
+    on_disk = {path.stem: path.parent.name for path in (ROOT / "dist").rglob("*.7z")}
     assert on_disk == packs.GROUPS, (
         "dist/ and tools/pd2-las/packs.py disagree:\n"
         f"  only on disk: {sorted(set(on_disk.items()) - set(packs.GROUPS.items()))}\n"
@@ -42,14 +42,14 @@ def test_readme_lists_every_tracked_pack():
 
 def test_every_pack_has_a_sidecar():
     missing = sorted(pack.name for pack in packs.PACKS.values()
-                     if not (ROOT / pack.rel).with_suffix(".zip.sha256").is_file())
+                     if not (ROOT / (pack.rel + ".sha256")).is_file())
     assert not missing, f"packs without a .sha256 beside them: {missing}"
 
 
 def test_dist_path_agrees_with_the_table():
-    wrong = [(pack.name, dist_paths.dist_path(ROOT, f"{pack.name}.zip").relative_to(ROOT).as_posix(), pack.rel)
+    wrong = [(pack.name, dist_paths.dist_path(ROOT, f"{pack.name}.7z").relative_to(ROOT).as_posix(), pack.rel)
              for pack in packs.PACKS.values()
-             if dist_paths.dist_path(ROOT, f"{pack.name}.zip") != ROOT / pack.rel]
+             if dist_paths.dist_path(ROOT, f"{pack.name}.7z") != ROOT / pack.rel]
     assert not wrong, f"dist_paths puts a pack in another folder: {wrong}"
 
 

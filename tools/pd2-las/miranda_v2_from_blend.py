@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the owner's Miranda v2 Blender scene into the tracked mesh `build_miranda_v2_mod.py` builds from.
+"""Read the owner's Miranda v2 Blender scene into the tracked mesh `build_miranda_v3_mod.py` builds from.
 
     python tools/bootstrap_bpy.py -- tools/pd2-las/miranda_v2_from_blend.py
         # writes references/miranda_v2/head_v2.json

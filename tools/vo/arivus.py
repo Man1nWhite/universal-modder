@@ -16,7 +16,7 @@ from .config import ExtraStreamBank, StreamMod  # noqa: E402
 
 SOURCE_DIR = ROOT / "references/voice/Arivus"
 LEDGER = ROOT / "voice_lines_vox/big_table_hoxton.csv"
-DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip"
+DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.7z"
 
 INSTALL = "Arivus VO over Old Hoxton"
 BANK = "soundbanks/streamed/regular_vox"

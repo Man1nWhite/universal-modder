@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build `Arivus_over_Hoxton_v2.zip`: the owner's re-sculpted Arivus head over Old Hoxton.
+"""Build `Arivus_over_Hoxton_v2.7z`: the owner's re-sculpted Arivus head over Old Hoxton.
 
-    make -sC tools/pd2-las heads_v2          # writes dist/Arivus/Arivus_over_Hoxton_v2.zip
+    make -sC tools/pd2-las heads_v2          # writes dist/Arivus/Arivus_over_Hoxton_v2.7z
     .venv/bin/python tools/build_arivus_v2_mod.py --check   # ... and fails if bytes move
 
 Reads the owner's Blender scene through the tracked digest
@@ -15,7 +15,7 @@ Why the scene: it is the owner's own edit of this head (`references/templates/Ar
 re-rigged onto three bones and re-sculpted at the crown and the back of the skull
 (0.03 cm median, 0.26 cm p95, 0.68 cm max, none of it below z 168.6), and it already
 carries the D79 neck skirt and outward winding. `tests/test_arivus_v2.py` holds those
-geometry, container, material-group and skinning invariants on the shipped zip.
+geometry, container, material-group and skinning invariants on the shipped archive.
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ import build_joy_head_mods as v1  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 MESH = ROOT / "references/arivus_v2/head_v2.json"
-PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.zip")
+PACK = dist_path(ROOT, "Arivus_over_Hoxton_v2.7z")
 PREFIX = "Arivus over Hoxton v2"
 #: the atlas cells the v1 builder cuts the `.dff` into (`extract_arivus_part(5, 0, .5, 0, .5)`
 #: for skin, `(6, 0, .5, .5, .5)` for hair). The scene carries the same two cells; a `v`

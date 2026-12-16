@@ -19,7 +19,7 @@ HERE := tools/pd2-las
 LOGS := build/pd2-las
 
 .DEFAULT_GOAL := help
-.PHONY: help status env bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_geralt voices_arivus head_icons ingame_folder voices_tables all fresh test green
+.PHONY: help status env bunny heads_v2 xps_heads miranda_v3 voices_stream voices_geralt voices_arivus ingame_folder voices_tables all fresh test green
 
 # A build target prints the state of the packs it wrote and nothing else: `tracked`
 # says the rebuild reproduced the committed bytes. What the builder printed is in
@@ -48,9 +48,6 @@ heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references
 xps_heads:  ## Geralt_Armor_over_Rust: head-only replacement from the XPS scene -> dist/Geralt/
 	$(call BUILD,tools/build_xps_head_mods.py)
 
-miranda_v2: ## Miranda_over_Hila_v2: the owner's Blender-sculpted Miranda head from references/miranda_v2/head_v2.json -> dist/Miranda/
-	$(call BUILD,tools/build_miranda_v2_mod.py)
-
 miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROMiranda_Face_Norm.png face normals -> dist/Miranda/
 	$(call BUILD,tools/build_miranda_v3_mod.py)
 
@@ -63,20 +60,15 @@ voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian id-keyed Wwise .stream voi
 voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
-# Reads only the tracked reference archive (references/textures/Head_Menu_Icons_Edited.zip),
-# so it needs no ordering beside the other builders.
-head_icons:     ## Head_Menu_Icons: the owner-edited blackmarket menu icons of the three head packs as .dds -> dist/Icons/
-	$(call BUILD,tools/build_head_menu_icons.py)
-
-# Repackages the tracked assets and voice packs into two root-install archives.
-ingame_folder:  ## InGameFolder_Assets + InGameFolder_VO: two root-install archives under dist/InGameFolder/
+# Repackages the tracked assets and voice packs into one root-install archive.
+ingame_folder:  ## InGameFolder: one root-install .7z with every pack under dist/InGameFolder/
 	$(call BUILD,tools/build_ingame_folder.py)
 
 voices_tables:  ## the Rust stream tables (slot -> bank -> id) -> build/vo/
 	@cd "$(ROOT)" && $(PY) tools/build_stream_tables.py
 
 
-all: bunny heads_v2 xps_heads miranda_v2 miranda_v3 voices_stream voices_arivus voices_geralt head_icons ingame_folder  ## every tracked pack
+all: bunny heads_v2 xps_heads miranda_v3 voices_stream voices_arivus voices_geralt ingame_folder  ## every tracked pack
 
 fresh:      ## every tracked pack built again in a copy of the tree and compared with its tracked sha256, no tolerance
 	cd "$(ROOT)" && $(PY) $(HERE)/fresh.py check
@@ -84,5 +76,5 @@ fresh:      ## every tracked pack built again in a copy of the tree and compared
 test:       ## the whole suite, offline
 	cd "$(ROOT)" && $(PY) -m pytest -q tests
 
-green:      ## everything the test workflow checks (lint, suite, um, knowledge base, publish check, all distribution ZIPs), one line each
+green:      ## everything the test workflow checks (lint, suite, um, knowledge base, publish check, all distribution archives), one line each
 	@cd "$(ROOT)" && $(PY) tools/pd2-port/check_all.py --full

@@ -12,10 +12,11 @@ one looks at the shape itself:
 Missing enabled drawables and units with no analyzable triangles fail the check.
 Drawables without the needed streams (for example legacy shadow meshes) are
 reported as uncovered. Tangent agreement is a diagnostic, not a pass threshold.
-    python tools/pd2-port/check_mesh_geometry.py [pack.zip]
+    python tools/pd2-port/check_mesh_geometry.py [pack.7z]
 
-The analysis works on Diesel `.model` pack zips with self-contained enabled
-drawables (defaulting to ``dist/Miranda/OfficeSuite_over_Bunny.zip``).
+The analysis works on Diesel `.model` pack archives (.7z, or a scratch .zip)
+with self-contained enabled drawables (defaulting to
+``dist/Miranda/OfficeSuite_over_Bunny.7z``).
 """
 from __future__ import annotations
 
@@ -24,11 +25,11 @@ import math
 import struct
 import sys
 import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 import sys as _dist_sys
 _dist_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "pd2-las"))
 import diesel_model  # noqa: E402
+from sevenzip_pack import ARCHIVE_ERRORS, Archive  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -37,7 +38,7 @@ sys.path.insert(0, str(HERE))
 from dmodel import DieselModel, hash_str  # noqa: E402
 
 #: Default tracked Diesel `.model` pack checked when no path is supplied on the CLI.
-PACK = ROOT / "dist" / "Miranda" / "OfficeSuite_over_Bunny.zip"
+PACK = ROOT / "dist" / "Miranda" / "OfficeSuite_over_Bunny.7z"
 
 
 # ------------------------------------------------------------------ helpers
@@ -243,7 +244,7 @@ def analyse(name: str, g: Geometry, tris) -> dict:
     }
 
 
-def _enabled_for(z: zipfile.ZipFile, model_entry: str, names: set[str]) -> dict[int, str] | None:
+def _enabled_for(z: Archive, model_entry: str, names: set[str]) -> dict[int, str] | None:
     obj_entry = model_entry.removesuffix(".model") + ".object"
     if obj_entry not in names:
         return None
@@ -261,7 +262,7 @@ def _enabled_for(z: zipfile.ZipFile, model_entry: str, names: set[str]) -> dict[
 def check_pack(path: Path) -> int:
     flipped = degenerate = tris_total = 0
     incomplete = False
-    with zipfile.ZipFile(path) as z:
+    with Archive(path) as z:
         names = set(z.namelist())
         models = sorted(n for n in names if n.endswith(".model"))
         if not models:
@@ -303,7 +304,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         return check_pack(args.pack)
-    except (OSError, ValueError, KeyError, IndexError, struct.error, ET.ParseError, zipfile.BadZipFile) as error:
+    except (OSError, ValueError, KeyError, IndexError, struct.error, ET.ParseError, *ARCHIVE_ERRORS) as error:
         print(f"ERROR: {args.pack}: {error}", file=sys.stderr)
         return 1
 

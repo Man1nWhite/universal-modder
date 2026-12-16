@@ -70,6 +70,10 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D151](#d151--the-ledger-carries-the-takes-so-packs-is-retired) — `packs/` deleted; the big tables carry every take, uniformly
 , [D152](#d152--the-shared-voice-tables-are-deleted-the-ledgers-are-the-only-input) — `shared/` deleted; the ledgers are the only take input
 , [D153](#d153--the-fold-rows-are-kindsheet-rows-the-loss-is-recorded-not-hidden) — fold rows are `kind=sheet`; the accepted loss is recorded in the record, not hidden
+, [D154](#d154--arivus-moves-to-the-id-keyed-stream-route-exactly-as-mirandas-pack-builds) — Arivus over Old Hoxton builds as an id-keyed `.stream` pack, exactly as Miranda's does
+, [D155](#d155--every-tracked-pack-is-a-deterministic-7z-and-ingamefolder-is-one-archive) — every `dist/` pack is a deterministic LZMA2 `.7z`, and `InGameFolder` is one archive
+, [D156](#d156--the-retired-v2-miranda-head-the-icon-bundle-and-the-five-reference-voice-archives-are-deleted) — the v2 Miranda pack, the icon bundle and the five reference voice archives are deleted
+, [D157](#d157--hoxtons-bank-walk-reclassifies-the-arivus-stream-ids) — the bank-event walk reclassifies Hoxton's Arivus stream IDs and re-deals takes against the selected pools
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -3138,7 +3142,6 @@ from documents, tests and tools, so they never change; the headings are appendix
   `voice_lines_vox/{REFERENCE.md,intent_audit.csv}`; D22, D146, D147.
 - **Status:** verdicts re-judged; intent re-checked per take; recovery advice replaced; offline
   verified; no in-game change.
-
 ## Environment, tests and documents
 
 ### D14 — Inputs live in `models/` and `references/`
@@ -5397,3 +5400,209 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_vo_stream_pack.py`.
 - **Status:** the five ledgers are the only tracked record; 2,929 `kind=sheet` rows; the raw
   drafts and hand corrections live in git history and nowhere else.
+
+### D154 — Arivus moves to the id-keyed `.stream` route, exactly as Miranda's pack builds
+
+- **Decided:** 2026-12-14, on the user's ask: "Make the **Arivus over Hoxton VO mod** be built the
+  same way as the **Miranda over Hila VO mod**" — `--mod arivus` off the `BeardlibMod` config
+  (OGG takes + `<Sounds>` redirects on `prefix="rb5"`) onto the `StreamMod` config — with full
+  authority to change `voice_lines_vox/big_table_hoxton.csv` to accomplish it.
+- **Decision.**
+  1. **`tools/vo/arivus.py` is a `StreamMod`.** Primary bank `soundbanks/streamed/regular_vox`,
+     auxiliary `ExtraStreamBank(soundbanks/streamed/robbers_mission_gen)`, `id_column=arivus_id`,
+     manifests `arivus_stream_map.csv` + `arivus_mission_stream_map.csv`, no
+     `beardlib_vorbis_prefix`, `language=ru`, `out_zip` and the install folder unchanged
+     (`Arivus VO over Old Hoxton`). `vo.beardlib` now builds Geralt only.
+  2. **The ledger was rewritten in place** (2,208 rows, keys unchanged): the 1,510 shipped
+     `regular_vox` id rows and the 199 shipped mission id rows got `state="shipped (.stream)"`,
+     `route="stream"`, blank BeardLib columns and a real take binding (`take_index` dealt
+     round-robin per slot, `t_start`/`t_end`/`source_file` copied from the slot's clip row). The
+     9 `drop.body` ids, the 4 mission `mapped, no take` ids and the 8 blank-category rows became
+     `left vanilla (unwritten)`; the 184 non-excluded clip rows became
+     `recorded (id-keyed bank; the ids carry it)`; the 269 `reference bank (no pack)` mission rows
+     are untouched.
+  3. **`vo/stream.py`** gained the `kind == "id"` filter on `load_ids`, `load_removed` (reads the
+     `mapped, no take*` rows into `remove_slots`), `load_vanilla_ids` skipping `left vanilla
+     (unwritten)` rows, and `SHIPPING_STATES` gating so the auxiliary-bank loop writes only live
+     slots (Hila's rebuild stays byte-identical).
+- **Why.** The `.stream` route is the one the game itself uses and the only one heard working
+  (D61); the BeardLib `<Sounds>` route never made an Arivus line play. The id space is disjoint
+  from Hila's, so both packs install side by side.
+- **Vorbis.** Hoxton's ids have no offline fmt source, so every row stays `vorbis=false` and the
+  pack renders no fallback — the same all-false posture D138 accepted for Hila's non-Vorbis ids.
+- **Measured.** `tools/build_vo_mod.py --mod arivus` → 1,709 `.stream` files (1,510/1,542 primary
+  + 199/472 mission), 186 takes cut, 23 removed, 9 vanilla; Hila rebuilds byte-identical.
+  `pytest tests/test_vo_stream_pack.py tests/test_vo_beardlib_pack.py tests/test_vo_takes.py`
+  green; `tools/audit_intents.py` and `ledger.py --check` (6,494 rows) clean.
+- **Held to:** `tests/test_vo_stream_pack.py`, `tests/test_vo_beardlib_pack.py`,
+  `tests/test_vo_takes.py`, `tests/test_big_table.py`, `tests/test_vo_schema.py`,
+  `tests/test_intent_vocabulary.py`, `tests/test_voice_files.py`.
+- **Status:** D157 supersedes this entry's Hoxton classifications and stream-count figures; the
+  id-keyed `.stream` route decision remains in force. The current pack is tracked but not yet heard
+  in game (the route is in-game-verified only for Miranda, D61/F4).
+
+### D155 — Every tracked pack is a deterministic `.7z`, and `InGameFolder` is one archive
+
+- **Decided:** 2026-12-15, on the user's ask: one file for `InGameFolder`, and every `.zip` in
+  `dist/` moved to `.7z` at maximum compression.
+- **Decision.**
+  1. **One deterministic writer and reader: `tools/pd2-las/sevenzip_pack.py`.** Every tracked pack
+     is a `.7z` (LZMA2, preset 9 + extreme) with sorted member names, one fixed timestamp
+     `2020-01-01 00:00:00 UTC`, mode `0644` and 0x20 attributes, written through a `SevenZipFile`
+     subclass that pins the per-member `FileInfoDict` times — so a rebuild from the same content
+     is the same bytes. `sevenzip_bytes(entries)` is the one writer; `sevenzip_pack(pack)` packs
+     a folder; `write_archive(path, files)` writes a mapping. `Archive(path)` is the one reader:
+     it opens `.7z` or `.zip` by content and offers the `ZipFile` surface the tools and tests use
+     (`namelist`, `infolist`, `read`, `testzip`, `close`); a `.zip` goes to `zipfile` untouched so
+     scratch fixtures still work. The bytes depend on the pinned py7zr and the interpreter's
+     liblzma, like a different Pillow is a different build environment.
+  2. **All ten `dist/` packs are `.7z`** with rewritten `.sha256` sidecars: `Head_Menu_Icons`,
+     `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust`, `Miranda_over_Hila_v2`,
+     `Miranda_over_Hila_v3`, `OfficeSuite_over_Bunny`, `Geralt_VO_over_Rust`,
+     `Miranda_Lawson_VO_over_Hila_Stream`, `Arivus_VO_over_Old_Hoxton`, and the bundle.
+     `dist_paths.dist_path` still accepts a `.zip` name (normalizes the extension).
+  3. **`InGameFolder` is one archive again**: `dist/InGameFolder/InGameFolder.7z` replaces the
+     two-file split (`InGameFolder_Assets.zip` + `InGameFolder_VO.zip`) the 2026-12-14 MODLOG
+     recorded — the LZMA2 pack is small enough for GitHub's 100 MB per-file limit, so the split
+     is retired. `tools/build_ingame_folder.py` re-reads the seven tracked pack `.7z`s and lifts
+     `OfficeSuite Bunny Forearm Fix` to `mods/`.
+  4. **Readers and builders speak `.7z`.** Every builder, `pack_checksum`, `status`, `fresh`,
+     `las_outfit_pack`, the VO stream/beardlib/arivus paths and the suite use
+     `sevenzip_pack.Archive` / `SUFFIXES` / `sevenzip_bytes`; `.zip` stays readable for scratch
+     inputs and fixtures. `resave_arivus_blend.py` is the one other 7z writer (it rewrites the
+     tracked source template under `references/templates/`, not a distribution pack).
+- **Why.** LZMA2 at preset 9 shrinks the packs and the root bundle far below the GitHub per-file
+  cap (Hila VO 28.0 MB → 5.7 MB, Arivus VO 54.1 MB → 4.5 MB, bundle 123.4 MB in two files →
+  30.1 MB in one) while keeping byte-deterministic rebuilds (D9).
+- **Measured.** Rebuilt 2026-12-15: `Head_Menu_Icons.7z` 12,587 B; `Arivus_over_Hoxton_v2.7z`
+  3,842,827; `Geralt_Armor_over_Rust.7z` 4,314,282; `Miranda_over_Hila_v2.7z` 4,632,452;
+  `Miranda_over_Hila_v3.7z` 4,773,734; `OfficeSuite_over_Bunny.7z` 3,538,749;
+  `Geralt_VO_over_Rust.7z` 3,602,216; `Miranda_Lawson_VO_over_Hila_Stream.7z` 5,723,687;
+  `Arivus_VO_over_Old_Hoxton.7z` 4,453,216; `InGameFolder.7z` 30,135,737 B (3,072 entries).
+- **Held to:** `tests/test_dist_layout.py`, `tests/test_one_pack_table.py`,
+  `tests/test_pack_paths_resolve.py`, `tests/test_ingame_folder.py`,
+  `tests/test_pd2_pack_verification.py`, `tests/test_las_outfit_pack.py`,
+  `tests/test_one_implementation.py`, `tests/test_repo_weight.py`, `tests/test_reader_fuzz.py`.
+- **Status:** shipped; every pack is a `.7z` with a `.sha256` sidecar and the bundle is one file.
+
+### D156 — The retired v2 Miranda head, the icon bundle and the five reference voice archives are deleted
+
+- **Decided:** 2026-12-15, on the user's ask to delete to save space: `dist/Icons/Head_Menu_Icons.7z`,
+  `dist/Miranda/Miranda_over_Hila_v2.7z`, and the ten `references/voice/{Clover,Hila,Hoxton,Rust,Sydney}.7z.NNN`
+  split volumes, "all useful info is extracted already".
+- **Decision.**
+  1. **`Miranda_over_Hila_v2` is retired as a pack.** `Miranda_over_Hila_v3` (D137) is the same
+     head geometry, skin-matched diffuse and neck fixes with the owner's face-normal tile, and it
+     was already the only head pack the README, checklist and D141 icon work pointed at. The Pack
+     row, `fresh.BUILDERS["miranda_v2"]`, the Makefile/tasks targets and the v2 test diffs are
+     removed. **`tools/build_miranda_v2_mod.py` stays as the head library** `v3` imports
+     (`read_mesh`, `scene_atoms`, `clear_hair_neck_and_collar`, `upright_neck_normals`,
+     `level_neck_tone`, `match_skin_tone_to_honoka`); its `PACK`, `build()` and CLI are deleted
+     (an import-time `dist_path` of a retired pack raised `ValueError`). `head_v2.json` and
+     `Miranda.blend` stay: v3 builds from them.
+  2. **`Head_Menu_Icons` is retired.** The bundle was a resource-only archive whose three DDS
+     files already ship byte-for-byte inside `Arivus_over_Hoxton_v2`, `Geralt_Armor_over_Rust` and
+     `Miranda_over_Hila_v3` (D141); the source archive
+     `references/textures/Head_Menu_Icons_Edited.zip` stays and `tests/test_head_menu_icons.py`
+     holds each pack's icon to it. `tools/build_head_menu_icons.py` is deleted; `dist/Icons/` is
+     gone and `.gitignore` no longer re-includes it.
+  3. **The five reference voice archives are deleted.** `Rust.7z.001–.003`,
+     `Sydney.7z.001–.003`, `Hila.7z.001–.002`, `Hoxton.7z.001` and `Clover.7z.001` (~222 MiB)
+     had already been inventoried onto the ledger rows — member paths, numeric stream IDs,
+     Whisper drafts and verdicts all live in `voice_lines_vox/big_table_*.csv` — and no builder
+     reads them. `tools/inventory_voice_references.py` (which read only those archives) is
+     deleted; `tools/transcribe_rust_whisper.py` keeps its ledger-driven inventory but its
+     `CHARACTER_ARCHIVES` names are corrected to the 2026-12-14 tracked names and it fails closed
+     when no `--wav-dir` holds extracted WAVs. The README's SHA-256 block stays as the identity
+     record; git history holds the bytes.
+  4. **The render of the v2 sheet is kept as provenance.** `miranda_over_hila_v2_sheet.png` can
+     no longer be regenerated (`render_mod_previews.py` drops `render_miranda_v2_sheet` and imports
+     the v2 sheet into `ARCHIVED_RENDERS`; the posed audit sheet renders `Miranda_over_Hila_v3.7z`
+     instead). The in-game checklist names `Miranda_over_Hila_v3` as the pack to install.
+  5. **The three D155 leftovers are fixed** while the readers were being touched: the sidecar
+     names in `tests/test_pd2_las_status.py` are `.7z.sha256`, `tests/test_dist_checksums.py`
+     parametrizes over `dist/**/*.7z`, and `tests/test_reader_fuzz.py` reads distributed models
+     through `sevenzip_pack.Archive`.
+- **Why.** Clone and checkout weight: the ten voice volumes were 222 MB of a 362 MB `references/`
+  with every member already on a ledger row; the icon bundle duplicated bytes all three head packs
+  install; the v2 pack duplicated v3 with one fewer normal tile.
+- **Measured.** Deleted from the tree (`git rm`): `Head_Menu_Icons.7z` 12,587 B + sidecar;
+  `Miranda_over_Hila_v2.7z` 4,632,452 B + sidecar; the voice parts 222 MB total (Clover .001
+  20.35 MB; Hila .001/.002 26.21+12.56 MB; Hoxton .001 25.43 MB; Rust .001–.003
+  26.21+26.21+6.77 MB; Sydney .001–.003 26.21+26.21+12.88 MB). `dist/` goes from ten packs to
+  eight; `packs.PACKS`, `fresh.BUILDERS`, the Makefile and `tools/tasks.py` list the same eight.
+  **`git rm` shrinks the checked-out tree and future commits only — the existing `.git` history
+  (~2.9 GB) still carries every byte until a history rewrite (`git filter-repo`) and a force-push.**
+- **Held to:** `tests/test_miranda_v2.py` (library unit tests), `tests/test_miranda_v3.py`
+  (shipped v3 pack invariants), `tests/test_head_menu_icons.py`, `tests/test_icon_header.py`,
+  `tests/test_xps_heads.py`, `tests/test_dist_checksums.py`, `tests/test_pd2_las_status.py`,
+  `tests/test_reader_fuzz.py`, `tests/test_repo_weight.py`, `tests/test_tasks.py`,
+  `tests/test_determinism.py`, `tests/test_one_implementation.py`, `tests/test_render_rules.py`.
+- **Status:** deleted and rebuilt clean: `status` lists eight tracked packs, `--check` on
+  `Miranda_over_Hila_v3` still reproduces the tracked bytes, and the full suite passes.
+
+### D157 — Hoxton's bank walk reclassifies the Arivus stream IDs
+
+- **Decided:** 2026-12-15, continuing D154's user-authorized ledger rewrite to make the Arivus
+  Old Hoxton pack use the same id-keyed `.stream` route as Miranda. This supersedes D154's
+  classifications and stream counts, not its route decision.
+- **Evidence.** Walked the extracted `regular_vox` Wwise bank from 189 regular voice events
+  (1,339 of Hoxton's 1,550 IDs reached at least one event), then joined each reached event to
+  the slot map in `tools/vo/takes.py`. The starting buckets were 513 `sp_same`, 309 `sp_diff`,
+  226 `snp` (one claimed slot, but no Arivus take), 181 multi-claim IDs, 110 `noclaim` and
+  211 `nobank`.
+- **Decision.**
+  1. **A unique bank link wins only when the destination has a take.** Of the 309 `sp_diff`
+     rows, 295 move to their uniquely claimed, pool-backed category and receive that pool's
+     take; 226 `snp` rows receive their unique category but stay vanilla because no matching
+     Arivus take exists (four were already vanilla). Reclassified rows receive the destination
+     slot's canonical cross-heister `intent` and `slot_event_ids`; their per-ID `event_ids` and
+     source notes are retained, with the exact walked bank event recorded in the `bank:` note.
+     This synchronizes 346 intent values and 525 slot maps. The 110 `noclaim` and 211 `nobank`
+     classifications are left alone.
+  2. **Do not erase the source's explicit exceptions.** Eight deliberately blank ambiguous
+     categories (`101759875`, `111001935`, `154429687`, `156284016`, `220377451`, `362945805`,
+     `368561768`, `97615609`) and six `mark.generic`/g23 bank-mismatch decisions
+     (`421242775`, `519575314`, `590360786`, `750784848`, `83109057`, `87838968`) keep their
+     original category and vanilla state, despite a reachable alias. Tests pin all 14.
+  3. **Resolve shared media IDs to recorded pools, not nonexistent aliases.** The 82
+     `cuffed.pick`/`move.follow` name-call IDs use `call_teammate.hey_you` (D71/D142). The 19
+     `call_teammate.hoxton`/`call_teammate.rust`/`move.follow` rows split into 13 `hey_you` and
+     six `move.this_way` rows. The 14 `call_teammate.hoxton`/`cuffed.pick`/`move.follow` rows
+     split into 13 generic `hey_you` calls and the `Fucker` curse (`36972299`) on `curse.shit`.
+     The remaining shared groups resolve to `pager.clear` (42), `tech.drill_jam` (10),
+     `civ.ties` (4), `ack.copy` (2), and the eight flash/tear reactions split as three
+     `nade.flash`, two `nade.tear`, and three `curse.shit`. No live ID is assigned to the
+     poolless `move.follow` or `call_teammate.hoxton` targets.
+  4. **A deal follows the destination pool.** The ledger stores each ID's exact
+     `take_index`, source clip and trim. A minimum-change dynamic program preserves existing
+     assignments where possible while restoring the builder's no-adjacent-repeat/all-takes-used
+     invariant. It synchronized or re-dealt 598 live IDs; when the narrower solve could not
+     satisfy the invariant, 44 same-pool fallback assignments and 130 last-resort full-live
+     assignments changed take indices across eight pools. The 130-ID set was captured from the
+     actual third solver call and matched the row-level report exactly (130/130), with no
+     second-stage rows mixed in. The last resort changes take bindings only, not
+     category/event/source classification; every resulting take's source metadata matches its
+     destination pool. `noclaim`/`nobank` classifications remain protected.
+  5. **The current ledger/build inventory is 1,288 regular `.stream` IDs + 199 mission-bank
+     IDs = 1,487 streams; 262 regular IDs and 273 mission IDs stay vanilla.** The 2,208-row
+     Hoxton ledger still has 186 Arivus source-pool rows; 149 projected assigned takes cover
+     63 live slots, from 79 recorded pools (16 unreferenced). `REFERENCE.md` and the pack
+     expectations now report the current counts.
+- **Why.** The bank graph supplies the actual reachable event for an ID, while the transcript
+  and prior source categories resolve genuinely shared aliases. Where no compatible take exists,
+  leaving the vanilla line is preferable to borrowing a different slot's audio (D71). The
+  exception set keeps the deliberately ambiguous blanks and known g23 mismatches from being
+  silently reclassified.
+- **Measured.** Rebuilt with `make -sC tools/pd2-las voices_arivus`:
+  `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`, 4,365,619 B,
+  SHA-256 `e26343b0583d9da0fe0a7e5f664c1585d2192cccbbc20c984753aba31006b47c`.
+  `tools/vo/ledger.py --check` validates all five ledgers (6,494 rows); the targeted stream,
+  take, big-table, schema, decision-index and intent-vocabulary tests pass (133 passed), and
+  the full suite passes (1,191 passed, 40 skipped).
+- **Held to:** `tests/test_vo_stream_pack.py`, `tests/test_vo_takes.py`,
+  `tests/test_big_table.py`, `tests/test_vo_schema.py`, `tests/test_decisions_index.py`,
+  `tests/test_intent_vocabulary.py`, `voice_lines_vox/REFERENCE.md`, and
+  `tools/vo/ledger.py --check`.
+- **Status:** pack rebuilt and checksum verified; still not heard in game (D154's status remains
+  true—the `.stream` route is in-game-verified only for Miranda).

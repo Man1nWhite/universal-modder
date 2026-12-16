@@ -4,7 +4,8 @@ The registration contract is the 2B reference's, studied as a spec: a hook on
 `HOOK_SOURCE` that fills `LegendaryArmours.<item id>`, a BeardLib `main.xml`,
 the menu strings, and per unit a `.unit` and an `.object`. What a pack chooses
 is a `Registration`; `build_honoko2_dae.py` uses it for the OfficeSuite
-body intermediate. The icon and the reproducible zip are here too.
+body intermediate. The icon is here too; the reproducible archive is
+`sevenzip_pack.py`.
 
 A unit path ends in the file stem, exactly like `units/2b/skins/2b/2b`: LAS
 looks it up as a unit, so a directory there loads nothing at all. The
@@ -14,13 +15,11 @@ a missing file is worse than one without it.
 
 from __future__ import annotations
 
-import io
 import json
 import re
-import zipfile
 from dataclasses import dataclass
-from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
+
 
 HOOK_SOURCE = "lib/tweak_data/armorskinstweakdata"
 #: the glove adapter is hooked here, which runs after LAS's loader; hooked where the
@@ -466,29 +465,3 @@ def build_icon(png: bytes, size: int = 256, view: int = 3) -> bytes:
     return rgba_to_bc3_dds(rgba)
 
 
-# ---------------------------------------------------------------------------
-# zip
-# ---------------------------------------------------------------------------
-def zip_bytes(entries, stamp: tuple = (2020, 1, 1, 0, 0, 0)) -> bytes:
-    """A zip that is the same bytes whenever its content is.
-
-    `entries` are (name, bytes) pairs in the order they go in. Every entry
-    carries the same time and mode 0644 and is deflated, so nothing of the
-    machine or of the day reaches the archive.
-    """
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name, data in entries:
-            entry = zipfile.ZipInfo(name, date_time=stamp)
-            entry.compress_type = zipfile.ZIP_DEFLATED
-            entry.external_attr = 0o644 << 16
-            zf.writestr(entry, data)
-    return buffer.getvalue()
-
-
-def zip_pack(pack: Path) -> Path:
-    """The pack folder as an installable zip next to it (top level = the folder's name)."""
-    out = pack.with_suffix(".zip")
-    out.write_bytes(zip_bytes((path.relative_to(pack.parent).as_posix(), path.read_bytes())
-                              for path in sorted(pack.rglob("*")) if path.is_file()))
-    return out

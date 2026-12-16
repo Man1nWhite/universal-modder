@@ -29,33 +29,10 @@ CAP = 25 << 20
 
 #: repo-relative paths (or their split-archive stem) allowed past CAP, each with the reason.
 ALLOWED: dict[str, str] = {
-    "references/voice/Rust.7z": (
-        "Owner-designated primary Rust reference WAV archive (char_rust 1,085 + "
-        "robbers_mission_gen 230); see README.md."
-    ),
-    "references/voice/Sydney.7z": (
-        "Owner-designated primary Sydney reference WAV archive (char_sydney 1,078 + "
-        "robbers_mission_gen 232); see README.md."
-    ),
-    "references/voice/Hila.7z": (
-        "Owner-designated primary Hila reference WAV archive (char_hila 887 + "
-        "robbers_mission_gen 202); see README.md."
-    ),
-    "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.zip": (
-        "The id-keyed Hila VO pack: D135 and D139 rebuilt it past the cap on 2026-12-05, and it "
-        "stays tracked as the deliverable (D9) that pack_checksum.py and fresh.py verify from "
-        "the tree; see docs/audits/2026-12-07-vo-pack-over-cap.md."
-    ),
-    "dist/Arivus/Arivus_VO_over_Old_Hoxton.zip": (
-        "Native Arivus voice pack: 1,709 ledger-assigned Wwise IMA streams for Hoxton's "
-        "regular and mission banks, rebuilt by the deterministic VO builder."
-    ),
-    "dist/InGameFolder/InGameFolder_Assets.zip": (
-        "Root-install asset bundle: four mod_overrides packs plus the Bunny forearm fix; "
-        "a deterministic repack of tracked deliverables."
-    ),
-    "dist/InGameFolder/InGameFolder_VO.zip": (
-        "Root-install voice bundle: a deterministic repack of all three tracked VO packs."
+    "dist/InGameFolder/InGameFolder.7z": (
+        "Root-install bundle: four mod_overrides packs plus the three VO packs and the Bunny "
+        "forearm fix; a deterministic .7z repack of the seven tracked deliverables (D155), "
+        "28.7 MB (was 123.4 MB in two .zip files before the D155 move)."
     ),
 }
 

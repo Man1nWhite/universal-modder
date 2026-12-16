@@ -44,10 +44,11 @@ import re
 import sys
 import tarfile
 import urllib.request
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "pd2-las"))
+import sevenzip_pack  # noqa: E402
 
 # The Whisper small (CTranslate2 int8) weights, split into four npm tarballs.
 # Pinned by version; the joined model.bin is verified against MODEL_SHA256.
@@ -188,7 +189,7 @@ def iter_clips(pack_type: str, pack: Path):
     ``rows`` are the manifest rows sharing this exact audio (one per id for hila,
     one per take for geralt); ``key`` selects their takes-table row.
     """
-    with zipfile.ZipFile(pack) as z:
+    with sevenzip_pack.Archive(pack) as z:
         names = z.namelist()
         if pack_type in ("hila", "hila_mission"):
             sys.path[:0] = [str(ROOT / "tools" / "pd2-las")]

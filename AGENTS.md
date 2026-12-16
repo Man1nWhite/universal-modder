@@ -10,7 +10,7 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
 | Fresh clone or restarted sandbox (no `.venv`, `dist/` listed deleted) | `make -sC tools/pd2-las env` |
 | State of the packs, their sizes and hashes, what to run next | `make -sC tools/pd2-las status` |
 | Is everything green? Every check of the `test` workflow | `make -sC tools/pd2-las green` |
-| Rebuild a pack and prove its bytes (`"is": "tracked"`) | `make -sC tools/pd2-las <target>`: `bunny`, `heads_v2`, `xps_heads`, `miranda_v2`, `miranda_v3`, `voices_stream`, `voices_arivus`, `voices_geralt`, `head_icons`, or `ingame_folder` |
+| Rebuild a pack and prove its bytes (`"is": "tracked"`) | `make -sC tools/pd2-las <target>`: `bunny`, `heads_v2`, `xps_heads`, `miranda_v3`, `voices_stream`, `voices_arivus`, `voices_geralt`, or `ingame_folder` |
 | Was a pack seen in game, which bytes? Dead ends | `docs/pd2-las/HANDOFF.md` |
 | Why a route or format is so, and if it holds | `docs/pd2-las/DECISIONS.md` (indexed, cited `D<n>`) |
 | What is open | "Next" in `README.md` |
@@ -19,7 +19,7 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
 
 - Take sizes, hashes and counts from `status` and `green`, not from a document.
 - No `make` (native Windows)? `python tools/tasks.py <target>` runs the same targets (a test keeps the lists equal).
-- A rebuilt pack needs no document edited: commit the zip with its `.sha256` (`status` prints it if
+- A rebuilt pack needs no document edited: commit the `.7z` with its `.sha256` (`status` prints it if
   the builder writes the sidecar itself; `make -sC tools/pd2-las status` is the check).
 - A strange git state (`HEAD` behind the branch, uncommitted work, "deleted" `dist/`) is **never** a
   reason for `git reset --hard`, `git checkout -- .` or `git clean -fd`: each discards unpushed work,

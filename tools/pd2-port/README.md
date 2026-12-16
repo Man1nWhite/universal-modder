@@ -19,7 +19,7 @@ head builders and preview renderers (the old COLLADA importer me2_dae.py was ret
 its last L4D2/ME2 callers).
 
 ```sh
-.venv/bin/python tools/pd2-port/check_all.py --pack dist/Miranda/OfficeSuite_over_Bunny.zip   # checksum + geometry
+.venv/bin/python tools/pd2-port/check_all.py --pack dist/Miranda/OfficeSuite_over_Bunny.7z   # checksum + geometry
 make -sC tools/pd2-las green                                                       # everything, one line per stage
 .venv/bin/python tools/pd2-port/check_mesh_geometry.py [pack.zip]                  # the geometry alone
 .venv/bin/python tools/pd2-port/check_links.py                                     # every relative link

@@ -6,7 +6,7 @@ thing in its own words, so adding or retiring a pack meant six edits and the one
 were missed only failed somewhere else. This is the table they are checked against
 (`tests/test_one_pack_table.py`): edit here first, then the view that disagrees fails.
 
-A pack is one `<name>.zip` in `dist/<group>/` with a `<name>.zip.sha256` beside it. Its
+A pack is one `<name>.7z` in `dist/<group>/` with a `<name>.7z.sha256` beside it. Its
 `builder` is the argv after the interpreter, run from the repository root; several packs
 may share one builder.
 """
@@ -19,7 +19,7 @@ from dataclasses import dataclass
 class Pack:
     """Where a pack lives and what rebuilds it."""
 
-    name: str                    # <name>.zip in dist/
+    name: str                    # <name>.7z in dist/
     group: str                   # dist/<group>/
     make: str                    # make -sC tools/pd2-las <make>
     builder: tuple[str, ...]     # argv after the interpreter, from the repo root
@@ -27,7 +27,7 @@ class Pack:
 
     @property
     def rel(self) -> str:
-        return f"dist/{self.group}/{self.name}.zip"
+        return f"dist/{self.group}/{self.name}.7z"
 
 
 PACKS: dict[str, Pack] = {
@@ -39,9 +39,6 @@ PACKS: dict[str, Pack] = {
         Pack("Geralt_Armor_over_Rust", "Geralt", "xps_heads",
              ("tools/build_xps_head_mods.py",),
              "Rust's head replaced by the head of the XPS Geralt armour set (head only)"),
-        Pack("Miranda_over_Hila_v2", "Miranda", "miranda_v2",
-             ("tools/build_miranda_v2_mod.py",),
-             "the owner's v2 Miranda head, from Miranda.blend, over Hila (sculpted hair draped outside the collar)"),
         Pack("Miranda_over_Hila_v3", "Miranda", "miranda_v3",
              ("tools/build_miranda_v3_mod.py",),
              "v2 Miranda head over Hila with HMF_HED_PROMiranda_Face_Norm.png face normals"),
@@ -57,15 +54,9 @@ PACKS: dict[str, Pack] = {
         Pack("Geralt_VO_over_Rust", "Geralt", "voices_geralt",
              ("tools/build_vo_mod.py", "--mod", "geralt"),
              "Geralt's 196 shipped v2 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix"),
-        Pack("Head_Menu_Icons", "Icons", "head_icons",
-             ("tools/build_head_menu_icons.py",),
-             "the owner-edited blackmarket menu icons of the three head packs, unpacked as standalone 128x128 .dds files"),
-        Pack("InGameFolder_Assets", "InGameFolder", "ingame_folder",
+        Pack("InGameFolder", "InGameFolder", "ingame_folder",
              ("tools/build_ingame_folder.py",),
-             "root-install asset bundle: four mod_overrides replacements plus the Bunny forearm fix under mods/"),
-        Pack("InGameFolder_VO", "InGameFolder", "ingame_folder",
-             ("tools/build_ingame_folder.py",),
-             "root-install voice bundle: Arivus, Geralt and Miranda packs under mods/; extract beside InGameFolder_Assets"),
+             "root-install bundle: four mod_overrides replacements plus the three VO packs and the Bunny forearm fix"),
     )
 }
 
