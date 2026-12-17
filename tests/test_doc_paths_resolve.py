@@ -182,31 +182,39 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 COUNTED = [
     # a ledger's `char_rust_ids` projection is the id rows, not the take rows
     ("README.md", "`1,085` rows across `75` of the `85` slots",
-     "big_table_rust.csv", "char_rust_ids"),
-    ("README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
+     "voices.csv", "char_rust_ids"),
+    ("README.md", "1,085 rows over 75/85 slots", "voices.csv", "char_rust_ids"),
     ("README.md", "`184` pure Mira MP3 rows across all `85` slots",
-     "big_table_hila.csv", "regular_vox"),
+     "voices.csv", "regular_vox"),
     ("README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
-     "big_table_hila.csv", "robbers_mission_gen"),
+     "voices.csv", "robbers_mission_gen"),
     ("README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
-     "big_table_hila.csv", "mission_cuts"),
+     "voices.csv", "mission_cuts"),
     ("README.md", "Authoritative `199` Russian Geralt take rows (`198` from `char_rust`",
-     "big_table_rust.csv", "char_rust"),
+     "voices.csv", "char_rust"),
 ]
 
 
 def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
-    """A tracked CSV's rows; for a ledger, the retired takes table for `bank` (D151)."""
+    """A tracked CSV's rows; for `voices.csv`, the retired takes table for `bank` (D151).
+
+    D158: the pair is read joined (`kind` lives in the details half), and a bank's rows are
+    scoped to the heister that owns them — a bank alone spans heisters in the one table.
+    """
     import csv
 
-    with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        rows = list(reader)
-        fields = reader.fieldnames or []
-    if fields[:1] == ["heister"] and bank:
+    path = ROOT / "voice_lines_vox" / rel
+    with path.open(newline="", encoding="utf-8") as f:
+        fields = csv.DictReader(f).fieldnames or []
+    if fields[:1] == ["heister"]:
         from vo import ledger as ledger_mod
-        return ledger_mod.as_takes_table(rows, bank)
-    return rows
+        rows = ledger_mod.read_ledger(path)
+        if bank:
+            heister = "Rust" if bank.startswith("char_rust") else "Hila"
+            return ledger_mod.as_takes_table(rows, bank, heister=heister)
+        return rows
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
 
 def test_the_quoted_counts_are_the_tables_own_counts():
@@ -218,7 +226,7 @@ def test_the_quoted_counts_are_the_tables_own_counts():
     """
     import re
 
-    ledger = _csv_rows("big_table_hila.csv")
+    ledger = [r for r in _csv_rows("voices.csv") if r["heister"] == "Hila"]
     total_slots = len({r["category"] for r in ledger
                         if r["bank"] == "regular_vox" and r["kind"] == "id"})
     for doc, phrase, table, bank in COUNTED:

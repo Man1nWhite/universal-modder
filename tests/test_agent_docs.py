@@ -26,8 +26,9 @@ AGENT_DOCS = ["AGENTS.md", "GEMINI.md", "README.md", "docs/pd2-las/HANDOFF.md",
               "tools/pd2-port/README.md"]
 #: these also name packs and tools
 OTHER_DOCS = ["CONTRIBUTING.md"]
-#: bytes of AGENTS.md, which every harness loads whole at the start of every session
-START_BUDGET = 5000
+#: bytes of AGENTS.md, which every harness loads whole at the start of every session.
+#: The voice-line database block (D158) took it from 4,950; this leaves the next entry room.
+START_BUDGET = 6800
 #: bytes of `make status`, one JSON object an agent reads whole. Pack names come from
 #: `status.pack_names()`; this budget leaves room for the next entry rather than quoting a count.
 #: The two character VO packs (Geralt/Rust and Arivus/Hoxton) and the Arivus GLB export

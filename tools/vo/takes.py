@@ -32,9 +32,9 @@ CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
 BEARDLIB_SCHEMA = CORE_SCHEMA + BEARDLIB_COLS
 
-#: the five ledgers that hold the slot-level event/clip data (the shared/slots.csv replacement)
-LEDGERS = tuple(ROOT / "voice_lines_vox" / f"big_table_{h}.csv"
-                for h in ("clover", "hila", "hoxton", "rust", "sydney"))
+#: the one table that holds the slot-level event/clip data (the shared/slots.csv
+#: replacement; D158 split it into voices.csv + voice_details.csv, joined on read)
+VOICES = ROOT / "voice_lines_vox" / "voices.csv"
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:
@@ -82,8 +82,13 @@ class TakesTable:
             self.by_slot[slot] = [t[1] for t in takes]
 
 
-def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -> TakesTable:
+def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None,
+               heister: str | None = None) -> TakesTable:
     """Read a takes table: the 18-column core schema (or 23-column BeardLib schema).
+
+    When `path` is the ledger (`voices.csv`), `heister` says whose rows to project:
+    `regular_vox` and `robbers_mission_gen` each hold two heisters' rows (D158), so a
+    ledger read without `heister` is refused rather than silently mixed.
 
     The BeardLib pack routes by event: a row without ``event_ids`` would ship a
     ``<sound>`` nothing ever redirects to (dead weight). Such rows stay in the CSV
@@ -105,7 +110,11 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
         from . import ledger as ledger_mod
         if bank is None:
             bank = "char_rust" if beardlib else "regular_vox"
-        rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(path), bank)
+        if heister is None:
+            raise SystemExit(f"{path.name}: reading the ledger needs heister= "
+                             f"(a bank can span heisters; pass the mod's heister)")
+        rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(path), bank,
+                                         heister=heister)
         # a BeardLib id row pools its group's takes into `;`-joined windows; the clip row already
         # carries its own single `t_start`/`t_end`, so those rows drop out here
         rows = [r for r in rows if ";" not in (r.get("t_start") or "")]
@@ -134,7 +143,7 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
     if path is not None:
         paths = [path]
     else:
-        paths = [p for p in LEDGERS if p.is_file()]
+        paths = [VOICES] if VOICES.is_file() else []
     # shared slots = the HILA ledger's `regular_vox` bank categories (the retired
     # shared/slots.csv's 85 rows): mission slots, BeardLib callout groups and Sydney's
     # free-text categories are not shared bark slots and must not leak into this table.

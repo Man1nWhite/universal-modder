@@ -34,16 +34,21 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.intents import (all_tokens, MISSION_INTENTS, MISSION_GLOSS,  # noqa: E402
                         token_for_sydney_category, token_for_sydney_mission_category)
 
-LEDGERS = ("clover", "hila", "hoxton", "rust", "sydney")
+HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
 
 
 def _rows(name: str) -> list[dict]:
-    with (VOX / f"big_table_{name}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """One heister's rows of the joined ledger (D158: one table holds every heister)."""
+    from vo import ledger as ledger_mod
+
+    return [r for r in ledger_mod.read_ledger(VOX / "voices.csv")
+            if r["heister"] == name.capitalize()]
 
 
 def _all() -> list[dict]:
-    return [r for name in LEDGERS for r in _rows(name)]
+    from vo import ledger as ledger_mod
+
+    return ledger_mod.read_ledger(VOX / "voices.csv")
 
 
 def test_the_vocabulary_is_closed_and_described():
@@ -309,8 +314,35 @@ def test_the_audit_table_is_generated_and_current():
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert len(rows) > 150
     both = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
-    assert len(both) == 69, "the slots both packs voice"
+    assert len(both) == 72, "the slots both packs voice"
     # a verdict other than `match` has to say why
     assert all(r["note"].strip() for r in rows if r["verdict"] != "match")
     assert {r["verdict"] for r in rows} <= {"match", "sarcasm", "register", "homonym", "mismatch"}
-    assert (VOX / "intent_audit.md").read_text(encoding="utf-8").count("| `") > 10
+    # every declared intent exists as a position in the table — a token with no row is a hole
+    assert {r["intent"] for r in rows} == set(all_tokens())
+    by_slot = {r["slot"]: r for r in rows}
+    # Sydney-only tokens get their own rows, with her takes attached by intent
+    for token in ("assault_advice", "assault_start", "mission_comp_jam",
+                  "mission_explosion", "mission_question", "unclassified"):
+        assert by_slot[token]["intent"] == token, token
+        assert by_slot[token]["sydney_same_intent"], token
+        assert by_slot[token]["note"].strip(), token
+    # and her column is live on shared slots too: it reads her lines (she has no `pack_line`)
+    assert by_slot["ammo.low"]["sydney_same_intent"]
+    assert by_slot["kill.shield"]["sydney_same_intent"]
+    # the mission bank's takes are read too: the regular-vox-only filter used to leave every
+    # `mission.*` slot's take columns empty (the SWAT-van and keycard lines were invisible)
+    assert "SWAT VAN!" in by_slot["mission.swat_van"]["hila_takes"]
+    assert "SWAT подкатил!" in by_slot["mission.swat_van"]["rust_takes"]
+    assert "Got the keycard!" in by_slot["mission.keycard_found"]["hila_takes"]
+    assert "Get the keycard!" in by_slot["mission.oneoff_get_keycard"]["hila_takes"]
+    # Arivus over Hoxton has its own column, and its raw-event mission positions are rows
+    assert "hoxton_takes" in rows[0]
+    assert "Нашли карту." in by_slot["callout.key_found"]["hoxton_takes"]
+    assert by_slot["p42"]["intent"] == "mission_swat_van"
+    assert "raw event id" in by_slot["p42"]["note"]
+    # the summary table shows a finding even when the verdict stayed `match`
+    md = (VOX / "intent_audit.md").read_text(encoding="utf-8")
+    assert md.count("| `") > 10
+    assert "| `mission.swat_van` |" in md
+    assert "| `mission.oneoff_get_keycard` |" in md

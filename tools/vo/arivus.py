@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 from .config import ExtraStreamBank, StreamMod  # noqa: E402
 
 SOURCE_DIR = ROOT / "references/voice/Arivus"
-LEDGER = ROOT / "voice_lines_vox/big_table_hoxton.csv"
+#: D158: one table for every heister; the mod reads only `heister="Hoxton"` rows
+LEDGER = ROOT / "voice_lines_vox/voices.csv"
 DEFAULT_OUT = ROOT / "dist/Arivus/Arivus_VO_over_Old_Hoxton.7z"
 
 INSTALL = "Arivus VO over Old Hoxton"
@@ -119,6 +120,7 @@ def load_picks():
 
 CONFIG = StreamMod(
     name="arivus",
+    heister="Hoxton",
     ledger_csv=LEDGER,
     takes_csv=LEDGER,
     out_zip=DEFAULT_OUT,

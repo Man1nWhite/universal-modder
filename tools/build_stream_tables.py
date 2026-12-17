@@ -15,7 +15,7 @@ One bank exists for a heister, and it is not interchangeable:
   they write the same shared ids.
 
 Rust's *heister* barks may stream from ``char_rust`` instead — the measured 1,085 ``char_rust``
-ids in ``voice_lines_vox/big_table_rust.csv``'s ``char_rust`` id rows (D76) are that folder's,
+ids in ``voice_lines_vox/voices.csv``'s ``char_rust`` id rows (D76) are that folder's,
 and the two banks can not be derived from each other (Wwise strips every name). Whether Rust
 plays his heister barks from ``regular_vox`` or from ``char_rust`` is the open question of D71,
 and this script does not guess it.
@@ -57,7 +57,8 @@ TARGETS = {
         "bank": "char_rust",
         "pack": "Geralt_VO_over_Rust.7z",
         # D151: `packs/` is retired; the ledger's `char_rust` rows are the takes
-        "picks": "voice_lines_vox/big_table_rust.csv",
+        # (D158: `voices.csv` holds every heister; `char_rust` is Rust's alone)
+        "picks": "voice_lines_vox/voices.csv",
         "dedicated": "the primary Rust reference archive ships `char_rust` (1085 ids), but whether his heister "
                      "barks stream from it or from the shared bank is not documented anywhere",
     },
@@ -67,9 +68,9 @@ HEADER = ["slot", "bank", "id", "vanilla_kind", "written", "target", "model",
           "dedicated_bank", "note"]
 
 
-#: the bank a `--picks` table names, when it is a ledger rather than a takes table
-PICKS_BANK = {"voice_lines_vox/big_table_rust.csv": "char_rust",
-              "voice_lines_vox/big_table_hila.csv": "regular_vox"}
+#: the (bank, heister) a `--picks` table names, when it is the ledger rather than a
+#: takes table — `voices.csv` spans heisters, so the pair (not the bank alone) scopes it
+PICKS_BANK = {"voice_lines_vox/voices.csv": ("char_rust", "Rust")}
 
 
 def load_picks(rel: str) -> set[str]:
@@ -78,13 +79,22 @@ def load_picks(rel: str) -> set[str]:
         raise SystemExit(f"missing {path}")
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"]:
-        # D151: a ledger — this bank's rows that name a take, which is what "picked" means
+        # D151: a ledger — this bank's rows that name a take, which is what "picked"
+        # means; D158: read it joined, because `kind` lives in the details half
+        from vo import ledger as ledger_mod
+        bank_heister = PICKS_BANK.get(rel)
+        if bank_heister is None:
+            raise SystemExit(f"{rel}: no (bank, heister) mapping for this ledger path")
+        bank, heister = bank_heister
+        rows = ledger_mod.read_ledger(path)
         return {r["category"].strip() for r in rows
-                if r.get("bank") == PICKS_BANK.get(rel) and r.get("category")
+                if r.get("bank") == bank and r.get("heister") == heister
+                and r.get("category")
                 and r.get("take_index") and r["kind"] in ("id", "slot", "callout")}
+    with path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
     if rows and "slot" in rows[0]:
         return {r["slot"].strip() for r in rows if r.get("slot") and r.get("kind", "slot") == "slot"}
     return {r["intent_id"].strip() for r in rows if r.get("intent_id") and r.get("kind", "slot") == "slot"}

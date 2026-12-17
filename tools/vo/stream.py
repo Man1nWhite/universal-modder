@@ -44,8 +44,10 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
     The ledger is the build input (D145): it states, per id, the take that id plays
     and whether it ships at all. Nothing here re-derives the deal.
     """
+    # `voices.csv` holds every heister and two heisters share a `bank` (D158), so the
+    # mod reads its own heister's rows and no other pack's ids leak into this build
     return [r for r in ledger.read_ledger(cfg.ledger_csv)
-            if r["bank"] == ledger.bank_of(cfg.bank)]
+            if r["bank"] == ledger.bank_of(cfg.bank) and r["heister"] == cfg.heister]
 
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
@@ -194,6 +196,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     for eb in cfg.extra_banks:
         # the bank's id rows; its clip rows (D151) are take data, not ids
         eb_rows = [r for r in ledger_rows if r["bank"] == ledger.bank_of(eb.bank)
+                   and r["heister"] == cfg.heister
                    # the ledger's kind=sheet rows (community sheets whose ids no pack ships)
                    # are facts, never ids, so they must not reach the builder
                    and r["kind"] == "id"]
@@ -212,7 +215,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                     raise SystemExit(f"{cfg.ledger_csv.name}: left-vanilla id {eid} has no reason")
                 eb_vanilla[eid] = reason
         eb_picks = ledger.pools([r for r in ledger_rows
-                                 if r["bank"] == ledger.bank_of(eb.bank)])
+                                 if r["bank"] == ledger.bank_of(eb.bank)
+                                 and r["heister"] == cfg.heister])
         # An auxiliary bank may name a slot the primary bank also voices: its ids then deal the
         # same pool (the mission bank's `ack.copy` and the main bank's are one pool). What it may
         # not do is claim a *different* pool under the same name, which would build two clips for

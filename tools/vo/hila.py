@@ -28,8 +28,9 @@ from .takes import parse_splits
 #: on 2026-12-13 (one folder per character; the builds read the loose files).
 MIRA_DIR = ROOT / "references/voice/Miranda"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs). D151: `packs/`
-#: is gone; the ledger carries both banks' takes, told apart by their `bank` column
-LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
+#: is gone; the ledger carries both banks' takes, told apart by their `bank` column. D158:
+#: `voices.csv` holds every heister, so this mod reads only its own rows (`heister="Hila"`)
+LEDGER = ROOT / "voice_lines_vox/voices.csv"
 #: the leftover `hila_slot_pieces.csv` write target (build scratch; nothing tracked)
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 BARK_MIN = 0.28
@@ -146,7 +147,8 @@ def load_cuts():
     rows = ledger.read_ledger(CONFIG.ledger_csv)
     out = []
     for r in rows:
-        if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
+        if (r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id"
+                or r["heister"] != CONFIG.heister):
             continue
         speech, phrase, _note = ledger.sheet_parts(r["sheet_text"])
         out.append({
@@ -175,7 +177,9 @@ def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]
     subset it already read (a test, or `manifest_rows`), otherwise the whole ledger is read.
     """
     rows = ledger.read_ledger(CONFIG.ledger_csv) if rows is None else rows
-    by_slot = ledger.pools([r for r in rows if r["bank"] == ledger.bank_of(CONFIG.bank)])
+    by_slot = ledger.pools([r for r in rows
+                            if r["bank"] == ledger.bank_of(CONFIG.bank)
+                            and r.get("heister") == CONFIG.heister])
     for slot, take_list in by_slot.items():
         for row in take_list:
             for col in ("cut_line", "clip_text"):
@@ -195,6 +199,8 @@ def load_splits():
     """
     out = {}
     for r in ledger.read_ledger(CONFIG.ledger_csv):
+        if r["heister"] != CONFIG.heister:
+            continue
         splits = (r.get("splits") or "").strip()
         if not splits:
             continue
@@ -429,6 +435,7 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     # the counts here come from the shipped ids only.
     mission = [r for r in rows
                if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
+               and r["heister"] == CONFIG.heister
                and r["kind"] == "id"] if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
@@ -439,9 +446,11 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     # the written ids whose slot is a shared `regular_vox` one, not a `mission.*` slot
     reuse_ids = mis_written - mis_ids
     n_slots = len({r["category"] for r in rows
-                   if r["bank"] == _ledger.bank_of(CONFIG.bank) and r["category"]})
+                   if r["bank"] == _ledger.bank_of(CONFIG.bank)
+                   and r["heister"] == CONFIG.heister and r["category"]})
     # the fallback ships one Ogg per take of a slot the vanilla bank streams as Wwise Vorbis
-    vorbis_slots = {r["category"] for r in rows if _ledger.route_of(r) == "hybrid"}
+    vorbis_slots = {r["category"] for r in rows
+                    if r["heister"] == CONFIG.heister and _ledger.route_of(r) == "hybrid"}
     n_ogg = len({(r["category"], r["take_index"]) for r in rows
                  if r["category"] in vorbis_slots and r["take_index"]})
     return f"""{INSTALL}
@@ -489,13 +498,13 @@ WHAT IS NOT IN HERE
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
     Without BeardLib, all {n_files} .stream files still play normally.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/big_table_hila.csv`): all {n_slots}
+  * {n_removed} ids answer removed slots (`voice_lines_vox/voices.csv`): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
-  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/big_table_hila.csv`).
+  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/voices.csv`).
   * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
     {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} via
     {mis_slots} mission-specific slots + {reuse_ids} reusing 8 `regular_vox` slots), and
-    {mis_vanilla} uncovered ids remain vanilla Hila (`big_table_hila.csv`).
+    {mis_vanilla} uncovered ids remain vanilla Hila (`voices.csv`).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
@@ -522,7 +531,7 @@ Source takes: references/voice/Miranda/ — the five recording batches
   (LAWSON, the three 2026-12-05 Mira batches and 2026-12-10) unpacked into one
   folder per character; the archives were deleted 2026-12-13
   (the 866-ME2-ogg provenance archive was deleted 2026-12-11; 0 active ME2 OGGs were shipped)
-Mapping: the per-id ledger voice_lines_vox/big_table_hila.csv (packs/ retired, D151)
+Mapping: the per-id ledger voice_lines_vox/voices.csv (packs/ retired D151, split D158)
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
 """
@@ -572,6 +581,7 @@ def refresh_pieces(out: Path | None = None) -> int:
 
 CONFIG = StreamMod(
     name="hila",
+    heister="Hila",
     ledger_csv=LEDGER,
     takes_csv=LEDGER,  # D151: derived — the ledger is the only takes input
     out_zip=DEFAULT_OUT,

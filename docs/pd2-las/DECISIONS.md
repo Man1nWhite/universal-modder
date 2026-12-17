@@ -74,6 +74,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D155](#d155--every-tracked-pack-is-a-deterministic-7z-and-ingamefolder-is-one-archive) — every `dist/` pack is a deterministic LZMA2 `.7z`, and `InGameFolder` is one archive
 , [D156](#d156--the-retired-v2-miranda-head-the-icon-bundle-and-the-five-reference-voice-archives-are-deleted) — the v2 Miranda pack, the icon bundle and the five reference voice archives are deleted
 , [D157](#d157--hoxtons-bank-walk-reclassifies-the-arivus-stream-ids) — the bank-event walk reclassifies Hoxton's Arivus stream IDs and re-deals takes against the selected pools
+, [D158](#d158--the-voice-line-database-splits-into-an-operational-table-and-an-evidence-table) — `voices.csv` is what an agent reads; `voice_details.csv` is evidence, joined on `row_id`
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5606,3 +5607,70 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tools/vo/ledger.py --check`.
 - **Status:** pack rebuilt and checksum verified; still not heard in game (D154's status remains
   true—the `.stream` route is in-game-verified only for Miranda).
+
+### D158 — The voice-line database splits into an operational table and an evidence table
+
+- **Decided:** 2026-12-16, continuing D145/D151/D152's consolidation. The five
+  per-heister `big_table_*.csv` files (6,494 rows × 49 columns) are deleted; the same rows
+  become two tables under `voice_lines_vox/`, optimized for an AI agent reading the database
+  for the first time rather than for a human scrolling one wide sheet.
+- **Evidence.** Every column of the old tables was equal-weight to a reader: an agent had to
+  read 49 columns to learn what a line is for, what the pack does with it and what is still
+  wrong, and the `state` vocabulary (12 values, prose) mixed shipping facts with authoring
+  lineage. The user specified the target contract: at most two tables, a controlled `status`
+  vocabulary, a terse actionable `review`, and an instruction block in `AGENTS.md`.
+- **Decision.**
+  1. **Two tables, joined 1:1 on `row_id`.** `voices.csv` — 21 columns: the 20 operational
+     fields in agent order (`heister,bank,stream_id,intent,category,status,redirect_to,review,
+     community_line,whisper_line,pack_line,audio_duration_s,route,prefix,group_id,sound_id,
+     take_index,ogg_name,slot_event_ids,event_ids`) plus `row_id` last — is always read.
+     `voice_details.csv` — 35 evidence fields plus `row_id` (kind, state, sheet/ASR/provenance
+     columns) — is read only when investigating transcription, audio, provenance or build
+     questions, and must never change the interpretation of `voices.csv` without an explicit
+     flag there. `row_id` is `id:<heister>:<bank>:<stream_id>` or
+     `slot|callout:<heister>:<bank>:<category>:<take_index>`; `read_ledger` joins the pair
+     back into the 49-column row shape the builders consume, `write_ledger` is the one writer.
+  2. **`status` is a closed eight-value vocabulary** replacing the 12 prose `state` values for
+     agent decisions: `reference` (no pack), `shipped`, `redirect` (covered via another slot —
+     `redirect_to` names it), `missing_take`, `no_event`, `vanilla` (intentionally left),
+     `pending`, `unknown`. Every redirect target is confirmed against a shipped row of the
+     actual routing config. The legacy `state` remains in the details half for builds that
+     refuse a row by its exact wording.
+  3. **`review` is terse and actionable**, `; `-joined tags in a fixed order, empty when there
+     is nothing to act on (`name_conflict: Bonnie vs Bodhi; listen to audio`,
+     `asr_conflict: … vs …`, `provenance_conflict: …`, `unclassified`, `ambiguous`,
+     `docx_id_mismatch`, `upstream_typo`, `sheet_conflict`); the unabridged `notes` stay in
+     the details table. 503 of 6,494 rows carry a review.
+  4. **One derivation, checked.** `status`, `redirect_to`, `review` and `row_id` are computed
+     by `tools/vo/ledger.py` (`derive_agent_fields`); `--refresh` recomputes them after an
+     edit and `--check`/`validate_rows` re-derive into a scratch copy and fail on a stale cell,
+     so the pair cannot drift from its inputs.
+  5. **Consumers scope rows by `heister`.** A bank alone is not unique once every heister
+     shares one file (`regular_vox` and `robbers_mission_gen` hold two heisters' rows), so
+     `config.StreamMod`/`BeardlibMod` gained a `heister` field and every reader — the two pack
+     builders, `takes.load_takes`, `verify_vo_whisper`, `audit_intents`, `transcribe_rust_whisper`,
+     `build_stream_tables`, `check_voice_lines` — filters on it. `as_takes_table` takes an
+     optional `heister=`.
+  6. **`AGENTS.md` gains the voice-database block:** `voices.csv` is primary; a missing
+     `pack_line` is not missing coverage; check `status`/`redirect_to` before proposing a
+     recording; Whisper is never verified; a `review` warning is never discarded unresolved;
+     details are consulted only for investigation; all stream IDs and recording variants are
+     preserved. The start budget rises to 6,800 bytes for it.
+- **Why.** The task is agent comprehension, not storage: minimize the tokens read before a
+  correct decision, not the number of stored columns. Splitting evidence out makes the
+  operational table small enough to always read whole, while redundancy the agent needs
+  (`intent`+`category`, both dialogue lines, `slot_event_ids`+`event_ids`,
+  `sound_id`+`group_id`) stays on the row it judges.
+- **Measured.** `voices.csv` 1,455,969 B / 21 columns; `voice_details.csv` 3,730,125 B /
+  36 columns; 6,494 rows each, `row_id` unique, round-trip join byte-equal to the deleted
+  files on all 49 content columns. Status distribution: reference 1,616 · shipped 3,843 ·
+  vanilla 778 · redirect 147 · missing_take 82 · no_event 15 · pending 13 · unknown 0; all
+  147 redirect targets are shipped categories. `python3 tools/vo/ledger.py --refresh` is a
+  byte-for-byte no-op on the committed pair.
+- **Held to:** `tests/test_vo_tables.py` (renamed from `test_big_table.py`),
+  `tests/test_vo_schema.py`, `tests/test_vo_takes.py`, `tests/test_vo_stream_pack.py`,
+  `tests/test_intent_vocabulary.py`, `tests/test_voice_files.py`,
+  `tests/test_decisions_index.py`, `voice_lines_vox/REFERENCE.md` §4, `AGENTS.md`, and
+  `python3 tools/vo/ledger.py --check`.
+- **Status:** in force; the data layer is migrated and verified, the pack builds read the
+  pair through `read_ledger`.

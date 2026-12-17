@@ -1,14 +1,18 @@
-"""The per-heister ledgers, one file per kept heister, under `voice_lines_vox/`.
+"""The ledger pair under `voice_lines_vox/` — `voices.csv` + `voice_details.csv` (D158).
 
 One row per (bank, id) across the five kept heisters (Clover, Hoxton, Hila, Rust, Sydney),
 keyed to the reference archives — the actual source audio under `references/voice/`. Since
-D145 the ledgers are not a report but the **build input**: `tools/vo/ledger.py` reads them
-back and the two pack builders render from them. These tests keep that contract honest:
+D145 the ledger is not a report but the **build input**: `tools/vo/ledger.py` reads the pair
+back (joining on `row_id`) and the two pack builders render from it. Since D158 it is two
+tables: `voices.csv` (21 columns, the operational half an agent always reads) and
+`voice_details.csv` (36 columns, evidence). These tests keep that contract honest:
 
-* the schema, the totals and the one-file-per-heister rule;
+* the two schemas, the totals and the one-pair rule;
+* the derived cells (`status`, `redirect_to`, `review`, `row_id`) — vocabulary, freshness,
+  redirect consistency;
 * every row's route/state/`take_index` agreeing with the packs that ship today (the shipped
   manifests and `main.xml` are the oracle);
-* `kind=clip` rows covering exactly the clips the BeardLib pack ships;
+* `kind=slot/callout` rows covering exactly the clips the BeardLib pack ships;
 * the edge cases the owner called out (cop.drop's event-less slot, the 74746923 .docx errata,
   the Hoxton ear-verified lines, the Clover heat-speech summary, the Bonnie/Bodhi rows).
 """
@@ -23,16 +27,19 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import FIELDS, sheet_parts  # noqa: E402
+from vo.ledger import (DETAILS_FIELDS, VALID_STATUSES, VOICES_FIELDS,  # noqa: E402
+                       read_ledger, row_id_of, sheet_parts, validate_rows)
 import sevenzip_pack  # noqa: E402
 
-#: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,208
-#: (1,550 regular_vox ids + 472 mission-bank ids + 186 retained Arivus source-take rows:
-#: 164 slot + 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
-#: takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
-#: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
+#: the per-heister row counts (D151), now all in the one pair (D158): Clover 306 (archive id
+#: rows), Hoxton 2,208 (1,550 regular_vox ids + 472 mission-bank ids + 186 retained Arivus
+#: source-take rows: 164 slot + 22 callout), Hila 1,156 (887 regular_vox id rows + 202 mission
+#: id rows + 67 mission slot takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310.
+#: The 1,379 kind=sheet rows (Clover 1,377 + Hila 2) moved to
+#: `references/sheets/community_inventory.csv` (2026-12-14).
 EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1514, "Sydney": 1310}
-FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
+VOICES = VOX / "voices.csv"
+DETAILS = VOX / "voice_details.csv"
 BANKS = {
     # `bank` is always the real soundbanks/streamed/ folder: both archives hold
     # robbers_mission_gen ids; the archive a row came from lives in `ref`.
@@ -51,7 +58,8 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def _rows() -> list[dict]:
-    return [r for name in FILES.values() for r in _read_csv(VOX / name)]
+    """Every row of the joined pair — the shape the builders and audits consume."""
+    return read_ledger(VOICES)
 
 
 def _hila() -> list[dict]:
@@ -62,10 +70,23 @@ def _rust() -> list[dict]:
     return [r for r in _rows() if r["heister"] == "Rust"]
 
 
+def test_the_pair_schemas_are_exact():
+    """`voices.csv` is the 20 operational columns in agent order + `row_id`; the details
+    half is the 35 evidence fields + `row_id` (the two headers never drift)."""
+    with VOICES.open(newline="", encoding="utf-8") as f:
+        assert list(csv.DictReader(f).fieldnames or []) == VOICES_FIELDS
+    with DETAILS.open(newline="", encoding="utf-8") as f:
+        assert list(csv.DictReader(f).fieldnames or []) == DETAILS_FIELDS
+    assert VOICES_FIELDS[:8] == ["heister", "bank", "stream_id", "intent", "category",
+                                 "status", "redirect_to", "review"]
+    assert VOICES_FIELDS[8:12] == ["community_line", "whisper_line", "pack_line",
+                                   "audio_duration_s"]
+    assert VOICES_FIELDS[12:20] == ["route", "prefix", "group_id", "sound_id",
+                                    "take_index", "ogg_name", "slot_event_ids", "event_ids"]
+    assert VOICES_FIELDS[-1] == DETAILS_FIELDS[-1] == "row_id"
+
+
 def test_schema_totals_and_kinds():
-    for filename in FILES.values():
-        with (VOX / filename).open(newline="", encoding="utf-8") as f:
-            assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
     assert len(rows) == sum(EXPECTED.values()) == 6494
     for heister, n in EXPECTED.items():
@@ -94,9 +115,47 @@ def test_schema_totals_and_kinds():
         ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
-def test_one_file_per_heister_and_no_combined_ledger():
+def test_the_pair_is_the_only_ledger():
+    """D158: the per-heister split is retired; nothing reads or writes a `big_table_*`."""
+    assert not list(VOX.glob("big_table_*.csv")), "the per-heister ledgers must not come back"
     assert not (VOX / "big_table.csv").exists(), "retired combined ledger must not come back"
-    assert {p.name for p in VOX.glob("big_table_*.csv")} == set(FILES.values())
+    assert VOICES.is_file() and DETAILS.is_file()
+    # join integrity: 1:1 on `row_id`, and `row_id` is recomputable from content
+    detail_ids = [r["row_id"] for r in _read_csv(DETAILS)]
+    voice_ids = [r["row_id"] for r in _read_csv(VOICES)]
+    assert len(voice_ids) == len(set(voice_ids)) == len(detail_ids) == len(set(detail_ids))
+    assert set(voice_ids) == set(detail_ids)
+    joined = _rows()
+    assert [r["row_id"] for r in joined] == voice_ids
+    assert all(r["row_id"] == row_id_of(r) for r in joined)
+
+
+def test_the_derived_cells_are_fresh_and_in_vocab():
+    """`status`/`redirect_to`/`review` come from one derivation — the file on disk must be
+    what it re-derives to, or two sources disagree (the `--refresh` guard, in a test)."""
+    rows = _rows()
+    assert validate_rows(rows, name=VOICES.name) == []
+    statuses = [r["status"] for r in rows]
+    assert set(statuses) <= set(VALID_STATUSES)
+    # a redirect names the slot that carries it, and only shipped categories are targets
+    redirects = [r for r in rows if r["status"] == "redirect"]
+    shipped_categories = {r["category"] for r in rows
+                          if r["status"] == "shipped" and r["category"]}
+    assert len(redirects) == 147
+    assert all(r["redirect_to"] for r in redirects)
+    assert all(r["redirect_to"] in shipped_categories for r in redirects)
+    assert all(r["redirect_to"] == r["category"] or r["redirect_to"]
+               for r in redirects)
+    assert all(r["status"] != "redirect" or r["redirect_to"] for r in rows)
+    # a stale derived cell is caught, not tolerated: one flipped status fails the validator
+    broken = dict(next(r for r in rows if r["status"] == "shipped"))
+    broken["status"] = "pending"
+    assert any("stale derived cell" in e for e in validate_rows([broken], name=VOICES.name))
+    # `review` is terse: nothing actionable, nothing written
+    reviews = [r["review"] for r in rows if r["review"]]
+    assert len(reviews) == 503
+    assert max(len(r) for r in reviews) <= 90
+    assert all(r["review"] and r["status"] in VALID_STATUSES for r in rows if r["review"])
 
 
 def test_categories_and_lines_match_the_source_tables():
