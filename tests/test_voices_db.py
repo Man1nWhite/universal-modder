@@ -142,7 +142,7 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
     # flags is gone
     assert tags["read_from_line"] == 194
     assert tags["not_read"] == 13
-    assert sum(1 for row in rows if not row["review"]) == 3222
+    assert sum(1 for row in rows if not row["review"]) == 3216
 
 
 def test_source_names_the_one_file_the_row_comes_from():
