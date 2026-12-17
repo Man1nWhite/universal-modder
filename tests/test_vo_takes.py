@@ -50,13 +50,15 @@ EXPECT = {
                    "revived.thanks": 3, "spot.place": 5,
                    "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
                }},
-    "hila": {"rows": 184, "slots": 85,
+    "hila": {"rows": 192, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
+                       "kill.cloaker": 2, "kill.dozer": 3, "kill.sniper": 2,
+                       "call_teammate.rust": 2, "civ.dontmove": 2,
                        "assault.retreat": 5,
-                       "call_teammate.hey_you": 2, "call_teammate.hoxton": 2, "caution.watch": 3, "civ.down": 5,
+                       "call_teammate.hey_you": 2, "call_teammate.hoxton": 3, "caution.watch": 3, "civ.down": 5,
                        "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                        "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 3,
-                       "kill.medic": 3, "kill.taser": 3, "loot.secured": 2,
+                       "kill.medic": 3, "kill.taser": 4, "loot.secured": 2,
                        "mark.camera": 2, "mark.captain": 2, "mark.cloaker": 5,
                        "mark.dozer": 7, "mark.generic": 2,
                        "mark.medic": 2, "mark.shield": 5, "mark.sniper": 5, "mark.taser": 5,
@@ -314,6 +316,13 @@ def test_hila_whisper_report_is_recorded_per_take():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
             # three D141 Dozer takes are hand-held at PARTIAL with the machine's
+            # December additions have filename text only, not an ASR result.
+            if key in {("cop.drop", "1"), ("kill.cloaker", "2"), ("kill.dozer", "2"),
+                       ("kill.dozer", "3"), ("kill.sniper", "2"), ("kill.taser", "4"),
+                       ("call_teammate.rust", "2"), ("call_teammate.hoxton", "3"),
+                       ("civ.dontmove", "2")} and not row["verdict"]:
+                assert row["clip_text"] and not row["whisper_transcript"]
+                continue
             # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
             # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
             assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
