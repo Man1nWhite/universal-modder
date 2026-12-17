@@ -75,6 +75,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D156](#d156--the-retired-v2-miranda-head-the-icon-bundle-and-the-five-reference-voice-archives-are-deleted) — the v2 Miranda pack, the icon bundle and the five reference voice archives are deleted
 , [D157](#d157--hoxtons-bank-walk-reclassifies-the-arivus-stream-ids) — the bank-event walk reclassifies Hoxton's Arivus stream IDs and re-deals takes against the selected pools
 , [D158](#d158--one-readable-voice-database-over-the-five-ledgers) — the five ledgers get one generated, checked, readable view (`voice_lines_vox/voices.csv`)
+, [D159](#d159--the-intent-audit-reads-every-bank-that-voices-a-position) — every bank's lines reach the intent audit, the mission positions first
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5665,3 +5666,57 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `voice_lines_vox/REFERENCE.md` §5.
 - **Status:** generated, checked and green; the packs are untouched by it, and no in-game claim is
   made here.
+
+### D159 — The intent audit reads every bank that voices a position
+
+- **Decided:** 2026-12-16, by the user: "Fix intent table. Many positions are missing, like missions
+  swat van lines or keycards."
+- **The defect.** `voice_lines_vox/intent_audit.csv` (D147) built one line column per voice and read
+  each voice from a single place, so a position a second bank reaches came out blank:
+  1. **Hila's mission bank was never read.** `hila_takes` filtered to `bank == "regular_vox"`, so all
+     49 positions the mission bank voices — `mission.swat_van` («SWAT VAN!»), `mission.keycard_found`,
+     `mission.keycard_worked`, `mission.oneoff_get_keycard`, 45 more — had no line at all, while the
+     mirror `rust_takes` column was filled. That is exactly the two cases the owner named.
+  2. **Arivus had no column.** The third pack (D154, D157) voices 79 slots and appeared in no row.
+  3. **Sydney's column was dead on every row.** It read `pack_line`, and a reference bank ships
+     nothing, so `sydney_same_intent` was empty in all 152 rows.
+  4. **Seven slots looked event-less.** `event_ids` was read but not `slot_event_ids`, so `drop.body`
+     (s13), `civ.ties` (s32x_sin), `drop.fak` (s12), `move.coming` (p19), `move.over_there` (g15),
+     `move.wrong_way` (g11) and `pager.cover` (dsp_stop_all) showed no event.
+- **Decision.**
+  1. **One column per bank that voices the position:** `hila_takes` (`regular_vox`),
+     `hila_mission_takes` (`robbers_mission_gen`), `hoxton_takes` (Arivus), `rust_takes` (Geralt),
+     `sydney_same_intent` (the token she shares, not the slot). The table is 13 columns.
+  2. **A bank's takes are its take rows, not its id pools.** Arivus lines come from Hoxton's
+     `slot`/`callout` rows — one line per take; reading the id rows' `pack_line` pools would have
+     quoted a neighbouring slot's take on `inspire.move`, `inspire.run` and `move.go`.
+  3. **A reference bank reads its sheet wording.** Her lines come from `community_line`, falling
+     back to the Whisper draft of her own audio, because a bank that ships nothing has no
+     `pack_line`. Six lines and a ` … +N` count keep a many-line token (`call_teammate` has 102)
+     readable; her full set stays in `big_table_sydney.csv`.
+  4. **`event_ids` is the per-id events and the slot's own events** (`event_ids` ∪ `slot_event_ids`),
+     which fills the seven slots above and leaves 112 of 152 rows with an event.
+  5. **`en_reference` falls back across the packs** (Miranda → Arivus → Geralt → Sydney) and is
+     filled on all 152 rows, where 135 were filled before.
+- **Measured.** Regenerated: 152 rows, 13 columns; lines filled — `hila_takes` 85,
+  `hila_mission_takes` 49, `hoxton_takes` 79, `rust_takes` 98, `sydney_same_intent` 108; **no row is
+  line-less** (38 were). `python3 tools/audit_intents.py --check` reports the tracked table up to
+  date, and `python3 tools/check_voice_lines.py` passes.
+- **Not this.**
+  1. **No inferred events.** The 40 event-less positions are Hila's mission bank (38; the bank is
+     id-keyed and the reference sheet gives events for the bark banks only) plus the two known
+     event-less slots `cop.drop` and `civ.nophone`. Arivus's event-keyed id groups (`v05`, `p42`, …)
+     would suggest events per token, but D143 made content-based grouping the owner's call, so
+     nothing was invented to fill a cell.
+  2. **No rows for the 21 event-keyed Arivus positions** (`p42`, `v05`, `p22|p23`, …). They are all
+     `left vanilla (unwritten)` with no line, and the events they name already key the slots they
+     belong to; a row of empty cells is not a position.
+  3. **No change to `voices.csv`.** Its `intent` column is the ledgers' token, and the 663 rows
+     without one have no upstream category — the same rule, not a new one.
+- **Held to:** `tests/test_intent_vocabulary.py`
+  (`test_the_audit_reads_every_bank_that_voices_a_position`,
+  `test_the_audit_table_is_generated_and_current`), `tools/audit_intents.py --check`,
+  `voice_lines_vox/intent_audit.{csv,md}`, `tools/check_voice_lines.py`, and the files table in
+  `README.md`.
+- **Status:** regenerated, gated and green; no pack bytes change (the audit is a reading, not a
+  build input).

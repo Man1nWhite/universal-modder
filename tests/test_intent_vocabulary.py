@@ -304,6 +304,40 @@ def test_geralt_kills_by_insult_and_still_names_the_unit():
     assert "пизда жирному" in audit["kill.dozer"]["note"]
 
 
+def test_the_audit_reads_every_bank_that_voices_a_position():
+    """D159: the table read one column per voice, so a position a second bank reaches was blank.
+
+    Hila's mission bank is a *second recording* of 49 positions — the SWAT van, all three keycard
+    positions among them — and the first version of this table listed only `regular_vox`, so every
+    `mission.*` row showed no line at all. Arivus (Hoxton) had no column, and Sydney's column was
+    dead on every row because a reference bank has no `pack_line`.
+    """
+    with (VOX / "intent_audit.csv").open(newline="", encoding="utf-8") as f:
+        rows = {r["slot"]: r for r in csv.DictReader(f)}
+    # the two positions the owner named: the SWAT van and the keycards
+    assert rows["mission.swat_van"]["hila_mission_takes"] == "SWAT VAN!"
+    assert rows["mission.keycard_found"]["hila_mission_takes"] == "Got the keycard!"
+    assert rows["mission.keycard_worked"]["hila_mission_takes"] == "Keycard worked!"
+    assert rows["mission.oneoff_get_keycard"]["hila_mission_takes"] == "Get the keycard!"
+    # every bank is read: 49 mission positions, 79 Arivus positions, 108 tokens Sydney shares
+    assert sum(1 for r in rows.values() if r["hila_mission_takes"]) == 49
+    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 79
+    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 108
+    assert rows["callout.key_found"]["hoxton_takes"] == "Нашли карту. | Нашёл карту."
+    assert rows["mission.swat_van"]["sydney_same_intent"].startswith("We got a SWAT van incoming.")
+    # a many-take reference bank stays readable: six lines and a count, never the whole set
+    assert all(not r["sydney_same_intent"].count(" | ") or r["sydney_same_intent"].count(" | ") <= 5
+               or " … +" in r["sydney_same_intent"] for r in rows.values())
+    # no position is line-less any more, and each one names its English reference
+    voices = ("hila_takes", "hila_mission_takes", "hoxton_takes", "rust_takes", "sydney_same_intent")
+    assert not [s for s, r in rows.items() if not any(r[c] for c in voices)]
+    assert not [s for s, r in rows.items() if not r["en_reference"]]
+    # events are the per-id ones *and* the slot's own: seven slots stopped looking event-less
+    assert rows["drop.body"]["event_ids"] == "s13"
+    assert "s32x_sin" in rows["civ.ties"]["event_ids"]
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 112
+
+
 def test_the_audit_table_is_generated_and_current():
     """The reading pass is repeatable: a tracked table, not a chat verdict."""
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))

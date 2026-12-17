@@ -25,10 +25,21 @@ gives that event — not against the slot's name and not against English vocabul
 - **Geralt kills by insult, not by name** in four takes — recorded, not hidden.
 - **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs
   found-another, keycard found/picked/needed, search vs search-the-place vs find-him.
+- **Every bank is read, not only the first** (D159). Hila's mission bank is a second
+  recording of `49` positions — the SWAT van, all three keycard positions — and
+  reading only `regular_vox` left every one of them with no line at all. Arivus's Hoxton
+  takes (`hoxton_takes`, one line per take, not the id rows' pools) and Sydney's wording on
+  the same token (`sydney_same_intent`, first six lines and a count) were missing the same way.
 
 ## The numbers
 
-- `152` slots read; `69` voiced by **both** Miranda and Geralt.
+- `152` slots read; `69` voiced by **both** Miranda and Geralt;
+  `49` by Miranda's mission bank, `79` by Arivus over Hoxton,
+  `108` by Sydney on the same token.
+- `40` positions carry no event: Hila's mission bank is id-keyed and the
+  reference sheet gives events for the bark banks only, so a `mission.*` row is read by its
+  line and by the sheet's wording; `cop.drop` and `civ.nophone` are the two known event-less
+  slots. Nothing is inferred to fill them.
 - `138` slots `match`; `14` carry a note:
 
 | slot | intent | verdict | note |
