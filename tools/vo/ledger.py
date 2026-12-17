@@ -1,8 +1,17 @@
-"""The per-heister ledgers are the build input: one row per (bank, id), one line per pack.
+"""The voice-line tables are the build input: two files, one row each, joined by `row_id`.
 
-`voice_lines_vox/big_table_<heister>.csv` is the one tracked ledger per kept heister:
-read back here by the pack builders (`vo.stream`, `vo.beardlib`). It answers,
-for every voice-line id in every bank a pack touches, three questions:
+`voice_lines_vox/voices.csv` is the operational table an agent (or a builder) always
+reads: identity, decisions and the words, in 20 columns ordered so the first eight
+answer *what is this line, what is it for, what happens to it* before anything technical.
+`voice_lines_vox/voice_details.csv` holds the technical evidence — the original `state`,
+audio properties, Whisper diagnostics, provenance, the original notes — and never
+changes the interpretation of `voices.csv` without a flag in it. Both files carry the
+same rows in the same order; `row_id` (the last column of each) is the join key and is
+derived from the row's own content.
+
+`read_ledger()` joins the two files back into one flat row per record — the `FIELDS`
+shape the pack builders (`vo.stream`, `vo.beardlib`) have always consumed — so the
+builders answer, for every voice-line id in every bank a pack touches, three questions:
 
 * **what plays** — the take that id deals (`take_index` + `source_file` + `t_start`/`t_end`),
   or that it stays vanilla (`state`), and why;
@@ -13,20 +22,29 @@ for every voice-line id in every bank a pack touches, three questions:
 * **which clip it is** — `intent` + `cut_line` + `category` (the slot), and for a
   `.stream` id the source `source_file` from the takes table.
 
-The ledger is deliberately flat and denormalized, and is the **only** build input: the
-take-level metadata a rig needs (the source wording, its ASR evidence, the trim window)
-is carried here too, so nothing reads a takes or cut table to build a
-pack. The five ledgers replaced the per-take `shared/` tables in 2026-12; `shared/` is removed
-and nothing reads it. The community-sheet rows (`kind=sheet`: no audio, no take, no slot —
-the line and the note) moved out of the ledgers into the side file
-`references/sheets/community_inventory.csv`, one row per kept sheet line.
+Three columns on `voices.csv` are *derived* from the row's own data by
+`derive_agent_fields()` and validated on every check: `status` (the controlled
+replacement vocabulary), `redirect_to` (the slot a `redirect` row is covered through,
+confirmed against the shipped rows' `event_ids`) and `review` (a terse, actionable
+flag; the unabridged notes stay in `voice_details.csv`). Re-derive after editing
+`state`, `notes`, the lines or the routing with `python3 tools/vo/ledger.py --refresh`.
+
+History: the five per-heister `big_table_<heister>.csv` ledgers (49 columns each,
+D145/D151) were split into these two tables for agent consumption (D158); the
+`shared/` tables they replaced are removed, and the community-sheet rows
+(`kind=sheet`) live in `references/sheets/community_inventory.csv`.
 """
 from __future__ import annotations
 
 import csv
+import difflib
+import re
 import sys
 from pathlib import Path
 
+#: the joined row shape `read_ledger()` returns: every data column of both tables (the
+#: three identity columns appear once). The three derived `voices.csv` cells and
+#: `row_id` ride along as extra keys; `FIELDS` itself is the builders' 49-column contract.
 FIELDS = [
     # --- identity: what the row is ---
     "heister", "kind", "bank", "stream_id", "category", "intent",
@@ -50,6 +68,39 @@ FIELDS = [
 #: kept sheet line): `references/sheets/community_inventory.csv`
 SHEET_FIELDS = ["heister", "bank", "stream_id", "community_line", "sheet_note",
                 "sheet_needs_review"]
+
+#: `voices.csv` — the operational half: 1–8 identity and decisions, 9–12 dialogue and
+#: audio, 13–20 technical implementation, then `row_id` (the join key, last in both files).
+VOICES_FIELDS = [
+    "heister", "bank", "stream_id", "intent", "category", "status", "redirect_to",
+    "review", "community_line", "whisper_line", "pack_line", "audio_duration_s",
+    "route", "prefix", "group_id", "sound_id", "take_index", "ogg_name",
+    "slot_event_ids", "event_ids", "row_id",
+]
+
+#: `voice_details.csv` — the evidence half, grouped identity / original state / audio /
+#: ASR / provenance / documentation / original notes / segmentation / extra transcripts /
+#: validation, then `row_id`. Never read it to decide what a line *is*.
+DETAILS_FIELDS = [
+    "heister", "bank", "stream_id", "kind",
+    "state", "left_vanilla", "vorbis",
+    "fmt", "rate_hz", "uncompressed_bytes", "member_path",
+    "engine", "transcript_bank", "avg_logprob", "no_speech_prob", "whisper_draft_note",
+    "ref", "source_file", "source_row", "named_by",
+    "sheet_id", "sheet_text",
+    "notes", "takes_note", "whisper_note",
+    "t_start", "t_end", "duration_s", "cut_line",
+    "clip_text", "whisper_transcript",
+    "verdict", "overlap_with_original", "n_ids", "example_id",
+    "row_id",
+]
+
+VOICES_NAME = "voices.csv"
+DETAILS_NAME = "voice_details.csv"
+
+#: the joined-row keys that are not columns of `FIELDS`: three derived `voices.csv`
+#: cells plus the join key both tables carry
+DERIVED_FIELDS = ("status", "redirect_to", "review", "row_id")
 
 
 def folded(row: dict[str, str], label: str) -> str:
@@ -116,6 +167,11 @@ VALID_STATES = {
 VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
 VALID_BOOL = {"true", "false"}
 
+#: the controlled `status` vocabulary on `voices.csv` (D158): one word for the
+#: operational truth of a row, so an agent never parses a rationale to learn it
+VALID_STATUSES = {"reference", "shipped", "redirect", "missing_take", "no_event",
+                  "vanilla", "pending", "unknown"}
+
 #: `engine` — who produced the row's transcript (closed set: `manual` = the Arivus pack's
 #: purpose-authored takes, whose text is the pack's own rather than an ASR draft)
 ENGINES = ("faster-whisper small (ct2 int8, en)",
@@ -137,56 +193,248 @@ def bank_of(bank: str) -> str:
     return bank.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
 
 
-#: the heisters whose takes a rig owns (`big_table_<heister>.csv`); the others are references only
+#: the heisters whose takes a rig owns (their rows live in `voices.csv`); the others are
+#: references only
 PACK_HEISTERS = ("Hila", "Hoxton", "Rust")
 
 
+def voices_path(ledger_dir: Path) -> Path:
+    """The operational table in a ledger directory (its details half sits beside it)."""
+    return ledger_dir / VOICES_NAME
+
+
+def row_id_of(row: dict[str, str]) -> str:
+    """The content-derived join key both tables carry as their last column.
+
+    `kind=id` rows are keyed by their stream id; a `slot`/`callout` take row has no
+    stream id, so it is keyed by the take it is. Stable under row reordering and
+    under edits to any other column.
+    """
+    kind = row.get("kind") or "id"
+    base = f"{kind}:{row.get('heister', '')}:{row.get('bank', '')}"
+    if kind == "id":
+        return f"{base}:{row.get('stream_id', '')}"
+    return f"{base}:{row.get('category', '')}:{row.get('take_index', '')}"
+
+
+def _asr_norm(text: str) -> str:
+    """Case/punctuation-folded text for comparing a community line to a Whisper draft."""
+    t = re.sub(r"\([^)]*\)", " ", text or "")
+    t = t.lower().replace("'", "").replace("\u2019", "")
+    t = re.sub(r"[^a-z0-9 ]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _trim_words(value: str, limit: int = 30) -> str:
+    """A line quoted inside `review`: surrounding punctuation off, hard length cap."""
+    v = (value or "").strip().strip(".,!?;:\u2026").strip()
+    return v if len(v) <= limit else v[: limit - 1] + "\u2026"
+
+
+def derive_review(row: dict[str, str]) -> str:
+    """The terse, actionable `review` cell for one row (D158).
+
+    Only problems an agent must not miss become tags; the unabridged rationale stays
+    in `voice_details.csv`'s `notes`. Empty when there is nothing actionable.
+    """
+    notes = row.get("notes") or ""
+    tags: list[str] = []
+
+    # name spelled two ways upstream (docx vs community CSV) — one flag, not two
+    docx_name = re.search(r'docx says "([^"]+)"', notes)
+    csv_name = re.search(r'community CSV says "([^"]+)"', notes)
+    name_conflict = docx_name is not None and csv_name is not None
+    if docx_name and csv_name:
+        tags.append(f"name_conflict: {docx_name.group(1)} vs {csv_name.group(1)}; listen to audio")
+
+    m = re.search(r"docx mislabeled with (\d+)", notes)
+    if m:
+        tags.append(f"docx_id_mismatch: {m.group(1)}; audio checked")
+
+    m = re.search(r'upstream sheet had "([^"]+)"', notes)
+    if m:
+        old = _trim_words(m.group(1), 20)
+        line = (row.get("community_line") or "").strip() or (row.get("whisper_line") or "").strip()
+        first = line.split()[0] if line.split() else ""
+        tail = "; audio checked" if re.search(r"primary audio|confirmed in primary", notes) \
+            else "; listen"
+        tags.append(f"upstream_typo: {old} \u2192 {_trim_words(first, 20)}{tail}"
+                    if first else f"upstream_typo: {old}{tail}")
+
+    if row.get("intent") == "unclassified" or "unclassified upstream" in notes:
+        tags.append("unclassified: missing upstream category")
+
+    if "ambiguous" in notes and "vanilla line" in notes:
+        tags.append("ambiguous: vanilla line unclassifiable")
+
+    # a rationale that cites a Miranda artifact on a take the row itself records as Geralt's
+    if re.search(r"Mira-[\w.]+\.mp3", notes) and "references/voice/Geralt" in (row.get("takes_note") or ""):
+        tags.append("provenance_conflict: Mira rationale vs Geralt take")
+
+    # community sheet vs Whisper draft disagree on the words (a name conflict already
+    # flagged above is the same disagreement — do not say it twice)
+    if not name_conflict:
+        community, whisper = (row.get("community_line") or "").strip(), (row.get("whisper_line") or "").strip()
+        if community and whisper:
+            a, b = _asr_norm(community), _asr_norm(whisper)
+            if a and b and a != b and difflib.SequenceMatcher(None, a, b).ratio() < 0.85:
+                tags.append(f"asr_conflict: {_trim_words(whisper)} vs {_trim_words(community)}")
+
+    m = re.search(r"sheet id (\d+): the sheet lists", notes)
+    if "the sheet lacks" in notes:
+        tags.append("sheet_conflict: id missing from sheet")
+    elif m:
+        tags.append(f"sheet_conflict: sheet lists {m.group(1)} twice")
+
+    return "; ".join(tags)
+
+
+def derive_agent_fields(rows: list[dict[str, str]]) -> None:
+    """Fill `status`, `redirect_to` and `review` on every row, in place (D158).
+
+    `status` comes from the row's own `state` plus, for a mapped id with no take,
+    whether the shipped rows' `event_ids` actually cover its slot events — the
+    routing configuration, not the prose. `redirect_to` names the slot whose shipped
+    audio covers the row: the slot the notes record as reused when one ships, else
+    the covering slot itself. Re-run after any edit to `state`, `notes`, the lines
+    or the event routing (`python3 tools/vo/ledger.py --refresh`).
+    """
+    shipped_events: list[tuple[str, str, frozenset[str]]] = []
+    shipped_cats: dict[str, set[str]] = {}
+    shipped_id_takes: set[tuple[str, str, str]] = set()
+    cat_id_states: dict[tuple[str, str], set[str]] = {}
+    for r in rows:
+        heister, state = r.get("heister", ""), r.get("state", "")
+        category = r.get("category", "")
+        if state in SHIPPING_STATES:
+            if category:
+                shipped_cats.setdefault(heister, set()).add(category)
+            evs = frozenset(e for e in (r.get("event_ids") or "").split("|") if e)
+            if evs:
+                shipped_events.append((heister, category, evs))
+            if r.get("kind") == "id" and r.get("take_index"):
+                shipped_id_takes.add((heister, category, r["take_index"]))
+        if r.get("kind") == "id" and category:
+            cat_id_states.setdefault((heister, category), set()).add(state)
+
+    for r in rows:
+        state, category = r.get("state", ""), r.get("category", "")
+        heister = r.get("heister", "")
+        status, redirect = "unknown", ""
+        if state in SHIPPING_STATES:
+            status = "shipped"
+        elif state == "reference bank (no pack)":
+            status = "reference"
+        elif state == "left vanilla (unwritten)":
+            status = "vanilla"
+        elif state in ("event-less (unshipped)", "recorded (no event, unshipped)"):
+            status = "no_event"
+        elif state == "mapped, no take (vanilla audio)":
+            need = {e for e in (r.get("slot_event_ids") or "").split("|") if e}
+            covering = {cat for sh, cat, sev in shipped_events
+                        if sh == heister and need and need <= sev}
+            if covering:
+                status = "redirect"
+                reuse = re.search(r"reuse of ([a-z0-9_.]+)", r.get("notes") or "")
+                if reuse and reuse.group(1) in shipped_cats.get(heister, set()):
+                    redirect = reuse.group(1)
+                elif category in covering:
+                    redirect = category
+                else:
+                    redirect = sorted(covering)[0]
+            else:
+                status = "missing_take"
+        elif state in ("recorded (id-keyed bank; the ids carry it)",
+                       "recorded (stream take pool)"):
+            # a recorded take ships exactly when a shipped id deals it; otherwise the
+            # slot's id rows say whether the non-shipment is a decision or a gap
+            if (heister, category, r.get("take_index", "")) in shipped_id_takes:
+                status = "shipped"
+            else:
+                id_states = cat_id_states.get((heister, category), set())
+                status = ("vanilla" if id_states and id_states <= {"left vanilla (unwritten)"}
+                          else "pending")
+        r["status"], r["redirect_to"] = status, redirect
+        r["review"] = derive_review(r)
+
+
 def read_ledger(path: Path) -> list[dict[str, str]]:
-    """One ledger file, as rows. The header is checked against `FIELDS`."""
+    """`voices.csv` joined with its `voice_details.csv` into `FIELDS`-shaped rows.
+
+    The join is `row_id` (the last column of both files); a row whose halves disagree
+    on identity, or a file that is missing/stale beside the other, is an error — the
+    two tables are one table split for reading, never two datasets.
+    """
     if not path.is_file():
         raise SystemExit(f"missing ledger {path}")
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         header = list(reader.fieldnames or [])
-        rows = list(reader)
-    if header != FIELDS:
+        voices = list(reader)
+    if header != VOICES_FIELDS:
         raise SystemExit(f"{path.name}: header is not the ledger schema.\n"
-                         f"  have {header}\n  want {FIELDS}")
-    if not rows:
+                         f"  have {header}\n  want {VOICES_FIELDS}")
+    if not voices:
         raise SystemExit(f"{path.name} has no rows")
-    return rows
-
-
-def write_ledger(path: Path, rows: list[dict[str, str]]) -> None:
-    """Re-emit a ledger in `FIELDS` order — the one writer, so the header can never drift."""
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n", extrasaction="ignore")
-        w.writeheader()
-        for r in rows:
-            w.writerow({f: r.get(f, "") for f in FIELDS})
-
-
-def ledger_path_for(heister: str, ledger_dir: Path) -> Path:
-    """The ledger file for one heister (case-insensitive name)."""
-    return ledger_dir / f"big_table_{heister.lower()}.csv"
-
-
-def read_heister(heister: str, ledger_dir: Path) -> list[dict[str, str]]:
-    """One heister's ledger rows."""
-    return read_ledger(ledger_path_for(heister, ledger_dir))
-
-
-def read_all(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
-    """Every tracked ledger, keyed by heister."""
-    out: dict[str, list[dict[str, str]]] = {"Hila": [], "Rust": []}
-    for heister in out:
-        out[heister] = read_ledger(ledger_dir / f"big_table_{heister.lower()}.csv")
+    details_path = path.with_name(DETAILS_NAME)
+    if not details_path.is_file():
+        raise SystemExit(f"{path.name}: missing {DETAILS_NAME} beside it "
+                         f"(the details half of the ledger)")
+    with details_path.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        dheader = list(reader.fieldnames or [])
+        details = list(reader)
+    if dheader != DETAILS_FIELDS:
+        raise SystemExit(f"{details_path.name}: header is not the ledger schema.\n"
+                         f"  have {dheader}\n  want {DETAILS_FIELDS}")
+    if len(details) != len(voices):
+        raise SystemExit(f"{path.name}: {len(voices)} rows but "
+                         f"{details_path.name} has {len(details)}")
+    by_id: dict[str, dict[str, str]] = {}
+    for d in details:
+        rid = d.get("row_id", "")
+        if not rid or rid in by_id:
+            raise SystemExit(f"{details_path.name}: missing or duplicate row_id {rid!r}")
+        by_id[rid] = d
+    out: list[dict[str, str]] = []
+    for v in voices:
+        rid = v.get("row_id", "")
+        detail: dict[str, str] | None = by_id.get(rid) if rid else None
+        if detail is None:
+            raise SystemExit(f"{path.name}: row_id {rid!r} has no {DETAILS_NAME} row")
+        for field in ("heister", "bank", "stream_id"):
+            if v.get(field, "") != detail.get(field, ""):
+                raise SystemExit(f"{path.name}: row {rid}: {field} disagrees "
+                                 f"between the two tables")
+        by_id.pop(rid)
+        out.append({**detail, **v})
+    if by_id:
+        raise SystemExit(f"{details_path.name}: row_id {next(iter(by_id))!r} "
+                         f"has no {path.name} row")
     return out
 
 
-def read_all_ledgers(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
-    """All five kept-heister ledgers, keyed by heister."""
-    return {h: read_heister(h, ledger_dir) for h in ALL_HEISTERS}
+def write_ledger(path: Path, rows: list[dict[str, str]]) -> None:
+    """Split rows into `voices.csv` and `voice_details.csv` — the one writer.
+
+    `row_id` is recomputed from every row's content (it is a key, not data); the
+    derived `status`/`redirect_to`/`review` cells are written as they stand, so a
+    `--refresh` (or a test) is what re-derives them.
+    """
+    details_path = path.with_name(DETAILS_NAME)
+
+    def _emit(target: Path, fields: list[str]) -> None:
+        with target.open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n",
+                               extrasaction="ignore")
+            w.writeheader()
+            for r in rows:
+                w.writerow({field: (row_id_of(r) if field == "row_id"
+                                    else r.get(field, ""))
+                            for field in fields})
+
+    _emit(path, VOICES_FIELDS)
+    _emit(details_path, DETAILS_FIELDS)
 
 
 def route_of(row: dict[str, str]) -> str:
@@ -228,7 +476,8 @@ TAKES_FIELDS["mission_cuts"] = [
     "id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
 
 
-def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]]:
+def as_takes_table(rows: list[dict[str, str]], bank: str, *,
+                   heister: str | None = None) -> list[dict[str, str]]:
     """The ledger's rows for one bank, in the retired takes-table shape.
 
     D151 dropped `packs/`; this is the projection that keeps the older tooling (the Whisper
@@ -241,7 +490,13 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
     * The mission bank also voices eight shared slots out of the primary bank's pool; those are
       the primary table's rows, not the mission table's, so they are left out here (they are the
       rows that carry no `source_row`, i.e. no mission take of their own).
+
+    `heister` scopes the projection: `voice_lines_vox/voices.csv` holds every heister and
+    two heisters share a `bank` (`regular_vox`, `robbers_mission_gen`), so a caller that
+    means one pack's rows must say which.
     """
+    if heister is not None:
+        rows = [r for r in rows if r.get("heister") == heister]
     clips = [r for r in rows
              if r.get("bank") == bank and r["kind"] in ("slot", "callout")
              and r.get("state") != "recorded (stream take pool)"]
@@ -423,8 +678,8 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
     for i, r in enumerate(rows, 2):  # 1 = header
         where = f"{label}row {i} (bank={r.get('bank','?')}, kind={r.get('kind','?')}, id={r.get('stream_id','?')}, cat={r.get('category','?')})"
 
-        # unknown columns / missing columns
-        extra = set(r.keys()) - set(FIELDS) - {None}
+        # unknown columns / missing columns (the derived cells + row_id ride along)
+        extra = set(r.keys()) - set(FIELDS) - set(DERIVED_FIELDS) - {None}
         missing = set(FIELDS) - set(r.keys())
         if extra:
             errs.append(f"{where}: unexpected columns {sorted(extra)}")
@@ -444,6 +699,23 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             errs.append(f"{where}: unknown state {state!r}")
         if route not in VALID_ROUTES:
             errs.append(f"{where}: unknown route {route!r}")
+
+        # the agent-facing cells: closed vocabulary, key matches the row, and a
+        # redirect is exactly a row with a target
+        if "status" in r:
+            status = r.get("status", "")
+            if status not in VALID_STATUSES:
+                errs.append(f"{where}: unknown status {status!r}")
+            redirect = r.get("redirect_to", "")
+            if (status == "redirect") != bool(redirect):
+                errs.append(f"{where}: status {status!r} and redirect_to {redirect!r} disagree")
+        if "row_id" in r:
+            rid = r.get("row_id", "")
+            if not rid:
+                errs.append(f"{where}: empty row_id")
+            elif rid != row_id_of(r):
+                errs.append(f"{where}: row_id {rid!r} is not this row's key "
+                            f"({row_id_of(r)!r})")
 
         # route/state consistency
         expected_route = SHIPPING_STATES.get(state, "")
@@ -541,6 +813,16 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: shipped id row must have category")
             if not r.get("intent"):
                 errs.append(f"{where}: shipped id row must have intent")
+
+        # one token per row (D161): `intent` is a total column, never an empty cell. A row with no
+        # upstream category — Clover's, Arivus's and Geralt's mission-bank ids, Arivus's ambiguous
+        # lines, Sydney's unmapped labels — carries `unclassified`, the vocabulary's own token for
+        # "upstream gives no category at all", so a blank never has to be read as "not decided yet".
+        if not (r.get("intent") or "").strip():
+            errs.append(f"{where}: every row carries an intent (`unclassified` when no category)")
+        elif r["intent"].strip() == "unclassified" and (r.get("category") or "").strip():
+            errs.append(f"{where}: `unclassified` is the no-category token, but this row has "
+                        f"category {r['category']!r}")
             if not r.get("take_index"):
                 errs.append(f"{where}: shipped id row must have take_index")
             if not r.get("source_file"):
@@ -580,93 +862,101 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             if "\t" in v or "\r" in v or "\n" in v:
                 errs.append(f"{where}: {col} contains tab/CR/LF")
 
+    # the derived cells must be what the derivation says today (D158): editing
+    # `state`/`notes`/the lines/routing without `python3 tools/vo/ledger.py --refresh`
+    # leaves a stale `status`/`redirect_to`/`review` and fails here
+    if rows and "status" in rows[0]:
+        expected = [{**r} for r in rows]
+        derive_agent_fields(expected)
+        for i, (got, want) in enumerate(zip(rows, expected), 2):  # 1 = header
+            stale = [col for col in ("status", "redirect_to", "review")
+                     if got.get(col, "") != want[col]]
+            if stale:
+                where = (f"{label}row {i} (bank={got.get('bank','?')}, "
+                         f"id={got.get('stream_id','?')}, cat={got.get('category','?')})")
+                detail = ", ".join(f"{c}: {got.get(c,'')!r} != {want[c]!r}" for c in stale)
+                errs.append(f"{where}: stale derived cell(s) — run "
+                            f"`python3 tools/vo/ledger.py --refresh` ({detail})")
+
     return errs
 
 
-def validate_ledger(path: Path) -> list[str]:
-    """Read and validate one ledger file."""
-    try:
-        rows = read_ledger(path)
-    except SystemExit as e:
-        return [str(e)]
-    errs = validate_rows(rows, name=path.name)
-    # file-level checks
-    with path.open("rb") as f:
-        raw = f.read()
+def file_hygiene(path: Path, errs: list[str]) -> None:
+    """UTF-8, LF-only, trailing newline — the plain-text contract of both tables."""
+    raw = path.read_bytes()
     if raw.startswith(b"\xef\xbb\xbf"):
         errs.append(f"{path.name}: UTF-8 BOM")
     if b"\r" in raw:
         errs.append(f"{path.name}: contains CR/CRLF line endings")
     if raw and not raw.endswith(b"\n"):
         errs.append(f"{path.name}: missing trailing newline")
+
+
+def validate_ledger(path: Path) -> list[str]:
+    """Read and validate the ledger (both tables of it)."""
+    try:
+        rows = read_ledger(path)
+    except SystemExit as e:
+        return [str(e)]
+    errs = validate_rows(rows, name=path.name)
+    file_hygiene(path, errs)
+    details_path = path.with_name(DETAILS_NAME)
+    if details_path.is_file():
+        file_hygiene(details_path, errs)
     return errs
 
 
 def validate_all(ledger_dir: Path, *, heisters: tuple[str, ...] = ALL_HEISTERS) -> dict[str, list[str]]:
-    """Validate all ledgers; returns {filename: [errors]} for files with errors."""
-    problems: dict[str, list[str]] = {}
-    for h in heisters:
-        path = ledger_path_for(h, ledger_dir)
-        errs = validate_ledger(path)
-        if errs:
-            problems[path.name] = errs
-    return problems
+    """Validate the ledger in a directory; returns {filename: [errors]} for failures.
+
+    `heisters` is accepted for call-site symmetry and ignored: the tables are one
+    pair of files now (D158), not one per heister.
+    """
+    path = voices_path(ledger_dir)
+    errs = validate_ledger(path)
+    return {path.name: errs} if errs else {}
 
 
 def _cli(argv: list[str] | None = None) -> int:
     import argparse
-    p = argparse.ArgumentParser(description="Validate voice_lines_vox ledgers.")
-    p.add_argument("--check", action="store_true", help="validate all ledgers (default action)")
+    p = argparse.ArgumentParser(description="Validate (or re-derive) the voice_lines_vox tables.")
+    p.add_argument("--check", action="store_true", help="validate both tables (default action)")
+    p.add_argument("--refresh", action="store_true",
+                   help="re-derive status/redirect_to/review from the rows and rewrite")
     p.add_argument("--dir", type=Path, default=Path("voice_lines_vox"),
                    help="ledger directory (default: voice_lines_vox)")
-    p.add_argument("--heister", action="append", choices=[h.lower() for h in ALL_HEISTERS],
-                   help="validate only this heister (repeatable)")
     args = p.parse_args(argv)
-    heisters = tuple(h.capitalize() for h in args.heister) if args.heister else ALL_HEISTERS
-    # normalize capitalization to match ALL_HEISTERS
-    norm = []
-    for h in heisters:
-        match = next((a for a in ALL_HEISTERS if a.lower() == h.lower()), None)
-        if match is None:
-            print(f"unknown heister: {h}", file=sys.stderr)
-            return 2
-        norm.append(match)
-    heisters = tuple(norm)
+    path = voices_path(args.dir)
 
-    total_rows = 0
-    problems = {}
-    for h in heisters:
-        path = ledger_path_for(h, args.dir)
+    if args.refresh:
         try:
             rows = read_ledger(path)
         except SystemExit as exc:
-            problems[path.name] = [str(exc)]
-            print(f"FAIL  {path.name}: {exc}")
-            continue
-        errs = validate_rows(rows, name=path.name)
-        # file-level checks
-        raw = path.read_bytes()
-        if raw.startswith(b"\xef\xbb\xbf"):
-            errs.append(f"{path.name}: UTF-8 BOM")
-        if b"\r" in raw:
-            errs.append(f"{path.name}: contains CR/CRLF line endings")
-        if raw and not raw.endswith(b"\n"):
-            errs.append(f"{path.name}: missing trailing newline")
-        total_rows += len(rows)
-        if errs:
-            problems[path.name] = errs
-            print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for err in errs[:20]:
-                print(f"  - {err}")
-            if len(errs) > 20:
-                print(f"  ... and {len(errs) - 20} more")
-        else:
-            print(f"OK    {path.name} ({len(rows)} rows)")
+            print(f"FAIL  {exc}", file=sys.stderr)
+            return 1
+        derive_agent_fields(rows)
+        write_ledger(path, rows)
+        print(f"re-derived status/redirect_to/review for {len(rows)} rows in {path.name}")
+        return 0
 
-    if problems:
-        print(f"\n{len(problems)} file(s) failed validation ({total_rows} rows checked).")
+    try:
+        rows = read_ledger(path)
+    except SystemExit as exc:
+        print(f"FAIL  {path.name}: {exc}")
         return 1
-    print(f"\nAll {len(heisters)} ledgers valid ({total_rows} rows).")
+    errs = validate_rows(rows, name=path.name)
+    file_hygiene(path, errs)
+    details_path = path.with_name(DETAILS_NAME)
+    if details_path.is_file():
+        file_hygiene(details_path, errs)
+    if errs:
+        print(f"FAIL  {path.name}: {len(errs)} error(s)")
+        for err in errs[:20]:
+            print(f"  - {err}")
+        if len(errs) > 20:
+            print(f"  ... and {len(errs) - 20} more")
+        return 1
+    print(f"OK    {path.name} + {details_path.name} ({len(rows)} rows)")
     return 0
 
 

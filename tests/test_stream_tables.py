@@ -98,8 +98,10 @@ def test_the_bank_module_is_not_the_voice_switch():
 
 def test_dedicated_ids_are_read_from_the_ledger():
     """The measured 1,085 `char_rust` ids are the ledger's `char_rust` id rows; no reduced copy is tracked."""
-    inventory = _rows(ROOT / "voice_lines_vox" / "big_table_rust.csv")
-    rust = [r for r in inventory if r["bank"] == "char_rust" and r["stream_id"]]
+    from vo import ledger as ledger_mod
+    inventory = ledger_mod.read_ledger(ROOT / "voice_lines_vox" / "voices.csv")
+    rust = [r for r in inventory
+            if r["heister"] == "Rust" and r["bank"] == "char_rust" and r["stream_id"]]
     assert len(rust) == len({r["stream_id"] for r in rust}) == 1085
     assert {r["stream_id"] for r in rust}.isdisjoint(
         {line_id for line_id, _slot, _also in hila.load_ids()}
@@ -109,12 +111,9 @@ def test_dedicated_ids_are_read_from_the_ledger():
 def test_the_reference_and_the_per_heister_tables_name_the_tables_and_the_open_question():
     """The source of truth an agent reads before a Rust VO build names the dedicated table and the gap."""
     reference = (ROOT / "voice_lines_vox" / "REFERENCE.md").read_text(encoding="utf-8")
-    ledger = "\n".join(
-        (ROOT / "voice_lines_vox" / f"big_table_{h}.csv").read_text(encoding="utf-8")
-        for h in ("clover", "hila", "hoxton", "rust", "sydney")
-    )
+    ledger = (ROOT / "voice_lines_vox" / "voices.csv").read_text(encoding="utf-8")
     both = reference + ledger
-    assert "big_table_rust.csv" in both
+    assert "voices.csv" in both
     for target, cfg in tables.TARGETS.items():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target
@@ -131,8 +130,9 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
     `test_a_dedicated_table_is_measured_not_generated`; they read tracked files only.
     """
     # D151: the id map is a projection of the ledger's `char_rust` id rows now
-    mapped = [r for r in _rows(ROOT / "voice_lines_vox" / "big_table_rust.csv")
-              if r["bank"] == "char_rust" and r["stream_id"]]
+    from vo import ledger as ledger_mod
+    mapped = [r for r in ledger_mod.read_ledger(ROOT / "voice_lines_vox" / "voices.csv")
+              if r["heister"] == "Rust" and r["bank"] == "char_rust" and r["stream_id"]]
     assert len(mapped) == 1085, "the char_rust map is filled, so no document may call it empty"
 
     # every path a document may cite for the map must exist; targets/ never did

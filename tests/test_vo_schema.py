@@ -4,8 +4,9 @@ Every CSV under `voice_lines_vox/` must follow one plain-text relational contrac
 UTF-8 without BOM, LF (`\\n`) line endings only, pure RFC 4180 headers, explicit
 `true`/`false` booleans, standardized column names, and strict primary/foreign keys.
 
-The `shared/` tables are gone — the five ledgers (`big_table_<heister>.csv`) carry the
-same data, and these tests pin what used to be checked there: the per-slot record, the
+The `shared/` tables are gone, and since D158 so are the five per-heister ledgers:
+`voices.csv` + `voice_details.csv` carry the same data split for agents, joined on
+`row_id`, and these tests pin what used to be checked there: the per-slot record, the
 per-id sheet record and the audio provenance all live on the ledger, one row each.
 """
 from __future__ import annotations
@@ -28,23 +29,25 @@ from vo.ledger import VALID_VERDICTS as VERDICTS  # noqa: E402
 BOOLS = {"true", "false"}
 
 EXPECTED_CSVS = {
-    # the per-id ledger, one file per kept heister (the combined ledger is retired)
-    "big_table_clover.csv",
-    "big_table_hila.csv",
-    "big_table_hoxton.csv",
-    "big_table_rust.csv",
-    "big_table_sydney.csv",
+    # the operational table + its evidence half (D158): the whole voice-line database
+    "voices.csv",
+    "voice_details.csv",
     # the per-slot reading of every take against its event (D147), generated not hand-edited
     "intent_audit.csv",
 }
 
-#: which ledger a bank's rows live in
+#: which heister a bank's ledger rows belong to — a bank alone is not unique since
+#: `voices.csv` holds every heister (`regular_vox` and `robbers_mission_gen` span two)
 HEISTER_OF_BANK = {"regular_vox": "hila", "robbers_mission_gen": "hila",
                    "char_rust": "rust", "char_rust_ids": "rust", "mission_cuts": "hila"}
 
 
 def _ledger_rows(name: str) -> list[dict[str, str]]:
-    return _read_csv(VOX / f"big_table_{name}.csv")[1]
+    """One heister's rows of the joined ledger (`kind` and friends come from the details half)."""
+    from vo import ledger as ledger_mod
+
+    return [r for r in ledger_mod.read_ledger(VOX / "voices.csv")
+            if r["heister"] == name.capitalize()]
 
 
 def _ledger_takes(bank: str) -> tuple[list[str], list[dict[str, str]]]:
@@ -55,8 +58,9 @@ def _ledger_takes(bank: str) -> tuple[list[str], list[dict[str, str]]]:
     """
     from vo import ledger as ledger_mod
 
-    ledger_path = VOX / ("big_table_%s.csv" % HEISTER_OF_BANK[bank])
-    rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(ledger_path), bank)
+    ledger_path = VOX / "voices.csv"
+    rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(ledger_path), bank,
+                                     heister=HEISTER_OF_BANK[bank].capitalize())
     fields = ledger_mod.TAKES_FIELDS[bank]
     return fields, rows
 
@@ -138,27 +142,27 @@ def test_archive_provenance_is_carried_on_every_row():
     inventory rows) must all have uncompressed bytes > 0; the take rows (Mira/Geralt Oggs)
     carry neither (an mp3 has no uncompressed size).
     """
+    from vo import ledger as ledger_mod
+
     archive_counts: Counter[str] = Counter()
-    for name in ("clover", "hila", "hoxton", "rust", "sydney"):
-        with open(VOX / f"big_table_{name}.csv", newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                if not r["ref"]:
-                    continue
-                archive_counts[r["ref"]] += 1
-                if r["fmt"] == "pcm":
-                    assert r["member_path"], f"{name}:{r['stream_id']} archive row names no member"
-                assert r["engine"] in ENGINES, r["engine"]
-                if r["fmt"]:
-                    # an inventory row: the extracted audio file itself
-                    assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
-                    assert int(r["rate_hz"]) > 0, r
-                    if r["fmt"] == "pcm":
-                        assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
-                        assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
-                else:
-                    # a BeardLib clip row: its provenance is the source mp3 it takes from
-                    assert r["source_file"], r["stream_id"]
-                assert r["transcript_bank"], r["stream_id"]
+    for r in ledger_mod.read_ledger(VOX / "voices.csv"):
+        if not r["ref"]:
+            continue
+        archive_counts[r["ref"]] += 1
+        if r["fmt"] == "pcm":
+            assert r["member_path"], f"{r['heister']}:{r['stream_id']} archive row names no member"
+        assert r["engine"] in ENGINES, r["engine"]
+        if r["fmt"]:
+            # an inventory row: the extracted audio file itself
+            assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
+            assert int(r["rate_hz"]) > 0, r
+            if r["fmt"] == "pcm":
+                assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
+                assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
+        else:
+            # a BeardLib clip row: its provenance is the source mp3 it takes from
+            assert r["source_file"], r["stream_id"]
+        assert r["transcript_bank"], r["stream_id"]
     # the take archives were unpacked into one folder per character (2026-12-13), so the
     # take rows cite `references/voice/<Char>`; the split archives were renamed to
     # Rust/Hila/Sydney.7z.NNN (2026-12-14) and stay as-is otherwise

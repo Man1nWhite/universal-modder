@@ -671,12 +671,12 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("#VANILLA_POSTED") == 0
     assert lua.eval("#PLAYED_BUFFERS") == 2
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True, heister=CFG.heister).callouts
         if r["slot"] == "call_teammate.hila"
     }
     assert lua.eval("PLAYED_BUFFERS[1].source:is_relative()") is True  # 1st-person Rust (already on frame 1!)
     assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True, heister=CFG.heister).callouts
         if r["slot"] == "call_teammate.hoxton"
     }
     assert lua.eval("PLAYED_BUFFERS[2].source:is_relative()") is False  # 3rd-person/AI 3D spatialized
@@ -693,7 +693,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["kill.dozer"]
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True, heister=CFG.heister).by_slot["kill.dozer"]
     }
 
     # 3. Every multi-take pool (including all six named-special kill pools)
@@ -703,7 +703,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     pool_rows = {}
     # beardlib=True: only routable rows ship, so only they can be cycled here —
     # the phrase-matrix retirements (cop.drop, civ.nophone) have no event to post.
-    for row in takes.load_takes(CFG.takes_csv, beardlib=True).rows:
+    for row in takes.load_takes(CFG.takes_csv, beardlib=True, heister=CFG.heister).rows:
         pool_rows.setdefault(row["slot"], []).append(row)
     now = 3.0
     for slot, rows in pool_rows.items():
@@ -735,7 +735,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["pager.clear"]
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True, heister=CFG.heister).by_slot["pager.clear"]
     }
     assert lua.eval("#VANILLA_POSTED") == 2
 
@@ -784,7 +784,7 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         rust_fp:set_switch("int_ext", "first")
         """
     )
-    rows = takes.load_takes(CFG.takes_csv, beardlib=True).rows
+    rows = takes.load_takes(CFG.takes_csv, beardlib=True, heister=CFG.heister).rows
     all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
     assert len(all_events) == EXPECT["geralt"]["events"]
     for idx, ev in enumerate(all_events, 1):

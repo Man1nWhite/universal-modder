@@ -27,6 +27,30 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
   rebase origin/<branch>`, `git stash pop`; reset only once `git log origin/<branch>..HEAD` is empty
   *and* a stash holds every edit. Generated tables are rebuilt, not merged. Lost only
   `.venv`/`dist/`? `make -sC tools/pd2-las env`. (D148.)
+## Voice-line database (`voice_lines_vox/`)
+
+Two tables, joined 1:1 on `row_id` (D158): [`voice_lines_vox/voices.csv`](voice_lines_vox/voices.csv)
+is the operational table — read it first; [`voice_lines_vox/voice_details.csv`](voice_lines_vox/voice_details.csv)
+is evidence, opened only for transcription, audio, provenance or build investigation. Column
+contract: [`voice_lines_vox/REFERENCE.md`](voice_lines_vox/REFERENCE.md) §4.
+
+- One `voices.csv` row answers purpose (`intent`, `category`), replacement (`status` +
+  `redirect_to`), mapping (the routing columns) and the open problem (`review`) without a join.
+- A missing `pack_line` is not missing coverage: read `status` and `redirect_to` before
+  proposing a recording.
+- `whisper_line`/`whisper_transcript` are drafts, never verified; `community_line` is
+  community-sourced, not canonical dialogue.
+- A `review` warning is an open action — never discard it unresolved.
+- Details evidence never reinterprets `voices.csv` without an explicit flag in `voices.csv`, and
+  nothing here overrides the primary recordings in `references/voice/`.
+- Redundancy is deliberate: keep both of `intent`+`category`, `community_line`+`whisper_line`,
+  `slot_event_ids`+`event_ids`, `sound_id`+`group_id`, and every stream ID and recording variant.
+- `status` is a closed vocabulary (`reference`, `shipped`, `redirect`, `missing_take`,
+  `no_event`, `vanilla`, `pending`, `unknown`); `review` is terse, actionable, empty when idle.
+  Both are derived: edit the inputs, then `python3 tools/vo/ledger.py --refresh` (`--check`
+  fails on a stale cell).
+- `sheet_text` is not dialogue — often a label (`Command`, `Hurt`, `Name`, `Direction`).
+
 ## Modding any other game
 `skills/mod-any-game/SKILL.md` is the loop: intake → recon → route → lab (backups) → source of truth →
 vertical slice → assets → verify in the real game → showcase → publish. Search the knowledge base first

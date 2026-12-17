@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """One-command quality gate for voice_lines_vox/.
 
-Runs the structural ledger validator, the intent-audit freshness check, and (when
-pytest is installed) the VO pytest suite. Exits non-zero on any failure.
+Runs the structural ledger validator, the intent-token check, the mission-line reading, the
+intent-audit freshness check and (when pytest is installed) the VO pytest suite. Exits
+non-zero on any failure.
 
     python3 tools/check_voice_lines.py
-    python3 tools/check_voice_lines.py --no-pytest   # ledger + audit only
+    python3 tools/check_voice_lines.py --no-pytest   # ledgers + generated tables only
 """
 from __future__ import annotations
 
@@ -18,61 +19,54 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import ALL_HEISTERS, read_ledger, validate_rows  # noqa: E402
+from vo.ledger import (DETAILS_NAME, file_hygiene, read_ledger,  # noqa: E402
+                       validate_rows, voices_path)
 
 
 def check_ledgers() -> int:
-    total_rows = 0
-    problems = 0
-    for h in ALL_HEISTERS:
-        path = VOX / f"big_table_{h.lower()}.csv"
-        try:
-            rows = read_ledger(path)
-        except SystemExit as e:
-            print(f"FAIL  {path.name}: {e}")
-            problems += 1
-            continue
-        errs = validate_rows(rows, name=path.name)
-        raw = path.read_bytes()
-        if raw.startswith(b"\xef\xbb\xbf"):
-            errs.append("UTF-8 BOM")
-        if b"\r" in raw:
-            errs.append("contains CR/CRLF line endings")
-        if raw and not raw.endswith(b"\n"):
-            errs.append("missing trailing newline")
-        total_rows += len(rows)
-        if errs:
-            problems += 1
-            print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
-            if len(errs) > 20:
-                print(f"  ... and {len(errs) - 20} more")
-        else:
-            print(f"OK    {path.name} ({len(rows)} rows)")
-    if problems:
-        print(f"ledger validation: {problems} file(s) failed ({total_rows} rows checked)")
+    path = voices_path(VOX)
+    try:
+        rows = read_ledger(path)
+    except SystemExit as e:
+        print(f"FAIL  {path.name}: {e}")
         return 1
-    print(f"ledger validation: {len(ALL_HEISTERS)} files OK ({total_rows} rows)")
+    errs = validate_rows(rows, name=path.name)
+    file_hygiene(path, errs)
+    details = path.with_name(DETAILS_NAME)
+    if details.is_file():
+        file_hygiene(details, errs)
+    if errs:
+        print(f"FAIL  {path.name}: {len(errs)} error(s)")
+        for e in errs[:20]:
+            print(f"  - {e}")
+        if len(errs) > 20:
+            print(f"  ... and {len(errs) - 20} more")
+        return 1
+    print(f"OK    {path.name} + {DETAILS_NAME} ({len(rows)} rows)")
     return 0
 
 
-def check_intent_audit() -> int:
-    cmd = [sys.executable, str(ROOT / "tools" / "audit_intents.py"), "--check"]
+def _stage(label: str, *argv: str) -> int:
+    """Run one generated-table gate as a subprocess and report it on one line."""
+    cmd = [sys.executable, str(ROOT / "tools" / argv[0]), *argv[1:]]
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
     out = (proc.stdout + proc.stderr).strip()
     if proc.returncode == 0:
-        print(f"OK    intent_audit ({out or 'up to date'})")
+        print(f"OK    {label} ({out or 'up to date'})")
         return 0
-    print(f"FAIL  intent_audit (exit {proc.returncode})")
+    print(f"FAIL  {label} (exit {proc.returncode})")
     if out:
         for line in out.splitlines()[:20]:
             print(f"  {line}")
     return 1
 
 
+def check_intent_audit() -> int:
+    return _stage("intent_audit", "audit_intents.py", "--check")
+
+
 def check_pytest(pytest_args: list[str]) -> int:
-    cmd = [sys.executable, "-m", "pytest", "tests/test_big_table.py",
+    cmd = [sys.executable, "-m", "pytest", "tests/test_vo_tables.py",
            "tests/test_intent_vocabulary.py", "tests/test_vo_schema.py", *pytest_args]
     print(f"run   {' '.join(cmd)}")
     proc = subprocess.run(cmd, cwd=str(ROOT))
@@ -87,6 +81,10 @@ def main(argv: list[str] | None = None) -> int:
     rc = 0
     print("== ledger validation ==")
     rc |= check_ledgers()
+    print("\n== intent tokens ==")
+    rc |= _stage("intent tokens", "fill_unclassified.py", "--check")
+    print("\n== mission lines ==")
+    rc |= _stage("mission lines", "classify_mission_lines.py", "--check")
     print("\n== intent audit ==")
     rc |= check_intent_audit()
 

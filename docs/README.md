@@ -11,7 +11,7 @@ this directory holds the project's own guides, audits and evidence.
 
 ## Guides
 
-The CI contract. The VO install contract and the format write-up live in `voice_lines_vox/REFERENCE.md`; the voice-line tables and the id-level ledgers live in `voice_lines_vox/big_table_*.csv`.
+The CI contract. The VO install contract and the format write-up live in `voice_lines_vox/REFERENCE.md`; the voice-line tables live in `voice_lines_vox/voices.csv` (+ `voice_details.csv`).
 
 | Document | Path |
 |---|---|

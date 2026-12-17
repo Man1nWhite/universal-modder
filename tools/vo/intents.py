@@ -11,7 +11,9 @@
 * **Sydney** — a per-category mapping (`SYDNEY_CATEGORY_INTENTS`) from her free-text `.docx`
   labels (`Follow (C)`, `Sniper (C)`, `Inspire?`, `Upstairs Direction`, …) to the same tokens.
   Slots a pack ships but Sydney does not cover keep her label unmapped and blank.
-* **Hoxton / Clover** — no categories upstream, so blank.
+* **Hoxton / Clover** — no categories upstream, so `unclassified` (D161): `intent` is a total
+  column, and the token says "upstream gives no category at all" rather than leaving a cell that
+  reads as "not decided yet".
 
 The list is closed on purpose: `tests/test_intent_vocabulary.py` pins it, so a new slot
 cannot quietly invent a 28th spelling.

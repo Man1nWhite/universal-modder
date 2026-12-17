@@ -8,7 +8,6 @@ are not takes and stay archived.
 """
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,8 +26,11 @@ FILE_COUNTS = {"Geralt": 189, "Miranda": 253, "Arivus": 294}
 
 
 def _rows(heister: str) -> list[dict[str, str]]:
-    with (VOX / f"big_table_{heister}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """The named heister's rows of the joined ledger (D158: one table holds every heister)."""
+    from vo import ledger as ledger_mod
+
+    return [r for r in ledger_mod.read_ledger(VOX / "voices.csv")
+            if r["heister"] == heister.capitalize()]
 
 
 def test_every_ledger_source_file_is_a_folder_member():

@@ -11,10 +11,11 @@ Two pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
-  in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/big_table_hila.csv``.
+  in-place onto the ledger's ``regular_vox`` rows (``heister=Hila``) in
+  ``voice_lines_vox/voices.csv``.
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
-  ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
-  ``voice_lines_vox/big_table_rust.csv``.
+  ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows
+  (``heister=Rust``) in ``voice_lines_vox/voices.csv``.
 
 D151: ``packs/`` is retired. Every verdict column lives on the ledger row now, so a write fans
 out to every ledger row that deals the judged (slot, take) — one per id in that pool.
@@ -71,6 +72,7 @@ PACKS = {
         "takes": _vo_hila.CONFIG.takes_csv,
         "out": _vo_hila.CONFIG.takes_csv,
         "bank": "regular_vox",
+        "heister": "Hila",
         "manifest": _vo_hila.CONFIG.manifest_name,
         "language": _vo_hila.CONFIG.language,
         "prefix": _vo_hila.CONFIG.beardlib_sound_prefix,
@@ -81,6 +83,7 @@ PACKS = {
         "takes": _vo_hila.CONFIG.ledger_csv,
         "out": _vo_hila.CONFIG.ledger_csv,
         "bank": "robbers_mission_gen",
+        "heister": "Hila",
         "manifest": _vo_hila.CONFIG.extra_banks[0].manifest_name,
         "language": _vo_hila.CONFIG.language,
     },
@@ -89,6 +92,7 @@ PACKS = {
         "takes": _vo_geralt.CONFIG.takes_csv,
         "out": _vo_geralt.CONFIG.takes_csv,
         "bank": "char_rust",
+        "heister": "Rust",
         "language": _vo_geralt.CONFIG.language,
     },
 }
@@ -127,7 +131,7 @@ def _is_ledger(fieldnames: list[str]) -> bool:
     return bool(fieldnames) and fieldnames[0] == "heister"
 
 
-def load_takes(path: Path, bank: str | None = None
+def load_takes(path: Path, bank: str | None = None, heister: str | None = None
                ) -> tuple[list[str], list[dict], dict[tuple[str, str], dict]]:
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -135,12 +139,15 @@ def load_takes(path: Path, bank: str | None = None
         rows = list(reader)
     if _is_ledger(fieldnames):
         from vo import ledger as ledger_mod
-        rows = ledger_mod.as_takes_table(rows, bank or "regular_vox")
+        # `voices.csv` holds every heister; a bank can span heisters (D158), so the
+        # caller's pack type decides whose rows are judged
+        rows = ledger_mod.as_takes_table(rows, bank or "regular_vox", heister=heister)
         fieldnames = list(ledger_mod.TAKES_FIELDS[bank or "regular_vox"])
     return fieldnames, rows, {(r["slot"], r["take_index"]): r for r in rows}
 
 
-def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str | None = None) -> None:
+def write_takes(path: Path, fieldnames: list[str], rows: list[dict],
+                bank: str | None = None, heister: str | None = None) -> None:
     """Write the judged rows back: onto a takes table, or onto the ledger rows they came from."""
     with path.open(newline="", encoding="utf-8") as f:
         header = next(csv.reader(f), [])
@@ -156,6 +163,8 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
                    if c in ledger_mod.FIELDS and c != "kind"]
         for row in ledger_rows:
             if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
+                continue
+            if heister is not None and row["heister"] != heister:
                 continue
             judged = by_key.get((row["category"], row["take_index"]))
             if judged is None:
@@ -334,7 +343,7 @@ def recheck_verdicts(args) -> int:
     cfg = PACKS[args.pack_type]
     takes_path = args.takes or cfg["takes"]
     language = args.language or str(cfg["language"])
-    fieldnames, rows, _by_key = load_takes(takes_path, cfg.get("bank"))
+    fieldnames, rows, _by_key = load_takes(takes_path, cfg.get("bank"), cfg.get("heister"))
     before = Counter(r["verdict"] for r in rows)
     changed = []
     for r in rows:
@@ -348,7 +357,7 @@ def recheck_verdicts(args) -> int:
     # a no-op recheck must not touch the file: the ledger is hand-editable, and a needless rewrite
     # is the one way a reader can lose an edit to a column this tool does not own
     if changed:
-        write_takes(takes_path, fieldnames, rows, cfg.get("bank"))
+        write_takes(takes_path, fieldnames, rows, cfg.get("bank"), cfg.get("heister"))
     after = Counter(r["verdict"] for r in rows)
     print(f"{takes_path.name}: {len(changed)} verdict(s) re-judged")
     for slot, take, was, now in changed:
@@ -390,7 +399,7 @@ def main(argv=None) -> int:
     out = args.out or cfg["out"]
     if not pack.is_file():
         raise SystemExit(f"missing pack: {pack}")
-    fieldnames, take_rows, takes = load_takes(takes_path, cfg.get("bank"))
+    fieldnames, take_rows, takes = load_takes(takes_path, cfg.get("bank"), cfg.get("heister"))
     whisper_cols = ["n_ids", "example_id", "duration_s", "whisper_transcript",
                     "avg_logprob", "no_speech_prob", "verdict", "whisper_note"]
     for col in whisper_cols:
@@ -431,7 +440,7 @@ def main(argv=None) -> int:
         raise SystemExit(f"{takes_path.name} rows missing from shipped {pack.name}: {missing_keys}")
     merged_rows = [{**r, **updates[(r["slot"], r["take_index"])]} for r in take_rows]
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_takes(out, fieldnames, merged_rows, cfg.get("bank"))
+    write_takes(out, fieldnames, merged_rows, cfg.get("bank"), cfg.get("heister"))
     from collections import Counter
     print(f"wrote {out}")
     for verdict, n in sorted(Counter(r["verdict"] for r in merged_rows).items()):

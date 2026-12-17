@@ -103,8 +103,8 @@ def test_hila_and_hoxton_shared_bank_stream_ids_do_not_collide():
         for cfg in configs:
             rows = ledger.read_ledger(cfg.ledger_csv)
             id_sets.append({r["stream_id"] for r in rows
-                            if r["bank"] == bank and r["kind"] == "id"
-                            and r["route"] == "stream"})
+                            if r["heister"] == cfg.heister and r["bank"] == bank
+                            and r["kind"] == "id" and r["route"] == "stream"})
         assert id_sets[0] and id_sets[1]
         assert not id_sets[0] & id_sets[1], (bank, id_sets[0] & id_sets[1])
 
@@ -424,7 +424,8 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
     # Every mission pool take is dealt at least once and never repeated back to back
     # D151: the mission bank's pools come from the ledger's own rows for that bank
     mis_picks = ledger.pools([r for r in ledger.read_ledger(cfg.ledger_csv)
-                              if r["bank"] == Path(eb.bank).name])
+                              if r["heister"] == cfg.heister
+                              and r["bank"] == Path(eb.bank).name])
     live = [r for r in rows if not r["skipped"]]
     for slot, take_list in mis_picks.items():
         if len(take_list) > 1:
@@ -493,10 +494,10 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "the other zip" not in readme
     # ... and it documents the removed-slot count against the ledger
     assert "0 ids answer removed slots" in readme
-    assert "big_table_hila.csv" in readme
+    assert "voices.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
     assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
-    assert "big_table_hila.csv" in readme
+    assert "voices.csv" in readme
     assert "robbers_mission_gen" in readme
     assert hila.CONFIG.language == "en"
     if hila.CONFIG.beardlib_vorbis_prefix:
@@ -509,16 +510,14 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
 def _minimal_stream_cfg(tmp_path, ledger_rows=None):
     """A Hila-shaped config over a one-row ledger written into `tmp_path`."""
     from vo.ledger import FIELDS
-    ledger_csv = tmp_path / "big_table_test.csv"
+    # D158: the ledger is the split pair; `write_ledger` emits both halves
+    ledger_csv = tmp_path / "voices.csv"
     row = dict.fromkeys(FIELDS, "")
     row.update(heister="Hila", kind="id", stream_id="1", category="slot", bank="test",
                state="shipped (.stream)", route="stream", take_index="1",
                source_file="clip.ogg", cut_line="hello")
     rows = ledger_rows if ledger_rows is not None else [row]
-    with ledger_csv.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    ledger.write_ledger(ledger_csv, rows)
     return replace(CONFIGS["hila"], ledger_csv=ledger_csv, source_dir=tmp_path,
                    extra_banks=(),
                    out_zip=tmp_path / "pack.zip",

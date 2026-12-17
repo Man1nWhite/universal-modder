@@ -25,6 +25,7 @@ class StreamMod:
     """A mod on the id-keyed `.stream` route: one Wwise IMA file per voice-line id."""
 
     name: str                    # the --mod value
+    heister: str                 # whose rows in `voices.csv` are this mod's (banks repeat across heisters)
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
     takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack
@@ -53,6 +54,7 @@ class BeardlibMod:
     """A mod on the BeardLib `<Sounds>` route: OGG takes + event redirects."""
 
     name: str                    # the --mod value
+    heister: str                 # whose rows in `voices.csv` are this mod's (banks repeat across heisters)
     ledger_csv: Path             # the per-id ledger: the build input (tools/vo/ledger.py)
     takes_csv: Path              # DERIVED from `ledger_csv` (D151); kept so callers can name it
     out_zip: Path                # the tracked pack

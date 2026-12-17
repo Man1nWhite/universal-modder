@@ -10,7 +10,9 @@
 * Rust — the token of the shared slot it re-voices (all 1,272 char_rust rows); the 230 mission-bank
   ids stay blank: Rust plays no mission lines;
 * Sydney — mapped from her free-text `.docx` labels, all 1,310;
-* Hoxton/Clover — blank: no category exists upstream, and no pack ships.
+* Clover — read from her own lines (D162) like Hoxton's and Rust's mission bank: 250 of 306 name
+  a position, the rest say `unclassified` (D161);
+* Hoxton/Clover — no pack ships, so nothing is routed; the mission bank's lines are still read.
 
 These tests pin the vocabulary and the coverage, then check the two things the user asked for:
 that Miranda and Geralt **follow** the intent of the slot they were recorded for. "Follows"
@@ -34,16 +36,21 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.intents import (all_tokens, MISSION_INTENTS, MISSION_GLOSS,  # noqa: E402
                         token_for_sydney_category, token_for_sydney_mission_category)
 
-LEDGERS = ("clover", "hila", "hoxton", "rust", "sydney")
+HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
 
 
 def _rows(name: str) -> list[dict]:
-    with (VOX / f"big_table_{name}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """One heister's rows of the joined ledger (D158: one table holds every heister)."""
+    from vo import ledger as ledger_mod
+
+    return [r for r in ledger_mod.read_ledger(VOX / "voices.csv")
+            if r["heister"] == name.capitalize()]
 
 
 def _all() -> list[dict]:
-    return [r for name in LEDGERS for r in _rows(name)]
+    from vo import ledger as ledger_mod
+
+    return ledger_mod.read_ledger(VOX / "voices.csv")
 
 
 def test_the_vocabulary_is_closed_and_described():
@@ -106,26 +113,30 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     assert len(char_rust) == 1283
     # Rust's mission bank answers p42: the `mission.swat_van` slot row plus the four
     # robbers "SWAT van" ids carry the token — the Geralt «SWAT-подкатил!» take ships
-    # through that redirect (owner mapping, 2026-12-13); the rest stay blank vanilla
+    # through that redirect (owner mapping, 2026-12-13). D162 then read the rest of the
+    # bank's lines, so the position they name is recorded instead of a blank cell.
     rust_mission = by_bank[("Rust", "robbers_mission_gen")]
-    answered = [r for r in rust_mission if r["intent"]]
-    assert {r["intent"] for r in answered} == {"mission_swat_van"} and len(answered) == 5
-    assert {r["category"] for r in answered} == {"mission.swat_van"}
+    answered = [r for r in rust_mission if r["intent"] and r["intent"] != "unclassified"]
+    assert {r["intent"] for r in rust_mission if r["category"] == "mission.swat_van"} == {"mission_swat_van"}
+    assert sum(1 for r in rust_mission if r["category"] == "mission.swat_van") == 5
+    assert len(answered) == 200 and len({r["intent"] for r in answered}) > 10
     # Sydney: every free-text label maps, including the pointer-only `Command` row
     sydney = by_bank[("Sydney", "char_sydney")] + by_bank[("Sydney", "robbers_mission_gen")]
     assert sydney and all(r["intent"] for r in sydney)
     assert {r["intent"] for r in sydney if r["category"] == "Command"} == {"inspire"}
-    # Clover carries no categories upstream (no pack ships). Hoxton's vanilla regular_vox rows
-    # are classified/linked to Arivus slot categories like Rust/Hila (kind=id, with category/intent);
-    # Hoxton bank reference rows may remain unclassified when the vanilla line is ambiguous.
-    assert all(not r["intent"] and not r["category"]
-               for r in by_bank[("Clover", "robbers_mission_gen")])
+    # Clover ships nothing, but her mission-bank lines were read (D162): 250 of 306 name a
+    # position, and the 56 whose line names nothing (`Yeah, yeah.`, `For Ireland!`) say so (D161).
+    clover_mission = by_bank[("Clover", "robbers_mission_gen")]
+    assert len(clover_mission) == 306
+    assert sum(1 for r in clover_mission if r["category"]) == 250
+    assert sum(1 for r in clover_mission if r["intent"] == "unclassified") == 56
+    assert all(r["intent"] for r in clover_mission)
     hoxton_all = by_bank[("Hoxton", "robbers_mission_gen")] + by_bank[("Hoxton", "regular_vox")]
     for r in hoxton_all:
         if r.get("category", "").strip():
             assert r["intent"], r  # classified row carries a token
-        if r.get("intent", "").strip():
-            assert r["category"], r  # no intent without category
+        if r.get("intent", "").strip() and r["intent"] != "unclassified":
+            assert r["category"], r  # a token is a slot's token; `unclassified` is the no-slot one
 
 
 def test_rust_intent_is_the_shared_slot_intent():
@@ -243,8 +254,8 @@ def test_slots_that_exist_on_only_one_side_say_so():
     Anything else means the slot tables drifted, which would make an `intent` comparison
     between the packs meaningless.
     """
-    hila = {r["category"] for r in _rows("hila") if r["intent"]}
-    rust = {r["category"] for r in _rows("rust") if r["intent"]}
+    hila = {r["category"] for r in _rows("hila") if r["intent"] and r["category"]}
+    rust = {r["category"] for r in _rows("rust") if r["intent"] and r["category"]}
     rust_only = rust - hila
     assert all(c.startswith(("callout.", "mission_")) or c == "call_teammate.hila"
                for c in rust_only), sorted(rust_only)
@@ -309,8 +320,220 @@ def test_the_audit_table_is_generated_and_current():
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert len(rows) > 150
     both = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
-    assert len(both) == 69, "the slots both packs voice"
+    assert len(both) == 72, "the slots both packs voice"
     # a verdict other than `match` has to say why
     assert all(r["note"].strip() for r in rows if r["verdict"] != "match")
     assert {r["verdict"] for r in rows} <= {"match", "sarcasm", "register", "homonym", "mismatch"}
-    assert (VOX / "intent_audit.md").read_text(encoding="utf-8").count("| `") > 10
+    # every declared intent exists as a position in the table — a token with no row is a hole
+    assert {r["intent"] for r in rows} == set(all_tokens())
+    by_slot = {r["slot"]: r for r in rows}
+    # Sydney-only tokens get their own rows, with her takes attached by intent
+    for token in ("assault_advice", "assault_start", "mission_comp_jam",
+                  "mission_explosion", "mission_question", "unclassified"):
+        assert by_slot[token]["intent"] == token, token
+        assert by_slot[token]["sydney_same_intent"], token
+        assert by_slot[token]["note"].strip(), token
+    # and her column is live on shared slots too: it reads her lines (she has no `pack_line`)
+    assert by_slot["ammo.low"]["sydney_same_intent"]
+    assert by_slot["kill.shield"]["sydney_same_intent"]
+    # the mission bank's takes are read too: the regular-vox-only filter used to leave every
+    # `mission.*` slot's take columns empty (the SWAT-van and keycard lines were invisible)
+    assert "SWAT VAN!" in by_slot["mission.swat_van"]["hila_takes"]
+    assert "SWAT подкатил!" in by_slot["mission.swat_van"]["rust_takes"]
+    assert "Got the keycard!" in by_slot["mission.keycard_found"]["hila_takes"]
+    assert "Get the keycard!" in by_slot["mission.oneoff_get_keycard"]["hila_takes"]
+    # Arivus over Hoxton has its own column, and its raw-event mission positions are rows
+    assert "hoxton_takes" in rows[0]
+    assert "Нашли карту." in by_slot["callout.key_found"]["hoxton_takes"]
+    assert by_slot["p42"]["intent"] == "mission_swat_van"
+    assert "raw event id" in by_slot["p42"]["note"]
+    # the summary table shows a finding even when the verdict stayed `match`
+    md = (VOX / "intent_audit.md").read_text(encoding="utf-8")
+    assert md.count("| `") > 10
+    assert "| `mission.swat_van` |" in md
+    assert "| `mission.oneoff_get_keycard` |" in md
+
+
+def test_the_mission_bank_lines_answer_the_position_they_name():
+    """D162: read the mission bank's vanilla lines and record the position each one answers.
+
+    The bank is dealt by numeric id, so nothing upstream says which mission event a line answers and
+    D161 could only say `unclassified`. The owner chose the content pass, so every line was read
+    against the mission positions and the shared slots. The reading is a table
+    (`tools/classify_mission_lines.py`: ordered families plus exact-line exceptions), which is what
+    makes it repeatable — re-deriving it must reproduce the tables byte for byte.
+    """
+    from classify_mission_lines import (BANK, HEISTERS, classify, english,  # noqa: PLC0415
+                                        expected, slots as slot_tokens)
+
+    # the lines the owner kept naming, by the id he quoted
+    clover = {r["stream_id"]: r for r in _rows("clover") if r["bank"] == BANK}
+    assert (clover["401483442"]["category"], clover["401483442"]["intent"]) == \
+        ("mission.swat_van", "mission_swat_van")                      # "SWAT van coming in."
+    assert clover["415998431"]["category"] == "mission.vents"          # "\u2026swats in the vents!"
+    assert clover["10854415"]["category"] == "mission.keycard_found"   # "I found the keycard."
+    assert clover["88362990"]["category"] == "mission.keycard_found"   # "Got the keycard!"
+    assert clover["309656225"]["category"] == "mission.drill_done"     # "Drills all done!"
+    assert clover["819014126"]["category"] == "mission.crowbar"        # "Found a crowbar."
+    # a turret shout and a cop incursion are their own positions, in the regular bank and the assault
+    assert clover["12858760"]["category"] == "mark.turret"
+    assert clover["2542655"]["category"] == "assault.incoming"
+    # the three banks' lines: 910 of 1,009 answer a position; the rest name nothing at all
+    rows = {h: [r for r in _rows(h.lower()) if r["bank"] == BANK] for h in HEISTERS}
+    assert {h: len(v) for h, v in rows.items()} == {"Clover": 306, "Hoxton": 472, "Rust": 231}
+    assert sum(1 for v in rows.values() for r in v if r["category"]) == 910
+    assert sum(1 for v in rows.values() for r in v if r["intent"] == "unclassified") == 99
+    # the token is always the slot's own, never a second spelling
+    token_of = slot_tokens()
+    assert not [r for v in rows.values() for r in v
+                if r["category"] and r["intent"] != token_of[r["category"]]]
+    # the reading is a table: re-deriving it reproduces every row, and it never overwrites the
+    # events Arivus's bank already recorded (51 event-keyed rows keep their `p42`/`v05` categories)
+    for name in ("clover", "hoxton", "rust"):
+        ledger = _rows(name)
+        want, _ = expected([dict(r) for r in ledger], token_of)
+        assert want == ledger, name
+    hoxton_events = [r for r in rows["Hoxton"]
+                     if r["category"] and re.fullmatch(r"[a-z]+\d+(\|[a-z]+\d+)*", r["category"])]
+    assert len(hoxton_events) == 51
+    # and a line that names nothing is left saying so
+    assert classify("Yeah, yeah.") == "" and classify("For Ireland!") == ""
+    assert english({"whisper_line": "", "cut_line": "Got the keycard."}) == "Got the keycard."
+    # the reading is checked against the bank's own routing, not only against itself: where a row
+    # carries an event id, every other row that answers that event must agree on the position
+    # (Arivus's mission ids are event-keyed, so this covers the incursion family) — 567 pairs, 0
+    # disagreements
+    event_cats: dict[str, set[str]] = defaultdict(set)
+    for name in ("clover", "hoxton", "rust"):
+        for r in _rows(name):
+            for e in r["event_ids"].split("|"):
+                if e and r["category"]:
+                    event_cats[e].add(r["category"])
+    pairs = [(r, e) for h in HEISTERS for r in rows[h] if r["category"]
+             for e in r["event_ids"].split("|") if e]
+    assert len(pairs) == 567
+    disagree = [(r["stream_id"], e, r["category"], sorted(event_cats[e])) for r, e in pairs
+                if len(event_cats[e]) == 1 and r["category"] not in event_cats[e]]
+    assert not disagree, disagree[:5]
+
+
+def test_every_row_carries_a_token_and_no_category_means_unclassified():
+    """D161: `intent` is a total column — an empty cell is not a status, it is a missing answer.
+
+    The vocabulary has always had a token for "upstream gives no category at all"
+    (`unclassified`), and Sydney's ledger has always used it (100 rows). The other banks left
+    the same situation blank, so the table showed 663 empty cells — every one of them a
+    mission-bank id or an ambiguous line of Clover, Arivus and Geralt, and 44 of them the
+    SWAT-van and keycard lines the owner kept naming. The token says what the cell means; it
+    never pretends to be a slot.
+    """
+    rows = _all()
+    assert "unclassified" in all_tokens()
+    assert not [r for r in rows if not (r["intent"] or "").strip()]
+    for r in rows:
+        if (r["category"] or "").strip():
+            assert r["intent"] != "unclassified", r   # a slot has a slot token, never this one
+        else:
+            assert r["intent"] == "unclassified", r   # no category upstream is said, not left empty
+    counts = Counter(r["heister"] for r in rows if r["intent"] == "unclassified")
+    # D162 read the mission bank, so these are the lines that name nothing at all
+    assert dict(counts) == {"Clover": 56, "Hoxton": 20, "Rust": 31, "Sydney": 100}
+    # the table carries it through: 6,494 rows, none blank
+    with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
+        view = list(csv.DictReader(f))
+    assert len(view) == 6494
+    assert not [r for r in view if not (r["intent"] or "").strip()]
+    assert sum(1 for r in view if r["intent"] == "unclassified") == 207
+    # `tools/fill_unclassified.py --check` is the gate for the same rule
+    assert not [r for r in rows
+                if not (r["category"] or "").strip() and not (r["intent"] or "").strip()]
+
+
+def test_a_mission_position_names_the_event_it_stands_in_for():
+    """D160: a mission slot is *named*, not routed, so its event column read as blank.
+
+    Miranda's mission ids are not in the reference sheet, so no ledger row carries an event id for
+    a `mission.*` slot and dozens of positions looked event-less for that reason alone — the SWAT
+    van's neighbours, all three keycard positions, the vents and the drill among them. The event
+    each one stands in for is the one the vocabulary's own comment quotes; the audit now says so,
+    and says nothing where the sheet has no event that means the same thing.
+    """
+    from audit_intents import MISSION_SLOT_EVENTS, sheet_events  # noqa: PLC0415
+
+    sheet = sheet_events()
+    with (VOX / "intent_audit.csv").open(newline="", encoding="utf-8") as f:
+        rows = {r["slot"]: r for r in csv.DictReader(f)}
+    # the positions the owner named: the SWAT van (routed by Arivus) and the keycards (named)
+    assert rows["mission.swat_van"]["event_ids"] == "p42"
+    assert rows["mission.keycard_found"]["event_ids"] == "v10"
+    assert rows["mission.keycard_found"]["sheet_event_names"] == "v10 Found a Keycard (See)"
+    assert rows["mission.keycard_worked"]["event_ids"] == "p30|v12"
+    assert rows["mission.oneoff_get_keycard"]["event_ids"] == ""
+    assert rows["mission.vents"]["sheet_event_names"].endswith("There are cops in the vents")
+    assert rows["mission.drill_done"]["event_ids"] == "v23"
+    assert rows["mission.crowbar"]["event_ids"] == "v57"
+    # a raw-event position carries the event it is keyed by (the sheet's category is the event)
+    assert rows["p42"]["event_ids"] == "p42" and rows["p22|p23"]["event_ids"] == "p22|p23"
+    # 159 of 179 positions name a sheet event; the rest are where nothing means the same thing
+    assert len(rows) == 179
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 159
+    eventless = {s for s, r in rows.items() if not r["event_ids"]}
+    assert {"cop.drop", "civ.nophone", "mission.got_one", "mission.arrived",
+            "mission.oneoff_get_keycard", "mission.back_to_work"} <= eventless
+    # the six Sydney-only tokens and the vanilla raw-event ids name nothing; everything else does
+    assert len(eventless) == 20
+    # nothing is invented: every id this table adds is a *named* sheet id (the ledgers also carry
+    # ids the sheet does not name — `f11aa_sin`, `bri_14` — which is why the check is this table's)
+    mapped = {e for events in MISSION_SLOT_EVENTS.values() for e in events.split("|")}
+    assert not [e for e in mapped if e not in sheet], sorted(mapped - set(sheet))
+    assert not [s for s in MISSION_SLOT_EVENTS if s not in rows], sorted(set(MISSION_SLOT_EVENTS) - set(rows))
+    # a mapping never contradicts a route the ledgers already give
+    for slot, events in MISSION_SLOT_EVENTS.items():
+        routed = set(rows[slot]["event_ids"].split("|")) - set(events.split("|"))
+        assert not routed, (slot, sorted(routed))
+    # one event, one token: a mission slot may share an event with the bark slot it mirrors (v10),
+    # but never with a slot that carries a different token
+    by_event: dict[str, set[str]] = defaultdict(set)
+    for r in rows.values():
+        for e in r["event_ids"].split("|"):
+            if e and r["slot"].startswith("mission."):
+                by_event[e].add(r["intent"])
+    for slot, token in MISSION_SLOT_EVENTS.items():
+        for e in token.split("|"):
+            assert len(by_event[e]) == 1, (e, sorted(by_event[e]))
+
+
+def test_the_audit_reads_every_bank_that_voices_a_position():
+    """D159: the table read one column per voice, so a position a second bank reaches was blank.
+
+    Hila's mission bank is a *second recording* of 49 positions — the SWAT van, all three keycard
+    positions among them — and the first version of this table listed only `regular_vox`, so every
+    `mission.*` row showed no line at all. Arivus (Hoxton) had no column, and Sydney's column was
+    dead on every row because a reference bank has no `pack_line`.
+    """
+    with (VOX / "intent_audit.csv").open(newline="", encoding="utf-8") as f:
+        rows = {r["slot"]: r for r in csv.DictReader(f)}
+    # the two positions the owner named: the SWAT van and the keycards
+    assert rows["mission.swat_van"]["hila_takes"] == "SWAT VAN!"
+    assert rows["mission.keycard_found"]["hila_takes"] == "Got the keycard!"
+    assert rows["mission.keycard_worked"]["hila_takes"] == "Keycard worked!"
+    assert rows["mission.oneoff_get_keycard"]["hila_takes"] == "Get the keycard!"
+    # every bank is read: 49 mission positions, 79 Arivus positions, 129 tokens Sydney shares
+    assert sum(1 for r in rows.values() if "SWAT" in r["hila_takes"] or r["hila_takes"]) >= 126
+    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 79
+    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 129
+    assert rows["callout.key_found"]["hoxton_takes"] == "Нашли карту. | Нашёл карту."
+    # a many-line reference bank stays readable: six lines and a count, never the whole set
+    assert all(r["sydney_same_intent"].count(" | ") <= 5 or " … +" in r["sydney_same_intent"]
+               for r in rows.values())
+    # each position names its English reference (the wording chain reaches every row)
+    assert not [s for s, r in rows.items() if not r["en_reference"]]
+    # only the six vanilla raw-event ids are line-less: nothing ships at them, so no pack line
+    line_less = {s for s, r in rows.items()
+                 if not any(r[c] for c in ("hila_takes", "rust_takes", "hoxton_takes",
+                                           "sydney_same_intent"))}
+    assert line_less == {"v05", "v18", "v36", "v40", "v42", "v43"}
+    # events are the per-id ones *and* the slot's own: `drop.body` is s13 on the slot
+    assert rows["drop.body"]["event_ids"] == "s13"
+    assert "s32x_sin" in rows["civ.ties"]["event_ids"]
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 159

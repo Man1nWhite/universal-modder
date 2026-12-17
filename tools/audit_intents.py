@@ -15,6 +15,10 @@ gives**, the English reference line, every pack take, and a verdict.
   take that is *not* a match has to be looked at and recorded here.
 * `slot_note` records what the pass concluded about the slot itself (usually a mapping fix).
 
+The table covers every pack: Miranda's two banks, Geralt's BeardLib clips, Arivus over
+Hoxton (its take rows and mission pools, with the mission ids the sheet keyed by raw event id
+kept as their own positions) and Sydney's takes by shared token.
+
 Run `python3 tools/audit_intents.py` after a ledger rebuild; `--check` fails if the tracked CSV
 is stale. The markdown summary beside it (`intent_audit.md`) is generated too, so the prose cannot
 drift from the table.
@@ -38,7 +42,8 @@ from vo.intents import all_tokens  # noqa: E402
 from vo.ledger import read_ledger  # noqa: E402
 
 FIELDS = ("slot", "intent", "intent_gloss", "event_ids", "sheet_event_names",
-          "en_reference", "hila_takes", "rust_takes", "sydney_same_intent", "verdict", "note")
+          "en_reference", "hila_takes", "rust_takes", "hoxton_takes",
+          "sydney_same_intent", "verdict", "note")
 
 #: What the pass concluded about a slot, when the slot itself was the finding.
 SLOT_NOTES: dict[str, tuple[str, str]] = {
@@ -91,8 +96,10 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "callout.found_another": ("match", "v06 'Found another one' — kept distinct from v04 'Found it'"),
     "callout.find_him": ("match", "v41 'C'mon find him' — kept distinct from v39 'Find the target'"),
     "callout.search_place": ("match", "v38 'Search the place' — kept distinct from v44 'Keep looking'"),
-    "mission.keycard_needed": ("match", "'Get the keycard!' is a need, not a find: split from "
-                                        "`mission_keycard_found`"),
+    # the D147 split's slot is `mission.oneoff_get_keycard` (intent `mission_keycard_needed`);
+    # the note used to key on a name no row ever carried, so it never landed
+    "mission.oneoff_get_keycard": ("match", "'Get the keycard!' is a need, not a find: split from "
+                                            "`mission_keycard_found`"),
 }
 
 #: takes that need a word, keyed by (heister, slot, the line). Everything else is `match`.
@@ -109,6 +116,55 @@ TAKES.pop(("Rust", "margin", ""))
 SYDNEY_LOOSE = {"Objective Complete?"}
 
 
+#: Which vanilla event a `mission.*` position stands in for (D160).
+#:
+#: The mission bank's positions are *named*, not *routed*: Miranda's mission ids are not in the
+#: reference sheet, so no ledger row carries an `event_ids` value for a `mission.*` slot and dozens
+#: of them read as event-less for no better reason than that. The D146/D147 reading already settled
+#: which vanilla event each one answers — the sheet name is quoted beside the token in
+#: `tools/vo/intents.py` — so the audit states that correspondence here instead of leaving the
+#: column blank. It is a correspondence, not a route: nothing redirects these slots by event, and
+#: the token, not this table, is what the ledgers carry.
+#:
+#: Every id below is the one named in the vocabulary's own comment for the slot;
+#: `mission.keycard_worked` and `mission.bad_feeling` are the two the sheet names outright and
+#: the vocabulary left unquoted. A position is *not* listed when the sheet has no event that means
+#: the same thing (`mission.got_one` "Got one!"), when the only candidate already answers a
+#: different position (`mission.back_to_work` is p24, which `assault.retreat` owns;
+#: `mission.chopper` is p41, which is `mission_hero_chopper`), or when two slots would then share
+#: one event and one token would be wrong (`mission.arrived` vs v26's `callout.escape`).
+MISSION_SLOT_EVENTS: dict[str, str] = {
+    "mission.bad_feeling": "v37",          # "Stay sharp, I got a bad feeling about this"
+    "mission.comp_done": "v24",            # "The Computer is done"
+    "mission.crowbar": "v57",              # "Found Crowbar"
+    "mission.done": "v07",                 # "It's Done, It's finished"
+    "mission.drill_done": "v23",           # "The Drill is done"
+    "mission.found_it": "v04",             # "Found it, It's here"
+    "mission.got_all": "v22",              # "We got all of it"
+    "mission.grab_loot": "v51",            # "Let's get this loot moving"
+    "mission.greeting": "v56",             # "Hey (Counterfiet Greeting)"
+    "mission.im_on_it": "v01",             # "Okay, On it!"
+    "mission.keycard_found": "v10",        # "Found a Keycard (See)"
+    "mission.keycard_worked": "p30|v12",   # "Using a keycard!" / "BEEP BEEP MOTHERFUCKER (use Keycard)"
+    "mission.manager": "v33",              # "Where's the manager!?"
+    "mission.murkies": "v50",              # "Murkies!"
+    "mission.next_one": "v09",             # "C'mon onto the next objective"
+    "mission.one_bag": "p27",              # "Loot Bag Secured"
+    "mission.oneoff_bain": "v35",          # "Bain!?"
+    "mission.oneoff_enough": "v47",        # "Is that enough?"
+    "mission.oneoff_fwb_speech": "v34",    # "LISTEN UP THIS IS A ROBBERY (Heat Speech)"
+    "mission.open_it": "v15|v16",          # "Get this Motherfucking door open" / "Let's open this door"
+    "mission.search_find": "v44",          # "Keep looking"
+    "mission.smell": "v53",                # "This place smells bad"
+    "mission.spot_mark": "v28",            # "Spotted the mark"
+    "mission.stealing_loot": "p31",        # "Cops are stealing our loot"
+    "mission.vents": "v27",                # "There are cops in the vents"
+    "mission.wall_breached": "v14",        # "Knock Knock, We make our own doors (Blow mission C4)"
+    "mission.were_in": "v03",              # "We're in, We're Through"
+    "mission.what_now": "v36",             # "Fuck! Now what?"
+}
+
+
 def sheet_events() -> dict[str, str]:
     """Event id -> the name the reference sheet gives it."""
     out: dict[str, str] = {}
@@ -122,7 +178,8 @@ def sheet_events() -> dict[str, str]:
 
 
 def rows_of(name: str) -> list[dict[str, str]]:
-    return read_ledger(VOX / f"big_table_{name.lower()}.csv")
+    # one table for every heister (D158); the audit reads one heister's rows
+    return [r for r in read_ledger(VOX / "voices.csv") if r["heister"] == name.capitalize()]
 
 
 def takes(rows: list[dict[str, str]], pred) -> str:
@@ -133,14 +190,73 @@ def takes(rows: list[dict[str, str]], pred) -> str:
     return " | ".join(seen)
 
 
+def sydney_lines(rows: list[dict[str, str]], limit: int = 6) -> str:
+    """Sydney's lines for a token: her sheet wording, the Whisper draft where that is blank.
+
+    Sydney ships no pack, so she has no `pack_line` — the column that claims her takes has to
+    read the lines themselves, or it is empty in every row (it was). `limit` keeps a many-line
+    token readable: the cell lists the first `limit` lines and says how many are left.
+    """
+    seen: list[str] = []
+    for r in rows:
+        line = (r["community_line"] or "").strip() or (r["whisper_line"] or "").strip()
+        if line and line not in seen:
+            seen.append(line)
+    if limit and len(seen) > limit:
+        return " | ".join(seen[:limit]) + f" … +{len(seen) - limit}"
+    return " | ".join(seen)
+
+
+def pool_takes(rows: list[dict[str, str]]) -> str:
+    """Individual take lines from rows whose `pack_line` may be the pool joined by ` | `.
+
+    Hoxton's id rows carry the whole pool (D157's deal stores the take binding, but the line
+    is the pool's); splitting and de-duplicating lands on the same individual takes its
+    `slot`/`callout` rows carry, and gives the mission bank — which has no take rows — its
+    lines too.
+    """
+    seen: list[str] = []
+    for r in rows:
+        if not r["pack_line"]:
+            continue
+        for part in r["pack_line"].split(" | "):
+            part = part.strip()
+            if part and part not in seen:
+                seen.append(part)
+    return " | ".join(seen)
+
+
+def en_reference(*lists: list[dict[str, str]]) -> str:
+    """The first English reading any row of the given lists carries.
+
+    The cut text first (what the recording actually says), then the sheet wording, then the
+    Whisper draft — Whisper last, never first: it is evidence, not a verified reading
+    (AGENTS.md).
+    """
+    for rows in lists:
+        for r in rows:
+            for col in ("cut_line", "community_line", "whisper_line"):
+                v = (r.get(col) or "").strip()
+                if v:
+                    return v
+    return ""
+
+
+def _raw_event_slot(slot: str) -> bool:
+    """A Hoxton mission position the sheet keyed by its raw event id (`p42`, `p22|p23`)."""
+    return all(re.fullmatch(r"[pv]\d+", part) for part in slot.split("|"))
+
+
 def build() -> list[dict[str, str]]:
     gloss = all_tokens()
     sheet = sheet_events()
-    hila, rust, sydney = rows_of("hila"), rows_of("rust"), rows_of("sydney")
-    # the audit is keyed by *pack slot*: Hila's two banks and Rust's clip slots. Sydney's `.docx`
-    # labels are not slots (499 of them), so her takes attach to a slot by sharing its token.
+    hila, rust, hoxton, sydney = (rows_of("hila"), rows_of("rust"),
+                                  rows_of("hoxton"), rows_of("sydney"))
+    # the audit is keyed by *pack slot*: Hila's two banks, Rust's clip slots and Arivus's
+    # over Hoxton (both banks). Sydney's `.docx` labels are not slots (499 of them), so her
+    # takes attach to a slot by sharing its token.
     slots: dict[str, str] = {}
-    for r in hila + rust:
+    for r in hila + rust + hoxton:
         if r["category"] and r["intent"]:
             slots.setdefault(r["category"], r["intent"])
     out = []
@@ -148,22 +264,69 @@ def build() -> list[dict[str, str]]:
         token = slots[slot]
         h = [r for r in hila if r["category"] == slot]
         r_ = [r for r in rust if r["category"] == slot]
+        x = [r for r in hoxton if r["category"] == slot]
         s = [r for r in sydney if r["intent"] == token]
-        events = sorted({e for r in h + r_ + s for e in r["event_ids"].split("|") if e})
+        # the per-id events *and* the slot's own (`drop.body` is s13 on the slot, not the id),
+        # then the correspondence a mission position stands in for (D160) — union, never override
+        events = {e for r in h + r_ + x + s
+                  for e in (*r["event_ids"].split("|"), *r["slot_event_ids"].split("|")) if e}
+        events |= set(MISSION_SLOT_EVENTS.get(slot, "").split("|")) - {""}
+        if _raw_event_slot(slot):
+            events |= set(slot.split("|"))  # the position *is* the event the sheet keyed
+        events = sorted(events)
         names = " / ".join(f"{e} {sheet[e]}" for e in events if e in sheet)
         verdict, note = SLOT_NOTES.get(slot, ("match", ""))
+        if not note and _raw_event_slot(slot):
+            note = ("Hoxton mission ids keyed by the raw event id (the sheet's category); "
+                    "left vanilla, so the pack takes nothing")
         out.append({
             "slot": slot,
             "intent": token,
             "intent_gloss": gloss.get(token, ""),
             "event_ids": "|".join(events),
             "sheet_event_names": names,
-            "en_reference": (h[0]["cut_line"] if h else "") or (s[0]["community_line"] if s else ""),
-            "hila_takes": takes(h, lambda r: r["bank"] == "regular_vox"),
+            # the English reading the position answers: Miranda's wording first, then Arivus,
+            # Geralt and Sydney — whichever pack or sheet names the slot at all
+            "en_reference": en_reference(h, x, r_, s),
+            # every Miranda take: the regular bank's assignments and the mission bank's
+            # id-keyed takes and take rows (D158 dropped the bank filter that hid them)
+            "hila_takes": takes(h, lambda r: True),
             # D151: a BeardLib take is a `slot`/`callout` row now, not the old flat `clip`
             "rust_takes": takes(r_, lambda r: r["kind"] in ("slot", "callout")),
-            "sydney_same_intent": takes(s, lambda r: True),
+            # Arivus: its take rows, and the id rows' pools split into those same lines
+            "hoxton_takes": pool_takes(x),
+            "sydney_same_intent": sydney_lines(s),
             "verdict": verdict,
+            "note": note,
+        })
+
+    # an intent no pack slot carries still gets a position: Sydney's `.docx` labels are not
+    # slots, but her takes speak the token, and a declared intent with no row is a hole
+    covered = {row["intent"] for row in out}
+    every_intent = {r["intent"] for r in hila + rust + hoxton + sydney if r["intent"]}
+    for token in sorted(every_intent - covered):
+        s = [r for r in sydney if r["intent"] == token]
+        events = sorted({e for r in s
+                         for e in (*r["event_ids"].split("|"), *r["slot_event_ids"].split("|")) if e})
+        names = " / ".join(f"{e} {sheet[e]}" for e in events if e in sheet)
+        if token == "unclassified":
+            note = ("no upstream category in either source: the ids the community sheet and "
+                    "the .docx both leave blank")
+        else:
+            note = ("Sydney-only token: no pack slot carries it, so her `.docx` label stays "
+                    "a label and her takes attach by intent")
+        out.append({
+            "slot": token,
+            "intent": token,
+            "intent_gloss": gloss.get(token, ""),
+            "event_ids": "|".join(events),
+            "sheet_event_names": names,
+            "en_reference": next((r["community_line"] for r in s if r["community_line"]), ""),
+            "hila_takes": "",
+            "rust_takes": "",
+            "hoxton_takes": "",
+            "sydney_same_intent": sydney_lines(s),
+            "verdict": "match",
             "note": note,
         })
     return out
@@ -176,7 +339,9 @@ def write(rows: list[dict[str, str]]) -> None:
         w.writeheader()
         w.writerows(rows)
 
-    flagged = [r for r in rows if r["verdict"] != "match"]
+    # a note is a finding even when the verdict stayed `match` (mission.swat_van,
+    # mission.keycard_needed, the raw-event positions): the summary must not hide it
+    flagged = [r for r in rows if r["verdict"] != "match" or r["note"]]
     shared = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
     md = [
         "# Intent audit: every pack slot read against its event",
@@ -206,19 +371,36 @@ def write(rows: list[dict[str, str]]) -> None:
         "- **Geralt kills by insult, not by name** in four takes — recorded, not hidden.",
         "- **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs",
         "  found-another, keycard found/picked/needed, search vs search-the-place vs find-him.",
+        "- **Every bank is read, not only the first** (D159). Hila's mission bank is a second",
+        "  recording of `49` positions — the SWAT van, all three keycard positions — and",
+        "  reading only `regular_vox` left every one of them with no line at all. Arivus's takes",
+        "  (`hoxton_takes`) and Sydney's wording on the same token (`sydney_same_intent`, first",
+        "  six lines and a count) were missing the same way.",
+        "- **A mission position is named, not routed** (D160). The sheet gives no event for the",
+        "  mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done`",
+        "  and `26` more read as event-less for no better reason than that. Each now carries the",
+        "  vanilla event it stands in for — `v10 Found a Keycard (See)`, `v27 There are cops in",
+        "  the vents`, `v23 The Drill is done` — taken from the ids the vocabulary's comments",
+        "  already name. That is a correspondence, not a route: nothing redirects these slots by",
+        "  event, and a position is left blank rather than guessed when the sheet has no event",
+        "  that means the same thing.",
+        "- **Six tokens are Sydney's alone** (`assault_advice`, `assault_start`,",
+        "  `mission_comp_jam`, `mission_explosion`, `mission_question`, `unclassified`): no pack",
+        "  slot carries them, so each gets its own row with her takes attached by intent.",
         "",
         "## The numbers",
         "",
         f"- `{len(rows)}` slots read; `{len(shared)}` voiced by **both** Miranda and Geralt.",
-        f"- `{len(rows) - len(flagged)}` slots `match`; `{len(flagged)}` carry a note:",
+        f"- `{len(rows) - len(flagged)}` slots `match` with nothing to say; "
+        f"`{len(flagged)}` carry a verdict or a note:",
         "",
         "| slot | intent | verdict | note |",
         "| --- | --- | --- | --- |",
     ]
     for r in flagged:
         md.append(f"| `{r['slot']}` | `{r['intent']}` | {r['verdict']} | {r['note']} |")
-    md += ["", "The per-take verdicts are in `intent_audit.csv`; only takes that are *not* `match`",
-           "are named there, so anything unlisted was read and passed.", ""]
+    md += ["", "The per-take verdicts are in `intent_audit.csv`; every row is listed there,",
+           "and this table only shows the rows a reader should stop on.", ""]
     OUT_MD.write_text("\n".join(md), encoding="utf-8")
 
 
