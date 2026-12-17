@@ -548,6 +548,17 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             if not r.get("pack_line"):
                 errs.append(f"{where}: shipped id row must have pack_line")
 
+        # one token per row (D161): `intent` is a total column, never an empty cell. A row with no
+        # upstream category — Clover's, Arivus's and Geralt's mission-bank ids, Arivus's eight
+        # ambiguous lines, Sydney's unmapped labels — carries `unclassified`, the vocabulary's own
+        # token for "upstream gives no category at all", so a blank never has to be read as
+        # "not decided yet".
+        if not (r.get("intent") or "").strip():
+            errs.append(f"{where}: every row carries an intent (`unclassified` when no category)")
+        elif r["intent"].strip() == "unclassified" and (r.get("category") or "").strip():
+            errs.append(f"{where}: `unclassified` is the no-category token, but this row has "
+                        f"category {r['category']!r}")
+
         # numeric fields (when present)
         for col in ("n_ids", "uncompressed_bytes", "rate_hz"):
             v = r.get(col, "")

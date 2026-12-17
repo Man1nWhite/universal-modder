@@ -76,6 +76,8 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D157](#d157--hoxtons-bank-walk-reclassifies-the-arivus-stream-ids) — the bank-event walk reclassifies Hoxton's Arivus stream IDs and re-deals takes against the selected pools
 , [D158](#d158--one-readable-voice-database-over-the-five-ledgers) — the five ledgers get one generated, checked, readable view (`voice_lines_vox/voices.csv`)
 , [D159](#d159--the-intent-audit-reads-every-bank-that-voices-a-position) — every bank's lines reach the intent audit, the mission positions first
+, [D160](#d160--a-mission-position-names-the-event-it-stands-in-for) — a mission position states the vanilla event it stands in for, so the event column stops reading blank
+, [D161](#d161--a-row-with-no-upstream-category-says-unclassified) — `intent` is a total column: no category upstream is `unclassified`, never an empty cell
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5720,3 +5722,114 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `README.md`.
 - **Status:** regenerated, gated and green; no pack bytes change (the audit is a reading, not a
   build input).
+
+### D160 — A mission position names the event it stands in for
+
+- **Decided:** 2026-12-16, by the user, the same sentence a third time: "Fix intent table. Many
+  positions are missing, like missions swat van lines or keycards." The first two readings (D158's
+  database, D159's per-bank columns) filled the *lines*; the owner was still looking at blank cells.
+- **Measured first, this time.** No *row* is missing: the audit's 152 positions are the exact union
+  of every ledger's slots (Hila 126, Arivus 105, Geralt 106 — nothing in a ledger is absent from the
+  table and nothing in the table is absent from the ledgers), and all 152 carry an intent and at
+  least one line since D159. What was still blank is the **event** column: 40 of 152 positions named
+  no event, and 38 of them were `mission.*` positions — all three keycard positions, the vents, the
+  drill, the crowbar, the manager, the mission's own "we're in" — between them the two things the
+  owner keeps naming.
+- **The defect.** A `mission.*` slot is *named*, not *routed*: Miranda's mission ids are not in the
+  reference sheet, so no ledger row for them carries an `event_ids` value, `events_of()` returned
+  nothing, and the column read blank — even though the position is the vanilla bark the sheet names
+  and the D146/D147 reading had already quoted that event id beside the token in
+  `tools/vo/intents.py` (`mission.keycard_found` … `# v10 "Found a Keycard (See)"`). The one fact the
+  audit needed was recorded in a comment instead of in the table.
+- **Decision.**
+  1. **`MISSION_SLOT_EVENTS`** in `tools/audit_intents.py` states the correspondence: 28 mission
+     positions, each mapped to the id the vocabulary's own comment names — `v24` comp_done, `v57`
+     crowbar, `v07` done, `v23` drill_done, `v04` found_it, `v22` got_all, `v51` grab_loot, `v56`
+     greeting, `v01` im_on_it, `v10` keycard_found, `v33` manager, `v50` murkies, `v09` next_one,
+     `p27` one_bag, `v35` bain, `v47` enough, `v34` the heat speech, `v15|v16` open_it, `v44`
+     search, `v53` smell, `v28` spot_mark, `p31` stealing_loot, `v27` vents, `v14` breach, `v03`
+     were_in, `v36` what_now — plus the two the sheet names outright and the vocabulary left
+     unquoted: `mission.keycard_worked` (`p30 "Using a keycard!"` / `v12 "…(use Keycard)"`) and
+     `mission.bad_feeling` (`v37 "…I got a bad feeling about this"`).
+  2. **One meaning for the column.** `event_ids` is "the event this position is reached by": for a
+     bark slot a ledger row routes it, for a mission slot the correspondence is stated. The
+     `.md` legend says which is which; `verdict` and `note` are untouched.
+  3. **Union, never override.** The map only adds to what the ledgers give (`mission.swat_van`
+     stays `p42`, routed by Arivus's rows), and a new assertion pins that no mapped id falls outside
+     the routed set.
+  4. **Nothing invented.** Every id in the map is a *named* sheet id (asserted against the sheet
+     itself: the ledgers also carry ids the sheet does not name — `f11aa_sin`, `bri_14` — which is
+     why the check is the map's, not the table's), and a position stays blank where the sheet has no
+     event that means the same thing.
+- **Measured.** `40 → 14` event-less positions; `138 of 152` name an event, rendered by name
+  (`v10 Found a Keycard (See)`, `v27 There are cops in the vents`, `v23 The Drill is done`).
+  Regenerated with `python3 tools/audit_intents.py`; the 14 that stay blank are `cop.drop`,
+  `civ.nophone` (not in the sheet at all) and twelve `mission.*` positions: `arrived`,
+  `back_to_work`, `call_if_need`, `chopper`, `engage`, `got_one`, `one_more`, `oneoff_cleared`,
+  `oneoff_get_keycard`, `oneoff_why`, `stand_back`, `wait_watch`.
+- **Not this.**
+  1. **Not a route.** Nothing redirects these slots by event and no BeardLib `<Sounds>` entry is
+     written: the packs' mission ids are not in the sheet and stay `left vanilla`. The audit is a
+     reading; no pack bytes change.
+  2. **No token was bent to make an event fit** — the clause D159 stated as "no inferred events"
+     is superseded only where the vocabulary had *already* named the id. `mission.arrived` was left
+     blank rather than share `v26` with `callout.escape` (one event, two tokens is the defect D147
+     removed); `mission.back_to_work` because `p24` is `assault.retreat`'s event; `mission.chopper`
+     because `p41` is `mission_hero_chopper`; `mission.oneoff_get_keycard` because `v11` is the
+     pickup and this position is the need.
+  3. **Not `voices.csv`.** Its `intent` column is the ledgers' token (D159 point 3): the 663 rows
+     without one have no upstream category, and filling them would mean deciding a slot from the
+     line text for Clover's, Hoxton's and Geralt's mission-bank ids — the owner's call that D143
+     reserved, and not something this pass can settle from the data.
+- **Held to:** `tests/test_intent_vocabulary.py`
+  (`test_a_mission_position_names_the_event_it_stands_in_for`, and D159's counts moved from 112 to
+  138), `tools/audit_intents.py --check`, `voice_lines_vox/intent_audit.{csv,md}`,
+  `tools/check_voice_lines.py`, and the files table in `README.md`.
+- **Status:** regenerated, gated and green; no pack bytes change.
+
+### D161 — A row with no upstream category says `unclassified`
+
+- **Decided:** 2026-12-16, by the user: "Fix intent table. Many positions are missing, like missions
+  swat van lines or keycards." Measured against the database and the audit, the one thing the two
+  tables still showed as a hole was the `intent` column itself: `voice_lines_vox/voices.csv` had
+  **663 empty `intent` cells**, and 44 of them were mission-bank lines naming the very things the
+  owner kept pointing at (`I found the keycard.`, `SWAT van coming in.`, `The drill's done.`).
+- **The defect.** `intent` was treated as a *slot's* token, so a row with no upstream category was
+  left empty — but the vocabulary has always had a token for exactly that case:
+  `"unclassified": "Upstream gives no category at all (not \"we have not decided\")"`
+  (`tools/vo/intents.py`), and Sydney's ledger has always used it (100 rows: the `.docx` labels with
+  no slot, and her mission-bank ids). The same situation was a token in one ledger and a blank cell
+  in four, so the readable view had two different ways to say "no category exists upstream" and the
+  blank one read as "nobody has looked yet". Clover's 306 mission-bank ids, Arivus's 123 mission-bank
+  and 8 ambiguous `regular_vox` ids and Geralt's 226 mission-bank ids were all affected.
+- **Decision.**
+  1. **`intent` is a total column.** Every ledger row carries a token; none is blank.
+  2. **No category upstream is `unclassified`, not empty** — the vocabulary's own wording, and the
+     token never pretends to be a slot: a row with a category may not carry it.
+  3. **One writer for the migration, one gate for the rule.** `tools/fill_unclassified.py` writes
+     the token where it belongs (idempotent, `--check` reports the rows that still need it, wired
+     into `tools/check_voice_lines.py` as the `intent tokens` stage), and
+     `tools/vo/ledger.py`'s row validator refuses either mistake, so a future ledger rebuild cannot
+     quietly bring the empty cells back.
+  4. **No slot is guessed.** This is the token for "upstream gives no category at all", not a
+     content classification: which mission slot Clover's `Computer done, thank fuck.` answers is the
+     owner's call that D143 reserved, and a token that claims a slot would be the D148/D149 defect
+     again.
+- **Measured.** `663 → 0` blank `intent` cells. `763` rows now carry `unclassified`: Clover 306,
+  Arivus 131, Geralt 226, Sydney 100 (hers already did). The 47 mission-bank lines that name a
+  keycard, the SWAT van, a crowbar, a drill or the vents now read `unclassified` instead of nothing,
+  and `voice_lines_vox/voices.csv` is regenerated (6,494 rows, no blank `intent`).
+  `python3 tools/check_voice_lines.py --no-pytest` passes all three stages plus the new one.
+- **Not this.**
+  1. **Not a re-classification.** No `category`, no take, no `pack_line` changed; the 663 rows still
+     say nothing about which slot they belong to, because nothing upstream does.
+  2. **Not the audit.** `intent_audit.csv` is keyed by slot and only reads rows that have one, so
+     its 152 positions and 138 events (D160) are unchanged.
+  3. **Not `status` or `route`.** Those columns say how a row ships; `unclassified` says what a line
+     is for, and the two are independent (a `left vanilla (unwritten)` row can carry either).
+- **Held to:** `tests/test_intent_vocabulary.py`
+  (`test_every_row_carries_a_token_and_no_category_means_unclassified`),
+  `tests/test_big_table.py` (Arivus's eight ambiguous rows), `tools/fill_unclassified.py --check`,
+  the ledger validator in `tools/vo/ledger.py`, `tools/check_voice_lines.py`, and §4 of
+  `voice_lines_vox/REFERENCE.md`.
+- **Status:** ledgers and the readable view regenerated, gated and green; no pack bytes change.

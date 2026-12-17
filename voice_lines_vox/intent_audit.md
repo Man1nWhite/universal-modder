@@ -30,16 +30,27 @@ gives that event — not against the slot's name and not against English vocabul
   reading only `regular_vox` left every one of them with no line at all. Arivus's Hoxton
   takes (`hoxton_takes`, one line per take, not the id rows' pools) and Sydney's wording on
   the same token (`sydney_same_intent`, first six lines and a count) were missing the same way.
+- **A mission position is named, not routed** (D160). The sheet gives no event for the
+  mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done` and
+  `26` more read as event-less for no better reason than that.
+  Each now carries the vanilla event it stands in for — `v10 Found a Keycard (See)`,
+  `v27 There are cops in the vents`, `v23 The Drill is done`, the SWAT van's own `p42 Swat
+  insertion` — taken from the ids the vocabulary's comments already name. That is a
+  correspondence, not a route: nothing redirects these slots by event, and a position is
+  left blank rather than guessed when the sheet has no event that means the same thing.
 
 ## The numbers
 
 - `152` slots read; `69` voiced by **both** Miranda and Geralt;
   `49` by Miranda's mission bank, `79` by Arivus over Hoxton,
   `108` by Sydney on the same token.
-- `40` positions carry no event: Hila's mission bank is id-keyed and the
-  reference sheet gives events for the bark banks only, so a `mission.*` row is read by its
-  line and by the sheet's wording; `cop.drop` and `civ.nophone` are the two known event-less
-  slots. Nothing is inferred to fill them.
+- `14` positions still carry no event. `28` mission
+  positions now name the vanilla event they stand in for (a correspondence read off the
+  vocabulary, not a route: the mission bank's ids are not in the sheet), so what remains is
+  the positions where the sheet has no event that means the same thing — `mission.got_one`
+  "Got one!", `mission.arrived` against v26's `callout.escape`, `mission.keycard_needed`
+  against v11's pickup — plus the two slots that are not in the sheet at all, `cop.drop` and
+  `civ.nophone`. Nothing is invented to fill those.
 - `138` slots `match`; `14` carry a note:
 
 | slot | intent | verdict | note |

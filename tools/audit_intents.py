@@ -118,6 +118,56 @@ TAKES.pop(("Rust", "margin", ""))
 #: Sydney's one label that both of her tables use with different meanings
 SYDNEY_LOOSE = {"Objective Complete?"}
 
+#: Which vanilla event a `mission.*` position stands in for (D160).
+#:
+#: The mission bank's positions are *named*, not *routed*: Miranda's mission ids are not in the
+#: reference sheet, so no ledger row carries an `event_ids` value for a `mission.*` slot and 38 of
+#: them read as event-less for no better reason than that. The D146/D147 reading already settled
+#: which vanilla event each one answers — the sheet name is quoted beside the token in
+#: `tools/vo/intents.py` — so the audit states that correspondence here instead of leaving the
+#: column blank. It is a correspondence, not a route: nothing redirects these slots by event, and
+#: the token, not this table, is what the ledgers carry.
+#:
+#: Every id below is the one named in the vocabulary's own comment for the slot, and
+#: `test_the_audit_reads_every_bank_that_voices_a_position` pins the ones the user cited (the SWAT
+#: van, all three keycard positions, the vents). `mission.keycard_worked` and `mission.bad_feeling`
+#: are the two the sheet names outright and the vocabulary left unquoted. A position is *not*
+#: listed when the sheet has no event that means the same thing (`mission.got_one` "Got one!"),
+#: when the only candidate already answers a different position (`mission.back_to_work` is p24,
+#: which `assault.retreat` owns; `mission.chopper` is p41, which is `mission_hero_chopper`), or when
+#: two slots would then share one event and one token would be wrong (`mission.arrived` vs v26's
+#: `callout.escape`).
+MISSION_SLOT_EVENTS: dict[str, str] = {
+    "mission.bad_feeling": "v37",          # "Stay sharp, I got a bad feeling about this"
+    "mission.comp_done": "v24",            # "The Computer is done"
+    "mission.crowbar": "v57",              # "Found Crowbar"
+    "mission.done": "v07",                 # "It's Done, It's finished"
+    "mission.drill_done": "v23",           # "The Drill is done"
+    "mission.found_it": "v04",             # "Found it, It's here"
+    "mission.got_all": "v22",              # "We got all of it"
+    "mission.grab_loot": "v51",            # "Let's get this loot moving"
+    "mission.greeting": "v56",             # "Hey (Counterfiet Greeting)"
+    "mission.im_on_it": "v01",             # "Okay, On it!"
+    "mission.keycard_found": "v10",        # "Found a Keycard (See)"
+    "mission.keycard_worked": "p30|v12",   # "Using a keycard!" / "BEEP BEEP MOTHERFUCKER (use Keycard)"
+    "mission.manager": "v33",              # "Where's the manager!?"
+    "mission.murkies": "v50",              # "Murkies!"
+    "mission.next_one": "v09",             # "C'mon onto the next objective"
+    "mission.one_bag": "p27",              # "Loot Bag Secured"
+    "mission.oneoff_bain": "v35",          # "Bain!?"
+    "mission.oneoff_enough": "v47",        # "Is that enough?"
+    "mission.oneoff_fwb_speech": "v34",    # "LISTEN UP THIS IS A ROBBERY (Heat Speech)"
+    "mission.open_it": "v15|v16",          # "Get this Motherfucking door open" / "Let's open this door"
+    "mission.search_find": "v44",          # "Keep looking"
+    "mission.smell": "v53",                # "This place smells bad"
+    "mission.spot_mark": "v28",            # "Spotted the mark"
+    "mission.stealing_loot": "p31",        # "Cops are stealing our loot"
+    "mission.vents": "v27",                # "There are cops in the vents"
+    "mission.wall_breached": "v14",        # "Knock Knock, We make our own doors (Blow mission C4)"
+    "mission.were_in": "v03",              # "We're in, We're Through"
+    "mission.what_now": "v36",             # "Fuck! Now what?"
+}
+
 
 def sheet_events() -> dict[str, str]:
     """Event id -> the name the reference sheet gives it."""
@@ -199,7 +249,10 @@ def build() -> list[dict[str, str]]:
         hx = [r for r in hoxton if r["category"] == slot]
         r_ = [r for r in rust if r["category"] == slot]
         s = [r for r in sydney if r["intent"] == token]
-        events = events_of(h + hx + r_ + s)
+        # route for a bark slot (a row carries the event), correspondence for a mission slot
+        # (the sheet has no route to it, `MISSION_SLOT_EVENTS` names the event it stands in for)
+        events = sorted(set(events_of(h + hx + r_ + s))
+                        | set(filter(None, MISSION_SLOT_EVENTS.get(slot, "").split("|"))))
         names = " / ".join(f"{e} {sheet[e]}" for e in events if e in sheet)
         verdict, note = SLOT_NOTES.get(slot, ("match", ""))
         out.append({
@@ -275,16 +328,27 @@ def write(rows: list[dict[str, str]]) -> None:
         "  reading only `regular_vox` left every one of them with no line at all. Arivus's Hoxton",
         "  takes (`hoxton_takes`, one line per take, not the id rows' pools) and Sydney's wording on",
         "  the same token (`sydney_same_intent`, first six lines and a count) were missing the same way.",
+        "- **A mission position is named, not routed** (D160). The sheet gives no event for the",
+        "  mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done` and",
+        f"  `{len(MISSION_SLOT_EVENTS) - 2}` more read as event-less for no better reason than that.",
+        "  Each now carries the vanilla event it stands in for — `v10 Found a Keycard (See)`,",
+        "  `v27 There are cops in the vents`, `v23 The Drill is done`, the SWAT van's own `p42 Swat",
+        "  insertion` — taken from the ids the vocabulary's comments already name. That is a",
+        "  correspondence, not a route: nothing redirects these slots by event, and a position is",
+        "  left blank rather than guessed when the sheet has no event that means the same thing.",
         "",
         "## The numbers",
         "",
         f"- `{len(rows)}` slots read; `{len(shared)}` voiced by **both** Miranda and Geralt;",
         f"  `{len(mission)}` by Miranda's mission bank, `{len(arivus)}` by Arivus over Hoxton,",
         f"  `{len(sydney)}` by Sydney on the same token.",
-        f"- `{len(eventless)}` positions carry no event: Hila's mission bank is id-keyed and the",
-        "  reference sheet gives events for the bark banks only, so a `mission.*` row is read by its",
-        "  line and by the sheet's wording; `cop.drop` and `civ.nophone` are the two known event-less",
-        "  slots. Nothing is inferred to fill them.",
+        f"- `{len(eventless)}` positions still carry no event. `{len(MISSION_SLOT_EVENTS)}` mission",
+        "  positions now name the vanilla event they stand in for (a correspondence read off the",
+        "  vocabulary, not a route: the mission bank's ids are not in the sheet), so what remains is",
+        "  the positions where the sheet has no event that means the same thing — `mission.got_one`",
+        "  \"Got one!\", `mission.arrived` against v26's `callout.escape`, `mission.keycard_needed`",
+        "  against v11's pickup — plus the two slots that are not in the sheet at all, `cop.drop` and",
+        "  `civ.nophone`. Nothing is invented to fill those.",
         f"- `{len(rows) - len(flagged)}` slots `match`; `{len(flagged)}` carry a note:",
         "",
         "| slot | intent | verdict | note |",

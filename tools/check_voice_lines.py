@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One-command quality gate for voice_lines_vox/.
 
-Runs the structural ledger validator, the two generated-table freshness checks (the intent
-audit and the readable voice database) and, when pytest is installed, the VO pytest suite. Exits
-non-zero on any failure.
+Runs the structural ledger validator, the intent-token check, the two generated-table freshness
+checks (the intent audit and the readable voice database) and, when pytest is installed, the VO
+pytest suite. Exits non-zero on any failure.
 
     python3 tools/check_voice_lines.py
     python3 tools/check_voice_lines.py --no-pytest   # ledgers + generated tables only
@@ -72,6 +72,21 @@ def check_intent_audit() -> int:
     return 1
 
 
+def check_intent_tokens() -> int:
+    """Every ledger row carries a token; a row with no category carries `unclassified` (D161)."""
+    cmd = [sys.executable, str(ROOT / "tools" / "fill_unclassified.py"), "--check"]
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    out = (proc.stdout + proc.stderr).strip()
+    if proc.returncode == 0:
+        print(f"OK    intent tokens ({out or 'every row carries a token'})")
+        return 0
+    print(f"FAIL  intent tokens (exit {proc.returncode})")
+    if out:
+        for line in out.splitlines()[:20]:
+            print(f"  {line}")
+    return 1
+
+
 def check_voices_db() -> int:
     cmd = [sys.executable, str(ROOT / "tools" / "build_voices_db.py"), "--check"]
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
@@ -103,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     rc = 0
     print("== ledger validation ==")
     rc |= check_ledgers()
+    print("\n== intent tokens ==")
+    rc |= check_intent_tokens()
     print("\n== intent audit ==")
     rc |= check_intent_audit()
     print("\n== voice database ==")

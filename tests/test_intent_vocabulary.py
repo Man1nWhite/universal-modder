@@ -108,7 +108,7 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # robbers "SWAT van" ids carry the token — the Geralt «SWAT-подкатил!» take ships
     # through that redirect (owner mapping, 2026-12-13); the rest stay blank vanilla
     rust_mission = by_bank[("Rust", "robbers_mission_gen")]
-    answered = [r for r in rust_mission if r["intent"]]
+    answered = [r for r in rust_mission if r["intent"] and r["intent"] != "unclassified"]
     assert {r["intent"] for r in answered} == {"mission_swat_van"} and len(answered) == 5
     assert {r["category"] for r in answered} == {"mission.swat_van"}
     # Sydney: every free-text label maps, including the pointer-only `Command` row
@@ -118,14 +118,46 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # Clover carries no categories upstream (no pack ships). Hoxton's vanilla regular_vox rows
     # are classified/linked to Arivus slot categories like Rust/Hila (kind=id, with category/intent);
     # Hoxton bank reference rows may remain unclassified when the vanilla line is ambiguous.
-    assert all(not r["intent"] and not r["category"]
+    # D161: no category upstream is `unclassified`, not an empty cell
+    assert all(r["intent"] == "unclassified" and not r["category"]
                for r in by_bank[("Clover", "robbers_mission_gen")])
     hoxton_all = by_bank[("Hoxton", "robbers_mission_gen")] + by_bank[("Hoxton", "regular_vox")]
     for r in hoxton_all:
         if r.get("category", "").strip():
             assert r["intent"], r  # classified row carries a token
-        if r.get("intent", "").strip():
-            assert r["category"], r  # no intent without category
+        if r.get("intent", "").strip() and r["intent"] != "unclassified":
+            assert r["category"], r  # a token is a slot's token; `unclassified` is the no-slot one
+
+
+def test_every_row_carries_a_token_and_no_category_means_unclassified():
+    """D161: `intent` is a total column — an empty cell is not a status, it is a missing answer.
+
+    The vocabulary has always had a token for "upstream gives no category at all"
+    (`unclassified`), and Sydney's ledger has always used it (100 rows: the `.docx` labels with no
+    slot and the mission-bank ids). The other four left the same situation blank, so the readable
+    view showed 663 empty cells — every one of them a mission-bank id or an ambiguous line of
+    Clover, Arivus and Geralt, and 44 of them the SWAT-van and keycard lines the owner kept naming.
+    The token says what the cell means; it never pretends to be a slot.
+    """
+    rows = _all()
+    assert "unclassified" in all_tokens()
+    assert not [r for r in rows if not (r["intent"] or "").strip()]
+    for r in rows:
+        if (r["category"] or "").strip():
+            assert r["intent"] != "unclassified", r   # a slot has a slot token, never this one
+        else:
+            assert r["intent"] == "unclassified", r   # no category upstream is said, not left empty
+    counts = Counter(r["heister"] for r in rows if r["intent"] == "unclassified")
+    assert dict(counts) == {"Clover": 306, "Hoxton": 131, "Rust": 226, "Sydney": 100}
+    # the readable view carries it through: 6,494 rows, none blank
+    with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
+        view = list(csv.DictReader(f))
+    assert len(view) == 6494
+    assert not [r for r in view if not (r["intent"] or "").strip()]
+    assert sum(1 for r in view if r["intent"] == "unclassified") == 763
+    # `tools/fill_unclassified.py --check` is the ledger-side gate for the same rule
+    assert not [r for r in rows
+                if not (r["category"] or "").strip() and not (r["intent"] or "").strip()]
 
 
 def test_rust_intent_is_the_shared_slot_intent():
@@ -243,8 +275,8 @@ def test_slots_that_exist_on_only_one_side_say_so():
     Anything else means the slot tables drifted, which would make an `intent` comparison
     between the packs meaningless.
     """
-    hila = {r["category"] for r in _rows("hila") if r["intent"]}
-    rust = {r["category"] for r in _rows("rust") if r["intent"]}
+    hila = {r["category"] for r in _rows("hila") if r["intent"] and r["category"]}
+    rust = {r["category"] for r in _rows("rust") if r["intent"] and r["category"]}
     rust_only = rust - hila
     assert all(c.startswith(("callout.", "mission_")) or c == "call_teammate.hila"
                for c in rust_only), sorted(rust_only)
@@ -335,7 +367,57 @@ def test_the_audit_reads_every_bank_that_voices_a_position():
     # events are the per-id ones *and* the slot's own: seven slots stopped looking event-less
     assert rows["drop.body"]["event_ids"] == "s13"
     assert "s32x_sin" in rows["civ.ties"]["event_ids"]
-    assert sum(1 for r in rows.values() if r["event_ids"]) == 112
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 138
+
+
+def test_a_mission_position_names_the_event_it_stands_in_for():
+    """D160: a mission slot is *named*, not routed, so its event column read as blank.
+
+    Miranda's mission ids are not in the reference sheet, so no ledger row carries an event id for
+    a `mission.*` slot and 38 of the 152 positions looked event-less for that reason alone — the
+    SWAT van's neighbours, all three keycard positions, the vents and the drill among them. The
+    event each one stands in for is the one the vocabulary's own comment quotes; the audit now says
+    so, and says nothing where the sheet has no event that means the same thing.
+    """
+    from audit_intents import MISSION_SLOT_EVENTS, sheet_events
+
+    sheet = sheet_events()
+    with (VOX / "intent_audit.csv").open(newline="", encoding="utf-8") as f:
+        rows = {r["slot"]: r for r in csv.DictReader(f)}
+    # the positions the owner named: the SWAT van (routed by Arivus) and the keycards (named)
+    assert rows["mission.swat_van"]["event_ids"] == "p42"
+    assert rows["mission.keycard_found"]["event_ids"] == "v10"
+    assert rows["mission.keycard_found"]["sheet_event_names"] == "v10 Found a Keycard (See)"
+    assert rows["mission.keycard_worked"]["event_ids"] == "p30|v12"
+    assert rows["mission.oneoff_get_keycard"]["event_ids"] == ""
+    assert rows["mission.vents"]["sheet_event_names"].endswith("There are cops in the vents")
+    assert rows["mission.drill_done"]["event_ids"] == "v23"
+    assert rows["mission.crowbar"]["event_ids"] == "v57"
+    # 138 of 152 positions name a sheet event; the rest are where nothing means the same thing
+    assert len(rows) == 152
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 138
+    eventless = {s for s, r in rows.items() if not r["event_ids"]}
+    assert {"cop.drop", "civ.nophone", "mission.got_one", "mission.arrived",
+            "mission.oneoff_get_keycard", "mission.back_to_work"} <= eventless
+    # nothing is invented: every id this table adds is a *named* sheet id (the ledgers also carry
+    # ids the sheet does not name — `f11aa_sin`, `bri_14` — which is why the check is this table's)
+    mapped = {e for events in MISSION_SLOT_EVENTS.values() for e in events.split("|")}
+    assert not [e for e in mapped if e not in sheet], sorted(mapped - set(sheet))
+    assert not [s for s in MISSION_SLOT_EVENTS if s not in rows], sorted(set(MISSION_SLOT_EVENTS) - set(rows))
+    # a mapping never contradicts a route the ledgers already give
+    for slot, events in MISSION_SLOT_EVENTS.items():
+        routed = set(rows[slot]["event_ids"].split("|")) - set(events.split("|"))
+        assert not routed, (slot, sorted(routed))
+    # one event, one token: a mission slot may share an event with the bark slot it mirrors (v10),
+    # but never with a slot that carries a different token
+    by_event: dict[str, set[str]] = defaultdict(set)
+    for r in rows.values():
+        for e in r["event_ids"].split("|"):
+            if e and r["slot"].startswith("mission."):
+                by_event[e].add(r["intent"])
+    for slot, token in MISSION_SLOT_EVENTS.items():
+        for e in token.split("|"):
+            assert len(by_event[e]) == 1, (e, sorted(by_event[e]))
 
 
 def test_the_audit_table_is_generated_and_current():
