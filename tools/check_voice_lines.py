@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """One-command quality gate for voice_lines_vox/.
 
-Runs the structural ledger validator, the intent-audit freshness check, and (when
-pytest is installed) the VO pytest suite. Exits non-zero on any failure.
+Runs the structural ledger validator, the two generated-table freshness checks (the intent
+audit and the readable voice database) and, when pytest is installed, the VO pytest suite. Exits
+non-zero on any failure.
 
     python3 tools/check_voice_lines.py
-    python3 tools/check_voice_lines.py --no-pytest   # ledger + audit only
+    python3 tools/check_voice_lines.py --no-pytest   # ledgers + generated tables only
 """
 from __future__ import annotations
 
@@ -71,9 +72,24 @@ def check_intent_audit() -> int:
     return 1
 
 
+def check_voices_db() -> int:
+    cmd = [sys.executable, str(ROOT / "tools" / "build_voices_db.py"), "--check"]
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    out = (proc.stdout + proc.stderr).strip()
+    if proc.returncode == 0:
+        print(f"OK    voices ({out or 'up to date'})")
+        return 0
+    print(f"FAIL  voices (exit {proc.returncode})")
+    if out:
+        for line in out.splitlines()[:20]:
+            print(f"  {line}")
+    return 1
+
+
 def check_pytest(pytest_args: list[str]) -> int:
     cmd = [sys.executable, "-m", "pytest", "tests/test_big_table.py",
-           "tests/test_intent_vocabulary.py", "tests/test_vo_schema.py", *pytest_args]
+           "tests/test_intent_vocabulary.py", "tests/test_vo_schema.py",
+           "tests/test_voices_db.py", *pytest_args]
     print(f"run   {' '.join(cmd)}")
     proc = subprocess.run(cmd, cwd=str(ROOT))
     return proc.returncode
@@ -89,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
     rc |= check_ledgers()
     print("\n== intent audit ==")
     rc |= check_intent_audit()
+    print("\n== voice database ==")
+    rc |= check_voices_db()
 
     if args.no_pytest:
         print("\n== pytest ==\nskip  (--no-pytest)")

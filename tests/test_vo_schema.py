@@ -36,6 +36,8 @@ EXPECTED_CSVS = {
     "big_table_sydney.csv",
     # the per-slot reading of every take against its event (D147), generated not hand-edited
     "intent_audit.csv",
+    # the readable view of all five ledgers in one file (D158), generated not hand-edited
+    "voices.csv",
 }
 
 #: which ledger a bank's rows live in

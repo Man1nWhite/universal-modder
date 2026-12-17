@@ -74,6 +74,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D155](#d155--every-tracked-pack-is-a-deterministic-7z-and-ingamefolder-is-one-archive) — every `dist/` pack is a deterministic LZMA2 `.7z`, and `InGameFolder` is one archive
 , [D156](#d156--the-retired-v2-miranda-head-the-icon-bundle-and-the-five-reference-voice-archives-are-deleted) — the v2 Miranda pack, the icon bundle and the five reference voice archives are deleted
 , [D157](#d157--hoxtons-bank-walk-reclassifies-the-arivus-stream-ids) — the bank-event walk reclassifies Hoxton's Arivus stream IDs and re-deals takes against the selected pools
+, [D158](#d158--one-readable-voice-database-over-the-five-ledgers) — the five ledgers get one generated, checked, readable view (`voice_lines_vox/voices.csv`)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5606,3 +5607,61 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tools/vo/ledger.py --check`.
 - **Status:** pack rebuilt and checksum verified; still not heard in game (D154's status remains
   true—the `.stream` route is in-game-verified only for Miranda).
+
+### D158 — One readable voice database over the five ledgers
+
+- **Decided:** 2026-12-16, by the user: one consolidated, human-readable voice database over the five
+  per-heister ledgers, in one file holding every row, covering all five heisters.
+- **Decision.**
+  1. **One tracked table, generated and checked.** `voice_lines_vox/voices.csv` holds all 6,494
+     ledger rows over 14 columns, written by `tools/build_voices_db.py`; its `--check` mode is part
+     of `tools/check_voice_lines.py`, and `tests/test_voices_db.py` compares the tracked file to a
+     fresh build cell for cell, so a hand edit fails the gate rather than drifting. The five
+     `big_table_<heister>.csv` ledgers stay the **build input** (D151, D152, D157): no builder, tool
+     or test reads `voices.csv` to decide what a pack contains.
+  2. **The layout.** `key` names the row — the numeric stream id on an `id` row,
+     `heister:bank:kind:category:take_index` on a `slot`/`callout` row — then `heister`, `bank`,
+     `kind`, `category`, `intent`, the words, the status, the route, the events, the verdict, the
+     review and one source. The 49 ledger columns collapse to: `line` (the pack's words — `pack_line`,
+     else the take's `clip_text` — when the row ships, the English reading when it does not), `en`
+     (the English reading the row answers: `whisper_line`, else `cut_line`), `status`, `route`,
+     `events` (`event_ids`, else `slot_event_ids`), `verdict`, `review`, `source`.
+  3. **`status` is a closed normalization, not a new vocabulary.** The thirteen ledger `state` values
+     become nine: `shipped_stream` (the two `.stream` states; `bank` already separates a mission
+     bank), `shipped_beardlib`, `shipped_hybrid`, `reference`, `vanilla`, `mapped_no_take`,
+     `recorded` (the two `recorded (…)` states), `event_less`, `recorded_unshipped`. The ledger's own
+     `state` strings are unchanged.
+  4. **`review` is a terse summary of stated reasons.** 23 space-free tags, sorted and `,`-joined,
+     each reading a phrase or a state the ledger states (a declared table in the generator lists the
+     phrase behind each tag) — provenance and QA flags, never a judgement the view invents. `source`
+     names one file: the take the row deals (`references/voice/<Char>/<name>.mp3`), else the extracted
+     archive member (`<archive>.7z:<id>.english.wav`), else nothing.
+  5. **All five heisters, one file.** Clover and Sydney are in it as `reference` (no pack) beside the
+     three packs' rows, so a line can be looked up whichever heister says it. Rows are ordered
+     heister, bank, kind, then numeric id — Hoxton's ledger is not sorted by id, the view is — or slot
+     and take index.
+- **Why.** The ledgers are correct and complete, and unreadable as a database: fifteen of the 49
+  columns are blank on any given row, the same fact appears in `state`, `route` and three note
+  columns, and the wording a person wants is deliberately far right. Answering "what does id 712675
+  play, does it ship, and what do we know about it" took five files, three joins and a note scan.
+  One generated row per ledger row answers it, and because the table is generated from the ledgers it
+  cannot become a second, staler copy of them.
+- **Measured.** `voices.csv`: 6,494 rows (6,042 `id`, 375 `slot`, 77 `callout`), 14 columns;
+  `status` = 2,549 `shipped_stream`, 1,616 `reference`, 1,044 `shipped_beardlib`, 761 `vanilla`, 253
+  `recorded`, 229 `mapped_no_take`, 27 `shipped_hybrid`, 12 `event_less`, 3 `recorded_unshipped`;
+  `source` = 3,880 take files, 2,352 archive members, 262 blank (Hoxton's untouched vanilla ids);
+  3,129 rows carry a review tag (2,664 one, 441 two, 20 three, 4 four) and 3,365 carry none;
+  `line`/`en` are never blank. `python3 tools/build_voices_db.py --check` reports the tracked file up
+  to date, `python3 tools/check_voice_lines.py` passes, and the five ledgers, the intent audit and the
+  three packs' tracked bytes are unchanged — nothing that builds reads the view.
+- **Not this.** Not a two-file split (`voices.csv` + `voice_details.csv`): the take rows carry the
+  BeardLib and mission takes, so one file holds every row. Not ids-only: the 452 `slot`/`callout`
+  rows are the Rust BeardLib takes, Hila's mission takes and Hoxton's retained source-take inventory.
+  Not a rename of `state` in the ledgers, and not a new build input.
+- **Held to:** `tests/test_voices_db.py` (generated-not-hand-edited, one row per ledger row, the
+  status mapping and its counts, the closed tag set, the `source` shapes, per-heister spot checks),
+  `tests/test_vo_schema.py` (`EXPECTED_CSVS` and the CSV hygiene tests),
+  `tools/check_voice_lines.py`, `tools/build_voices_db.py --check`, and
+  `voice_lines_vox/REFERENCE.md` §5.
+- **Status:** generated, checked and green; the packs are untouched by it, and no in-game claim is
+  made here.
