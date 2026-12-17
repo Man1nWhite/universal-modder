@@ -10,8 +10,8 @@
 * Rust — the token of the shared slot it re-voices (all 1,272 char_rust rows); the 230 mission-bank
   ids stay blank: Rust plays no mission lines;
 * Sydney — mapped from her free-text `.docx` labels, all 1,310;
-* Clover — read from her own lines (D162) like Hoxton's and Rust's mission bank: 249 of 306 name a
-  position, the rest say `unclassified` (D161);
+* Clover — read from her own lines (D162, D165) like Hoxton's and Rust's mission bank: 249 of 306
+  name a position, 50 name a purpose, and the last 6 say why they cannot be read;
 * Hoxton/Clover — no pack ships, so nothing is routed; the mission bank's lines are still read.
 
 These tests pin the vocabulary and the coverage, then check the two things the user asked for:
@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+from vo import readings  # noqa: E402
 from vo.intents import (all_tokens, MISSION_INTENTS, MISSION_GLOSS,  # noqa: E402
                         token_for_sydney_category, token_for_sydney_mission_category)
 
@@ -115,7 +116,8 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     answered = [r for r in rust_mission if r["intent"] and r["intent"] != "unclassified"]
     assert {r["intent"] for r in rust_mission if r["category"] == "mission.swat_van"} == {"mission_swat_van"}
     assert sum(1 for r in rust_mission if r["category"] == "mission.swat_van") == 5
-    assert len(answered) == 200 and len({r["intent"] for r in answered}) > 10
+    # D165 read the 30 lines that named no position, so the mission bank carries no silent cell
+    assert len(answered) == 230 and len({r["intent"] for r in answered}) > 10
     # Sydney: every free-text label maps, including the pointer-only `Command` row
     sydney = by_bank[("Sydney", "char_sydney")] + by_bank[("Sydney", "robbers_mission_gen")]
     assert sydney and all(r["intent"] for r in sydney)
@@ -125,14 +127,15 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     clover_mission = by_bank[("Clover", "robbers_mission_gen")]
     assert len(clover_mission) == 306
     assert sum(1 for r in clover_mission if r["category"]) == 250
-    assert sum(1 for r in clover_mission if r["intent"] == "unclassified") == 56
+    # D165 read 50 of Clover's 56: only the garbled/objectless lines keep the no-reading token
+    assert sum(1 for r in clover_mission if r["intent"] == "unclassified") == 6
     assert all(r["intent"] for r in clover_mission)
     hoxton_all = by_bank[("Hoxton", "robbers_mission_gen")] + by_bank[("Hoxton", "regular_vox")]
     for r in hoxton_all:
         if r.get("category", "").strip():
             assert r["intent"], r  # classified row carries a token
-        if r.get("intent", "").strip() and r["intent"] != "unclassified":
-            assert r["category"], r  # a token is a slot's token; `unclassified` is the no-slot one
+        if r.get("intent", "").strip() and r["intent"] != "unclassified" and not r["category"]:
+            assert r["intent"] in readings.READINGS, r  # D165: a line reading, not a slot claim
 
 
 def test_the_mission_bank_lines_answer_the_position_they_name():
@@ -163,7 +166,8 @@ def test_the_mission_bank_lines_answer_the_position_they_name():
     rows = {h: [r for r in _rows(h.lower()) if r["bank"] == BANK] for h in HEISTERS}
     assert {h: len(v) for h, v in rows.items()} == {"Clover": 306, "Hoxton": 472, "Rust": 231}
     assert sum(1 for v in rows.values() for r in v if r["category"]) == 910
-    assert sum(1 for v in rows.values() for r in v if r["intent"] == "unclassified") == 99
+    # 99 before D165 read the lines; the 7 that are left say why in their own notes
+    assert sum(1 for v in rows.values() for r in v if r["intent"] == "unclassified") == 7
     # the token is always the slot's own, never a second spelling
     token_of = slot_tokens()
     assert not [r for v in rows.values() for r in v
@@ -198,15 +202,15 @@ def test_the_mission_bank_lines_answer_the_position_they_name():
     assert not disagree, disagree[:5]
 
 
-def test_every_row_carries_a_token_and_no_category_means_unclassified():
-    """D161: `intent` is a total column — an empty cell is not a status, it is a missing answer.
+def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason():
+    """D161/D165: `intent` is a total column — no row is silent, and no reading is a slot claim.
 
-    The vocabulary has always had a token for "upstream gives no category at all"
-    (`unclassified`), and Sydney's ledger has always used it (100 rows: the `.docx` labels with no
-    slot and the mission-bank ids). The other four left the same situation blank, so the readable
-    view showed 663 empty cells — every one of them a mission-bank id or an ambiguous line of
-    Clover, Arivus and Geralt, and 44 of them the SWAT-van and keycard lines the owner kept naming.
-    The token says what the cell means; it never pretends to be a slot.
+    D161 said `unclassified` for every row with no category (207 of them). D165 read those lines:
+    194 now carry the purpose their English says (`taunt`, `curse`, `celebrate`, `found_item`,
+    `objective_tech`, `mission_entered`, …) and 13 carry `unclassified` **with a reason in their own
+    `notes` cell** — a garbled line, a one-word question with no object. A reading writes the token
+    only: `category` stays blank, because the line says what the take does, never which slot it
+    sits in.
     """
     rows = _all()
     assert "unclassified" in all_tokens()
@@ -215,16 +219,23 @@ def test_every_row_carries_a_token_and_no_category_means_unclassified():
         if (r["category"] or "").strip():
             assert r["intent"] != "unclassified", r   # a slot has a slot token, never this one
         else:
-            assert r["intent"] == "unclassified", r   # no category upstream is said, not left empty
+            # D165: a reading, or the no-reading token with its reason written in `notes`
+            assert r["intent"] in readings.READINGS or r["intent"] == "unclassified", r
+            if r["intent"] == "unclassified":
+                assert "line not read:" in r["notes"], r
+            else:
+                assert f"line read as `{r['intent']}`" in r["notes"], r
     counts = Counter(r["heister"] for r in rows if r["intent"] == "unclassified")
-    # D162 read the mission bank, so these are the lines that name nothing at all
-    assert dict(counts) == {"Clover": 56, "Hoxton": 20, "Rust": 31, "Sydney": 100}
+    # the leftovers are the lines that cannot be read, not the lines nobody read
+    assert dict(counts) == {"Clover": 6, "Sydney": 6, "Rust": 1}
     # the readable view carries it through: 6,494 rows, none blank
     with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
         view = list(csv.DictReader(f))
     assert len(view) == 6494
     assert not [r for r in view if not (r["intent"] or "").strip()]
-    assert sum(1 for r in view if r["intent"] == "unclassified") == 207
+    assert sum(1 for r in view if r["intent"] == "unclassified") == 13
+    assert sum(1 for r in view if "read_from_line" in r["review"]) == 194
+    assert sum(1 for r in view if "not_read" in r["review"]) == 13
     # `tools/fill_unclassified.py --check` is the ledger-side gate for the same rule
     assert not [r for r in rows
                 if not (r["category"] or "").strip() and not (r["intent"] or "").strip()]
@@ -421,10 +432,12 @@ def test_the_audit_reads_every_bank_that_voices_a_position():
     assert rows["mission.keycard_found"]["hila_mission_takes"] == "Got the keycard!"
     assert rows["mission.keycard_worked"]["hila_mission_takes"] == "Keycard worked!"
     assert rows["mission.oneoff_get_keycard"]["hila_mission_takes"] == "Get the keycard!"
-    # every bank is read: 49 mission positions, 83 Arivus positions, 117 tokens Sydney shares
+    # every bank is read: 49 mission positions, 85 Arivus positions, 134 tokens Sydney shares
+    # (two more Arivus and 17 more Sydney since D165: the line readings added `taunt`,
+    # `celebrate` and `found_item`, whose takes are Sydney's as well)
     assert sum(1 for r in rows.values() if r["hila_mission_takes"]) == 49
-    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 83
-    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 117
+    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 85
+    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 134
     assert rows["callout.key_found"]["hoxton_takes"] == "Нашли карту. | Нашёл карту."
     assert rows["mission.swat_van"]["sydney_same_intent"].startswith("We got a SWAT van incoming.")
     # a many-take reference bank stays readable: six lines and a count, never the whole set
@@ -437,7 +450,8 @@ def test_the_audit_reads_every_bank_that_voices_a_position():
     # events are the per-id ones *and* the slot's own: seven slots stopped looking event-less
     assert rows["drop.body"]["event_ids"] == "s13"
     assert "s32x_sin" in rows["civ.ties"]["event_ids"]
-    assert sum(1 for r in rows.values() if r["event_ids"]) == 139
+    # 138 of the 164 name a sheet event: the three line-read tokens have none (D165)
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 138
 
 
 def test_a_mission_position_names_the_event_it_stands_in_for():
@@ -464,8 +478,9 @@ def test_a_mission_position_names_the_event_it_stands_in_for():
     assert rows["mission.drill_done"]["event_ids"] == "v23"
     assert rows["mission.crowbar"]["event_ids"] == "v57"
     # 138 positions name a sheet event; the rest are where nothing means the same thing
-    assert len(rows) == 161
-    assert sum(1 for r in rows.values() if r["event_ids"]) == 139
+    # (164 since D165: the line readings needed `taunt`, `celebrate` and `found_item`)
+    assert len(rows) == 164
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 138
     eventless = {s for s, r in rows.items() if not r["event_ids"]}
     assert {"cop.drop", "civ.nophone", "mission.got_one", "mission.arrived",
             "mission.oneoff_get_keycard", "mission.back_to_work"} <= eventless

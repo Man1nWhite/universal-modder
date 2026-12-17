@@ -76,7 +76,9 @@ TAGS = {
     "no_numeric_id": "notes: `no numeric id` (a take no id reaches)",
     "no_take": "notes `no Arivus take`, or notes `no recorded take`",
     "not_in_docx": "notes: `not in the .docx`",
+    "not_read": "notes: `line not read:` (the leftover reason, D165)",
     "owner_mapping": "notes: `owner mapping`",
+    "read_from_line": "notes: `line read as` (a line reading, D165)",
     "sheet_id_fix": "a non-blank `sheet_id` (the sheet's id was mistyped and corrected)",
     "sheet_needs_review": "notes: `sheet_needs_review:`",
     "sheet_summary_only": "notes: `sheet is only a`",
@@ -135,8 +137,12 @@ def _review(row: dict[str, str]) -> str:
         tags.append("no_take")
     if "not in the .docx" in notes:
         tags.append("not_in_docx")
+    if "line not read:" in notes:
+        tags.append("not_read")
     if "owner mapping" in notes:
         tags.append("owner_mapping")
+    if "line read as" in notes:
+        tags.append("read_from_line")
     if row["sheet_id"]:
         tags.append("sheet_id_fix")
     if "sheet_needs_review:" in notes:

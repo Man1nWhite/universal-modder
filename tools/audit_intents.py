@@ -28,6 +28,7 @@ from __future__ import annotations
 import csv
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,8 +39,9 @@ OUT_MD = VOX / "intent_audit.md"
 
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+from vo import readings as line_readings  # noqa: E402
 from vo.intents import all_tokens  # noqa: E402
-from vo.ledger import read_heister  # noqa: E402
+from vo.ledger import read_heister, read_ledger, voices_path  # noqa: E402
 
 FIELDS = ("slot", "intent", "intent_gloss", "event_ids", "sheet_event_names", "en_reference",
           # one column per bank that voices the slot: Miranda's two Hila banks, Arivus over
@@ -214,13 +216,16 @@ def takes(rows: list[dict[str, str]], pred, column: str = "pack_line", limit: in
 
 
 def english(rows: list[dict[str, str]]) -> str:
-    """The first English reference line any of `rows` carries (`cut_line`, then sheet wording)."""
-    for r in rows:
-        if r["cut_line"]:
-            return r["cut_line"]
-    for r in rows:
-        if r["community_line"]:
-            return r["community_line"]
+    """The first English reference line any of `rows` carries.
+
+    `cut_line` is a take's curated text and the sheet wording is the reference; the Whisper draft and
+    the derived `line` are the last resorts, so a token whose takes are id rows (the line readings'
+    `found_item`, D165) still names its line instead of leaving the cell blank.
+    """
+    for column in ("cut_line", "community_line", "whisper_line", "line"):
+        for r in rows:
+            if r[column]:
+                return r[column]
     return ""
 
 
@@ -294,6 +299,10 @@ def build() -> list[dict[str, str]]:
     # labels are not slots — `Assault Advice`, `Hack Stopped`, `Objective Explosion?` — so the
     # tokens only she speaks had no row at all; each gets one, named after the token, with her
     # takes attached by intent. `unclassified` is the same thing for "no category anywhere".
+    # the token-only notes count rows in the *whole* table, Clover included: the audit's four bank
+    # lists above do not carry her (she ships nothing), but a line-read token's evidence is her
+    # mission-bank lines as much as anyone's
+    everything = read_ledger(voices_path(VOX))
     covered = {row["intent"] for row in out}
     carried = {r["intent"] for r in hila + hoxton + rust + sydney if r["intent"]}
     for token in sorted(carried - covered):
@@ -303,9 +312,16 @@ def build() -> list[dict[str, str]]:
                          for e in (r["event_ids"] + "|" + r["slot_event_ids"]).split("|") if e})
         names = " / ".join(f"{e} {sheet[e]}" for e in events if e in sheet)
         labels = sorted({(r["category"] or "").strip() for r in s_ + other} - {""})
+        carry = [r for r in everything if r["intent"] == token]
         if token == "unclassified":
-            note = ("no upstream category at all: the ids the community sheet and the `.docx` both "
-                    f"leave blank ({len(s_)} Sydney rows{', ' + str(len(other)) + ' elsewhere' if other else ''})")
+            n_syd = sum(1 for r in carry if r["heister"] == "Sydney")
+            note = ("no upstream category at all, and the line itself is not readable: the ids the "
+                    f"community sheet and the `.docx` both leave blank ({n_syd} Sydney rows, "
+                    f"{len(carry) - n_syd} elsewhere); every row's own `notes` cell gives the reason "
+                    "(D165)")
+        elif token in line_readings.READINGS:
+            note = ("line-read token (D165): no pack slot carries it — the takes' own English lines "
+                    f"say what they do ({len(carry)} rows, `tools/vo/readings.py`)")
         else:
             shown = ", ".join(f"`{c}`" for c in labels[:3])
             note = (f"Sydney-only token: no pack slot carries it — her `.docx` label"
@@ -347,6 +363,17 @@ def write(rows: list[dict[str, str]]) -> None:
     sydney = [r for r in rows if r["sydney_same_intent"]]
     eventless = [r for r in rows if not r["event_ids"]]
     token_rows = [r for r in rows if r["slot"] == r["intent"]]  # the D163 token-only positions
+    # D165: the rows with no slot at all — 194 read off their English line, 13 with a stated reason
+    ledger = read_ledger(voices_path(VOX))
+    read_rows = [r for r in ledger if not r["category"].strip() and r["intent"] != "unclassified"]
+    left_rows = [r for r in ledger if r["intent"] == "unclassified"]
+    read_by_token = Counter(r["intent"] for r in read_rows)
+    left_by_line: Counter[str] = Counter()
+    left_reason: dict[str, str] = {}
+    for r in left_rows:
+        text = r["line"] or r["whisper_line"] or r["cut_line"] or r["community_line"]
+        left_by_line[text] += 1
+        left_reason[text] = line_readings.reason_for(text, r["whisper_line"], r["community_line"])
     md = [
         "# Intent audit: every pack slot read against its event",
         "",
@@ -386,8 +413,39 @@ def write(rows: list[dict[str, str]]) -> None:
         "- **Every declared intent has a position** (D163): the tokens no pack slot carries are",
         "  Sydney's alone — `assault_advice`, `assault_start`, `mission_civ_sit`, `mission_comp_jam`,",
         "  `mission_drill_jam`, `mission_explosion`, `mission_hero_chopper`, `mission_question` — plus",
+        "  `taunt`, `celebrate` and `found_item`, which the line readings needed (D165), plus",
         "  `unclassified`. A token with no row is a hole a reader cannot see, so each has one, with",
-        "  her takes attached by intent.",
+        "  its takes attached by intent.",
+        "",
+        "## Lines read off the text (D165)",
+        "",
+        "`intent` said `unclassified` for 207 rows: no slot upstream, so nothing said what the take",
+        "was for. The English line says plenty — `Here's one!`, `Shit's stuck.`, `We're through!`,",
+        "`Get stuffed, you arseholes!` — so each was read as a **whole line** against",
+        "`tools/vo/readings.py`. A reading writes the token only: `category` stays blank, because the",
+        "line says what the take *does*, never which slot it sits in. No substring matches, no",
+        "keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.",
+        "",
+        f"- `{len(read_rows)}` rows carry a reading (`review` tag `read_from_line`), in",
+        f"  `{len(read_by_token)}` tokens:",
+        "",
+        "| token | rows | why the line is read this way |",
+        "| --- | --- | --- |",
+    ] + [
+        f"| `{token}` | {n} | {line_readings.why(token)} |"
+        for token, n in sorted(read_by_token.items(), key=lambda kv: (-kv[1], kv[0]))
+    ] + [
+        "",
+        f"- `{len(left_rows)}` rows stay `unclassified` (`review` tag `not_read`), and each says why",
+        "  in its own `notes` cell — a garbled line, a one-word question with no object, a `use this`",
+        "  that never names the thing. A leftover is read and rejected, not skipped:",
+        "",
+        "| the line | rows | why it stays `unclassified` |",
+        "| --- | --- | --- |",
+    ] + [
+        f"| {line} | {n} | {left_reason.get(line, '')} |"
+        for line, n in sorted(left_by_line.items(), key=lambda kv: (-kv[1], kv[0]))
+    ] + [
         "",
         "## The numbers",
         "",
@@ -401,6 +459,8 @@ def write(rows: list[dict[str, str]]) -> None:
         "  `mission.arrived` against v26's `callout.escape`, `mission.oneoff_get_keycard` against",
         "  v11's pickup), and `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing",
         "  is invented to fill those.",
+        f"- `{len(read_rows)}` of the table's 6,494 rows answer no slot at all and are read off their",
+        f"  line; `{len(left_rows)}` say why they cannot be read (D165).",
         f"- `{len(rows) - len(flagged)}` slots `match` with nothing to add; `{len(flagged)}` carry a",
         "  verdict or a note:",
         "",

@@ -81,6 +81,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D162](#d162--the-mission-banks-lines-name-the-position-they-answer) — 555 of the mission bank's 655 vanilla lines are read into the position they answer
 , [D163](#d163--every-declared-intent-has-a-position) — the audit gains a row for each token no slot carries, so the vocabulary is covered both ways
 , [D164](#d164--one-voice-table-the-five-ledgers-are-deleted) — the five `big_table_*.csv` files are deleted; `voices.csv` carries their 49 columns and derives the readable six
+, [D165](#d165--the-lines-with-no-category-are-read-and-a-reading-is-not-a-slot) — the 207 `unclassified` rows are read off their own English lines into 23 tokens (three of them new); 13 leftovers say why
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -6012,3 +6013,68 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_voice_files.py`, `tests/test_doc_paths_resolve.py` (the quoted counts read back from
   the table).
 - **Status:** merged, gated and green; the five files are gone from the tree and no tool names them.
+
+### D165 — The lines with no category are read, and a reading is not a slot
+
+- **Decided:** 2026-12-16, by the user · *(this commit)*
+- **Decision:** the 207 rows whose `intent` said `unclassified` are read from their **own English
+  line** into the vocabulary (`tools/vo/readings.py`); the 13 that cannot be read say **why** in
+  their `notes`. The vocabulary grows by the three purposes those lines needed and it lacked —
+  `taunt` (the reference sheet's `g90 Taunt`), `celebrate`, `found_item` — 86 → **89 tokens**. A
+  reading writes `intent` only: `category` stays blank, because a line says what a take *does*,
+  never which slot it sits in.
+- **Why:** the owner asked, in the same words for the fourth time, whether every intent is
+  accounted for. The honest answer was no: 6,494 rows carried a token, but 207 of them said only
+  "upstream is silent" while their text plainly said what they were — `Here's one!`, `Shit's
+  stuck.`, `Get stuffed, you arseholes!`, `We're through!`, `Fuckin' cops are takin' our bags.`
+  Reading them off the line is repeatable evidence; leaving them blank because the *slot* is
+  unknown confuses "which position" with "what for".
+- **1. The reading is a table, not a guess.** `tools/vo/readings.py` holds 23 rules covering **159
+  distinct lines**: each rule names the token, the lines, and the evidence (the line's own text
+  plus, where one exists, the sheet's event wording — `p31 Cops are stealing our loot`, `g20 Jump
+  Down`, `v44 Keep looking`, `g23 Shoot em!`, `v36 Fuck! Now what?`, `g09 Hurry`). Matching is a
+  whole normalized line: case, quotes, punctuation and spacing fold and nothing else. `Hurry up.`
+  is read; `Hurry` alone is not; `Ah, come on.` is `curse` and `Come on!` is `inspire`.
+- **2. A leftover carries its reason.** The 13 remaining rows (Clover 6, Sydney 6, Geralt 1) are
+  garbled (`Fecating's here!`, `The bastard lot fucking grand.`, `Don't buddy, slow down, next!`),
+  objectless (`Who's got some?`), a `use this` that never names the item, or an order whose read
+  would claim something the row does not have (`Get ready!` would make it a wave start). Each
+  reason is in the row's `notes` and in `intent_audit.md`.
+- **3. The table keeps its shape.** `tools/fill_unclassified.py` is still the only writer: it now
+  writes the reading (or `unclassified`) and rewrites only the "why" fragment of `notes`, keeping
+  every bank check, ear verification and route note. `--check` re-derives all of it.
+  `tools/vo/ledger.py` accepts three things on a category-less row — a reading token,
+  `unclassified`, nothing else — and still refuses `unclassified` on a row that has a category.
+  Two review tags were added (`read_from_line`, `not_read`; 25 now), so the read rows are
+  filterable in the one table.
+- **4. The audit shows the reading.** `tools/audit_intents.py` gains a section per rule — token,
+  row count, the evidence — and a table of the leftovers with their reasons; the three new tokens
+  become token-only positions (161 → **164**), so the vocabulary stays covered both ways. It also
+  found one thing to fix in passing: `en_reference` now falls back to the Whisper draft and the
+  derived `line`, because a token whose takes are id rows (`found_item`) was the only position
+  with no English at all.
+- **Measured.** 6,494 rows, **0 blank**, **89** distinct intents. Read from the line: **194** rows
+  (Clover 50, Sydney 94, Geralt 30, Arivus 20) in 23 tokens — `taunt` 62, `curse` 31,
+  `celebrate` 23, `squad_move` 11, `inspire` 10, `found_item` 9, `objective_tech` 9, `acknowledge`
+  7, `caution` 7, the rest 1–4. Leftovers: **13**, each with a reason. Every event the table
+  mentions now has a token: `p46` (`Jump.`, two Arivus ids) was the last one that did not, and it
+  reads `squad_move`. `REFERENCE.md` §4 states the reading rule and the new counts; its stale
+  "555 of the 655 mission lines" claim is replaced by the measured **910 of 1,009 rows**.
+- **Two archives follow the note, not the audio.** A vanilla row's `notes` are quoted in the
+  stream manifests (`skipped` = `left vanilla: <notes>`), so rewriting 8 Arivus notes changes
+  `hoxton_stream_map.csv` (and `hoxton_mission_stream_map.csv` through `InGameFolder`): no
+  `.stream`, no take and no id set changes, but the bytes do. `voices_arivus` and `ingame_folder`
+  are rebuilt with this commit, their `.sha256` files updated, and `fresh` then reports **8 of 8
+  tracked archives are the tracked bytes**.
+- **Not this.** No re-reading of the 6,287 rows that already carried a slot token — the audit's own
+  verdicts are where a take is questioned, and this pass adds nothing to them. No new token per
+  leftover (an invented token for `Hiding.` would be a guess with a name). No `category` invented
+  for a read row. No id, take or audio changes: the two rebuilt archives differ only in the
+  manifests' reason column.
+- **Held to:** `tools/fill_unclassified.py --check` (the reading is reproducible),
+  `tools/build_voices_db.py --check` (derived cells), `tools/audit_intents.py --check`,
+  `tools/check_voice_lines.py`, `tests/test_intent_readings.py` (new: whole-line matching, every
+  reading line exists in the table, every leftover has a reason, the 194/13 split),
+  `tests/test_intent_vocabulary.py`, `tests/test_vo_table.py`, `tests/test_voices_db.py`.
+- **Status:** committed and pushed on `arena/850c0de3-universal-modder`; gates green except the
+  pre-existing `types` stage.

@@ -94,6 +94,20 @@ def sheet_parts(text: str) -> tuple[str, str, str]:
 #: (`kind=sheet` rows left the ledgers for `references/sheets/community_inventory.csv`.)
 KINDS = {"id", "slot", "callout"}
 
+#: the vocabulary's "upstream gives no category and the line is not readable either" token, and
+#: every token a category-less row may carry instead: the line readings (D165). Imported lazily so
+#: this module stays free of `vo.intents`/`vo.readings` at import time.
+REASON_TOKEN = "unclassified"
+
+
+def _reading_tokens() -> frozenset[str]:
+    from . import readings
+
+    return frozenset(readings.READINGS)
+
+
+READING_TOKENS = frozenset(_reading_tokens()) | {REASON_TOKEN}
+
 #: `state` values that mean the id ships the pack's audio (route says how)
 SHIPPING_STATES = {
     "shipped (.stream)": "stream",
@@ -535,15 +549,19 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: shipped id row must have pack_line")
 
         # one token per row (D161): `intent` is a total column, never an empty cell. A row with no
-        # upstream category — Clover's, Arivus's and Geralt's mission-bank ids, Arivus's eight
-        # ambiguous lines, Sydney's unmapped labels — carries `unclassified`, the vocabulary's own
-        # token for "upstream gives no category at all", so a blank never has to be read as
-        # "not decided yet".
+        # upstream category carries one of exactly two things (D165): a **line reading** from
+        # `tools/vo/readings.py` — the English line says what the take does — or `unclassified`
+        # with a stated reason. Both leave `category` blank, because a line says nothing about which
+        # slot a take sits in; a reading is not a slot claim.
         if not (r.get("intent") or "").strip():
             errs.append(f"{where}: every row carries an intent (`unclassified` when no category)")
         elif r["intent"].strip() == "unclassified" and (r.get("category") or "").strip():
             errs.append(f"{where}: `unclassified` is the no-category token, but this row has "
                         f"category {r['category']!r}")
+        elif not (r.get("category") or "").strip() and r["intent"].strip() not in READING_TOKENS:
+            errs.append(f"{where}: no category, so the intent must be a line reading "
+                        f"({', '.join(sorted(READING_TOKENS - {REASON_TOKEN}))}) or "
+                        f"{REASON_TOKEN!r}, got {r['intent']!r}")
 
         # numeric fields (when present)
         for col in ("n_ids", "uncompressed_bytes", "rate_hz"):

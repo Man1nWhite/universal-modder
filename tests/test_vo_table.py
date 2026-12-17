@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+from vo import readings  # noqa: E402
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
@@ -368,8 +369,9 @@ def test_sydney_rows_errata_and_banks():
     assert not [r for r in mission if r["category"].lower().startswith("upstream sheet")]
     for r in mission:
         if not r["category"]:
-            assert "unclassified upstream" in r["notes"], r
-            assert r["intent"] == "unclassified", r
+            # D165: the note says what the line was read as, or why it cannot be read
+            assert "line read as `" in r["notes"] or "line not read:" in r["notes"], r
+            assert r["intent"] in readings.READINGS or r["intent"] == "unclassified", r
 
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
@@ -387,9 +389,12 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     classified = [r for r in hoxton_rv if r["category"].strip()]
     unclassified = [r for r in hoxton_rv if not r["category"].strip()]
     assert len(classified) >= 1540  # vast majority classified/linked to Arivus slots
-    assert len(unclassified) <= 10  # only genuinely ambiguous/garbled lines left unclassified
-    # D161: a row with no category says `unclassified`, it is not left empty
-    assert all(r["intent"] == "unclassified" for r in unclassified)
+    # D165 read all eight of the lines that used to be "ambiguous": they say what they do
+    # (`Banks banks banks` is a taunt, `We pushed them back` the end of a wave), so Arivus's
+    # regular bank has no unread row left
+    read = [r for r in hoxton_rv if not r["category"].strip()]
+    assert all(r["intent"] in readings.READINGS for r in read)
+    assert all("line read as `" in r["notes"] for r in read)
     assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
     # archive-bank id rows: the original Clover/Hoxton archive rows (not the converted regular_vox ids)
     archive_lines = [r for r in hc if r["kind"] == "id" and r["ref"]]
@@ -409,8 +414,11 @@ def test_sydney_unclassified_and_name_disagreement_rows_are_marked():
               if r["heister"] == "Sydney" and r["bank"] == "char_sydney"}
     blank = {i for i, r in sydney.items() if not r["category"].strip()}
     assert len(blank) == 64
+    # D165 replaced the "unclassified upstream" note with the reading or the leftover reason
     for id_ in blank:
-        assert "category empty in the .docx and in the community CSV" in sydney[id_]["notes"], id_
+        notes = sydney[id_]["notes"]
+        assert "line read as `" in notes or "line not read:" in notes, id_
+        assert "unclassified upstream" not in notes, id_
     for id_ in ("66760172", "610889584", "301565555", "180275842"):
         assert "community CSV says" in sydney[id_]["notes"], id_
 

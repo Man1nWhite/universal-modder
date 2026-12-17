@@ -277,8 +277,8 @@ two ways, and `bank` already tells a mission bank from a regular one): `shipped_
 (`references/voice/<Char>/<name>.mp3`), else its extracted archive member (`<archive>.7z:<id>.english.wav`),
 else blank (only 262 untouched Hoxton ids have neither).
 
-**`intent`** — what the line is **for**, from one closed vocabulary (`tools/vo/intents.py`: 31 base
-tokens + one token per distinct mission event = 86). A token is the **event's** meaning, not the
+**`intent`** — what the line is **for**, from one closed vocabulary (`tools/vo/intents.py`: 34 base
+tokens + one token per distinct mission event = 89). A token is the **event's** meaning, not the
 slot's name: the reference sheet's event names decide, so `v07` "It's Done" (`mission_done`), `v23`
 "The Drill is done" (`mission_drill_done`) and `v24` "The Computer is done" (`mission_obj_done`) are
 three tokens. Hila's `regular_vox` rows carry the slot's token, her mission rows one token per
@@ -288,11 +288,18 @@ tokens. The mission bank was read line by line (D162): Arivus's, Clover's and Ge
 category upstream, so each English line was read against the mission positions and the shared slots
 (`SWAT van coming in.` is `mission.swat_van`, `I found the keycard.` is `mission.keycard_found`), and
 `tools/classify_mission_lines.py --check` re-derives the reading (567 corroborating event-id pairs,
-no disagreement); 555 of the 655 mission lines answer a position. Never blank (D161): a row with no
-category upstream carries `unclassified`, the vocabulary's own token for "upstream gives no category
-at all" (the 99 mission lines that name nothing, Arivus's 8 ambiguous ids, Sydney's 100 unmapped
-labels) — written by `tools/fill_unclassified.py`, refused-as-empty by the validator and the builder,
-never a guess at a slot. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
+no disagreement); 910 of that bank's 1,009 rows answer a position.
+
+Never blank (D161), and never silent (D165). A row with no category upstream carries a token from
+**`tools/vo/readings.py`** — the purpose its own English line states (`Here's one!` `found_item`,
+`Shit's stuck.` `objective_tech`, `Get stuffed, you arseholes!` `taunt`, `We're through!`
+`mission_entered`) — or `unclassified` with **the reason written in its `notes`** (13 rows: garbled,
+or a question with no object). Whole-line matches only, no keywords; a reading writes the token and
+**never** a `category`, because the line says what the take does, not which slot it sits in. The pass
+added three tokens — `taunt` (the sheet's `g90`), `celebrate`, `found_item` — the purposes the 207
+rows needed and the vocabulary could not say. `tools/fill_unclassified.py --check` re-derives the
+reading, and `intent_audit.md` prints the rule and the leftover reason for every line: 194 rows read,
+13 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
 per-slot reading of every take against its event.
 
 **`verdict`** — the Whisper reading of the row's take: `MATCH`, `CONTAINS`, `HOMOPHONE`, `PARTIAL`,
@@ -310,14 +317,16 @@ spliced take); a BeardLib id row joins its group's takes into `;`-joined windows
 round-robin in the stream manifest's id order (ids ordered lexically by decimal string). Take files
 are named `<slot>.<take_index>.<text>.mp3`; files no row cites are `unmapped.<original>`.
 
-**`review`** — 23 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
-itself states, never a judgement it invents. 3,129 rows carry at least one; 3,365 carry none, which
+**`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
+itself states, never a judgement it invents. 3,272 rows carry at least one; 3,222 carry none, which
 is the normal case. `source_conflict` 983 (a `notes` take the row's `takes_note` does not cite),
 `events_never_fire` 722, `mission_not_built` 499, `id_absent` 345, `no_take` 331, `ear_check` 198,
-`short_clip_asr` 149, `slot_redirect` 147, `ear_verified` 102, `no_numeric_id` 31, `take_reused` 25,
-`classified_by_vanilla_line` 25, `no_event` 19, `ambiguous` 9, `left_vanilla_intentional` 9,
-`not_in_docx` 9, `heard_in_game` 4, `owner_mapping` 4, `bonnie_bodhi` 4, `sheet_needs_review` 3,
-`sheet_id_fix` 2, `sheet_summary_only` 1, `docx_mislabeled` 1 (the closed set and the exact phrase
+`read_from_line` 194 (D165: the row's intent is a line reading), `short_clip_asr` 149,
+`slot_redirect` 147, `ear_verified` 102, `no_numeric_id` 31, `classified_by_vanilla_line` 25,
+`take_reused` 25, `no_event` 19, `not_read` 13 (D165: a leftover, with its reason in `notes`),
+`left_vanilla_intentional` 9, `not_in_docx` 9, `bonnie_bodhi` 4, `heard_in_game` 4,
+`owner_mapping` 4, `sheet_needs_review` 3, `sheet_id_fix` 2, `ambiguous` 1, `docx_mislabeled` 1,
+`sheet_summary_only` 1 (the closed set and the exact phrase
 each tag reads is `TAGS` in `tools/build_voices_db.py`).
 
 **Sydney's `category`** is the fine `.docx` category; `notes` starts with the CSV's coarser reuse

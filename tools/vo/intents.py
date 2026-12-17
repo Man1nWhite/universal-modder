@@ -11,12 +11,12 @@
 * **Sydney** — a per-category mapping (`SYDNEY_CATEGORY_INTENTS`) from her free-text `.docx`
   labels (`Follow (C)`, `Sniper (C)`, `Inspire?`, `Upstairs Direction`, …) to the same tokens.
   Slots a pack ships but Sydney does not cover keep her label unmapped and blank.
-* **Hoxton / Clover** — no categories upstream, so `unclassified` (D161): `intent` is a total
-  column, and the token says "upstream gives no category at all" rather than leaving a cell that
-  reads as "not decided yet".
+* **Hoxton / Clover** — no categories upstream, so *the line itself* is read (D165): a token from
+  `tools/vo/readings.py` when the English says what the take does, else `unclassified` with the
+  reason. (`unclassified` was the answer to every such row from D161 until that pass.)
 
-The list is closed on purpose: `tests/test_intent_vocabulary.py` pins it, so a new slot
-cannot quietly invent a 28th spelling.
+The list is closed on purpose: `tests/test_intent_vocabulary.py` and `tests/test_intent_readings.py`
+pin it, so a new slot cannot quietly invent a 35th spelling, and a new reading cannot invent a token.
 """
 from __future__ import annotations
 
@@ -29,10 +29,13 @@ INTENTS: dict[str, str] = {
     "assault_state": "An assault wave when the take does not say which end",
     "call_teammate": "Calling a teammate by name or a generic \"hey, you\"",
     "caution": "Warn of danger nearby, or to hold back",
+    "celebrate": "A cheer at a kill, a save or a lucky break — not the heist-end line",
     "cuffed_help": "Asking for help while handcuffed",
     "curse": "Frustration at a setback",
     "deploy_equip": "Dropping or deploying equipment",
     "downed_help": "Asking for a revive or backup while down, or telling the crew what to do",
+    "found_item": "Announcing one of the objective items the crew was sent to find "
+                  "(`Here's one`) — the v05/v06 find family, neither take claimed",
     "inspire": "Urging the crew on — move, hurry, or keep fighting",
     "inspire_revive": "The Inspire surge on a downed teammate: get up, or hold on",
     "intimidate_civilian": "Ordering civilians to stay down, move or talk",
@@ -49,10 +52,13 @@ INTENTS: dict[str, str] = {
     "reviving": "Actually reviving a teammate",
     "spot_comment": "A comment about a place or thing seen",
     "squad_move": "Directing the crew's movement",
+    "taunt": "Gloating at the enemy or the crew's luck — the sheet's `g90 Taunt`, which only "
+             "fires once the heist is loud",
     "throwable": "Throwing or announcing a grenade",
     "victory": "A heist-end line",
     "watch_civs": "Watching or managing civilians",
-    "unclassified": "Upstream gives no category at all (not \"we have not decided\")",
+    "unclassified": "No category upstream and the line itself cannot be read — the reason is in "
+                    "`notes` (not \"we have not decided\")",
 }
 
 #: The mission/callout slot -> token table (D146): Hila's `robbers_mission_gen` bank and Rust's
