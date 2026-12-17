@@ -25,6 +25,19 @@ gives that event — not against the slot's name and not against English vocabul
 - **Geralt kills by insult, not by name** in four takes — recorded, not hidden.
 - **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs
   found-another, keycard found/picked/needed, search vs search-the-place vs find-him.
+- **Every bank is read, not only the first** (D159). Hila's mission bank is a second
+  recording of `49` positions — the SWAT van, all three keycard positions — and
+  reading only `regular_vox` left every one of them with no line at all. Arivus's takes
+  (`hoxton_takes`) and Sydney's wording on the same token (`sydney_same_intent`, first
+  six lines and a count) were missing the same way.
+- **A mission position is named, not routed** (D160). The sheet gives no event for the
+  mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done`
+  and `26` more read as event-less for no better reason than that. Each now carries the
+  vanilla event it stands in for — `v10 Found a Keycard (See)`, `v27 There are cops in
+  the vents`, `v23 The Drill is done` — taken from the ids the vocabulary's comments
+  already name. That is a correspondence, not a route: nothing redirects these slots by
+  event, and a position is left blank rather than guessed when the sheet has no event
+  that means the same thing.
 - **Six tokens are Sydney's alone** (`assault_advice`, `assault_start`,
   `mission_comp_jam`, `mission_explosion`, `mission_question`, `unclassified`): no pack
   slot carries them, so each gets its own row with her takes attached by intent.

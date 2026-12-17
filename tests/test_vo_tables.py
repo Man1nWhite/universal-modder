@@ -153,7 +153,8 @@ def test_the_derived_cells_are_fresh_and_in_vocab():
     assert any("stale derived cell" in e for e in validate_rows([broken], name=VOICES.name))
     # `review` is terse: nothing actionable, nothing written
     reviews = [r["review"] for r in rows if r["review"]]
-    assert len(reviews) == 503
+    # D161/D162: the 99 mission-bank lines that name nothing carry the `unclassified` tag
+    assert len(reviews) == 602
     assert max(len(r) for r in reviews) <= 90
     assert all(r["review"] and r["status"] in VALID_STATUSES for r in rows if r["review"])
 
@@ -445,7 +446,8 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     unclassified = [r for r in hoxton_rv if not r["category"].strip()]
     assert len(classified) >= 1540  # vast majority classified/linked to Arivus slots
     assert len(unclassified) <= 10  # only genuinely ambiguous/garbled lines left unclassified
-    assert all(not r["intent"] for r in unclassified)
+    # D161: a row with no category says `unclassified`, it is not left empty
+    assert all(r["intent"] == "unclassified" for r in unclassified)
     assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
     # archive-bank id rows: the original Clover/Hoxton archive rows (not the converted regular_vox ids)
     archive_lines = [r for r in hc if r["kind"] == "id" and r["ref"]]

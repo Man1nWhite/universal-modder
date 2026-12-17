@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """One-command quality gate for voice_lines_vox/.
 
-Runs the structural ledger validator, the intent-audit freshness check, and (when
-pytest is installed) the VO pytest suite. Exits non-zero on any failure.
+Runs the structural ledger validator, the intent-token check, the mission-line reading, the
+intent-audit freshness check and (when pytest is installed) the VO pytest suite. Exits
+non-zero on any failure.
 
     python3 tools/check_voice_lines.py
-    python3 tools/check_voice_lines.py --no-pytest   # ledger + audit only
+    python3 tools/check_voice_lines.py --no-pytest   # ledgers + generated tables only
 """
 from __future__ import annotations
 
@@ -45,18 +46,23 @@ def check_ledgers() -> int:
     return 0
 
 
-def check_intent_audit() -> int:
-    cmd = [sys.executable, str(ROOT / "tools" / "audit_intents.py"), "--check"]
+def _stage(label: str, *argv: str) -> int:
+    """Run one generated-table gate as a subprocess and report it on one line."""
+    cmd = [sys.executable, str(ROOT / "tools" / argv[0]), *argv[1:]]
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
     out = (proc.stdout + proc.stderr).strip()
     if proc.returncode == 0:
-        print(f"OK    intent_audit ({out or 'up to date'})")
+        print(f"OK    {label} ({out or 'up to date'})")
         return 0
-    print(f"FAIL  intent_audit (exit {proc.returncode})")
+    print(f"FAIL  {label} (exit {proc.returncode})")
     if out:
         for line in out.splitlines()[:20]:
             print(f"  {line}")
     return 1
+
+
+def check_intent_audit() -> int:
+    return _stage("intent_audit", "audit_intents.py", "--check")
 
 
 def check_pytest(pytest_args: list[str]) -> int:
@@ -75,6 +81,10 @@ def main(argv: list[str] | None = None) -> int:
     rc = 0
     print("== ledger validation ==")
     rc |= check_ledgers()
+    print("\n== intent tokens ==")
+    rc |= _stage("intent tokens", "fill_unclassified.py", "--check")
+    print("\n== mission lines ==")
+    rc |= _stage("mission lines", "classify_mission_lines.py", "--check")
     print("\n== intent audit ==")
     rc |= check_intent_audit()
 

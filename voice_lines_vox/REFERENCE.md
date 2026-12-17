@@ -255,6 +255,27 @@ table.
   (`tools/vo/ledger.py`). `python3 tools/vo/ledger.py --refresh` recomputes them after an edit;
   `--check` fails on a stale cell rather than letting two sources disagree.
 
+**Intent rules (D159–D162).**
+
+- `intent` is **total**: a row with no upstream category says `unclassified` (the vocabulary's own
+  token for "upstream gives no category at all"), never an empty cell, and a row with a category
+  may not carry `unclassified`. `python3 tools/fill_unclassified.py --check` enforces it, the
+  validator rejects both mistakes, and `tools/check_voice_lines.py` runs the check as the
+  `intent tokens` stage.
+- The mission bank's category-less lines are **read, not guessed**: `tools/classify_mission_lines.py`
+  matches each English line against an ordered rules table (plus exact-line exceptions) and sets
+  `category` to the position the line answers and `intent` to that slot's own token — 556 of 655
+  rows classified, the 99 that name nothing left `unclassified`. `--check` re-derives the whole
+  reading (the `mission lines` stage of the gate). Only Clover's, Arivus's and Geralt's mission
+  banks are read; Sydney's bank stays as the ledgers carry it.
+- The intent audit (`intent_audit.csv`, D147/D159/D160) reads every bank that voices a position:
+  `hila_takes` across both of her banks, `hoxton_takes` (Arivus take rows and id pools split into
+  lines), `rust_takes`, `sydney_same_intent` (her sheet wording, six lines and a count). Its
+  `event_ids` column is the per-id events ∪ the slot's own events ∪ `MISSION_SLOT_EVENTS` — the
+  correspondence a `mission.*` position stands in for, stated from the vocabulary's own comments.
+  That is a correspondence, not a route: nothing redirects by it, and a position stays blank where
+  the sheet has no event that means the same thing.
+
 **`voices.csv` columns** (20 operational, in agent order, plus `row_id` last):
 
 - 1–8 identity/decisions: `heister`, `bank`, `stream_id`, `intent`, `category`, `status`,
