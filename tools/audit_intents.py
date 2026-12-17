@@ -101,8 +101,10 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "callout.found_another": ("match", "v06 'Found another one' — kept distinct from v04 'Found it'"),
     "callout.find_him": ("match", "v41 'C'mon find him' — kept distinct from v39 'Find the target'"),
     "callout.search_place": ("match", "v38 'Search the place' — kept distinct from v44 'Keep looking'"),
-    "mission.keycard_needed": ("match", "'Get the keycard!' is a need, not a find: split from "
-                                        "`mission_keycard_found`"),
+    # the D147 split's slot is `mission.oneoff_get_keycard`; keyed on `mission.keycard_needed` the
+    # note named a slot no row carries, so it never landed in the table
+    "mission.oneoff_get_keycard": ("match", "'Get the keycard!' is a need, not a find: split from "
+                                            "`mission_keycard_found`"),
 }
 
 #: takes that need a word, keyed by (heister, slot, the line). Everything else is `match`.
@@ -279,6 +281,45 @@ def build() -> list[dict[str, str]]:
             "verdict": verdict,
             "note": note,
         })
+
+    # A declared intent with no position is a hole a reader cannot see (D163). Sydney's `.docx`
+    # labels are not slots — `Assault Advice`, `Hack Stopped`, `Objective Explosion?` — so the
+    # tokens only she speaks had no row at all; each gets one, named after the token, with her
+    # takes attached by intent. `unclassified` is the same thing for "no category anywhere".
+    covered = {row["intent"] for row in out}
+    carried = {r["intent"] for r in hila + hoxton + rust + sydney if r["intent"]}
+    for token in sorted(carried - covered):
+        s_ = [r for r in sydney if r["intent"] == token]
+        other = [r for r in hila + hoxton + rust if r["intent"] == token]
+        events = sorted({e for r in s_ + other
+                         for e in (r["event_ids"] + "|" + r["slot_event_ids"]).split("|") if e})
+        names = " / ".join(f"{e} {sheet[e]}" for e in events if e in sheet)
+        labels = sorted({(r["category"] or "").strip() for r in s_ + other} - {""})
+        if token == "unclassified":
+            note = ("no upstream category at all: the ids the community sheet and the `.docx` both "
+                    f"leave blank ({len(s_)} Sydney rows{', ' + str(len(other)) + ' elsewhere' if other else ''})")
+        else:
+            shown = ", ".join(f"`{c}`" for c in labels[:3])
+            note = (f"Sydney-only token: no pack slot carries it — her `.docx` label"
+                    f"{'s' if len(labels) > 1 else ''} {shown} say it, so her takes attach by intent")
+        out.append({
+            "slot": token,
+            "intent": token,
+            "intent_gloss": gloss.get(token, ""),
+            "event_ids": "|".join(events),
+            "sheet_event_names": names,
+            "en_reference": english(s_) or english(other),
+            # no pack slot carries the token, so there is no take row to read: these are the
+            # lines of whatever rows do carry it, six of them and a count so the cell stays read
+            "hila_takes": takes([r for r in other if r["heister"] == "Hila"], lambda r: True, limit=6),
+            "hila_mission_takes": "",
+            "hoxton_takes": takes([r for r in other if r["heister"] == "Hoxton"], lambda r: True, limit=6),
+            "rust_takes": takes([r for r in other if r["heister"] == "Rust"], lambda r: True, limit=6),
+            "sydney_same_intent": takes(s_, lambda r: True, column="community_line", limit=6),
+            "verdict": "match",
+            "note": note,
+        })
+    out.sort(key=lambda r: r["slot"])
     return out
 
 
@@ -289,12 +330,15 @@ def write(rows: list[dict[str, str]]) -> None:
         w.writeheader()
         w.writerows(rows)
 
-    flagged = [r for r in rows if r["verdict"] != "match"]
+    # a note is a finding even when the verdict stayed `match` (the SWAT van's own note, the
+    # `Get the keycard!` split, the Sydney-only tokens): the summary must not hide it
+    flagged = [r for r in rows if r["verdict"] != "match" or r["note"]]
     shared = [r for r in rows if r["hila_takes"] and r["rust_takes"]]
     mission = [r for r in rows if r["hila_mission_takes"]]
     arivus = [r for r in rows if r["hoxton_takes"]]
     sydney = [r for r in rows if r["sydney_same_intent"]]
     eventless = [r for r in rows if not r["event_ids"]]
+    token_rows = [r for r in rows if r["slot"] == r["intent"]]  # the D163 token-only positions
     md = [
         "# Intent audit: every pack slot read against its event",
         "",
@@ -330,34 +374,42 @@ def write(rows: list[dict[str, str]]) -> None:
         "  the same token (`sydney_same_intent`, first six lines and a count) were missing the same way.",
         "- **A mission position is named, not routed** (D160). The sheet gives no event for the",
         "  mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done` and",
-        f"  `{len(MISSION_SLOT_EVENTS) - 2}` more read as event-less for no better reason than that.",
+        f"  {len(MISSION_SLOT_EVENTS) - 2} more read as event-less for no better reason than that.",
         "  Each now carries the vanilla event it stands in for — `v10 Found a Keycard (See)`,",
         "  `v27 There are cops in the vents`, `v23 The Drill is done`, the SWAT van's own `p42 Swat",
         "  insertion` — taken from the ids the vocabulary's comments already name. That is a",
         "  correspondence, not a route: nothing redirects these slots by event, and a position is",
         "  left blank rather than guessed when the sheet has no event that means the same thing.",
+        "- **Every declared intent has a position** (D163). The tokens no pack slot carries are",
+        "  Sydney's alone — `assault_advice`, `assault_start`, `mission_civ_sit`, `mission_comp_jam`,",
+        "  `mission_drill_jam`, `mission_explosion`, `mission_hero_chopper`, `mission_question` — and",
+        "  `unclassified`. They appeared in no row at all, and a token with no row is a hole a reader",
+        "  cannot see; each now has a row named after the token, with her takes attached by intent.",
         "",
         "## The numbers",
         "",
-        f"- `{len(rows)}` slots read; `{len(shared)}` voiced by **both** Miranda and Geralt;",
+        f"- `{len(rows)}` positions read: `{len(shared)}` voiced by **both** Miranda and Geralt,",
         f"  `{len(mission)}` by Miranda's mission bank, `{len(arivus)}` by Arivus over Hoxton,",
-        f"  `{len(sydney)}` by Sydney on the same token.",
-        f"- `{len(eventless)}` positions still carry no event. `{len(MISSION_SLOT_EVENTS)}` mission",
-        "  positions now name the vanilla event they stand in for (a correspondence read off the",
-        "  vocabulary, not a route: the mission bank's ids are not in the sheet), so what remains is",
-        "  the positions where the sheet has no event that means the same thing — `mission.got_one`",
-        "  \"Got one!\", `mission.arrived` against v26's `callout.escape`, `mission.keycard_needed`",
-        "  against v11's pickup — plus the two slots that are not in the sheet at all, `cop.drop` and",
-        "  `civ.nophone`. Nothing is invented to fill those.",
-        f"- `{len(rows) - len(flagged)}` slots `match`; `{len(flagged)}` carry a note:",
+        f"  `{len(sydney)}` by Sydney on the same token, and `{len(token_rows)}` token-only positions",
+        "  that no slot carries (D163).",
+        f"- `{len(rows) - len(eventless)}` positions name a sheet event; `{len(MISSION_SLOT_EVENTS)}` of",
+        "  those are mission positions whose ids are not in the sheet, so the event is the one they",
+        "  stand in for (D160) — a correspondence, not a route.",
+        f"- `{len(eventless)}` positions carry no event: `{len(token_rows)}` token-only rows, which no",
+        "  event reaches at all, and the positions where the sheet has no event that means the same",
+        "  thing — `mission.got_one` \"Got one!\", `mission.arrived` against v26's `callout.escape`,",
+        "  `mission.oneoff_get_keycard` against v11's pickup — plus `cop.drop` and `civ.nophone`, which",
+        "  are not in the sheet at all. Nothing is invented to fill those.",
+        f"- `{len(rows) - len(flagged)}` slots `match` with nothing to add; `{len(flagged)}` carry a",
+        "  verdict or a note:",
         "",
         "| slot | intent | verdict | note |",
         "| --- | --- | --- | --- |",
     ]
     for r in flagged:
         md.append(f"| `{r['slot']}` | `{r['intent']}` | {r['verdict']} | {r['note']} |")
-    md += ["", "The per-take verdicts are in `intent_audit.csv`; only takes that are *not* `match`",
-           "are named there, so anything unlisted was read and passed.", ""]
+    md += ["", "The per-take verdicts are in `intent_audit.csv`, where every position is a row; this",
+           "table shows only the rows a reader should stop on.", ""]
     OUT_MD.write_text("\n".join(md), encoding="utf-8")
 
 

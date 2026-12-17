@@ -420,10 +420,10 @@ def test_the_audit_reads_every_bank_that_voices_a_position():
     assert rows["mission.keycard_found"]["hila_mission_takes"] == "Got the keycard!"
     assert rows["mission.keycard_worked"]["hila_mission_takes"] == "Keycard worked!"
     assert rows["mission.oneoff_get_keycard"]["hila_mission_takes"] == "Get the keycard!"
-    # every bank is read: 49 mission positions, 79 Arivus positions, 108 tokens Sydney shares
+    # every bank is read: 49 mission positions, 83 Arivus positions, 117 tokens Sydney shares
     assert sum(1 for r in rows.values() if r["hila_mission_takes"]) == 49
-    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 79
-    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 108
+    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 83
+    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 117
     assert rows["callout.key_found"]["hoxton_takes"] == "Нашли карту. | Нашёл карту."
     assert rows["mission.swat_van"]["sydney_same_intent"].startswith("We got a SWAT van incoming.")
     # a many-take reference bank stays readable: six lines and a count, never the whole set
@@ -436,14 +436,14 @@ def test_the_audit_reads_every_bank_that_voices_a_position():
     # events are the per-id ones *and* the slot's own: seven slots stopped looking event-less
     assert rows["drop.body"]["event_ids"] == "s13"
     assert "s32x_sin" in rows["civ.ties"]["event_ids"]
-    assert sum(1 for r in rows.values() if r["event_ids"]) == 138
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 139
 
 
 def test_a_mission_position_names_the_event_it_stands_in_for():
     """D160: a mission slot is *named*, not routed, so its event column read as blank.
 
     Miranda's mission ids are not in the reference sheet, so no ledger row carries an event id for
-    a `mission.*` slot and 38 of the 152 positions looked event-less for that reason alone — the
+    a `mission.*` slot and 38 of the positions looked event-less for that reason alone — the
     SWAT van's neighbours, all three keycard positions, the vents and the drill among them. The
     event each one stands in for is the one the vocabulary's own comment quotes; the audit now says
     so, and says nothing where the sheet has no event that means the same thing.
@@ -462,9 +462,9 @@ def test_a_mission_position_names_the_event_it_stands_in_for():
     assert rows["mission.vents"]["sheet_event_names"].endswith("There are cops in the vents")
     assert rows["mission.drill_done"]["event_ids"] == "v23"
     assert rows["mission.crowbar"]["event_ids"] == "v57"
-    # 138 of 152 positions name a sheet event; the rest are where nothing means the same thing
-    assert len(rows) == 152
-    assert sum(1 for r in rows.values() if r["event_ids"]) == 138
+    # 138 positions name a sheet event; the rest are where nothing means the same thing
+    assert len(rows) == 161
+    assert sum(1 for r in rows.values() if r["event_ids"]) == 139
     eventless = {s for s, r in rows.items() if not r["event_ids"]}
     assert {"cop.drop", "civ.nophone", "mission.got_one", "mission.arrived",
             "mission.oneoff_get_keycard", "mission.back_to_work"} <= eventless
@@ -487,6 +487,41 @@ def test_a_mission_position_names_the_event_it_stands_in_for():
     for slot, token in MISSION_SLOT_EVENTS.items():
         for e in token.split("|"):
             assert len(by_event[e]) == 1, (e, sorted(by_event[e]))
+
+
+def test_every_declared_intent_has_a_position():
+    """D163: a token with no row is a hole — the reader cannot tell "no position" from "not looked".
+
+    Sydney's `.docx` labels are not slots (`Assault Advice`, `Hack Stopped`, `Objective Explosion?`),
+    so the tokens only she and a few event-keyed Arivus ids carry had no row in the table at all:
+    nine of them, `unclassified` included. Each now has a position named after the token, with her
+    takes attached by intent and a note saying why it has no slot. The summary also lists a row when
+    it has a note, not only when the verdict is not `match` — the SWAT van's own note and the
+    `Get the keycard!` split used to be invisible in the readable table.
+    """
+    rows = {r["slot"]: r for r in csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8"))}
+    # every declared intent exists as a position, and nothing invents a token the vocabulary lacks
+    assert {r["intent"] for r in rows.values()} == set(all_tokens())
+    tokens = ("assault_advice", "assault_start", "mission_civ_sit", "mission_comp_jam",
+              "mission_drill_jam", "mission_explosion", "mission_hero_chopper",
+              "mission_question", "unclassified")
+    for token in tokens:
+        row = rows[token]
+        assert row["slot"] == row["intent"] == token, token
+        assert row["intent_gloss"].strip(), token          # the vocabulary still explains it
+        assert row["note"].strip(), token                  # and the row says why it is not a slot
+        assert row["sydney_same_intent"], token            # her takes are what the token is spoken by
+    assert "no upstream category" in rows["unclassified"]["note"]
+    assert "Sydney-only token" in rows["assault_start"]["note"]
+    # the vanilla ids that also carry a token show their lines (no take row exists for them)
+    assert "SWAT chopper incoming" in rows["mission_hero_chopper"]["hoxton_takes"]
+    assert "SWAT chopper incoming" in rows["mission_hero_chopper"]["sydney_same_intent"]
+    # no position is line-less, and the summary shows the findings that used to be hidden
+    voices = ("hila_takes", "hila_mission_takes", "hoxton_takes", "rust_takes", "sydney_same_intent")
+    assert not [s for s, r in rows.items() if not any(r[c] for c in voices)]
+    md = (VOX / "intent_audit.md").read_text(encoding="utf-8")
+    markdown = {m.group(1) for m in re.finditer(r"\| `([^`]+)` \| `", md)}
+    assert {"mission.swat_van", "mission.oneoff_get_keycard", "assault_start"} <= markdown
 
 
 def test_the_audit_table_is_generated_and_current():

@@ -79,6 +79,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D160](#d160--a-mission-position-names-the-event-it-stands-in-for) — a mission position states the vanilla event it stands in for, so the event column stops reading blank
 , [D161](#d161--a-row-with-no-upstream-category-says-unclassified) — `intent` is a total column: no category upstream is `unclassified`, never an empty cell
 , [D162](#d162--the-mission-banks-lines-name-the-position-they-answer) — 555 of the mission bank's 655 vanilla lines are read into the position they answer
+, [D163](#d163--every-declared-intent-has-a-position) — the audit gains a row for each token no slot carries, so the vocabulary is covered both ways
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5901,3 +5902,51 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tools/check_voice_lines.py`, `voices.csv`, §4 of `voice_lines_vox/REFERENCE.md`.
 - **Status:** ledgers, the readable view, the audit and the two Arivus archives regenerated, gated
   and green (`make green` 10 of 11 — the pre-existing `types` stage).
+
+### D163 — Every declared intent has a position
+
+- **Decided:** 2026-12-16, by the user: "Cherry pick good ideas from
+  `arena/30ace280-universal-modder`." That branch is one commit on the same base (`1396e1b`, its own
+  D158) that replaces the five ledgers with `voices.csv` + `voice_details.csv` — the two-file split
+  this branch rejected on the user's own instruction ("one file") — but its intent audit has ideas
+  that fit here unchanged.
+- **Decision.** Three ideas are ported, one at a time; the rest of that branch stays there.
+  1. **A token with no row is a hole** (their word). Measured here: nine declared tokens were in no
+     audit row — `assault_advice`, `assault_start`, `mission_civ_sit`, `mission_comp_jam`,
+     `mission_drill_jam`, `mission_explosion`, `mission_hero_chopper`, `mission_question` and
+     `unclassified`. They are not unused: Sydney's free-text labels carry the first eight
+     (`Assault Advice`, `Hack Stopped`, `Objective Explosion?`, `Sitting Taxman In Chair…`,
+     `Wick Hostages on Bank Job`, `Helicopter Inbound`) and Arivus's event-keyed ids carry three of
+     them too (`v58`, `p10`, `p41`), while `unclassified` is 207 rows. Each now has a position named
+     after the token, with her takes attached by intent, the other packs' lines where they exist
+     (six and a count), and a note that says why it has no slot. The table is `152 → 161` rows, and
+     the set of intents it carries is now exactly `all_tokens()`.
+  2. **A dead note is worse than no note.** `SLOT_NOTES` keyed the "Get the keycard! is a need, not a
+     find" note on `mission.keycard_needed`, a slot name no row carries, so the note never landed on
+     `mission.oneoff_get_keycard` — the D147 split's own finding was invisible in the table it
+     explains. Re-keyed.
+  3. **A finding is a note, not only a bad verdict.** The markdown summary filtered on
+     `verdict != "match"`, so every note attached to a passing slot (the SWAT van's own, the
+     keycard split, the token rows) was hidden from the readable table. The summary now lists a row
+     if it carries a note, and says so in its own words.
+- **Measured.** `161` positions, `139` naming a sheet event, `83` with Arivus lines, `117` with
+  Sydney's, `69` voiced by both packs, `31` carrying a finding, none line-less; `--check` reports the
+  tracked table up to date and `tools/check_voice_lines.py` passes its five stages.
+- **Not ported, and why.**
+  1. **The two-file split and the deleted ledgers.** The user's standing instruction is one file and
+     the ledgers stay the build input (D157/D158); their `read_ledger` join is a different design
+     for a different decision.
+  2. **Raw-event positions for Arivus's 21 event-keyed ids.** Their audit makes `p42`, `v05` rows;
+     here the event already rides on the slot it belongs to (`mission.swat_van` carries `p42`), and a
+     row with no take and no line is not a position (D159).
+  3. **Hoxton's id pools as take lines** (`pool_takes`). D159 reads Arivus's take rows on purpose:
+     on `inspire.move`, `inspire.run` and `move.go` the id pool quotes a neighbouring slot's take.
+  4. **A rewritten `voices.csv` contract** (their 21/36-column pair, `redirect_to`, an eight-value
+     status). The readable view here is 14 columns and its status vocabulary is nine values that
+     each already say how a row ships; adopting theirs would be a redesign, not a good idea to pick
+     up in passing.
+- **Held to:** `tests/test_intent_vocabulary.py` (`test_every_declared_intent_has_a_position`, and
+  D159/D160's counts moved to 161 / 83 / 117 / 139), `tools/audit_intents.py --check`,
+  `voice_lines_vox/intent_audit.{csv,md}`, `tools/check_voice_lines.py`, §4 of
+  `voice_lines_vox/REFERENCE.md`, the files table in `README.md`.
+- **Status:** regenerated, gated and green; no ledger or pack bytes change.
