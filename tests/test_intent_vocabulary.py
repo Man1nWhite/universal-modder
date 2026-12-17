@@ -36,16 +36,17 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.intents import (all_tokens, MISSION_INTENTS, MISSION_GLOSS,  # noqa: E402
                         token_for_sydney_category, token_for_sydney_mission_category)
 
-LEDGERS = ("clover", "hila", "hoxton", "rust", "sydney")
+HEISTERS = ("clover", "hila", "hoxton", "rust", "sydney")
 
 
 def _rows(name: str) -> list[dict]:
-    with (VOX / f"big_table_{name}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """One heister's rows of the one voice table (`voices.csv`, D164)."""
+    with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
+        return [r for r in csv.DictReader(f) if r["heister"].casefold() == name]
 
 
 def _all() -> list[dict]:
-    return [r for name in LEDGERS for r in _rows(name)]
+    return [r for name in HEISTERS for r in _rows(name)]
 
 
 def test_the_vocabulary_is_closed_and_described():
@@ -184,7 +185,7 @@ def test_the_mission_bank_lines_answer_the_position_they_name():
     # (Arivus's mission ids are event-keyed, so this covers the incursion family) — 567 pairs, 0
     # disagreements
     event_cats: dict[str, set[str]] = defaultdict(set)
-    for h in LEDGERS:
+    for h in HEISTERS:
         for r in _rows(h):
             for e in r["event_ids"].split("|"):
                 if e and r["category"]:

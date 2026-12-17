@@ -1,71 +1,44 @@
 #!/usr/bin/env python3
-"""Write `voice_lines_vox/voices.csv`: one readable row per ledger row, all five heisters in one file.
+"""Keep the derived cells of `voice_lines_vox/voices.csv` honest (D164).
 
-The five per-heister ledgers (`voice_lines_vox/big_table_<heister>.csv`) are the build input and
-stay authoritative (D151/D152/D157): 49 columns, one row per (bank, id), every take, trim, route
-and note. That is what the pack builders read and what the schema tests pin — and it is not a
-database a person can browse: fifteen columns are blank on any given row, the same fact appears in
-`state`, `route` and three note columns, and the interesting wording sits at the far right.
+`voices.csv` is the one voice table: `tools/vo/ledger.py` owns the schema and the builders read
+it directly. Five of its columns are *derived* — nobody types them, this tool recomputes them
+from the row itself:
 
-This tool compacts the five ledgers into one tracked table a person can read and grep:
+* **`key`** — the numeric stream id on an `id` row, `heister:bank:kind:category:take_index` on a
+  take row, so a row can be named, cited and joined without reading the whole width;
+* **`line`** — the words that play: the pack's line when the row ships, else the English reading;
+* **`en`** — the English reading of the row's own audio (the Whisper draft, else the cut line);
+* **`status`** — the row's `state` normalized to nine values, because four states say the same
+  thing two ways (`recorded (stream take pool)` and `recorded (id-keyed bank; the ids carry it)`
+  are both `recorded`; the two `.stream` states are both `shipped_stream` — the `bank` column
+  already tells a mission bank from a regular one);
+* **`source`** — the one file the row's audio comes from;
+* **`review`** — the provenance and QA flags the row states in prose, as space-free tags sorted
+  and `,`-joined. `TAGS` below is the closed set and each tag names the exact phrase or state it
+  reads, so the summary cannot drift into opinion.
 
-* **one file, all rows** — 6,042 `id` rows and 452 `slot`/`callout` take rows, Clover and Sydney
-  included and marked `reference` (they have no pack);
-* **a `key` column** — the numeric stream id on an `id` row, `heister:bank:kind:category:take_index`
-  on a take row, so a row can be named, cited and joined without reading the whole width;
-* **short readable columns** — the words that play, the English reading, the normalized status, the
-  route, the events, the Whisper verdict, the QA flags and the one file the audio comes from;
-* **normalized `status`** — the ledger's thirteen `state` values collapse to nine, because four of
-  them say the same thing two ways (`recorded (stream take pool)` and `recorded (id-keyed bank; the
-  ids carry it)` are both `recorded`; the two `.stream` states are both `shipped_stream` — the `bank`
-  column already tells a mission bank from a regular one);
-* **a terse `review` column** — the provenance and QA flags the ledgers state in prose, as
-  space-free tags, sorted, `,`-joined. `TAGS` below is the closed set and each tag names the exact
-  phrase or state it reads, so the summary cannot drift into opinion.
+Everything else in the file is typed by hand or by the tool that filled it; this tool never
+touches those cells, never reorders rows and never drops one.
 
-Nothing is computed that a ledger row does not say: `line` picks the pack's words when the row
-ships and the English reading when it does not, `en` is the English reading either way, `events`
-is `event_ids` (the events this id reaches) else `slot_event_ids` (the slot's canonical events).
-
-    python3 tools/build_voices_db.py            # rewrite voice_lines_vox/voices.csv
-    python3 tools/build_voices_db.py --check    # exit 1 if the tracked file is stale (CI, `green`)
+    python3 tools/build_voices_db.py            # rewrite the derived cells in place
+    python3 tools/build_voices_db.py --check     # exit 1 if a derived cell is stale (CI, `green`)
 
 `tools/check_voice_lines.py` runs `--check`; `tests/test_voices_db.py` pins the shape, the closed
-vocabularies and the ledger-derived spot checks. The ledgers remain the only build input: no builder,
-test or tool reads this file to decide what a pack contains.
+vocabularies and the derived spot checks.
 """
 from __future__ import annotations
 
-import csv
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
-OUT = VOX / "voices.csv"
 
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import ALL_HEISTERS, read_all_ledgers, route_of  # noqa: E402
-
-#: the compact table's columns, in order. `key` first so `heister` is not the only identity.
-FIELDS = (
-    "key",       # <numeric id> | <heister>:<bank>:<kind>:<category>:<take_index>
-    "heister",   # Clover, Hila, Hoxton, Rust, Sydney
-    "bank",      # soundbanks/streamed/<bank>/
-    "kind",      # id | slot | callout
-    "category",  # the slot the row answers; blank where nothing upstream names one
-    "intent",    # what the line is for (one closed vocabulary, D146/D147)
-    "line",      # the words that play: the pack's line when the row ships, else the English reading
-    "en",        # the English reading of the row's own audio
-    "status",    # normalized `state`: one of STATUS below
-    "route",     # stream | beardlib | hybrid | blank
-    "events",    # event_ids, else the slot's slot_event_ids
-    "verdict",   # the Whisper verdict on the row's take (blank when the row has no take)
-    "review",    # sorted, `,`-joined QA/provenance tags from TAGS
-    "source",    # the file the row's audio comes from, one path
-)
+from vo.ledger import ALL_HEISTERS, DERIVED, FIELDS, read_ledger, voices_path, write_ledger  # noqa: E402
 
 #: `state` -> normalized `status`. Every ledger state maps; a new one must be added here.
 STATUS = {
@@ -212,66 +185,55 @@ def _sort_key(row: dict[str, str]) -> tuple:
             -1, f"{row['category']}:{int(row['take_index']):03d}")
 
 
-def build(ledger_dir: Path = VOX) -> list[dict[str, str]]:
-    """Every ledger row as one compact row, in a stable order."""
-    ledgers = read_all_ledgers(ledger_dir)
+def refresh(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The same rows with the derived cells recomputed — order kept, every other cell untouched."""
     # the take archive each heister's clips cite (`references/voice/<Char>`): data, not a table
     voice_dir: dict[str, str] = {}
-    for heister, rows in ledgers.items():
-        for row in rows:
-            if row["source_file"] and row["ref"].startswith("references/voice/"):
-                voice_dir.setdefault(heister, row["ref"])
+    for row in rows:
+        if row["source_file"] and row["ref"].startswith("references/voice/"):
+            voice_dir.setdefault(row["heister"], row["ref"])
 
     out: list[dict[str, str]] = []
-    for heister in ALL_HEISTERS:
-        for row in sorted(ledgers[heister], key=_sort_key):
-            status = STATUS[row["state"]]
-            english = _english(row)
-            take_line = _take_line(row)
-            out.append({
-                "key": _key(row),
-                "heister": heister,
-                "bank": row["bank"],
-                "kind": row["kind"],
-                "category": row["category"],
-                "intent": row["intent"],
-                "line": take_line if status in PLAYS and take_line else english,
-                "en": english,
-                "status": status,
-                "route": route_of(row),
-                "events": row["event_ids"] or row["slot_event_ids"],
-                "verdict": row["verdict"],
-                "review": _review(row),
-                "source": _source(row, voice_dir.get(heister, "")),
-            })
+    for row in rows:
+        status = STATUS[row["state"]]
+        english = _english(row)
+        take_line = _take_line(row)
+        fresh = dict(row)
+        fresh.update({
+            "key": _key(row),
+            "line": take_line if status in PLAYS and take_line else english,
+            "en": english,
+            "status": status,
+            "source": _source(row, voice_dir.get(row["heister"], "")),
+            "review": _review(row),
+        })
+        out.append(fresh)
     return out
 
 
-def write(rows: list[dict[str, str]], path: Path = OUT) -> None:
-    """Emit the table: LF, no BOM, `FIELDS` order — the one writer, so the header cannot drift."""
-    with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n", extrasaction="ignore")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(row)
+def write(rows: list[dict[str, str]], path: Path | None = None) -> None:
+    """Write through the schema owner, so the header order can never drift."""
+    write_ledger(path or voices_path(VOX), rows)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    rows = build()
+    out = voices_path(VOX)
+    rows = read_ledger(out)
+    fresh = refresh(rows)
     if "--check" in args:
-        if not OUT.is_file():
-            print(f"{OUT.name} is missing: run `python3 tools/build_voices_db.py`", file=sys.stderr)
+        stale = [i for i, (a, b) in enumerate(zip(rows, fresh, strict=True))
+                 if any(a[k] != b[k] for k in DERIVED)]
+        if stale:
+            print(f"{out.name}: {len(stale)} row(s) have a stale derived cell: "
+                  f"run `python3 tools/build_voices_db.py`", file=sys.stderr)
+            for i in stale[:10]:
+                print(f"  row {i + 2} ({rows[i]['key']})", file=sys.stderr)
             return 1
-        with OUT.open(newline="", encoding="utf-8") as f:
-            have = list(csv.DictReader(f))
-        if have != rows:
-            print(f"{OUT.name} is stale: run `python3 tools/build_voices_db.py`", file=sys.stderr)
-            return 1
-        print(f"voices: up to date ({len(rows)} rows)")
+        print(f"voices: {len(rows)} rows, derived cells up to date")
         return 0
-    write(rows)
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(rows)} rows, {len(FIELDS)} columns)")
+    write(fresh, out)
+    print(f"wrote {out.relative_to(ROOT)} ({len(fresh)} rows, {len(FIELDS)} columns)")
     return 0
 
 

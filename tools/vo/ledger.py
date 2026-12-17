@@ -1,25 +1,27 @@
-"""The per-heister ledgers are the build input: one row per (bank, id), one line per pack.
+"""`voice_lines_vox/voices.csv` is the one voice table and the only build input (D164).
 
-`voice_lines_vox/big_table_<heister>.csv` is the one tracked ledger per kept heister:
-read back here by the pack builders (`vo.stream`, `vo.beardlib`). It answers,
-for every voice-line id in every bank a pack touches, three questions:
+One row per (bank, id) or per take, every kept heister in one file — it answers, for every
+voice-line id in every bank a pack touches, three questions:
 
 * **what plays** — the take that id deals (`take_index` + `source_file` + `t_start`/`t_end`),
   or that it stays vanilla (`state`), and why;
-* **how it ships** — the route (`route`: `stream` = id-keyed Wwise file,
-  `beardlib` = Ogg + event redirect, `hybrid` = BeardLib fallback for a Vorbis id,
-  blank = nothing ships) plus the BeardLib names (`prefix`, `sound_id`, `group_id`,
-  `ogg_name`) and the `event_ids` the group redirects;
-* **which clip it is** — `intent` + `cut_line` + `category` (the slot), and for a
-  `.stream` id the source `source_file` from the takes table.
+* **how it ships** — the route (`route`: `stream` = id-keyed Wwise file, `beardlib` = Ogg +
+  event redirect, `hybrid` = BeardLib fallback for a Vorbis id, blank = nothing ships) plus the
+  BeardLib names (`prefix`, `sound_id`, `group_id`, `ogg_name`) and the `event_ids` the group
+  redirects;
+* **which clip it is** — `intent` + `cut_line` + `category` (the slot), and for a `.stream` id the
+  source `source_file` from the takes table.
 
-The ledger is deliberately flat and denormalized, and is the **only** build input: the
-take-level metadata a rig needs (the source wording, its ASR evidence, the trim window)
-is carried here too, so nothing reads a takes or cut table to build a
-pack. The five ledgers replaced the per-take `shared/` tables in 2026-12; `shared/` is removed
-and nothing reads it. The community-sheet rows (`kind=sheet`: no audio, no take, no slot —
-the line and the note) moved out of the ledgers into the side file
-`references/sheets/community_inventory.csv`, one row per kept sheet line.
+The first columns are the readable ones (`key`, `kind`, `bank`, `stream_id`, `category`,
+`intent`, `line`, `en`, `status`), then the take and route decisions, then provenance and the
+numbers, far right. `key`, `line`, `en`, `status` and `review` are *derived*: `tools/build_voices_db.py`
+recomputes them (`--check` fails on a stale cell), so no one types them by hand.
+
+The five per-heister `big_table_*.csv` files this replaces are deleted (D164). The table is
+deliberately flat and denormalized: the take-level metadata a rig needs (the source wording, its
+ASR evidence, the trim window) is carried here too, so nothing reads a takes or cut table to build
+a pack. The community-sheet rows (`kind=sheet`: no audio, no take, no slot) live apart in
+`references/sheets/community_inventory.csv`.
 """
 from __future__ import annotations
 
@@ -28,29 +30,32 @@ import sys
 from pathlib import Path
 
 FIELDS = [
-    # --- identity: what the row is ---
-    "heister", "kind", "bank", "stream_id", "category", "intent",
-    # --- the words: what is said (left of the fold, the read) ---
-    "pack_line", "cut_line", "whisper_line", "community_line", "clip_text", "whisper_transcript",
+    # --- identity: what the row is (the readable prefix) ---
+    "heister", "key", "kind", "bank", "stream_id", "category", "intent",
+    # --- the words: what is said (the readable reading first, then its sources) ---
+    "line", "en", "pack_line", "cut_line", "whisper_line", "community_line", "clip_text",
+    "whisper_transcript",
     # --- shipping/binding: where the line goes ---
-    "state", "route", "event_ids", "prefix", "sound_id", "group_id", "ogg_name",
-    "take_index", "left_vanilla", "vorbis",
+    "status", "route", "state", "event_ids", "slot_event_ids",
+    "prefix", "sound_id", "group_id", "ogg_name", "take_index", "left_vanilla", "vorbis",
     # --- decisions: why it is so ---
     "notes", "takes_note", "whisper_note",
     # --- provenance: where the record came from ---
     "ref", "engine", "transcript_bank", "whisper_draft_note", "fmt",
-    "sheet_id", "sheet_text", "named_by", "source_row", "slot_event_ids",
+    "sheet_id", "sheet_text", "named_by", "source_row",
     # --- files + numbers: the evidence, deliberately far right ---
     "source_file", "t_start", "t_end", "duration_s", "verdict",
     "avg_logprob", "no_speech_prob", "audio_duration_s", "rate_hz",
     "uncompressed_bytes", "overlap_with_original", "n_ids", "example_id", "member_path",
+    # --- the derived cells (D158/D164): the readable summary of everything to their left ---
+    "source", "review",
 ]
 
-#: the community-sheet rows moved out of the ledgers into this side file (one row per
-#: kept sheet line): `references/sheets/community_inventory.csv`
-SHEET_FIELDS = ["heister", "bank", "stream_id", "community_line", "sheet_note",
-                "sheet_needs_review"]
+#: the cells `tools/build_voices_db.py` derives; a stale one fails its `--check` (D164)
+DERIVED = ("key", "line", "en", "status", "source", "review")
 
+#: the one table's name and the name the pre-D164 per-heister files had
+VOICES_NAME = "voices.csv"
 
 def folded(row: dict[str, str], label: str) -> str:
     """The `<label>: <value>` segment a dropped column left behind in `notes`.
@@ -128,8 +133,12 @@ VALID_VERDICTS = {
     "DIFFERS", "NO-SPEECH", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
 }
 
-#: the five kept heisters, one ledger each
+#: the five kept heisters, in table order
 ALL_HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
+
+#: which heister's rows a bank holds: only the mission bank is shared, and it is read for Hila
+HEISTER_OF_BANK = {"regular_vox": "Hila", "robbers_mission_gen": "Hila",
+                   "char_rust": "Rust", "char_rust_ids": "Rust", "mission_cuts": "Hila"}
 
 
 def bank_of(bank: str) -> str:
@@ -137,28 +146,44 @@ def bank_of(bank: str) -> str:
     return bank.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
 
 
-#: the heisters whose takes a rig owns (`big_table_<heister>.csv`); the others are references only
-PACK_HEISTERS = ("Hila", "Hoxton", "Rust")
+def voices_path(ledger_dir: Path) -> Path:
+    """The voice table in a directory."""
+    return ledger_dir / VOICES_NAME
 
 
 def read_ledger(path: Path) -> list[dict[str, str]]:
-    """One ledger file, as rows. The header is checked against `FIELDS`."""
+    """The voice table, as rows (every heister). The header is checked against `FIELDS`."""
     if not path.is_file():
-        raise SystemExit(f"missing ledger {path}")
+        raise SystemExit(f"missing voice table {path}")
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         header = list(reader.fieldnames or [])
         rows = list(reader)
     if header != FIELDS:
-        raise SystemExit(f"{path.name}: header is not the ledger schema.\n"
+        raise SystemExit(f"{path.name}: header is not the voice schema.\n"
                          f"  have {header}\n  want {FIELDS}")
     if not rows:
         raise SystemExit(f"{path.name} has no rows")
     return rows
 
 
+def read_heister(heister: str, ledger_dir: Path) -> list[dict[str, str]]:
+    """One heister's rows of the voice table (case-insensitive name)."""
+    rows = read_ledger(voices_path(ledger_dir))
+    want = heister.casefold()
+    mine = [r for r in rows if r["heister"].casefold() == want]
+    if not mine:
+        raise SystemExit(f"{VOICES_NAME} has no {heister} rows")
+    return mine
+
+
+def rows_of(cfg) -> list[dict[str, str]]:
+    """The rows a mod config builds from: the table filtered to the config's heister."""
+    return read_heister(cfg.heister, Path(cfg.ledger_csv).parent)
+
+
 def write_ledger(path: Path, rows: list[dict[str, str]]) -> None:
-    """Re-emit a ledger in `FIELDS` order — the one writer, so the header can never drift."""
+    """Re-emit the table in `FIELDS` order — the one writer, so the header can never drift."""
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n", extrasaction="ignore")
         w.writeheader()
@@ -166,27 +191,12 @@ def write_ledger(path: Path, rows: list[dict[str, str]]) -> None:
             w.writerow({f: r.get(f, "") for f in FIELDS})
 
 
-def ledger_path_for(heister: str, ledger_dir: Path) -> Path:
-    """The ledger file for one heister (case-insensitive name)."""
-    return ledger_dir / f"big_table_{heister.lower()}.csv"
-
-
-def read_heister(heister: str, ledger_dir: Path) -> list[dict[str, str]]:
-    """One heister's ledger rows."""
-    return read_ledger(ledger_path_for(heister, ledger_dir))
-
-
-def read_all(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
-    """Every tracked ledger, keyed by heister."""
-    out: dict[str, list[dict[str, str]]] = {"Hila": [], "Rust": []}
-    for heister in out:
-        out[heister] = read_ledger(ledger_dir / f"big_table_{heister.lower()}.csv")
-    return out
-
-
-def read_all_ledgers(ledger_dir: Path) -> dict[str, list[dict[str, str]]]:
-    """All five kept-heister ledgers, keyed by heister."""
-    return {h: read_heister(h, ledger_dir) for h in ALL_HEISTERS}
+def write_heister(heister: str, rows: list[dict[str, str]], ledger_dir: Path) -> None:
+    """Replace one heister's rows in the table, keeping every other heister's."""
+    path = voices_path(ledger_dir)
+    want = heister.casefold()
+    other = [r for r in read_ledger(path) if r["heister"].casefold() != want]
+    write_ledger(path, other + rows)
 
 
 def route_of(row: dict[str, str]) -> str:
@@ -228,8 +238,9 @@ TAKES_FIELDS["mission_cuts"] = [
     "id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
 
 
-def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]]:
-    """The ledger's rows for one bank, in the retired takes-table shape.
+def as_takes_table(rows: list[dict[str, str]], bank: str,
+                   *, heister: str | None = None) -> list[dict[str, str]]:
+    """One bank's rows in the retired takes-table shape; `heister` defaults to the bank's owner.
 
     D151 dropped `packs/`; this is the projection that keeps the older tooling (the Whisper
     verifier, the schema tests, the mapper) working off the ledger instead.
@@ -242,6 +253,11 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
       the primary table's rows, not the mission table's, so they are left out here (they are the
       rows that carry no `source_row`, i.e. no mission take of their own).
     """
+    owner = heister or HEISTER_OF_BANK.get(bank)
+    if owner:
+        # every heister's rows share the file now: a bank projection is one heister's rows or it
+        # would dedup two heisters' takes of the same slot into one (D164)
+        rows = [r for r in rows if r["heister"] == owner]
     clips = [r for r in rows
              if r.get("bank") == bank and r["kind"] in ("slot", "callout")
              and r.get("state") != "recorded (stream take pool)"]
@@ -273,6 +289,8 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
                 and r["kind"] == "id"]
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
+    # two ids can deal the same take: the first row that deals it answers for it, and the table's
+    # order is fixed (heister, bank, kind, numeric id), so the answer never depends on load order
     for r in projected:
         kind = r["kind"] if r["kind"] in ("slot", "callout") else "slot"
         if (r["category"], r["take_index"], kind) in seen:
@@ -290,35 +308,8 @@ def as_takes_table(rows: list[dict[str, str]], bank: str) -> list[dict[str, str]
             "sound_id": r["sound_id"], "group_id": r["group_id"], "ogg_name": r["ogg_name"],
             "event_ids": r["event_ids"],
         })
-    return out
-
-
-def pack_takes(table_path: Path) -> dict[str, list[dict[str, str]]]:
-    """A takes table as slot -> takes in `take_index` order (the metadata the ledger omits)."""
-    with table_path.open(newline="", encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r.get("slot")]
-    out: dict[str, list[dict[str, str]]] = {}
-    for r in rows:
-        out.setdefault(r["slot"], []).append(r)
-    for slot, takes in out.items():
-        takes.sort(key=lambda t: int(t["take_index"]))
-        if [int(t["take_index"]) for t in takes] != list(range(1, len(takes) + 1)):
-            raise SystemExit(f"{table_path.name}: take_index gap for {slot!r}")
-    return out
-
-
-# ---------------------------------------------------------------------------
-# D151: the ledger carries the take-level metadata, so nothing reads `packs/`
-# ---------------------------------------------------------------------------
-
-#: the first take of a pool states `takes_note` (a BeardLib clip row states its own), so the
-#: pool meta a builder needs is taken from `source_row == "<table>|<slot>|1"`
-def pool_meta(rows: list[dict[str, str]]) -> dict[str, dict[str, str]]:
-    """slot -> its take-1 row, which carries the pool-level columns (`takes_note`, `n_ids`, ...)."""
-    out: dict[str, dict[str, str]] = {}
-    for r in rows:
-        if r.get("take_index") and r["take_index"] == "1" and r.get("category"):
-            out.setdefault(r["category"], r)
+    # stable and independent of the table's row order, which is sorted by numeric id
+    out.sort(key=lambda r: (r["slot"], int(r["take_index"] or 0), r["kind"]))
     return out
 
 
@@ -382,11 +373,6 @@ def pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
         if got != list(range(1, len(takes) + 1)):
             raise SystemExit(f"ledger: take_index gap for {slot!r}: {got}")
     return out
-
-
-def callout_pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
-    """The `kind == slot/callout` rows' pools: BeardLib groups no numeric id reaches."""
-    return pools([r for r in rows if r.get("kind") in ("slot", "callout")])
 
 
 # ---------------------------------------------------------------------------
@@ -595,13 +581,12 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
 
 
 def validate_ledger(path: Path) -> list[str]:
-    """Read and validate one ledger file."""
+    """Read and validate the voice table."""
     try:
         rows = read_ledger(path)
     except SystemExit as e:
         return [str(e)]
     errs = validate_rows(rows, name=path.name)
-    # file-level checks
     with path.open("rb") as f:
         raw = f.read()
     if raw.startswith(b"\xef\xbb\xbf"):
@@ -614,70 +599,36 @@ def validate_ledger(path: Path) -> list[str]:
 
 
 def validate_all(ledger_dir: Path, *, heisters: tuple[str, ...] = ALL_HEISTERS) -> dict[str, list[str]]:
-    """Validate all ledgers; returns {filename: [errors]} for files with errors."""
-    problems: dict[str, list[str]] = {}
-    for h in heisters:
-        path = ledger_path_for(h, ledger_dir)
-        errs = validate_ledger(path)
-        if errs:
-            problems[path.name] = errs
-    return problems
+    """Validate the table; returns {filename: [errors]} when it has any."""
+    path = voices_path(ledger_dir)
+    errs = validate_ledger(path)
+    return {path.name: errs} if errs else {}
 
 
 def _cli(argv: list[str] | None = None) -> int:
     import argparse
-    p = argparse.ArgumentParser(description="Validate voice_lines_vox ledgers.")
-    p.add_argument("--check", action="store_true", help="validate all ledgers (default action)")
+    p = argparse.ArgumentParser(description="Validate voice_lines_vox/voices.csv.")
+    p.add_argument("--check", action="store_true", help="validate the table (default action)")
     p.add_argument("--dir", type=Path, default=Path("voice_lines_vox"),
-                   help="ledger directory (default: voice_lines_vox)")
-    p.add_argument("--heister", action="append", choices=[h.lower() for h in ALL_HEISTERS],
-                   help="validate only this heister (repeatable)")
+                   help="voice table directory (default: voice_lines_vox)")
     args = p.parse_args(argv)
-    heisters = tuple(h.capitalize() for h in args.heister) if args.heister else ALL_HEISTERS
-    # normalize capitalization to match ALL_HEISTERS
-    norm = []
-    for h in heisters:
-        match = next((a for a in ALL_HEISTERS if a.lower() == h.lower()), None)
-        if match is None:
-            print(f"unknown heister: {h}", file=sys.stderr)
-            return 2
-        norm.append(match)
-    heisters = tuple(norm)
-
-    total_rows = 0
-    problems = {}
-    for h in heisters:
-        path = ledger_path_for(h, args.dir)
-        try:
-            rows = read_ledger(path)
-        except SystemExit as exc:
-            problems[path.name] = [str(exc)]
-            print(f"FAIL  {path.name}: {exc}")
-            continue
-        errs = validate_rows(rows, name=path.name)
-        # file-level checks
-        raw = path.read_bytes()
-        if raw.startswith(b"\xef\xbb\xbf"):
-            errs.append(f"{path.name}: UTF-8 BOM")
-        if b"\r" in raw:
-            errs.append(f"{path.name}: contains CR/CRLF line endings")
-        if raw and not raw.endswith(b"\n"):
-            errs.append(f"{path.name}: missing trailing newline")
-        total_rows += len(rows)
-        if errs:
-            problems[path.name] = errs
-            print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for err in errs[:20]:
-                print(f"  - {err}")
-            if len(errs) > 20:
-                print(f"  ... and {len(errs) - 20} more")
-        else:
-            print(f"OK    {path.name} ({len(rows)} rows)")
-
-    if problems:
-        print(f"\n{len(problems)} file(s) failed validation ({total_rows} rows checked).")
+    path = voices_path(args.dir)
+    try:
+        rows = read_ledger(path)
+    except SystemExit as exc:
+        print(f"FAIL  {path.name}: {exc}", file=sys.stderr)
         return 1
-    print(f"\nAll {len(heisters)} ledgers valid ({total_rows} rows).")
+    errs = validate_ledger(path)
+    if errs:
+        print(f"FAIL  {path.name}: {len(errs)} error(s)")
+        for err in errs[:40]:
+            print(f"  - {err}")
+        if len(errs) > 40:
+            print(f"  ... and {len(errs) - 40} more")
+        return 1
+    per = {h: sum(1 for r in rows if r["heister"] == h) for h in ALL_HEISTERS}
+    print("OK    " + path.name + f" ({len(rows)} rows: "
+          + ", ".join(f"{h} {n}" for h, n in per.items()) + ")")
     return 0
 
 

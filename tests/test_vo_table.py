@@ -1,14 +1,15 @@
-"""The per-heister ledgers, one file per kept heister, under `voice_lines_vox/`.
+"""`voice_lines_vox/voices.csv`: the one voice table under `voice_lines_vox/` (D164).
 
-One row per (bank, id) across the five kept heisters (Clover, Hoxton, Hila, Rust, Sydney),
-keyed to the reference archives — the actual source audio under `references/voice/`. Since
-D145 the ledgers are not a report but the **build input**: `tools/vo/ledger.py` reads them
-back and the two pack builders render from them. These tests keep that contract honest:
+One row per (bank, id) or per take, across the five kept heisters (Clover, Hoxton, Hila, Rust,
+Sydney), keyed to the reference archives — the actual source audio under `references/voice/`.
+Since D145 the table is not a report but the **build input**: `tools/vo/ledger.py` reads it back
+and the two pack builders render from it, and since D164 it is one file instead of five
+`big_table_<heister>.csv` files. These tests keep that contract honest:
 
-* the schema, the totals and the one-file-per-heister rule;
+* the schema, the per-heister totals and the one-file rule;
 * every row's route/state/`take_index` agreeing with the packs that ship today (the shipped
   manifests and `main.xml` are the oracle);
-* `kind=clip` rows covering exactly the clips the BeardLib pack ships;
+* `kind=slot`/`callout` rows covering exactly the clips the BeardLib pack ships;
 * the edge cases the owner called out (cop.drop's event-less slot, the 74746923 .docx errata,
   the Hoxton ear-verified lines, the Clover heat-speech summary, the Bonnie/Bodhi rows).
 """
@@ -32,7 +33,7 @@ import sevenzip_pack  # noqa: E402
 #: takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
 EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1514, "Sydney": 1310}
-FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
+VOICES = VOX / "voices.csv"
 BANKS = {
     # `bank` is always the real soundbanks/streamed/ folder: both archives hold
     # robbers_mission_gen ids; the archive a row came from lives in `ref`.
@@ -51,7 +52,7 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def _rows() -> list[dict]:
-    return [r for name in FILES.values() for r in _read_csv(VOX / name)]
+    return _read_csv(VOICES)
 
 
 def _hila() -> list[dict]:
@@ -63,9 +64,8 @@ def _rust() -> list[dict]:
 
 
 def test_schema_totals_and_kinds():
-    for filename in FILES.values():
-        with (VOX / filename).open(newline="", encoding="utf-8") as f:
-            assert list(csv.DictReader(f).fieldnames or []) == FIELDS
+    with VOICES.open(newline="", encoding="utf-8") as f:
+        assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
     assert len(rows) == sum(EXPECTED.values()) == 6494
     for heister, n in EXPECTED.items():
@@ -94,9 +94,11 @@ def test_schema_totals_and_kinds():
         ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
-def test_one_file_per_heister_and_no_combined_ledger():
-    assert not (VOX / "big_table.csv").exists(), "retired combined ledger must not come back"
-    assert {p.name for p in VOX.glob("big_table_*.csv")} == set(FILES.values())
+def test_one_table_and_no_per_heister_ledgers():
+    """D164: the table is `voices.csv`; the five `big_table_*.csv` files and their combined
+    ancestor are gone and must not come back."""
+    assert {p.name for p in VOX.glob("*.csv")} == {"voices.csv", "intent_audit.csv"}
+    assert list(VOX.glob("big_table*.csv")) == []
 
 
 def test_categories_and_lines_match_the_source_tables():

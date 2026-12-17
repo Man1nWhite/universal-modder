@@ -32,7 +32,7 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.intents import MISSION_INTENTS, all_tokens  # noqa: E402
-from vo.ledger import read_ledger, write_ledger  # noqa: E402
+from vo.ledger import read_heister, write_heister  # noqa: E402
 
 BANK = "robbers_mission_gen"
 HEISTERS = ("Clover", "Hoxton", "Rust")
@@ -309,7 +309,7 @@ def slots() -> dict[str, str]:
     """slot -> token, from every ledger row that already has both (the vocabulary's own answer)."""
     out: dict[str, str] = dict(MISSION_INTENTS)
     for h in ("Hila", "Hoxton", "Rust", "Sydney", "Clover"):
-        for r in read_ledger(VOX / f"big_table_{h.lower()}.csv"):
+        for r in read_heister(h, VOX):
             if (r["category"] or "").strip() and (r["intent"] or "").strip():
                 out.setdefault(r["category"].strip(), r["intent"].strip())
     return out
@@ -358,8 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     total = 0
     lines: dict[str, int] = defaultdict(int)
     for h in HEISTERS:
-        path = VOX / f"big_table_{h.lower()}.csv"
-        rows = read_ledger(path)
+        rows = read_heister(h, VOX)
         want, counts = expected(rows, token_of)
         changed = sum(1 for a, b in zip(rows, want) if a["category"] != b["category"])
         total += changed
@@ -371,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
                   f"{len({english(r) for r in want if r['bank'] == BANK and r['category']})} distinct "
                   "lines classified")
         if "--check" not in args and changed:
-            write_ledger(path, want)
+            write_heister(h, want, VOX)
     if "--check" in args:
         if total:
             print(f"{total} mission-bank rows are not classified as the reading says: run "

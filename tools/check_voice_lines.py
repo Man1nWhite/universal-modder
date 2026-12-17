@@ -19,42 +19,36 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import ALL_HEISTERS, read_ledger, validate_rows  # noqa: E402
+from vo.ledger import ALL_HEISTERS, read_ledger, validate_rows, voices_path  # noqa: E402
 
 
 def check_ledgers() -> int:
-    total_rows = 0
-    problems = 0
-    for h in ALL_HEISTERS:
-        path = VOX / f"big_table_{h.lower()}.csv"
-        try:
-            rows = read_ledger(path)
-        except SystemExit as e:
-            print(f"FAIL  {path.name}: {e}")
-            problems += 1
-            continue
-        errs = validate_rows(rows, name=path.name)
-        raw = path.read_bytes()
-        if raw.startswith(b"\xef\xbb\xbf"):
-            errs.append("UTF-8 BOM")
-        if b"\r" in raw:
-            errs.append("contains CR/CRLF line endings")
-        if raw and not raw.endswith(b"\n"):
-            errs.append("missing trailing newline")
-        total_rows += len(rows)
-        if errs:
-            problems += 1
-            print(f"FAIL  {path.name}: {len(errs)} error(s)")
-            for e in errs[:20]:
-                print(f"  - {e}")
-            if len(errs) > 20:
-                print(f"  ... and {len(errs) - 20} more")
-        else:
-            print(f"OK    {path.name} ({len(rows)} rows)")
-    if problems:
-        print(f"ledger validation: {problems} file(s) failed ({total_rows} rows checked)")
+    """The one voice table: schema, hygiene, per-heister row counts (D164)."""
+    path = voices_path(VOX)
+    try:
+        rows = read_ledger(path)
+    except SystemExit as e:
+        print(f"FAIL  {path.name}: {e}")
         return 1
-    print(f"ledger validation: {len(ALL_HEISTERS)} files OK ({total_rows} rows)")
+    errs = validate_rows(rows, name=path.name)
+    raw = path.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        errs.append("UTF-8 BOM")
+    if b"\r" in raw:
+        errs.append("contains CR/CRLF line endings")
+    if raw and not raw.endswith(b"\n"):
+        errs.append("missing trailing newline")
+    if errs:
+        print(f"FAIL  {path.name}: {len(errs)} error(s)")
+        for e in errs[:20]:
+            print(f"  - {e}")
+        if len(errs) > 20:
+            print(f"  ... and {len(errs) - 20} more")
+        print(f"ledger validation: 1 file failed ({len(rows)} rows checked)")
+        return 1
+    per = ", ".join(f"{h} {sum(1 for r in rows if r['heister'] == h)}" for h in ALL_HEISTERS)
+    print(f"OK    {path.name} ({len(rows)} rows: {per})")
+    print(f"ledger validation: 1 file OK ({len(rows)} rows)")
     return 0
 
 
@@ -117,7 +111,7 @@ def check_voices_db() -> int:
 
 
 def check_pytest(pytest_args: list[str]) -> int:
-    cmd = [sys.executable, "-m", "pytest", "tests/test_big_table.py",
+    cmd = [sys.executable, "-m", "pytest", "tests/test_vo_table.py",
            "tests/test_intent_vocabulary.py", "tests/test_vo_schema.py",
            "tests/test_voices_db.py", *pytest_args]
     print(f"run   {' '.join(cmd)}")

@@ -29,7 +29,7 @@ from .takes import parse_splits
 MIRA_DIR = ROOT / "references/voice/Miranda"
 #: auxiliary mission-callout bank (`robbers_mission_gen`, 202 Hila-exclusive IDs). D151: `packs/`
 #: is gone; the ledger carries both banks' takes, told apart by their `bank` column
-LEDGER = ROOT / "voice_lines_vox/big_table_hila.csv"
+LEDGER = ROOT / "voice_lines_vox/voices.csv"
 #: the leftover `hila_slot_pieces.csv` write target (build scratch; nothing tracked)
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
 BARK_MIN = 0.28
@@ -143,7 +143,7 @@ def load_cuts():
     `regular_vox` id rows and projects the columns the fits and tests need:
     `id`, the slot an id answers, and the spoken-line record.
     """
-    rows = ledger.read_ledger(CONFIG.ledger_csv)
+    rows = ledger.rows_of(CONFIG)
     out = []
     for r in rows:
         if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
@@ -174,7 +174,7 @@ def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]
     D151: the takes table is gone, the ledger is the only input. `rows` lets a caller pass the
     subset it already read (a test, or `manifest_rows`), otherwise the whole ledger is read.
     """
-    rows = ledger.read_ledger(CONFIG.ledger_csv) if rows is None else rows
+    rows = ledger.rows_of(CONFIG) if rows is None else rows
     by_slot = ledger.pools([r for r in rows if r["bank"] == ledger.bank_of(CONFIG.bank)])
     for slot, take_list in by_slot.items():
         for row in take_list:
@@ -194,7 +194,7 @@ def load_splits():
     window). Rows without `splits` are treated as one piece by the caller.
     """
     out = {}
-    for r in ledger.read_ledger(CONFIG.ledger_csv):
+    for r in ledger.rows_of(CONFIG):
         splits = (r.get("splits") or "").strip()
         if not splits:
             continue
@@ -423,7 +423,7 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     """
     from . import ledger as _ledger
 
-    rows = _ledger.read_ledger(CONFIG.ledger_csv)
+    rows = _ledger.rows_of(CONFIG)
     # the mission bank's *ids*: its clip rows (D151) are its takes, not ids. The ledger's
     # kind=sheet rows (community sheets whose ids no pack ships) are facts, never ids, so
     # the counts here come from the shipped ids only.
@@ -489,13 +489,13 @@ WHAT IS NOT IN HERE
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
     Without BeardLib, all {n_files} .stream files still play normally.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/big_table_hila.csv`): all {n_slots}
+  * {n_removed} ids answer removed slots (`voice_lines_vox/voices.csv`): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
-  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/big_table_hila.csv`).
+  * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/voices.csv`).
   * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
     {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} via
     {mis_slots} mission-specific slots + {reuse_ids} reusing 8 `regular_vox` slots), and
-    {mis_vanilla} uncovered ids remain vanilla Hila (`big_table_hila.csv`).
+    {mis_vanilla} uncovered ids remain vanilla Hila (`voice_lines_vox/voices.csv`).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
@@ -522,7 +522,7 @@ Source takes: references/voice/Miranda/ — the five recording batches
   (LAWSON, the three 2026-12-05 Mira batches and 2026-12-10) unpacked into one
   folder per character; the archives were deleted 2026-12-13
   (the 866-ME2-ogg provenance archive was deleted 2026-12-11; 0 active ME2 OGGs were shipped)
-Mapping: the per-id ledger voice_lines_vox/big_table_hila.csv (packs/ retired, D151)
+Mapping: the one voice table voice_lines_vox/voices.csv (D164)
 Nothing outside this folder is touched: music, radio, other heisters and all
 vanilla files stay as they are.
 """
@@ -572,8 +572,9 @@ def refresh_pieces(out: Path | None = None) -> int:
 
 CONFIG = StreamMod(
     name="hila",
+    heister="Hila",
     ledger_csv=LEDGER,
-    takes_csv=LEDGER,  # D151: derived — the ledger is the only takes input
+    takes_csv=LEDGER,  # D164: derived — the one voice table is the only takes input
     out_zip=DEFAULT_OUT,
     source_dir=MIRA_DIR,
     install=INSTALL,

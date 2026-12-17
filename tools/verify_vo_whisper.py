@@ -11,10 +11,10 @@ Two pack types (``--pack-type``), one report shape:
 
 - ``hila`` (default): ``Miranda_Lawson_VO_over_Hila_Stream.zip`` — one Wwise IMA ADPCM
   ``.stream`` per Hila voice-line id, several ids sharing each take, checked and written
-  in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/big_table_hila.csv``.
+  in-place onto the ledger's ``regular_vox`` rows in ``voice_lines_vox/voices.csv``.
 - ``geralt``: ``Geralt_VO_over_Rust.zip`` — one Ogg Vorbis take per row (plus
   ``<random>`` pools), checked and written in-place onto the ledger's ``char_rust`` rows in
-  ``voice_lines_vox/big_table_rust.csv``.
+  ``voice_lines_vox/voices.csv``.
 
 D151: ``packs/`` is retired. Every verdict column lives on the ledger row now, so a write fans
 out to every ledger row that deals the judged (slot, take) — one per id in that pool.
@@ -154,8 +154,10 @@ def write_takes(path: Path, fieldnames: list[str], rows: list[dict], bank: str |
         # guard exists to stop. The verdict columns are what a re-judge may change.
         columns = [c for c in by_key[next(iter(by_key))]
                    if c in ledger_mod.FIELDS and c != "kind"]
+        owner = ledger_mod.HEISTER_OF_BANK.get(bank or "regular_vox")
         for row in ledger_rows:
-            if row["bank"] != (bank or "regular_vox") or not row["take_index"]:
+            if row["heister"] != owner or row["bank"] != (bank or "regular_vox") \
+                    or not row["take_index"]:
                 continue
             judged = by_key.get((row["category"], row["take_index"]))
             if judged is None:

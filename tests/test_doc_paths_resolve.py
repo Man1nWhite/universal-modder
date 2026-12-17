@@ -178,25 +178,26 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 # The numbers, not just the paths
 # --------------------------------------------------------------------------------------------------
 
-#: (doc, the exact fragment it states, the table that fragment counts)
+#: (doc, the exact fragment it states, the bank whose projection the fragment counts)
 COUNTED = [
-    # a ledger's `char_rust_ids` projection is the id rows, not the take rows
-    ("README.md", "`1,085` rows across `75` of the `85` slots",
-     "big_table_rust.csv", "char_rust_ids"),
-    ("README.md", "1,085 rows over 75/85 slots", "big_table_rust.csv", "char_rust_ids"),
-    ("README.md", "`184` pure Mira MP3 rows across all `85` slots",
-     "big_table_hila.csv", "regular_vox"),
-    ("README.md", "`67` pure Mira MP3 rows across `41` `mission.*` slots",
-     "big_table_hila.csv", "robbers_mission_gen"),
-    ("README.md", "Hila-exclusive `robbers_mission_gen` ID mapping (`202` rows",
-     "big_table_hila.csv", "mission_cuts"),
-    ("README.md", "Authoritative `199` Russian Geralt take rows (`198` from `char_rust`",
-     "big_table_rust.csv", "char_rust"),
+    # a `char_rust_ids` projection is the id rows, not the take rows
+    ("README.md", "1,085 rows over 75/85 slots", "char_rust_ids"),
+    ("README.md", "`1,085` `char_rust` id rows over `75` of the `85` slots", "char_rust_ids"),
+    ("README.md", "`184` pure Mira MP3 takes across all `85` slots", "regular_vox"),
+    ("README.md", "`67` mission takes across `41` slots", "robbers_mission_gen"),
+    ("README.md", "the `199` Russian take rows (`198` from `char_rust`", "char_rust"),
+]
+
+#: the table's own totals a doc may state
+TOTALS = [
+    ("README.md", "**6,494 rows over 55 columns**"),
+    ("README.md", "6,494 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**6,494 rows over 55 columns**"),
 ]
 
 
 def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
-    """A tracked CSV's rows; for a ledger, the retired takes table for `bank` (D151)."""
+    """A tracked CSV's rows; for the voice table, one bank's projection (`voices.csv`, D164)."""
     import csv
 
     with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
@@ -204,6 +205,7 @@ def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"] and bank:
+        # the header is the schema: a bank's rows are one heister's, which `as_takes_table` picks
         from vo import ledger as ledger_mod
         return ledger_mod.as_takes_table(rows, bank)
     return rows
@@ -218,24 +220,30 @@ def test_the_quoted_counts_are_the_tables_own_counts():
     """
     import re
 
-    ledger = _csv_rows("big_table_hila.csv")
-    total_slots = len({r["category"] for r in ledger
-                        if r["bank"] == "regular_vox" and r["kind"] == "id"})
-    for doc, phrase, table, bank in COUNTED:
+    table_rows = _csv_rows("voices.csv")
+    total_slots = len({r["category"] for r in table_rows
+                        if r["heister"] == "Hila" and r["bank"] == "regular_vox"
+                        and r["kind"] == "id"})
+    for doc, phrase in TOTALS:
+        text = (ROOT / doc).read_text(encoding="utf-8")
+        assert phrase in text, f"{doc} no longer states {phrase!r}"
+        stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
+        assert len(table_rows) in stated, (
+            f"{doc} states {sorted(stated)} where voices.csv holds {len(table_rows)} rows")
+    for doc, phrase, bank in COUNTED:
         text = (ROOT / doc).read_text(encoding="utf-8")
         assert phrase in text, f"{doc} no longer states {phrase!r}; update COUNTED with the doc"
-        rows = _csv_rows(table, bank)
+        rows = _csv_rows("voices.csv", bank)
         stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
         assert len(rows) in stated, (
-            f"{doc} states {sorted(stated)} where {table} holds {len(rows)} rows")
-        # a BeardLib ledger projection also carries callout groups, which are not shared slots
-        if ("slot" in rows[0] and not table.endswith("cuts.csv")
-                and bank not in ("mission_cuts", "char_rust")):
+            f"{doc} states {sorted(stated)} where voices.csv holds {len(rows)} rows for {bank}")
+        # a BeardLib projection also carries callout groups, which are not shared slots
+        if "slot" in rows[0] and bank not in ("mission_cuts", "char_rust"):
             mapped_slots = len({r["slot"] for r in rows})
             assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
                 f"{doc} does not state the {mapped_slots} mapped slots")
             # the mission-cuts and mission-takes projections count ids, not slots
-            if bank not in ("robbers_mission_gen", "mission_cuts", "mission_takes"):
+            if bank not in ("robbers_mission_gen", "mission_cuts"):
                 assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
 
 

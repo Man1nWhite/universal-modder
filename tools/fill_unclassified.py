@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import ALL_HEISTERS, ledger_path_for, read_ledger, write_ledger  # noqa: E402
+from vo.ledger import ALL_HEISTERS, read_heister, write_heister  # noqa: E402
 
 TOKEN = "unclassified"
 
@@ -39,14 +39,13 @@ def fill(heisters: tuple[str, ...] = ALL_HEISTERS, *, write: bool) -> dict[str, 
     """Fill every category-less row's `intent`; returns {heister: rows changed}."""
     changed: dict[str, int] = {}
     for h in heisters:
-        path = ledger_path_for(h, VOX)
-        rows = read_ledger(path)
+        rows = read_heister(h, VOX)
         todo = plan(rows)
         changed[h] = len(todo)
         if todo and write:
             for r in todo:
                 r["intent"] = TOKEN
-            write_ledger(path, rows)
+            write_heister(h, rows, VOX)
     return changed
 
 

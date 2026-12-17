@@ -1,13 +1,15 @@
-"""`voice_lines_vox/voices.csv` is the readable view of the five ledgers, and it may not drift.
+"""`voice_lines_vox/voices.csv` is the one voice table, and its derived cells may not drift.
 
-The ledgers stay the build input (D158): one file per heister, 49 columns, one row per (bank, id).
-`tools/build_voices_db.py` compacts them into one tracked table a person can browse — all five
-heisters, one `key` per row, nine normalized statuses and a terse `review` column. These tests pin
-the properties that make it readable and keep it a *view*:
+Since D164 the table is the only voice file: one row per (bank, id) or per take, every kept
+heister in one file, carrying the take, the route, the BeardLib names and the words. Five of its
+columns are *derived* (`key`, `line`, `en`, `status`, `source`) plus the terse `review` tags —
+`tools/build_voices_db.py` recomputes them from the row itself. These tests pin what keeps it
+readable and honest:
 
-* it is exactly what the generator builds (so a hand edit fails, not just a stale file);
-* it covers every ledger row once, with no row invented;
-* `status` is a closed normalization of the ledger's own `state` values, and the counts agree;
+* the derived cells are exactly what the generator computes (a hand edit fails, not just a stale
+  file), and the `--check` gate agrees;
+* it covers every row once, under a unique `key`, with the per-heister counts the packs carry;
+* `status` is a closed normalization of the row's own `state`, and the counts agree;
 * `line`/`en` are never blank, `review` only carries declared tags, and `source` names one file.
 """
 from __future__ import annotations
@@ -24,9 +26,9 @@ CSV = VOX / "voices.csv"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import build_voices_db as db  # noqa: E402
-from vo.ledger import ALL_HEISTERS, read_all_ledgers  # noqa: E402
+from vo.ledger import ALL_HEISTERS, DERIVED, FIELDS  # noqa: E402
 
-#: the per-heister row counts the ledgers hold (id / slot / callout)
+#: the per-heister row counts the table holds (id / slot / callout)
 EXPECTED_ROWS = {
     "Clover": (306, 0, 0),
     "Hila": (1089, 67, 0),
@@ -41,24 +43,21 @@ def _rows() -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def _ledger_rows() -> list[dict[str, str]]:
-    ledgers = read_all_ledgers(VOX)
-    return [row for heister in ALL_HEISTERS for row in ledgers[heister]]
-
-
-def test_the_table_is_generated_not_hand_edited():
-    """The tracked file equals the generator's build, row for row and cell for cell."""
-    assert _rows() == db.build(), "voices.csv is not what tools/build_voices_db.py builds"
+def test_the_derived_cells_are_generated_not_hand_edited():
+    """Every derived cell equals what the generator computes from the row, cell for cell."""
+    rows = _rows()
+    assert [tuple(r[f] for f in DERIVED) for r in rows] == \
+        [tuple(r[f] for f in DERIVED) for r in db.refresh(rows)], \
+        "a derived cell in voices.csv is not what tools/build_voices_db.py computes"
     done = subprocess.run([sys.executable, str(ROOT / "tools" / "build_voices_db.py"), "--check"],
                           capture_output=True, text=True, cwd=ROOT)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "up to date" in done.stdout
 
 
-def test_every_ledger_row_appears_once_under_a_unique_key():
+def test_every_row_appears_once_under_a_unique_key():
     rows = _rows()
-    ledger = _ledger_rows()
-    assert len(rows) == len(ledger) == 6494
+    assert len(rows) == 6494
     assert len({r["key"] for r in rows}) == len(rows), "a key names two rows"
     for heister in ALL_HEISTERS:
         mine = Counter(r["kind"] for r in rows if r["heister"] == heister)
@@ -73,14 +72,14 @@ def test_every_ledger_row_appears_once_under_a_unique_key():
                                            row["category"], row["key"].rsplit(":", 1)[1])), row["key"]
 
 
-def test_status_is_a_closed_normalization_of_the_ledger_states():
+def test_status_is_a_closed_normalization_of_the_states():
     """Thirteen `state` values become nine statuses; every state maps, and the counts agree."""
-    assert set(db.STATUS) == {r["state"] for r in _ledger_rows()}, "a ledger state has no status"
+    rows = _rows()
+    assert set(db.STATUS) == {r["state"] for r in rows}, "a row's state has no status"
     assert sorted(set(db.STATUS.values())) == sorted({
         "shipped_stream", "shipped_beardlib", "shipped_hybrid", "reference", "vanilla",
         "mapped_no_take", "recorded", "event_less", "recorded_unshipped"})
-    rows = _rows()
-    assert Counter(r["status"] for r in rows) == Counter(db.STATUS[r["state"]] for r in _ledger_rows())
+    assert Counter(r["status"] for r in rows) == Counter(db.STATUS[r["state"]] for r in rows)
     assert Counter(r["status"] for r in rows).most_common() == [
         ("shipped_stream", 2549), ("reference", 1616), ("shipped_beardlib", 1044), ("vanilla", 761),
         ("recorded", 253), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
@@ -93,10 +92,10 @@ def test_status_is_a_closed_normalization_of_the_ledger_states():
             assert row["route"] == "", row["key"]
 
 
-def test_the_columns_are_short_and_the_words_are_never_missing():
+def test_the_columns_are_the_schema_and_the_words_are_never_missing():
     rows = _rows()
-    assert tuple(rows[0]) == db.FIELDS, "the header is not the generator's column list"
-    assert len(db.FIELDS) == 14
+    assert tuple(rows[0]) == tuple(FIELDS), "the header is not the schema's column list"
+    assert len(FIELDS) == 55
     for row in rows:
         assert row["line"].strip(), f"{row['key']} says nothing"
         assert row["en"].strip(), f"{row['key']} has no English reading"
@@ -105,17 +104,13 @@ def test_the_columns_are_short_and_the_words_are_never_missing():
 
 def test_the_words_that_play_follow_the_status():
     """`line` is the pack's words when the row ships and the English reading when it does not."""
-    ledgers = read_all_ledgers(VOX)
-    index = {(r["heister"], r["kind"], r["stream_id"] or r["category"]): r
-             for rows in ledgers.values() for r in rows if r["kind"] == "id"}
     ships = 0
     for row in _rows():
         if row["kind"] != "id":
             continue
-        source = index[(row["heister"], row["kind"], row["key"])]
         if row["status"] in db.PLAYS:
             ships += 1
-            assert row["line"] == (source["pack_line"] or source["clip_text"]), row["key"]
+            assert row["line"] == (row["pack_line"] or row["clip_text"]), row["key"]
         else:
             assert row["line"] == row["en"], row["key"]
     # every id that ships (the BeardLib clip rows are takes, not ids) plus nothing else
@@ -135,7 +130,7 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
             assert " " not in tag, f"a tag is one word: {tag!r}"
             tags[tag] += 1
     assert len(db.TAGS) == 23
-    # the three biggest flags, and the three rarest, straight off the ledgers
+    # the three biggest flags, and the three rarest, straight off the table
     assert tags["source_conflict"] == 983
     assert tags["events_never_fire"] == 722
     assert tags["mission_not_built"] == 499

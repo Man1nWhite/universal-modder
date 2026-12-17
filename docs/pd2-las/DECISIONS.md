@@ -80,6 +80,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D161](#d161--a-row-with-no-upstream-category-says-unclassified) — `intent` is a total column: no category upstream is `unclassified`, never an empty cell
 , [D162](#d162--the-mission-banks-lines-name-the-position-they-answer) — 555 of the mission bank's 655 vanilla lines are read into the position they answer
 , [D163](#d163--every-declared-intent-has-a-position) — the audit gains a row for each token no slot carries, so the vocabulary is covered both ways
+, [D164](#d164--one-voice-table-the-five-ledgers-are-deleted) — the five `big_table_*.csv` files are deleted; `voices.csv` carries their 49 columns and derives the readable six
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5950,3 +5951,64 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `voice_lines_vox/intent_audit.{csv,md}`, `tools/check_voice_lines.py`, §4 of
   `voice_lines_vox/REFERENCE.md`, the files table in `README.md`.
 - **Status:** regenerated, gated and green; no ledger or pack bytes change.
+
+### D164 — One voice table: the five ledgers are deleted
+
+- **Decided:** 2026-12-16, by the user: "I want you to delete big tables and only use
+  `intent_audit.csv` and `voices.csv`", and "make REFERENCE.md / intent_audit.md shorter, drop old
+  info." D158 had already put every ledger row in `voices.csv` as a readable *view*; the user's
+  instruction removes the second copy, not the data.
+- **Decision.** `voice_lines_vox/voices.csv` is the one voice table and the only build input; the
+  five `big_table_<heister>.csv` files are deleted with their bytes merged into it.
+  1. **The columns are the ledger's, in the ledger's order, plus the readable ones the view
+     derived.** 55 columns: the 49 `FIELDS`/`route_of` columns the builders read (identity, the
+     words, shipping, decisions, provenance, files/numbers), the six derived cells (`key`, `line`,
+     `en`, `status`, `source`, `review`) and nothing dropped — verified column by column against
+     `HEAD:voice_lines_vox/big_table_hila.csv`, 49 of 49 present.
+  2. **The derived cells stay derived.** `tools/build_voices_db.py` is no longer a generator but the
+     column-order owner and the recomputer: it rewrites `key`/`line`/`en`/`status`/`source`/`review`
+     from each row and `--check` fails on a stale one. No cell is typed twice.
+  3. **One schema, one reader.** `tools/vo/ledger.py` owns `FIELDS`, `read_ledger` (whole table),
+     `read_heister` (one heister's rows), `rows_of(cfg)` (the rows a mod builds from),
+     `write_ledger`/`write_heister`, and `as_takes_table(rows, bank)` — which now also scopes to the
+     bank's owner (`HEISTER_OF_BANK`), because two heisters' rows would otherwise dedup the same
+     take into one. Every tool that named a `big_table_*.csv` reads the table instead; the stream
+     and BeardLib configs gained a `heister` field so a build says whose rows it means.
+  4. **The two docs drop the five-file model.** `REFERENCE.md` §4 is now one section: the table, its
+     groups of columns, `state`/`route`/`status`, `intent`, `verdict`, the take windows and the 23
+     review tags — the per-ledger file table, the duplicate column contract and the "view, not a
+     source" framing are gone (§5 with them). `intent_audit.md` keeps its findings and its table but
+     says each thing once: the five durable findings compressed from nine bullets, the numbers in
+     three bullets instead of four.
+- **Measured.** 6,494 rows, 6,494 unique keys, **55 columns, 5,420,208 bytes** (was 5,100,078 with
+  54: `source` is back as a derived cell). Every row's `key`/`line`/`en`/`status`/`review`/`source`
+  equals what `tools/build_voices_db.py` computes, and all six equal the pre-merge `voices.csv` cell
+  for cell on all 6,494 rows. `as_takes_table` reproduces the per-ledger projections exactly for
+  `regular_vox` (184 Hila takes), `robbers_mission_gen` (67), `char_rust` (198), `char_rust_ids`
+  (1,085) and `mission_cuts` (202); the one difference is which of two Hoxton ids answers for a take
+  they share (24 ids deal `call_teammate.hey_you` take 2 with different `event_ids`; the table's
+  lowest numeric id answers, the old string-sorted file's lowest id did before), and Arivus ships by
+  id, so no take or Ogg changes.
+  Two text-only pack changes follow and the three affected archives are rebuilt with the commit:
+  Geralt's `geralt_rust_vo_map.csv` and `main.xml` now list their slots in the table's order (slot,
+  then take index — the old order was the authored order of the deleted file), and the Miranda
+  `README.txt` names `voice_lines_vox/voices.csv` where it used to name the ledger. All eight
+  tracked archives rebuild to the tracked bytes; `InGameFolder` carries the other two.
+- **The intent audit re-reads the same takes in a fixed order.** `tools/audit_intents.py` reads
+  one heister's rows in slot/take order now, so "the first six lines" of a bank and the slot's
+  reference line (take 1's `cut_line`) no longer depend on how a file happened to be ordered: 104 of
+  161 rows of `intent_audit.csv` list their takes in that order, 5 `en_reference` cells show take 1's
+  line, and no `verdict`, `note` or `event_ids` cell moves.
+- **Not this.** A two-file split (`voices.csv` + `voice_details.csv`, the `30ace280` design) stays
+  rejected: the user's instruction is one file, and 5.4 MB in one tracked CSV is inside the 25 MB
+  blob cap. Nor is `intent` moved out of the table: the closed vocabulary is a per-row fact and the
+  audit is its reading, not its home.
+- **Held to:** `tools/vo/ledger.py --check` (one file, one header),
+  `tools/build_voices_db.py --check` (the derived cells), `tools/check_voice_lines.py` (schema and
+  hygiene over the one table + the intent audit + the derived cells), `tests/test_vo_table.py`
+  (renamed from `test_big_table.py`; it pins the totals, the banks, the kinds and the edge cases, and
+  asserts `voices.csv` + `intent_audit.csv` are the only CSVs here), `tests/test_voices_db.py`,
+  `tests/test_vo_schema.py`, `tests/test_vo_takes.py`, `tests/test_stream_tables.py`,
+  `tests/test_voice_files.py`, `tests/test_doc_paths_resolve.py` (the quoted counts read back from
+  the table).
+- **Status:** merged, gated and green; the five files are gone from the tree and no tool names them.

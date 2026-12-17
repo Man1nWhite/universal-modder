@@ -66,7 +66,7 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     """The reported vanilla l02x kneel bark must not remain an uncovered Rust slot."""
     from vo import ledger
 
-    rows = ledger.read_ledger(CFG.ledger_csv)
+    rows = ledger.rows_of(CFG)
     ids = [r for r in rows if r["bank"] == "char_rust" and r["kind"] == "id"
            and r["category"] == "cop.kneel"]
     assert len(ids) == 8

@@ -15,7 +15,7 @@ One bank exists for a heister, and it is not interchangeable:
   they write the same shared ids.
 
 Rust's *heister* barks may stream from ``char_rust`` instead — the measured 1,085 ``char_rust``
-ids in ``voice_lines_vox/big_table_rust.csv``'s ``char_rust`` id rows (D76) are that folder's,
+ids in ``voice_lines_vox/voices.csv``'s ``char_rust`` id rows (D76) are that folder's,
 and the two banks can not be derived from each other (Wwise strips every name). Whether Rust
 plays his heister barks from ``regular_vox`` or from ``char_rust`` is the open question of D71,
 and this script does not guess it.
@@ -56,8 +56,10 @@ TARGETS = {
         "voice": "rb16",
         "bank": "char_rust",
         "pack": "Geralt_VO_over_Rust.7z",
-        # D151: `packs/` is retired; the ledger's `char_rust` rows are the takes
-        "picks": "voice_lines_vox/big_table_rust.csv",
+        # D164: `packs/` and the per-heister ledgers are retired; the one voice table's
+        # `char_rust` rows are the takes
+        "picks": "voice_lines_vox/voices.csv",
+        "picks_bank": "char_rust",
         "dedicated": "the primary Rust reference archive ships `char_rust` (1085 ids), but whether his heister "
                      "barks stream from it or from the shared bank is not documented anywhere",
     },
@@ -67,12 +69,8 @@ HEADER = ["slot", "bank", "id", "vanilla_kind", "written", "target", "model",
           "dedicated_bank", "note"]
 
 
-#: the bank a `--picks` table names, when it is a ledger rather than a takes table
-PICKS_BANK = {"voice_lines_vox/big_table_rust.csv": "char_rust",
-              "voice_lines_vox/big_table_hila.csv": "regular_vox"}
-
-
-def load_picks(rel: str) -> set[str]:
+def load_picks(rel: str, bank: str | None = None) -> set[str]:
+    """The slots a `--picks` file names: a voice table (`bank=` picks the rows) or a takes table."""
     path = ROOT / rel
     if not path.is_file():
         raise SystemExit(f"missing {path}")
@@ -81,9 +79,9 @@ def load_picks(rel: str) -> set[str]:
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"]:
-        # D151: a ledger — this bank's rows that name a take, which is what "picked" means
+        # the voice table — this bank's rows that name a take, which is what "picked" means
         return {r["category"].strip() for r in rows
-                if r.get("bank") == PICKS_BANK.get(rel) and r.get("category")
+                if r.get("bank") == bank and r.get("category")
                 and r.get("take_index") and r["kind"] in ("id", "slot", "callout")}
     if rows and "slot" in rows[0]:
         return {r["slot"].strip() for r in rows if r.get("slot") and r.get("kind", "slot") == "slot"}
@@ -92,7 +90,7 @@ def load_picks(rel: str) -> set[str]:
 
 def write_shared(target: str) -> Path:
     cfg = TARGETS[target]
-    picks = load_picks(cfg["picks"])
+    picks = load_picks(cfg["picks"], cfg.get("picks_bank"))
     vorbis = hila.load_vorbis_ids()
     rows = []
     for hila_id, slot, also in hila.load_ids():

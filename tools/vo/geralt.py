@@ -19,7 +19,7 @@ from .config import BeardlibMod  # noqa: E402
 #: archives were unpacked here and deleted on 2026-12-13; one folder per character)
 GERALT_DIR = ROOT / "references/voice/Geralt"
 #: D151: the takes table is retired; the ledger's Rust rows carry every clip's metadata
-LEDGER = ROOT / "voice_lines_vox/big_table_rust.csv"
+LEDGER = ROOT / "voice_lines_vox/voices.csv"
 DEFAULT_OUT = ROOT / "dist/Geralt/Geralt_VO_over_Rust.7z"
 
 MOD_FOLDER = "Geralt VO over Rust"
@@ -309,6 +309,7 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
 
 CONFIG = BeardlibMod(
     name="geralt",
+    heister="Rust",
     ledger_csv=LEDGER,
     takes_csv=LEDGER,  # D151: derived
     out_zip=DEFAULT_OUT,

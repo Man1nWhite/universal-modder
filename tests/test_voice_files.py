@@ -1,7 +1,7 @@
-"""Every take the ledgers name is a loose file of its character's folder.
+"""Every take a voice-table row names is a loose file of its character's folder.
 
 The ten take archives were unpacked into `references/voice/<Char>/` — one folder per
-character — and deleted (2026-12-13); the builds read the files directly. A ledger row that
+character — and deleted (2026-12-13); the builds read the files directly. A table row that
 names a source the folder no longer holds is a stale citation: the pack build would fail on
 it, so the test fails first. The five reference split archives (Rust/Sydney/Hila/Hoxton/Clover)
 are not takes and stay archived.
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 VOICE = ROOT / "references" / "voice"
 
-#: heister ledger -> the character folder its take sources live in
+#: heister -> the character folder its take sources live in
 FOLDERS = {
     "rust": "Geralt",
     "hila": "Miranda",
@@ -27,11 +27,12 @@ FILE_COUNTS = {"Geralt": 189, "Miranda": 253, "Arivus": 294}
 
 
 def _rows(heister: str) -> list[dict[str, str]]:
-    with (VOX / f"big_table_{heister}.csv").open(newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    """One heister's rows of the one voice table (`voices.csv`, D164)."""
+    with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
+        return [r for r in csv.DictReader(f) if r["heister"].casefold() == heister]
 
 
-def test_every_ledger_source_file_is_a_folder_member():
+def test_every_table_source_file_is_a_folder_member():
     """A take row's `source_file` exists in the character folder it is built from."""
     for heister, folder in FOLDERS.items():
         files = {p.name for p in (VOICE / folder).iterdir() if p.is_file()}

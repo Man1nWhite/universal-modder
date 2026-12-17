@@ -38,13 +38,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VOICE_DIR = ROOT / "references" / "voice"
 #: untracked, regenerable output — the ledger is the absorbed record of these drafts
 TRANSCRIPTS_CSV = ROOT / "build" / "transcripts.csv"
-LEDGERS = {
-    "Rust": ROOT / "voice_lines_vox" / "big_table_rust.csv",
-    "Hila": ROOT / "voice_lines_vox" / "big_table_hila.csv",
-    "Sydney": ROOT / "voice_lines_vox" / "big_table_sydney.csv",
-    "Hoxton": ROOT / "voice_lines_vox" / "big_table_hoxton.csv",
-    "Clover": ROOT / "voice_lines_vox" / "big_table_clover.csv",
-}
+#: the one voice table, every character in it (D164)
+VOICES = ROOT / "voice_lines_vox" / "voices.csv"
 
 #: archive stem (the tracked names before D156 deleted them) and expected WAV count
 CHARACTER_ARCHIVES = {
@@ -132,7 +127,7 @@ def load_character_inventory(character: str) -> list[dict[str, str]]:
     sys.path[:0] = [str(ROOT / "tools")]
     from vo import ledger as ledger_mod
 
-    rows = [r for r in ledger_mod.read_ledger(LEDGERS[character])
+    rows = [r for r in ledger_mod.read_heister(character, VOICES.parent)
             if r["kind"] == "id" and r["member_path"].strip()]
     # the archive's folder is the member path's parent (the ledger dropped `archive_folder`)
     folder = lambda r: r["member_path"].replace("\\", "/").rsplit("/", 1)[0]  # noqa: E731
