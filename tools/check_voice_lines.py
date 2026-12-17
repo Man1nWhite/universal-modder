@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One-command quality gate for voice_lines_vox/.
 
-Runs the structural ledger validator, the intent-token check, the two generated-table freshness
-checks (the intent audit and the readable voice database) and, when pytest is installed, the VO
-pytest suite. Exits non-zero on any failure.
+Runs the structural ledger validator, the intent-token check, the mission-line reading, the two
+generated-table freshness checks (the intent audit and the readable voice database) and, when pytest
+is installed, the VO pytest suite. Exits non-zero on any failure.
 
     python3 tools/check_voice_lines.py
     python3 tools/check_voice_lines.py --no-pytest   # ledgers + generated tables only
@@ -56,6 +56,21 @@ def check_ledgers() -> int:
         return 1
     print(f"ledger validation: {len(ALL_HEISTERS)} files OK ({total_rows} rows)")
     return 0
+
+
+def check_mission_lines() -> int:
+    """The mission bank's lines still answer the positions the reading gives them (D162)."""
+    cmd = [sys.executable, str(ROOT / "tools" / "classify_mission_lines.py"), "--check"]
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    out = (proc.stdout + proc.stderr).strip()
+    if proc.returncode == 0:
+        print(f"OK    mission lines ({out or 'the ledgers match the reading'})")
+        return 0
+    print(f"FAIL  mission lines (exit {proc.returncode})")
+    if out:
+        for line in out.splitlines()[:20]:
+            print(f"  {line}")
+    return 1
 
 
 def check_intent_audit() -> int:
@@ -120,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     rc |= check_ledgers()
     print("\n== intent tokens ==")
     rc |= check_intent_tokens()
+    print("\n== mission lines ==")
+    rc |= check_mission_lines()
     print("\n== intent audit ==")
     rc |= check_intent_audit()
     print("\n== voice database ==")

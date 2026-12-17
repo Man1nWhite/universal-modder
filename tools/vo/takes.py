@@ -124,8 +124,12 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
     """slot -> the PD2 bark event names that slot's clip answers.
 
     Read from the ledgers' slot-level `slot_event_ids` column (the retired
-    `shared/slots.csv`'s `event_ids`). The first non-empty value for a slot wins across
-    the ledgers; the ledgers carry the same slot set so they always agree.
+    `shared/slots.csv`'s `event_ids`). The first value for a slot wins across the
+    ledgers; the ledgers carry the same slot set so they always agree. Rows from the
+    mission bank are skipped: it is dealt by numeric id and routes nothing, so since
+    D162 its reference lines carry a position's name (a turret shout is `mark.turret`,
+    an incursion is `assault.incoming`) with no events of their own, and a mission-bank
+    row must never be what a shared slot's redirect list is read from.
 
     The ids are what PD2 actually posts (`PlayerSound:say(name)`), not the numeric
     voice-line ids of the cut tables: `<Sounds>` matches on the posted id, and the
@@ -149,6 +153,8 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
         with ledger_path.open(newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 slot = row.get("category") or ""
+                if row.get("bank") == "robbers_mission_gen":
+                    continue  # id-dealt, routes nothing (D162)
                 if not slot or slot in out or slot not in shared:
                     continue  # first row wins; the ledgers share the slot set
                 events = [e for e in (row.get("slot_event_ids") or "").split("|") if e]

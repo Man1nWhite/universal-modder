@@ -78,6 +78,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D159](#d159--the-intent-audit-reads-every-bank-that-voices-a-position) — every bank's lines reach the intent audit, the mission positions first
 , [D160](#d160--a-mission-position-names-the-event-it-stands-in-for) — a mission position states the vanilla event it stands in for, so the event column stops reading blank
 , [D161](#d161--a-row-with-no-upstream-category-says-unclassified) — `intent` is a total column: no category upstream is `unclassified`, never an empty cell
+, [D162](#d162--the-mission-banks-lines-name-the-position-they-answer) — 555 of the mission bank's 655 vanilla lines are read into the position they answer
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -5833,3 +5834,70 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   the ledger validator in `tools/vo/ledger.py`, `tools/check_voice_lines.py`, and §4 of
   `voice_lines_vox/REFERENCE.md`.
 - **Status:** ledgers and the readable view regenerated, gated and green; no pack bytes change.
+
+### D162 — The mission bank's lines name the position they answer
+
+- **Decided:** 2026-12-16, by the user: asked whether `unclassified` was enough for the mission bank
+  and answered **"No — give those mission lines a real intent"**. D160 named the events a *slot*
+  stands in for and D161 made the column total; this is the content pass over the lines themselves.
+- **The gap.** Clover's 306 `robbers_mission_gen` ids, Arivus's 123 and Geralt's 226 carry an English
+  line and no category: the bank is dealt by numeric id, so no sheet event and no pack slot says
+  which position a line answers. D161 could only report `unclassified` for all 655, and the owner
+  read that, rightly, as "many positions are missing" — the SWAT-van, keycard, drill and crowbar
+  lines among them.
+- **Decision.**
+  1. **Read every line against the existing positions.** `tools/classify_mission_lines.py` holds the
+     reading as a table: ordered `RULES` (one per family — keycard, vents, drill done, computer,
+     crowbar, murkies, manager, smell, doors, breach, the cop incursions, the objective finished,
+     found it, got one, all of it, loot moving, loot stolen, back to work, next objective,
+     acknowledgements, searching, spotting, stand back, the one-offs) and `EXCEPTIONS` for the exact
+     lines whose wording would fall into the wrong family. First match wins; an unmatched line keeps
+     `unclassified`.
+  2. **Only uncategorised rows, only their slot's own token.** Nothing is overwritten: Arivus's 51
+     event-keyed rows keep `p42`/`v05`, and no take, `stream_id` or `pack_line` moves. The token
+     always comes from the ledger/`MISSION_INTENTS`, so there is no second spelling of a token.
+  3. **A mission-bank line may answer a shared slot.** The bank already reuses eight regular slots,
+     so a turret shout is `mark.turret`, a cop incursion is `assault.incoming`, "find him" is
+     `callout.find_him` and "sit down" is `civ.down` — the position is the bark, not the bank.
+  4. **Ambiguity is stated, not smoothed.** 99 rows (80 distinct lines) stay `unclassified` because
+     they name nothing: `Yeah, yeah.`, `For Ireland!`, `Let's have a hooly!`, `Fuck me!`,
+     `Ah, we're not, come on now!`, the two `Booyah, motherfuckers!` taunts, the `Jump` trio.
+  5. **`--check` re-derives the whole reading** and is the `mission lines` stage of
+     `tools/check_voice_lines.py`, so a ledger edit that disagrees with the table fails the gate.
+  6. **The mission bank routes nothing, so `load_slot_events` skips its rows.** That reader takes the
+     first row it meets for a shared slot and turns its `slot_event_ids` into the Rust pack's
+     redirect list; a mission-bank line now naming a shared slot (a turret shout is `mark.turret`)
+     would have won that first row with no events and emptied the slot's redirects. The suite caught
+     it (`test_geralt_takes_cover_the_source_folder_and_join_slot_events`), the reader skips
+     `robbers_mission_gen`, and every tracked archive still builds to its tracked bytes.
+- **Measured.** `555 of 655` rows classified: Clover 250/306, Arivus 460/472 (its 349 already
+  event-classified ids included), Geralt 200/231; 44 slots touched. `unclassified` in
+  `voices.csv` falls `763 → 207` (Clover 56, Arivus 20, Geralt 31, Sydney 100). The audit is still
+  152 positions and 138 named events, and it gained the three real events Arivus's ids carry for the
+  incursion family (`p34 They're on the roof`, `p39`, `p40`).
+  The Arivus pack's `hoxton_mission_stream_map.csv` lists every mission-bank id with the slot it
+  maps to, so the ids it leaves vanilla now show the position their line names instead of an empty
+  cell: `Arivus_VO_over_Old_Hoxton.7z` and `InGameFolder.7z` are rebuilt (+657 bytes in the pack) and
+  `fresh.py check` still reports 8 of 8 tracked archives.
+- **Corroboration, not just self-consistency.** Arivus's mission ids are event-keyed, so where a row
+  carries an event id the position can be checked against the data: 567 (row, event) pairs, and not
+  one disagrees with the slot the reading gave its line. `SWAT van coming in.` is `p42 Swat
+  insertion`, `Mind that turret gang!` is `f44x_any There's a Swat Turret!`, and the eight
+  "they're coming through the floor panels" ids are `p34`/`p39`/`p40` — which is why they now
+  answer `assault.incoming`.
+- **Not this.**
+  1. **Nothing is routed.** These ids stay vanilla and no BeardLib redirect is written; the label
+     reaches the shipped manifest's `slot` column and nothing else — no sound, take, trim window or
+     redirect moves, and no id starts or stops shipping.
+  2. **No new slot or token.** The 44 slots and their tokens all pre-date this pass.
+  3. **No guessing to reach 100%.** A line that names nothing is left saying so; there is no
+     "closest match" fallback and no `--force`.
+  4. **Not a re-deal.** The mission bank's *takes* (Hila's 67 slot rows) and every pack byte are
+     untouched.
+- **Held to:** `tests/test_intent_vocabulary.py`
+  (`test_the_mission_bank_lines_answer_the_position_they_name`,
+  `test_every_row_carries_a_token_and_no_category_means_unclassified`,
+  `test_intent_coverage_is_complete_where_a_pack_ships`), `tools/classify_mission_lines.py --check`,
+  `tools/check_voice_lines.py`, `voices.csv`, §4 of `voice_lines_vox/REFERENCE.md`.
+- **Status:** ledgers, the readable view, the audit and the two Arivus archives regenerated, gated
+  and green (`make green` 10 of 11 — the pre-existing `types` stage).
