@@ -1,14 +1,15 @@
-"""The per-heister ledgers, one file per kept heister, under `voice_lines_vox/`.
+"""`voice_lines_vox/voices.csv`: the one voice table under `voice_lines_vox/` (D164).
 
-One row per (bank, id) across the five kept heisters (Clover, Hoxton, Hila, Rust, Sydney),
-keyed to the reference archives — the actual source audio under `references/voice/`. Since
-D145 the ledgers are not a report but the **build input**: `tools/vo/ledger.py` reads them
-back and the two pack builders render from them. These tests keep that contract honest:
+One row per (bank, id) or per take, across the five kept heisters (Clover, Hoxton, Hila, Rust,
+Sydney), keyed to the reference archives — the actual source audio under `references/voice/`.
+Since D145 the table is not a report but the **build input**: `tools/vo/ledger.py` reads it back
+and the two pack builders render from it, and since D164 it is one file instead of five
+`big_table_<heister>.csv` files. These tests keep that contract honest:
 
-* the schema, the totals and the one-file-per-heister rule;
+* the schema, the per-heister totals and the one-file rule;
 * every row's route/state/`take_index` agreeing with the packs that ship today (the shipped
   manifests and `main.xml` are the oracle);
-* `kind=clip` rows covering exactly the clips the BeardLib pack ships;
+* `kind=slot`/`callout` rows covering exactly the clips the BeardLib pack ships;
 * the edge cases the owner called out (cop.drop's event-less slot, the 74746923 .docx errata,
   the Hoxton ear-verified lines, the Clover heat-speech summary, the Bonnie/Bodhi rows).
 """
@@ -23,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+from vo import readings  # noqa: E402
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
@@ -32,7 +34,7 @@ import sevenzip_pack  # noqa: E402
 #: takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
 EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2208, "Rust": 1514, "Sydney": 1310}
-FILES = {h: f"big_table_{h.lower()}.csv" for h in EXPECTED}
+VOICES = VOX / "voices.csv"
 BANKS = {
     # `bank` is always the real soundbanks/streamed/ folder: both archives hold
     # robbers_mission_gen ids; the archive a row came from lives in `ref`.
@@ -51,7 +53,7 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def _rows() -> list[dict]:
-    return [r for name in FILES.values() for r in _read_csv(VOX / name)]
+    return _read_csv(VOICES)
 
 
 def _hila() -> list[dict]:
@@ -63,9 +65,8 @@ def _rust() -> list[dict]:
 
 
 def test_schema_totals_and_kinds():
-    for filename in FILES.values():
-        with (VOX / filename).open(newline="", encoding="utf-8") as f:
-            assert list(csv.DictReader(f).fieldnames or []) == FIELDS
+    with VOICES.open(newline="", encoding="utf-8") as f:
+        assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
     assert len(rows) == sum(EXPECTED.values()) == 6494
     for heister, n in EXPECTED.items():
@@ -94,9 +95,11 @@ def test_schema_totals_and_kinds():
         ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
-def test_one_file_per_heister_and_no_combined_ledger():
-    assert not (VOX / "big_table.csv").exists(), "retired combined ledger must not come back"
-    assert {p.name for p in VOX.glob("big_table_*.csv")} == set(FILES.values())
+def test_one_table_and_no_per_heister_ledgers():
+    """D164: the table is `voices.csv`; the five `big_table_*.csv` files and their combined
+    ancestor are gone and must not come back."""
+    assert {p.name for p in VOX.glob("*.csv")} == {"voices.csv", "intent_audit.csv"}
+    assert list(VOX.glob("big_table*.csv")) == []
 
 
 def test_categories_and_lines_match_the_source_tables():
@@ -366,8 +369,9 @@ def test_sydney_rows_errata_and_banks():
     assert not [r for r in mission if r["category"].lower().startswith("upstream sheet")]
     for r in mission:
         if not r["category"]:
-            assert "unclassified upstream" in r["notes"], r
-            assert r["intent"] == "unclassified", r
+            # D165: the note says what the line was read as, or why it cannot be read
+            assert "line read as `" in r["notes"] or "line not read:" in r["notes"], r
+            assert r["intent"] in readings.READINGS or r["intent"] == "unclassified", r
 
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
@@ -385,8 +389,12 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     classified = [r for r in hoxton_rv if r["category"].strip()]
     unclassified = [r for r in hoxton_rv if not r["category"].strip()]
     assert len(classified) >= 1540  # vast majority classified/linked to Arivus slots
-    assert len(unclassified) <= 10  # only genuinely ambiguous/garbled lines left unclassified
-    assert all(not r["intent"] for r in unclassified)
+    # D165 read all eight of the lines that used to be "ambiguous": they say what they do
+    # (`Banks banks banks` is a taunt, `We pushed them back` the end of a wave), so Arivus's
+    # regular bank has no unread row left
+    read = [r for r in hoxton_rv if not r["category"].strip()]
+    assert all(r["intent"] in readings.READINGS for r in read)
+    assert all("line read as `" in r["notes"] for r in read)
     assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
     # archive-bank id rows: the original Clover/Hoxton archive rows (not the converted regular_vox ids)
     archive_lines = [r for r in hc if r["kind"] == "id" and r["ref"]]
@@ -406,8 +414,11 @@ def test_sydney_unclassified_and_name_disagreement_rows_are_marked():
               if r["heister"] == "Sydney" and r["bank"] == "char_sydney"}
     blank = {i for i, r in sydney.items() if not r["category"].strip()}
     assert len(blank) == 64
+    # D165 replaced the "unclassified upstream" note with the reading or the leftover reason
     for id_ in blank:
-        assert "category empty in the .docx and in the community CSV" in sydney[id_]["notes"], id_
+        notes = sydney[id_]["notes"]
+        assert "line read as `" in notes or "line not read:" in notes, id_
+        assert "unclassified upstream" not in notes, id_
     for id_ in ("66760172", "610889584", "301565555", "180275842"):
         assert "community CSV says" in sydney[id_]["notes"], id_
 

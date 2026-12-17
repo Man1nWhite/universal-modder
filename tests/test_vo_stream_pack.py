@@ -101,7 +101,7 @@ def test_hila_and_hoxton_shared_bank_stream_ids_do_not_collide():
     for bank in ("regular_vox", "robbers_mission_gen"):
         id_sets = []
         for cfg in configs:
-            rows = ledger.read_ledger(cfg.ledger_csv)
+            rows = ledger.rows_of(cfg)
             id_sets.append({r["stream_id"] for r in rows
                             if r["bank"] == bank and r["kind"] == "id"
                             and r["route"] == "stream"})
@@ -423,7 +423,7 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
             assert streams[row[cfg.id_column]] == int(row["stream_bytes"]), row
     # Every mission pool take is dealt at least once and never repeated back to back
     # D151: the mission bank's pools come from the ledger's own rows for that bank
-    mis_picks = ledger.pools([r for r in ledger.read_ledger(cfg.ledger_csv)
+    mis_picks = ledger.pools([r for r in ledger.rows_of(cfg)
                               if r["bank"] == Path(eb.bank).name])
     live = [r for r in rows if not r["skipped"]]
     for slot, take_list in mis_picks.items():
@@ -493,10 +493,10 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
     assert "the other zip" not in readme
     # ... and it documents the removed-slot count against the ledger
     assert "0 ids answer removed slots" in readme
-    assert "big_table_hila.csv" in readme
+    assert "voices.csv" in readme
     # ... and that the ids left vanilla on purpose are not either
     assert "0 ids in `regular_vox` are left vanilla on purpose" in readme
-    assert "big_table_hila.csv" in readme
+    assert "voices.csv" in readme
     assert "robbers_mission_gen" in readme
     assert hila.CONFIG.language == "en"
     if hila.CONFIG.beardlib_vorbis_prefix:
@@ -507,9 +507,9 @@ def test_hila_generated_readme_describes_the_single_shipped_route():
 
 
 def _minimal_stream_cfg(tmp_path, ledger_rows=None):
-    """A Hila-shaped config over a one-row ledger written into `tmp_path`."""
+    """A Hila-shaped config over a one-row voice table written into `tmp_path`."""
     from vo.ledger import FIELDS
-    ledger_csv = tmp_path / "big_table_test.csv"
+    ledger_csv = tmp_path / "voices.csv"
     row = dict.fromkeys(FIELDS, "")
     row.update(heister="Hila", kind="id", stream_id="1", category="slot", bank="test",
                state="shipped (.stream)", route="stream", take_index="1",
@@ -551,11 +551,11 @@ def test_a_ledger_row_that_ships_names_its_take(tmp_path):
 
 
 def test_a_ledger_with_a_foreign_schema_is_rejected(tmp_path):
-    bad = tmp_path / "big_table_bad.csv"
+    cfg = _minimal_stream_cfg(tmp_path, ledger_rows=[])
+    bad = tmp_path / "voices.csv"
     bad.write_text("heister,stream_id\nHila,1\n", encoding="utf-8")
-    cfg = _minimal_stream_cfg(tmp_path)
     # a narrow header is not a ledger; there is no migrate tool anymore, so the message is plain
-    with pytest.raises(SystemExit, match="header is not the ledger schema"):
+    with pytest.raises(SystemExit, match="header is not the voice schema"):
         stream.load_ids(replace(cfg, ledger_csv=bad))
 
 
@@ -690,7 +690,7 @@ def test_manifest_rows_resolves_an_unpicked_slot_with_and_without_splits():
 def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
     """Reported vanilla 'Make sure they behave' is g27, under the civ.ties slot (D150/D154)."""
     cfg = CONFIGS["hila"]
-    lines = {r["stream_id"]: r for r in ledger.read_ledger(cfg.ledger_csv)
+    lines = {r["stream_id"]: r for r in ledger.rows_of(cfg)
              if r["stream_id"] in {"180008979", "395725229"}}
     assert set(lines) == {"180008979", "395725229"}
     for row in lines.values():
@@ -761,7 +761,7 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
         # D151: Geralt's take rows are the ledger's BeardLib lives, no takes table
-        geralt_ids = {r["sound_id"] for r in ledger.read_ledger(CONFIGS["geralt"].ledger_csv)
+        geralt_ids = {r["sound_id"] for r in ledger.rows_of(CONFIGS["geralt"])
                       if r["kind"] in {"slot", "callout"} and r["sound_id"]}
         assert not (set(sounds) & geralt_ids)
 

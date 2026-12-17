@@ -42,7 +42,7 @@ Adding a second `ExtraStreamBank(bank="soundbanks/streamed/robbers_mission_gen",
 keeps no names and the Marine pack ships no id list — does not apply here. The mission bank is
 already measured from Rust's own archive:
 
-- `big_table_rust.csv` holds **230** `robbers_mission_gen` id rows, each with its `id`, member
+- `voices.csv` (Rust's `robbers_mission_gen` rows) holds **230** ids, each with its `id`, member
   path and uncompressed-byte size (the ledger's archive/provenance columns);
 - the vanilla files are PCM, so `bytes / (rate_hz × 2)` gives the exact duration (checked against
   all 1,085 measured `char_rust` durations to within 1 ms).
@@ -70,11 +70,11 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## The build, if it is picked up
 
-1. A Rust `mission.*` table (`slots` + `takes`) modelled on Hila's mission-bank ledger rows (`big_table_hila.csv`, `bank=robbers_mission_gen`),
+1. A Rust `mission.*` table (`slots` + `takes`) modelled on Hila's mission-bank rows (`voices.csv`, `heister=Hila`, `bank=robbers_mission_gen`),
    covering the 104 grouped lines now and the 126 decision lines after a curation pass.
 2. `StreamMod` config for Rust: `bank="soundbanks/streamed/char_rust"`, `extra_banks=(… 
    robbers_mission_gen …)`, `id_column="id"`. The slot map is **already filled**:
-   `big_table_rust.csv`'s `char_rust` id rows hold `1,085` ids over `75` slots. What D76 leaves
+   `voices.csv`'s `char_rust` id rows hold `1,085` ids over `75` slots. What D76 leaves
    open is not the map but whether
    the *game* reads those ids through `char_rust` — an in-game ear check, not an extraction.
 3. **A builder has to be written first.** The one this route was designed against,
@@ -96,6 +96,6 @@ So for the mission bank, id → line **and** length are both known today.
 
 ## Source
 
-`voice_lines_vox/big_table_rust.csv`, `voice_lines_vox/big_table_hila.csv`, `tools/vo/{config,stream}.py`,
+`voice_lines_vox/voices.csv`, `tools/vo/{config,stream}.py`,
 the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
 D138, D139.

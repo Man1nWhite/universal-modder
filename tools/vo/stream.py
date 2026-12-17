@@ -44,8 +44,7 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
     The ledger is the build input (D145): it states, per id, the take that id plays
     and whether it ships at all. Nothing here re-derives the deal.
     """
-    return [r for r in ledger.read_ledger(cfg.ledger_csv)
-            if r["bank"] == ledger.bank_of(cfg.bank)]
+    return [r for r in ledger.rows_of(cfg) if r["bank"] == ledger.bank_of(cfg.bank)]
 
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
@@ -189,7 +188,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
 
     # Auxiliary stream banks (e.g. robbers_mission_gen): ids, vanilla flags and the
     # per-id take all come from the ledger; only the take clips come from their table.
-    ledger_rows = ledger.read_ledger(cfg.ledger_csv)
+    ledger_rows = ledger.rows_of(cfg)
     extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, list[dict]], dict[str, str]]] = []
     for eb in cfg.extra_banks:
         # the bank's id rows; its clip rows (D151) are take data, not ids

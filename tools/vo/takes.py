@@ -14,6 +14,8 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+from . import ledger as ledger_mod
+
 ROOT = Path(__file__).resolve().parents[2]
 
 #: the 10 authoring columns every mod's takes table opens with
@@ -32,9 +34,8 @@ CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]
 BEARDLIB_SCHEMA = CORE_SCHEMA + BEARDLIB_COLS
 
-#: the five ledgers that hold the slot-level event/clip data (the shared/slots.csv replacement)
-LEDGERS = tuple(ROOT / "voice_lines_vox" / f"big_table_{h}.csv"
-                for h in ("clover", "hila", "hoxton", "rust", "sydney"))
+#: the one voice table that holds the slot-level event/clip data (D164; was five `big_table_*`)
+LEDGERS = (ROOT / "voice_lines_vox" / "voices.csv",)
 
 
 def parse_splits(spec: str) -> list[tuple[float, float]]:
@@ -82,7 +83,8 @@ class TakesTable:
             self.by_slot[slot] = [t[1] for t in takes]
 
 
-def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -> TakesTable:
+def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None,
+               heister: str | None = None) -> TakesTable:
     """Read a takes table: the 18-column core schema (or 23-column BeardLib schema).
 
     The BeardLib pack routes by event: a row without ``event_ids`` would ship a
@@ -97,19 +99,19 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None) -
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         columns = reader.fieldnames or []
-        rows = [r for r in reader if r.get("slot")]
-    if columns and columns[0] == "heister":
-        # D151: a ledger, not a takes table. Project this bank's rows onto the schema callers use.
-        # `bank=` picks which bank is asked about; both Hila banks default to the primary one, so
-        # a caller wanting the mission bank says so.
-        from . import ledger as ledger_mod
-        if bank is None:
-            bank = "char_rust" if beardlib else "regular_vox"
-        rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(path), bank)
-        # a BeardLib id row pools its group's takes into `;`-joined windows; the clip row already
-        # carries its own single `t_start`/`t_end`, so those rows drop out here
-        rows = [r for r in rows if ";" not in (r.get("t_start") or "")]
-        columns = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
+        if columns == ledger_mod.FIELDS:
+            # the voice table (D164), not a takes table: project the rows onto the schema callers
+            # use. `bank=` picks which bank is asked about (default: the heister's pack bank).
+            rows = list(reader)
+            if bank is None:
+                bank = "char_rust" if beardlib else "regular_vox"
+            rows = ledger_mod.as_takes_table(rows, bank, heister=heister)
+            # a BeardLib id row pools its group's takes into `;`-joined windows; the clip row
+            # already carries its own single `t_start`/`t_end`, so those rows drop out here
+            rows = [r for r in rows if ";" not in (r.get("t_start") or "")]
+            columns = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
+        else:
+            rows = [r for r in reader if r.get("slot")]
     expected = BEARDLIB_SCHEMA if beardlib else CORE_SCHEMA
     if columns[:len(expected)] != expected:
         raise SystemExit(f"{path.name} does not start with the expected takes schema {expected}")
@@ -124,8 +126,12 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
     """slot -> the PD2 bark event names that slot's clip answers.
 
     Read from the ledgers' slot-level `slot_event_ids` column (the retired
-    `shared/slots.csv`'s `event_ids`). The first non-empty value for a slot wins across
-    the ledgers; the ledgers carry the same slot set so they always agree.
+    `shared/slots.csv`'s `event_ids`). The first value for a slot wins across the
+    ledgers; the ledgers carry the same slot set so they always agree. Rows from the
+    mission bank are skipped: it is dealt by numeric id and routes nothing, so since
+    D162 its reference lines carry a position's name (a turret shout is `mark.turret`,
+    an incursion is `assault.incoming`) with no events of their own, and a mission-bank
+    row must never be what a shared slot's redirect list is read from.
 
     The ids are what PD2 actually posts (`PlayerSound:say(name)`), not the numeric
     voice-line ids of the cut tables: `<Sounds>` matches on the posted id, and the
@@ -149,6 +155,8 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
         with ledger_path.open(newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 slot = row.get("category") or ""
+                if row.get("bank") == "robbers_mission_gen":
+                    continue  # id-dealt, routes nothing (D162)
                 if not slot or slot in out or slot not in shared:
                     continue  # first row wins; the ledgers share the slot set
                 events = [e for e in (row.get("slot_event_ids") or "").split("|") if e]

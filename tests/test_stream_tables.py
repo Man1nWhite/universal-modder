@@ -36,8 +36,8 @@ def _rows(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def _picks(rel: str) -> set[str]:
-    return tables.load_picks(rel)
+def _picks(rel: str, bank: str | None = None) -> set[str]:
+    return tables.load_picks(rel, bank)
 
 
 def test_shared_table_is_generated_with_the_shared_ids(tmp_path, monkeypatch):
@@ -57,7 +57,7 @@ def test_the_written_column_is_the_picks_coverage_minus_the_vorbis_ids(tmp_path,
     vorbis = set(hila.load_vorbis_ids())
     for target, cfg in tables.TARGETS.items():
         rows = _rows(tables.write_shared(target))
-        picks = _picks(cfg["picks"])
+        picks = _picks(cfg["picks"], cfg.get("picks_bank"))
         written = {r["id"] for r in rows if r["written"] == "true"}
         assert not written & vorbis, f"{target} claims to write a Vorbis id"
         expected = {r["id"] for r in rows if r["slot"] in picks and r["id"] not in vorbis}
@@ -69,7 +69,7 @@ def test_a_slot_without_a_pick_is_vanilla_and_says_so(tmp_path, monkeypatch):
     monkeypatch.setattr(tables, "SHARED_OUT", tmp_path)
     vorbis = set(hila.load_vorbis_ids())
     for target, cfg in tables.TARGETS.items():
-        picks = _picks(cfg["picks"])
+        picks = _picks(cfg["picks"], cfg.get("picks_bank"))
         for row in _rows(tables.write_shared(target)):
             if row["written"] == "false":
                 assert row["id"] in vorbis or row["slot"] not in picks, row
@@ -96,9 +96,9 @@ def test_the_bank_module_is_not_the_voice_switch():
     assert "char_" + tables.TARGETS["rust"]["voice"] not in tables.TARGETS["rust"]["bank"]
 
 
-def test_dedicated_ids_are_read_from_the_ledger():
-    """The measured 1,085 `char_rust` ids are the ledger's `char_rust` id rows; no reduced copy is tracked."""
-    inventory = _rows(ROOT / "voice_lines_vox" / "big_table_rust.csv")
+def test_dedicated_ids_are_read_from_the_voice_table():
+    """The measured 1,085 `char_rust` ids are the table's `char_rust` id rows; no reduced copy is tracked."""
+    inventory = _rows(ROOT / "voice_lines_vox" / "voices.csv")
     rust = [r for r in inventory if r["bank"] == "char_rust" and r["stream_id"]]
     assert len(rust) == len({r["stream_id"] for r in rust}) == 1085
     assert {r["stream_id"] for r in rust}.isdisjoint(
@@ -106,15 +106,12 @@ def test_dedicated_ids_are_read_from_the_ledger():
     )
 
 
-def test_the_reference_and_the_per_heister_tables_name_the_tables_and_the_open_question():
-    """The source of truth an agent reads before a Rust VO build names the dedicated table and the gap."""
+def test_the_reference_and_the_voice_table_name_the_bank_and_the_open_question():
+    """The source of truth an agent reads before a Rust VO build names the bank and the gap."""
     reference = (ROOT / "voice_lines_vox" / "REFERENCE.md").read_text(encoding="utf-8")
-    ledger = "\n".join(
-        (ROOT / "voice_lines_vox" / f"big_table_{h}.csv").read_text(encoding="utf-8")
-        for h in ("clover", "hila", "hoxton", "rust", "sydney")
-    )
-    both = reference + ledger
-    assert "big_table_rust.csv" in both
+    table = (ROOT / "voice_lines_vox" / "voices.csv").read_text(encoding="utf-8")
+    both = reference + table
+    assert "voices.csv" in reference
     for target, cfg in tables.TARGETS.items():
         assert cfg["bank"] in both, target
         assert cfg["voice"] in both, target
@@ -130,8 +127,8 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
     over the tree concludes a hole exists that was filled. These assertions are the prose half of
     `test_a_dedicated_table_is_measured_not_generated`; they read tracked files only.
     """
-    # D151: the id map is a projection of the ledger's `char_rust` id rows now
-    mapped = [r for r in _rows(ROOT / "voice_lines_vox" / "big_table_rust.csv")
+    # D164: the id map is the one voice table's `char_rust` id rows
+    mapped = [r for r in _rows(ROOT / "voice_lines_vox" / "voices.csv")
               if r["bank"] == "char_rust" and r["stream_id"]]
     assert len(mapped) == 1085, "the char_rust map is filled, so no document may call it empty"
 

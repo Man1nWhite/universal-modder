@@ -45,7 +45,7 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     # The ledger is the build input, and since D151 it carries the clip metadata too: its
     # `beardlib` rows are one per clip and name the Ogg, the sound/group ids, the prefix, the
     # events to redirect AND the source/trim/splits a build needs. Nothing else is consulted.
-    ledger_clips = [r for r in ledger.read_ledger(cfg.ledger_csv)
+    ledger_clips = [r for r in ledger.rows_of(cfg)
                     if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
     if not ledger_clips:
         raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")

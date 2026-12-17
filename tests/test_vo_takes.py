@@ -93,14 +93,15 @@ def _columns_and_rows(path: Path):
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
-def test_every_mod_reads_its_takes_off_the_ledger(mod):
-    """D151: `packs/` is retired, so `takes_csv` names the ledger, not a takes table."""
+def test_every_mod_reads_its_takes_off_the_voice_table(mod):
+    """D164: `packs/` and the per-heister ledgers are retired, so `takes_csv` names the table."""
     cfg = CONFIGS[mod]
     assert cfg.takes_csv == cfg.ledger_csv
-    table_name = {"geralt": "rust", "arivus": "hoxton"}.get(mod, mod)
-    assert cfg.takes_csv.name == f"big_table_{table_name}.csv"
-    columns, _rows = _columns_and_rows(cfg.takes_csv)
+    assert cfg.takes_csv.name == "voices.csv"
+    assert cfg.heister == {"geralt": "Rust", "arivus": "Hoxton"}.get(mod, "Hila")
+    columns, rows = _columns_and_rows(cfg.takes_csv)
     assert columns == ledger.FIELDS
+    assert any(r["heister"] == cfg.heister for r in rows), "the table carries this heister"
 
 
 def test_hila_and_geralt_project_onto_their_route_schemas():
@@ -114,8 +115,9 @@ def test_hila_and_geralt_project_onto_their_route_schemas():
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
 def test_row_slot_and_pool_counts(mod):
     # every recorded take, including the BeardLib ones no event reaches (`cop.drop`)
-    table = (takes.load_takes(CONFIGS[mod].takes_csv, bank="char_rust") if mod == "geralt"
-             else takes.load_takes(CONFIGS[mod].takes_csv))
+    table = takes.load_takes(CONFIGS[mod].takes_csv,
+                             bank="char_rust" if mod == "geralt" else None,
+                             heister=CONFIGS[mod].heister)
     want = EXPECT[mod]
     assert len(table.rows) == want["rows"]
     assert len(table.by_slot) == want["slots"]
@@ -302,7 +304,7 @@ def test_hila_whisper_report_is_recorded_per_take():
 
     `tools/verify_vo_whisper.py` decoded every `.stream` in the tracked pack and
     wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
-    (D151; the verdicts now live in `voice_lines_vox/big_table_hila.csv`).
+    (D151; since D164 the verdicts live in `voice_lines_vox/voices.csv`).
     """
     # `source_transcripts.csv` was deleted with the shared tables (the 866 rows were provenance-only,
     # 0 active since D138); the verdict + transcript now live on the ledger's regular_vox rows.
@@ -575,23 +577,24 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
 
     # the sheet names the event, so the slot's own `cut_line` has to agree with it
     slot_rows = {}
-    with (ROOT / "voice_lines_vox/big_table_hila.csv").open(newline="", encoding="utf-8") as f:
+    with (ROOT / "voice_lines_vox/voices.csv").open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["bank"] == "regular_vox" and r["category"] and r["cut_line"]:
+            if r["heister"] == "Hila" and r["bank"] == "regular_vox" \
+                    and r["category"] and r["cut_line"]:
                 slot_rows.setdefault(r["category"], r)
     assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
     assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
 
     # both packs and the Rust id table were re-keyed together: no row is left on the old name
-    for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv,
-                 ROOT / "voice_lines_vox/big_table_rust.csv"):
+    for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv):
         with path.open(newline="", encoding="utf-8") as f:
-            names = {r.get("slot") for r in csv.DictReader(f)}
+            names = {r.get("category") for r in csv.DictReader(f)}
         assert not names & {"civ.killthreat", "nade.generic"}, path.name
 
     # g27's intent is watching civilians, which is `civ.ties`' token, not a hostage order
-    with (ROOT / "voice_lines_vox/big_table_rust.csv").open(newline="", encoding="utf-8") as f:
-        tokens = {r["category"]: r["intent"] for r in csv.DictReader(f) if r["intent"]}
+    with (ROOT / "voice_lines_vox/voices.csv").open(newline="", encoding="utf-8") as f:
+        tokens = {r["category"]: r["intent"] for r in csv.DictReader(f)
+                  if r["heister"] == "Rust" and r["intent"]}
     assert tokens["civ.watch"] == tokens["civ.ties"] == "watch_civs"
 
 
@@ -639,12 +642,10 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
                 assert not r["route"], source
                 assert reason in r["notes"], source
 
-    for name in ("clover", "hila", "hoxton", "rust", "sydney"):
-        text = (ROOT / "voice_lines_vox" / f"big_table_{name}.csv").read_text(
-            encoding="utf-8-sig").lower()
-        assert "свинопас" not in text, f"big_table_{name}.csv carries the свинопасс line"
-        assert "geralt voice (payday 2)" not in text, \
-            f"big_table_{name}.csv sources the superseded GERALT VOICE archive"
+    text = (ROOT / "voice_lines_vox" / "voices.csv").read_text(encoding="utf-8-sig").lower()
+    assert "свинопас" not in text, "voices.csv carries the свинопасс line"
+    assert "geralt voice (payday 2)" not in text, \
+        "voices.csv sources the superseded GERALT VOICE archive"
 
 
 def test_phrase_and_bank_evidence_keep_their_destination_slot():
@@ -658,7 +659,7 @@ def test_phrase_and_bank_evidence_keep_their_destination_slot():
     the per-ID `event_ids` and sheet note remain as source evidence.
     """
     with CONFIGS["arivus"].takes_csv.open(newline="", encoding="utf-8-sig") as f:
-        rows = [r for r in csv.DictReader(f) if r["kind"] == "id"]
+        rows = [r for r in csv.DictReader(f) if r["kind"] == "id" and r["heister"] == "Hoxton"]
     by_stream = {r["stream_id"]: r for r in rows}
     phrase_rows = [r for r in rows
                    if r["category"] in {"move.go", "inspire.run", "inspire.move"}
