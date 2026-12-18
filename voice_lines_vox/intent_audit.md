@@ -114,7 +114,7 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
   v11's pickup, `mission.back_to_work` against p24's `assault.retreat`), and
   `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing
   is invented to fill those.
-- `195` of the table's 6,518 rows answer no slot at all and are read off their
+- `195` of the table's 6,517 rows answer no slot at all and are read off their
   line; `12` say why they cannot be read (D165).
 - `130` slots `match` with nothing to add; `32` carry a
   verdict or a note:

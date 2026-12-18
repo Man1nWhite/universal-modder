@@ -106,8 +106,8 @@ def test_intent_coverage_is_complete_where_a_pack_ships():
     # recorded-but-event-less `cop.drop` takes and their 8 event-less ids — D151).
     char_rust = by_bank[("Rust", "char_rust")]
     assert all(r["intent"] for r in char_rust), "every shipped Rust clip says what it is for"
-    # 1,283 minus the `mission.swat_van` slot row, which moved to the mission bank
-    assert len(char_rust) == 1282
+    # D169: dropped move.go.1.Прочь!.mp3 (1,282 -> 1,281 char_rust rows)
+    assert len(char_rust) == 1281
     # Rust's mission bank answers p42: the `mission.swat_van` slot row plus the four
     # robbers "SWAT van" ids carry the token — the Geralt «SWAT-подкатил!» take ships
     # through that redirect (owner mapping, 2026-12-13). D162 then read the rest of the
@@ -231,7 +231,7 @@ def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason()
     # the readable view carries it through: 6,493 rows, none blank
     with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
         view = list(csv.DictReader(f))
-    assert len(view) == 6518
+    assert len(view) == 6517
     assert not [r for r in view if not (r["intent"] or "").strip()]
     assert sum(1 for r in view if r["intent"] == "unclassified") == 12
     assert sum(1 for r in view if "read_from_line" in r["review"]) == 195

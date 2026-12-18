@@ -185,14 +185,14 @@ COUNTED = [
     ("README.md", "`1,085` `char_rust` id rows over `75` of the `85` slots", "char_rust_ids"),
     ("README.md", "`195` pure Mira MP3 takes across all `85` slots", "regular_vox"),
     ("README.md", "`67` mission takes across `41` slots", "robbers_mission_gen"),
-    ("README.md", "the `198` Russian take rows (`197` from `char_rust`", "char_rust"),
+    ("README.md", "the `197` Russian take rows (`196` from `char_rust`", "char_rust"),
 ]
 
 #: the table's own totals a doc may state
 TOTALS = [
-    ("README.md", "**6,518 rows over 55 columns**"),
-    ("README.md", "6,518 rows across Clover/Hila/Hoxton/Rust/Sydney"),
-    ("voice_lines_vox/REFERENCE.md", "**6,518 rows over 55 columns**"),
+    ("README.md", "**6,517 rows over 55 columns**"),
+    ("README.md", "6,517 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**6,517 rows over 55 columns**"),
 ]
 
 

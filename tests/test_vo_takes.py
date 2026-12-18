@@ -71,7 +71,7 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 197, "slots": 67,
+    "geralt": {"rows": 196, "slots": 67,
                "pools": {
                    "assault.incoming": 3, "assault.ready": 2, "assault.retreat": 2,
                    "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
@@ -80,7 +80,7 @@ EXPECT = {
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
                    "kill.sniper": 4, "kill.taser": 5,
                    "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
-                   "move.generic": 2, "move.go": 3, "move.hold": 2, "move.in": 2,
+                   "move.generic": 2, "move.go": 2, "move.hold": 2, "move.in": 2,
                    "move.left": 2, "move.right": 2, "move.up": 2,
                    "pager.clear": 5, "spot.generic": 2, "spot.place": 2, "tech.comp": 2,
                    "tech.drilling": 2, "tech.fix": 2, "win.generic": 4,
@@ -191,22 +191,22 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     # the recording archive was unpacked into one folder per character (2026-12-13)
     assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
-    assert len(table.rows) == 197
+    assert len(table.rows) == 196
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
     assert len(archive_mp3s) == 189
     table_sources = {r["source_file"] for r in table.rows}
     # every referenced source is a real file of the folder
     assert table_sources <= archive_mp3s
-    # five files of the folder are not referenced by `char_rust`: the two that never mapped,
-    # the two old-batch civ.down variants the flatten kept, and the SWAT take — it now ships
-    # from the mission bank's `mission.swat_van` row (2026-12-13). The four that no ledger
-    # row names carry the `unmapped.` prefix (2026-12-14 rename).
+    # six files of the folder are not referenced by `char_rust`: the five `unmapped.*`
+    # files (incl. `unmapped.Geralt-move.go.1.Прочь!.mp3` archived in D169) and the SWAT
+    # take — it ships from the mission bank's `mission.swat_van` row.
     assert archive_mp3s - table_sources == {
         "unmapped.Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
         "unmapped.Геральт-civ.down (3).mp3",
         "unmapped.Геральт-civ.down (4).mp3",
         "unmapped.Геральт-civ.down (5).mp3",
+        "unmapped.Geralt-move.go.1.Прочь!.mp3",
         "mission.swat_van.1.SWAT-подкатил!.mp3",
     }
     # source files intentionally reused across slots (alias/redirect coverage reuse);
@@ -233,9 +233,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     # D149: three «Хватай это…» orders moved from `loot.secured` to `callout.loot_move` as
     # BeardLib callout groups (the event v51 they answer is a group, not a numeric id)
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    # 143 minus the `mission.swat_van` take, reclassified into the mission bank (2026-12-13);
-    # `assault.incoming` keeps its other three takes, so the distinct slot count does not move
-    assert len(slot_rows) == 139
+    # D169 dropped move.go.1.Прочь!.mp3 (139 -> 138 char_rust slot rows)
+    assert len(slot_rows) == 138
     assert len({r["slot"] for r in slot_rows}) == 67
     # D168 moved the three 'all bags' takes to `mission.got_all` (p28|v22) callout (+3 rows, +1 group)
     assert len(table.callouts) == 58
@@ -259,6 +258,16 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     # no Geralt-local alias is needed. The f21* and f38_any squad-follow events stay
     # untouched. Direct callouts use a separate event group and cannot shadow
     # another route.
+    # D169: eight safe events promoted out of geralt.SILENCE_EVENTS onto matching voiced
+    # Rust pools (Hila/Hoxton stay on their canonical `slot_event_ids` for id-keyed `.stream`s).
+    geralt_extra = {
+        "downed.need_help": ["p45"],
+        "kill.dozer": ["g30"],
+        "mark.turret": ["v45"],
+        "move.go": ["p12", "p13", "p15"],
+        "tech.drill_jam": ["d03_sin"],
+        "tech.generic": ["v52"],
+    }
     group_events = set()
     for slot in {r["slot"] for r in slot_rows}:
         primary = by_intent[slot][0]
@@ -267,7 +276,9 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
             # phrase-matrix retirement (cop.drop, civ.nophone) or an EXCLUSIONS take
             # (the drop.body shout): the pool keeps its rows, ships no redirect
             continue
-        expected_events = slot_events[slot]
+        expected_events = slot_events[slot] + [
+            e for e in geralt_extra.get(slot, []) if e not in slot_events[slot]
+        ]
         assert primary["event_ids"] == "|".join(expected_events)
         assert {r["event_ids"] for r in by_intent[slot]} == {primary["event_ids"]}
         group_events.add(("slot", slot, primary["event_ids"]))
@@ -286,9 +297,13 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     # surrender line now answers both l02x kneel variants; g51 joined
     # assault.retreat (bank-proven event, 2026-12-14).
     # D168: v22 moved into Geralt's new `mission.got_all` (p28|v22) callout (+1 redirected event).
-    assert len(redirected) == 172
+    # D169: 8 events promoted from geralt.SILENCE_EVENTS onto matching voiced pools (+8 -> 180).
+    assert len(redirected) == 180
     assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
     assert redirected["g51"] == "assault.retreat"
+    for slot, evs in geralt_extra.items():
+        for ev in evs:
+            assert redirected[ev] == slot
 
     # Keep every recorded variation for the six named-special opponents.
     assert {slot: len(table.by_slot[slot]) for slot in

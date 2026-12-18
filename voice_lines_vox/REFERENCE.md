@@ -204,7 +204,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,518 rows over 55 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **6,517 rows over 55 columns**, every kept
 heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
 and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
 `vo.stream` takes the ids, the vanilla/Vorbis flags and the exact per-id take; `vo.beardlib` takes
@@ -216,7 +216,7 @@ takes or cuts table: every take, trim, split, source and verdict lives on the ro
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
 | Hila | 1,156 | `regular_vox` 887 + `robbers_mission_gen` 202, plus 67 mission `slot` takes |
 | Hoxton | 2,233 | `regular_vox` 1,550 + `robbers_mission_gen` 472, plus 160 `slot` and 51 `callout` Arivus source-take rows |
-| Rust | 1,513 | `char_rust` 1,282 (1,085 id + 139 `slot` + 58 `callout`) + `robbers_mission_gen` 231 |
+| Rust | 1,512 | `char_rust` 1,281 (1,085 id + 138 `slot` + 58 `callout`) + `robbers_mission_gen` 231 |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
 The 1,379 community-sheet rows are not here: they live in
@@ -258,24 +258,24 @@ is mapped:
 
 | `state` | rows | what it means |
 |---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,075 / 508 | an id-keyed Wwise file the pack writes |
-| `shipped (BeardLib)` | 1,043 | an Ogg plus event redirects |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,029 / 506 | an id-keyed Wwise file the pack writes |
+| `shipped (BeardLib)` | 1,042 | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 27 | the BeardLib fallback for an id vanilla streams as Vorbis |
 | `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 211 / 67 | a take the ids above it deal |
-| `left vanilla (unwritten)` | 727 | no assigned take (Rust's 226 mission ids; Hoxton's 335 regular and 166 mission ids — `Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168) |
-| `mapped, no take (vanilla audio)` | 229 | a slot with no recorded take (safe Rust events redirect to `silence.ogg`, D168) |
+| `left vanilla (unwritten)` | 775 | no assigned take (Rust's 226 mission ids; Hoxton's 381 regular and 168 mission ids — `Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
+| `mapped, no take (vanilla audio)` | 229 | a slot with no recorded take (safe Rust events redirect to `silence.ogg`, D168/D169) |
 | `event-less (unshipped)` / `recorded (no event, unshipped)` | 12 / 3 | recorded, but no event reaches it (incl. the excluded `drop.body` shout) |
 | `reference bank (no pack)` | 1,616 | Clover and Sydney |
 
 `route` is how a shipping id ships — `stream`, `beardlib`, `hybrid`, blank when nothing ships — and
 `status` is the closed normalization of the thirteen `state` values (four of them say the same thing
-two ways, and `bank` already tells a mission bank from a regular one): `shipped_stream` 2,583,
-`reference` 1,616, `shipped_beardlib` 1,043, `vanilla` 727, `recorded` 278, `mapped_no_take` 229,
+two ways, and `bank` already tells a mission bank from a regular one): `shipped_stream` 2,535,
+`reference` 1,616, `shipped_beardlib` 1,042, `vanilla` 775, `recorded` 278, `mapped_no_take` 229,
 `shipped_hybrid` 27, `event_less` 12, `recorded_unshipped` 3.
 
 **`source`** is the one file a row's audio comes from: its take
 (`references/voice/<Char>/<name>.mp3`), else its extracted archive member (`<archive>.7z:<id>.english.wav`),
-else blank (only 335 unvoiced Hoxton regular ids have neither).
+else blank (only 381 unvoiced Hoxton regular ids have neither).
 
 **`intent`** — what the line is **for**, from one closed vocabulary (`tools/vo/intents.py`: 33 base
 tokens + one token per distinct mission event = 87). A token is the **event's** meaning, not the
@@ -318,11 +318,11 @@ round-robin in the stream manifest's id order (ids ordered lexically by decimal 
 are named `<slot>.<take_index>.<text>.mp3`; files no row cites are `unmapped.<original>`.
 
 **`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
-itself states, never a judgement it invents. 3,026 rows carry at least one; 3,492 carry none, which
-is the normal case. `source_conflict` 982 (a `notes` take the row's `takes_note` does not cite),
-`events_never_fire` 582, `mission_not_built` 392, `id_absent` 286, `no_take` 211,
-`read_from_line` 195 (D165/D166: the row's intent is a line reading), `left_vanilla_intentional` 186,
-`short_clip_asr` 149, `slot_redirect` 147, `ear_check` 127, `ear_verified` 80,
+itself states, never a judgement it invents. 3,054 rows carry at least one; 3,463 carry none, which
+is the normal case. `source_conflict` 981 (a `notes` take the row's `takes_note` does not cite),
+`events_never_fire` 582, `mission_not_built` 394, `id_absent` 286, `left_vanilla_intentional` 234,
+`no_take` 211, `read_from_line` 195 (D165/D166: the row's intent is a line reading),
+`short_clip_asr` 149, `slot_redirect` 147, `ear_check` 128, `ear_verified` 80,
 `no_numeric_id` 31, `take_reused` 25, `classified_by_vanilla_line` 22, `no_event` 19,
 `not_read` 12 (D165/D166: a leftover, with its reason in `notes`), `not_in_docx` 9,
 `bonnie_bodhi` 4, `heard_in_game` 4,

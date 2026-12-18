@@ -258,25 +258,26 @@ Uninstall
 Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 """
 #: Safe unvoiced Rust (`rb16`) voice events redirected to the shared silent `voicelines/silence.ogg`
-#: stub (D168): every `Heister Voice IDs.csv` and `slot_event_ids` event not voiced by Geralt,
+#: stub (D168/D169): every `Heister Voice IDs.csv` and `slot_event_ids` event not voiced by Geralt,
 #: excluding `dsp_*` (e.g. `dsp_stop_all` radio DSP stop), `s32x_sin` (last cable tie, skipped in
-#: `hila.py` too), `whistling_attention`, and Rust self-calls (`f13w_sin`, `f21w_sin`).
+#: `hila.py` too), `whistling_attention` (voiced by `call_teammate.hey_you`), and Rust self-calls
+#: (`f13w_sin`, `f21w_sin`). D169 moved `d03_sin`, `g30`, `p12`, `p13`, `p15`, `p45`, `v45`, `v52`
+#: onto their matching voiced Geralt slots (123 → 115 silenced events).
 SILENCE_EVENTS: tuple[str, ...] = (
-    "bri_14", "bri_29", "d03_sin", "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin",
-    "f13c_sin", "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin",
-    "f13r_sin", "f13s_sin", "f13t_sin", "f13u_sin", "f13v_sin", "f13x_sin", "f13y_sin", "f13z_sin",
-    "f43_any", "f46x_any", "g01", "g06", "g11", "g15", "g20", "g23",
-    "g25", "g26", "g28", "g30", "g41x_any", "g61", "g62", "g63",
-    "g64", "g65", "g66", "g67", "g68", "g69", "g72", "g90",
-    "i01x_any", "p02", "p03", "p04", "p06", "p07", "p08", "p09",
-    "p10", "p12", "p13", "p15", "p17", "p18", "p19", "p20",
-    "p21", "p25", "p26", "p29", "p30", "p33", "p34", "p35",
-    "p36", "p37", "p38", "p39", "p40", "p41", "p43", "p44",
-    "p45", "p46", "p47", "r01x_sin", "s07x_sin", "s09a", "s09b", "s09c",
-    "s12", "s13", "s14", "s20x_sin", "s21x_sin", "t01x_sin", "t02x_sin", "t03x_sin",
-    "v05", "v12", "v13", "v17", "v18", "v19", "v20", "v21",
-    "v25", "v28", "v29", "v30", "v31", "v34", "v36", "v37",
-    "v40", "v42", "v43", "v45", "v46", "v48", "v49", "v52",
+    "bri_14", "bri_29", "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin", "f13c_sin",
+    "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin", "f13r_sin",
+    "f13s_sin", "f13t_sin", "f13u_sin", "f13v_sin", "f13x_sin", "f13y_sin", "f13z_sin", "f43_any",
+    "f46x_any", "g01", "g06", "g11", "g15", "g20", "g23", "g25",
+    "g26", "g28", "g41x_any", "g61", "g62", "g63", "g64", "g65",
+    "g66", "g67", "g68", "g69", "g72", "g90", "i01x_any", "p02",
+    "p03", "p04", "p06", "p07", "p08", "p09", "p10", "p17",
+    "p18", "p19", "p20", "p21", "p25", "p26", "p29", "p30",
+    "p33", "p34", "p35", "p36", "p37", "p38", "p39", "p40",
+    "p41", "p43", "p44", "p46", "p47", "r01x_sin", "s07x_sin", "s09a",
+    "s09b", "s09c", "s12", "s13", "s14", "s20x_sin", "s21x_sin", "t01x_sin",
+    "t02x_sin", "t03x_sin", "v05", "v12", "v13", "v17", "v18", "v19",
+    "v20", "v21", "v25", "v28", "v29", "v30", "v31", "v34",
+    "v36", "v37", "v40", "v42", "v43", "v46", "v48", "v49",
     "v54", "v55", "v58",
 )
 

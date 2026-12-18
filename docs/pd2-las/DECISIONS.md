@@ -85,6 +85,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D166](#d166--retire-found_item-tighten-three-line-readings-and-add-four-event-stand-ins) — `found_item` retired (89 → 88 tokens), three line readings updated (195 read / 12 leftovers), and four event stand-ins added
 , [D167](#d167--full-vo-audit-cleanup-across-arivus-geralt-miranda-and-sydney) — full 12-pass VO audit applied across Arivus, Geralt, Miranda, and Sydney (6,494 → 6,493 rows, `mission_question` retired 88 → 87, four packs rebuilt)
 , [D168](#d168--round-2-vo-fixes-arivus-unmapped-wiring-and-silent-stubs-for-unvoiced-lines) — Round-2 mapping fixes, 29 promoted Arivus takes + 209 newly wired IDs, and deterministic silent stubs for unvoiced Arivus IDs (501 `.stream`s) and safe Geralt `rb16` events (123 redirects → `silence.ogg`)
+, [D169](#d169--hirc-sequence-deduplication-f11-wiring-and-geralt-redirect-cleanup) — v145 HIRC 2-part sequence deduplication and follow/name-call reassignments on Arivus (549 `.stream` stubs), `f11*` slot-1/Rust wiring (+8 IDs), `v22` silence, Geralt 8 events promoted from `SILENCE_EVENTS` (`123 → 115`), and `move.go.1.Прочь!.mp3` archived as `unmapped.*`
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -6181,7 +6182,7 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
     IDs (13 regular + 4 mission) unvoiced/silenced pending a dedicated recording. Also silenced
     `854875708` (`call_teammate.hey_you`, `f43_any` `'Up'`), `876239921` (`civ.down`, `'<laughs>'`),
     and the four `'No civilians'` `civ.ties` IDs (`85431615`, `144028825`, `476658632`, `931332969`).
-    Moved the 8 `curse.slow` `g16`/`f48x_any` (`'Wait for it'` / `'Hold it, steady now'`) IDs to
+    Moved the 8 `curse.slow` `g67` (`'Wait for it'` / `'Hold it, steady now'`) IDs to
     `caution.wait` (`'Подождите.'`), and `321954422` (`'Better keep an eye on this one'`) from
     `civ.down` to `civ.watch` (`'Следите за ними!'`).
   - **Arivus (Hoxton) promoted unmapped takes & wiring:** SHA-256-checked all 94 `unmapped.*.mp3`
@@ -6191,9 +6192,11 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
     `callout.computer_done` +2, `mission.murkies` ×1, `callout.escape` ×2, `callout.open_door` ×1,
     `callout.found_another` ×2, `callout.manager` ×1, `callout.on_it` ×2, `callout.find_him` ×2,
     `callout.search_place` ×2, `callout.keep_looking` ×1, `callout.bain` ×1, `callout.enough` ×1,
-    `mission.chopper` ×2, `mission.engage` ×1). Wired 40 pure `s05a_sin` bleedout IDs to
-    `downed.need_help` (keeping the 69 `whistling_attention`/`f41`/`f21*` shared teammate-call IDs
-    silenced so standing teammate calls never shout `«Мне нужна помощь!»`), 8 `regular_vox`
+    `mission.chopper` ×2, `mission.engage` ×1). Wired 40 `f11*` slot-1 bleedout help IDs to
+    `downed.need_help` (keeping the 69 remaining `f11*` IDs — 64 slot-0 teammate-name calls + 5
+    slot-1 help lines — silenced in D168 so teammate-name halves would not repeat
+    `«Мне нужна помощь!»`; the 5 slot-1 help lines and 3 Rust `f11v_sin` slot-0 calls were then
+    wired in D169), 8 `regular_vox` (`d05`)
     `tech.generic` IDs, and 161 `robbers_mission_gen` IDs (across newly promoted and existing
     matching pools; re-dealt all touched pools lexicographically by `stream_id`). Totals:
     `regular_vox` 1,215 voiced + 335 silent = 1,550; `robbers_mission_gen` 306 voiced + 166 silent
@@ -6228,4 +6231,59 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_vo_*.py` (including BeardLib 5.2.0 LuaJIT execution of all 172 voiced + 123 silenced
   events), `tests/test_intent_*.py`, `tests/test_voices_db.py`, `tests/test_doc_paths_resolve.py`,
   `tests/test_decisions_index.py`, and Whisper-small (`ru`) spot-check on decoded Arivus `.stream`s.
+- **Status:** applied on `arena/384da2e5-universal-modder`.
+
+### D169 — HIRC sequence deduplication, `f11*` wiring, and Geralt redirect cleanup
+
+- **Decided:** 2026-12-17, by the user · `arena/384da2e5-universal-modder` (PR #193 follow-up)
+- **Context:** Inspecting the v145 Wwise HIRC graph in `references/sheets/Soundbanks.7z.001`
+  (`Soundbanks/regular_vox.bnk`, continuous `CAkRanSeqCntr` with `eMode=1` and `bits & 0x08`)
+  showed several 2-part stitched sequences where both halves mapped to the same Arivus Russian pool
+  (causing back-to-back repeats) or crossed `nade.flash`/`nade.tear` on a shared slot-1 container,
+  plus 42 follow commands (`'On me'`/`'Follow me'`/`'Over here'` + `'now'`) sitting inside
+  `call_teammate.hey_you`, two slot-0 teammate-name IDs (`656129944`, `36972299`) misplaced onto
+  action/curse slots, 5 `f11*` slot-1 help IDs and 3 `f11v_sin` Rust slot-0 IDs still silent from
+  D168, two `robbers_mission_gen` `v22` IDs (`71341523`, `390263560`), stale `community_line` text
+  on two `caution.watch` slot rows, and 8 safe Geralt events in `SILENCE_EVENTS` that already match
+  recorded pools (plus `move.go.1.Прочь!.mp3` still in `move.go`).
+- **Decision:**
+  - **Arivus (Hoxton) 2-part sequence deduplication (`regular_vox`):** verified zero standalone
+    overlap across all affected categories and silenced the redundant half of each continuous
+    2-part sequence: `ammo.low` slot 1 (4), `hurt.medic` slot 1 (14), `inspire.get_up` **slot 0**
+    (6 shipped; kept all 8 shipped slot-1 IDs because slot 0 holds 2 vanilla/silenced siblings and
+    silencing slot 1 would create silent rolls), `tech.drill_jam` slot 1 (16 v145 + 5 absent-in-v145
+    `"fix it"`/`"restart it"` IDs: `108076060`, `197672745`, `509298795`, `612484049`, `975059519`),
+    `nade.flash` slot 1 (6), and `nade.tear` slot 1 (2). Post-edit HIRC check confirms every
+    remaining continuous 2-part sequence with both halves voiced is an intentional
+    `[call_teammate.{hey_you,rust}] → [move.this_way | cuffed.pick | downed.need_help]` pair.
+  - **Arivus follow & slot-0 reassignments:** moved the 42 follow-command IDs in
+    `call_teammate.hey_you` (13 v145 slot-1 + 29 absent-in-v145) to `move.this_way`; moved 3
+    absent-in-v145 `'Hey I need help'` IDs (`34870438`, `52731947`, `75264500`) to
+    `downed.need_help`; silenced `149573150` (`'Got one, over here'`); moved `656129944`
+    (`'Oi bonnie'`, `f13q_sin` slot 0) from `cuffed.pick` and `36972299` (`'Fucker'`,
+    `f13d_sin`/`f21d_sin` slot 0) from `curse.shit` to `call_teammate.hey_you`.
+  - **Arivus `f11*` wiring & `robbers_mission_gen` / metadata:** wired the 5 missing `f11*` slot-1
+    help IDs (`1974608`, `2291112`, `12969334`, `28155595`, `80583084`) to `downed.need_help` and
+    the 3 `f11v_sin` Rust slot-0 IDs (`47146113`, `111162186`, `176143339`) to `call_teammate.rust`
+    (4 untracked HIRC IDs absent from `voices.csv` and `regular_vox.csv` — `639405`, `4558925`,
+    `89819703`, `204952935` — remain untouched). Silenced `71341523` (`v22`, `'Fucking have some of
+    that you twats'`) and twin `390263560` in `robbers_mission_gen`, and replaced stale
+    `community_line` (`'Копы в вентиляции!'` → `'Осторожно!'`) on the two `caution.watch` slot rows.
+    Re-dealt every touched Hoxton pool lexicographically by `stream_id`. New Arivus totals:
+    `regular_vox` 1,169 voiced + 381 silent = 1,550; `robbers_mission_gen` 304 voiced + 168 silent
+    = 472 (2,022 `.stream`s total: 1,473 voiced + 549 silent `1,216 B` stubs).
+  - **Geralt (Rust) redirects & `move.go` cleanup:** promoted 8 events out of `geralt.SILENCE_EVENTS`
+    (`123 → 115`) onto matching voiced pools (`g30` → `kill.dozer`, `d03_sin` → `tech.drill_jam`,
+    `v45` → `mark.turret`, `v52` → `tech.generic`, `p45` → `downed.need_help`,
+    `p12|p13|p15` → `move.go`) and synced `event_ids`/`slot_event_ids` across the affected `Rust`
+    `slot` and `id` rows. Renamed `references/voice/Geralt/move.go.1.Прочь!.mp3` to
+    `unmapped.Geralt-move.go.1.Прочь!.mp3`, dropped its `move.go` `slot` row, renumbered the
+    remaining two takes (`2, 3 → 1, 2`, `geralt_move_go_{1,2}`), and synced the 14 `Rust`
+    `move.go` `id` rows. Pack now ships 194 voiced OGGs + 1 `silence.ogg` = 195 OGGs, with 181
+    voiced redirects (`180` `char_rust` + `1` `mission.swat_van`) and 115 silent redirects.
+  - **Ledger & docs:** `voices.csv` updated to `6,517 × 55` (`Rust` `1,512`); corrected D168's
+    event-code notes above (`g67`, `f11*`, `d05`).
+- **Rebuilt packs:** `Arivus_VO_over_Old_Hoxton.7z` (`7c2dec79ba5a`),
+  `Geralt_VO_over_Rust.7z` (`ae078cc3059c`), and `InGameFolder.7z` (`24a6d7b9e55f`).
+  `Miranda_Lawson_VO_over_Hila_Stream.7z` (`4b1adeaf2d1c`) is unchanged.
 - **Status:** applied on `arena/384da2e5-universal-modder`.

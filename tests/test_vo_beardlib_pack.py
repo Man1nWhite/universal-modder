@@ -52,9 +52,10 @@ EXPECT = {
     # arivus: 184 = 186 − 2 drop.body oggs excluded as stealth shouts (EXCLUSIONS);
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
-    # geralt: 195 voiced OGGs (196 - dropped move.generic 'Прочь!' reuse) + 1 shared silence.ogg
-    # = 196 OGGs; 172 voiced events (+1 v22 on mission.got_all) + 123 silenced events (D168)
-    "geralt": {"oggs": 196, "events": 172, "silence_events": 123},
+    # geralt: 194 voiced OGGs (dropped move.go 'Прочь!' in D169) + 1 shared silence.ogg
+    # = 195 OGGs; 180 voiced char_rust events (+8 redirects moved out of SILENCE_EVENTS in D169)
+    # + 115 silenced events (plus mission.got_all/v22 & mission.swat_van/p42 = 181 total redirects)
+    "geralt": {"oggs": 195, "events": 180, "silence_events": 115},
 }
 
 CFG = geralt.CONFIG
