@@ -30,7 +30,7 @@ BOOLS = {"true", "false"}
 EXPECTED_CSVS = {
     # the one voice table: every heister's rows in one file (D164)
     "voices.csv",
-    # the per-slot reading of every take against its event (D147), generated not hand-edited
+    # the sheet-event audit, generated not hand-edited
     "intent_audit.csv",
 }
 
