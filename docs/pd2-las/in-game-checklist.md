@@ -119,9 +119,10 @@ from; the packaging contract (and the reason for the drop) is in
 The only Hila voice pack that ships: SuperBLT alone plays all **1,062 `.stream` files** — 860 in
 `regular_vox` + 202 in `robbers_mission_gen` — across all **85/85** `regular_vox` slots + **41**
 `mission.*` slots (D135, D138, D139). BeardLib 5.x (with SuperBLT XAudio) is optional and activates
-the bundled 7-slot `<Sounds prefix="rb21">` Ogg Vorbis fallback (`voicelines/mira_*.ogg` +
-`hooks/beardlib_sound_fix.lua` across 12 bark events) for the **27 Wwise Vorbis** ids that cannot
-be written as ADPCM `.stream` files. Ids left vanilla in `regular_vox`: `0` removed-slot ids and
+the bundled eight-slot `<Sounds prefix="rb21">` Ogg Vorbis fallback (`voicelines/mira_*.ogg` +
+`hooks/beardlib_sound_fix.lua` across 15 bark events) for the **27 Wwise Vorbis** ids that cannot
+be written as ADPCM `.stream` files: 35 OGGs/14 events on seven Vorbis slots, plus D172's three
+`move.hold` OGGs and one strict `rb21`+`assault` `f48x_any` redirect. Ids left vanilla in `regular_vox`: `0` removed-slot ids and
 `0` `left_vanilla` ids (`11` keyword-collision ids were resolved in D138). All 202 mission-bank ids
 are written (`0` vanilla). **Heard in game on 2026-11-25: the user installed the earlier build and
 reported it works — the tracked pack has grown since (`Mira 2026.12.05.7z.001`, then `Mira 20261205
@@ -157,7 +158,7 @@ the tracked ones.
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
    ends, and the next lever is the vanilla length rather than the cut.
-1d. **All 85 `regular_vox` slots + 202/202 `robbers_mission_gen` IDs now ship (2026-12-05 D135/D138/D139; Vorbis-slot takes expanded 2026-12-10 D141 to `35` fallback oggs; not yet heard in game).**
+1d. **All 85 `regular_vox` slots + 202/202 `robbers_mission_gen` IDs now ship (2026-12-05 D135/D138/D139; Vorbis-slot takes expanded 2026-12-10 D141 to `35` fallback OGGs; D172 brings the total to `38`; not yet heard in game).**
    100% of active clips are purpose-authored Mira MP3 takes (`0` ME2 OGGs active, D138) from
    `references/voice/Miranda/` — the five recording batches (LAWSON, the three 2026-12-05 Mira
    batches at −1.5 dBFS, and 2026-12-10) unpacked into the folder 2026-12-13 with the archives
@@ -166,8 +167,20 @@ the tracked ones.
    sub-slots (`ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), and all
    `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the
    `27` Wwise Vorbis IDs remain skipped on the `.stream` layer (covered by the bundled BeardLib
-   `<Sounds prefix="rb21">` Ogg fallback (`35` takes since D141, was `7`) when BeardLib 5.x is installed;
+   `<Sounds prefix="rb21">` Ogg fallback (`35` Vorbis takes before D172; `38` total now, including
+   three scoped `move.hold` takes) when BeardLib 5.x is installed;
    `0` `left_vanilla` IDs remain).
+1d-i. **D172 Hila route corrections — offline/XML/LuaJIT verified, NOT heard in game.** With
+   BeardLib enabled and `Log Sounds` on, trigger Hila's assault `f48x_any` barks. IDs `35750267`,
+   `157308488` and `230563670` must use the three-take `move.hold` OGG pool, while their
+   `f03a_sin`/`f03a_plu` routes retain their existing `civ.dontmove` numeric streams. Hila control
+   (`378357184`), sources with no switches, and other heisters must not take the scoped redirect.
+   Without BeardLib, only the numeric routes play. Also listen for `407710018` using `move.coming`
+   take 2 (“On my way!”), `419538427` using take 1, and the two `caution.wait` IDs `647665008` /
+   `648546553` retaining “Wait for it!”. Their raw `g67` evidence does not create a second shared
+   canonical owner; `g67` remains `curse.slow`, and the shared `caution.wait` map remains `f48x_any`.
+   Record the heard line, heister, wave state, event and numeric ID from the log; offline traces are
+   not listening verification.
 1e. **`Geralt_VO_over_Rust` v2 — user-tested 2026-12-10; drill routes corrected in the follow-up build.**
    Extract `Geralt VO over Rust` from `dist/Geralt/Geralt_VO_over_Rust.7z` into
    `PAYDAY 2\assets\mod_overrides\` (or `PAYDAY 2\mods\`, never both; requires SuperBLT + BeardLib).
@@ -240,9 +253,14 @@ the tracked ones.
      teammate; check regular barks and the supported mission-bank lines. In particular, listen for
      movement/escort, Inspire, civilian-command and teammate-call barks. The pack replaces by numeric
      voice-line ID using `.stream` files; it has no event redirects, Lua hooks or BeardLib dependency.
-   - The current build covers 1,288/1,550 regular IDs and 199/472 mission-bank IDs; 262 regular and
-     273 mission IDs intentionally stay vanilla. A remaining vanilla line is not by itself a loader
-     failure—record its spoken line and, if available, the numeric ID from the game log.
+   - The current build writes all 1,558 regular IDs and 472 mission-bank IDs: 1,177 + 304 voiced
+     streams and 381 + 168 deterministic silent stubs (549 silent total). An unvoiced ID is expected
+     to be silent, not vanilla. Record any unexpected spoken line and its numeric ID from the game log.
+   - D172 adds five bank-only guard IDs (`7447989`, `27994648`, `186725058`, `189384261`,
+     `251079634`) on exact `f37_any`/`rb5`/control traces and three camera IDs (`30173123`,
+     `116436974`, `174236759`) on `f39_any`/`rb5`/control. Listen for the Russian guard/camera pools
+     as Old Hoxton and as an AI teammate. These eight IDs have no community-sheet/ASR row; their
+     curated take text is not represented as an invented sheet transcription. Not heard in game yet.
 2. **Arivus loader/noise.** `mods/logs/` should show `Arivus VO over Old Hoxton` loaded with no
    error: this pack has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
 3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's

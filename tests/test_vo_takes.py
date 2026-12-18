@@ -31,7 +31,9 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "arivus": {"rows": 146, "slots": 62,
+    # D172's ID projection adds camera take 3 (new ID 30173123) and take 4 (35763493 moves 2 → 4);
+    # all four source-inventory rows already existed, so this is not two invented takes.
+    "arivus": {"rows": 148, "slots": 62,
                "pools": {
                    "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
                    "assault.ready": 2, "assault.retreat": 2,
@@ -45,7 +47,7 @@ EXPECT = {
                    "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
                    "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
                    "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-                   "mark.camera": 2, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
+                   "mark.camera": 4, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
                    "move.hold": 2, "move.in": 2, "move.left": 2,
                    "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
                    "revived.thanks": 3, "spot.place": 5,

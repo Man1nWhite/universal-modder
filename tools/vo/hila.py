@@ -20,7 +20,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[2]
 
 from . import ledger
-from .config import ExtraStreamBank, StreamMod
+from .config import ExtraStreamBank, StreamEventRedirect, StreamMod
 from .takes import parse_splits
 
 #: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name.
@@ -422,6 +422,7 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     written/vanilla split off its own rows, the Vorbis fallback off the `hybrid` route.
     """
     from . import ledger as _ledger
+    from . import takes as _takes
 
     rows = _ledger.rows_of(CONFIG)
     # the mission bank's *ids*: its clip rows (D151) are its takes, not ids. The ledger's
@@ -440,10 +441,21 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     reuse_ids = mis_written - mis_ids
     n_slots = len({r["category"] for r in rows
                    if r["bank"] == _ledger.bank_of(CONFIG.bank) and r["category"]})
-    # the fallback ships one Ogg per take of a slot the vanilla bank streams as Wwise Vorbis
-    vorbis_slots = {r["category"] for r in rows if _ledger.route_of(r) == "hybrid"}
-    n_ogg = len({(r["category"], r["take_index"]) for r in rows
-                 if r["category"] in vorbis_slots and r["take_index"]})
+    # Use the same primary-bank pools and canonical slot map as stream.build(); mission rows that
+    # reuse a slot must not add phantom OGGs or events to this README.
+    primary = [r for r in rows if r["bank"] == _ledger.bank_of(CONFIG.bank)]
+    pools = _ledger.pools(primary)
+    hybrid_ids = {r["stream_id"] for r in primary if _ledger.route_of(r) == "hybrid"}
+    vorbis_slots = {r["category"] for r in primary if r["kind"] == "id"
+                    and r["stream_id"] in hybrid_ids and r["category"] in pools}
+    scoped = CONFIG.beardlib_event_redirects
+    fallback_slots = vorbis_slots | {redirect.slot for redirect in scoped}
+    n_ogg = sum(len(pools[slot]) for slot in fallback_slots)
+    skip_events = set(CONFIG.beardlib_skip_events)
+    slot_events = _takes.load_slot_events()
+    vorbis_events = {event for slot in vorbis_slots for event in slot_events.get(slot, ())
+                     if event not in skip_events}
+    n_redirects = len(vorbis_events) + len(scoped)
     return f"""{INSTALL}
 
 WHAT IT IS
@@ -458,7 +470,9 @@ REQUIRES
 A working copy of PAYDAY 2 with SuperBLT (or any BLT build): the .stream file
 replacements work with SuperBLT alone. BeardLib 5.x (with SuperBLT XAudio) is
 optional and activates the bundled <Sounds prefix="rb21"> Ogg Vorbis fallback
-for the {n_vorbis} Wwise Vorbis ids that cannot be written as ADPCM .stream files.
+for the {n_vorbis} Wwise Vorbis ids that cannot be written as ADPCM .stream files,
+plus the strict rb21+assault f48x_any hold redirect. Without BeardLib, that one
+scoped assault correction is not active; the numeric .stream routes still play.
 
 INSTALL
   1. Close PAYDAY 2.
@@ -487,8 +501,11 @@ WHAT IS NOT IN HERE
     This stream pack leaves those lines vanilla on the .stream layer; when
     BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
-    intercepts those 7 slots' 12 bark events with matching Ogg Vorbis takes.
-    Without BeardLib, all {n_files} .stream files still play normally.
+    intercepts those {len(vorbis_slots)} Vorbis slots' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
+    A separate strict rb21+assault redirect sends f48x_any to move.hold without changing
+    f03a_sin/f03a_plu, f48x_any control, or any other heister's numeric .stream route.
+    Without BeardLib, all {n_files} .stream files still play normally, but that scoped
+    assault exception is not active.
   * {n_removed} ids answer removed slots (`voice_lines_vox/voices.csv`): all {n_slots}
     `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
   * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/voices.csv`).
@@ -501,18 +518,19 @@ IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
 hear (rb21), and that no other Hila voice pack is installed. A second pack
 writing the same ids wins or loses by load order.
-The 27 Vorbis ids need BeardLib to read this folder's main.xml: installing the
-folder under assets\\mod_overrides\\ serves the .stream files but never registers
-the <Sounds prefix="rb21"> fallback, so those 7 slots stay vanilla Hila. The
+The 27 Vorbis ids and the scoped f48x_any assault correction need BeardLib to read
+this folder's main.xml: installing the folder under assets\\mod_overrides\\ serves
+the .stream files but never registers the <Sounds prefix="rb21"> fallback, so those
+{len(vorbis_slots)} Vorbis slots stay vanilla Hila and f48x_any keeps its direct routes. The
 fallback lives in mods\\ only - check the main-menu Mods list for a tick next to
 "Miranda Lawson VO over Hila Stream", and watch the log for BeardLib's
 "Incoming sound check:" lines when a mark or the assault-over bark plays.
 
 CONTENTS
-  main.xml                                  mod marker + optional BeardLib <Sounds prefix="rb21"> Vorbis fallback
+  main.xml                                  mod marker + BeardLib Vorbis fallback and strict scoped redirects
   mod.txt                                   BLT mod-list metadata
   hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
-  voicelines/                               {n_ogg} Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots (12 bark events)
+  voicelines/                               {n_ogg} Ogg Vorbis takes for {len(fallback_slots)} fallback slots ({n_redirects} bark events)
   soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
   soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files (of 202 Hila-exclusive mission-callout ids; {mis_vanilla} vanilla)
   hila_stream_map.csv                       regular_vox id -> slot -> source clip (build manifest)
@@ -591,6 +609,11 @@ CONFIG = StreamMod(
     beardlib_vorbis_prefix="rb21",
     beardlib_sound_prefix="mira",
     beardlib_skip_events=("s32x_sin",),
+    # f48x_any shares three assault IDs with f03a_sin/f03a_plu. Redirect only Hila's assault
+    # state to the hold pool; control and the shared numeric .stream files keep their direct routes.
+    beardlib_event_redirects=(
+        StreamEventRedirect(event="f48x_any", slot="move.hold", prefixes=("rb21", "assault")),
+    ),
     extra_banks=(
         ExtraStreamBank(
             bank="soundbanks/streamed/robbers_mission_gen",

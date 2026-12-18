@@ -64,12 +64,12 @@ EXPECT = {
                   "win.generic": 3},
     },
     "arivus": {
-        "ids": 1550,
+        "ids": 1558,
         "two_slot": 0,
         "vorbis": 0,
         "removed_ids": 0,
         "vanilla_ids": 381,
-        "streams": 1169,
+        "streams": 1177,
         "extra_streams": 304,
         "silent_streams": 549,
         "pools": {
@@ -540,7 +540,7 @@ def _minimal_stream_cfg(tmp_path, ledger_rows=None):
         w.writeheader()
         w.writerows(rows)
     return replace(CONFIGS["hila"], ledger_csv=ledger_csv, source_dir=tmp_path,
-                   extra_banks=(),
+                   extra_banks=(), beardlib_event_redirects=(),
                    out_zip=tmp_path / "pack.zip",
                    install="mod", bank="soundbanks/streamed/test", manifest_name="manifest.csv",
                    render_mod_txt=lambda: "mod", render_main_xml=lambda: "<mod/>",
@@ -731,9 +731,8 @@ def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
             assert prefix + f"{cfg.bank}/{line_id}.stream" not in z.namelist()
 
 
-def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
-    """Hila's stream pack bundles a hybrid BeardLib <Sounds prefix="rb21"> fallback for
-    the 7 Wwise Vorbis-affected slots (27 IDs), reusing the idempotent D99 Lua fix."""
+def test_hybrid_beardlib_fallback_and_scoped_redirects_in_hila_pack():
+    """Hila bundles seven Vorbis slots plus one strict switch-scoped event exception."""
     cfg = CONFIGS["hila"]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
@@ -755,33 +754,163 @@ def test_hybrid_beardlib_vorbis_fallback_in_hila_pack():
         assert sounds_el is not None and sounds_el.get("directory") == "voicelines"
         sounds = {el.get("id"): el.get("path") for el in sounds_el.findall("sound")}
         picks = stream.load_picks(cfg)
-        # one direct <sound> per take of the seven fallback slots; multi-take
-        # slots also get <random> groups, while single-take slots use the sound directly
-        assert len(sounds) == sum(len(picks[s]) for s in vorbis_slots)
+        fallback_slots = vorbis_slots + [r.slot for r in cfg.beardlib_event_redirects]
+        # one direct <sound> per take of every fallback slot; multi-take slots also get
+        # <random> groups, while single-take slots use the sound directly
+        assert len(sounds) == sum(len(picks[s]) for s in fallback_slots)
         for sid, rel in sounds.items():
             assert sid and sid.startswith("mira_")
             ogg_member = f"{cfg.install}/voicelines/{rel}"
             assert ogg_member in names
             assert z.read(ogg_member)[:4] == b"OggS"
-        by_gid = {f"mira_{s.replace('.', '_')}": s for s in vorbis_slots}
+        by_gid = {f"mira_{s.replace('.', '_')}": s for s in fallback_slots}
         groups = {el.get("id"): el for el in sounds_el.findall("random")}
         assert set(groups) == set(by_gid)
         for gid, rnd in groups.items():
             n_takes = len(picks[by_gid[gid]])
             want = [gid] if n_takes == 1 else [f"{gid}_{i}" for i in range(1, n_takes + 1)]
             assert [c.get("id") for c in rnd.findall("sound")] == want, gid
-        redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in sounds_el.findall("redirect")]
-        # 14 = 10 mark.* + g26 + g27 (civ.ties' bank-proven event, 2026-12-14) +
-        # p24 + g51 (assault.retreat's bank-proven event, 2026-12-14)
-        assert len(redirects) == 14
-        assert all(prefix == "rb21" for _ev, _to, prefix in redirects)
-        assert all(to in sounds or to in groups for _ev, to, _p in redirects)
-        assert len({ev for ev, _to, _p in redirects}) == 14
-        assert {"g27", "g51"} <= {ev for ev, _to, _p in redirects}
-        assert "s32x_sin" not in {ev for ev, _to, _p in redirects}
+        redirect_els = sounds_el.findall("redirect")
+        redirects = [(el.get("id"), el.get("to"), el.get("prefix")) for el in redirect_els]
+        regular = [el for el in redirect_els if el.get("prefix") and not el.get("prefixes_strict")]
+        scoped = [el for el in redirect_els if el.get("prefixes_strict")]
+        # 14 ordinary redirects = 10 mark.* + g26 + g27 + p24 + g51; D172 adds one strict
+        # f48x_any exception rather than weakening the speaker/state scope of the old 14.
+        assert len(redirects) == 15
+        assert len(regular) == 14 and len(scoped) == 1
+        assert all(el.get("prefix") == "rb21" for el in regular)
+        assert all(el.get("to") in sounds or el.get("to") in groups for el in redirect_els)
+        assert len({el.get("id") for el in redirect_els}) == 15
+        assert {"g27", "g51"} <= {el.get("id") for el in regular}
+        assert "s32x_sin" not in {el.get("id") for el in redirect_els}
         # Disjoint sound_ids so Hila and Geralt packs coexist cleanly in BeardLib
         # D151: Geralt's take rows are the ledger's BeardLib lives, no takes table
         geralt_ids = {r["sound_id"] for r in ledger.rows_of(CONFIGS["geralt"])
                       if r["kind"] in {"slot", "callout"} and r["sound_id"]}
         assert not (set(sounds) & geralt_ids)
+
+
+def test_arivus_adds_only_the_eight_bank_verified_guard_and_camera_ids():
+    """D172: exact rb5/control HIRC pools gain eight IDs; sheet-only absent IDs stay flagged."""
+    cfg = CONFIGS["arivus"]
+    expected = {
+        "7447989": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
+        "27994648": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
+        "186725058": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
+        "189384261": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
+        "251079634": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
+        "30173123": ("mark.camera", "3", "f39_any", "mark.camera.3.Осторожно.-Камера.mp3"),
+        "116436974": ("mark.camera", "1", "f39_any", "mark.camera.1.Камера.mp3"),
+        "174236759": ("mark.camera", "2", "f39_any", "mark.camera.2.Камера(1).mp3"),
+    }
+    rows = {r["stream_id"]: r for r in ledger.rows_of(cfg)
+            if r["bank"] == "regular_vox" and r["kind"] == "id"}
+    assert set(expected) <= set(rows)
+    for line_id, (slot, take, event, source) in expected.items():
+        row = rows[line_id]
+        assert (row["category"], row["take_index"], row["event_ids"], row["source_file"]) == \
+            (slot, take, event, source)
+        assert row["slot_event_ids"] == event and row["route"] == "stream"
+        assert row["state"] == "shipped (.stream)" and row["left_vanilla"] == "false"
+        assert "switch-aware HIRC trace" in row["notes"]
+        assert not {"id_absent", "events_never_fire"} & set(row["review"].split(","))
+    # These two community-sheet IDs really are absent from the extracted banks; the new trace
+    # must not launder them into verified routes merely because they share a pool label.
+    for line_id in ("264852499", "528471296"):
+        assert "id_absent" in rows[line_id]["review"]
+        assert "switch-aware HIRC trace" not in rows[line_id]["notes"]
+    if cfg.out_zip.is_file():
+        manifest = {r[cfg.id_column]: r for r in _pack_rows(cfg, cfg.manifest_name)}
+        with sevenzip_pack.Archive(cfg.out_zip) as z:
+            names = set(z.namelist())
+        for line_id, (_slot, take, _event, source) in expected.items():
+            assert f"{cfg.install}/{cfg.bank}/{line_id}.stream" in names
+            assert manifest[line_id]["take_index"] == take
+            assert manifest[line_id]["source_ogg"] == source
+
+
+def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
+    """D172: exclusive IDs move; shared numeric streams and their existing takes do not."""
+    cfg = CONFIGS["hila"]
+    rows = {r["stream_id"]: r for r in ledger.rows_of(cfg)
+            if r["bank"] == "regular_vox" and r["kind"] == "id"}
+    response = rows["407710018"]
+    assert (response["category"], response["intent"], response["take_index"]) == \
+        ("move.coming", "squad_move", "2")
+    assert response["source_file"] == "move.coming.2.On-my-way!(1).mp3"
+    assert (response["event_ids"], response["slot_event_ids"]) == ("r02a_sin", "p19")
+    assert response["community_line"] == "Just stay calm."  # original reference, not a rewrite
+    alternate = rows["419538427"]
+    assert alternate["take_index"] == "1" and alternate["event_ids"] == "r01x_sin"
+    for line_id in ("647665008", "648546553"):
+        row = rows[line_id]
+        assert row["category"] == "caution.wait" and row["take_index"] == "1"
+        assert row["source_file"] == "caution.wait.1.Wait-for-it!.mp3"
+        assert (row["event_ids"], row["slot_event_ids"]) == ("g67", "f48x_any")
+    shared = {
+        "35750267": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies!.mp3"),
+        "157308488": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies!.mp3"),
+        "230563670": ("1", "civ.dontmove.1.civ.dontmove.mp3"),
+    }
+    for line_id, (take, source) in shared.items():
+        row = rows[line_id]
+        assert (row["category"], row["take_index"], row["source_file"]) == \
+            ("civ.dontmove", take, source)
+        assert set(row["event_ids"].split("|")) == {"f03a_sin", "f03a_plu", "f48x_any"}
+        assert row["slot_event_ids"] == "f03b_any"
+    control = rows["378357184"]
+    assert (control["take_index"], control["source_file"]) == ("3", "move.hold.3.Hold-on!.mp3")
+    assert (control["event_ids"], control["slot_event_ids"]) == ("f48x_any", "g16")
+
+
+def test_hila_f48x_redirect_requires_rb21_and_assault_without_retagging_shared_streams():
+    cfg = CONFIGS["hila"]
+    assert [(r.event, r.slot, r.prefixes) for r in cfg.beardlib_event_redirects] == [
+        ("f48x_any", "move.hold", ("rb21", "assault")),
+    ]
+    # The shared slot map stays g16; the exception belongs to the pack config, not every ID.
+    assert takes.load_slot_events()["move.hold"] == ["g16"]
+    assert takes.load_slot_events()["caution.wait"] == ["f48x_any"]
+    assert takes.load_slot_events()["curse.slow"] == ["g67"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
+        names = set(z.namelist())
+        root = ET.fromstring(z.read(f"{cfg.install}/main.xml"))
+        manifest = {r["hila_id"]: r for r in _pack_rows(cfg, cfg.manifest_name)}
+    redirects = [el for el in root.findall("./Sounds/redirect") if el.get("id") == "f48x_any"]
+    assert len(redirects) == 1
+    redirect = redirects[0]
+    assert redirect.get("to") == "mira_move_hold"
+    # ComparePrefixes treats a nil prefix as global when either prefix list is nil. The explicit
+    # non-nil rb21 prefix prevents sources with no switches from taking this scoped exception.
+    assert redirect.get("prefixes_strict") == "true" and redirect.get("prefix") == "rb21"
+    assert [el.get("value") for el in redirect.findall("./prefixes/value_node")] == ["rb21", "assault"]
+    assert not [el for el in root.findall("./Sounds/redirect")
+                if el.get("id") in {"f03a_sin", "f03a_plu"}]
+    group = root.find("./Sounds/random[@id='mira_move_hold']")
+    assert group is not None
+    assert [el.get("id") for el in group.findall("sound")] == [
+        "mira_move_hold_1", "mira_move_hold_2", "mira_move_hold_3",
+    ]
+    for take in (1, 2, 3):
+        assert f"{cfg.install}/voicelines/mira_move_hold_{take}.ogg" in names
+    for line_id in ("35750267", "157308488", "230563670", "378357184"):
+        member = f"{cfg.install}/{cfg.bank}/{line_id}.stream"
+        assert member in names
+        assert not manifest[line_id]["skipped"]
+
+
+def test_arivus_f21ab_follow_lines_are_not_blanket_retagged_as_named_calls():
+    """The unused 'Миранда!' take is not evidence against these 19 shared follow-line IDs."""
+    cfg = CONFIGS["arivus"]
+    follow_ids = {
+        "2620068", "1782828", "19371893", "25562705", "236512", "28337680", "283555",
+        "32339927", "15336978", "38382499", "31546519", "41499291", "31876325", "28495002",
+        "1164531", "67390034", "64388200", "11669749", "12220358",
+    }
+    rows = [r for r in ledger.rows_of(cfg) if r["stream_id"] in follow_ids]
+    assert len(rows) == 19
+    assert all(r["category"] == "move.this_way" for r in rows)
+    assert all(r["category"] != "call_teammate.hila" for r in rows)
 

@@ -21,6 +21,20 @@ class ExtraStreamBank:
 
 
 @dataclass(frozen=True)
+class StreamEventRedirect:
+    """One event redirect scoped by every Wwise switch value in `prefixes`.
+
+    BeardLib calls these values prefixes even when they come from different switch groups. Strict
+    matching lets a shared event change for one heister/state without retagging numeric IDs that
+    other events also use.
+    """
+
+    event: str
+    slot: str
+    prefixes: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class StreamMod:
     """A mod on the id-keyed `.stream` route: one Wwise IMA file per voice-line id."""
 
@@ -45,6 +59,7 @@ class StreamMod:
     beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis slots
     beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)
     beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
+    beardlib_event_redirects: tuple[StreamEventRedirect, ...] = ()  # strict switch-scoped exceptions
     extra_banks: tuple[ExtraStreamBank, ...] = ()  # auxiliary `.stream` banks (e.g. robbers_mission_gen)
     language: str = "en"                        # spoken language of the mod's takes for Whisper ASR
     silence_unvoiced: bool = False              # emit tiny silent `.stream` stubs for unvoiced IDs (D168)

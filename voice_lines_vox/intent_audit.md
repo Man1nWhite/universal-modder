@@ -120,9 +120,9 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
   v11's pickup, `mission.back_to_work` against p24's `assault.retreat`), and
   `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing
   is invented to fill those.
-- `195` of the table's 6,517 rows answer no slot at all and are read off their
+- `195` of the table's 6,525 rows answer no slot at all and are read off their
   line; `12` say why they cannot be read (D165).
-- `124` slots `match` with nothing to add; `38` carry a
+- `121` slots `match` with nothing to add; `41` carry a
   verdict or a note:
 
 | slot | intent | verdict | note |
@@ -136,7 +136,9 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 | `callout.find_him` | `mission_find_him` | match | v41 'C'mon find him' — kept distinct from v39 'Find the target' |
 | `callout.found_another` | `mission_found_another` | match | v06 'Found another one' — kept distinct from v04 'Found it' |
 | `callout.search_place` | `mission_search_place` | match | v38 'Search the place' — kept distinct from v44 'Keep looking' |
+| `caution.wait` | `caution` | match | 647665008 and 648546553 have g67 as their direct HIRC parent, retained as raw per-ID evidence. The canonical f48x_any slot map stays unchanged because g67 already belongs to curse.slow |
 | `celebrate` | `celebrate` | match | line-read token (D165): no pack slot carries it — the reference rows' own English lines say what they do (23 rows, `tools/vo/readings.py`) |
+| `civ.dontmove` | `intimidate_civilian` | match | f03b_any remains the canonical pool label. IDs 35750267, 157308488 and 230563670 retain their numeric takes on f03a_sin/f03a_plu; only their shared f48x_any assault event uses the strict rb21+assault move.hold redirect. Their raw event cells record all three exact routes |
 | `civ.watch` | `watch_civs` | match | g27 is 'Watch the Civilians' (was named `civ.killthreat` with the `cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, the same intent as `civ.ties` |
 | `cop.kneel` | `intimidate_cop` | register | l02x orders a cop to kneel; no dedicated Geralt kneel take exists, so the pack reuses his cop.hands surrender threat «Сдавайся или пристрелю!» (Surrender or I'll shoot) rather than playing vanilla Rust |
 | `downed.want_fight` | `downed_help` | register | s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register |
@@ -157,7 +159,8 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 | `mission_drill_jam` | `mission_drill_jam` | match | no pack slot carries it; reference/event-keyed categories `p10`; Sydney `.docx` labels `Drill Jammed`, `Drill Jammed Or Hack Stopped`, `Drill Jammed/Computer Stopped`; lines attach by intent, not as pack-slot evidence |
 | `mission_explosion` | `mission_explosion` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Objective Explosion`, `Objective Explosion?` say it, so her reference lines attach by intent, not as pack takes (plus 1 line-read row, `tools/vo/readings.py`) |
 | `mission_hero_chopper` | `mission_hero_chopper` | match | Sydney-only token: no pack slot carries it — her `.docx` label `Helicopter Inbound` say it, so her reference lines attach by intent, not as pack takes |
-| `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive |
+| `move.coming` | `squad_move` | match | p19 remains the canonical shared map. Exclusive ID 407710018 keeps r02a_sin as raw per-ID evidence and uses the alternate 'On my way!' take for the game's revive response; 419538427's equivalent alternate delivery keeps the expanded pool's deal free of adjacent repeats |
+| `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive. f48x_any is a separate strict rb21+assault BeardLib exception; g16, f48x_any control and every other heister keep their numeric routes |
 | `nade.flash` | `throwable` | match | g41x_any is the FLASHBANG reaction ('Blinded!'), so it is not a throw shout: was named `nade.generic`. g42x_any is TEARGAS and remains raw ID provenance on shared-sequence rows, not a second flash event |
 | `nade.grenade` | `throwable` | match | g43 is 'Grenade! (Throwing)'; mask, Inspire, curse and other numeric-ID links are raw provenance, not grenade events |
 | `nade.smoke` | `throwable` | match | g40x_any is 'SMOKE!'; g41x_any is FLASHBANG and the other per-ID links are raw provenance |

@@ -50,6 +50,7 @@ OUT_MD = VOX / "intent_audit.md"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import readings as line_readings  # noqa: E402
+from vo.hila import CONFIG as HILA_CONFIG  # noqa: E402
 from vo.intents import SYDNEY_CALL_NAMES, all_tokens, normalize_sydney_category  # noqa: E402
 from vo.ledger import read_heister, read_ledger, voices_path  # noqa: E402
 
@@ -113,7 +114,20 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
                                   "from canonical f36x_any"),
     "downed.want_fight": ("register", "s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks "
                                       "for the same thing in Geralt's register"),
-    "move.hold": ("homonym", "'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive"),
+    "caution.wait": ("match", "647665008 and 648546553 have g67 as their direct HIRC parent, "
+                              "retained as raw per-ID evidence. The canonical f48x_any slot map stays "
+                              "unchanged because g67 already belongs to curse.slow"),
+    "move.coming": ("match", "p19 remains the canonical shared map. Exclusive ID 407710018 keeps "
+                             "r02a_sin as raw per-ID evidence and uses the alternate 'On my way!' "
+                             "take for the game's revive response; 419538427's equivalent alternate "
+                             "delivery keeps the expanded pool's deal free of adjacent repeats"),
+    "civ.dontmove": ("match", "f03b_any remains the canonical pool label. IDs 35750267, 157308488 "
+                              "and 230563670 retain their numeric takes on f03a_sin/f03a_plu; only "
+                              "their shared f48x_any assault event uses the strict rb21+assault "
+                              "move.hold redirect. Their raw event cells record all three exact routes"),
+    "move.hold": ("homonym", "'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive. "
+                             "f48x_any is a separate strict rb21+assault BeardLib exception; g16, "
+                             "f48x_any control and every other heister keep their numeric routes"),
     # D150 renames. The ids and takes already answered the right event in both of these; the slot
     # name, `cut_line` and token were taken from a neighbouring bark and were what was wrong.
     "cop.kneel": ("register", "l02x orders a cop to kneel; no dedicated Geralt kneel take exists, "
@@ -573,6 +587,10 @@ def build() -> list[dict[str, str]]:
         s = sydney_rows_for_slot(slot, token, sydney)
         # Canonical route/correspondence is separate from raw numeric-ID provenance (D157/D170).
         canonical = canonical_events_of(h + hx + r_)
+        # Hila's declarative strict-switch exceptions are real pack routes, but are deliberately
+        # not folded into the shared numeric-ID slot map used by takes.load_slot_events().
+        canonical |= {redirect.event for redirect in HILA_CONFIG.beardlib_event_redirects
+                      if redirect.slot == slot}
         events = sorted(canonical | event_set(MISSION_SLOT_EVENTS.get(slot, "")))
         raw_rows = h + hx + r_ + s
         names = " / ".join(f"{e} {sheet[e]}" for e in events if e in sheet)

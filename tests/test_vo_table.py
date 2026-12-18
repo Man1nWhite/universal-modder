@@ -28,13 +28,18 @@ from vo import readings  # noqa: E402
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
-#: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,207
-#: (1,550 regular_vox ids + 472 mission-bank ids + 185 retained Arivus source-take rows:
-#: 158 slot + 27 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
-#: takes), Rust 1,514 (1,284 char_rust + 230 mission), Sydney 1,310. The 1,379 kind=sheet rows
+#: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,241
+#: (1,558 regular_vox ids + 472 mission-bank ids + 211 retained Arivus source-take rows:
+#: 160 slot + 51 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
+#: takes), Rust 1,512, Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2233, "Rust": 1512, "Sydney": 1310}
+EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2241, "Rust": 1512, "Sydney": 1310}
 VOICES = VOX / "voices.csv"
+# D172 discovered these in the HIRC pools; no community-sheet/ASR row exists to copy.
+BANK_ONLY_ARIVUS_IDS = frozenset({
+    "7447989", "27994648", "186725058", "189384261", "251079634",
+    "30173123", "116436974", "174236759",
+})
 BANKS = {
     # `bank` is always the real soundbanks/streamed/ folder: both archives hold
     # robbers_mission_gen ids; the archive a row came from lives in `ref`.
@@ -68,7 +73,7 @@ def test_schema_totals_and_kinds():
     with VOICES.open(newline="", encoding="utf-8") as f:
         assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 6517
+    assert len(rows) == sum(EXPECTED.values()) == 6525
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -200,10 +205,10 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     mission = [r for r in rows if r["bank"] == "robbers_mission_gen" and r["kind"] == "id"]
     pool_rows = [r for r in regular if r["kind"] in {"slot", "callout"}]
 
-    assert len(regular_ids) == 1550
+    assert len(regular_ids) == 1558
     shipped = [r for r in regular_ids if r["state"] == "shipped (.stream)"]
     vanilla = [r for r in regular_ids if r["state"] == "left vanilla (unwritten)"]
-    assert len(shipped) == 1169 and len(vanilla) == 381
+    assert len(shipped) == 1177 and len(vanilla) == 381
     assert all(r["route"] == "stream" and r["take_index"] for r in shipped)
     assert all(r["source_file"] and r["t_start"] and r["t_end"] for r in shipped)
     assert all(not r["route"] and not r["take_index"] for r in vanilla)
@@ -330,7 +335,10 @@ def test_every_row_that_names_a_line_has_one():
         if r["kind"] == "sheet":
             assert r["community_line"].strip(), r
             continue
-        assert r["whisper_line"].strip() or r["state"].startswith("left vanilla"), r
+        bank_only = r["heister"] == "Hoxton" and r["stream_id"] in BANK_ONLY_ARIVUS_IDS
+        if bank_only:
+            assert r["cut_line"].strip() and "switch-aware HIRC trace" in r["notes"], r
+        assert r["whisper_line"].strip() or r["state"].startswith("left vanilla") or bank_only, r
 
 
 def test_cop_drop_is_event_less_and_undirected():
@@ -378,16 +386,20 @@ def test_sydney_rows_errata_and_banks():
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
-    assert len(hc) == 2539
-    # 2,513 = 306 Clover archive ids + 472 + 1,550 + 185 Hoxton (472 archive Hoxton-bank ids
-    # + 1,550 regular_vox ids classified/linked to Arivus slots + 185 Arivus source-take
-    # rows). Clover's 1,377 sheet rows moved to references/sheets/ (2026-12-14); Hoxton's
+    assert len(hc) == 2547
+    # 306 Clover archive ids + 472 mission + 1,558 regular + 211 Hoxton source-take rows.
+    # Clover's 1,377 sheet rows moved to references/sheets/ (2026-12-14); Hoxton's
     # regular_vox rows are kind=id (classified/linked, like Rust/Hila vanilla ids).
     assert not [r for r in hc if r["kind"] == "sheet"]
-    # the 1,550 Hoxton regular_vox vanilla rows are classified/linked id rows (no longer sheet)
     hoxton_rv = [r for r in hc if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"]
-    assert len(hoxton_rv) == 1550
-    assert all(r["community_line"].strip() for r in hoxton_rv)
+    assert len(hoxton_rv) == 1558
+    # Eight D172 IDs are bank-only discoveries with no community-sheet row. Their English
+    # reference comes from the curated take; no sheet transcription is invented for them.
+    bank_only = {r["stream_id"] for r in hoxton_rv if not r["community_line"].strip()}
+    assert bank_only == BANK_ONLY_ARIVUS_IDS
+    assert all("switch-aware HIRC trace" in r["notes"] for r in hoxton_rv
+               if r["stream_id"] in bank_only)
+    assert all(r["community_line"].strip() or r["stream_id"] in bank_only for r in hoxton_rv)
     classified = [r for r in hoxton_rv if r["category"].strip()]
     unclassified = [r for r in hoxton_rv if not r["category"].strip()]
     assert len(classified) >= 1540  # vast majority classified/linked to Arivus slots

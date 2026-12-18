@@ -11,8 +11,9 @@ overrides the primary recordings in `references/voice/`.
 ## 1. Install contract
 
 **Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,062
-`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates the 33 Ogg Vorbis
-fallback takes for the 27 Wwise Vorbis ids. `Geralt_VO_over_Rust`: SuperBLT + BeardLib 5.x
+`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates 38 Ogg Vorbis
+takes across 15 events: 35 takes/14 events for the 27 Wwise Vorbis ids, plus D172's three
+`move.hold` takes and one strict `rb21`+`assault` `f48x_any` redirect. `Geralt_VO_over_Rust`: SuperBLT + BeardLib 5.x
 (required for `<Sounds prefix="rb16">` redirects).
 
 **Layout.**
@@ -21,11 +22,11 @@ fallback takes for the 27 Wwise Vorbis ids. `Geralt_VO_over_Rust`: SuperBLT + Be
 PAYDAY 2/
  └─ mods/ (or assets/mod_overrides/ for Geralt_VO_over_Rust)
      └─ Miranda Lawson VO over Hila Stream/
-         ├─ main.xml               ← mod marker + optional BeardLib <Sounds prefix="rb21"> Vorbis fallback
+         ├─ main.xml               ← mod marker + BeardLib Vorbis fallback and scoped f48x_any redirect
          ├─ mod.txt               ← makes the folder appear in the main-menu mod list
          ├─ README.txt
          ├─ hooks/beardlib_sound_fix.lua  ← idempotent BeardLib 5.2.0 XAudio lifecycle fix
-         ├─ voicelines/mira_*.ogg ← 33 Ogg Vorbis takes for the 7 Wwise Vorbis-affected slots
+         ├─ voicelines/mira_*.ogg ← 38 Ogg Vorbis takes for 8 fallback slots (7 Vorbis + move.hold)
          ├─ hila_stream_map.csv + hila_mission_stream_map.csv  ← build manifests
          └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream
 ```
@@ -35,7 +36,9 @@ exists (one folder deep — double nesting is the classic failure). For
 `Geralt_VO_over_Rust.zip`, extract `Geralt VO over Rust` into `PAYDAY 2/assets/mod_overrides/` (or `mods/`).
 2. Start the game. 3. Play a heist as the pack's heister. 4. Without BeardLib, the Miranda
 `.stream` files play with no Lua activity; with BeardLib 5.x installed,
-`hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across heist transitions.
+`hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across heist transitions and the
+strict `rb21`+`assault` redirect activates D172's `f48x_any` → `move.hold` exception. Without
+BeardLib that exception is inactive; all numeric `.stream` routes still play.
 
 **Uninstall.** Remove the folder, or toggle the mod off in the main-menu list. Nothing is written
 elsewhere; removal is complete.
@@ -62,8 +65,10 @@ play. Kept on 2026-11-24/25 as evidence; removed from `dist/` on 2026-11-25. The
 what the game itself uses and is the only one heard working. Do not resurrect it without a new reason.
 
 **Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 860 `regular_vox` `.stream` files (all 887
-ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 33 `voicelines/mira_*.ogg` +
-`hooks/beardlib_sound_fix.lua` across 12 bark events; 0 removed slots; 0 `left_vanilla`) +
+ids minus 27 Vorbis, covered by the optional hybrid BeardLib fallback: 35 `voicelines/mira_*.ogg` +
+`hooks/beardlib_sound_fix.lua` across 14 bark events; D172 adds three `move.hold` OGGs and one
+strict `rb21`+`assault` `f48x_any` redirect, for 38 OGGs/15 events total; 0 removed slots;
+0 `left_vanilla`) +
 202/202 `robbers_mission_gen` `.stream` files. Total 1,062 — 100% pure Mira MP3
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
 (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 `regular_vox` slots.
@@ -204,7 +209,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,517 rows over 55 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **6,525 rows over 55 columns**, every kept
 heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
 and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
 `vo.stream` takes the ids, the vanilla/Vorbis flags and the exact per-id take; `vo.beardlib` takes
@@ -215,7 +220,7 @@ takes or cuts table: every take, trim, split, source and verdict lives on the ro
 |---|---|---|
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
 | Hila | 1,156 | `regular_vox` 887 + `robbers_mission_gen` 202, plus 67 mission `slot` takes |
-| Hoxton | 2,233 | `regular_vox` 1,550 + `robbers_mission_gen` 472, plus 160 `slot` and 51 `callout` Arivus source-take rows |
+| Hoxton | 2,241 | `regular_vox` 1,558 + `robbers_mission_gen` 472, plus 160 `slot` and 51 `callout` Arivus source-take rows |
 | Rust | 1,512 | `char_rust` 1,281 (1,085 id + 138 `slot` + 58 `callout`) + `robbers_mission_gen` 231 |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
@@ -258,7 +263,7 @@ is mapped:
 
 | `state` | rows | what it means |
 |---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,029 / 506 | an id-keyed Wwise file the pack writes |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,037 / 506 | an id-keyed Wwise file the pack writes |
 | `shipped (BeardLib)` | 1,042 | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 27 | the BeardLib fallback for an id vanilla streams as Vorbis |
 | `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 211 / 67 | a take the ids above it deal |
@@ -269,7 +274,7 @@ is mapped:
 
 `route` is how a shipping id ships — `stream`, `beardlib`, `hybrid`, blank when nothing ships — and
 `status` is the closed normalization of the thirteen `state` values (four of them say the same thing
-two ways, and `bank` already tells a mission bank from a regular one): `shipped_stream` 2,535,
+two ways, and `bank` already tells a mission bank from a regular one): `shipped_stream` 2,543,
 `reference` 1,616, `shipped_beardlib` 1,042, `vanilla` 775, `recorded` 278, `mapped_no_take` 229,
 `shipped_hybrid` 27, `event_less` 12, `recorded_unshipped` 3.
 
@@ -344,9 +349,9 @@ round-robin in the stream manifest's id order (ids ordered lexically by decimal 
 are named `<slot>.<take_index>.<text>.mp3`; files no row cites are `unmapped.<original>`.
 
 **`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
-itself states, never a judgement it invents. 3,056 rows carry at least one; 3,461 carry none, which
+itself states, never a judgement it invents. 3,051 rows carry at least one; 3,474 carry none, which
 is the normal case. `source_conflict` 981 (a `notes` take the row's `takes_note` does not cite),
-`events_never_fire` 582, `mission_not_built` 394, `id_absent` 288, `left_vanilla_intentional` 234,
+`events_never_fire` 577, `mission_not_built` 394, `id_absent` 288, `left_vanilla_intentional` 234,
 `no_take` 211, `read_from_line` 195 (D165/D166: the row's intent is a line reading),
 `short_clip_asr` 149, `slot_redirect` 147, `ear_check` 129, `ear_verified` 80,
 `no_numeric_id` 31, `take_reused` 25, `classified_by_vanilla_line` 22, `no_event` 19,

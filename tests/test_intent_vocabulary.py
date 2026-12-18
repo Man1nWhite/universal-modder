@@ -228,10 +228,10 @@ def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason()
     counts = Counter(r["heister"] for r in rows if r["intent"] == "unclassified")
     # the leftovers are the lines that cannot be read, not the lines nobody read
     assert dict(counts) == {"Clover": 6, "Sydney": 5, "Rust": 1}
-    # the readable view carries it through: 6,493 rows, none blank
+    # the readable view carries it through: every row has a token
     with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
         view = list(csv.DictReader(f))
-    assert len(view) == 6517
+    assert len(view) == 6525
     assert not [r for r in view if not (r["intent"] or "").strip()]
     assert sum(1 for r in view if r["intent"] == "unclassified") == 12
     assert sum(1 for r in view if "read_from_line" in r["review"]) == 195

@@ -87,6 +87,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D168](#d168--round-2-vo-fixes-arivus-unmapped-wiring-and-silent-stubs-for-unvoiced-lines) — Round-2 mapping fixes, 29 promoted Arivus takes + 209 newly wired IDs, and deterministic silent stubs for unvoiced Arivus IDs (501 `.stream`s) and safe Geralt `rb16` events (123 redirects → `silence.ogg`)
 , [D169](#d169--hirc-sequence-deduplication-f11-wiring-and-geralt-redirect-cleanup) — v145 HIRC 2-part sequence deduplication and follow/name-call reassignments on Arivus (549 `.stream` stubs), `f11*` slot-1/Rust wiring (+8 IDs), `v22` silence, Geralt 8 events promoted from `SILENCE_EVENTS` (`123 → 115`), and `move.go.1.Прочь!.mp3` archived as `unmapped.*`
 , [D170](#d170--separate-canonical-intent-routes-from-numeric-id-provenance) — canonical slot/take routes are separated from numeric-ID provenance; direct callouts survive blank maps, token-only reference lines are not pack takes, and five computer-done IDs retain their evidence and review state
+, [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
@@ -6364,3 +6365,56 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `make -sC tools/pd2-las green` run passed all 11 stages, including 1,218 passed/40 skipped and 8/8
   fresh archives byte-identical.
 - **Status:** applied on `arena/c064296c-universal-modder`; full gate green.
+
+### D172 — Trace shared VO routes without retagging their neighbors
+
+- **Decided:** 2026-12-18, under the user's “fix everything” request · `arena/c064296c-universal-modder`
+- **Decision:**
+  1. **Use exact switch-aware HIRC routes, not raw occurrence or ancestry guesses.** Arivus gains five
+     guard IDs (`7447989`, `27994648`, `186725058`, `189384261`, `251079634`) on `f37_any` and three
+     camera IDs (`30173123`, `116436974`, `174236759`) on `f39_any`, all traced at `rb5`/control.
+     Existing guard/camera rows keep their exact per-ID evidence and the final lexicographic deals
+     avoid adjacent repeated takes. Sheet-only `264852499` and `528471296` remain `id_absent`; the
+     eight bank-only additions have curated take text but deliberately blank community/Whisper-line
+     cells rather than invented sheet or ASR prose. The 19 shared `f21ab_sin` follow IDs remain
+     `move.this_way`, not a named-call pool, and existing direct callout/mission routes are preserved.
+  2. **Keep raw ID evidence separate from shared canonical ownership.** Hila `407710018` moves from
+     `civ.dontmove` to `move.coming` take 2 with raw `r02a_sin`; `419538427` takes the non-repeating
+     take-1 deal with raw `r01x_sin`. IDs `35750267`, `157308488` and `230563670` retain their
+     `civ.dontmove` numeric streams on `f03a_sin`/`f03a_plu`; only their shared `f48x_any` assault
+     event uses a declarative `StreamEventRedirect` to `move.hold`, strict on `rb21`+`assault`.
+     `378357184` keeps its control route. The two wait IDs retain raw direct-parent `g67` evidence,
+     but canonical `caution.wait=f48x_any` is unchanged because `g67` already belongs to `curse.slow`;
+     no duplicate shared owner or blanket numeric-ID union is introduced.
+  3. **Make the scoped renderer safe and test the actual parser/runtime semantics.** The redirect
+     carries `prefixes_strict=true`, a positional `value_node` prefix list, and an explicit non-nil
+     `prefix="rb21"` safeguard: BeardLib otherwise treats a nil prefix as global when either prefix list
+     is nil. General/scoped redirects for the same event are rejected because BeardLib's `pairs()`
+     iteration must not decide their winner. Tests execute the vendored BeardLib `FileIO.lua`
+     conversion functions and its sound classes in LuaJIT for assault, control, no-switch,
+     other-heister, and shared-event controls. README OGG/event totals now use the same primary-bank
+     pools and canonical slot map as the builder.
+- **Measured:** `voices.csv` is 6,525 rows × 55 columns (eight additions, no deletions, 23 existing
+  rows changed): Clover 306, Hila 1,156, Hoxton 2,241, Rust 1,512, Sydney 1,310. Arivus has 1,558
+  regular IDs and 148 take rows across 62 slots; the ID projection adds camera take 3 through new ID
+  `30173123` and take 4 through existing `35763493` moving from take 2 to take 4. All four source
+  inventory rows already existed. Its archive writes 2,030 streams: 1,481 voiced
+  (1,177 regular + 304 mission) and 549 intentional silent stubs (381 + 168). Hila still writes 1,062
+  streams; its optional BeardLib layer has 38 OGGs/15 redirects, comprising the baseline's measured
+  35 Vorbis OGGs/14 redirects plus three `move.hold` OGGs/one scoped redirect. Older 33-OGG/12-event
+  prose was stale against the committed baseline archive.
+- **Rebuilt packs:** `Arivus_VO_over_Old_Hoxton.7z` — 5,648,542 B, SHA-256
+  `4c32e9f297b68b81f4cd5f8e6122ca91d3fd56d5c1154799eac31e47af1366b5`;
+  `Miranda_Lawson_VO_over_Hila_Stream.7z` — 6,133,345 B, SHA-256
+  `ed8db2b4472241f8703ab83f3beefae5ff00cc6bd2f7de7c044da13e54f20697`;
+  `InGameFolder.7z` — 31,731,897 B, SHA-256
+  `9f74957719982d05dae1ab85e239cbc37c7bf0ac6dcd7876d2c6d5ff7fc5f96f`.
+- **Not this:** no whole-bank remapping, new ASR/sheet transcription, global retagging of the three
+  shared Hila streams, or promotion of raw `g67` into a duplicate canonical route. Offline traces and
+  LuaJIT are not in-game listening verification.
+- **Held to:** derived-cell and module-ledger checks, the regenerated 162-slot intent audit, Ruff and
+  Mypy, and 165 focused ledger/stream/parser/LuaJIT/document regressions pass. The complete
+  `make -sC tools/pd2-las green` gate passed all 11 stages: 1,258 passed/26 budgeted skips and 8/8
+  fresh archives byte-identical to the tracked bytes.
+- **Status:** applied on `arena/c064296c-universal-modder`; source, generated tables and three tracked
+  archives updated, full gate green. In-game listening verification remains pending.
