@@ -80,7 +80,7 @@ corrects the manifest and redirect; live in-game playback still needs confirmati
 across 97 groups — 67 slot groups (including the new kneel group) + 30 direct callout groups
 (`callout.*`, `mission.*`, `call_teammate.hila`) — with 170 event redirects on `prefix="rb16"`.
 The `cop.kneel` take reuses the existing `cop.hands` surrender recording (`Сдавайся или пристрелю!`)
-for `l02x_sin` and `l02x_plu`; no separate kneel recording was added. All 189 source MP3s in the
+for `l02x_sin` only (D174 dropped `l02x_plu`, which exists in no shipped bank); no separate kneel recording was added. All 189 source MP3s in the
 folder back Rust's take rows (D151/D164): 184 `char_rust`, the `mission.swat_van`
 row of the mission bank, and 4 unmapped. The two event-less `cop.drop` takes and the excluded
 `drop.body` shout ship no redirect. Of the 1,085 `char_rust` ids, 844 now ship and 229 are mapped

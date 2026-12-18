@@ -202,10 +202,11 @@ the tracked ones.
    plays the “Мешки тут!” take as `geralt_drop_body`, the `g29|g60` curse pool gained
    “Зараза, сука, падла!”, and `downed.need_help` (`f11*`) lost its only take — expect vanilla Rust
    when a downed heister calls for help. `f46x_any` (Taxman Interrogation) is `civ.talk`'s event but has no
-   Geralt take, so it plays vanilla. The escort orders are routed too: `f41_sin/plu` are the
-   `PlayerStandard:escort` events, and `f40_any` is the `escort_keep/escort_go` “Get Moving!” event;
-   both play Geralt's “Следуй за мной!” take. The `f21*` family keeps its existing named teammate-call routes (where
-   present), and `f38_any` remains the generic squad-follow event; neither is used as a hostage route.
+   Geralt take, so it plays vanilla. The escort order is routed too: `f40_any` is the
+   `escort_keep/escort_go` “Get Moving!” event and plays Geralt’s “Следуй за мной!” take (D174 retired `f41_sin`/`f41_plu`:
+   FNV-1 of both names hits no object in any of the 143 shipped banks, so they could never fire).
+   The `f21*` family keeps its existing named teammate-call routes (where present), and `f38_any`
+   remains the generic squad-follow event; neither is used as a hostage route.
    The Geralt redirect is scoped to Rust (`rb16`) and does not change Hila's separate voice route.
    The take lasts 1.570 s versus `move.this_way`'s measured 0.51–0.79 s vanilla range, so check that
    the full Russian phrase finishes in game; if it is cut, it needs a shorter recording.

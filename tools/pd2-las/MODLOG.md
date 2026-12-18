@@ -2780,3 +2780,35 @@ Rebuilt tracked archives:
 audit regenerated, Ruff and Mypy clean, and `make -sC tools/pd2-las green` green on all 11 stages:
 **1,222 passed, 42 budgeted skips**, and **8/8** fresh archives byte-identical.
 In-game listening remains pending; the new slot checks are in `docs/pd2-las/in-game-checklist.md`.
+
+## D174 — The bank hash is FNV-1, five event names retire, and the captain bark has no event
+
+`references/wwise/wwise-string-list.json` (Javgarag's `wwise-string-list.json`, 17,182 strings via
+`bnnm/wwiser` + Luffy's hashlist) names 233 of the 240 events `voices.csv` cited, which made the
+other seven worth checking. The check is the game's own data: a Wwise id is **FNV-1** (32-bit,
+lowercased) of the name — FNV-1a finds none of the 233 known-good events — and the HIRC object
+header in Wwise bank version 145 is `u8 type` + `u32 size` with the id as the first 4 bytes of the
+body. Parsing all 143 banks in `references/sheets/Soundbanks.7z.001` yields 282,475 object ids and
+finds **233 of the 240** cited names; the seven misses are `bri_14`, `bri_29`, `f41_sin`, `f41_plu`,
+`l01x_plu`, `l02x_plu`, `l03x_plu`.
+
+Five of them were our invention: the game has only `l01x_sin`/`l02x_sin`/`l03x_sin` (the plural is a
+switch, not a `_plu` suffix) and only `f40_any`/`f41_any` in the f4x family, so `cop.hands`,
+`cop.kneel`, `cop.cuffs` and `move.this_way` now cite `l01x_sin`, `l02x_sin`, `l03x_sin` and
+`f40_any` alone. The sixth and seventh, `bri_14`/`bri_29` on `mark.captain`, are a mis-transcribed
+`Play_loc_brb_14`/`Play_loc_brb_29` — real events, but of `job_l_brb_stage1.bnk`, which only
+Brooklyn Bank loads. `mark.captain` therefore has **no event at all**: the sheet's 226 ids have no
+captain row, and the community dump keeps the bark as audio only (Sydney `47643684`, Dallas
+`148006967`/`534021898`/`379286101`/`761197049`, Wolf `653625753`, all “watch out, captain”), which
+points at the generic `f42_any`/`f45x_any` family but cannot choose between them without the
+character banks. Rust and Hila have no captain bark in that dump (Hoxton has 1,550 rows and none
+about a captain), so the two names stay, pinned as the single allowed gap in the new test.
+
+`tools/vo/wwise.py` carries the hash, the chunk/object readers and `missing_events()`;
+`tests/test_vo_event_coverage.py` hashes every cited event against the archive and fails on any new
+dead name. Geralt's pack loses the two bogus silence entries and the two retired escort events:
+**175** voiced redirects (180 → 175) and **113** silenced (115 → 113).
+
+**Held to:** `tools/check_voice_lines.py` PASS, 162-slot audit regenerated with the same five names
+removed, Ruff and Mypy clean, `make -sC tools/pd2-las green` green on all 11 stages. In-game
+listening remains pending.

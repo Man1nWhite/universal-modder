@@ -89,6 +89,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D170](#d170--separate-canonical-intent-routes-from-numeric-id-provenance) — canonical slot/take routes are separated from numeric-ID provenance; direct callouts survive blank maps, token-only reference lines are not pack takes, and five computer-done IDs retain their evidence and review state
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
 , [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
+, [D174](#d174--the-bank-hash-is-fnv-1-five-invented-event-names-retire-and-markcaptain-has-no-event) — the HIRC hash is FNV-1, five cited event names (`l01x/l02x/l03x_plu`, `f41_sin`, `f41_plu`) exist in no shipped bank and retire, `mark.captain`'s `bri_*` names are a mis-transcribed `Play_loc_brb_*`, and a bank-coverage test pins the two remaining gaps
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
@@ -6485,3 +6486,62 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **Status:** applied on `arena/0d073c03-universal-modder`; ledger, audit, tests, README/REFERENCE
   totals and three tracked archives updated. In-game listening verification remains pending and is
   listed in `docs/pd2-las/in-game-checklist.md`.
+
+### D174 — The bank hash is FNV-1: five invented event names retire and `mark.captain` has no event
+
+- **Decided:** 2026-12-18, after the owner asked how Rust and Hila actually mark Captain Winters ·
+  `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **A name is only an event if a shipped bank holds its hash.** The banks store no name table, so
+     the question "does this event exist?" is answered by hashing the name and looking for the id
+     among the HIRC objects of `references/sheets/Soundbanks.7z.001`. The hash is **FNV-1** (32-bit,
+     lowercased): FNV-1a finds none of the 233 known-good events, FNV-1 finds each of them once, in
+     the bank that should hold it (`regular_vox` for barks, `robbers_mission_gen` for `v*`). The
+     HIRC header is `u8 type` + `u32 size`, and the object id is the first 4 bytes of the body
+     (Wwise bank version 145 / PD2 update 248).
+  2. **Five cited names are fiction and are retired.** Of the 240 events the ledger cited before this
+     entry, 7 hash to no object in any of the 143 banks. `l01x_plu`, `l02x_plu`, `l03x_plu`
+     (`cop.hands`/`cop.kneel`/`cop.cuffs`) and `f41_sin`, `f41_plu` (`move.this_way`, plus Geralt's
+     escort route and `move.generic`'s id list) simply do not exist: the plural bark is chosen by the
+     game's switch, not by a `_plu` suffix, and only `l01x_sin`/`l02x_sin`/`l03x_sin` are events at
+     all. `move.this_way` therefore routes on `f40_any` alone — which the sheet names
+     “(To Hostage) Get Moving!” — while `f41_any` stays where it already was (a live event, “Wake up
+     sleepyhead (Sokol only)”, never a civilian-escort line).
+  3. **`mark.captain` has no event, and the entry is open.** The other two names, `bri_14`/`bri_29`,
+     were recorded as "Brooklyn Bank bridge codewords"; they hash to nothing, while
+     `Play_loc_brb_14`/`Play_loc_brb_29` are real events of `job_l_brb_stage1.bnk` — the ledger
+     mis-transcribed `brb` as `bri`. That bank is loaded only in Brooklyn Bank, so it cannot carry a
+     28-row slot either. The sheet has no captain row among its 226 ids, and the community
+     `regular_vox` dump keeps the bark as audio but not as a named event (Sydney `47643684`
+     “WATCH OUT! CAPTAIN!”, tagged *Special Unit / Winters*; Dallas `148006967`, `534021898`,
+     `379286101`, `761197049`; Wolf `653625753`), so the generic `f42_any`/`f45x_any` family is the
+     only live candidate and picking between them needs the character banks. Rust and Hila have no
+     captain bark in the dump at all (Rust and Hila are absent, Hoxton has 1,550 rows and none about
+     a captain), so the honest state is: **the slot's takes ship, its event does not exist, and the
+     real route waits for `char_hila.bnk`/`char_rust.bnk`.** `tests/test_vo_event_coverage.py` pins
+     exactly these two names as the allowed gap, so any *new* dead name fails the suite.
+  4. **The community name list is vendored as a cross-check, never as authority.**
+     `references/wwise/wwise-string-list.json` is Javgarag's `wwise-string-list.json`
+     (`pd2-mods/resources/wwise-ids`, mod 53326): 17,182 strings recovered with `bnnm/wwiser` and
+     Luffy's hashlist. It names 233 of the 240 events cited here and was what first made the seven
+     suspects visible, but it is a dump, so the banks decide.
+- **Measured:** `tools/vo/wwise.py` hashes names and reads HIRC headers; parsing all 143 archived
+  banks yields **282,475** distinct object ids. The ledger now cites **235** distinct events
+  (240 − 5 retired); `missing_events()` leaves exactly `bri_14`, `bri_29`. `voices.csv` keeps
+  **6,603 rows × 55 columns** (only the event cells and one `takes_note` string changed);
+  `intent_audit.csv` keeps 162 slots with the same five names removed from `event_ids`,
+  `id_event_ids` and `id_event_provenance`. Geralt's pack drops the two silenced `bri_*` names and
+  the two retired escort events: **175** voiced redirects (180 → 175) plus **113** silenced events
+  (115 → 113), 176 redirects in total.
+- **Not this:** no new slot, no rename of the dotted vocabulary, no new recording, no in-game
+  listening, and no change to the `mark.captain` takes themselves — they stay on their two pending
+  names until the character banks name the bark. `f41_any`'s double use (`call_teammate.hey_you` and
+  `inspire.get_up`) is left as it was; it is a real event, so it is a mapping question, not a
+  phantom one.
+- **Held to:** derived cells, the module ledger, the regenerated intent audit, the model schema and
+  the document counts are current; Ruff and Mypy pass; `make -sC tools/pd2-las green` passed all
+  11 stages — **1,226 passed, 42 budgeted skips** — and **8/8** tracked archives rebuilt to the
+  tracked bytes.
+- **Status:** applied on `arena/0d073c03-universal-modder`; ledger, audit, `tools/vo/geralt.py`,
+  `tools/vo/wwise.py`, a new coverage test, the vendored name list, README/REFERENCE/HANDOFF and the
+  in-game checklist updated. In-game listening verification remains pending.

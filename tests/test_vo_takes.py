@@ -294,12 +294,16 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
     # The excluded drop.body shout still has no s13 redirect; the borrowed
-    # surrender line now answers both l02x kneel variants; g51 joined
-    # assault.retreat (bank-proven event, 2026-12-14).
+    # surrender line answers l02x_sin; g51 joined assault.retreat (bank-proven
+    # event, 2026-12-14).
     # D168: v22 moved into Geralt's new `mission.got_all` (p28|v22) callout (+1 redirected event).
     # D169: 8 events promoted from geralt.SILENCE_EVENTS onto matching voiced pools (+8 -> 180).
-    assert len(redirected) == 180
-    assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
+    # D174: `l01x_plu`/`l02x_plu`/`l03x_plu`/`f41_sin`/`f41_plu` retired — no shipped bank holds
+    # any of them (FNV-1 of each name is absent from all 143 banks), so 180 -> 175.
+    assert len(redirected) == 175
+    assert redirected["l02x_sin"] == "cop.kneel"
+    for retired in ("l01x_plu", "l02x_plu", "l03x_plu", "f41_sin", "f41_plu"):
+        assert retired not in redirected
     assert redirected["g51"] == "assault.retreat"
     for slot, evs in geralt_extra.items():
         for ev in evs:
@@ -548,10 +552,11 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
 
-    # PlayerStandard's f41 events are civilian escort; f40 is the related
-    # escort_keep/escort_go "Get Moving!" event. f38_any is move.on_me and
-    # the f21* events are move.follow — each routed through its own canonical slot.
-    for event in ("f41_sin", "f41_plu", "f40_any"):
+    # f40_any is the civilian escort_keep/escort_go "Get Moving!" event; D174 retired the
+    # f41_sin/f41_plu names it used to share the pool with (they are not Wwise events in any
+    # shipped bank). f38_any is move.on_me and the f21* events are move.follow — each routed
+    # through its own canonical slot.
+    for event in ("f40_any",):
         assert redirects[event] == ("geralt_move_this_way", "rb16")
     assert redirects["f38_any"] == ("geralt_move_on_me", "rb16")
     for event in ("f21a_sin", "f21c_sin", "f21b_sin", "f21l_sin", "f21m_sin",
@@ -798,7 +803,7 @@ def test_phrase_and_bank_evidence_keep_their_destination_slot():
         "672427020": ("inspire.faster", "g18"),
     }
     destination_maps = {
-        "move.this_way": "f41_sin|f41_plu|f40_any",
+        "move.this_way": "f40_any",
         "inspire.faster": "g18",
     }
     destination_intents = {"move.this_way": "squad_move", "inspire.faster": "inspire"}
