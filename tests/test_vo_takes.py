@@ -2,9 +2,8 @@
 
 Every takes table starts with the same 18 core columns — 10 authoring columns
 (`slot, kind, take_index, source_file, t_start, t_end, splits, cut_line,
-clip_text, note`) plus 8 shipped-clip Whisper verification columns (`n_ids,
-example_id, duration_s, whisper_transcript, avg_logprob, no_speech_prob,
-verdict, whisper_note`) — and BeardLib packs extend it with the 5 routing
+clip_text`) plus 4 shipped-clip Whisper columns (`duration_s,
+whisper_transcript, avg_logprob, no_speech_prob`) — and BeardLib packs extend it with the 5 routing
 columns (`prefix, sound_id, group_id, ogg_name, event_ids`). A slot may carry
 several takes (`take_index` 1..N, gapless, in row order); the builders cycle
 them for variety. These tests read the tracked CSVs without ffmpeg or py7zr:
@@ -31,27 +30,26 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    # D172's ID projection adds camera take 3 (new ID 30173123) and take 4 (35763493 moves 2 → 4);
-    # all four source-inventory rows already existed, so this is not two invented takes.
-    "arivus": {"rows": 148, "slots": 62,
+    # The 2026-12-18 owner pass files every remaining Arivus clip into its slot. A slot only
+    # deals as many takes as it has ids (a takes table must be gapless from 1), so the pools
+    # pinned here are the *dealt* takes: the extra inventory rows stay recorded in the ledger
+    # and show up in `intent_audit.csv`, not in this projection of the id rows.
+    "arivus": {"rows": 188, "slots": 63,
                "pools": {
-                   "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
-                   "assault.ready": 2, "assault.retreat": 2,
-                   "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-                   "caution.watch": 2,
-                   "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
-                   "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
-                   "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
-                   "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
-                   "inspire.run": 3,
-                   "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
-                   "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
-                   "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-                   "mark.camera": 4, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
-                   "move.hold": 2, "move.in": 2, "move.left": 2,
+                   "ack.copy": 8, "ammo.low": 3, "assault.incoming": 2, "assault.ready": 3,
+                   "assault.retreat": 2, "call_teammate.hey_you": 2, "call_teammate.rust": 4,
+                   "caution.watch": 4, "civ.dontmove": 4, "civ.down": 11, "civ.talk": 2,
+                   "civ.ties": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 4,
+                   "curse.shit": 2, "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
+                   "inspire.faster": 2, "inspire.move": 2, "inspire.run": 3, "kill.cloaker": 4,
+                   "kill.dozer": 4, "kill.medic": 4, "kill.shield": 4, "kill.sniper": 4,
+                   "kill.taser": 4, "mark.camera": 5, "mark.cloaker": 3, "mark.dozer": 5,
+                   "mark.guard": 2, "mark.medic": 4, "mark.shield": 3, "mark.sniper": 2,
+                   "mark.taser": 4, "mark.turret": 4, "mask.go": 3, "move.down": 2,
+                   "move.generic": 2, "move.hold": 2, "move.in": 2, "move.left": 2,
                    "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
-                   "revived.thanks": 3, "spot.place": 5,
-                   "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
+                   "revive.critical": 2, "revive.hold": 2, "revived.thanks": 3,
+                   "spot.place": 5, "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
                }},
     "hila": {"rows": 195, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
@@ -69,7 +67,7 @@ EXPECT = {
                        "move.generic": 2, "move.go": 6, "move.hold": 3,
                        "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                        "move.right": 2, "move.up": 3, "move.wrong_way": 3,
-                       "nade.flash": 2, "nade.grenade": 4, "revive.hold": 4,
+                       "nade.general": 2, "nade.grenade": 4, "revive.hold": 4,
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
@@ -225,8 +223,6 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
         "spot.place.1.Здесь.mp3",
         "spot.place.2.Нашел.mp3",
     }
-    assert all("references/voice/Geralt" in r["note"] for r in table.rows)
-    assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
     # (the session dates left the filenames in the 2026-12-14 rename: the names now read
     # <slot>.<take_index>.<text>, so a "-2026-" count no longer means anything)
 
@@ -295,12 +291,16 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {slot}"
             redirected[ev] = slot
     # The excluded drop.body shout still has no s13 redirect; the borrowed
-    # surrender line now answers both l02x kneel variants; g51 joined
-    # assault.retreat (bank-proven event, 2026-12-14).
+    # surrender line answers l02x_sin; g51 joined assault.retreat (bank-proven
+    # event, 2026-12-14).
     # D168: v22 moved into Geralt's new `mission.got_all` (p28|v22) callout (+1 redirected event).
     # D169: 8 events promoted from geralt.SILENCE_EVENTS onto matching voiced pools (+8 -> 180).
-    assert len(redirected) == 180
-    assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
+    # D174: `l01x_plu`/`l02x_plu`/`l03x_plu`/`f41_sin`/`f41_plu` retired — no shipped bank holds
+    # any of them (FNV-1 of each name is absent from all 143 banks), so 180 -> 175.
+    assert len(redirected) == 175
+    assert redirected["l02x_sin"] == "cop.kneel"
+    for retired in ("l01x_plu", "l02x_plu", "l03x_plu", "f41_sin", "f41_plu"):
+        assert retired not in redirected
     assert redirected["g51"] == "assault.retreat"
     for slot, evs in geralt_extra.items():
         for ev in evs:
@@ -321,9 +321,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
 def test_hila_whisper_report_is_recorded_per_take():
     """Every take carries its in-table Whisper verification columns and source transcript cleanly.
 
-    `tools/verify_vo_whisper.py` decoded every `.stream` in the tracked pack and
-    wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
-    (D151; since D164 the verdicts live in `voice_lines_vox/voices.csv`).
+    A one-off Whisper pass decoded every `.stream` in the tracked pack and its transcript and
+    confidences were written onto the ledger's `regular_vox` rows (D151, columns D176 keeps).
     """
     # `source_transcripts.csv` was deleted with the shared tables (the 866 rows were provenance-only,
     # 0 active since D138); the verdict + transcript now live on the ledger's regular_vox rows.
@@ -332,9 +331,6 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in picks.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
-            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
-            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             heard = row["whisper_transcript"]
             # The Mira takes were transcribed for the first time by the clip
             # check, so clip_text is the transcript (mark.turret and
@@ -406,8 +402,6 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in mission_table.by_slot.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
-            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             assert row["clip_text"] == mis_homophones.get(key, row["whisper_transcript"]), key
 
 
@@ -549,10 +543,11 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
 
-    # PlayerStandard's f41 events are civilian escort; f40 is the related
-    # escort_keep/escort_go "Get Moving!" event. f38_any is move.on_me and
-    # the f21* events are move.follow — each routed through its own canonical slot.
-    for event in ("f41_sin", "f41_plu", "f40_any"):
+    # f40_any is the civilian escort_keep/escort_go "Get Moving!" event; D174 retired the
+    # f41_sin/f41_plu names it used to share the pool with (they are not Wwise events in any
+    # shipped bank). f38_any is move.on_me and the f21* events are move.follow — each routed
+    # through its own canonical slot.
+    for event in ("f40_any",):
         assert redirects[event] == ("geralt_move_this_way", "rb16")
     assert redirects["f38_any"] == ("geralt_move_on_me", "rb16")
     for event in ("f21a_sin", "f21c_sin", "f21b_sin", "f21l_sin", "f21m_sin",
@@ -678,7 +673,7 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
     slot_events = takes.load_slot_events()
     assert "civ.killthreat" not in slot_events and "nade.generic" not in slot_events
     assert slot_events["civ.watch"] == ["g27"]
-    assert slot_events["nade.flash"] == ["g41x_any"]
+    assert slot_events["nade.general"] == ["g41x_any"]
 
     # the sheet names the event, so the slot's own `cut_line` has to agree with it
     slot_rows = {}
@@ -688,7 +683,7 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
                     and r["category"] and r["cut_line"]:
                 slot_rows.setdefault(r["category"], r)
     assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
-    assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
+    assert slot_rows["nade.general"]["cut_line"] == "Flashbang!"
 
     # both packs and the Rust id table were re-keyed together: no row is left on the old name
     for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv):
@@ -745,7 +740,6 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
                                       "event-less (unshipped)",
                                       "recorded (no event, unshipped)"}, (source, r["state"])
                 assert not r["route"], source
-                assert reason in r["notes"], source
 
     text = (ROOT / "voice_lines_vox" / "voices.csv").read_text(encoding="utf-8-sig").lower()
     assert "свинопас" not in text, "voices.csv carries the свинопасс line"
@@ -799,7 +793,7 @@ def test_phrase_and_bank_evidence_keep_their_destination_slot():
         "672427020": ("inspire.faster", "g18"),
     }
     destination_maps = {
-        "move.this_way": "f41_sin|f41_plu|f40_any",
+        "move.this_way": "f40_any",
         "inspire.faster": "g18",
     }
     destination_intents = {"move.this_way": "squad_move", "inspire.faster": "inspire"}
@@ -809,4 +803,3 @@ def test_phrase_and_bank_evidence_keep_their_destination_slot():
         assert row["intent"] == destination_intents[slot], row
         assert row["slot_event_ids"] == destination_maps[slot], row
         assert row["route"] == "stream" and row["take_index"] and row["source_file"], row
-        assert f"bank: {bank_event}" in row["notes"], row

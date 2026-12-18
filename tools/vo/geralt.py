@@ -226,8 +226,9 @@ Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark sl
   - `<random>` selects one member of each multi-take pool per trigger; it does not
     guarantee round-robin variety, so repeats are possible. All named-special kill takes
     remain in their pools: Cloaker (5), Dozer (7), Medic (6), Shield (3), Sniper (4), Taser (5).
-  - Civilian escort events (`f40_any`, `f41_sin`, `f41_plu`) use Geralt's `Follow me` take;
-    the generic and named teammate-follow routes are kept separate.
+  - The civilian-order event (`f40_any`) uses Geralt's `Follow me` take; `f41_sin`/`f41_plu`
+    were retired in D174 (no shipped bank holds either name) and the generic and named
+    teammate-follow routes are kept separate.
   - Additional Rust callouts cover teammate summons, stealth markers, movement, doors,
     search, loot, mission chatter, pagers, and equipment responses.
   - {num_sil} safe unvoiced Rust voice events (`Heister Voice IDs.csv` + unvoiced bark slots,
@@ -262,9 +263,10 @@ Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 #: excluding `dsp_*` (e.g. `dsp_stop_all` radio DSP stop), `s32x_sin` (last cable tie, skipped in
 #: `hila.py` too), `whistling_attention` (voiced by `call_teammate.hey_you`), and Rust self-calls
 #: (`f13w_sin`, `f21w_sin`). D169 moved `d03_sin`, `g30`, `p12`, `p13`, `p15`, `p45`, `v45`, `v52`
-#: onto their matching voiced Geralt slots (123 → 115 silenced events).
+#: onto their matching voiced Geralt slots (123 → 115 silenced events); D174 dropped `bri_14` and
+#: `bri_29`, which are not Wwise events in any of the game's 143 shipped banks (115 → 113).
 SILENCE_EVENTS: tuple[str, ...] = (
-    "bri_14", "bri_29", "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin", "f13c_sin",
+    "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin", "f13c_sin",
     "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin", "f13r_sin",
     "f13s_sin", "f13t_sin", "f13u_sin", "f13v_sin", "f13x_sin", "f13y_sin", "f13z_sin", "f43_any",
     "f46x_any", "g01", "g06", "g11", "g15", "g20", "g23", "g25",

@@ -54,9 +54,11 @@ EXPECT = {
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
     # geralt: 194 voiced OGGs (dropped move.go 'Прочь!' in D169) + 1 shared silence.ogg
-    # = 195 OGGs; 180 voiced char_rust events (+8 redirects moved out of SILENCE_EVENTS in D169)
-    # + 115 silenced events (plus mission.got_all/v22 & mission.swat_van/p42 = 181 total redirects)
-    "geralt": {"oggs": 195, "events": 180, "silence_events": 115},
+    # = 195 OGGs; 175 voiced char_rust events (+8 redirects moved out of SILENCE_EVENTS in D169,
+    # −5 retired in D174: f41_sin/f41_plu and l01x/l02x/l03x_plu) + 113 silenced events (D174
+    # dropped the two bogus bri_* names; plus mission.got_all/v22 & mission.swat_van/p42 =
+    # 176 total redirects)
+    "geralt": {"oggs": 195, "events": 175, "silence_events": 113},
 }
 
 CFG = geralt.CONFIG
@@ -78,7 +80,7 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
         assert FOLDER + "voicelines/cop_kneel.ogg" in z.namelist()
-        for ev in ("l02x_sin", "l02x_plu"):
+        for ev in ("l02x_sin",):
             assert f'<redirect id="{ev}" to="geralt_cop_kneel" prefix="rb16"/>' in xml
 
 

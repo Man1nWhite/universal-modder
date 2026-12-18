@@ -14,7 +14,7 @@ voice-line id in every bank a pack touches, three questions:
 
 The first columns are the readable ones (`key`, `kind`, `bank`, `stream_id`, `category`,
 `intent`, `line`, `en`, `status`), then the take and route decisions, then provenance and the
-numbers, far right. `key`, `line`, `en`, `status` and `review` are *derived*: `tools/build_voices_db.py`
+numbers, far right. `key`, `line`, `en`, `status` and `source` are *derived*: `tools/build_voices_db.py`
 recomputes them (`--check` fails on a stale cell), so no one types them by hand.
 
 The five per-heister `big_table_*.csv` files this replaces are deleted (D164). The table is
@@ -37,55 +37,22 @@ FIELDS = [
     "whisper_transcript",
     # --- shipping/binding: where the line goes ---
     "status", "route", "state", "event_ids", "slot_event_ids",
-    "prefix", "sound_id", "group_id", "ogg_name", "take_index", "left_vanilla", "vorbis",
-    # --- decisions: why it is so ---
-    "notes", "takes_note", "whisper_note",
+    "prefix", "sound_id", "group_id", "ogg_name", "take_index", "vorbis",
     # --- provenance: where the record came from ---
-    "ref", "engine", "transcript_bank", "whisper_draft_note", "fmt",
-    "sheet_id", "sheet_text", "named_by", "source_row",
+    "ref", "engine", "fmt",
     # --- files + numbers: the evidence, deliberately far right ---
-    "source_file", "t_start", "t_end", "duration_s", "verdict",
+    "source_file", "t_start", "t_end", "duration_s",
     "avg_logprob", "no_speech_prob", "audio_duration_s", "rate_hz",
-    "uncompressed_bytes", "overlap_with_original", "n_ids", "example_id", "member_path",
+    "uncompressed_bytes", "member_path",
     # --- the derived cells (D158/D164): the readable summary of everything to their left ---
-    "source", "review",
+    "source",
 ]
 
 #: the cells `tools/build_voices_db.py` derives; a stale one fails its `--check` (D164)
-DERIVED = ("key", "line", "en", "status", "source", "review")
+DERIVED = ("key", "line", "en", "status", "source")
 
 #: the one table's name and the name the pre-D164 per-heister files had
 VOICES_NAME = "voices.csv"
-
-def folded(row: dict[str, str], label: str) -> str:
-    """The `<label>: <value>` segment a dropped column left behind in `notes`.
-
-    The cuts-era columns (`rationale`, `event_note`, `vorbis_note`, `correction_evidence`,
-    `sheet_needs_review`) were folded into `notes` as labelled ` | `-separated segments;
-    this reads one back (empty when the row never had it).
-    """
-    prefix = f"{label}: "
-    for part in (row.get("notes") or "").split(" | "):
-        if part.startswith(prefix):
-            return part[len(prefix):]
-    return ""
-
-
-def sheet_parts(text: str) -> tuple[str, str, str]:
-    """Split a `sheet_text` cell into (speech, category, note).
-
-    The cell joins the non-empty of the three with ` | ` in that fixed order. The data
-    keeps the invariant this relies on: a row either carries speech+category together
-    (Hila's per-id sheet record) or the note alone (a one-line sheet citation) — never a
-    mix of speech and note without the category.
-    """
-    parts = (text or "").split(" | ")
-    if len(parts) == 1:
-        return "", "", parts[0]
-    speech = parts[0]
-    category = parts[1]
-    note = parts[2] if len(parts) > 2 else ""
-    return speech, category, note
 
 #: `kind=id` — one row per voice-line id, the unit a `.stream` build writes and the unit a
 #: BeardLib pack covers by group. `kind=slot`/`callout` — one row per BeardLib take, for the
@@ -140,12 +107,6 @@ VALID_BOOL = {"true", "false"}
 ENGINES = ("faster-whisper small (ct2 int8, en)",
            "faster-whisper small (ct2 int8, ru)",
            "manual")
-
-#: per-take Whisper verdict tokens (a pooled row joins several with '; ')
-VALID_VERDICTS = {
-    "MATCH", "CONTAINS", "HOMOPHONE", "PARTIAL",
-    "DIFFERS", "NO-SPEECH", "TRANSCRIBED-INTENT", "TRANSCRIBED-NEW",
-}
 
 #: the five kept heisters, in table order
 ALL_HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
@@ -235,21 +196,20 @@ def first(rows: list[dict[str, str]], **match: str) -> dict[str, str] | None:
 TAKES_FIELDS = {
     "regular_vox": [
         "slot", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
-        "clip_text", "note", "n_ids", "example_id", "duration_s", "whisper_transcript",
-        "avg_logprob", "no_speech_prob", "verdict", "whisper_note"],
+        "clip_text", "duration_s", "whisper_transcript",
+        "avg_logprob", "no_speech_prob"],
     "robbers_mission_gen": [
         "slot", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
-        "clip_text", "note", "n_ids", "example_id", "duration_s", "whisper_transcript",
-        "avg_logprob", "no_speech_prob", "verdict", "whisper_note"],
+        "clip_text", "duration_s", "whisper_transcript",
+        "avg_logprob", "no_speech_prob"],
     "char_rust": [
         "slot", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
-        "clip_text", "note", "n_ids", "example_id", "duration_s", "whisper_transcript",
-        "avg_logprob", "no_speech_prob", "verdict", "whisper_note",
+        "clip_text", "duration_s", "whisper_transcript",
+        "avg_logprob", "no_speech_prob",
         "prefix", "sound_id", "group_id", "ogg_name", "event_ids"],
 }
-TAKES_FIELDS["char_rust_ids"] = ["slot", "id", "named_by"]
-TAKES_FIELDS["mission_cuts"] = [
-    "id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
+TAKES_FIELDS["char_rust_ids"] = ["slot", "id"]
+TAKES_FIELDS["mission_cuts"] = ["id", "hila_speech", "slot", "cut_line"]
 
 
 def as_takes_table(rows: list[dict[str, str]], bank: str,
@@ -281,22 +241,21 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
     # carries the exact take deal on each id row; retained clip rows are inventory.
     projected = clips or id_rows
     if bank == "robbers_mission_gen":
-        # the mission bank's pool is its `mission_takes` rows again: the clip rows say what ships,
-        # the id rows that borrowed a primary-bank pool carry no take of their own
+        # the mission bank's pool is its own clip rows again: they are the ones that record a take
+        # (`recorded (id-keyed bank; the ids carry it)`), while the id rows that borrowed a
+        # primary-bank pool carry no take of their own. The retired `source_row` cell said the same
+        # thing; the state says it without a bookkeeping column (D176).
         projected = [r for r in rows
                      if r.get("bank") == bank and r.get("take_index")
-                     and (r.get("source_row") or "").split("|")[0] == "mission_takes.csv"]
+                     and r["state"] == "recorded (id-keyed bank; the ids carry it)"]
     if bank == "char_rust_ids":
-        return [{"slot": r["category"], "id": r["stream_id"], "named_by": r["named_by"]}
+        return [{"slot": r["category"], "id": r["stream_id"]}
                 for r in rows if r["bank"] == "char_rust" and r["stream_id"]]
     if bank == "mission_cuts":
         # the shipped mission ids — Hila's table; no other heister's ledger feeds this
         # projection (the community-sheet rows live in references/sheets/)
         return [{"id": r["stream_id"], "hila_speech": r["community_line"],
-                 "slot": r["category"], "cut_line": r["cut_line"],
-                 "left_vanilla": ("true" if r["state"] == "left vanilla (unwritten)" else "false"),
-                 "vanilla_reason": (r["notes"] if r["state"] == "left vanilla (unwritten)"
-                                    else "")}
+                 "slot": r["category"], "cut_line": r["cut_line"]}
                 for r in rows
                 if r["heister"] == "Hila" and r["bank"] == "robbers_mission_gen"
                 and r["stream_id"]
@@ -314,11 +273,9 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
             "slot": r["category"], "kind": kind, "take_index": r["take_index"],
             "source_file": r["source_file"], "t_start": r["t_start"],
             "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
-            "clip_text": r["clip_text"], "note": r["takes_note"],
-            "n_ids": r["n_ids"], "example_id": r["example_id"], "duration_s": r["duration_s"],
+            "clip_text": r["clip_text"], "duration_s": r["duration_s"],
             "whisper_transcript": r["whisper_transcript"], "avg_logprob": r["avg_logprob"],
-            "no_speech_prob": r["no_speech_prob"], "verdict": r["verdict"],
-            "whisper_note": r["whisper_note"], "prefix": r["prefix"],
+            "no_speech_prob": r["no_speech_prob"], "prefix": r["prefix"],
             "sound_id": r["sound_id"], "group_id": r["group_id"], "ogg_name": r["ogg_name"],
             "event_ids": r["event_ids"],
         })
@@ -331,8 +288,8 @@ def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
     """One slot's takes, in `take_index` order, as the builders' take dicts.
 
     The keys are the ones the old `packs/*/takes.csv` rows carried, so a builder's call site does
-    not change: `source_file`, `t_start`, `t_end`, `splits`, `clip_text`, `note`, `verdict` and the
-    Whisper evidence columns that were only ever recorded, never built from.
+    not change: `source_file`, `t_start`, `t_end`, `splits`, `clip_text` and the Whisper numbers that
+    were only ever recorded, never built from.
     """
     out = []
     seen: set[str] = set()
@@ -358,12 +315,8 @@ def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
             "splits": r.get("splits", ""),
             "cut_line": r.get("cut_line", ""),
             "clip_text": r.get("clip_text", ""),
-            "note": r.get("takes_note", ""),
-            "verdict": r.get("verdict", ""),
             "duration_s": r.get("duration_s", ""),
-            "n_ids": r.get("n_ids", ""),
             "whisper_transcript": r.get("whisper_transcript", ""),
-            "whisper_note": r.get("whisper_note", ""),
         })
     out.sort(key=lambda t: int(t["take_index"]))
     return out
@@ -469,7 +422,7 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: kind={kind} must not have stream_id")
 
         # booleans
-        for col in ("vorbis", "left_vanilla"):
+        for col in ("vorbis",):
             v = r.get(col, "")
             if v and v not in VALID_BOOL:
                 errs.append(f"{where}: {col} must be true/false, got {v!r}")
@@ -478,14 +431,6 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
         eng = r.get("engine", "")
         if eng and eng not in ENGINES:
             errs.append(f"{where}: unknown engine {eng!r}")
-
-        # verdict(s)
-        verdict = r.get("verdict", "")
-        if verdict:
-            parts = _split_pooled(verdict)
-            bad = [p for p in parts if p not in VALID_VERDICTS]
-            if bad:
-                errs.append(f"{where}: invalid verdict token(s) {bad!r}")
 
         # take_index
         ti = r.get("take_index", "")
@@ -509,10 +454,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                     if _is_float(a) and _is_float(b) and float(a) >= float(b):
                         errs.append(f"{where}: t_start >= t_end ({a} >= {b})")
 
-        # pooled-field consistency (the id rows that pooled t_start/t_end/verdict are
+        # pooled-field consistency (the id rows that pooled t_start/t_end are
         # single-valued since the take mirrors moved to the take rows)
-        pooled_cols = {"verdict": _split_pooled(verdict) if verdict else [],
-                       "t_start": _split_pooled(ts) if ts else [],
+        pooled_cols = {"t_start": _split_pooled(ts) if ts else [],
                        "t_end": _split_pooled(te) if te else []}
         pooled_counts = {k: len(v) for k, v in pooled_cols.items() if ";" in ("; ".join(v)) and len(v) > 1}
         if pooled_counts:
@@ -564,11 +508,11 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                         f"{REASON_TOKEN!r}, got {r['intent']!r}")
 
         # numeric fields (when present)
-        for col in ("n_ids", "uncompressed_bytes", "rate_hz"):
+        for col in ("uncompressed_bytes", "rate_hz"):
             v = r.get(col, "")
             if v and (not v.lstrip("-").isdigit()):
                 errs.append(f"{where}: {col} must be integer, got {v!r}")
-        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s", "overlap_with_original"):
+        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s"):
             v = r.get(col, "")
             if v and not _is_float(v):
                 errs.append(f"{where}: {col} must be numeric, got {v!r}")
@@ -578,13 +522,6 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             fv = float(nsp)
             if not (0.0 <= fv <= 1.0):
                 errs.append(f"{where}: no_speech_prob out of range: {nsp!r}")
-
-        # overlap range when present
-        ov = r.get("overlap_with_original", "")
-        if ov and _is_float(ov):
-            fv = float(ov)
-            if not (0.0 <= fv <= 1.0):
-                errs.append(f"{where}: overlap_with_original out of range: {ov!r}")
 
         # whitespace hygiene
         for col, v in r.items():

@@ -2,7 +2,7 @@
 
 Since D164 the table is the only voice file: one row per (bank, id) or per take, every kept
 heister in one file, carrying the take, the route, the BeardLib names and the words. Five of its
-columns are *derived* (`key`, `line`, `en`, `status`, `source`) plus the terse `review` tags —
+columns are *derived* (`key`, `line`, `en`, `status`, `source`) —
 `tools/build_voices_db.py` recomputes them from the row itself. These tests pin what keeps it
 readable and honest:
 
@@ -10,7 +10,7 @@ readable and honest:
   file), and the `--check` gate agrees;
 * it covers every row once, under a unique `key`, with the per-heister counts the packs carry;
 * `status` is a closed normalization of the row's own `state`, and the counts agree;
-* `line`/`en` are never blank, `review` only carries declared tags, and `source` names one file.
+* `line`/`en` are never blank and `source` names one file.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from vo.ledger import ALL_HEISTERS, DERIVED, FIELDS  # noqa: E402
 EXPECTED_ROWS = {
     "Clover": (306, 0, 0),
     "Hila": (1089, 67, 0),
-    "Hoxton": (2030, 160, 51),
+    "Hoxton": (2030, 223, 66),
     "Rust": (1315, 139, 58),
     "Sydney": (1310, 0, 0),
 }
@@ -57,7 +57,7 @@ def test_the_derived_cells_are_generated_not_hand_edited():
 
 def test_every_row_appears_once_under_a_unique_key():
     rows = _rows()
-    assert len(rows) == 6525
+    assert len(rows) == 6603
     assert len({r["key"] for r in rows}) == len(rows), "a key names two rows"
     for heister in ALL_HEISTERS:
         mine = Counter(r["kind"] for r in rows if r["heister"] == heister)
@@ -81,8 +81,8 @@ def test_status_is_a_closed_normalization_of_the_states():
         "mapped_no_take", "recorded", "event_less", "recorded_unshipped"})
     assert Counter(r["status"] for r in rows) == Counter(db.STATUS[r["state"]] for r in rows)
     assert Counter(r["status"] for r in rows).most_common() == [
-        ("shipped_stream", 2543), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 775),
-        ("recorded", 278), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
+        ("shipped_stream", 2560), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 758),
+        ("recorded", 356), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
         ("recorded_unshipped", 3)]
     # a shipping status names a route, and only a shipping status does
     for row in rows:
@@ -95,7 +95,7 @@ def test_status_is_a_closed_normalization_of_the_states():
 def test_the_columns_are_the_schema_and_the_words_are_never_missing():
     rows = _rows()
     assert tuple(rows[0]) == tuple(FIELDS), "the header is not the schema's column list"
-    assert len(FIELDS) == 55
+    assert len(FIELDS) == 40
     for row in rows:
         assert row["line"].strip(), f"{row['key']} says nothing"
         assert row["en"].strip(), f"{row['key']} has no English reading"
@@ -114,38 +114,7 @@ def test_the_words_that_play_follow_the_status():
         else:
             assert row["line"] == row["en"], row["key"]
     # every id that ships (the BeardLib clip rows are takes, not ids) plus nothing else
-    assert ships == 2543 + 848 + 27, "the ids that play their own words"
-
-
-def test_review_tags_are_the_declared_set_and_read_as_tags():
-    rows = _rows()
-    tags = Counter()
-    for row in rows:
-        if not row["review"]:
-            continue
-        parts = row["review"].split(",")
-        assert parts == sorted(parts), f"{row['key']} tags are not sorted"
-        for tag in parts:
-            assert tag in db.TAGS, f"{row['key']}: undeclared tag {tag!r}"
-            assert " " not in tag, f"a tag is one word: {tag!r}"
-            tags[tag] += 1
-    assert len(db.TAGS) == 25   # D165 added `read_from_line` and `not_read`
-    # the three biggest flags, and the three rarest, straight off the table
-    assert tags["source_conflict"] == 981
-    assert tags["events_never_fire"] == 577
-    assert tags["mission_not_built"] == 394
-    assert tags["sheet_id_fix"] == 2
-    assert tags["sheet_summary_only"] == 1
-    assert tags["docx_mislabeled"] == 1
-    # every row D165/D166 read now says `read_from_line` (195) or `not_read` (12), and the old
-    # "ambiguous"/"unclassified upstream" prose that named the flags is gone
-    assert tags["read_from_line"] == 195
-    assert tags["not_read"] == 12
-    assert tags["id_absent"] == 288
-    assert tags["ear_check"] == 129
-    # D170 added two explicit bank-absence reviews; the other three computer rows
-    # retain their existing review state.
-    assert sum(1 for row in rows if not row["review"]) == 3474
+    assert ships == 2560 + 848 + 27, "the ids that play their own words"
 
 
 def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
@@ -153,23 +122,16 @@ def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
     rows = _rows()
     by_id = {row["stream_id"]: row for row in rows if row["heister"] == "Hoxton"}
     expected = {
-        "14838561": ("p08|p09", "v24", "id_absent"),
-        "132611538": ("p08|p09", "v24", ""),
-        "199619767": ("p08|p09", "p08|p09", "ear_check,id_absent"),
-        "238171104": ("v24", "v24", "id_absent"),
-        "336667434": ("v24", "v24", "events_never_fire"),
+        "14838561": ("p08|p09", "v24"),
+        "132611538": ("p08|p09", "v24"),
+        "199619767": ("p08|p09", "p08|p09"),
+        "238171104": ("v24", "v24"),
+        "336667434": ("v24", "v24"),
     }
-    for stream_id, (event_ids, slot_event_ids, review) in expected.items():
+    for stream_id, (event_ids, slot_event_ids) in expected.items():
         row = by_id[stream_id]
-        assert (row["category"], row["event_ids"], row["slot_event_ids"], row["review"]) == (
-            "callout.computer_done", event_ids, slot_event_ids, review)
-    assert "community sheet: Hoxton" in by_id["14838561"]["notes"]
-    assert "community sheet: Hoxton" in by_id["132611538"]["notes"]
-    assert "occurrence only, not a semantic HIRC verification" in by_id["132611538"]["notes"]
-    assert "community sheet row is blank" in by_id["199619767"]["notes"]
-    assert "legacy p08|p09 mapping retained pending primary evidence" in by_id["199619767"]["notes"]
-    assert "community Sound-files sheet row is blank" in by_id["238171104"]["notes"]
-    assert "community Sound-files sheet row is blank" in by_id["336667434"]["notes"]
+        assert (row["category"], row["event_ids"], row["slot_event_ids"]) == (
+            "callout.computer_done", event_ids, slot_event_ids)
     direct_takes = [row for row in rows if row["heister"] == "Hoxton"
                     and row["category"] == "callout.computer_done"
                     and row["kind"] == "callout"]
@@ -191,8 +153,8 @@ def test_source_names_the_one_file_the_row_comes_from():
             archive, _, member = source.partition(":")
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
     # only Hoxton's unvoiced ids (silenced via stub at pack build, D168/D169) have neither
-    assert by_heister == {"Hoxton": 381}
-    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3897
+    assert by_heister == {"Hoxton": 368}
+    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3992
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():
@@ -201,7 +163,7 @@ def test_a_reader_lands_on_the_right_row_for_each_heister():
     hila = by_key["712675"]                                     # Mira take over a Hila id
     assert (hila["heister"], hila["category"], hila["status"], hila["route"]) == (
         "Hila", "downed.need_help", "shipped_stream", "stream")
-    assert hila["line"] == "I need backup!" and hila["verdict"] == "MATCH"
+    assert hila["line"] == "I need backup!"
     assert hila["source"] == "references/voice/Miranda/downed.need_help.1.I-need-backup.mp3"
     arivus = by_key["102707996"]                                # Arivus take over a Hoxton mission id
     assert (arivus["bank"], arivus["status"], arivus["source"]) == (
@@ -210,14 +172,12 @@ def test_a_reader_lands_on_the_right_row_for_each_heister():
     rust = by_key["88797"]                                      # Geralt over Rust, Russian pool
     assert (rust["status"], rust["route"], rust["intent"]) == ("shipped_beardlib", "beardlib", "mask_up")
     assert rust["line"].startswith("Очередной контракт.") and rust["en"] == "Let's fucking do this."
-    assert rust["review"] == "source_conflict"
     sydney = by_key["92286"]                                    # a reference bank, no pack
     assert (sydney["heister"], sydney["status"], sydney["route"]) == ("Sydney", "reference", "")
     assert sydney["source"] == "Sydney.7z:92286.english.wav"
     clover = by_key["87311280"]
-    assert clover["review"] == "ear_check,sheet_summary_only", clover["review"]
+    assert clover["line"].strip(), clover["line"]
     vanilla = by_key["118168214"]                               # Hoxton, deliberately untouched
-    assert (vanilla["status"], vanilla["source"], vanilla["review"]) == (
-        "vanilla", "", "left_vanilla_intentional")
+    assert (vanilla["status"], vanilla["source"]) == ("vanilla", "")
     take = by_key["Rust:char_rust:slot:mask.go:2"]
-    assert (take["kind"], take["line"], take["verdict"]) == ("slot", "Бойня сама себя не устроит.", "MATCH")
+    assert (take["kind"], take["line"]) == ("slot", "Бойня сама себя не устроит.")

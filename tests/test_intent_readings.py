@@ -40,8 +40,8 @@ def test_the_reading_tokens_are_in_the_vocabulary_and_found_item_is_retired():
         assert all_tokens()[token].strip(), token   # a token without a gloss is a bare word
     assert "found_item" not in all_tokens()         # retired in D166
     assert "mission_question" not in all_tokens()   # retired in D167
-    assert len(INTENTS) == 33
-    assert len(all_tokens()) == 87
+    assert len(INTENTS) == 34   # 2026-12-18 added `blinded` for the flashbang reaction slot
+    assert len(all_tokens()) == 88
 
 
 def test_every_reading_is_a_whole_line_and_no_line_is_read_twice():
@@ -90,7 +90,8 @@ def test_the_readings_account_for_every_row_with_no_category():
 
 
 def test_the_readings_cover_the_six_tokens_that_carry_most_of_the_gap():
-    counts = Counter(r["intent"] for r in _rows() if "read_from_line" in r["review"])
+    counts = Counter(r["intent"] for r in _rows()
+                     if not r["category"].strip() and r["intent"] in readings.READINGS)
     assert counts["taunt"] == 62
     assert counts["curse"] == 31
     assert counts["celebrate"] == 23

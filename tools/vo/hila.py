@@ -116,7 +116,7 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
     "move.this_way": ("norvx_starter", "procer_cover_tutorial"),
     "move.up": ("procer_cover_tutorial",),
     "move.wrong_way": ("procer_cover_tutorial", "endgm2_warnings"),
-    "nade.flash": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
+    "nade.general": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
     "nade.grenade": ("endgm2_boss", "endgm2_warnings"),
     "nade.smoke": ("endgm2_warnings", "omghub", "horcr1_husks"),
     "nade.tear": ("endgm2_warnings", "horcr1_husks", "horcr1_ash"),
@@ -140,30 +140,23 @@ def load_cuts():
     """Hila's per-id sheet record, projected from the ledger.
 
     The ledger is the only tracked table: `shared/cuts.csv` was retired and removed. This reads the
-    `regular_vox` id rows and projects the columns the fits and tests need:
-    `id`, the slot an id answers, and the spoken-line record.
+    `regular_vox` id rows and projects the columns the fits and tests need: `id`, the slot an id
+    answers, the community wording of the line (`community_line`), and the cut line. The old
+    `sheet_text`/`left_vanilla`/`overlap_with_original` cells are gone with their columns (D176).
     """
     rows = ledger.rows_of(CONFIG)
     out = []
     for r in rows:
         if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
             continue
-        speech, phrase, _note = ledger.sheet_parts(r["sheet_text"])
         out.append({
             "id": r["stream_id"],
-            "sheet_id": r["sheet_id"],
-            "hila_speech": speech,
-            "hila_category": phrase,
+            "hila_speech": r["community_line"],
             "intent": r["intent"],
             "slot": r["category"],
             "cut_line": r["cut_line"],
             "words": str(len(r["cut_line"].split())),
-            "overlap_with_original": r["overlap_with_original"],
             "vorbis": r["vorbis"],
-            "vorbis_note": ledger.folded(r, "vorbis"),
-            "left_vanilla": r["left_vanilla"],
-            "vanilla_reason": r.get("vanilla_reason", ""),
-            "correction_evidence": ledger.folded(r, "correction"),
         })
     return out
 

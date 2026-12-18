@@ -71,7 +71,7 @@ def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
     out = {}
     for r in _ledger_rows(cfg):
         if ledger.route_of(r) == "hybrid":
-            out[r["stream_id"]] = r["notes"]
+            out[r["stream_id"]] = "vorbis id"
     return out
 
 
@@ -88,7 +88,7 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
             line_id = r["stream_id"]
             if line_id in out:
                 raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as left_vanilla twice")
-            out[line_id] = r["notes"] or "left vanilla"
+            out[line_id] = "no replacement take"
     return out
 
 
@@ -206,10 +206,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 raise SystemExit(f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}")
             seen_eb.add(eid)
             if r["state"] == "left vanilla (unwritten)":
-                reason = (r.get("notes") or "").strip()
-                if not reason:
-                    raise SystemExit(f"{cfg.ledger_csv.name}: left-vanilla id {eid} has no reason")
-                eb_vanilla[eid] = reason
+                eb_vanilla[eid] = "no replacement take"
         eb_picks = ledger.pools([r for r in ledger_rows
                                  if r["bank"] == ledger.bank_of(eb.bank)])
         # An auxiliary bank may name a slot the primary bank also voices: its ids then deal the

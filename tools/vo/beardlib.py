@@ -63,7 +63,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             "splits": clip.get("splits", ""),
             "cut_line": clip["cut_line"],
             "clip_text": clip.get("clip_text", ""),
-            "note": clip.get("takes_note", ""),
             "prefix": clip["prefix"],
             "sound_id": clip["sound_id"],
             "group_id": clip["group_id"],

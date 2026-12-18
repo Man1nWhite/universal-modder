@@ -88,9 +88,13 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D169](#d169--hirc-sequence-deduplication-f11-wiring-and-geralt-redirect-cleanup) — v145 HIRC 2-part sequence deduplication and follow/name-call reassignments on Arivus (549 `.stream` stubs), `f11*` slot-1/Rust wiring (+8 IDs), `v22` silence, Geralt 8 events promoted from `SILENCE_EVENTS` (`123 → 115`), and `move.go.1.Прочь!.mp3` archived as `unmapped.*`
 , [D170](#d170--separate-canonical-intent-routes-from-numeric-id-provenance) — canonical slot/take routes are separated from numeric-ID provenance; direct callouts survive blank maps, token-only reference lines are not pack takes, and five computer-done IDs retain their evidence and review state
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
+, [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
+, [D174](#d174--the-bank-hash-is-fnv-1-five-invented-event-names-retire-and-markcaptain-has-no-event) — the HIRC hash is FNV-1, five cited event names (`l01x/l02x/l03x_plu`, `f41_sin`, `f41_plu`) exist in no shipped bank and retire, `mark.captain`'s `bri_*` names are a mis-transcribed `Play_loc_brb_*`, and a bank-coverage test pins the two remaining gaps
+, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled, [D176](#d176--voicescsv-keeps-the-audio-not-our-reading-of-it) — `voices.csv` drops the fifteen columns that were our own prose, verdicts, flags and counters (55 → 40) and keeps the audio, the ids, the routes and the edited ASR draft; the two tools that only wrote those cells retire, [D177](#d177--the-stream-id-event-pair-is-walked-out-of-the-bank-not-asserted) — `tools/vo/trace_events.py` walks `Event → action → container → Sound → source id` through `DirectParentID`, so the `(stream id, event)` pair is measured against the banks (781/586/211 and 102/35/45 confirmed/unconfirmed/absent, 844 untraceable in `char_rust`)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
+
 
 ## Product and routes
 
@@ -6422,3 +6426,286 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   and 67.68% coverage against the 63% floor. No runtime code or archive bytes changed in this follow-up.
 - **Status:** applied on `arena/c064296c-universal-modder`; source, generated tables and three tracked
   archives updated, full gate green. In-game listening verification remains pending.
+
+### D173 — Every Arivus clip answers the event it names, and the blinded slot is `nade.general`
+
+- **Decided:** 2026-12-18, one question per file, the owner answering · `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **A clip goes to the slot its own words answer, not the slot its file name suggests.** «Ты
+     выглядишь плохо, ещё раз не выживешь» is the third-revive bark (`s09c`), never an Inspire
+     surge: the 13 `s09c` ids move to `revive.critical`, and the two dead `inspire.get_up`
+     inventory rows are removed rather than left pointing at a line the slot does not say.
+     «Сейчас подниму» is the revive **hold** (`s08x_sin`), so the 13 `s08x` ids left vanilla since
+     D169 now ship it as `revive.hold` takes 1–2.
+  2. **g41x is a reaction, so the slot is `nade.general`.** `nade.flash` was still the wrong name
+     (D150 renamed `nade.generic` to it because g41x *is* FLASHBANG on the sheet): the line is the
+     bark for **being** blinded (`Я ослеп!`), not the shout for throwing one, which keeps its own
+     slot (`nade.grenade`, g43). The slot is renamed in the ledger, Hila's ME2 fallback stem table
+     and the legacy `RENAMES` record; its token is `blinded`, the 34th intent (`intents.py`), not
+     a throwable token.
+  3. **The remaining 78 `unmapped.*` clips are placed in the slot the owner named**, as inventory
+     takes beside the existing pool: civilians get «Шевельнёшься…», «На землю», «Лицом в пол»,
+     «Не провоцируй меня», «Не заставляй меня считать квадраты» (`civ.down` 5–11); the camera and
+     guard whispers join `mark.camera` (66–68) and `caution.watch` (40–41); the unit marks get
+     their five pools (`mark.*` 44–51); the kills get every short form and «Минус X» line
+     (19–28, 52–62, 81); «Вот он» is `mission.spot_mark`, «Мюрки здесь» `mission.murkies`,
+     «Монтировка» `callout.crowbar_found`, «Взорвём дверь»/«Мы можем пробурить»
+     `mission.wall_breached`, «Ищем»/«Ищите» `callout.keep_looking`/`callout.search_place`,
+     «Следующий пункт»/«Продолжаем» `mission.next_one`, «Геральт» `call_teammate.rust`,
+     «Помоги с наручниками» `cuffed.pick`, «Брось телефон»/«Даже не думай звонить` `civ.nophone`,
+     «Поехали»/«Ха, мне нашлось дело» `mask.go`, «Ну кто-то сам напросился» `assault.ready`, the
+     acks 69–80 `ack.copy` — except «Ну и ладно», which is `curse.shit` — and «Ну кто-то сам
+     напросился» is the assault **starting**, not a wave incoming.
+  4. **Three clips are deleted, not filed.** `unmapped.8/9/12` (`Камера`, `Камера`, `Охрана`) are
+     shouted (−19.0, −21.6, −19.8 dBFS RMS) where the stealth slots are whispered (−26 to −30
+     dBFS); the owner kept the whispered takes and deleted the three files rather than shipping a
+     shout into a whisper slot.
+  5. **A pool can only deal as many takes as the slot has ids.** `takes.load_takes` requires
+     `take_index` 1..n with no gaps and the pack writes one `take_index` per id, so the dealer
+     follows the pack's own lexicographic id order and deals `min(ids, takes)`. Where the owner
+     approved more lines than a slot has ids (`kill.*` 4 ids, 8 takes; `mark.camera` 5 ids, 7
+     takes), the surplus stays a recorded inventory take that no id reaches — 48 of the 78 new
+     clips play, 30 do not (they need more ids, not more takes).
+- **Measured:** `voices.csv` is 6,603 rows × 55 columns: Clover 306, Hila 1,156, Hoxton 2,319,
+  Rust 1,512, Sydney 1,310. Arivus keeps 1,558 regular ids (1,190 shipped, 368 silenced) and 472
+  mission ids (308 shipped, 164 silenced) beside 289 source-take rows (223 slot + 66 callout).
+  `intent_audit.csv` still has 162 slots; `nade.flash` is gone, `nade.general` carries `blinded`.
+  The archive writes 2,030 streams: 1,498 voiced (1,190 regular + 308 mission) and 532 intentional
+  silent stubs (368 + 164).
+- **Rebuilt packs:** `Arivus_VO_over_Old_Hoxton.7z` — 6,933,870 B, SHA-256
+  `15fbaff552a04605f7544de025460e4c3cfab12887f270e330dc43ee14efd44e`;
+  `Miranda_Lawson_VO_over_Hila_Stream.7z` — 6,133,979 B, SHA-256
+  `be8d3e24fa32c22cad1063ed6a3fb508eef9d52bbae4166a666938f3f3fb38bc`;
+  `InGameFolder.7z` — 33,015,848 B, SHA-256
+  `a119daafb8d4ca9ffba7af0eb8e9b56d746347b5197b3bcb8cb7325364e388fa`.
+- **Not this:** no new recording, no ASR run (the Russian text of every new take is the source file
+  name, flagged `owner_mapping`, not an ear or Whisper verdict), no whole-bank remap, and no
+  promise that an inventory take plays. In-game listening is not done.
+- **Held to:** derived cells, module ledger, the regenerated intent audit, the model schema and the
+  document counts are current; Ruff and Mypy pass; `make -sC tools/pd2-las green` passed all 11
+  stages — **1,222 passed, 42 budgeted skips** — and **8/8** tracked archives rebuilt to the
+  tracked bytes.
+- **Status:** applied on `arena/0d073c03-universal-modder`; ledger, audit, tests, README/REFERENCE
+  totals and three tracked archives updated. In-game listening verification remains pending and is
+  listed in `docs/pd2-las/in-game-checklist.md`.
+
+### D174 — The bank hash is FNV-1: five invented event names retire and `mark.captain` has no event
+
+- **Decided:** 2026-12-18, after the owner asked how Rust and Hila actually mark Captain Winters ·
+  `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **A name is only an event if a shipped bank holds its hash.** The banks store no name table, so
+     the question "does this event exist?" is answered by hashing the name and looking for the id
+     among the HIRC objects of `references/sheets/Soundbanks.7z.001`. The hash is **FNV-1** (32-bit,
+     lowercased): FNV-1a finds none of the 233 known-good events, FNV-1 finds each of them once, in
+     the bank that should hold it (`regular_vox` for barks, `robbers_mission_gen` for `v*`). The
+     HIRC header is `u8 type` + `u32 size`, and the object id is the first 4 bytes of the body
+     (Wwise bank version 145 / PD2 update 248).
+  2. **Five cited names are fiction and are retired.** Of the 240 events the ledger cited before this
+     entry, 7 hash to no object in any of the 143 banks. `l01x_plu`, `l02x_plu`, `l03x_plu`
+     (`cop.hands`/`cop.kneel`/`cop.cuffs`) and `f41_sin`, `f41_plu` (`move.this_way`, plus Geralt's
+     escort route and `move.generic`'s id list) simply do not exist: the plural bark is chosen by the
+     game's switch, not by a `_plu` suffix, and only `l01x_sin`/`l02x_sin`/`l03x_sin` are events at
+     all. `move.this_way` therefore routes on `f40_any` alone — which the sheet names
+     “(To Hostage) Get Moving!” — while `f41_any` stays where it already was (a live event, “Wake up
+     sleepyhead (Sokol only)”, never a civilian-escort line).
+  3. **`mark.captain` has no event, and the entry is open.** The other two names, `bri_14`/`bri_29`,
+     were recorded as "Brooklyn Bank bridge codewords"; they hash to nothing, while
+     `Play_loc_brb_14`/`Play_loc_brb_29` are real events of `job_l_brb_stage1.bnk` — the ledger
+     mis-transcribed `brb` as `bri`. That bank is loaded only in Brooklyn Bank, so it cannot carry a
+     28-row slot either. The sheet has no captain row among its 226 ids, and the community
+     `regular_vox` dump keeps the bark as audio but not as a named event (Sydney `47643684`
+     “WATCH OUT! CAPTAIN!”, tagged *Special Unit / Winters*; Dallas `148006967`, `534021898`,
+     `379286101`, `761197049`; Wolf `653625753`), so the generic `f42_any`/`f45x_any` family is the
+     only live candidate and picking between them needs the character banks. Rust and Hila have no
+     captain bark in the dump at all (Rust and Hila are absent, Hoxton has 1,550 rows and none about
+     a captain), so the honest state is: **the slot's takes ship, its event does not exist, and the
+     real route waits for `char_hila.bnk`/`char_rust.bnk`.** `tests/test_vo_event_coverage.py` pins
+     exactly these two names as the allowed gap, so any *new* dead name fails the suite.
+  4. **The community name list is vendored as a cross-check, never as authority.**
+     `references/wwise/wwise-string-list.json` is Javgarag's `wwise-string-list.json`
+     (`pd2-mods/resources/wwise-ids`, mod 53326): 17,182 strings recovered with `bnnm/wwiser` and
+     Luffy's hashlist. It names 233 of the 240 events cited here and was what first made the seven
+     suspects visible, but it is a dump, so the banks decide.
+- **Measured:** `tools/vo/wwise.py` hashes names and reads HIRC headers; parsing all 143 archived
+  banks yields **282,475** distinct object ids. The ledger now cites **235** distinct events
+  (240 − 5 retired); `missing_events()` leaves exactly `bri_14`, `bri_29`. `voices.csv` keeps
+  **6,603 rows × 55 columns** (only the event cells and one `takes_note` string changed);
+  `intent_audit.csv` keeps 162 slots with the same five names removed from `event_ids`,
+  `id_event_ids` and `id_event_provenance`. Geralt's pack drops the two silenced `bri_*` names and
+  the two retired escort events: **175** voiced redirects (180 → 175) plus **113** silenced events
+  (115 → 113), 176 redirects in total.
+- **Not this:** no new slot, no rename of the dotted vocabulary, no new recording, no in-game
+  listening, and no change to the `mark.captain` takes themselves — they stay on their two pending
+  names until the character banks name the bark. `f41_any`'s double use (`call_teammate.hey_you` and
+  `inspire.get_up`) is left as it was; it is a real event, so it is a mapping question, not a
+  phantom one.
+- **Held to:** derived cells, the module ledger, the regenerated intent audit, the model schema and
+  the document counts are current; Ruff and Mypy pass; `make -sC tools/pd2-las green` passed all
+  11 stages — **1,226 passed, 42 budgeted skips** — and **8/8** tracked archives rebuilt to the
+  tracked bytes.
+- **Status:** applied on `arena/0d073c03-universal-modder`; ledger, audit, `tools/vo/geralt.py`,
+  `tools/vo/wwise.py`, a new coverage test, the vendored name list, README/REFERENCE/HANDOFF and the
+  in-game checklist updated. In-game listening verification remains pending.
+
+### D175 — intent_audit.csv says only what the sheet says
+
+- **Decided:** 2026-12-18, the owner reading the table: "it looks like
+  `slot`/`intent`/`id_event_ids`/`id_event_provenance`/`sheet_event_names`/`hila_takes`/
+  `hila_mission_takes`/`hoxton_takes`/`rust_takes`/`verdict`/`note` are fake… works only with the
+  sheet. So `intent_gloss` = *Where's the manager!?*, `event_ids` = `v33`" ·
+  `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **The sheet is the evidence; the rest of the table was our own reading.** The reference sheet
+     gives 226 vanilla event ids and the name the game gives each one, so a row may state exactly
+     one shape: `slot | one sheet event | the sheet's own words for it`. `intent`, `id_event_ids`,
+     `id_event_provenance`, `sheet_event_names`, the four per-bank take columns, `verdict` and
+     `note` were the audit's judgements and bookkeeping — the D147 reading pass, the D157/D170
+     provenance labels, the D163 token rows — not something the sheet or the game says. They are
+     deleted, and the tool no longer computes them.
+  2. **One row per sheet event.** A slot that answers two events has two rows (`mark.taser` →
+     `f32x_any` *Spot Taser* and `f32y_any` *Oh Shit Taser!*), so `intent_gloss` is always the
+     sheet's wording for the id beside it. 38 of the 140 slots are multi-row.
+  3. **A slot the sheet does not name is not a row.** Fourteen slots stay outside the table
+     (`mark.captain` with its two non-existent `bri_*` names, `call_teammate.hila`/
+     `call_teammate.hoxton`/`call_teammate.rust` on unnamed `f21*` ids, `civ.nophone`, `cop.drop`,
+     `mission.back_to_work`, `mission.call_if_need`, `mission.one_more`,
+     `mission.oneoff_cleared`, `mission.oneoff_get_keycard`, `mission.oneoff_why`,
+     `mission.stand_back`, `mission.wait_watch`). The Markdown companion lists them under
+     "Slots with no sheet event" with the reason (`no event: not in the sheet at all`, or the ids
+     it cites), so the hole is stated rather than filled with an invented id.
+  4. **Three reference columns stay, because they are read, not written.** `en_reference` (the
+     English line a pack records for the slot), `reference_lines` (non-pack, left-vanilla
+     community wording) and `sydney_same_intent` (Sydney's line on the same token) all come out of
+     `voices.csv`; none is a route and none is hand-authored.
+  5. **The findings are not deleted, they change address.** The D147 slot read, D149/D159 take
+     classes, D160/D166 mission stand-ins and D165 line readings remain in this record and in the
+     `intent_audit.md` readings section, which is still generated (`195` rows read, `12` leftovers
+     — unchanged, since the readings never fed the CSV).
+- **Measured:** `intent_audit.csv` is **193 rows × 6 columns** over **140 slots** and **163 distinct
+  sheet events** (it was 162 rows × 16 columns). Every `event_ids` cell is a sheet id and every
+  `intent_gloss` is that id's sheet text — `mission.manager,v33,Where's the manager!?,…` is the
+  owner's own example, now literally a row. `tools/audit_intents.py` drops from 881 to ~430 lines;
+  `id_event_records`, `id_events_of`, `id_event_provenance`, `linked_note_events`, `audit_verdict`,
+  `SLOT_NOTES`, `TAKES`, `VERDICT_SEVERITY` and the token-only row builder are gone with their
+  columns. In `tests/test_intent_vocabulary.py` four audit tests are deleted
+  (`test_every_declared_intent_has_a_position`, `test_the_audit_separates_canonical_routes_from_
+  numeric_id_provenance`, `test_never_fire_is_scoped_to_the_linked_note_clause`,
+  `test_token_only_reference_lines_are_not_pack_takes`) and four now test the sheet contract
+  instead (`test_the_audit_table_is_generated_and_current`, `test_the_audit_says_nothing_the_sheet_
+  does_not`, `test_a_mission_position_names_the_event_it_stands_in_for`,
+  `test_the_audit_carries_a_line_from_every_source`); the Sydney name-leak test now calls the
+  selection function, because the three name slots have no row.
+- **Not this:** no change to `voices.csv` (6,603 rows stay as they were, `intent` included — it is
+  the pack's own vocabulary and `tools/vo/intents.py` still closes it), no change to the slot names
+  or to any pack, no re-recording, and no claim that the dropped verdicts were wrong — they are
+  simply not evidence the sheet can carry. `char_*.bnk` was looked for under
+  `soundbanks/<platform>/` and is not there (owner, 2026-12-18), so the `mark.captain` route stays
+  open exactly as D174 left it.
+- **Held to:** `tools/check_voice_lines.py` PASS, the regenerated CSV/Markdown current under
+  `--check`, Ruff and Mypy clean, and `make -sC tools/pd2-las green` green on all 11 stages —
+  **1,223 passed, 42 budgeted skips** (four audit tests deleted, one added) — with **8/8** tracked
+  archives byte-identical.
+- **Status:** applied on `arena/0d073c03-universal-modder`; the audit tool, its CSV and Markdown,
+  `tests/test_intent_vocabulary.py`, `voice_lines_vox/REFERENCE.md` and this entry updated. The
+  superseded column description in D170/D174 stays as written — the record is append-only.
+### D176 — voices.csv keeps the audio, not our reading of it
+
+- **Decided:** 2026-12-18, the owner after D175: "delete fake columns from `voices.csv` too" ·
+  "the edited whisper stays, the rest can go" · "including `slots` — they are not the base, only
+  `v33` and the like are" · `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **The same rule as D175, applied to the table the builders read.** A column may stay when it
+     is the audio, the id/route a pack writes, a number measured from the file, or a cell the sheet
+     or the recording supplies. A column that holds *our* sentence about a row goes.
+  2. **Fifteen columns deleted:** the prose cells `notes`, `takes_note`, `whisper_note`,
+     `whisper_draft_note`; our verdicts and flags `verdict`, `review`, `left_vanilla`,
+     `overlap_with_original`; our counters `n_ids`, `example_id`; and the sheet bookkeeping
+     `sheet_id`, `sheet_text`, `named_by`, `source_row`, `transcript_bank`. `review` was itself a
+     summary of the first four — a tag list built by matching phrases in a note is our reading
+     twice over.
+  3. **The edited ASR draft stays.** `whisper_line` is the transcript the owner corrected by hand;
+     it is the English reading the packs are cut for, so it is data, not commentary.
+  4. **No slot names are stored.** The sheet names events (`v33`), not slots, so a slot is what the
+     ids underneath it say it is; `category` keeps the slot a row answers, and nothing derives a
+     slot from a column called `slots`.
+  5. **The verdicts are not repudiated, they are unshipped.** MATCH/HOMOPHONE, the ear-check flags
+     and the vanilla reasons recorded real work; none of it is a cell the table can be checked
+     against, so it lives in this record instead. Two tools that existed only to write those cells
+     are deleted (D33): `tools/verify_vo_whisper.py` (re-judged `verdict`/`whisper_note`) and
+     `tools/fill_unclassified.py` (wrote `notes` reasons, `intent` tokens).
+  6. **The pack text follows the columns.** `vo.stream` no longer reads a reason out of `notes`:
+     a vanilla id says `no replacement take` and a Vorbis id says `vorbis id`, so the shipped
+     manifests state the fact without the sentence. That changes the four archives whose manifests
+     carried the old prose, and only those.
+- **Measured:** `voices.csv` is **6,603 rows × 40 columns** (was 55). Columns that were mostly
+  prose by fill count: `notes` 5,214 filled, `takes_note` 3,854, `whisper_note` 3,175, `review`
+  3,123, `verdict` 2,890, `sheet_text` 1,242, `named_by` 1,085, `left_vanilla` 6,603 (a `true`/`false`
+  on every row for 775 `true`s), `sheet_id` 2. `tools/vo/ledger.py` loses `folded()`, `sheet_parts()`,
+  `VALID_VERDICTS` and the verdict/pooled-count/no-overlap validations; `as_takes_table` and
+  `takes_of` drop `note`/`verdict`/`n_ids`/`example_id`/`whisper_note`; the mission bank's pool is
+  now identified by its own `recorded (id-keyed bank; the ids carry it)` rows instead of the retired
+  `source_row` cell. `vo.takes` takes tables are 13 columns (`9` authoring + `4` Whisper numbers)
+  and BeardLib packs 18. `hila.load_cuts` keeps `id`, `hila_speech` (from `community_line`),
+  `intent`, `slot`, `cut_line`, `words`, `vorbis`. `build_voices_db.py` drops `_review()` and the
+  30-tag `REVIEW_TAGS` table; `check_voice_lines.py` gains the intent-token check inline instead of
+  shelling out to a deleted tool. Ten tests deleted (each pinned a phrase in a dropped cell), five
+  rewritten to the new columns.
+- **Not this:** `intent` stays for now — it is the pack's own closed vocabulary (`tools/vo/intents.py`,
+  D161/D165) and `tools/classify_mission_lines.py` writes it into the table, so dropping it is a
+  readings-pipeline change, not a column delete. No slot rename, no re-recording, no change to what
+  any pack plays, and no claim that the deleted sentences were wrong.
+- **Held to:** `tools/build_voices_db.py --check` current on 6,603 rows, `tools/check_voice_lines.py`
+  PASS, Ruff and Mypy clean, and `make -sC tools/pd2-las green` green on all 11 stages —
+  **1,214 passed, 42 budgeted skips** (ten tests deleted, five rewritten) — with **8/8** tracked
+  archives rebuilt to the bytes they ship as: the Arivus pack and the `InGameFolder` bundle carry
+  the new manifest wording and are recommitted; the other six archives are unchanged.
+- **Status:** applied on `arena/0d073c03-universal-modder`; the table, its schema owner, the
+  builders, the tests, `voice_lines_vox/REFERENCE.md` §4 and this entry updated. The superseded
+  column contract in D170/D174/D175 stays as written — the record is append-only.
+
+### D177 — the `(stream id, event)` pair is walked out of the bank, not asserted
+
+- **Decided:** 2026-12-18, the owner after D176: "those should be our ground identification with
+  stream id, correct?" → "go for it" · `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **The join is in the bank, so it gets a walker.** An `event_ids` name is the FNV-1 hash of a
+     string and the banks hold it as a HIRC `Event` (type 4, D174). A `stream_id` is *not* a HIRC
+     object id at all — it is the **source id** of a HIRC `Sound` (type 2) and it names
+     `<bank>/<id>.stream`. Nothing in the table can join the two; the bank's object graph can:
+     `Event → action list → Play action → target node → DirectParentID chain → Sound → source id`.
+     `tools/vo/trace_events.py` walks that and prints the answer per bank.
+  2. **`DirectParentID` is the hinge, and its offsets are pinned.** Every node's base params store
+     its parent, so the walk needs no re-implementation of `NodeBaseParams`: for a `Sound` the base
+     params start after the 14-byte source record, so the field is at body offset **23**; for a
+     container (5/6/7/9) the base params start at 0, so it is at offset **9**. Both hold for
+     ≥99% of every object in the two voice banks and are asserted per object, so a `.bnk` format
+     change fails the suite instead of silently mis-tracing.
+  3. **A disagreement is reported, never rewritten.** The tool's `--check` compares the walk with
+     `event_ids` and pins the totals; it does not touch `voices.csv`. A pair the banks do not
+     confirm is a decision for the owner, not a silent edit — D175/D176 already cost enough
+     invented cells.
+  4. **Two limits are stated, not hidden.** The archive the project carries has no `char_rust.bnk`
+     or `char_sydney.bnk`, so Rust's 844 BeardLib pairs cannot be traced at all; and a claimed name
+     may be an Event that lives outside the voice banks (`whistling_attention` is an Event in
+     `regular_sfx`), which the "is it an Event anywhere" test checks separately.
+- **Measured (first run, pinned in `BASELINE`):** of the `event_ids` claims the banks can be asked
+  about — `regular_vox` **781 confirmed / 586 unconfirmed / 211 ids with no Sound in the bank**,
+  `robbers_mission_gen` **102 / 35 / 45**, `char_rust` **844 pairs** untraceable (bank not shipped).
+  The unconfirmed bucket is dominated by `f21*_sin` (64 claims each: `f21a_sin`, `f21b_sin`,
+  `f21d_sin`, `f21m_sin`, `f21p_sin`, `f21r_sin`, `f21x_sin`, `f21y_sin`, `f21aa_sin`) and by
+  `f38_any`/`g18`, with 64 claims on `whistling_attention`, an SFX-bank event. That is: those rows
+  name the event the **slot** answers (the sheet's mapping), while the bank says which event
+  actually posts that id. Both statements can be true at once, and which one a pack needs is a
+  routing decision — `--disagreements` prints every pair for that decision.
+- **Also pinned:** every claimed name is an `Event` object in *some* shipped bank except
+  `bri_14`/`bri_29` (D174's open `mark.captain` item), and the walk reproduces its own totals.
+- **Not this:** no cell of `voices.csv` changed, no pack rebuilt, no claim that the unconfirmed
+  pairs are wrong, and no slot re-mapping — this entry delivers the measure, not the verdict on
+  what to do with it.
+- **Held to:** `tests/test_vo_event_trace.py` (five tests: the two offsets per object, the pinned
+  totals, every claimed name an Event, `--check` on its own), Ruff and Mypy clean, and
+  `make -sC tools/pd2-las green` green on all 11 stages — **1,219 passed, 42 budgeted skips**
+  (five tests added) with **8/8** tracked archives byte-identical (no pack reads this).
+- **Status:** applied on `arena/0d073c03-universal-modder`; the walker, its test,
+  `voice_lines_vox/REFERENCE.md` and this entry added.

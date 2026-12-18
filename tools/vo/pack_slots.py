@@ -65,12 +65,14 @@ RENAMES: dict[str, dict[str, tuple[str, str, str]]] = {
         # g27 on the sheet is "Watch the Civilians", and both packs answer it with a line about
         # watching the civilians — but the slot was called "Bunker down", i.e. a `civ.down` bark
         "civ.killthreat": ("civ.watch", "Watch the civilians.", "watch_civs"),
-        # g41x on the sheet is FLASHBANG; the slot answered it correctly and was called "generic"
-        "nade.generic": ("nade.flash", "Flashbang!", ""),
+        # g41x on the sheet is FLASHBANG; the slot answered it correctly and was called "generic".
+        # The 2026-12-18 pass renamed it once more, to `nade.general`: the line is the *reaction*
+        # to being blinded, not the shout for throwing one (`nade.grenade` is the throw).
+        "nade.generic": ("nade.general", "Flashbang!", ""),
     },
     "rust_geralt": {
         "civ.killthreat": ("civ.watch", "Watch the civilians.", "watch_civs"),
-        "nade.generic": ("nade.flash", "Flashbang!", ""),
+        "nade.generic": ("nade.general", "Flashbang!", ""),
     },
 }
 
