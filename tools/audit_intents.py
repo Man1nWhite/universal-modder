@@ -1,16 +1,15 @@
-"""Write `voice_lines_vox/intent_audit.csv`: every slot beside the sheet event it answers.
+"""Write `voice_lines_vox/intent_audit.csv` from the reference sheet's events.
 
-The sheet is the only thing here that is *evidence*. It lists `226` vanilla event ids with the
-name the game gives each one (`v33 - Where's the manager!?`), so a row of this table is a claim of
-exactly one shape:
+The sheet is the authority for `event_ids` and `intent_gloss`. It lists vanilla event ids with
+the name the game gives each one (`v33 - Where's the manager!?`). The audit no longer emits a
+`slot` column: a row contains one sheet event, the sheet's own words for it, and reference
+evidence read from `voices.csv`.
 
-    slot  ↔  one sheet event  ↔  the sheet's own words for it
-
-Two sources contribute the slot side. A pack slot's events are the canonical `slot_event_ids` its
-take rows carry (`canonical_events_of`), never the raw numeric-ID links those rows also keep. A
-`mission.*` position and the two jam tokens are named by `MISSION_SLOT_EVENTS`/`TOKEN_EVENTS`,
-which quote the sheet id the vocabulary's own comment quotes (D160/D166) — a correspondence, not
-a redirect of the mission bank's ids.
+Slots are used only to collect reference evidence, not emitted in the audit. Ledger slot maps,
+including `MISSION_SLOT_EVENTS` and `TOKEN_EVENTS`, are legacy evidence locators: they never
+override the sheet's event ids or glosses. A pack slot's events are the canonical
+`slot_event_ids` its take rows carry (`canonical_events_of`), never the raw numeric-ID links those
+rows also keep.
 
 Everything this table used to carry beyond that is gone (D175): `intent`, `id_event_ids`,
 `id_event_provenance`, `sheet_event_names`, the four pack-take columns, `verdict` and `note` were
@@ -18,14 +17,13 @@ this tool's own reading of the ledgers — judgements and bookkeeping, not anyth
 game says. The findings they encoded are history in `docs/pd2-las/DECISIONS.md` (D147, D149, D159,
 D160, D163, D165, D166, D170); the table itself now says only what the sheet says.
 
-* one row **per sheet event**, so a slot that answers two events has two rows (`mark.taser` →
-  `f32x_any` and `f32y_any`);
-* `intent_gloss` is the sheet's own wording, verbatim;
-* `en_reference` is the English line a pack records for the slot, `reference_lines` is non-pack
-  evidence (left-vanilla community wording) and `sydney_same_intent` is Sydney's line on the same
-  token — all three read from `voices.csv`, not written by hand;
-* a slot whose events are not in the sheet is **not** a row. The Markdown companion lists those
-  below the table so a reader can see the coverage hole instead of a blank cell.
+* one row per distinct sheet event; when several ledger slots share an event, their evidence is
+  combined rather than emitting duplicate event ids;
+* `event_ids` and `intent_gloss` come directly from the sheet, with the gloss verbatim;
+* `en_reference` is an English line a pack records, `reference_lines` is non-pack evidence
+  (left-vanilla community wording) and `sydney_same_intent` is Sydney's line on the same token —
+  all three read from `voices.csv`, not written by hand;
+* a slot whose events are not in the sheet contributes no audit row.
 
 Run `python3 tools/audit_intents.py` after a ledger rebuild; `--check` fails if either tracked
 output is stale.
@@ -51,28 +49,16 @@ from vo.hila import CONFIG as HILA_CONFIG  # noqa: E402
 from vo.intents import SYDNEY_CALL_NAMES, normalize_sydney_category, all_tokens  # noqa: E402
 from vo.ledger import read_heister, read_ledger, voices_path  # noqa: E402
 
-FIELDS = ("slot", "event_ids", "intent_gloss", "en_reference", "reference_lines",
+FIELDS = ("event_ids", "intent_gloss", "en_reference", "reference_lines",
           "sydney_same_intent")
 
 #: a Hoxton category that is an event id rather than a slot name (`p42`, `v05`, `p22|p23`)
 EVENT_CATEGORY = re.compile(r"^[a-z]+\d+(?:\|[a-z]+\d+)*$")
 
-#: Which vanilla event a `mission.*` position stands in for (D160).
-#:
-#: Miranda's mission-bank IDs are dealt by numeric ID, not by this correspondence table. Their
-#: blank event cells therefore do not define a shared route. The D146/D147 reading settled which
-#: vanilla event each position answers — the sheet name is quoted beside the token in
-#: `tools/vo/intents.py` — so the audit states that correspondence here instead of leaving the
-#: column blank. It is not a redirect: a separate, explicit take row (including a Rust direct
-#: callout or a Hoxton `mission.*` callout) can still supply a real route through
-#: `canonical_events_of`.
-#:
-#: Every id below is the one named in the vocabulary's own comment for the slot.
-#: `mission.keycard_worked` and `mission.bad_feeling` are the two the sheet names outright and the
-#: vocabulary left unquoted. A position is *not* listed when the sheet has no event that means the
-#: same thing (or the only candidate already answers a different position: `mission.back_to_work`
-#: is p24, which `assault.retreat` owns; `mission.chopper` is p41, which is `mission_hero_chopper`;
-#: `mission.oneoff_get_keycard` is a need against v11's pickup).
+#: Legacy mission-slot to event locators, used only to find reference rows in `voices.csv`.
+#: They are not audit routing authority: `sheet_events()` alone supplies every emitted id and
+#: gloss. The historical D160/D166 correspondence remains documentation, not an override for the
+#: user-linked reference sheet.
 MISSION_SLOT_EVENTS: dict[str, str] = {
     "mission.arrived": "v20",              # "It's here, It has Arrived"
     "mission.bad_feeling": "v37",          # "Stay sharp, I got a bad feeling about this"
@@ -106,10 +92,8 @@ MISSION_SLOT_EVENTS: dict[str, str] = {
     "mission.what_now": "v36",             # "Fuck! Now what?"
 }
 
-#: Which vanilla event(s) a token-only position stands in for (D166).
-#: Unlike `MISSION_SLOT_EVENTS`, these rows are not `mission.*` pack slots — no pack slot carries
-#: the token — and their sheet events may also sit under a coarser regular slot (`tech.*`, intent
-#: `objective_tech`). Correspondence only, never a route.
+#: Legacy token-only evidence locators. Like the mission map above, these never define an audit
+#: event id or gloss; the reference sheet remains authoritative for both.
 TOKEN_EVENTS: dict[str, str] = {
     "mission_comp_jam": "d03_plu|d04_plu",                     # Computer Jammed (and again)
     "mission_drill_jam": "d01x_sin|d02x_sin|d03_sin|d04_sin",  # Drill / Thermal Lance Jammed
@@ -239,7 +223,12 @@ def sydney_rows_for_slot(slot: str, token: str, rows: list[dict[str, str]]) -> l
 
 
 def build() -> list[dict[str, str]]:
-    """One row per (slot, sheet event)."""
+    """Build one row per sheet event, combining all of its reference evidence.
+
+    Slots are only an internal way to find the ledger rows associated with an event. They are
+    deliberately not keys in the output: the sheet supplies the event id and gloss, and an event
+    shared by several ledger slots has one row containing the distinct evidence from all of them.
+    """
     sheet = sheet_events()
     hila, hoxton, rust, sydney = (rows_of("hila"), rows_of("hoxton"), rows_of("rust"),
                                   rows_of("sydney"))
@@ -249,7 +238,10 @@ def build() -> list[dict[str, str]]:
             slots.setdefault(r["category"], r["intent"])
     for token in TOKEN_EVENTS:
         slots.setdefault(token, token)
-    out: list[dict[str, str]] = []
+
+    english_refs: dict[str, list[str]] = {}
+    references: dict[str, list[dict[str, str]]] = {}
+    sydney_refs: dict[str, list[dict[str, str]]] = {}
     for slot in sorted(slots):
         token = slots[slot]
         h = [r for r in hila if r["category"] == slot]
@@ -262,52 +254,33 @@ def build() -> list[dict[str, str]]:
                       if redirect.slot == slot}
         canonical |= event_set(MISSION_SLOT_EVENTS.get(slot, ""))
         canonical |= event_set(TOKEN_EVENTS.get(slot, ""))
-        # Only the sheet decides what a slot answers: an id the sheet does not name is not a row.
+        # The sheet filters the ids and supplies their glosses; ledger maps only locate evidence.
         events = sorted(e for e in canonical if e in sheet)
         if not events:
             continue
         reference = [r for r in h + hx + r_ if not (r["status"] or "").startswith("shipped_")]
-        cell = {
-            "slot": slot,
-            "en_reference": english(h) or english(hx) or english(r_) or english(s),
-            "reference_lines": takes(reference, column="community_line", limit=6),
-            "sydney_same_intent": takes(s, column="community_line", limit=6),
-        }
+        en_reference = english(h) or english(hx) or english(r_) or english(s)
         for event in events:
-            out.append({"slot": slot, "event_ids": event, "intent_gloss": sheet[event], **cell})
-    return out
+            english_refs.setdefault(event, [])
+            if en_reference and en_reference not in english_refs[event]:
+                english_refs[event].append(en_reference)
+            references.setdefault(event, []).extend(reference)
+            sydney_refs.setdefault(event, []).extend(s)
 
-
-def uncovered() -> list[tuple[str, str]]:
-    """Slots the ledgers voice that no sheet event answers: the coverage hole, for the Markdown."""
-    sheet = sheet_events()
-    hila, hoxton, rust = rows_of("hila"), rows_of("hoxton"), rows_of("rust")
-    slots: dict[str, str] = {}
-    for r in hila + hoxton + rust:
-        if r["category"] and r["intent"] and not EVENT_CATEGORY.match(r["category"]):
-            slots.setdefault(r["category"], r["intent"])
-    for token in TOKEN_EVENTS:
-        slots.setdefault(token, token)
-    out = []
-    for slot in sorted(slots):
-        canonical = canonical_events_of([r for r in hila + hoxton + rust
-                                         if r["category"] == slot])
-        canonical |= event_set(MISSION_SLOT_EVENTS.get(slot, ""))
-        canonical |= event_set(TOKEN_EVENTS.get(slot, ""))
-        if any(e in sheet for e in canonical):
-            continue
-        if canonical:
-            why = "cited ids are not in the sheet: " + ", ".join(f"`{e}`" for e in sorted(canonical))
-        else:
-            why = "no event: not in the sheet at all"
-        out.append((slot, why))
+    out: list[dict[str, str]] = []
+    for event in sorted(references):
+        out.append({
+            "event_ids": event,
+            "intent_gloss": sheet[event],
+            "en_reference": " | ".join(english_refs[event]),
+            "reference_lines": takes(references[event], column="community_line", limit=6),
+            "sydney_same_intent": takes(sydney_refs[event], column="community_line", limit=6),
+        })
     return out
 
 
 def markdown(rows: list[dict[str, str]]) -> str:
     """Render the companion summary from the same rows as the CSV."""
-    holes = uncovered()
-    slots = sorted({r["slot"] for r in rows})
     ledger = read_ledger(voices_path(VOX))
     read_rows = [r for r in ledger if not r["category"].strip() and r["intent"] != "unclassified"]
     left_rows = [r for r in ledger if r["intent"] == "unclassified"]
@@ -319,54 +292,36 @@ def markdown(rows: list[dict[str, str]]) -> str:
         left_by_line[text] += 1
         left_reason[text] = line_readings.reason_for(text, r["whisper_line"], r["community_line"])
     md = [
-        "# Intent audit: every slot beside the sheet event it answers",
+        "# Intent audit: sheet events and reference evidence",
         "",
         "> Generated by `tools/audit_intents.py` from `voice_lines_vox/voices.csv` and",
         "> `references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv`. Do not hand-edit;",
         "> re-run the tool. The table (`intent_audit.csv`) is the machine copy of this pass.",
         "",
-        "One row is one claim, and the claim is the sheet's: a slot, one sheet event id, and the",
-        "name the sheet gives that event. `intent_gloss` is that name verbatim — `v33 - Where's",
-        "the manager!?` becomes `mission.manager | v33 | Where's the manager!?`. A slot that",
-        "answers two sheet events has two rows. The columns this table used to carry beyond that",
-        "(`intent`, `id_event_ids`, `id_event_provenance`, `sheet_event_names`, the four",
-        "pack-take columns, `verdict`, `note`) were this tool's own reading of the ledgers, not",
-        "anything the sheet or the game says, and they are gone (D175). The findings they",
-        "recorded — the slot-by-slot read of D147, the mission stand-ins of D160, the line",
-        "readings of D165 — stay in `docs/pd2-las/DECISIONS.md`.",
+        "The reference sheet is authoritative for `event_ids` and `intent_gloss`. Each row contains",
+        "one sheet event and the sheet's own words for it; there is no `slot` column. For example,",
+        "`v33` becomes `v33 | Where's the manager!?`. The older bookkeeping columns (`intent`,",
+        "`id_event_ids`, `id_event_provenance`, `sheet_event_names`, the four pack-take columns,",
+        "`verdict`, `note`) are gone (D175). Findings from the earlier slot-based reading remain in",
+        "`docs/pd2-las/DECISIONS.md`.",
         "",
-        f"- `{len(rows)}` rows over `{len(slots)}` slots; "
-        f"`{len({r['event_ids'] for r in rows})}` distinct sheet events.",
-        f"- `{len(holes)}` slots the ledgers voice answer no sheet event and are therefore not in",
-        "  the table at all; they are listed at the end.",
+        f"- `{len(rows)}` rows; one row for each distinct sheet event in the audit.",
         "",
         "## The table",
         "",
-        "| slot | event | the sheet's words | English reference | reference line | Sydney |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| event | the sheet's words | English reference | reference line | Sydney |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for r in rows:
-        md.append(f"| `{r['slot']}` | `{r['event_ids']}` | {r['intent_gloss']} | "
+        md.append(f"| `{r['event_ids']}` | {r['intent_gloss']} | "
                   f"{r['en_reference']} | {r['reference_lines']} | {r['sydney_same_intent']} |")
     md += [
         "",
         "`en_reference` is the line a pack records for the slot, `reference_lines` is non-pack",
         "evidence (left-vanilla community wording) and `sydney_same_intent` is Sydney's line on the",
         "same token. All three are read from `voices.csv`; none of them is a route and none is",
-        "written by hand. The `mission.*` rows are named by the correspondence the vocabulary's own",
-        "comment quotes (D160/D166) — the mission bank's ids are dealt by numeric id, so that",
-        "correspondence is a name, never a redirect.",
-        "",
-        "## Slots with no sheet event",
-        "",
-        f"`{len(holes)}` slots the ledgers voice have no row above, because the sheet has no event",
-        "that means the same thing. This is the coverage hole, stated rather than filled:",
-        "",
-        "| slot | why there is no row |",
-        "| --- | --- |",
-    ]
-    md += [f"| `{slot}` | {why} |" for slot, why in holes]
-    md += [
+        "written by hand. Reference evidence is collected from ledger rows; legacy slot",
+        "correspondences are not emitted as audit routes and never override the sheet.",
         "",
         "## Lines read off the text (D165)",
         "",
@@ -405,7 +360,7 @@ def markdown(rows: list[dict[str, str]]) -> str:
         "",
         "## The numbers",
         "",
-        f"- `{len(rows)}` rows; `{len(slots)}` slots; `{len(holes)}` voiced slots with no sheet event.",
+        f"- `{len(rows)}` event rows; evidence from shared slots is combined without duplicate event ids.",
         f"- `{len(read_rows)}` of the table's {len(ledger):,} ledger rows answer no slot at all and",
         f"  are read off their line; `{len(left_rows)}` say why they cannot be read (D165).",
         f"- `{len(all_tokens())}` intent tokens stay the closed vocabulary of `tools/vo/intents.py`;",

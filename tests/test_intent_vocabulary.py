@@ -416,55 +416,38 @@ def test_the_audit_carries_a_line_from_every_source():
 
     The pack-take columns are gone — they were this tool's own bookkeeping — but the three
     reference columns stay, and each of them is read from the ledger: the English line a pack
-    records for the slot, non-pack (left-vanilla) wording, and Sydney's line on the same token.
+    records for the event, non-pack (left-vanilla) wording, and Sydney's line on the same token.
     """
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert all(r["en_reference"] or r["reference_lines"] or r["sydney_same_intent"] for r in rows)
     assert sum(1 for r in rows if r["en_reference"]) > 150
     assert sum(1 for r in rows if r["sydney_same_intent"]) > 50
-    by_slot: dict[str, list[dict[str, str]]] = defaultdict(list)
-    for r in rows:
-        by_slot[r["slot"]].append(r)
     # the SWAT van is named by the mission stand-in and carries Miranda's own line
-    assert any(r["event_ids"] == "p42" for r in by_slot["mission.swat_van"])
-    assert any(r["en_reference"] for r in by_slot["mission.swat_van"])
+    assert any(r["event_ids"] == "p42" and r["en_reference"] for r in rows)
 
-def test_a_mission_position_names_the_event_it_stands_in_for():
-    """D160/D166: a mission slot is *named* by a sheet event, and D175 makes that one row each."""
-    from audit_intents import MISSION_SLOT_EVENTS, TOKEN_EVENTS, sheet_events
+def test_audit_ids_and_glosses_come_directly_from_the_sheet():
+    """The linked sheet, not a slot routing table, supplies the audit's identifying fields."""
+    from audit_intents import sheet_events
 
     sheet = sheet_events()
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
-    pairs = {(r["slot"], r["event_ids"]) for r in rows}
-    gloss = {(r["slot"], r["event_ids"]): r["intent_gloss"] for r in rows}
-    # the positions the owner named, with the sheet's own words beside them
-    assert ("mission.swat_van", "p42") in pairs
-    assert ("mission.keycard_found", "v10") in pairs
-    assert gloss[("mission.keycard_found", "v10")] == "Found a Keycard (See)"
-    assert ("mission.keycard_worked", "p30") in pairs and ("mission.keycard_worked", "v12") in pairs
-    assert ("mission.manager", "v33") in pairs
-    assert gloss[("mission.manager", "v33")] == "Where's the manager!?"
-    assert ("mission.vents", "v27") in pairs
-    assert gloss[("mission.vents", "v27")] == "There are cops in the vents"
-    for slot, event in (("mission.drill_done", "v23"), ("mission.crowbar", "v57"),
-                        ("mission.got_one", "v05"), ("mission.arrived", "v20")):
-        assert (slot, event) in pairs, (slot, event)
-    assert {e for s_, e in pairs if s_ == "mission_drill_jam"} == {
-        "d01x_sin", "d02x_sin", "d03_sin", "d04_sin"}
-    assert {e for s_, e in pairs if s_ == "mission_comp_jam"} == {"d03_plu", "d04_plu"}
-    # every stand-in is a sheet id, and every mapped slot reaches the table
-    for mapping in (MISSION_SLOT_EVENTS, TOKEN_EVENTS):
-        assert not [e for events in mapping.values() for e in events.split("|") if e not in sheet]
-        assert not [s_ for s_ in mapping if not any(slot == s_ for slot, _ in pairs)]
+    by_event = {r["event_ids"]: r for r in rows}
+    assert set(by_event) <= set(sheet)
+    assert all(r["intent_gloss"] == sheet[event] for event, r in by_event.items())
+    assert by_event["g26"]["intent_gloss"] == "Use Cable Ties"
+    assert by_event["g27"]["intent_gloss"] == "Watch the Civilians"
+    assert by_event["s32x_sin"]["intent_gloss"] == "That was my Last Cable Tie"
+    assert by_event["v33"]["intent_gloss"] == "Where's the manager!?"
 
 def test_the_audit_table_is_generated_and_current():
-    """D175: one row per (slot, sheet event), and the sheet's own words in the gloss."""
+    """The audit has no slot column; event IDs and glosses come from the sheet."""
     from audit_intents import sheet_events
 
     sheet = sheet_events()
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert len(rows) > 150
-    assert len({(r["slot"], r["event_ids"]) for r in rows}) == len(rows), "one row per pair"
+    assert "slot" not in rows[0]
+    assert len({r["event_ids"] for r in rows}) == len(rows), "one row per sheet event"
     for r in rows:
         assert r["event_ids"] in sheet, r
         assert r["intent_gloss"] == sheet[r["event_ids"]], r
@@ -472,19 +455,15 @@ def test_the_audit_table_is_generated_and_current():
 
 
 def test_the_audit_says_nothing_the_sheet_does_not():
-    """A slot whose events the sheet never names is a hole, not a row with an invented id."""
+    """Every emitted event ID is named by the sheet; no slot-oriented table remains."""
     from audit_intents import sheet_events
 
     sheet = set(sheet_events())
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert {r["event_ids"] for r in rows} <= sheet
-    # `mark.captain` cites `bri_14`/`bri_29`, which are not sheet events (D174), so it has no row…
-    assert not [r for r in rows if r["slot"] == "mark.captain"]
-    # …and the companion summary lists it as a coverage hole instead of hiding it
     md = (VOX / "intent_audit.md").read_text(encoding="utf-8")
-    holes = md.split("## Slots with no sheet event", 1)[1].split("##", 1)[0]
-    for slot in ("mark.captain", "civ.nophone", "cop.drop", "mission.oneoff_get_keycard"):
-        assert f"`{slot}`" in holes, slot
+    assert "| slot | event |" not in md
+    assert "## Slots with no sheet event" not in md
 
 def test_canonical_projection_never_promotes_a_hoxton_id_only_map():
     from audit_intents import canonical_events_of
@@ -545,7 +524,8 @@ def test_sydney_named_calls_do_not_leak_into_generic_or_other_names():
     rust = picks("call_teammate.rust", "call_teammate")
     assert hoxton and rust and not hoxton & rust
     assert "Bodhi" not in {n for n in hoxton | rust}
-    # through the table, the one name-specific slot the sheet does cover keeps its own lines
-    rows = {r["slot"]: r for r in csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8"))}
-    assert rows["call_teammate.hey_you"]["sydney_same_intent"] == ""
-    assert "call_teammate.hila" not in rows
+    # The sheet-backed generic call rows keep their own (empty) Sydney comparison.
+    rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
+    generic_calls = [r for r in rows if r["event_ids"] in {"f41_any", "whistling_attention"}]
+    assert generic_calls
+    assert all(r["sydney_same_intent"] == "" for r in generic_calls)
