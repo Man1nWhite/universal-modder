@@ -6416,5 +6416,9 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   Mypy, and 165 focused ledger/stream/parser/LuaJIT/document regressions pass. The complete
   `make -sC tools/pd2-las green` gate passed all 11 stages: 1,258 passed/26 budgeted skips and 8/8
   fresh archives byte-identical to the tracked bytes.
+- **CI follow-up:** PR #194's no-extras runner skips the two new LuaJIT tests, so its deterministic
+  skip-budget failure was 16 against 14, not a test failure. The CI budget moves 14 → 16 (BeardLib
+  8 → 10); an exact blocked-import pytest/coverage run then passed 1,222 tests with 42 budgeted skips
+  and 67.68% coverage against the 63% floor. No runtime code or archive bytes changed in this follow-up.
 - **Status:** applied on `arena/c064296c-universal-modder`; source, generated tables and three tracked
   archives updated, full gate green. In-game listening verification remains pending.

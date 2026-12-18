@@ -58,12 +58,14 @@ ALLOWED: dict[str, int] = {
     "sourcepp is an optional extra": 3,
     # CI installs neither lupa nor sourcepp. Without lupa, pytest reports 1 module
     # skip in test_glove_behavior_lua.py (module-level importorskip), 5 in
-    # test_las_outfit_pack.py (the shared compile helper) and 8 in
+    # test_las_outfit_pack.py (the shared compile helper) and 10 in
     # test_vo_beardlib_pack.py (the BeardLib <Sounds> harness). A dev checkout made
     # with `--extras` reports none; this is the CI count, not the dev count.
     # The harness gained the Open() hook-count test in D121 and runs it in both the
-    # `modern` and `legacy` SuperBLT boots from D123 on: 6 -> 7 -> 8.
-    "lupa (LuaJIT) not installed": 14,
+    # `modern` and `legacy` SuperBLT boots from D123 on: 6 -> 7 -> 8. D172 adds the
+    # real FileIO parser check and the scoped assault/control VM check: 8 -> 10 here,
+    # 14 -> 16 overall. PR #194's CI run caught that dev-only green could not see.
+    "lupa (LuaJIT) not installed": 16,
     "Git Bash / MSYS only": 1,
     "declared code path requires x86-64 Linux": 1,
     "Tokoyami Hila reference archive is absent": 1,
