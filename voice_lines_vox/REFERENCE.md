@@ -71,7 +71,7 @@ The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the
 in check.") were incorrectly filed under `g26` (use cable ties). Their source sheet says
 "Watch the civilians": they now route through `civ.watch` / BeardLib `g27`. This
 corrects the manifest and redirect; live in-game playback still needs confirmation.
-`Geralt_VO_over_Rust`: 196 mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/`
+`Geralt_VO_over_Rust`: 195 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
 across 97 groups — 67 slot groups (including the new kneel group) + 30 direct callout groups
 (`callout.*`, `mission.*`, `call_teammate.hila`) — with 170 event redirects on `prefix="rb16"`.
 The `cop.kneel` take reuses the existing `cop.hands` surrender recording (`Сдавайся или пристрелю!`)
@@ -204,7 +204,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,494 rows over 55 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **6,518 rows over 55 columns**, every kept
 heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
 and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
 `vo.stream` takes the ids, the vanilla/Vorbis flags and the exact per-id take; `vo.beardlib` takes
@@ -215,8 +215,8 @@ takes or cuts table: every take, trim, split, source and verdict lives on the ro
 |---|---|---|
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
 | Hila | 1,156 | `regular_vox` 887 + `robbers_mission_gen` 202, plus 67 mission `slot` takes |
-| Hoxton | 2,208 | `regular_vox` 1,550 + `robbers_mission_gen` 472, plus 164 `slot` and 22 `callout` Arivus source-take rows |
-| Rust | 1,514 | `char_rust` 1,284 (1,085 id + 144 `slot` + 55 `callout`) + `robbers_mission_gen` 230 |
+| Hoxton | 2,233 | `regular_vox` 1,550 + `robbers_mission_gen` 472, plus 160 `slot` and 51 `callout` Arivus source-take rows |
+| Rust | 1,513 | `char_rust` 1,282 (1,085 id + 139 `slot` + 58 `callout`) + `robbers_mission_gen` 231 |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
 The 1,379 community-sheet rows are not here: they live in
@@ -250,7 +250,7 @@ decisions, provenance, files and numbers, then the derived cells):
   cell, so nobody types them.
 
 **`kind`** — `id` (a numeric voice-line id) or `slot`/`callout` (a row without one). Rust's rows are
-BeardLib take groups; Hoxton's 186 are retained source-take inventory supporting the stream-id
+BeardLib take groups; Hoxton's 211 are retained source-take inventory supporting the stream-id
 assignments; Hila's 67 mission rows are the source takes for her mission ids.
 
 **`state`, `route`, `status`** — `state` is what the **pack** does with the row, not whether a slot
@@ -258,27 +258,27 @@ is mapped:
 
 | `state` | rows | what it means |
 |---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,148 / 401 | an id-keyed Wwise file the pack writes |
-| `shipped (BeardLib)` | 1,044 | an Ogg plus event redirects |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,075 / 508 | an id-keyed Wwise file the pack writes |
+| `shipped (BeardLib)` | 1,043 | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 27 | the BeardLib fallback for an id vanilla streams as Vorbis |
-| `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 186 / 67 | a take the ids above it deal |
-| `left vanilla (unwritten)` | 761 | the pack leaves it alone (Rust's 230 mission ids; Hoxton's 262 regular and 273 mission ids) |
-| `mapped, no take (vanilla audio)` | 229 | a slot with no recorded take |
+| `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 211 / 67 | a take the ids above it deal |
+| `left vanilla (unwritten)` | 727 | no assigned take (Rust's 226 mission ids; Hoxton's 335 regular and 166 mission ids — `Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168) |
+| `mapped, no take (vanilla audio)` | 229 | a slot with no recorded take (safe Rust events redirect to `silence.ogg`, D168) |
 | `event-less (unshipped)` / `recorded (no event, unshipped)` | 12 / 3 | recorded, but no event reaches it (incl. the excluded `drop.body` shout) |
 | `reference bank (no pack)` | 1,616 | Clover and Sydney |
 
 `route` is how a shipping id ships — `stream`, `beardlib`, `hybrid`, blank when nothing ships — and
 `status` is the closed normalization of the thirteen `state` values (four of them say the same thing
-two ways, and `bank` already tells a mission bank from a regular one): `shipped_stream` 2,549,
-`reference` 1,616, `shipped_beardlib` 1,044, `vanilla` 761, `recorded` 253, `mapped_no_take` 229,
+two ways, and `bank` already tells a mission bank from a regular one): `shipped_stream` 2,583,
+`reference` 1,616, `shipped_beardlib` 1,043, `vanilla` 727, `recorded` 278, `mapped_no_take` 229,
 `shipped_hybrid` 27, `event_less` 12, `recorded_unshipped` 3.
 
 **`source`** is the one file a row's audio comes from: its take
 (`references/voice/<Char>/<name>.mp3`), else its extracted archive member (`<archive>.7z:<id>.english.wav`),
-else blank (only 262 untouched Hoxton ids have neither).
+else blank (only 335 unvoiced Hoxton regular ids have neither).
 
-**`intent`** — what the line is **for**, from one closed vocabulary (`tools/vo/intents.py`: 34 base
-tokens + one token per distinct mission event = 89). A token is the **event's** meaning, not the
+**`intent`** — what the line is **for**, from one closed vocabulary (`tools/vo/intents.py`: 33 base
+tokens + one token per distinct mission event = 87). A token is the **event's** meaning, not the
 slot's name: the reference sheet's event names decide, so `v07` "It's Done" (`mission_done`), `v23`
 "The Drill is done" (`mission_drill_done`) and `v24` "The Computer is done" (`mission_obj_done`) are
 three tokens. Hila's `regular_vox` rows carry the slot's token, her mission rows one token per
@@ -290,16 +290,16 @@ category upstream, so each English line was read against the mission positions a
 `tools/classify_mission_lines.py --check` re-derives the reading (567 corroborating event-id pairs,
 no disagreement); 910 of that bank's 1,009 rows answer a position.
 
-Never blank (D161), and never silent (D165). A row with no category upstream carries a token from
-**`tools/vo/readings.py`** — the purpose its own English line states (`Here's one!` `found_item`,
+Never blank (D161), and never silent (D165/D166). A row with no category upstream carries a token from
+**`tools/vo/readings.py`** — the purpose its own English line states (`Here's one!` `mission_got_one`,
 `Shit's stuck.` `objective_tech`, `Get stuffed, you arseholes!` `taunt`, `We're through!`
-`mission_entered`) — or `unclassified` with **the reason written in its `notes`** (13 rows: garbled,
+`mission_entered`) — or `unclassified` with **the reason written in its `notes`** (12 rows: garbled,
 or a question with no object). Whole-line matches only, no keywords; a reading writes the token and
 **never** a `category`, because the line says what the take does, not which slot it sits in. The pass
-added three tokens — `taunt` (the sheet's `g90`), `celebrate`, `found_item` — the purposes the 207
-rows needed and the vocabulary could not say. `tools/fill_unclassified.py --check` re-derives the
-reading, and `intent_audit.md` prints the rule and the leftover reason for every line: 194 rows read,
-13 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
+added `taunt` (the sheet's `g90`) and `celebrate` (`found_item` was retired in D166 in favor of
+`mission_got_one` and `mission_found_another`). `tools/fill_unclassified.py --check` re-derives the
+reading, and `intent_audit.md` prints the rule and the leftover reason for every line: 195 rows read,
+12 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
 per-slot reading of every take against its event.
 
 **`verdict`** — the Whisper reading of the row's take: `MATCH`, `CONTAINS`, `HOMOPHONE`, `PARTIAL`,
@@ -318,13 +318,14 @@ round-robin in the stream manifest's id order (ids ordered lexically by decimal 
 are named `<slot>.<take_index>.<text>.mp3`; files no row cites are `unmapped.<original>`.
 
 **`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
-itself states, never a judgement it invents. 3,272 rows carry at least one; 3,222 carry none, which
-is the normal case. `source_conflict` 983 (a `notes` take the row's `takes_note` does not cite),
-`events_never_fire` 722, `mission_not_built` 499, `id_absent` 345, `no_take` 331, `ear_check` 198,
-`read_from_line` 194 (D165: the row's intent is a line reading), `short_clip_asr` 149,
-`slot_redirect` 147, `ear_verified` 102, `no_numeric_id` 31, `classified_by_vanilla_line` 25,
-`take_reused` 25, `no_event` 19, `not_read` 13 (D165: a leftover, with its reason in `notes`),
-`left_vanilla_intentional` 9, `not_in_docx` 9, `bonnie_bodhi` 4, `heard_in_game` 4,
+itself states, never a judgement it invents. 3,026 rows carry at least one; 3,492 carry none, which
+is the normal case. `source_conflict` 982 (a `notes` take the row's `takes_note` does not cite),
+`events_never_fire` 582, `mission_not_built` 392, `id_absent` 286, `no_take` 211,
+`read_from_line` 195 (D165/D166: the row's intent is a line reading), `left_vanilla_intentional` 186,
+`short_clip_asr` 149, `slot_redirect` 147, `ear_check` 127, `ear_verified` 80,
+`no_numeric_id` 31, `take_reused` 25, `classified_by_vanilla_line` 22, `no_event` 19,
+`not_read` 12 (D165/D166: a leftover, with its reason in `notes`), `not_in_docx` 9,
+`bonnie_bodhi` 4, `heard_in_game` 4,
 `owner_mapping` 4, `sheet_needs_review` 3, `sheet_id_fix` 2, `ambiguous` 1, `docx_mislabeled` 1,
 `sheet_summary_only` 1 (the closed set and the exact phrase
 each tag reads is `TAGS` in `tools/build_voices_db.py`).

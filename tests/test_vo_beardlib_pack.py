@@ -52,8 +52,9 @@ EXPECT = {
     # arivus: 184 = 186 − 2 drop.body oggs excluded as stealth shouts (EXCLUSIONS);
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
-    # geralt: 195 = 196 − the excluded «Мешки тут!» drop.body ogg; 168 = 169 − s13
-    "geralt": {"oggs": 196, "events": 170},
+    # geralt: 195 voiced OGGs (196 - dropped move.generic 'Прочь!' reuse) + 1 shared silence.ogg
+    # = 196 OGGs; 172 voiced events (+1 v22 on mission.got_all) + 123 silenced events (D168)
+    "geralt": {"oggs": 196, "events": 172, "silence_events": 123},
 }
 
 CFG = geralt.CONFIG
@@ -722,7 +723,10 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         assert played == {r["ogg_name"] for r in rows}, slot
         now += len(rows) * 0.1 + 0.2
 
-    # 4. Newly covered Rust callouts play; uncovered events still fall through to vanilla.
+    # 4. Newly covered Rust callouts play (`whistling_attention` is voiced by `call_teammate.hey_you`);
+    # safe unvoiced events (`g90`, `v58`) resolve to the shared `silence.ogg` stub (D168), while
+    # excluded events (`dsp_stop_all`, `s32x_sin`, self-calls `f13w_sin`/`f21w_sin`) and unknown
+    # events stay vanilla.
     lua.execute(
         """
         PLAYED_BUFFERS = {}
@@ -730,14 +734,20 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
         rust_fp:post_event("g90")
         rust_fp:post_event("v58")
         rust_fp:post_event("dsp_radio_checking_1")
+        rust_fp:post_event("dsp_stop_all")
+        rust_fp:post_event("s32x_sin")
+        rust_fp:post_event("f21w_sin")
+        rust_fp:post_event("unmapped_probe_event")
         tick_audio(20.0, 0.016)
         """
     )
-    assert lua.eval("#PLAYED_BUFFERS") == 1
-    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
+    assert lua.eval("#PLAYED_BUFFERS") == 3
+    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name == "silence.ogg"
+    assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name == "silence.ogg"
+    assert Path(str(lua.eval("PLAYED_BUFFERS[3].path"))).name in {
         r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["pager.clear"]
     }
-    assert lua.eval("#VANILLA_POSTED") == 2
+    assert lua.eval("#VANILLA_POSTED") == 4
 
     # 5. Other heisters (Hila rb21, Old Hoxton rb5) and Cops (nil) are never intercepted
     lua.execute(
@@ -799,6 +809,18 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         assert lua.eval("#VANILLA_POSTED") == 0, f"{ev} fell back to vanilla instead of playing Geralt"
         assert lua.eval("#PLAYED_BUFFERS") == 1, f"{ev} did not play a Geralt OGG buffer"
         assert str(lua.eval("PLAYED_BUFFERS[1].path")).endswith(".ogg")
+    # Also verify every safe unvoiced event resolves to `silence.ogg` (D168)
+    for idx, ev in enumerate(geralt.SILENCE_EVENTS, 1):
+        lua.execute(
+            f"""
+            PLAYED_BUFFERS = {{}}
+            VANILLA_POSTED = {{}}
+            rust_fp:post_event({ev!r})
+            tick_audio({40.0 + idx * 0.1}, 0.016)
+            """
+        )
+        assert lua.eval("#VANILLA_POSTED") == 0, f"{ev} leaked vanilla instead of silence.ogg"
+        assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name == "silence.ogg", ev
 
 
 @pytest.mark.parametrize("mode", ["modern", "legacy"])

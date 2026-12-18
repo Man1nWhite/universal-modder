@@ -21,10 +21,10 @@ Two rules keep the reading from becoming a claim it cannot support:
    nothing else: no substrings, no keywords. `Hurry up.` is read, `Can you bloody hurry up?` is a
    separate line because it is a separate recording.
 
-`taunt`, `celebrate` and `found_item` were added to the vocabulary by this pass (D165): the 207 rows
-needed three purposes it could not say. The rest of the readings reuse the tokens the table already
-had — `curse` for a shout at a setback, `objective_tech` for jammed hardware, `mission_entered` for
-`We're through!`, and so on.
+`taunt` and `celebrate` were added to the vocabulary by this pass (D165; `found_item` was added
+alongside them and retired in D166 in favor of `mission_got_one` and `mission_found_another`). The
+rest of the readings reuse the tokens the table already had — `curse` for a shout at a setback,
+`objective_tech` for jammed hardware, `mission_entered` for `We're through!`, and so on.
 """
 from __future__ import annotations
 
@@ -154,9 +154,7 @@ READINGS: dict[str, tuple[str, tuple[str, ...]]] = {
             "Careful!",
             "Careful now!",
             "Oh, long arm of the law is reaching for us.",
-            "This is gonna blow!",
             "Shit's about to blow.",
-            "Here it comes!",
         ),
     ),
     "objective_tech": (
@@ -189,8 +187,9 @@ READINGS: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "squad_move": (
-        "directing the crew's movement — `jump` is the sheet's `g20 - Jump Down`, and the rest are "
-        "the `g13 Let's Go` family",
+        "directing the crew's movement — `jump` is the sheet's `g20 - Jump Down`, `Who's watching "
+        "the flanks?` cites `p26 - Cover their flanks` (D166), and the rest are the `g13 Let's Go` "
+        "family",
         (
             "jump",
             "Let's go lads.",
@@ -199,6 +198,7 @@ READINGS: dict[str, tuple[str, tuple[str, ...]]] = {
             "Let's fuckin' go!",
             "Onward! Come on, lads!",
             "Go on ahead.",
+            "Who's watching the flanks?",
         ),
     ),
     "mission_engage": (
@@ -222,14 +222,25 @@ READINGS: dict[str, tuple[str, tuple[str, ...]]] = {
             "We'll take care of it.",
         ),
     ),
-    "found_item": (
-        "announcing one of the objective items the crew was sent to find. The sheet's `v05 Found "
-        "one, Got one` and `v06 Found another one` are one callout family and the line cannot say "
-        "which take of the pair it is, so the token names the family and claims neither",
-        (
-            "Here's one!",
-            "Here's another.",
-        ),
+    "mission_got_one": (
+        "announcing one of the objective items found — the sheet's `v05 Found one, Got one`, "
+        "matching `mission.got_one` (D166; split from retired `found_item`)",
+        ("Here's one!",),
+    ),
+    "mission_found_another": (
+        "announcing another objective item found — the sheet's `v06 Found another one, Found one "
+        "more`, matching `callout.found_another` (D166; split from retired `found_item`)",
+        ("Here's another.",),
+    ),
+    "mission_arrived": (
+        "an objective or escape vehicle arriving — the sheet's `v20 It's here, It has Arrived`, "
+        "matching `mission.arrived` (D166; moved from `caution`)",
+        ("Here it comes!",),
+    ),
+    "mission_explosion": (
+        "warning of an imminent objective blast — matching Sydney's `Objective Explosion` line "
+        "of the same wording (D166; moved from `caution`)",
+        ("This is gonna blow!",),
     ),
     "assault_end": (
         "the wave is over — \"pushed them back\" is what `p24 Alright, back to work (Police assault "
@@ -319,8 +330,6 @@ LEFTOVER: dict[str, str] = {
                                      "deploy/keycard throw we can name",
     "Get ready!": "a readiness order with no wave evidence: `assault_start` would claim a wave",
     "Who's got some?": "a question with no object (some of what: ammo, bags, bodies?)",
-    "Who's watching the flanks?": "asks who covers the flanks: the vocabulary has no role-assignment "
-                                  "token",
     "How much more? I've got some bullets to dish out.": "asks how much longer: `mission_enough` is "
                                                          "about loot and `mission_wait` about waiting",
     "Don't buddy, slow down, next!": "garbled (`don't buddy`): the order it gives cannot be read",

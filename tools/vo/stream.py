@@ -335,11 +335,22 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             files[install + "main.xml"] = cfg.render_main_xml().encode("utf-8")
         manifest = io.StringIO()
         w = csv.writer(manifest, lineterminator="\n")
+        silent_blob = b""
+        silent_s = 0.0
+        if cfg.silence_unvoiced:
+            import numpy as np
+            assert cfg.silence_frames > 0 and cfg.silence_frames % wwise_ima.FRAMES == 0
+            silent_blob = wwise_ima.encode(np.zeros((cfg.silence_frames, 1), dtype=np.int16), 1)
+            sch, srate, _sdata = wwise_ima.read(silent_blob)
+            assert sch == 1 and srate == wwise_ima.SAMPLE_RATE
+            silent_s = cfg.silence_frames / wwise_ima.SAMPLE_RATE
+
         w.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
                     "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
         seconds = 0.0
         removed_ids = 0
         vanilla_ids = 0
+        primary_silent = 0
         # The per-id deal is the ledger's: it states the take each id plays (D145), so the
         # build applies an assignment instead of re-deriving one. An id that does not ship
         # names no take.
@@ -350,14 +361,28 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             assigned_take: int | str = asserted_take(asserted[line_id]) if written else ""
             if slot in remove_slots:
                 removed_ids += 1
-                skipped = cfg.removed_note
-                start, end = 0.0, 0.0
-                clip_s, frames, blob = 0.0, 0, b""
+                if cfg.silence_unvoiced:
+                    skipped = f"silenced: {cfg.removed_note}"
+                    start, end = 0.0, 0.0
+                    clip_s, frames, blob = silent_s, cfg.silence_frames, silent_blob
+                    files[f"{install}{cfg.bank}/{line_id}.stream"] = blob
+                    primary_silent += 1
+                else:
+                    skipped = cfg.removed_note
+                    start, end = 0.0, 0.0
+                    clip_s, frames, blob = 0.0, 0, b""
             elif line_id in vanilla:
                 vanilla_ids += 1
-                skipped = f"{cfg.vanilla_note}: {vanilla[line_id]}"
-                start, end = 0.0, 0.0
-                clip_s, frames, blob = 0.0, 0, b""
+                if cfg.silence_unvoiced:
+                    skipped = f"silenced: {cfg.vanilla_note}: {vanilla[line_id]}"
+                    start, end = 0.0, 0.0
+                    clip_s, frames, blob = silent_s, cfg.silence_frames, silent_blob
+                    files[f"{install}{cfg.bank}/{line_id}.stream"] = blob
+                    primary_silent += 1
+                else:
+                    skipped = f"{cfg.vanilla_note}: {vanilla[line_id]}"
+                    start, end = 0.0, 0.0
+                    clip_s, frames, blob = 0.0, 0, b""
             elif line_id in vorbis and not include_vorbis_ids:
                 assert isinstance(assigned_take, int)
                 blob, start, end, clip_s, frames = clip[(slot, assigned_take)]
@@ -370,26 +395,37 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 files[f"{install}{cfg.bank}/{line_id}.stream"] = blob
                 seconds += clip_s
             src_pick = takes[assigned_take - 1] if takes and isinstance(assigned_take, int) else {}
-            w.writerow([line_id, slot, assigned_take, also, src_pick.get("cut_line", ""),
+            cut_label = "(silence)" if skipped.startswith("silenced:") else src_pick.get("cut_line", "")
+            w.writerow([line_id, slot, assigned_take, also, cut_label,
                         src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
                         f"{clip_s:.3f}", frames, len(blob), skipped])
         files[install + cfg.manifest_name] = manifest.getvalue().encode("utf-8")
-        n_primary_files = sum(1 for name in files if name.startswith(f"{install}{cfg.bank}/") and name.endswith(".stream"))
+        n_primary_total = sum(1 for name in files if name.startswith(f"{install}{cfg.bank}/") and name.endswith(".stream"))
+        n_primary_files = n_primary_total - primary_silent
         extra_stats: list[dict] = []
         extra_seconds = 0.0
+        extra_silent = 0
         for eb, eb_rows, eb_picks, eb_vanilla in extra_loaded:
             em = io.StringIO()
             ew = csv.writer(em, lineterminator="\n")
             ew.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
                          "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
             eb_written = 0
+            eb_silent = 0
             eb_sec = 0.0
             for r in eb_rows:
                 eid = r["stream_id"].strip()
                 slot = r["category"].strip()
                 if eid in eb_vanilla:
-                    skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
-                    ew.writerow([eid, slot, "", "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
+                    if cfg.silence_unvoiced:
+                        files[f"{install}{eb.bank}/{eid}.stream"] = silent_blob
+                        eb_silent += 1
+                        ew.writerow([eid, slot, "", "", "(silence)", "", "0.000", "0.000",
+                                     f"{silent_s:.3f}", cfg.silence_frames, len(silent_blob),
+                                     f"silenced: {cfg.vanilla_note}: {eb_vanilla[eid]}"])
+                    else:
+                        skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
+                        ew.writerow([eid, slot, "", "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
                     continue
                 slot_takes = eb_picks.get(slot) or live[slot]
                 t_idx = asserted_take(r)
@@ -403,15 +439,18 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                              f"{clip_s:.3f}", frames, len(blob), ""])
             files[install + eb.manifest_name] = em.getvalue().encode("utf-8")
             extra_seconds += eb_sec
+            extra_silent += eb_silent
             extra_stats.append({
                 "bank": eb.bank,
                 "streams": eb_written,
+                "silent_streams": eb_silent,
                 "ids": len(eb_rows),
                 "vanilla": len(eb_vanilla),
                 "audio_s": eb_sec,
             })
 
-        n_files = sum(1 for name in files if name.endswith(".stream"))
+        n_silent = primary_silent + extra_silent
+        n_files = sum(1 for name in files if name.endswith(".stream")) - n_silent
         files[install + "README.txt"] = cfg.render_readme(
             n_primary_files, len(ids), len(vorbis), seconds, removed_ids, vanilla_ids).encode("utf-8")
 
@@ -421,10 +460,12 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         if extra_stats:
             bits = [f"{Path(s['bank']).name}={s['streams']}/{s['ids']}" for s in extra_stats]
             extra_msg = " extra=(" + ", ".join(bits) + ")"
+        sil_msg = f" silent={n_silent}" if n_silent else ""
         print(f"wrote {out_zip} ({size} bytes) sha256={sha[:12]}… streams={n_files} "
-              f"(primary={n_primary_files}/{len(ids)}{extra_msg}) takes={len(clip)} "
+              f"(primary={n_primary_files}/{len(ids)}{extra_msg}){sil_msg} takes={len(clip)} "
               f"removed={removed_ids} vanilla={vanilla_ids} audio={seconds + extra_seconds:.0f}s")
         return {"out": out_zip, "bytes": size, "sha": sha, "streams": n_files,
-                "primary_streams": n_primary_files, "extra_banks": extra_stats,
+                "silent_streams": n_silent, "primary_streams": n_primary_files,
+                "primary_silent": primary_silent, "extra_banks": extra_stats,
                 "ids": len(ids), "takes": len(clip), "removed": removed_ids,
                 "vanilla": vanilla_ids, "audio_s": seconds + extra_seconds}

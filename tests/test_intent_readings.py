@@ -34,12 +34,14 @@ def _candidates(row: dict[str, str]) -> tuple[str, ...]:
     return (row["line"], row["whisper_line"], row["cut_line"], row["community_line"])
 
 
-def test_the_three_tokens_the_readings_needed_are_in_the_vocabulary():
-    for token in ("taunt", "celebrate", "found_item"):
+def test_the_reading_tokens_are_in_the_vocabulary_and_found_item_is_retired():
+    for token in ("taunt", "celebrate"):
         assert token in INTENTS, token
         assert all_tokens()[token].strip(), token   # a token without a gloss is a bare word
-    assert len(INTENTS) == 34
-    assert len(all_tokens()) == 89
+    assert "found_item" not in all_tokens()         # retired in D166
+    assert "mission_question" not in all_tokens()   # retired in D167
+    assert len(INTENTS) == 33
+    assert len(all_tokens()) == 87
 
 
 def test_every_reading_is_a_whole_line_and_no_line_is_read_twice():
@@ -76,15 +78,15 @@ def test_the_readings_account_for_every_row_with_no_category():
     read = [r for r in rows if r["intent"] != "unclassified"]
     left = [r for r in rows if r["intent"] == "unclassified"]
     assert len(rows) == 207
-    assert len(read) == 194
-    assert len(left) == 13
+    assert len(read) == 195
+    assert len(left) == 12
     # the row's token comes from its own line, never from a guess elsewhere on the row
     for r in rows:
         token = readings.token_for(*_candidates(r))
         assert r["intent"] == (token or "unclassified"), r["key"]
     # and no reading ever claims a slot
     assert not [r for r in read if r["category"].strip()]
-    assert Counter(r["heister"] for r in left) == {"Clover": 6, "Sydney": 6, "Rust": 1}
+    assert Counter(r["heister"] for r in left) == {"Clover": 6, "Sydney": 5, "Rust": 1}
 
 
 def test_the_readings_cover_the_six_tokens_that_carry_most_of_the_gap():
@@ -92,9 +94,15 @@ def test_the_readings_cover_the_six_tokens_that_carry_most_of_the_gap():
     assert counts["taunt"] == 62
     assert counts["curse"] == 31
     assert counts["celebrate"] == 23
-    assert counts["squad_move"] == 11
+    assert counts["squad_move"] == 12
     assert counts["inspire"] == 10
-    assert counts["found_item"] == 9
+    assert counts["objective_tech"] == 9
+    assert counts["mission_got_one"] == 6
+    assert counts["mission_found_another"] == 3
+    assert counts["mission_arrived"] == 1
+    assert counts["mission_explosion"] == 1
+    assert counts["caution"] == 5
+    assert counts["found_item"] == 0
 
 
 def test_a_reading_is_a_stated_claim_not_a_keyword_rule():

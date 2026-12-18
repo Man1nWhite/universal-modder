@@ -31,30 +31,31 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "arivus": {"rows": 149, "slots": 63,
+    "arivus": {"rows": 146, "slots": 62,
                "pools": {
-                   "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
+                   "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
                    "assault.ready": 2, "assault.retreat": 2,
                    "call_teammate.hey_you": 2, "call_teammate.rust": 2,
+                   "caution.watch": 2,
                    "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
                    "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
-                   "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
+                   "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
                    "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
                    "inspire.run": 3,
                    "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
                    "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
                    "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
                    "mark.camera": 2, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
-                   "move.go": 3, "move.hold": 2, "move.in": 2, "move.left": 2,
+                   "move.hold": 2, "move.in": 2, "move.left": 2,
                    "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
                    "revived.thanks": 3, "spot.place": 5,
-                   "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
+                   "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
                }},
-    "hila": {"rows": 192, "slots": 85,
+    "hila": {"rows": 195, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
-                       "kill.cloaker": 2, "kill.dozer": 3, "kill.sniper": 2,
+                       "kill.cloaker": 2, "kill.dozer": 4, "kill.shield": 2, "kill.sniper": 2,
                        "call_teammate.rust": 2, "civ.dontmove": 2,
-                       "assault.retreat": 5,
+                       "assault.ready": 2, "assault.retreat": 5,
                        "call_teammate.hey_you": 2, "call_teammate.hoxton": 3, "caution.watch": 3, "civ.down": 5,
                        "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
                        "hurt.medic": 2, "inspire.faster": 4, "inspire.get_up": 3,
@@ -70,16 +71,16 @@ EXPECT = {
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
-    "geralt": {"rows": 198, "slots": 67,
+    "geralt": {"rows": 197, "slots": 67,
                "pools": {
                    "assault.incoming": 3, "assault.ready": 2, "assault.retreat": 2,
                    "civ.dontmove": 5, "civ.down": 3, "civ.watch": 3,
                    "cop.cuffs": 2, "cop.drop": 2, "cop.hands": 3,
                    "curse.shit": 5, "inspire.faster": 2, "kill.cloaker": 5,
                    "kill.dozer": 7, "kill.medic": 6, "kill.shield": 3,
-                   "kill.sniper": 4, "kill.taser": 5, "loot.secured": 4,
+                   "kill.sniper": 4, "kill.taser": 5,
                    "mark.camera": 3, "mark.guard": 3, "mask.go": 4,
-                   "move.generic": 3, "move.go": 3, "move.hold": 2, "move.in": 2,
+                   "move.generic": 2, "move.go": 3, "move.hold": 2, "move.in": 2,
                    "move.left": 2, "move.right": 2, "move.up": 2,
                    "pager.clear": 5, "spot.generic": 2, "spot.place": 2, "tech.comp": 2,
                    "tech.drilling": 2, "tech.fix": 2, "win.generic": 4,
@@ -190,7 +191,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     table = takes.load_takes(cfg.takes_csv, bank="char_rust")
     # the recording archive was unpacked into one folder per character (2026-12-13)
     assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
-    assert len(table.rows) == 198
+    assert len(table.rows) == 197
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
     assert len(archive_mp3s) == 189
@@ -217,7 +218,6 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
         "civ.dontmove.1.civ.dontmove (2).mp3",
         "downed.want_fight.1.downed.want_fight.mp3",
         "inspire.run.1.Давай-же!.mp3",
-        "move.go.1.Прочь!.mp3",
         "move.go.2.Давай-дальше! (1).mp3",
         "move.go.3.Давай-дальше!.mp3",
         "move.this_way.1.move.generic.mp3",
@@ -235,11 +235,11 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
     # 143 minus the `mission.swat_van` take, reclassified into the mission bank (2026-12-13);
     # `assault.incoming` keeps its other three takes, so the distinct slot count does not move
-    assert len(slot_rows) == 143
+    assert len(slot_rows) == 139
     assert len({r["slot"] for r in slot_rows}) == 67
-    # ... and the three that left it became callout rows, so the callout pools all keep their size
-    assert len(table.callouts) == 55
-    assert len({r["slot"] for r in table.callouts}) == 30
+    # D168 moved the three 'all bags' takes to `mission.got_all` (p28|v22) callout (+3 rows, +1 group)
+    assert len(table.callouts) == 58
+    assert len({r["slot"] for r in table.callouts}) == 31
 
     by_intent: dict[str, list[dict]] = {}
     for r in table.rows:
@@ -285,7 +285,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     # The excluded drop.body shout still has no s13 redirect; the borrowed
     # surrender line now answers both l02x kneel variants; g51 joined
     # assault.retreat (bank-proven event, 2026-12-14).
-    assert len(redirected) == 171
+    # D168: v22 moved into Geralt's new `mission.got_all` (p28|v22) callout (+1 redirected event).
+    assert len(redirected) == 172
     assert redirected["l02x_sin"] == redirected["l02x_plu"] == "cop.kneel"
     assert redirected["g51"] == "assault.retreat"
 
@@ -315,14 +316,6 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in picks.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            # three D141 Dozer takes are hand-held at PARTIAL with the machine's
-            # December additions have filename text only, not an ASR result.
-            if key in {("cop.drop", "1"), ("kill.cloaker", "2"), ("kill.dozer", "2"),
-                       ("kill.dozer", "3"), ("kill.sniper", "2"), ("kill.taser", "4"),
-                       ("call_teammate.rust", "2"), ("call_teammate.hoxton", "3"),
-                       ("civ.dontmove", "2")} and not row["verdict"]:
-                assert row["clip_text"] and not row["whisper_transcript"]
-                continue
             # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
             # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
             assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
@@ -365,6 +358,15 @@ def test_hila_whisper_report_is_recorded_per_take():
                 ("mark.taser", "3"): "TASER!",
                 ("mark.taser", "4"): "Taser spotted!",
                 ("mark.taser", "5"): "Taser spotted!",
+                # Lawson_voice_bit_of_extra.zip takes: clip_text keeps intended casing/words;
+                # decoded ADPCM .stream Whisper transcript is preserved in whisper_transcript.
+                ("call_teammate.hoxton", "3"): "Arivus!",
+                ("call_teammate.rust", "2"): "Geralt!",
+                ("kill.cloaker", "2"): "Eat my ass, Cloaker!",
+                ("kill.dozer", "3"): "Fat ass is down!",
+                ("kill.dozer", "4"): "You said you were tough. So why are you on the floor, Dozer?",
+                ("kill.sniper", "2"): "The sniper is fucked!",
+                ("kill.taser", "4"): "One less Taser!",
             }
             assert row["clip_text"] == homophones.get(key, heard), key
 
@@ -527,17 +529,23 @@ def test_a_take_answers_the_event_its_slot_names_not_only_its_pool():
 
     rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
     confirmed = {r["clip_text"] for r in rows if r["slot"] == "loot.secured"}
-    assert confirmed == {"Это всё!", "Это все сумки!", "Доставлено!"}
+    assert confirmed == {"Доставлено!"}
+    got_all = {r["clip_text"] for r in rows if r["slot"] == "mission.got_all"}
+    assert got_all == {"Это всё!", "Это все сумки!"}
     moved = {r["clip_text"] for r in rows if r["slot"] == "callout.loot_move"}
     assert {"Хватай это всё!", "Хватай это дерьмо!", "Вынесем это дерьмо!"} <= moved
 
     # a BeardLib callout row is routed by its own event, and a move must re-derive that plus the
     # sound id / ogg name, or the take keeps answering the event it was moved off
     for row in rows:
-        if row["slot"] in ("loot.secured", "callout.loot_move"):
-            expected = "v51" if row["slot"] == "callout.loot_move" else "p27|p28"
+        if row["slot"] in ("loot.secured", "mission.got_all", "callout.loot_move"):
+            expected = {
+                "callout.loot_move": "v51",
+                "loot.secured": "p27",
+                "mission.got_all": "p28|v22",
+            }[row["slot"]]
             assert row["event_ids"] == expected, row["source_file"]
-            assert row["kind"] == ("callout" if row["slot"] == "callout.loot_move" else "slot")
+            assert row["kind"] == ("slot" if row["slot"] == "loot.secured" else "callout")
 
     # the remap is idempotent, and every declared move names a real row
     live = {(r["slot"], r["source_file"]) for r in rows}
@@ -685,7 +693,11 @@ def test_phrase_and_bank_evidence_keep_their_destination_slot():
                }[r["whisper_line"]]
         assert (r["category"], r["event_ids"]) == want, r["stream_id"]
         assert r["slot_event_ids"] == want[1]
-        assert r["route"] == "stream"
+        # D168: `move.go` is archived/silenced pending a dedicated «Пошли» recording.
+        if r["category"] == "move.go":
+            assert r["route"] == "" and r["state"] == "left vanilla (unwritten)"
+        else:
+            assert r["route"] == "stream"
         assert not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
 
     bank_refiles = {

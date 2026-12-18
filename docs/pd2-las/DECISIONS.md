@@ -82,6 +82,9 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D163](#d163--every-declared-intent-has-a-position) — the audit gains a row for each token no slot carries, so the vocabulary is covered both ways
 , [D164](#d164--one-voice-table-the-five-ledgers-are-deleted) — the five `big_table_*.csv` files are deleted; `voices.csv` carries their 49 columns and derives the readable six
 , [D165](#d165--the-lines-with-no-category-are-read-and-a-reading-is-not-a-slot) — the 207 `unclassified` rows are read off their own English lines into 23 tokens (three of them new); 13 leftovers say why
+, [D166](#d166--retire-found_item-tighten-three-line-readings-and-add-four-event-stand-ins) — `found_item` retired (89 → 88 tokens), three line readings updated (195 read / 12 leftovers), and four event stand-ins added
+, [D167](#d167--full-vo-audit-cleanup-across-arivus-geralt-miranda-and-sydney) — full 12-pass VO audit applied across Arivus, Geralt, Miranda, and Sydney (6,494 → 6,493 rows, `mission_question` retired 88 → 87, four packs rebuilt)
+, [D168](#d168--round-2-vo-fixes-arivus-unmapped-wiring-and-silent-stubs-for-unvoiced-lines) — Round-2 mapping fixes, 29 promoted Arivus takes + 209 newly wired IDs, and deterministic silent stubs for unvoiced Arivus IDs (501 `.stream`s) and safe Geralt `rb16` events (123 redirects → `silence.ogg`)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 
@@ -6078,3 +6081,151 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   `tests/test_intent_vocabulary.py`, `tests/test_vo_table.py`, `tests/test_voices_db.py`.
 - **Status:** committed and pushed on `arena/850c0de3-universal-modder`; gates green except the
   pre-existing `types` stage.
+
+### D166 — Retire found_item, tighten three line readings, and add four event stand-ins
+
+- **Decided:** 2026-12-17, by the user · `arena/384da2e5-universal-modder`
+- **Decision:** retire `found_item` from `tools/vo/intents.py` (`INTENTS` 34 → 33, `all_tokens()`
+  89 → 88), move three line readings in `tools/vo/readings.py`, and add four sheet-event stand-ins
+  in `tools/audit_intents.py` (correspondence only, never a route):
+  - `found_item` (9 rows) splits by exact wording into `mission_got_one` (6 rows of `"Here's one!"`
+    / `"Here's one."`: Clover `50153542`, Hoxton `509167931`, `655143073`, `709584407`, Rust
+    `503656077`, `925839292`) and `mission_found_another` (3 rows of `"Here's another."`: Clover
+    `169353615`, Rust `98463732`, `205412648`).
+  - Line readings: `"Here it comes!"` (Sydney `207026515`) moves `caution` → `mission_arrived`;
+    `"This is gonna blow!"` (Clover `107436378`) moves `caution` → `mission_explosion`
+    (`"Shit's about to blow."`, Rust `157952122`, stays in `caution`); `"Who's watching the flanks?"`
+    (Sydney `105361514`) leaves `LEFTOVER` for `squad_move` citing `p26 - Cover their flanks`.
+    Reads move `194 → 195`, leftovers `13 → 12` (Sydney `6 → 5`).
+  - Stand-ins: `MISSION_SLOT_EVENTS` gains `mission.got_one → v05` and `mission.arrived → v20`
+    (28 → 30); sibling `TOKEN_EVENTS` adds the two token-only correspondences
+    `mission_drill_jam → d01x_sin|d02x_sin|d03_sin|d04_sin` and
+    `mission_comp_jam → d03_plu|d04_plu` (kept separate because those rows are not `mission.*`
+    pack slots and share sheet events with the coarser `tech.*` `objective_tech` slots).
+- **Why:** queued from PR #189. Hoxton's `robbers_mission_gen` already carries `category='v05'` as
+  `mission_got_one`, Hila's `mission.got_one` already speaks `"Here's one."`, Hila's
+  `mission.arrived` already speaks `"Here it comes."`, and Sydney's `mission_explosion` already
+  speaks `"This is gonna blow!"`.
+- **Rebuilt packs:** updating Hoxton's 3 `found_item` `notes` rewrites the manifest reason column
+  in `Arivus_VO_over_Old_Hoxton.7z` (no `.stream` audio or ID change), rebuilt alongside
+  `Miranda_Lawson_VO_over_Hila_Stream.7z` and `InGameFolder.7z`.
+- **Held to:** `tools/check_voice_lines.py`, `tests/test_intent_readings.py`,
+  `tests/test_intent_vocabulary.py`, `tests/test_voices_db.py`, `tools/pd2-las/fresh.py`.
+- **Status:** applied on `arena/384da2e5-universal-modder` alongside the remaining three
+  `Lawson_voice_bit_of_extra.zip` takes (archive extracted and deleted; 12 Miranda takes verified
+  against decoded ADPCM `.stream` audio with Whisper small).
+
+### D167 — Full-VO audit cleanup across Arivus, Geralt, Miranda, and Sydney
+
+- **Decided:** 2026-12-17, by the user · `arena/384da2e5-universal-modder`
+- **Decision:** apply the full 12-pass VO audit across `references/voice/`, `voice_lines_vox/voices.csv`
+  (6,494 → 6,493 rows: Hoxton 2,208 → 2,207), `tools/vo/`, and `tools/audit_intents.py`, and rebuild
+  all three VO packs plus `InGameFolder.7z`:
+  - **Arivus (Hoxton):** deleted the two non-whispered `drop.body.{1,2}.мешки-здесь*.mp3` files
+    (loud voiced `-14.7`/`-16.3 dB`, voiced fraction `0.68`/`0.75` vs whispers `-26.3..-29.5 dB`),
+    their two `slot` rows, and `EXCLUSIONS["arivus_hoxton"]` in `tools/vo/pack_slots.py` (`Arivus`
+    folder 294 → 292). Renamed `caution.watch.1.Копы-в-вентиляции.mp3` → `callout.vents.1...`;
+    promoted the two whispered `unmapped.*Осторожно{,(1)}.mp3` takes → `caution.watch.{1,2}.Осторожно!*.mp3`.
+    Moved `assault.incoming.{1,2}` (`SWAT приехал!`) → `mission.swat_van.{1,2}` (`p42`, wiring the
+    two vanilla `p42` IDs) and renumbered `“Пошла-жара!”` to `.1.`/`.2.`; moved `tech.drilling.{1,2}`
+    (`Дрель готова!`) → `mission.drill_done.{1,2}` (`v23`, leaving `tech.drilling` `g21`/`g61–g66`
+    vanilla); moved `loot.secured.2` (`Это всё!`) → `mission.got_all.1` (`v22`). Fixed Latin `C` →
+    Cyrillic `С` in `unmapped....Снайпер-мертв.mp3`. Kept `move.go`'s three takes pending user
+    review (refreshed stale `pack_line` and refiled the three misrouted `p22|p23`/`p24` mission IDs).
+    Fixed `clip_text`/verdicts on `mask.go#1` (`Я готов!`), `kill.shield#1` (`Щитовик в прошлом!`),
+    `kill.sniper#1` (`Снайпера больше нет!`), `cop.kneel#3` (`На колени, живо!`), and stale
+    `PARTIAL`s (`hurt.hit#2`, `move.in#2`, `callout.loot_stolen#2`). Audited `regular_vox`
+    (1,288 → 1,186 shipped, 262 → 364 vanilla) and `robbers_mission_gen` (199 → 149 shipped,
+    273 → 323 vanilla; 0 shipped `curse.shit` remaining): restricted `inspire.get_up` to `s09c`
+    last-down IDs (leaving `f36x_any`/`s09a`/`s09b`/`f43_any` vanilla), dropped `g68`/`g69`/`g90`/
+    `g23`/`g28`/`s14` off-event rows, moved `998945506` → `kill.medic`, `129952775` → `civ.dontmove`,
+    3× flashbang → `nade.flash`, fixed `pager.clear` `156782319`/`214494053` `event_ids`, unshipped
+    3× `v34` FWB heat speech and unvoiced mission banter, and refiled exact mission matches (`p31`,
+    `p43`, `v23`, `v24`, `v27`, `v53`, `v51`, `v25`, `v45`, `p32`, `v22`, `p21`/`p22|p23`, `p10`,
+    `v01`, `p24`). Re-dealt round-robin `take_index` and refreshed `pack_line` across all shipped IDs.
+    Updated `tools/vo/arivus.py` `mission_written = 149`.
+  - **Geralt (Rust):** renamed `assault.incoming.1.assault.incoming (2).mp3` → `.2.` and synced
+    the 7 `assault.incoming` ID rows to `#1` (`SWAT подкатил!` removed from `pack_line`); renamed
+    `callout.found_another.1.И-ещё!.mp3` → `Ещё!.mp3`. Kept `drop.body.1.Мешки-тут!.mp3` in
+    `EXCLUSIONS`. Renamed legacy `civ_killthreat_{1..3}` → `civ_watch_{1..3}` (`group_id`
+    `geralt_civ_watch`) and renumbered `loot_secured_{1,4,6,7}` → `_{1,2,3,4}` across both clip and
+    ID rows; synced `cop.kneel` `n_ids` (`8 → 1`) and `example_id = sound_id` across all clip rows
+    (including stale `callout.loot_move` `example_id`s). Fixed 19 Russian `clip_text` typos/casing
+    (keeping `Считу, пизда!` and `Изда жирному!` per D148) and added matching ASR respellings in
+    `tools/vo/homophones.py`.
+  - **Miranda (Hila):** deleted byte-identical duplicate
+    `unmapped.Mira-...Nothing-to-report.-All-clear(1).mp3` (`da437cdd7181`, matching
+    `pager.clear.1`; `Miranda` folder 264 → 263). Renamed the four truncated `[call......` MP3s
+    (`cop.cuffs.1`, `cop.kneel.1`, `cuffed.pick.1`, `mark.taser.1`) to their full spoken wording.
+    Recomputed stale `n_ids`/`example_id` on `regular_vox` (`inspire.get_up`, `revive.hold`,
+    `mark.sniper#2`).
+  - **Sydney & audit:** moved `Wick Hostages on Bank Job` (`267725146`, `300842634`) from
+    `mission_question` to `mission_smell` and retired `mission_question` (`all_tokens()` 88 → 87,
+    `intent_audit.csv` 163 → 162). Refreshed stale `SLOT_NOTES`/`TAKES` prose and replaced the
+    hardcoded `207`/`6,494` literals in `tools/audit_intents.py` with live table counts.
+- **Held to:** `tools/check_voice_lines.py`, `tools/pd2-las/fresh.py check --builders voices_stream,voices_arivus,voices_geralt,ingame_folder`,
+  `tests/test_vo_*.py`, `tests/test_intent_*.py`, `tests/test_voices_db.py`, `tests/test_doc_paths_resolve.py`,
+  and `make -sC tools/pd2-las green`.
+- **Status:** applied on `arena/384da2e5-universal-modder`.
+
+### D168 — Round-2 VO fixes, Arivus unmapped wiring, and silent stubs for unvoiced lines
+
+- **Decided:** 2026-12-17, by the user · `arena/384da2e5-universal-modder`
+- **Decision:** silence unvoiced lines for Arivus and Geralt so vanilla English audio stops leaking
+  through, fix confirmed Round-2 mapping mistakes across all three packs, and wire recorded Arivus
+  takes before silencing (`voice_lines_vox/voices.csv` 6,493 → 6,518 rows; Hoxton 2,207 → 2,233,
+  Rust 1,514 → 1,513; `Arivus` folder stays at 292 files):
+  - **Arivus (Hoxton) `move.go` & Round-2 fixes:** confirmed no `«Пошли»` take exists in
+    `references/voice/Arivus/`; archived the three `move.go` MP3s (`Поехали!`, 2× `Продолжаем!`) as
+    `unmapped.Arivus-move.go.*.mp3`, dropped their three `slot` rows, and marked all 17 `move.go`
+    IDs (13 regular + 4 mission) unvoiced/silenced pending a dedicated recording. Also silenced
+    `854875708` (`call_teammate.hey_you`, `f43_any` `'Up'`), `876239921` (`civ.down`, `'<laughs>'`),
+    and the four `'No civilians'` `civ.ties` IDs (`85431615`, `144028825`, `476658632`, `931332969`).
+    Moved the 8 `curse.slow` `g16`/`f48x_any` (`'Wait for it'` / `'Hold it, steady now'`) IDs to
+    `caution.wait` (`'Подождите.'`), and `321954422` (`'Better keep an eye on this one'`) from
+    `civ.down` to `civ.watch` (`'Следите за ними!'`).
+  - **Arivus (Hoxton) promoted unmapped takes & wiring:** SHA-256-checked all 94 `unmapped.*.mp3`
+    files (0 byte duplicates of cited takes) and Whisper-small (`ru`) verified 33 candidates;
+    rejected three garbled reads (`Мюрки-здесь!(1)`, `Ищите.mp3`, `Вот-он!(1)`) and promoted 29
+    clean MP3s (`downed.need_help` ×2, `tech.generic` ×3, `mission.got_all` +2, `callout.done` +1,
+    `callout.computer_done` +2, `mission.murkies` ×1, `callout.escape` ×2, `callout.open_door` ×1,
+    `callout.found_another` ×2, `callout.manager` ×1, `callout.on_it` ×2, `callout.find_him` ×2,
+    `callout.search_place` ×2, `callout.keep_looking` ×1, `callout.bain` ×1, `callout.enough` ×1,
+    `mission.chopper` ×2, `mission.engage` ×1). Wired 40 pure `s05a_sin` bleedout IDs to
+    `downed.need_help` (keeping the 69 `whistling_attention`/`f41`/`f21*` shared teammate-call IDs
+    silenced so standing teammate calls never shout `«Мне нужна помощь!»`), 8 `regular_vox`
+    `tech.generic` IDs, and 161 `robbers_mission_gen` IDs (across newly promoted and existing
+    matching pools; re-dealt all touched pools lexicographically by `stream_id`). Totals:
+    `regular_vox` 1,215 voiced + 335 silent = 1,550; `robbers_mission_gen` 306 voiced + 166 silent
+    = 472 (2,022/2,022 `.stream`s, 0 vanilla leaks).
+  - **Arivus silent `.stream` stubs:** added `silence_unvoiced: bool = False` and
+    `silence_frames: int = 2048` to `StreamMod` (`tools/vo/config.py`, `tools/vo/stream.py`),
+    enabled on `arivus.CONFIG` (`tools/vo/arivus.py`). Encodes one deterministic zero-PCM mono
+    44.1 kHz Wwise IMA ADPCM stub (2,048 frames = 32 sub-blocks ≈ 46.4 ms, 1,216 B, decodes to
+    exact zero) and writes it for every unvoiced regular and mission ID (`skipped` records
+    `silenced: left vanilla: <reason>`). Updated `arivus.readme()` to compute `robbers_mission_gen`
+    counts directly from `voices.csv`.
+  - **Geralt (Rust) fixes & silent `rb16` redirects:** split `loot.secured` (`p27`, single bag:
+    `#4 'Доставлено!'`) from a new `mission.got_all` callout (`p28|v22`, all bags: `#1–#3`
+    `'Это всё!'` / `'Это все сумки!'`; updated `slot_event_ids` and `tools/audit_intents.py`), and
+    dropped the duplicated `'Прочь!'` (`move.go.1.Прочь!.mp3`) row from `move.generic` (keeping
+    `'Давай дальше!'` ×2; the file stays on `move.go`). Added `silence_events`, `silence_sound_id`,
+    and `silence_frames` to `BeardlibMod` (`tools/vo/config.py`, `tools/vo/beardlib.py`,
+    `tools/vo/geralt.py`). Encodes one deterministic 2,048-frame mono 44.1 kHz `voicelines/silence.ogg`
+    (`geralt_silence`, 3,955 B, decoded `maxabs=0`) and redirects 123 safe unvoiced `Heister Voice IDs.csv`
+    + `slot_event_ids` events on `prefix="rb16"`, explicitly excluding `dsp_*` (`dsp_stop_all`),
+    `s32x_sin`, `whistling_attention`, and Rust self-calls (`f13w_sin`, `f21w_sin`). Pack ships 195
+    voiced OGGs + 1 `silence.ogg` = 196 OGGs (172 voiced + 123 silent `rb16` redirects).
+    Event-less Rust IDs (`cop.drop` 8 IDs, 68 mission IDs without a mapped event) cannot be
+    redirected by BeardLib without an event name or `.stream` override and remain documented in
+    `voices.csv`.
+  - **Miranda (Hila):** moved `645267087` (`"Last one's secured!"`) from `loot.secured` to
+    `mission.got_all` and re-dealt lexicographically (1,089/1,089 voiced, 0 unvoiced).
+- **Rebuilt packs:** `Miranda_Lawson_VO_over_Hila_Stream.7z` (`4b1adeaf2d1c`),
+  `Arivus_VO_over_Old_Hoxton.7z` (`026079d93b81`), `Geralt_VO_over_Rust.7z` (`c096d534effe`),
+  and `InGameFolder.7z` (`c0a58c34a2eb`).
+- **Held to:** `tools/check_voice_lines.py`, `tools/pd2-las/fresh.py check --builders voices_stream,voices_arivus,voices_geralt,ingame_folder`,
+  `tests/test_vo_*.py` (including BeardLib 5.2.0 LuaJIT execution of all 172 voiced + 123 silenced
+  events), `tests/test_intent_*.py`, `tests/test_voices_db.py`, `tests/test_doc_paths_resolve.py`,
+  `tests/test_decisions_index.py`, and Whisper-small (`ru`) spot-check on decoded Arivus `.stream`s.
+- **Status:** applied on `arena/384da2e5-universal-modder`.

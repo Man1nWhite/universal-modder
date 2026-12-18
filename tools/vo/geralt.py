@@ -197,11 +197,13 @@ end
 apply_beardlib_sound_fix()
 """
 def render_readme(num_clips: int, num_slots: int, num_events: int) -> str:
+    num_sil = len(SILENCE_EVENTS)
     return f"""{MOD_NAME} — PAYDAY 2 Voice Pack
 =================================
 
 Replaces Rust's (`rb16`) combat barks and squad summon callouts with Geralt of Rivia's
-voice while leaving uncovered Rust lines as vanilla Rust audio.
+voice and redirects {num_sil} safe unvoiced Rust bark/sheet events to a shared silent
+`voicelines/silence.ogg` stub (~46 ms, D168) so vanilla English Rust stays quiet.
 
 Prerequisites
 -------------
@@ -217,8 +219,8 @@ Install (pick ONE folder — do not install in both at once)
       `PAYDAY 2/mods/{MOD_FOLDER}/main.xml` exists.)
   2. Start PAYDAY 2 and play a heist as Rust (or with Rust as an AI / co-op teammate).
 
-Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots plus direct Rust callouts; {num_events} event redirects)
----------------------------------------------------------------------------------------------------------------------------------------
+Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots plus direct Rust callouts; {num_events} voiced + {num_sil} silent event redirects)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   - The v2 archive is the sole active audio source: every source MP3 is included once;
     no takes from the superseded Geralt archive are mixed into this pack.
   - `<random>` selects one member of each multi-take pool per trigger; it does not
@@ -228,8 +230,9 @@ Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark sl
     the generic and named teammate-follow routes are kept separate.
   - Additional Rust callouts cover teammate summons, stealth markers, movement, doors,
     search, loot, mission chatter, pagers, and equipment responses.
-  - Uncovered Rust lines (including heist-specific chatter without a mapped event) remain
-    vanilla Rust audio.
+  - {num_sil} safe unvoiced Rust voice events (`Heister Voice IDs.csv` + unvoiced bark slots,
+    excluding `dsp_*`, `s32x_sin`, `whistling_attention`, and self-calls `f13w_sin`/`f21w_sin`)
+    redirect to a single shared `voicelines/silence.ogg` (`geralt_silence`).
   - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched even
     when posting an event also redirected for Rust.
 
@@ -254,19 +257,50 @@ Uninstall
 ---------
 Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 """
+#: Safe unvoiced Rust (`rb16`) voice events redirected to the shared silent `voicelines/silence.ogg`
+#: stub (D168): every `Heister Voice IDs.csv` and `slot_event_ids` event not voiced by Geralt,
+#: excluding `dsp_*` (e.g. `dsp_stop_all` radio DSP stop), `s32x_sin` (last cable tie, skipped in
+#: `hila.py` too), `whistling_attention`, and Rust self-calls (`f13w_sin`, `f21w_sin`).
+SILENCE_EVENTS: tuple[str, ...] = (
+    "bri_14", "bri_29", "d03_sin", "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin",
+    "f13c_sin", "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin",
+    "f13r_sin", "f13s_sin", "f13t_sin", "f13u_sin", "f13v_sin", "f13x_sin", "f13y_sin", "f13z_sin",
+    "f43_any", "f46x_any", "g01", "g06", "g11", "g15", "g20", "g23",
+    "g25", "g26", "g28", "g30", "g41x_any", "g61", "g62", "g63",
+    "g64", "g65", "g66", "g67", "g68", "g69", "g72", "g90",
+    "i01x_any", "p02", "p03", "p04", "p06", "p07", "p08", "p09",
+    "p10", "p12", "p13", "p15", "p17", "p18", "p19", "p20",
+    "p21", "p25", "p26", "p29", "p30", "p33", "p34", "p35",
+    "p36", "p37", "p38", "p39", "p40", "p41", "p43", "p44",
+    "p45", "p46", "p47", "r01x_sin", "s07x_sin", "s09a", "s09b", "s09c",
+    "s12", "s13", "s14", "s20x_sin", "s21x_sin", "t01x_sin", "t02x_sin", "t03x_sin",
+    "v05", "v12", "v13", "v17", "v18", "v19", "v20", "v21",
+    "v25", "v28", "v29", "v30", "v31", "v34", "v36", "v37",
+    "v40", "v42", "v43", "v45", "v46", "v48", "v49", "v52",
+    "v54", "v55", "v58",
+)
+
+
 def render_mod_txt(num_clips: int, num_intents: int, num_events: int) -> str:
     return (
         "{\n"
         f'  "name": "{MOD_NAME}",\n'
         '  "description": "Geralt of Rivia voice pack over Rust (rb16): '
-        f'{num_clips} Ogg Vorbis takes across {num_intents} intents ({num_events} bark events), '
-        'with BeardLib 5.2.0 XAudio lifecycle fix. Uncovered lines stay vanilla.",\n'
+        f'{num_clips} Ogg Vorbis takes across {num_intents} intents ({num_events} voiced + '
+        f'{len(SILENCE_EVENTS)} silenced bark events), '
+        'with BeardLib 5.2.0 XAudio lifecycle fix.",\n'
         '  "author": "universal-modder",\n'
         '  "version": "1.0.0",\n'
         '  "blt_version": 2\n'
         "}\n"
     )
-def render_main_xml(takes: list[dict[str, str]]) -> str:
+def render_main_xml(
+    takes: list[dict[str, str]],
+    *,
+    silence_sound_id: str = "",
+    silence_ogg: str = "",
+    silence_events: tuple[str, ...] = (),
+) -> str:
     """Render BeardLib `main.xml` mirroring `Marine VO for Rust`'s `<Sounds>` structure."""
     groups: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
     for row in takes:
@@ -302,6 +336,24 @@ def render_main_xml(takes: list[dict[str, str]]) -> str:
                 f"to={saxutils.quoteattr(group_id)} "
                 f"prefix={saxutils.quoteattr(prefix)}/>"
             )
+    if silence_events:
+        if not silence_sound_id or not silence_ogg:
+            raise ValueError("silence_events requires silence_sound_id and silence_ogg")
+        lines.append(
+            f"\t\t<sound id={saxutils.quoteattr(silence_sound_id)} "
+            f"path={saxutils.quoteattr(silence_ogg)}/>"
+        )
+        prefix = takes[0]["prefix"] if takes else "rb16"
+        for ev in silence_events:
+            key = (ev, prefix)
+            if key in seen_redirects:
+                raise ValueError(f"duplicate redirect event {ev!r} for prefix {prefix!r}")
+            seen_redirects.add(key)
+            lines.append(
+                f"\t\t<redirect id={saxutils.quoteattr(ev)} "
+                f"to={saxutils.quoteattr(silence_sound_id)} "
+                f"prefix={saxutils.quoteattr(prefix)}/>"
+            )
     lines.append("\t</Sounds>")
     lines.append("</mod>")
     return "\n".join(lines) + "\n"
@@ -325,4 +377,6 @@ CONFIG = BeardlibMod(
     render_readme=render_readme,
     render_lua=render_sound_fix_lua,
     language="ru",
+    silence_events=SILENCE_EVENTS,
+    silence_sound_id="geralt_silence",
 )
