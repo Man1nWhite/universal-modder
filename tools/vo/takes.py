@@ -21,14 +21,13 @@ ROOT = Path(__file__).resolve().parents[2]
 #: the 10 authoring columns every mod's takes table opens with
 AUTHORING_SCHEMA = [
     "slot", "kind", "take_index", "source_file", "t_start", "t_end",
-    "splits", "cut_line", "clip_text", "note",
+    "splits", "cut_line", "clip_text",
 ]
-#: the 8 shipped-clip Whisper verification columns merged into every takes table
+#: the 4 shipped-clip Whisper columns merged into every takes table (D176 dropped the verdict)
 WHISPER_SCHEMA = [
-    "n_ids", "example_id", "duration_s", "whisper_transcript",
-    "avg_logprob", "no_speech_prob", "verdict", "whisper_note",
+    "duration_s", "whisper_transcript", "avg_logprob", "no_speech_prob",
 ]
-#: the 18 core columns every mod's takes table starts with, in order
+#: the 13 core columns every mod's takes table starts with, in order
 CORE_SCHEMA = AUTHORING_SCHEMA + WHISPER_SCHEMA
 #: the 5 BeardLib routing columns appended on BeardLib `<Sounds>` packs
 BEARDLIB_COLS = ["prefix", "sound_id", "group_id", "ogg_name", "event_ids"]

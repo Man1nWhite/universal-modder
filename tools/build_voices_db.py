@@ -2,7 +2,7 @@
 """Keep the derived cells of `voice_lines_vox/voices.csv` honest (D164).
 
 `voices.csv` is the one voice table: `tools/vo/ledger.py` owns the schema and the builders read
-it directly. Five of its columns are *derived* — nobody types them, this tool recomputes them
+it directly. Four of its columns are *derived* — nobody types them, this tool recomputes them
 from the row itself:
 
 * **`key`** — the numeric stream id on an `id` row, `heister:bank:kind:category:take_index` on a
@@ -13,10 +13,11 @@ from the row itself:
   thing two ways (`recorded (stream take pool)` and `recorded (id-keyed bank; the ids carry it)`
   are both `recorded`; the two `.stream` states are both `shipped_stream` — the `bank` column
   already tells a mission bank from a regular one);
-* **`source`** — the one file the row's audio comes from;
-* **`review`** — the provenance and QA flags the row states in prose, as space-free tags sorted
-  and `,`-joined. `TAGS` below is the closed set and each tag names the exact phrase or state it
-  reads, so the summary cannot drift into opinion.
+* **`source`** — the one file the row's audio comes from.
+
+The `review` column and the prose columns it summarised (`notes`, `takes_note`, `whisper_note`,
+`whisper_draft_note`) are gone (D176): a tag list built by matching phrases in a note is our own
+reading, not something the table can be checked against.
 
 Everything else in the file is typed by hand or by the tool that filled it; this tool never
 touches those cells, never reorders rows and never drops one.
@@ -29,7 +30,6 @@ vocabularies and the derived spot checks.
 """
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
 
@@ -58,41 +58,6 @@ STATUS = {
 #: the statuses in which the row's own words are what plays (so `line` is the pack's line)
 PLAYS = {"shipped_stream", "shipped_beardlib", "shipped_hybrid", "recorded"}
 
-#: the closed review-tag set: tag -> the ledger phrase or state it reads. Sorted on output.
-#: A tag is a *summary of a stated reason*, never a judgement this tool invents.
-TAGS = {
-    "ambiguous": "notes: `ambiguous`",
-    "bonnie_bodhi": "notes name both readings of a called teammate (Bonnie/Bodhi)",
-    "classified_by_vanilla_line": "notes: `classified by vanilla line`",
-    "docx_mislabeled": "notes: `docx mislabeled`",
-    "ear_check": "whisper_note `review by ear`, or notes `check by ear` / `needs ear review`",
-    "ear_verified": "notes `ear-verified`, or whisper_note `ear-confirmed`",
-    "events_never_fire": "notes: `never fire`",
-    "heard_in_game": "notes: `line heard` (the owner heard the id in game)",
-    "id_absent": "notes: `id absent` (the id is in no extracted bank)",
-    "left_vanilla_intentional": "notes: `intentionally left vanilla`",
-    "mission_not_built": "state `left vanilla (unwritten)` on a `robbers_mission_gen` row",
-    "no_event": "notes `no drop-weapon event`, or notes `no sheet event maps`",
-    "no_numeric_id": "notes: `no numeric id` (a take no id reaches)",
-    "no_take": "notes `no Arivus take`, or notes `no recorded take`",
-    "not_in_docx": "notes: `not in the .docx`",
-    "not_read": "notes: `line not read:` (the leftover reason, D165)",
-    "owner_mapping": "notes: `owner mapping`",
-    "read_from_line": "notes: `line read as` (a line reading, D165)",
-    "sheet_id_fix": "a non-blank `sheet_id` (the sheet's id was mistyped and corrected)",
-    "sheet_needs_review": "notes: `sheet_needs_review:`",
-    "sheet_summary_only": "notes: `sheet is only a`",
-    "short_clip_asr": "whisper_note: `sub-second` (a machine transcript of a very short clip)",
-    "slot_redirect": "notes: `BeardLib slot redirect`",
-    "source_conflict": "notes cite a take archive (`references/voice/<Char>`) the row's `takes_note` does not",
-    "take_reused": "takes_note: `reused` (the take is another slot's take)",
-}
-
-
-#: a take archive named in a note (`references/voice/Miranda`), the ledger's own provenance prose
-_CITED = re.compile(r"references/voice/(\w+)")
-
-
 def _english(row: dict[str, str]) -> str:
     """The English reading of the row's own audio: the Whisper draft, else the curated line."""
     return row["whisper_line"] or row["cut_line"]
@@ -101,64 +66,6 @@ def _english(row: dict[str, str]) -> str:
 def _take_line(row: dict[str, str]) -> str:
     """The pack's words for the row: its pack line, else the take's own text."""
     return row["pack_line"] or row["clip_text"]
-
-
-def _review(row: dict[str, str]) -> str:
-    """The row's QA/provenance flags, sorted and `,`-joined (empty when the ledgers state none)."""
-    notes, takes, whisper = row["notes"], row["takes_note"], row["whisper_note"]
-    tags: list[str] = []
-    if "ambiguous" in notes:
-        tags.append("ambiguous")
-    if "Bonnie" in notes and "Bodhi" in notes:
-        tags.append("bonnie_bodhi")
-    if "classified by vanilla line" in notes:
-        tags.append("classified_by_vanilla_line")
-    if "docx mislabeled" in notes:
-        tags.append("docx_mislabeled")
-    if "review by ear" in whisper or "check by ear" in notes or "needs ear review" in notes:
-        tags.append("ear_check")
-    if "ear-verified" in notes or "ear-confirmed" in whisper:
-        tags.append("ear_verified")
-    if "never fire" in notes:
-        tags.append("events_never_fire")
-    if "line heard" in notes:
-        tags.append("heard_in_game")
-    if "id absent" in notes:
-        tags.append("id_absent")
-    if "intentionally left vanilla" in notes:
-        tags.append("left_vanilla_intentional")
-    if row["state"] == "left vanilla (unwritten)" and row["bank"] == "robbers_mission_gen":
-        tags.append("mission_not_built")
-    if "no drop-weapon event" in notes or "no sheet event maps" in notes:
-        tags.append("no_event")
-    if "no numeric id" in notes:
-        tags.append("no_numeric_id")
-    if "no Arivus take" in notes or "no recorded take" in notes:
-        tags.append("no_take")
-    if "not in the .docx" in notes:
-        tags.append("not_in_docx")
-    if "line not read:" in notes:
-        tags.append("not_read")
-    if "owner mapping" in notes:
-        tags.append("owner_mapping")
-    if "line read as" in notes:
-        tags.append("read_from_line")
-    if row["sheet_id"]:
-        tags.append("sheet_id_fix")
-    if "sheet_needs_review:" in notes:
-        tags.append("sheet_needs_review")
-    if "sheet is only a" in notes:
-        tags.append("sheet_summary_only")
-    if "sub-second" in whisper:
-        tags.append("short_clip_asr")
-    if "BeardLib slot redirect" in notes:
-        tags.append("slot_redirect")
-    cited, dealt = set(_CITED.findall(notes)), set(_CITED.findall(takes))
-    if dealt and cited - dealt:
-        tags.append("source_conflict")
-    if "reused" in takes:
-        tags.append("take_reused")
-    return ",".join(sorted(tags))
 
 
 def _source(row: dict[str, str], voice_dir: str) -> str:
@@ -211,7 +118,6 @@ def refresh(rows: list[dict[str, str]]) -> list[dict[str, str]]:
             "en": english,
             "status": status,
             "source": _source(row, voice_dir.get(row["heister"], "")),
-            "review": _review(row),
         })
         out.append(fresh)
     return out

@@ -247,7 +247,7 @@ def test_the_ids_an_adpcm_file_cannot_replace_are_known_and_inside_the_table(mod
     ids = {line_id for line_id, _s, _a in stream.load_ids(cfg)}
     assert len(vorbis) == EXPECT[mod]["vorbis"]
     assert set(vorbis) <= ids, sorted(set(vorbis) - ids)
-    assert all(note for note in vorbis.values()), "every skipped id says why"
+    assert all(note == "vorbis id" for note in vorbis.values())
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -259,10 +259,10 @@ def test_the_removed_slots_ids_are_left_vanilla(mod):
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
-def test_the_ids_left_vanilla_although_their_slot_ships_are_known_and_say_why(mod):
+def test_the_ids_left_vanilla_although_their_slot_ships_are_known(mod):
     """A slot answers every id routed to it with one clip, so an id whose own line
-    means something else than that clip would play a wrong line: those ids are
-    flagged `left_vanilla=yes` with `vanilla_reason` in the cut table, and the pack skips them.
+    means something else than that clip would play a wrong line: the ledger leaves those ids
+    vanilla (`state = left vanilla (unwritten)`) and the pack skips them.
     """
     cfg = CONFIGS[mod]
     vanilla = stream.load_vanilla_ids(cfg)
@@ -271,7 +271,7 @@ def test_the_ids_left_vanilla_although_their_slot_ships_are_known_and_say_why(mo
     assert set(vanilla) <= ids, sorted(set(vanilla) - ids)
     assert not (set(vanilla) & set(stream.load_vorbis_ids(cfg))), "a Vorbis id is vanilla already"
     assert not (set(vanilla) & _removed_ids(cfg)), "a removed slot's id is vanilla already"
-    assert all(reason for reason in vanilla.values()), "every vanilla id says why"
+    assert all(reason == "no replacement take" for reason in vanilla.values())
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -329,11 +329,11 @@ def test_the_vanilla_ids_are_recorded_in_the_manifest_with_the_reason(mod):
     assert len(vanilla_rows) == len(vanilla), "every vanilla id reaches the manifest"
     for r in vanilla_rows:
         if cfg.silence_unvoiced:
-            assert r["skipped"] == f"silenced: {cfg.vanilla_note}: {vanilla[r[cfg.id_column]]}", r
+            assert r["skipped"] == f"silenced: {cfg.vanilla_note}: no replacement take", r
             assert r["cut_line"] == "(silence)"
             assert r["frames"] == str(cfg.silence_frames) and int(r["stream_bytes"]) > 0, r
         else:
-            assert r["skipped"] == f"{cfg.vanilla_note}: {vanilla[r[cfg.id_column]]}", r
+            assert r["skipped"] == f"{cfg.vanilla_note}: no replacement take", r
             assert r["stream_bytes"] == "0" and r["frames"] == "0", r
         # the id takes no take: the slot's round-robin only counts the ids it writes
         assert r["take_index"] == "" and r["source_ogg"] == "", r
@@ -607,23 +607,6 @@ def test_source_dir_reports_clips_missing_from_the_source_folder(monkeypatch, tm
         stream.build(cfg, source_dir=source)
 
 
-def test_the_sheet_ids_and_the_cut_table_agree_once_the_corrections_are_applied():
-    """The Hila sheet listed two ids twice; each second row was corrected (D132).
-
-    The ledger (was `shared/cuts.csv`) stores the corrected `stream_id` (887 distinct
-    IDs) and preserves the two original `sheet_id` values plus `correction_evidence`.
-    """
-    cuts = [r for r in hila.load_cuts()]
-
-    ids = [r["id"] for r in cuts]
-    assert len(ids) == len(set(ids)) == EXPECT["hila"]["ids"]
-    corrected = [r for r in cuts if r["sheet_id"]]
-    assert len(corrected) == 2
-    for r in corrected:
-        assert r["sheet_id"] in set(ids), "original sheet_id must still exist on its first row"
-        assert r["correction_evidence"], r
-
-
 def test_hila_picks_and_removed_tables_name_no_rank():
     # `note` may quote the name that was trimmed; only what is heard has to be clean
     for take_list in hila.load_picks().values():
@@ -714,7 +697,6 @@ def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
         assert row["route"] == "hybrid" and row["vorbis"] == "true"
         assert row["category"] == "civ.ties" and row["slot_event_ids"] == "g26|s32x_sin|g27"
         assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.ties.")
-        assert "Watch the civilians" in row["sheet_text"]
     with sevenzip_pack.Archive(cfg.out_zip) as z:
         prefix = f"{cfg.install}/"
         root = ET.fromstring(z.read(prefix + "main.xml"))
@@ -813,14 +795,7 @@ def test_arivus_adds_only_the_eight_bank_verified_guard_and_camera_ids():
         assert (row["category"], row["take_index"], row["event_ids"], row["source_file"]) == \
             (slot, take, event, source)
         assert row["slot_event_ids"] == event and row["route"] == "stream"
-        assert row["state"] == "shipped (.stream)" and row["left_vanilla"] == "false"
-        assert "switch-aware HIRC trace" in row["notes"]
-        assert not {"id_absent", "events_never_fire"} & set(row["review"].split(","))
-    # These two community-sheet IDs really are absent from the extracted banks; the new trace
-    # must not launder them into verified routes merely because they share a pool label.
-    for line_id in ("264852499", "528471296"):
-        assert "id_absent" in rows[line_id]["review"]
-        assert "switch-aware HIRC trace" not in rows[line_id]["notes"]
+        assert row["state"] == "shipped (.stream)"
     if cfg.out_zip.is_file():
         manifest = {r[cfg.id_column]: r for r in _pack_rows(cfg, cfg.manifest_name)}
         with sevenzip_pack.Archive(cfg.out_zip) as z:

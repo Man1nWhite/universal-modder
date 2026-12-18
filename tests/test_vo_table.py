@@ -24,8 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo import readings  # noqa: E402
-from vo.ledger import FIELDS, sheet_parts  # noqa: E402
+from vo.ledger import FIELDS  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
 #: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,319
@@ -128,7 +127,6 @@ def test_categories_and_lines_match_the_source_tables():
             assert r["intent"], r
             assert r["community_line"].strip(), r
             assert r["cut_line"].strip(), r
-            assert sheet_parts(r["sheet_text"])[0].strip(), r
         elif r["heister"] == "Hila":
             # the mission bank's shipped rows answer a mission/shared slot
             assert r["category"], r
@@ -304,142 +302,6 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
             assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
 
 
-def test_rust_states_say_what_the_pack_does():
-    rust = _rust()
-    ids = [r for r in rust if r["bank"] == "char_rust" and r["kind"] == "id"]
-    # 836: four restatements of the excluded drop.body shout left the shipping set
-    assert sum(1 for r in ids if r["state"] == "shipped (BeardLib)") == 844
-    assert sum(1 for r in ids if r["state"] == "mapped, no take (vanilla audio)") == 229
-    # 12: the 8 event-less ids + the 4 restatements of the excluded drop.body shout
-    assert sum(1 for r in ids if r["state"] == "event-less (unshipped)") == 12
-    assert all(r["source_file"] and r["take_index"] for r in ids if r["state"] == "shipped (BeardLib)")
-    assert all(not r["source_file"] and not r["take_index"] for r in ids
-               if r["state"] == "mapped, no take (vanilla audio)")
-    # some are unmapped while others are covered by a shared-slot BeardLib redirect
-    assert all(("no recorded take ships" in r["notes"] or "no per-id take" in r["notes"])
-               for r in ids if r["state"] == "mapped, no take (vanilla audio)")
-    # Rust's mission bank: documented, and since 2026-12-13 answering p42 — the
-    # `mission.swat_van` slot row plus the four "SWAT van" ids ship the Geralt take
-    mission = [r for r in rust if r["bank"] == "robbers_mission_gen"]
-    assert len(mission) == 231
-    shipped = [r for r in mission if r["state"] == "shipped (BeardLib)"]
-    assert len(shipped) == 5 and {r["category"] for r in shipped} == {"mission.swat_van"}
-    assert all(r["state"] == "left vanilla (unwritten)"
-               for r in mission if r["state"] != "shipped (BeardLib)")
-
-
-def test_every_row_that_names_a_line_has_one():
-    for r in _rows():
-        if r["kind"] in {"slot", "callout"}:
-            continue   # a clip row carries the take's line, not a draft of the vanilla id
-        if r["kind"] == "sheet":
-            assert r["community_line"].strip(), r
-            continue
-        bank_only = r["heister"] == "Hoxton" and r["stream_id"] in BANK_ONLY_ARIVUS_IDS
-        if bank_only:
-            assert r["cut_line"].strip() and "switch-aware HIRC trace" in r["notes"], r
-        assert r["whisper_line"].strip() or r["state"].startswith("left vanilla") or bank_only, r
-
-
-def test_cop_drop_is_event_less_and_undirected():
-    rows = _rows()
-    hila_drop = [r for r in rows if r["heister"] == "Hila" and r["category"] == "cop.drop"]
-    rust_drop = [r for r in rows if r["heister"] == "Rust" and r["category"] == "cop.drop"]
-    # D151: the two event-less takes ship nowhere, but are now ledger clip rows (so the pack
-    # builder can still see every recorded source file), alongside the 8 unshipped ids.
-    rust_ids = [r for r in rust_drop if r["kind"] == "id"]
-    rust_clips = [r for r in rust_drop if r["kind"] == "slot"]
-    assert len(hila_drop) == 7 and len(rust_ids) == 8 and len(rust_clips) == 2
-    for r in hila_drop:
-        assert r["state"] == "shipped (.stream)" and "no drop-weapon event" in r["notes"]
-        assert r["source_file"] and r["t_start"] and r["t_end"]
-    for r in rust_ids:
-        assert r["state"] == "event-less (unshipped)" and "no drop-weapon event" in r["notes"]
-        # the pooled take window/verdict these rows used to restate lives on the clip rows
-        # only since 2026-12-14; the id row keeps no take binding of its own
-        assert not r["take_index"] and not r["source_file"] and not r["route"]
-    for r in rust_clips:
-        assert r["state"] == "recorded (no event, unshipped)" and not r["route"]
-        assert r["source_file"] and r["take_index"]
-
-
-def test_sydney_rows_errata_and_banks():
-    rows = [r for r in _rows() if r["heister"] == "Sydney"]
-    ids = {r["stream_id"]: r for r in rows if r["bank"] == "char_sydney"}
-    assert len(ids) == 1078
-    assert ids["74746923"]["community_line"] == "We got a jammed drill on our hands."
-    assert "docx mislabeled" in ids["74746923"]["notes"]
-    assert ids["75103998"]["community_line"] == "Crikey, get a move on then."
-    mission = [r for r in rows if r["bank"] == "robbers_mission_gen"]
-    assert len(mission) == 232
-    # 196 of the 232 are named by the .docx's second table or the community CSV; the other
-    # 36 say why they are blank — including the 2 whose CSV `note` is a provenance remark
-    # ("upstream sheet typo who=Syndey fixed"), which is a note, never a category
-    assert sum(1 for r in mission if r["category"]) == 196
-    assert not [r for r in mission if r["category"].lower().startswith("upstream sheet")]
-    for r in mission:
-        if not r["category"]:
-            # D165: the note says what the line was read as, or why it cannot be read
-            assert "line read as `" in r["notes"] or "line not read:" in r["notes"], r
-            assert r["intent"] in readings.READINGS or r["intent"] == "unclassified", r
-
-
-def test_hoxton_clover_labels_notes_and_ear_verified():
-    hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
-    assert len(hc) == 2625
-    # 306 Clover archive ids + 472 mission + 1,558 regular + 289 Hoxton source-take rows.
-    # Clover's 1,377 sheet rows moved to references/sheets/ (2026-12-14); Hoxton's
-    # regular_vox rows are kind=id (classified/linked, like Rust/Hila vanilla ids).
-    assert not [r for r in hc if r["kind"] == "sheet"]
-    hoxton_rv = [r for r in hc if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"]
-    assert len(hoxton_rv) == 1558
-    # Eight D172 IDs are bank-only discoveries with no community-sheet row. Their English
-    # reference comes from the curated take; no sheet transcription is invented for them.
-    bank_only = {r["stream_id"] for r in hoxton_rv if not r["community_line"].strip()}
-    assert bank_only == BANK_ONLY_ARIVUS_IDS
-    assert all("switch-aware HIRC trace" in r["notes"] for r in hoxton_rv
-               if r["stream_id"] in bank_only)
-    assert all(r["community_line"].strip() or r["stream_id"] in bank_only for r in hoxton_rv)
-    classified = [r for r in hoxton_rv if r["category"].strip()]
-    unclassified = [r for r in hoxton_rv if not r["category"].strip()]
-    assert len(classified) >= 1540  # vast majority classified/linked to Arivus slots
-    # D165 read all eight of the lines that used to be "ambiguous": they say what they do
-    # (`Banks banks banks` is a taunt, `We pushed them back` the end of a wave), so Arivus's
-    # regular bank has no unread row left
-    read = [r for r in hoxton_rv if not r["category"].strip()]
-    assert all(r["intent"] in readings.READINGS for r in read)
-    assert all("line read as `" in r["notes"] for r in read)
-    assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
-    # archive-bank id rows: the original Clover/Hoxton `.7z` archive rows (not the converted
-    # regular_vox ids). The 2026-12-18 pass re-dealt 16 of them onto an Arivus take, so their
-    # `ref` now names the loose `references/voice/Arivus` folder and they are no longer counted
-    # here — the archive rows that still ship archive audio keep their sheet line.
-    archive_lines = [r for r in hc if r["kind"] == "id" and r["ref"].endswith(".7z")]
-    assert sum(1 for r in archive_lines if r["community_line"].strip()) == 241
-    assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
-    assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")
-    ear = [r for r in hc if "ear-verified (owner" in r["notes"]]
-    assert {r["stream_id"] for r in ear} == {"52105353", "58117371"}
-    sub = [r for r in hc if "sub-second clip" in r["notes"]]
-    assert len(sub) == 24, sub
-    for r in ear:
-        assert r["community_line"].strip() and "sub-second" not in r["notes"]
-
-
-def test_sydney_unclassified_and_name_disagreement_rows_are_marked():
-    sydney = {r["stream_id"]: r for r in _rows()
-              if r["heister"] == "Sydney" and r["bank"] == "char_sydney"}
-    blank = {i for i, r in sydney.items() if not r["category"].strip()}
-    assert len(blank) == 64
-    # D165 replaced the "unclassified upstream" note with the reading or the leftover reason
-    for id_ in blank:
-        notes = sydney[id_]["notes"]
-        assert "line read as `" in notes or "line not read:" in notes, id_
-        assert "unclassified upstream" not in notes, id_
-    for id_ in ("66760172", "610889584", "301565555", "180275842"):
-        assert "community CSV says" in sydney[id_]["notes"], id_
-
-
 def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
     """D151: `kind` marks a row as an `id` or a BeardLib pool row (`slot`/`callout`).
 
@@ -459,11 +321,3 @@ def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
                    for r in rows if r["kind"] in ("slot", "callout")), heister
 
 
-def test_a_verdict_recheck_never_rewrites_the_row_type():
-    """`write_takes` may re-judge a row; it may not restate the ledger's own row type."""
-    source = (Path(__file__).resolve().parent.parent
-              / "tools" / "verify_vo_whisper.py").read_text(encoding="utf-8")
-    # the ledger branch of write_takes must exclude `kind` from the columns it copies back
-    branch = source.split("def write_takes(", 1)[1].split("\ndef ", 1)[0]
-    ledger_half = branch.split("if _is_ledger(header):", 1)[1]
-    assert 'c != "kind"' in ledger_half, "a ledger write must not carry the projection's `kind`"

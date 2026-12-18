@@ -140,30 +140,23 @@ def load_cuts():
     """Hila's per-id sheet record, projected from the ledger.
 
     The ledger is the only tracked table: `shared/cuts.csv` was retired and removed. This reads the
-    `regular_vox` id rows and projects the columns the fits and tests need:
-    `id`, the slot an id answers, and the spoken-line record.
+    `regular_vox` id rows and projects the columns the fits and tests need: `id`, the slot an id
+    answers, the community wording of the line (`community_line`), and the cut line. The old
+    `sheet_text`/`left_vanilla`/`overlap_with_original` cells are gone with their columns (D176).
     """
     rows = ledger.rows_of(CONFIG)
     out = []
     for r in rows:
         if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
             continue
-        speech, phrase, _note = ledger.sheet_parts(r["sheet_text"])
         out.append({
             "id": r["stream_id"],
-            "sheet_id": r["sheet_id"],
-            "hila_speech": speech,
-            "hila_category": phrase,
+            "hila_speech": r["community_line"],
             "intent": r["intent"],
             "slot": r["category"],
             "cut_line": r["cut_line"],
             "words": str(len(r["cut_line"].split())),
-            "overlap_with_original": r["overlap_with_original"],
             "vorbis": r["vorbis"],
-            "vorbis_note": ledger.folded(r, "vorbis"),
-            "left_vanilla": r["left_vanilla"],
-            "vanilla_reason": r.get("vanilla_reason", ""),
-            "correction_evidence": ledger.folded(r, "correction"),
         })
     return out
 

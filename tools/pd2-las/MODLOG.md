@@ -1,3 +1,20 @@
+## 2026-12-18 — `voices.csv` keeps the audio, not our reading of it (D176)
+
+The table the builders read carried fifteen columns that were *our* sentences about a row: the
+prose cells (`notes`, `takes_note`, `whisper_note`, `whisper_draft_note`), our verdicts and flags
+(`verdict`, `review`, `left_vanilla`, `overlap_with_original`), our counters (`n_ids`,
+`example_id`) and the sheet bookkeeping (`sheet_id`, `sheet_text`, `named_by`, `source_row`,
+`transcript_bank`). They are deleted — 55 columns to **40**, 6,603 rows unchanged — and the edited
+ASR draft (`whisper_line`) stays, because that is the English the packs are cut for.
+
+`tools/vo/ledger.py` lost `folded()`, `sheet_parts()`, `VALID_VERDICTS` and the verdict/pooled-count/
+overlap checks; the mission bank's pool is now its own `recorded (id-keyed bank; the ids carry it)`
+rows instead of the retired `source_row` cell; takes tables are 13 columns (`9` authoring + `4`
+Whisper numbers, BeardLib 18). `build_voices_db.py` lost `_review()` and its 30-tag table, and
+`check_voice_lines.py` now runs the intent-token check inline. Two tools that existed only to write
+the deleted cells retire: `tools/verify_vo_whisper.py` and `tools/fill_unclassified.py`. The shipped
+manifests no longer quote a note: a vanilla id reads `no replacement take`, a Vorbis id `vorbis id`.
+
 ## 2026-12-14 — split InGameFolder archives after native Arivus conversion
 
 The native Arivus stream pack pushed the combined root-install ZIP beyond GitHub's

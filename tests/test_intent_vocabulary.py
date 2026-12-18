@@ -208,9 +208,9 @@ def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason()
     D161 said `unclassified` for every row with no category (207 of them). D165/D166 read those
     lines: 195 now carry the purpose their English says (`taunt`, `curse`, `celebrate`,
     `objective_tech`, `mission_got_one`, `mission_found_another`, `mission_entered`, …) and 12
-    carry `unclassified` **with a reason in their own `notes` cell** — a garbled line, a one-word
-    question with no object. A reading writes the token only: `category` stays blank, because the
-    line says what the take does, never which slot it sits in.
+    carry `unclassified` — a garbled line, a one-word question with no object. A reading writes
+    the token only: `category` stays blank, because the line says what the take does, never which
+    slot it sits in. D176 retired the `notes` cell that used to restate the reading.
     """
     rows = _all()
     assert "unclassified" in all_tokens()
@@ -219,12 +219,8 @@ def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason()
         if (r["category"] or "").strip():
             assert r["intent"] != "unclassified", r   # a slot has a slot token, never this one
         else:
-            # D165: a reading, or the no-reading token with its reason written in `notes`
+            # D165: a reading, or the no-reading token
             assert r["intent"] in readings.READINGS or r["intent"] == "unclassified", r
-            if r["intent"] == "unclassified":
-                assert "line not read:" in r["notes"], r
-            else:
-                assert f"line read as `{r['intent']}`" in r["notes"], r
     counts = Counter(r["heister"] for r in rows if r["intent"] == "unclassified")
     # the leftovers are the lines that cannot be read, not the lines nobody read
     assert dict(counts) == {"Clover": 6, "Sydney": 5, "Rust": 1}
@@ -234,9 +230,7 @@ def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason()
     assert len(view) == 6603
     assert not [r for r in view if not (r["intent"] or "").strip()]
     assert sum(1 for r in view if r["intent"] == "unclassified") == 12
-    assert sum(1 for r in view if "read_from_line" in r["review"]) == 195
-    assert sum(1 for r in view if "not_read" in r["review"]) == 12
-    # `tools/fill_unclassified.py --check` is the ledger-side gate for the same rule
+    # `tools/check_voice_lines.py` (`== intent tokens ==`) is the ledger-side gate for this rule
     assert not [r for r in rows
                 if not (r["category"] or "").strip() and not (r["intent"] or "").strip()]
 

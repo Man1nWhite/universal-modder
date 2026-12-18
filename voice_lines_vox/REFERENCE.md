@@ -160,8 +160,9 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
   prototypes are retired.
 - **R3. Uncovered slots stay VANILLA.** 27 ids are Wwise Vorbis (skipped on the .stream layer;
   covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` ids.
-- **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist;
-  `sheet_needs_review` marks them. Sydney rows are document-sourced; pdf-only ids are unverified.
+- **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist, so a
+  `community_line` is a candidate reading, never a verification. Sydney rows are
+  document-sourced; pdf-only ids are unverified.
 - **R5. Machine transcripts are unverified DRAFTS.** Whisper-small rows are a reading aid, never
   a ground truth — treat them as drafts. The 866 ME2 OGGs' hand corrections (retained in the
   retired `shared/source_transcripts.csv`, since removed) are provenance, not an override.
@@ -209,12 +210,19 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,603 rows over 55 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **6,603 rows over 40 columns**, every kept
 heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
 and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
 `vo.stream` takes the ids, the vanilla/Vorbis flags and the exact per-id take; `vo.beardlib` takes
 Rust's clip rows (`sound_id`/`group_id`/`ogg_name`/`prefix`/`event_ids`). Nothing reads a separate
-takes or cuts table: every take, trim, split, source and verdict lives on the row that deals it.
+takes or cuts table: every take, trim, split and source lives on the row that deals it.
+
+D176 deleted the fifteen columns that were *our* bookkeeping rather than the audio's: the prose
+cells (`notes`, `takes_note`, `whisper_note`, `whisper_draft_note`), our verdicts and flags
+(`verdict`, `review`, `left_vanilla`, `overlap_with_original`), our counters (`n_ids`, `example_id`)
+and the sheet cells (`sheet_id`, `sheet_text`, `named_by`, `source_row`, `transcript_bank`). What a
+row is, the sheet says; what plays, the audio and the reading say. The edited ASR draft
+(`whisper_line`) stays.
 
 | heister | rows | banks |
 |---|---|---|
@@ -227,8 +235,8 @@ takes or cuts table: every take, trim, split, source and verdict lives on the ro
 The 1,379 community-sheet rows are not here: they live in
 `references/sheets/community_inventory.csv` (2026-12-14).
 
-**Columns, in file order** (the header is laid out in these groups: identity, the words, shipping,
-decisions, provenance, files and numbers, then the derived cells):
+**Columns, in file order** (identity, the words, shipping, provenance, files and numbers, then the
+derived cells):
 
 - **identity** — `heister` (`Clover`/`Hila`/`Hoxton`/`Rust`/`Sydney`), `key` (the row's name: the
   numeric voice-line id on an `id` row, `heister:bank:kind:category:take_index` on a take row),
@@ -237,22 +245,18 @@ decisions, provenance, files and numbers, then the derived cells):
   answers; blank where nothing upstream names one), `intent`.
 - **the words** — `line` (the words that play), `en` (the English reading), `pack_line` (the line
   the pack plays: Hila the assigned take's `clip_text`, Rust the slot's **Russian** pool joined by
-  ` | `), `cut_line` (the curated reference line), `whisper_line` (the ASR draft),
+  ` | `), `cut_line` (the curated reference line), `whisper_line` (the edited ASR draft),
   `community_line` (the community sheet's wording), `clip_text` (the take's own text),
   `whisper_transcript` (what the ASR heard verbatim).
 - **shipping** — `status`, `route`, `state`, `event_ids` (the events this id reaches),
   `slot_event_ids` (the slot's canonical events), `prefix`/`sound_id`/`group_id`/`ogg_name` (the
   BeardLib names: which heister switch, which Ogg, which group; blank on a `.stream` row),
-  `take_index`, `left_vanilla` and `vorbis` (`true`/`false` on every row).
-- **decisions** — `notes`, `takes_note`, `whisper_note`.
-- **provenance** — `ref` (the archive), `engine`, `transcript_bank`, `whisper_draft_note`, `fmt`,
-  `sheet_id`, `sheet_text`, `named_by`, `source_row`.
-- **files and numbers** — `source_file`, `t_start`/`t_end`, `duration_s`, `verdict`,
-  `avg_logprob`, `no_speech_prob`, `audio_duration_s`, `rate_hz`, `uncompressed_bytes`,
-  `overlap_with_original`, `n_ids`, `example_id`, `member_path`.
-- **derived** — `source`, `review` (below). `key`, `line`, `en`, `status` and `source` are derived
-  too: `tools/build_voices_db.py` recomputes all five plus `review` and `--check` fails on a stale
-  cell, so nobody types them.
+  `take_index`, `vorbis` (`true`/`false` on every row).
+- **provenance** — `ref` (the archive), `engine`, `fmt`.
+- **files and numbers** — `source_file`, `t_start`/`t_end`, `duration_s`, `avg_logprob`,
+  `no_speech_prob`, `audio_duration_s`, `rate_hz`, `uncompressed_bytes`, `member_path`.
+- **derived** — `key`, `line`, `en`, `status` and `source` are computed from the row by
+  `tools/build_voices_db.py`; `--check` fails on a stale cell, so nobody types them.
 
 **`kind`** — `id` (a numeric voice-line id) or `slot`/`callout` (a row without one). Rust's rows are
 BeardLib take groups; Hoxton's 211 are retained source-take inventory supporting the stream-id
@@ -298,13 +302,12 @@ no disagreement); 910 of that bank's 1,009 rows answer a position.
 Never blank (D161), and never silent (D165/D166). A row with no category upstream carries a token from
 **`tools/vo/readings.py`** — the purpose its own English line states (`Here's one!` `mission_got_one`,
 `Shit's stuck.` `objective_tech`, `Get stuffed, you arseholes!` `taunt`, `We're through!`
-`mission_entered`) — or `unclassified` with **the reason written in its `notes`** (12 rows: garbled,
-or a question with no object). Whole-line matches only, no keywords; a reading writes the token and
+`mission_entered`) — or `unclassified` (12 rows: garbled, or a question with no object; the reason
+each one is not read was written in its `notes` cell until D176 retired that column). Whole-line matches only, no keywords; a reading writes the token and
 **never** a `category`, because the line says what the take does, not which slot it sits in. The pass
 added `taunt` (the sheet's `g90`) and `celebrate` (`found_item` was retired in D166 in favor of
-`mission_got_one` and `mission_found_another`). `tools/fill_unclassified.py --check` re-derives the
-reading, and `intent_audit.md` prints the rule and the leftover reason for every line: 195 rows read,
-12 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
+`mission_got_one` and `mission_found_another`). `tools/check_voice_lines.py` re-derives the reading, and `intent_audit.md` prints the rule for every
+line: 195 rows read, 12 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
 sheet-grounded half of that pass: **one row per (slot, sheet event)** — `slot`, `event_ids`,
 `intent_gloss` (the sheet's own words, verbatim), and three reference columns read from this table
 (`en_reference`, `reference_lines`, `sydney_same_intent`). The 11 columns it carried before D175
@@ -334,15 +337,13 @@ and retains `v24` with `id_absent`; `336667434` has a blank sheet row and a raw 
 `robbers_mission_gen.bnk`, with `d01x_sin|d02x_sin` retained as never-fire provenance. These raw
 little-endian ID scans are occurrence checks, not semantic HIRC verification or fresh listening.
 
-**`verdict`** — the Whisper reading of the row's take: `MATCH`, `CONTAINS`, `HOMOPHONE`, `PARTIAL`,
-`DIFFERS`, `NO-SPEECH`, `TRANSCRIBED-INTENT`, `TRANSCRIBED-NEW`, blank when the row deals no take.
-`HOMOPHONE` (D148) means the only difference from `clip_text` is a known mishearing
-(`tools/vo/homophones.py`): the recording is right and the transcription is not, so
-`whisper_transcript` keeps what was heard and `whisper_note` names every respelling applied. Re-judge
-stored transcripts after a rules change with
-`python3 tools/verify_vo_whisper.py --pack-type <hila|hila_mission|geralt> --recheck-verdicts` (no
-audio, no model). Every machine transcript is Whisper small (`faster-whisper`, CTranslate2 int8; `ru`
-for Geralt) and `engine` says which — or `manual` for Arivus's purpose-authored takes.
+**Whisper columns** — `whisper_transcript` is what the ASR heard verbatim, beside `avg_logprob` and
+`no_speech_prob`. Every machine transcript is Whisper small (`faster-whisper`, CTranslate2 int8; `ru`
+for Geralt) and `engine` says which — or `manual` for Arivus's purpose-authored takes. Until D176 a
+`verdict` cell (`MATCH`/`CONTAINS`/`HOMOPHONE`/`PARTIAL`/`DIFFERS`/`NO-SPEECH`/…) and its
+`whisper_note` recorded our reading of that transcript; both are gone, together with the tool that
+re-judged them, because a judgement cell cannot be checked against the audio it describes. `HOMOPHONE` (D148) findings stay in this record and in
+`tools/vo/homophones.py`.
 
 **Take windows.** A take row states its `source_file` and trim (`t_start`/`t_end`, or `splits` for a
 spliced take); a BeardLib id row joins its group's takes into `;`-joined windows. The per-id deal is
@@ -352,23 +353,17 @@ are named `<slot>.<take_index>.<text>.<ext>`; files no row cites use
 `clip_text` retains the reading verbatim. Unmapped files still retain their own physical
 track and take number; they are not omitted from the source census.
 
-**`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
-itself states, never a judgement it invents. 3,051 rows carry at least one; 3,474 carry none, which
-is the normal case. `source_conflict` 981 (a `notes` take the row's `takes_note` does not cite),
-`events_never_fire` 577, `mission_not_built` 394, `id_absent` 288, `left_vanilla_intentional` 234,
-`no_take` 211, `read_from_line` 195 (D165/D166: the row's intent is a line reading),
-`short_clip_asr` 149, `slot_redirect` 147, `ear_check` 129, `ear_verified` 80,
-`no_numeric_id` 31, `take_reused` 25, `classified_by_vanilla_line` 22, `no_event` 19,
-`not_read` 12 (D165/D166: a leftover, with its reason in `notes`), `not_in_docx` 9,
-`bonnie_bodhi` 4, `heard_in_game` 4,
-`owner_mapping` 4, `sheet_needs_review` 3, `sheet_id_fix` 2, `ambiguous` 1, `docx_mislabeled` 1,
-`sheet_summary_only` 1 (the closed set and the exact phrase
-each tag reads is `TAGS` in `tools/build_voices_db.py`).
+**`review`** — the 25 space-free tags that summarised the prose cells (`source_conflict` 981,
+`events_never_fire` 577, `mission_not_built` 394, `id_absent` 288, …) were deleted with them in
+D176: a tag list built by matching phrases in a note is our reading, and the counts it carried stay
+in `docs/pd2-las/DECISIONS.md`. What the notes said about each row was not repudiated, only
+unshipped.
 
-**Sydney's `category`** is the fine `.docx` category; `notes` starts with the CSV's coarser reuse
-group (`Name`, `Hurt`, `Command`, `Special Unit`, `Timer`, …), so the two differing is not a
-contradiction. Where the `.docx` and the CSV disagree on a called teammate (`66760172`, `610889584`,
-`301565555`, `180275842`: "Bonnie" vs "Bodhi"), `notes` names both readings and what Whisper heard.
+**Sydney's `category`** is the fine `.docx` category, which used to sit beside the CSV's coarser
+reuse group (`Name`, `Hurt`, `Command`, `Special Unit`, `Timer`, …) in the now-retired `notes`, so
+the two differing is not a contradiction. Where the `.docx` and the CSV disagree on a called
+teammate (`66760172`, `610889584`, `301565555`, `180275842`: "Bonnie" vs "Bodhi"), the row keeps
+both readings in `community_line` and `whisper_transcript`.
 
 Rows are ordered heister (`Clover`, `Hila`, `Hoxton`, `Rust`, `Sydney`), then bank, then kind (`id`,
 `slot`, `callout`), then the numeric id (or the slot and take index). The file is UTF-8, LF, no BOM,

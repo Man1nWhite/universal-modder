@@ -40,8 +40,8 @@ def check_ledgers() -> int:
         errs.append("missing trailing newline")
     if errs:
         print(f"FAIL  {path.name}: {len(errs)} error(s)")
-        for e in errs[:20]:
-            print(f"  - {e}")
+        for err in errs[:20]:
+            print(f"  - {err}")
         if len(errs) > 20:
             print(f"  ... and {len(errs) - 20} more")
         print(f"ledger validation: 1 file failed ({len(rows)} rows checked)")
@@ -82,18 +82,25 @@ def check_intent_audit() -> int:
 
 
 def check_intent_tokens() -> int:
-    """Every ledger row carries a token; a row with no category carries `unclassified` (D161)."""
-    cmd = [sys.executable, str(ROOT / "tools" / "fill_unclassified.py"), "--check"]
-    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
-    out = (proc.stdout + proc.stderr).strip()
-    if proc.returncode == 0:
-        print(f"OK    intent tokens ({out or 'every row carries a token'})")
-        return 0
-    print(f"FAIL  intent tokens (exit {proc.returncode})")
-    if out:
-        for line in out.splitlines()[:20]:
+    """Every ledger row carries a token; a category-less row carries `unclassified` (D161/D165)."""
+    sys.path[:0] = [str(ROOT / "tools")]
+    from vo import ledger, readings
+
+    rows = ledger.read_ledger(ledger.voices_path(ROOT / "voice_lines_vox"))
+    problems = [f"{r['heister']} {r['key']}: no intent" for r in rows
+                if not (r.get("intent") or "").strip()]
+    problems += [f"{r['heister']} {r['key']}: blank category needs a reading or "
+                 f"{ledger.REASON_TOKEN!r}, has {r['intent']!r}" for r in rows
+                 if not (r.get("category") or "").strip()
+                 and r["intent"] not in readings.READINGS
+                 and r["intent"] != ledger.REASON_TOKEN]
+    if problems:
+        print(f"FAIL  intent tokens ({len(problems)} row(s))")
+        for line in problems[:20]:
             print(f"  {line}")
-    return 1
+        return 1
+    print(f"OK    intent tokens ({len(rows)} rows carry a token)")
+    return 0
 
 
 def check_voices_db() -> int:

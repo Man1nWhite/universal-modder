@@ -90,10 +90,11 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
 , [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
 , [D174](#d174--the-bank-hash-is-fnv-1-five-invented-event-names-retire-and-markcaptain-has-no-event) — the HIRC hash is FNV-1, five cited event names (`l01x/l02x/l03x_plu`, `f41_sin`, `f41_plu`) exist in no shipped bank and retire, `mark.captain`'s `bri_*` names are a mis-transcribed `Play_loc_brb_*`, and a bank-coverage test pins the two remaining gaps
-, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled
+, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled, [D176](#d176--voicescsv-keeps-the-audio-not-our-reading-of-it) — `voices.csv` drops the fifteen columns that were our own prose, verdicts, flags and counters (55 → 40) and keeps the audio, the ids, the routes and the edited ASR draft; the two tools that only wrote those cells retire
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
+
 
 ## Product and routes
 
@@ -6608,3 +6609,57 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **Status:** applied on `arena/0d073c03-universal-modder`; the audit tool, its CSV and Markdown,
   `tests/test_intent_vocabulary.py`, `voice_lines_vox/REFERENCE.md` and this entry updated. The
   superseded column description in D170/D174 stays as written — the record is append-only.
+### D176 — voices.csv keeps the audio, not our reading of it
+
+- **Decided:** 2026-12-18, the owner after D175: "delete fake columns from `voices.csv` too" ·
+  "the edited whisper stays, the rest can go" · "including `slots` — they are not the base, only
+  `v33` and the like are" · `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **The same rule as D175, applied to the table the builders read.** A column may stay when it
+     is the audio, the id/route a pack writes, a number measured from the file, or a cell the sheet
+     or the recording supplies. A column that holds *our* sentence about a row goes.
+  2. **Fifteen columns deleted:** the prose cells `notes`, `takes_note`, `whisper_note`,
+     `whisper_draft_note`; our verdicts and flags `verdict`, `review`, `left_vanilla`,
+     `overlap_with_original`; our counters `n_ids`, `example_id`; and the sheet bookkeeping
+     `sheet_id`, `sheet_text`, `named_by`, `source_row`, `transcript_bank`. `review` was itself a
+     summary of the first four — a tag list built by matching phrases in a note is our reading
+     twice over.
+  3. **The edited ASR draft stays.** `whisper_line` is the transcript the owner corrected by hand;
+     it is the English reading the packs are cut for, so it is data, not commentary.
+  4. **No slot names are stored.** The sheet names events (`v33`), not slots, so a slot is what the
+     ids underneath it say it is; `category` keeps the slot a row answers, and nothing derives a
+     slot from a column called `slots`.
+  5. **The verdicts are not repudiated, they are unshipped.** MATCH/HOMOPHONE, the ear-check flags
+     and the vanilla reasons recorded real work; none of it is a cell the table can be checked
+     against, so it lives in this record instead. Two tools that existed only to write those cells
+     are deleted (D33): `tools/verify_vo_whisper.py` (re-judged `verdict`/`whisper_note`) and
+     `tools/fill_unclassified.py` (wrote `notes` reasons, `intent` tokens).
+  6. **The pack text follows the columns.** `vo.stream` no longer reads a reason out of `notes`:
+     a vanilla id says `no replacement take` and a Vorbis id says `vorbis id`, so the shipped
+     manifests state the fact without the sentence. That changes the four archives whose manifests
+     carried the old prose, and only those.
+- **Measured:** `voices.csv` is **6,603 rows × 40 columns** (was 55). Columns that were mostly
+  prose by fill count: `notes` 5,214 filled, `takes_note` 3,854, `whisper_note` 3,175, `review`
+  3,123, `verdict` 2,890, `sheet_text` 1,242, `named_by` 1,085, `left_vanilla` 6,603 (a `true`/`false`
+  on every row for 775 `true`s), `sheet_id` 2. `tools/vo/ledger.py` loses `folded()`, `sheet_parts()`,
+  `VALID_VERDICTS` and the verdict/pooled-count/no-overlap validations; `as_takes_table` and
+  `takes_of` drop `note`/`verdict`/`n_ids`/`example_id`/`whisper_note`; the mission bank's pool is
+  now identified by its own `recorded (id-keyed bank; the ids carry it)` rows instead of the retired
+  `source_row` cell. `vo.takes` takes tables are 13 columns (`9` authoring + `4` Whisper numbers)
+  and BeardLib packs 18. `hila.load_cuts` keeps `id`, `hila_speech` (from `community_line`),
+  `intent`, `slot`, `cut_line`, `words`, `vorbis`. `build_voices_db.py` drops `_review()` and the
+  30-tag `REVIEW_TAGS` table; `check_voice_lines.py` gains the intent-token check inline instead of
+  shelling out to a deleted tool. Ten tests deleted (each pinned a phrase in a dropped cell), five
+  rewritten to the new columns.
+- **Not this:** `intent` stays for now — it is the pack's own closed vocabulary (`tools/vo/intents.py`,
+  D161/D165) and `tools/classify_mission_lines.py` writes it into the table, so dropping it is a
+  readings-pipeline change, not a column delete. No slot rename, no re-recording, no change to what
+  any pack plays, and no claim that the deleted sentences were wrong.
+- **Held to:** `tools/build_voices_db.py --check` current on 6,603 rows, `tools/check_voice_lines.py`
+  PASS, Ruff and Mypy clean, and `make -sC tools/pd2-las green` green on all 11 stages —
+  **1,214 passed, 42 budgeted skips** (ten tests deleted, five rewritten) — with **8/8** tracked
+  archives rebuilt to the bytes they ship as: the Arivus pack and the `InGameFolder` bundle carry
+  the new manifest wording and are recommitted; the other six archives are unchanged.
+- **Status:** applied on `arena/0d073c03-universal-modder`; the table, its schema owner, the
+  builders, the tests, `voice_lines_vox/REFERENCE.md` §4 and this entry updated. The superseded
+  column contract in D170/D174/D175 stays as written — the record is append-only.

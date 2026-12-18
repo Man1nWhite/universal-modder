@@ -24,7 +24,6 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import takes  # noqa: E402
 from vo.ledger import ENGINES  # noqa: E402
-from vo.ledger import VALID_VERDICTS as VERDICTS  # noqa: E402
 
 BOOLS = {"true", "false"}
 
@@ -67,14 +66,10 @@ def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
 
 
 def _assert_whisper_columns(row: dict[str, str], label: str) -> None:
-    assert int(row["n_ids"]) >= 1, label
-    assert row["example_id"], label
     assert float(row["duration_s"]) > 0.0, label
     assert row["whisper_transcript"], label
     assert float(row["avg_logprob"]) <= 0.0, label
     assert 0.0 <= float(row["no_speech_prob"]) <= 1.0, label
-    assert row["verdict"] in VERDICTS, f"{label}: unexpected verdict {row['verdict']!r}"
-    assert row["whisper_note"], label
 
 
 def test_expected_csv_layout():
@@ -117,12 +112,8 @@ def test_shared_slots_and_cuts_schema_and_fk():
         line_id = r["stream_id"]
         assert line_id.isdigit() and line_id not in ids_seen, line_id
         ids_seen.add(line_id)
-        if r["sheet_id"]:
-            assert r["sheet_id"].isdigit()
         assert r["category"] in slots, f"cuts FK missing slot {r['category']!r}"
-        assert 0.0 <= float(r["overlap_with_original"]) <= 1.0
         assert r["vorbis"] in BOOLS
-        assert r["left_vanilla"] in BOOLS
         assert r["cut_line"] == slots[r["category"]]["cut_line"], (
             f"cuts.cut_line drift on {line_id}: {r['cut_line']!r}")
 
@@ -154,7 +145,6 @@ def test_archive_provenance_is_carried_on_every_row():
             else:
                 # a BeardLib clip row: its provenance is the source mp3 it takes from
                 assert r["source_file"], r["stream_id"]
-            assert r["transcript_bank"], r["stream_id"]
     # the take archives were unpacked into one folder per character (2026-12-13), so the
     # take rows cite `references/voice/<Char>`; the split archives were renamed to
     # Rust/Hila/Sydney.7z.NNN (2026-12-14) and stay as-is otherwise
@@ -233,7 +223,7 @@ def test_pack_hila_miranda_tables_and_fks():
     assert all(len(v) == 1 for v in mk_cut_lines.values()), mk_cut_lines
 
     mc_fields, mc_rows = _ledger_takes("mission_cuts")
-    assert mc_fields == ["id", "hila_speech", "slot", "cut_line", "left_vanilla", "vanilla_reason"]
+    assert mc_fields == ["id", "hila_speech", "slot", "cut_line"]
     # the 202 shipped mission ids — the 2 community-sheet rows ship nothing and were
     # never part of this projection (they live in references/sheets/ since 2026-12-14)
     assert len(mc_rows) == 202
@@ -242,15 +232,9 @@ def test_pack_hila_miranda_tables_and_fks():
     for r in mc_rows:
         assert r["id"].isdigit() and r["id"] not in mc_ids and r["id"] not in reg_ids, r["id"]
         mc_ids.add(r["id"])
-        assert r["left_vanilla"] in BOOLS
-        if r["left_vanilla"] == "false":
-            assert r["slot"] in mk_slots or r["slot"] in t1_by_slot, r["slot"]
-            expected_cut = next(iter(mk_cut_lines[r["slot"]])) if r["slot"] in mk_slots else slots[r["slot"]]["cut_line"]
-            assert r["cut_line"] == expected_cut, f"mission_cuts.csv cut_line drift on {r['id']} ({r['slot']})"
-        else:
-            assert r["vanilla_reason"], r["id"]
-    assert sum(1 for r in mc_rows if r["left_vanilla"] == "false") == 202
-    assert sum(1 for r in mc_rows if r["left_vanilla"] == "true") == 0
+        assert r["slot"] in mk_slots or r["slot"] in t1_by_slot, r["slot"]
+        expected_cut = next(iter(mk_cut_lines[r["slot"]])) if r["slot"] in mk_slots else slots[r["slot"]]["cut_line"]
+        assert r["cut_line"] == expected_cut, f"mission_cuts.csv cut_line drift on {r['id']} ({r['slot']})"
 
 
 def test_pack_rust_geralt_tables_and_fks():
@@ -284,7 +268,7 @@ def test_pack_rust_geralt_tables_and_fks():
         _assert_whisper_columns(r, f"geralt:{r['slot']}#{r['take_index']}")
 
     id_fields, id_rows = _ledger_takes("char_rust_ids")
-    assert id_fields == ["slot", "id", "named_by"]
+    assert id_fields == ["slot", "id"]
     # every Rust id with a shared slot is in the slot FK set, and each row's naming agrees
     mapped_ids = [r["id"] for r in id_rows]
     assert len(id_rows) == 1085
@@ -292,7 +276,7 @@ def test_pack_rust_geralt_tables_and_fks():
     for r in id_rows:
         assert r["slot"] in {id_row["category"] for id_row in ids if id_row["category"]}, (
             f"char_rust_ids FK missing slot {r['slot']!r}")
-        assert r["named_by"] in {"whisper-small-semantic", "whisper-small-manual"}, r
+        assert r["id"].isdigit(), r
 
 
 def test_ledger_provenance_keys_agree_across_the_tables():

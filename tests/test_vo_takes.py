@@ -2,9 +2,8 @@
 
 Every takes table starts with the same 18 core columns — 10 authoring columns
 (`slot, kind, take_index, source_file, t_start, t_end, splits, cut_line,
-clip_text, note`) plus 8 shipped-clip Whisper verification columns (`n_ids,
-example_id, duration_s, whisper_transcript, avg_logprob, no_speech_prob,
-verdict, whisper_note`) — and BeardLib packs extend it with the 5 routing
+clip_text`) plus 4 shipped-clip Whisper columns (`duration_s,
+whisper_transcript, avg_logprob, no_speech_prob`) — and BeardLib packs extend it with the 5 routing
 columns (`prefix, sound_id, group_id, ogg_name, event_ids`). A slot may carry
 several takes (`take_index` 1..N, gapless, in row order); the builders cycle
 them for variety. These tests read the tracked CSVs without ffmpeg or py7zr:
@@ -224,8 +223,6 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
         "spot.place.1.Здесь.mp3",
         "spot.place.2.Нашел.mp3",
     }
-    assert all("references/voice/Geralt" in r["note"] for r in table.rows)
-    assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
     # (the session dates left the filenames in the 2026-12-14 rename: the names now read
     # <slot>.<take_index>.<text>, so a "-2026-" count no longer means anything)
 
@@ -324,9 +321,8 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
 def test_hila_whisper_report_is_recorded_per_take():
     """Every take carries its in-table Whisper verification columns and source transcript cleanly.
 
-    `tools/verify_vo_whisper.py` decoded every `.stream` in the tracked pack and
-    wrote Whisper small verification columns directly onto the ledger's `regular_vox` rows
-    (D151; since D164 the verdicts live in `voice_lines_vox/voices.csv`).
+    A one-off Whisper pass decoded every `.stream` in the tracked pack and its transcript and
+    confidences were written onto the ledger's `regular_vox` rows (D151, columns D176 keeps).
     """
     # `source_transcripts.csv` was deleted with the shared tables (the 866 rows were provenance-only,
     # 0 active since D138); the verdict + transcript now live on the ledger's regular_vox rows.
@@ -335,9 +331,6 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in picks.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            # DIFFERS hearing spelled out in whisper_note (Mira 2026-12-10.7z)
-            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
-            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             heard = row["whisper_transcript"]
             # The Mira takes were transcribed for the first time by the clip
             # check, so clip_text is the transcript (mark.turret and
@@ -409,8 +402,6 @@ def test_hila_whisper_report_is_recorded_per_take():
     for slot, takes_ in mission_table.by_slot.items():
         for take_index, row in enumerate(takes_, 1):
             key = (slot, str(take_index))
-            # HOMOPHONE (D148) is a MATCH whose only difference is a known mishearing
-            assert row["verdict"] in {"MATCH", "PARTIAL", "HOMOPHONE"}, key
             assert row["clip_text"] == mis_homophones.get(key, row["whisper_transcript"]), key
 
 
@@ -749,7 +740,6 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
                                       "event-less (unshipped)",
                                       "recorded (no event, unshipped)"}, (source, r["state"])
                 assert not r["route"], source
-                assert reason in r["notes"], source
 
     text = (ROOT / "voice_lines_vox" / "voices.csv").read_text(encoding="utf-8-sig").lower()
     assert "свинопас" not in text, "voices.csv carries the свинопасс line"
@@ -813,4 +803,3 @@ def test_phrase_and_bank_evidence_keep_their_destination_slot():
         assert row["intent"] == destination_intents[slot], row
         assert row["slot_event_ids"] == destination_maps[slot], row
         assert row["route"] == "stream" and row["take_index"] and row["source_file"], row
-        assert f"bank: {bank_event}" in row["notes"], row

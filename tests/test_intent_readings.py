@@ -90,7 +90,8 @@ def test_the_readings_account_for_every_row_with_no_category():
 
 
 def test_the_readings_cover_the_six_tokens_that_carry_most_of_the_gap():
-    counts = Counter(r["intent"] for r in _rows() if "read_from_line" in r["review"])
+    counts = Counter(r["intent"] for r in _rows()
+                     if not r["category"].strip() and r["intent"] in readings.READINGS)
     assert counts["taunt"] == 62
     assert counts["curse"] == 31
     assert counts["celebrate"] == 23
