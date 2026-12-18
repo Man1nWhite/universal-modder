@@ -81,7 +81,7 @@ def test_parse_anims_rejects_invalid_or_unsafe_frame_specs(spec):
         render3d.parse_anims(spec)
 
 
-def test_render_passes_a_timeout_and_removes_its_temporary_config(monkeypatch, tmp_path):
+def test_render_passes_a_timeout_and_removes_its_temporary_config(monkeypatch, tmp_path, capsys):
     seen = {}
 
     def run(cmd, **kwargs):
@@ -95,6 +95,8 @@ def test_render_passes_a_timeout_and_removes_its_temporary_config(monkeypatch, t
     assert seen["kwargs"]["timeout"] == 12
     assert seen["cfg"]["glb"].endswith("model.glb")
     assert not seen["config"].exists()
+    # Default: one idle frame × 16 AoE2 headings × no shadow pass.
+    assert "rendering 16 images" in capsys.readouterr().out
 
 
 def test_render_timeout_is_a_message_and_still_removes_its_config(monkeypatch, tmp_path, capsys):

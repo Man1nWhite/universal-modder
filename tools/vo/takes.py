@@ -126,39 +126,89 @@ def load_slot_events(path: Path | None = None) -> dict[str, list[str]]:
     """slot -> the PD2 bark event names that slot's clip answers.
 
     Read from the ledgers' slot-level `slot_event_ids` column (the retired
-    `shared/slots.csv`'s `event_ids`). The first value for a slot wins across the
-    ledgers; the ledgers carry the same slot set so they always agree. Rows from the
-    mission bank are skipped: it is dealt by numeric id and routes nothing, so since
-    D162 its reference lines carry a position's name (a turret shout is `mark.turret`,
-    an incursion is `assault.incoming`) with no events of their own, and a mission-bank
-    row must never be what a shared slot's redirect list is read from.
+    `shared/slots.csv`'s `event_ids`). Hila's regular-bank map is authoritative for
+    shared slots, including an intentionally empty map. A Hoxton-only direct callout
+    may have retained take rows whose `slot_event_ids` cell is blank; for those rows
+    the populated slot map, or the direct take's `event_ids` when no slot map exists,
+    is the answer. Thus a blank first row cannot hide a later callout route, while a
+    local ID alias cannot overwrite Hila's canonical map.
+
+    Rows from the mission bank are skipped: it is dealt by numeric id and routes
+    nothing, so since D162 its reference lines carry a position's name (a turret shout
+    is `mark.turret`, an incursion is `assault.incoming`) with no events of their own,
+    and a mission-bank row must never be what a shared slot's redirect list is read
+    from.
 
     The ids are what PD2 actually posts (`PlayerSound:say(name)`), not the numeric
     voice-line ids of the cut tables: `<Sounds>` matches on the posted id, and the
     heister is chosen by the `robber` switch.
     """
-    if path is not None:
-        paths = [path]
-    else:
-        paths = [p for p in LEDGERS if p.is_file()]
-    # shared slots = the HILA ledger's `regular_vox` bank categories (the retired
-    # shared/slots.csv's 85 rows): mission slots, BeardLib callout groups and Sydney's
-    # free-text categories are not shared bark slots and must not leak into this table.
-    shared: set[str] = set()
+    paths = [path] if path is not None else [p for p in LEDGERS if p.is_file()]
+    rows: list[dict[str, str]] = []
     for ledger_path in paths:
         with ledger_path.open(newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                if row.get("bank") == "regular_vox" and row.get("category"):
-                    shared.add(row["category"])
+            rows.extend(csv.DictReader(f))
+
+    # Keep the ledger's slot order, but select each slot's source explicitly rather
+    # than letting whichever heister happens to occur first win. Mission-bank rows
+    # are reference/ID assignments, not shared redirect definitions (D162).
+    regular = [r for r in rows if r.get("bank") == "regular_vox" and (r.get("category") or "")]
+    hila_slots = {r["category"] for r in regular if r.get("heister") == "Hila"}
+    # A Hoxton-only `mission.*` category is a named mission position, not a shared
+    # bark redirect (D160/D162). Direct `callout.*` groups, on the other hand, do
+    # route by their own event and must remain visible to this reader.
+    shared = list(dict.fromkeys(r["category"] for r in regular
+                                if not r["category"].startswith("mission.")
+                                or r["category"] in hila_slots))
+
+    def events(row: dict[str, str], column: str = "slot_event_ids") -> list[str]:
+        return [e for e in (row.get(column) or "").split("|") if e]
+
+    def populated(candidates: list[dict[str, str]]) -> list[str] | None:
+        for row in candidates:
+            value = events(row)
+            if value:
+                return value
+        return None
+
     out: dict[str, list[str]] = {}
-    for ledger_path in paths:
-        with ledger_path.open(newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                slot = row.get("category") or ""
-                if row.get("bank") == "robbers_mission_gen":
-                    continue  # id-dealt, routes nothing (D162)
-                if not slot or slot in out or slot not in shared:
-                    continue  # first row wins; the ledgers share the slot set
-                events = [e for e in (row.get("slot_event_ids") or "").split("|") if e]
-                out[slot] = events  # an empty event list is still the slot's answer
+    for slot in shared:
+        candidates = [r for r in regular if r["category"] == slot]
+        hila = [r for r in candidates if r.get("heister") == "Hila"]
+        if hila:
+            # An all-empty Hila map is a deliberate event-less slot, not a reason to
+            # borrow another heister's aliases. Prefer a populated map only when the
+            # authoritative ledger itself has one.
+            out[slot] = populated(hila) or []
+            continue
+
+        hoxton = [r for r in candidates if r.get("heister") == "Hoxton"]
+        if hoxton:
+            take_rows = [r for r in hoxton if r.get("kind") in {"slot", "callout"}]
+            if take_rows:
+                # Take rows describe the direct callout route. Never let an ID-row
+                # alias override them merely because the take's slot map is blank.
+                value = populated(take_rows)
+                if value is not None:
+                    out[slot] = value
+                else:
+                    # Direct callouts historically left slot_event_ids blank on
+                    # every take row; their event_ids are the actual group route.
+                    out[slot] = next((events(r, "event_ids") for r in take_rows
+                                      if events(r, "event_ids")), [])
+            else:
+                # With no retained take row, a regular-bank ID slot map is the
+                # only available reference. Raw per-ID event_ids still do not
+                # become a canonical route, and mission-bank rows never enter here.
+                out[slot] = populated(hoxton) or []
+            continue
+
+        # Custom/single-heister ledgers use the same populated-map rule. An empty
+        # map remains empty unless a direct take explicitly supplies its route.
+        value = populated(candidates)
+        if value is not None:
+            out[slot] = value
+        else:
+            takes = [r for r in candidates if r.get("kind") in {"slot", "callout"}]
+            out[slot] = events(takes[0], "event_ids") if takes else []
     return out

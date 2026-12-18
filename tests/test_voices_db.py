@@ -141,7 +141,39 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
     # "ambiguous"/"unclassified upstream" prose that named the flags is gone
     assert tags["read_from_line"] == 195
     assert tags["not_read"] == 12
-    assert sum(1 for row in rows if not row["review"]) == 3463
+    assert tags["id_absent"] == 288
+    assert tags["ear_check"] == 129
+    # D170 added two explicit bank-absence reviews; the other three computer rows
+    # retain their existing review state.
+    assert sum(1 for row in rows if not row["review"]) == 3461
+
+
+def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
+    """The direct v24 take route must not erase conflicting numeric-ID provenance."""
+    rows = _rows()
+    by_id = {row["stream_id"]: row for row in rows if row["heister"] == "Hoxton"}
+    expected = {
+        "14838561": ("p08|p09", "v24", "id_absent"),
+        "132611538": ("p08|p09", "v24", ""),
+        "199619767": ("p08|p09", "p08|p09", "ear_check,id_absent"),
+        "238171104": ("v24", "v24", "id_absent"),
+        "336667434": ("v24", "v24", "events_never_fire"),
+    }
+    for stream_id, (event_ids, slot_event_ids, review) in expected.items():
+        row = by_id[stream_id]
+        assert (row["category"], row["event_ids"], row["slot_event_ids"], row["review"]) == (
+            "callout.computer_done", event_ids, slot_event_ids, review)
+    assert "community sheet: Hoxton" in by_id["14838561"]["notes"]
+    assert "community sheet: Hoxton" in by_id["132611538"]["notes"]
+    assert "occurrence only, not a semantic HIRC verification" in by_id["132611538"]["notes"]
+    assert "community sheet row is blank" in by_id["199619767"]["notes"]
+    assert "legacy p08|p09 mapping retained pending primary evidence" in by_id["199619767"]["notes"]
+    assert "community Sound-files sheet row is blank" in by_id["238171104"]["notes"]
+    assert "community Sound-files sheet row is blank" in by_id["336667434"]["notes"]
+    direct_takes = [row for row in rows if row["heister"] == "Hoxton"
+                    and row["category"] == "callout.computer_done"
+                    and row["kind"] == "callout"]
+    assert direct_takes and all(row["event_ids"] == "v24" for row in direct_takes)
 
 
 def test_source_names_the_one_file_the_row_comes_from():

@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import cast
 
 from um.common import die, parse_size, safe_component, text_utf8
 
@@ -117,7 +118,10 @@ def render(glb: str, out_dir: str, preset: str = "aoe2", canvas="200", length: f
         except (TypeError, ValueError):
             config_path.unlink(missing_ok=True)
             raise
-    n = sum(a["frames"] for a in cfg["anims"].values()) * cam["headings"] * (2 if shadows else 1)
+    # The validation above establishes integer frames/headings; cast only for mypy,
+    # and use the validated local mapping rather than the heterogeneous JSON cfg.
+    n = (sum(cast(int, a["frames"]) for a in animations.values())
+         * cast(int, cam["headings"]) * (2 if shadows else 1))
     print(f"rendering {n} images with Blender ({engine}, {samples} samples) -> {out}")
     try:
         try:

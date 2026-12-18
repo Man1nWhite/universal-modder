@@ -300,7 +300,33 @@ added `taunt` (the sheet's `g90`) and `celebrate` (`found_item` was retired in D
 `mission_got_one` and `mission_found_another`). `tools/fill_unclassified.py --check` re-derives the
 reading, and `intent_audit.md` prints the rule and the leftover reason for every line: 195 rows read,
 12 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
-per-slot reading of every take against its event.
+per-slot reading of every take against its event. Its 16 columns separate **canonical routes** from
+**numeric-ID provenance**: `event_ids` contains slot/take routes and declared mission stand-ins;
+`id_event_ids` plus `id_event_provenance` retain raw ID links, exceptional ID slot maps, review state,
+and the explicit `linked:` never-fire notes without turning them into additional triggers. A raw
+per-ID `event_ids` value may overlap a canonical route; canonical ID `slot_event_ids` are excluded
+from raw `slot-map` labels separately, while noncanonical maps remain visible. Never-fire is scoped
+to each `(linked:)` clause, not a neighboring `(bank:)` clause. Rust direct `char_rust` callout rows
+are BeardLib routes read by `beardlib.py`, not aliases in the shared regular-bank loader; their
+reviewed routes are `callout.breach`/`v14`, `callout.find_target`/`v39`, `callout.key_pickup`/`v11`,
+`callout.next_objective`/`v09`, `mission.got_all`/`p28|v22`, `mission.greeting`/`v56`, and
+`mission.murkies`/`v50`. Pack-take columns contain actual `slot`/`callout` rows only. Token-only
+positions use `reference_lines` for non-pack evidence, and Sydney's fine
+unit/throwable/exact-name labels filter `sydney_same_intent`;
+broad token comparisons are reference evidence, not routes. The current 162-position table has 85
+Hila, 48 Hila-mission, 94 Hoxton-take, 99 Rust-take, 134 Sydney-comparison, and six token-only
+reference cells; 144 positions name an event. `python3 tools/audit_intents.py --check` checks both
+the CSV and its generated Markdown summary (D170).
+
+**Computer-done ID evidence (D170).** The direct Hoxton `callout.computer_done` takes independently
+carry `v24` (“The Computer is done”). Sheet rows support `14838561` and `132611538`; their legacy
+`p08|p09` per-ID cells remain provenance while their sheet-supported slot metadata is `v24`; the
+direct takes supply the canonical route. `199619767` has a blank sheet row, no raw bank occurrence,
+and only an ASR draft, so its legacy `p08|p09` mapping remains
+`ear_check,id_absent` pending primary evidence. `238171104` has a blank sheet row/no raw occurrence
+and retains `v24` with `id_absent`; `336667434` has a blank sheet row and a raw occurrence in
+`robbers_mission_gen.bnk`, with `d01x_sin|d02x_sin` retained as never-fire provenance. These raw
+little-endian ID scans are occurrence checks, not semantic HIRC verification or fresh listening.
 
 **`verdict`** — the Whisper reading of the row's take: `MATCH`, `CONTAINS`, `HOMOPHONE`, `PARTIAL`,
 `DIFFERS`, `NO-SPEECH`, `TRANSCRIBED-INTENT`, `TRANSCRIBED-NEW`, blank when the row deals no take.
@@ -318,11 +344,11 @@ round-robin in the stream manifest's id order (ids ordered lexically by decimal 
 are named `<slot>.<take_index>.<text>.mp3`; files no row cites are `unmapped.<original>`.
 
 **`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
-itself states, never a judgement it invents. 3,054 rows carry at least one; 3,463 carry none, which
+itself states, never a judgement it invents. 3,056 rows carry at least one; 3,461 carry none, which
 is the normal case. `source_conflict` 981 (a `notes` take the row's `takes_note` does not cite),
-`events_never_fire` 582, `mission_not_built` 394, `id_absent` 286, `left_vanilla_intentional` 234,
+`events_never_fire` 582, `mission_not_built` 394, `id_absent` 288, `left_vanilla_intentional` 234,
 `no_take` 211, `read_from_line` 195 (D165/D166: the row's intent is a line reading),
-`short_clip_asr` 149, `slot_redirect` 147, `ear_check` 128, `ear_verified` 80,
+`short_clip_asr` 149, `slot_redirect` 147, `ear_check` 129, `ear_verified` 80,
 `no_numeric_id` 31, `take_reused` 25, `classified_by_vanilla_line` 22, `no_event` 19,
 `not_read` 12 (D165/D166: a leftover, with its reason in `notes`), `not_in_docx` 9,
 `bonnie_bodhi` 4, `heard_in_game` 4,
