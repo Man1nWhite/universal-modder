@@ -32,12 +32,13 @@ HOMOPHONES: dict[str, dict[str, str]] = {
         "chopla": "chopper", "bane": "bain",
         "lost": "last",
         "chikot": "keycard", "keycard": "keycard",
-        "arribus": "arivus",
+        "arribus": "arivus", "aribis": "arivus",
+        "gerrelt": "geralt",
     },
     "ru": {
         # the transcribers' spellings of words the takes say correctly
-        "свод": "swat", "свата": "swat",
-        "считавик": "щитовик", "щитавик": "щитовик", "шитовик": "щитовик",
+        "свод": "swat", "свата": "swat", "свад": "swat",
+        "считовик": "щитовик", "считавик": "щитовик", "щитавик": "щитовик", "шитовик": "щитовик",
         "считу": "щиту", "щиту": "щиту",
         "изда": "пизда",
         "гас": "газ",
@@ -51,6 +52,15 @@ HOMOPHONES: dict[str, dict[str, str]] = {
         "застарим": "заставим",
         "вяжу": "вижу",
         "жило": "живо",
+        "нарочники": "наручники",
+        "халлера": "холера", "халера": "холера",
+        "платва": "плотва",
+        "кипишой": "кипишуй",
+        "заклинила": "заклинило",
+        "чевокашники": "чвкашники",
+        "майомники": "наемники",
+        "снайкера": "снайпера",
+        "готово": "готова",
     },
 }
 
@@ -97,6 +107,7 @@ PHRASES: dict[str, dict[str, str]] = {
         "taking a loot": "taking our loot",
         "get the key card": "get the keycard",
         "going to": "gonna",          # ASR expands the contraction; the take says "gonna"
+        "thot ass is down": "fat ass is down",  # ADPCM stream mishearing; raw MP3 reads "FAT ASS IS DOWN!"
     },
     "ru": {
         "стой тот": "стой тут",

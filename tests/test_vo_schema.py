@@ -164,9 +164,9 @@ def test_archive_provenance_is_carried_on_every_row():
         "Hila.7z": 1089,
         "references/voice/Miranda": 67,
         "Rust.7z": 1315,
-        "references/voice/Geralt": 199,
+        "references/voice/Geralt": 197,
         "Sydney.7z": 1310,
-        "references/voice/Arivus": 186,
+        "references/voice/Arivus": 211,
     }
 
 
@@ -185,9 +185,6 @@ def _assert_core_takes(rows: list[dict[str, str]], label: str) -> None:
             assert len(takes.parse_splits(r["splits"])) >= 2
         else:
             assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        if label == "hila" and r["whisper_note"] == "Pending transcription; review by ear":
-            assert r["clip_text"] and not r["verdict"] and not r["whisper_transcript"]
-            continue
         _assert_whisper_columns(r, f"{label}:{r['slot']}#{r['take_index']}")
     return t1_by_slot
 

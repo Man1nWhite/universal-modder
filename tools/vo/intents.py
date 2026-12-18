@@ -16,7 +16,7 @@
   reason. (`unclassified` was the answer to every such row from D161 until that pass.)
 
 The list is closed on purpose: `tests/test_intent_vocabulary.py` and `tests/test_intent_readings.py`
-pin it, so a new slot cannot quietly invent a 35th spelling, and a new reading cannot invent a token.
+pin it, so a new slot cannot quietly invent a 34th spelling, and a new reading cannot invent a token.
 """
 from __future__ import annotations
 
@@ -34,8 +34,6 @@ INTENTS: dict[str, str] = {
     "curse": "Frustration at a setback",
     "deploy_equip": "Dropping or deploying equipment",
     "downed_help": "Asking for a revive or backup while down, or telling the crew what to do",
-    "found_item": "Announcing one of the objective items the crew was sent to find "
-                  "(`Here's one`) — the v05/v06 find family, neither take claimed",
     "inspire": "Urging the crew on — move, hurry, or keep fighting",
     "inspire_revive": "The Inspire surge on a downed teammate: get up, or hold on",
     "intimidate_civilian": "Ordering civilians to stay down, move or talk",
@@ -203,7 +201,6 @@ MISSION_GLOSS: dict[str, str] = {
     "mission_get_out": "We have to get out",
     "mission_find_him": "Find him",
     "mission_find_target": "Find the mark / the target",
-    "mission_question": "An open question bark with no slot of its own",
 }
 
 #: the crew and NPCs Sydney can call by name; such a category means "call that teammate"
@@ -393,7 +390,7 @@ SYDNEY_MISSION_INTENTS: dict[str, str] = {
     "find objective": "mission_search",
     "find objective character": "mission_search",
     "find objective item": "mission_search",
-    "wick hostages on bank job": "mission_question",  # "What is that smell?" (see mission.smell)
+    "wick hostages on bank job": "mission_smell",  # "What is that fucking smell?" / "bloody stench" (v53)
 }
 
 #: stems that are a pointer to another row rather than an intent

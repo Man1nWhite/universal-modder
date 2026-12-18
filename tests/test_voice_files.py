@@ -23,7 +23,7 @@ FOLDERS = {
 }
 
 #: the unpacked sets, one folder per character (pinned by the extraction census)
-FILE_COUNTS = {"Geralt": 189, "Miranda": 262, "Arivus": 294}
+FILE_COUNTS = {"Geralt": 189, "Miranda": 263, "Arivus": 292}
 
 
 def _rows(heister: str) -> list[dict[str, str]]:

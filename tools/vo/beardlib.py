@@ -134,11 +134,52 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                 ]
             )
 
-    main_xml = cfg.render_main_xml(takes)
+        silence_events = tuple(sorted(set(cfg.silence_events)))
+        silence_sid = ""
+        silence_ogg_name = ""
+        if silence_events:
+            silence_sid = cfg.silence_sound_id or f"{cfg.name}_silence"
+            silence_ogg_name = "silence.ogg"
+            silence_path = tmp / silence_ogg_name
+            silence_bytes = clips.encode_vorbis_deterministic(
+                bytes(cfg.silence_frames * 2), silence_path, ff, rate=SAMPLE_RATE,
+            )
+            rel_silence = f"voicelines/{silence_ogg_name}"
+            files_to_pack[f"{cfg.mod_folder}/{rel_silence}"] = silence_bytes
+            sil_dur = cfg.silence_frames / SAMPLE_RATE
+            manifest_rows.append(
+                [
+                    "",
+                    "silence",
+                    "1",
+                    silence_sid,
+                    silence_sid,
+                    rel_silence,
+                    "",
+                    "0.000",
+                    f"{sil_dur:.3f}",
+                    f"{sil_dur:.3f}",
+                    "+0.00",
+                    "(silence)",
+                    "|".join(silence_events),
+                    cfg.prefix,
+                ]
+            )
+
+    if silence_events:
+        main_xml = cfg.render_main_xml(
+            takes,
+            silence_sound_id=silence_sid,
+            silence_ogg=silence_ogg_name,
+            silence_events=silence_events,
+        )
+    else:
+        main_xml = cfg.render_main_xml(takes)
     num_clips = len(takes)
     num_slots = len({r["slot"] for r in takes if r["kind"] == "slot"})
     num_intents = len({r["slot"] for r in takes})
     num_events = len({ev for r in takes for ev in r["event_ids"].split("|") if ev})
+    num_silence_events = len(silence_events)
 
     csv_buf = io.StringIO()
     csv.writer(csv_buf, lineterminator="\n").writerows(manifest_rows)
@@ -157,10 +198,11 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         ((arcname, files_to_pack[arcname]) for arcname in sorted(files_to_pack)), stamp=cfg.zip_epoch))
 
     write_pack_checksum(out_zip, ROOT)
+    sil_msg = f" + {num_silence_events} silenced via {silence_ogg_name}" if num_silence_events else ""
     print(
         f"wrote {out_zip} ({out_zip.stat().st_size:,} bytes: {num_clips} OGG clips, "
         f"{num_slots} slots + {num_intents - num_slots} callouts, "
-        f"{num_events} redirected events on {cfg.prefix})"
+        f"{num_events} redirected events{sil_msg} on {cfg.prefix})"
     )
     return {
         "out": out_zip,
@@ -168,5 +210,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         "slots": num_slots,
         "intents": num_intents,
         "events": num_events,
+        "silence_events": num_silence_events,
         "bytes": out_zip.stat().st_size,
     }

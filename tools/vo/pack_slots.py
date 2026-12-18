@@ -99,12 +99,6 @@ EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {
         ("drop.body", "drop.body.1.Мешки-тут!.mp3"):
             "shout at stealth: drop.body (s13) left vanilla",
     },
-    "arivus_hoxton": {
-        ("drop.body", "drop.body.1.мешки-здесь.mp3"):
-            "shout at stealth: drop.body (s13) left vanilla",
-        ("drop.body", "drop.body.2.мешки-здесь(1).mp3"):
-            "shout at stealth: drop.body (s13) left vanilla",
-    },
 }
 
 

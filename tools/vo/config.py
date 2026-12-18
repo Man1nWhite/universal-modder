@@ -47,6 +47,8 @@ class StreamMod:
     beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
     extra_banks: tuple[ExtraStreamBank, ...] = ()  # auxiliary `.stream` banks (e.g. robbers_mission_gen)
     language: str = "en"                        # spoken language of the mod's takes for Whisper ASR
+    silence_unvoiced: bool = False              # emit tiny silent `.stream` stubs for unvoiced IDs (D168)
+    silence_frames: int = 2048                  # mono 44.1 kHz frames per silent stub (multiple of 64)
 
 
 @dataclass(frozen=True)
@@ -65,9 +67,12 @@ class BeardlibMod:
     manifest_name: str           # the in-pack build manifest
     zip_epoch: tuple[int, ...]   # pinned ZipInfo date for byte-stable packs
     target_peak_dbfs: float      # take-to-take level match target
-    render_main_xml: Callable    # (takes) -> str
+    render_main_xml: Callable    # (takes, **silence) -> str
     render_mod_txt: Callable     # (num_clips, num_intents, num_events) -> str
     render_readme: Callable      # (num_clips, num_slots, num_events) -> str
     render_lua: Callable         # () -> the XAudio lifecycle fix hook
     language: str = "en"         # spoken language of the mod's takes for Whisper ASR
     afilter: str = ""            # optional ffmpeg -af filter before peak normalization (e.g. compressor)
+    silence_events: tuple[str, ...] = ()        # safe unvoiced event_ids redirected to `silence.ogg` (D168)
+    silence_sound_id: str = ""                  # `<sound id="...">` for the shared silent OGG
+    silence_frames: int = 2048                  # mono 44.1 kHz frames for `silence.ogg`

@@ -44,8 +44,8 @@ EXPECT = {
         "streams": 860,
         "extra_streams": 202,
         "pools": {"ack.copy": 3, "ammo.low": 2,
-                  "assault.retreat": 5,
-                  "kill.cloaker": 2, "kill.dozer": 3, "kill.sniper": 2,
+                  "assault.ready": 2, "assault.retreat": 5,
+                  "kill.cloaker": 2, "kill.dozer": 4, "kill.shield": 2, "kill.sniper": 2,
                   "call_teammate.rust": 2, "civ.dontmove": 2,
                   "call_teammate.hey_you": 2, "call_teammate.hoxton": 3, "caution.watch": 3, "civ.down": 5,
                   "civ.talk": 2, "civ.ties": 3, "cop.hands": 2, "curse.shit": 2, "hurt.hit": 2,
@@ -68,25 +68,27 @@ EXPECT = {
         "two_slot": 0,
         "vorbis": 0,
         "removed_ids": 0,
-        "vanilla_ids": 262,
-        "streams": 1288,
-        "extra_streams": 199,
+        "vanilla_ids": 381,
+        "streams": 1169,
+        "extra_streams": 304,
+        "silent_streams": 549,
         "pools": {
-            "ack.copy": 3, "ammo.low": 3, "assault.incoming": 4,
+            "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
             "assault.ready": 2, "assault.retreat": 2,
             "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-            "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
+            "caution.watch": 2,
+            "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2, "civ.watch": 2,
             "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
-            "curse.slow": 2, "drop.ammo": 3, "drop.medic": 2,
+            "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
             "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
             "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
-            "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3, "loot.secured": 2,
+            "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
             "mark.camera": 4, "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2,
             "mark.medic": 2, "mark.taser": 3, "mark.turret": 4,
-            "move.down": 2, "move.generic": 2, "move.go": 3, "move.hold": 2,
+            "move.down": 2, "move.generic": 2, "move.hold": 2,
             "move.in": 2, "move.left": 2, "move.right": 2, "move.this_way": 2,
             "move.up": 2, "pager.clear": 4, "revived.thanks": 3, "spot.place": 5,
-            "tech.drill_jam": 2, "tech.drilling": 2, "win.generic": 3,
+            "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
         },
     },
 }
@@ -288,11 +290,17 @@ def test_the_pack_holds_one_stream_per_id_except_the_vorbis_removed_and_vanilla_
         names = z.namelist()
     folder = f"{cfg.install}/{cfg.bank}"
     streams = [n for n in names if n.startswith(folder)]
-    assert {Path(n).stem for n in streams} == ids - vorbis - removed_ids - vanilla_ids
-    assert all(n.endswith(".stream") for n in streams), "the bank holds nothing else"
-    skipped = vorbis | removed_ids | vanilla_ids
-    assert len(streams) == len(ids) - len(skipped)
-    assert len(streams) == EXPECT[mod]["streams"]
+    if cfg.silence_unvoiced:
+        assert {Path(n).stem for n in streams} == ids - vorbis
+        assert all(n.endswith(".stream") for n in streams), "the bank holds nothing else"
+        assert len(streams) == len(ids) - len(vorbis)
+        assert len(ids - vorbis - removed_ids - vanilla_ids) == EXPECT[mod]["streams"]
+    else:
+        assert {Path(n).stem for n in streams} == ids - vorbis - removed_ids - vanilla_ids
+        assert all(n.endswith(".stream") for n in streams), "the bank holds nothing else"
+        skipped = vorbis | removed_ids | vanilla_ids
+        assert len(streams) == len(ids) - len(skipped)
+        assert len(streams) == EXPECT[mod]["streams"]
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -305,8 +313,12 @@ def test_the_removed_ids_are_recorded_in_the_manifest_with_the_reason(mod):
     removed_rows = [r for r in rows if r["slot"] in removed]
     assert len(removed_rows) == EXPECT[mod]["removed_ids"]
     for r in removed_rows:
-        assert r["skipped"] == cfg.removed_note, r
-        assert r["stream_bytes"] == "0" and r["frames"] == "0", r
+        if cfg.silence_unvoiced:
+            assert r["skipped"] == f"silenced: {cfg.removed_note}", r
+            assert r["frames"] == str(cfg.silence_frames) and int(r["stream_bytes"]) > 0, r
+        else:
+            assert r["skipped"] == cfg.removed_note, r
+            assert r["stream_bytes"] == "0" and r["frames"] == "0", r
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -319,8 +331,13 @@ def test_the_vanilla_ids_are_recorded_in_the_manifest_with_the_reason(mod):
     vanilla_rows = [r for r in rows if r[cfg.id_column] in vanilla]
     assert len(vanilla_rows) == len(vanilla), "every vanilla id reaches the manifest"
     for r in vanilla_rows:
-        assert r["skipped"] == f"{cfg.vanilla_note}: {vanilla[r[cfg.id_column]]}", r
-        assert r["stream_bytes"] == "0" and r["frames"] == "0", r
+        if cfg.silence_unvoiced:
+            assert r["skipped"] == f"silenced: {cfg.vanilla_note}: {vanilla[r[cfg.id_column]]}", r
+            assert r["cut_line"] == "(silence)"
+            assert r["frames"] == str(cfg.silence_frames) and int(r["stream_bytes"]) > 0, r
+        else:
+            assert r["skipped"] == f"{cfg.vanilla_note}: {vanilla[r[cfg.id_column]]}", r
+            assert r["stream_bytes"] == "0" and r["frames"] == "0", r
         # the id takes no take: the slot's round-robin only counts the ids it writes
         assert r["take_index"] == "" and r["source_ogg"] == "", r
 
@@ -353,7 +370,8 @@ def test_the_manifest_in_the_pack_agrees_with_what_is_in_it(mod):
     assert [r[cfg.id_column] for r in rows] == [i for i, _s, _a in stream.load_ids(cfg)]
     for row in rows:
         written = row[cfg.id_column] in streams
-        assert written == (not row["skipped"]), row
+        expect_written = (not row["skipped"]) or (cfg.silence_unvoiced and row["skipped"].startswith("silenced:"))
+        assert written == expect_written, row
         if written:
             assert streams[row[cfg.id_column]] == int(row["stream_bytes"]), row
             assert int(row["frames"]) % wwise_ima.FRAMES == 0, row
@@ -399,7 +417,7 @@ def test_the_stream_pack_carries_its_own_map(mod):
     for eb in cfg.extra_banks:
         assert any(n.endswith(eb.manifest_name) for n in names), eb.manifest_name
     streams = [n for n in names if n.endswith(".stream")]
-    want = EXPECT[mod]["streams"] + EXPECT[mod].get("extra_streams", 0)
+    want = EXPECT[mod]["streams"] + EXPECT[mod].get("extra_streams", 0) + EXPECT[mod].get("silent_streams", 0)
     assert len(streams) == want, len(streams)
 
 

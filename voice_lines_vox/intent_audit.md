@@ -22,21 +22,22 @@ gives that event — not against the slot's name and not against English vocabul
 - **Collapsed events were split** (D147): drill-done vs job-done vs hack-done, found-it vs
   found-another, keycard found/picked/needed, search vs search-the-place vs find-him.
   **Every bank is read, not only the first** (D159): Hila's mission bank is a second
-  recording of `49` positions, and reading only `regular_vox` left every one of
+  recording of `48` positions, and reading only `regular_vox` left every one of
   them with no line at all — as it did Arivus's Hoxton takes (`hoxton_takes`, one line per
   take, not the id rows' pools) and Sydney's wording on the same token
   (`sydney_same_intent`, first six lines and a count).
 - **A mission position is named, not routed** (D160). The sheet gives no event for the
   mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done` and
-  26 more read as event-less for no better reason than that;
+  27 more read as event-less for no better reason than that;
   each now carries the vanilla event it stands in for (`v10`, `v27`, `v23`, the SWAT van's
   own `p42`). That is a correspondence, not a route: nothing redirects these slots by
   event, and a position stays blank rather than guessed when the sheet has no event that
   means the same thing.
 - **Every declared intent has a position** (D163): the tokens no pack slot carries are
   Sydney's alone — `assault_advice`, `assault_start`, `mission_civ_sit`, `mission_comp_jam`,
-  `mission_drill_jam`, `mission_explosion`, `mission_hero_chopper`, `mission_question` — plus
-  `taunt`, `celebrate` and `found_item`, which the line readings needed (D165), plus
+  `mission_drill_jam`, `mission_explosion`, `mission_hero_chopper` (`mission_question`
+  retired after moving Sydney's two smell lines to `mission_smell`) — plus
+  `taunt` and `celebrate`, which the line readings needed (D165; `found_item` retired in D166), plus
   `unclassified`. A token with no row is a hole a reader cannot see, so each has one, with
   its takes attached by intent.
 
@@ -49,36 +50,39 @@ was for. The English line says plenty — `Here's one!`, `Shit's stuck.`, `We're
 line says what the take *does*, never which slot it sits in. No substring matches, no
 keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 
-- `194` rows carry a reading (`review` tag `read_from_line`), in
-  `23` tokens:
+- `195` rows carry a reading (`review` tag `read_from_line`), in
+  `26` tokens:
 
 | token | rows | why the line is read this way |
 | --- | --- | --- |
 | `taunt` | 62 | addressed at the enemy or the crew — goading, insult, bravado. The reference sheet has the event for it: `g90 - Taunt (Only when Heist has gone Loud, otherwise blank)` |
 | `curse` | 31 | frustration, pain or fear at a setback — the token's own gloss, and the sheet's `g29 FUCK!` and `g60 SHIT!` are the events behind it |
 | `celebrate` | 23 | a shout of triumph at the crew's own success with nobody addressed — a kill, a save, a lucky break. `victory` is the heist-end line, so a mid-heist cheer needed its own token |
-| `squad_move` | 11 | directing the crew's movement — `jump` is the sheet's `g20 - Jump Down`, and the rest are the `g13 Let's Go` family |
+| `squad_move` | 12 | directing the crew's movement — `jump` is the sheet's `g20 - Jump Down`, `Who's watching the flanks?` cites `p26 - Cover their flanks` (D166), and the rest are the `g13 Let's Go` family |
 | `inspire` | 10 | urging the crew on — hurry, keep going: the sheet's `g09 Hurry` / `g18 Move (Inspire go faster)` are the same job |
-| `found_item` | 9 | announcing one of the objective items the crew was sent to find. The sheet's `v05 Found one, Got one` and `v06 Found another one` are one callout family and the line cannot say which take of the pair it is, so the token names the family and claims neither |
 | `objective_tech` | 9 | reporting on the objective hardware — the token covers drill, hack and computer "mounted, jammed, fixed or done", and these lines say jammed (`d01x_sin`, `d03_plu`) |
 | `acknowledge` | 7 | confirming an order — `ack.copy` / `Confirmation` are the slots that say it |
-| `caution` | 7 | a warning that danger is near or about to go off — the token's gloss, and the sheet's `f42_any Look Out!` / `f45x_any Watch out!` events |
+| `mission_got_one` | 6 | announcing one of the objective items found — the sheet's `v05 Found one, Got one`, matching `mission.got_one` (D166; split from retired `found_item`) |
+| `caution` | 5 | a warning that danger is near or about to go off — the token's gloss, and the sheet's `f42_any Look Out!` / `f45x_any Watch out!` events |
 | `mission_engage` | 4 | an order to open fire on something — the sheet's `g23 - Shoot em!`; `mission.engage` is the position for it, and none of these ids carries that slot |
 | `mission_what_now` | 4 | asking what happens now — the sheet's `v36 - Fuck! Now what?` |
+| `mission_found_another` | 3 | announcing another objective item found — the sheet's `v06 Found another one, Found one more`, matching `callout.found_another` (D166; split from retired `found_item`) |
 | `mission_loot_move` | 3 | an order to grab the loot — the sheet's `v51` family, `mission.grab_loot` / `callout.loot_move` |
 | `mission_bain` | 2 | calling Bain — `callout.bain` / `v35 - Bain!?` |
 | `mission_next_obj` | 2 | asking for the next objective — `v09 C'mon onto the next objective` |
 | `spot_comment` | 2 | a bare point at something seen ("There!", "What's that?"). `spot_comment` is the generic spot; the specific targets (`There he is`, `There it is`) are mission positions and no such id carries one |
 | `assault_end` | 1 | the wave is over — "pushed them back" is what `p24 Alright, back to work (Police assault over)` says in the same breath, and `assault.retreat` is the slot |
 | `downed_help` | 1 | asking for a hand while down — `downed.need_help` |
+| `mission_arrived` | 1 | an objective or escape vehicle arriving — the sheet's `v20 It's here, It has Arrived`, matching `mission.arrived` (D166; moved from `caution`) |
 | `mission_cleared` | 1 | `mission.oneoff_cleared` — the area is clear after a fight |
 | `mission_enough` | 1 | asking whether the crew has enough — `callout.enough` |
 | `mission_entered` | 1 | `v03 - We're in, We're Through`: the line is the event's own text |
+| `mission_explosion` | 1 | warning of an imminent objective blast — matching Sydney's `Objective Explosion` line of the same wording (D166; moved from `caution`) |
 | `mission_get_out` | 1 | `Get out.` is the escape order — `callout.exit` / `g07 We gotta get out` |
 | `mission_loot_stolen` | 1 | the sheet's own `p31 - Cops are stealing our loot`, and `mission.stealing_loot` is its position |
 | `mission_search` | 1 | `v44 Keep looking` / `callout.keep_looking` is the position the line answers |
 
-- `13` rows stay `unclassified` (`review` tag `not_read`), and each says why
+- `12` rows stay `unclassified` (`review` tag `not_read`), and each says why
   in its own `notes` cell — a garbled line, a one-word question with no object, a `use this`
   that never names the thing. A leftover is read and rejected, not skipped:
 
@@ -96,28 +100,28 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 | The bastard lot fucking grand. | 1 | garbled: no parseable meaning in Whisper or the sheet |
 | Towers? | 1 | a one-word question about a place; the sniper slots are `mark_special` and this line names no unit |
 | Who's got some? | 1 | a question with no object (some of what: ammo, bags, bodies?) |
-| Who's watching the flanks? | 1 | asks who covers the flanks: the vocabulary has no role-assignment token |
 
 ## The numbers
 
-- `164` positions read: `69` voiced by **both** Miranda and Geralt,
-  `49` by Miranda's mission bank, `85` by Arivus over Hoxton,
-  `134` by Sydney on the same token, `12` token-only (D163).
-- `138` name a sheet event, `28` of them a
-  mission position's stand-in (D160). `26` carry none:
-  `12` token-only, the positions
-  where the sheet has no event meaning the same thing (`mission.got_one` "Got one!",
-  `mission.arrived` against v26's `callout.escape`, `mission.oneoff_get_keycard` against
-  v11's pickup), and `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing
+- `162` positions read: `69` voiced by **both** Miranda and Geralt,
+  `48` by Miranda's mission bank, `98` by Arivus over Hoxton,
+  `136` by Sydney on the same token, `10` token-only (D163).
+- `144` name a sheet event, `30` of them a
+  mission position's stand-in (D160/D166) and `2` a token-only stand-in
+  (D166). `18` carry none:
+  `8` token-only, the positions
+  where the sheet has no event meaning the same thing (`mission.oneoff_get_keycard` against
+  v11's pickup, `mission.back_to_work` against p24's `assault.retreat`), and
+  `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing
   is invented to fill those.
-- `194` of the table's 6,494 rows answer no slot at all and are read off their
-  line; `13` say why they cannot be read (D165).
-- `130` slots `match` with nothing to add; `34` carry a
+- `195` of the table's 6,517 rows answer no slot at all and are read off their
+  line; `12` say why they cannot be read (D165).
+- `130` slots `match` with nothing to add; `32` carry a
   verdict or a note:
 
 | slot | intent | verdict | note |
 | --- | --- | --- | --- |
-| `assault.incoming` | `assault_state` | sarcasm | «SWAT подкатил!» is a SWAT-van arrival, not a wave-start bark: the token is `assault_state`, and the van has its own slot |
+| `assault.incoming` | `assault_state` | match | p22/g70/p05 are wave-start / police-arrival barks (`assault_state`); Geralt's «SWAT подкатил!» and Arivus's «SWAT приехал!» (both SWAT-van arrivals) sit on `mission.swat_van` (p42) |
 | `assault.retreat` | `assault_end` | register | «Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back' |
 | `assault_advice` | `assault_advice` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Assault Advice`, `Wave Advice`, `Wave Advice or Inspire (A)?` say it, so her takes attach by intent |
 | `assault_start` | `assault_start` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Assault Wave Incoming`, `Assault Wave Incoming?`, `Assault Wave Starting or Wave Advice?` say it, so her takes attach by intent |
@@ -128,29 +132,27 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 | `civ.watch` | `watch_civs` | match | g27 is 'Watch the Civilians' (was named `civ.killthreat` with the `cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, the same intent as `civ.ties` |
 | `cop.kneel` | `intimidate_cop` | register | l02x orders a cop to kneel; no dedicated Geralt kneel take exists, so the pack reuses his cop.hands surrender threat «Сдавайся или пристрелю!» (Surrender or I'll shoot) rather than playing vanilla Rust |
 | `downed.want_fight` | `downed_help` | register | s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register |
-| `found_item` | `found_item` | match | line-read token (D165): no pack slot carries it — the takes' own English lines say what they do (9 rows, `tools/vo/readings.py`) |
-| `inspire.get_up` | `inspire_revive` | homonym | 'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. D150: 'Pull yourself together! You've been through worse!' was filed as `revive.hold` and is the same surge, so it moved here |
-| `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult, and the only one that names no unit word |
+| `inspire.get_up` | `inspire_revive` | homonym | 'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. Miranda's 'Pull yourself together! You've been through worse!' sits on `revive.critical` (her `inspire.get_up` #3 is 'Get up and walk it off, you cry baby!'). Arivus's «Ты выглядишь плохо, ещё раз не выживешь!» is an `s09c` last-down warning, shipped only on his `s09c` ids (his `f36x_any` Inspire ids stay vanilla) |
+| `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult; Miranda's 'Fat ass is down!' is the English counterpart (neither names the unit word) |
 | `kill.medic` | `killed_special` | sarcasm | «Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm |
 | `kill.shield` | `killed_special` | sarcasm | «Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude |
-| `kill.taser` | `killed_special` | sarcasm | «Вжопу себе свой шокер засунь!» names the taser's own weapon |
-| `loot.secured` | `pickup` | match | p27/p28 are a securing cue and a bag count; the three grab orders that were filed here now answer v51 on `callout.loot_move` |
-| `mark.dozer` | `mark_special` | register | the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — Miranda's shared clip_text ('Take out the armor') is a paraphrase |
+| `kill.taser` | `killed_special` | sarcasm | «В жопу себе свой шокер засунь!» names the taser's own weapon |
+| `loot.secured` | `pickup` | match | p27 confirms one secured bag; the three grab orders answer v51 on `callout.loot_move` and the 'all bags' takes answer p28|v22 on `mission.got_all` |
+| `mark.dozer` | `mark_special` | register | the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — Miranda's shared cut_line ('Take out the armor') is a paraphrase; her takes say 'Dozer!' / 'It's Dozer!' / 'Dozer spotted!' |
 | `mark.generic` | `mark_special` | mismatch | f42/f45 are generic 'look out' shouts, and both ids say so (Miranda's are 'Watch the cameras' / 'Stay off the cameras', and Geralt has no take for the four ids - they play vanilla). The token `mark_special` is truthful; the slot is misnamed upstream as 'Camera'. Not renamed: the ids' own readings disagree |
 | `mission.oneoff_get_keycard` | `mission_keycard_needed` | match | 'Get the keycard!' is a need, not a find: split from `mission_keycard_found` |
 | `mission.swat_van` | `mission_swat_van` | match | van-specific: it shares `mission_assault_incoming` with `callout.vents` before D147, hence the split |
 | `mission_civ_sit` | `mission_civ_sit` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Sitting Taxman In Chair/Civilian Get Down?`, `v58` say it, so her takes attach by intent |
 | `mission_comp_jam` | `mission_comp_jam` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Computer Stopped`, `Hack Stopped`, `Hack Stopped Or Drill Jammed` say it, so her takes attach by intent |
 | `mission_drill_jam` | `mission_drill_jam` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Drill Jammed`, `Drill Jammed Or Hack Stopped`, `Drill Jammed/Computer Stopped` say it, so her takes attach by intent |
-| `mission_explosion` | `mission_explosion` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Objective Explosion`, `Objective Explosion?` say it, so her takes attach by intent |
-| `mission_hero_chopper` | `mission_hero_chopper` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Helicopter Inbound`, `p41` say it, so her takes attach by intent |
-| `mission_question` | `mission_question` | match | Sydney-only token: no pack slot carries it — her `.docx` label `Wick Hostages on Bank Job` say it, so her takes attach by intent |
+| `mission_explosion` | `mission_explosion` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Objective Explosion`, `Objective Explosion?` say it, so her takes attach by intent (plus 1 line-read row, `tools/vo/readings.py`) |
+| `mission_hero_chopper` | `mission_hero_chopper` | match | Sydney-only token: no pack slot carries it — her `.docx` label `Helicopter Inbound` say it, so her takes attach by intent |
 | `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive |
 | `nade.flash` | `throwable` | match | g41x is the FLASHBANG reaction ('Blinded!'), so it is not a throw shout: was named `nade.generic` |
 | `pager.clear` | `pager` | register | Geralt's pager takes are jokes about a quiet post; they still answer the pager |
 | `spot.place` | `spot_comment` | homonym | g14/g92/v04 are 'this is the place' / 'found it' |
 | `taunt` | `taunt` | match | line-read token (D165): no pack slot carries it — the takes' own English lines say what they do (62 rows, `tools/vo/readings.py`) |
-| `unclassified` | `unclassified` | match | no upstream category at all, and the line itself is not readable: the ids the community sheet and the `.docx` both leave blank (6 Sydney rows, 7 elsewhere); every row's own `notes` cell gives the reason (D165) |
+| `unclassified` | `unclassified` | match | no upstream category at all, and the line itself is not readable: the ids the community sheet and the `.docx` both leave blank (5 Sydney rows, 7 elsewhere); every row's own `notes` cell gives the reason (D165) |
 
 The per-take verdicts are in `intent_audit.csv`, where every position is a row; this
 table shows only the rows a reader should stop on.
