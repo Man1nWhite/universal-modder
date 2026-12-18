@@ -196,18 +196,17 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     assert len(table.rows) == 196
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
-    assert len(archive_mp3s) == 189
+    assert len(archive_mp3s) == 188
     table_sources = {r["source_file"] for r in table.rows}
     # every referenced source is a real file of the folder
     assert table_sources <= archive_mp3s
-    # six files of the folder are not referenced by `char_rust`: the five `unmapped.*`
+    # five files of the folder are not referenced by `char_rust`: the four `unmapped.*`
     # files (incl. `unmapped.1.Прочь.mp3` archived in D169) and the SWAT
     # take — it ships from the mission bank's `mission.swat_van` row.
     assert archive_mp3s - table_sources == {
         "unmapped.2.Наконец-то!-Нашел.mp3",
         "unmapped.3.Живо-на-землю,-блять.mp3",
         "unmapped.4.А-ты-чё-уставился-На-землю,-я-сказал.mp3",
-        "unmapped.5.На-землю.mp3",
         "unmapped.1.Прочь.mp3",
         "mission.swat_van.1.SWAT-подкатил.mp3",
     }
