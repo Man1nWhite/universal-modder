@@ -210,7 +210,10 @@ Miranda's regular and mission recording batches are complete (`robbers_mission_g
 
 Run the full quality gate with `python3 tools/check_voice_lines.py` (row-level table validation + the
 intent-token check + `tools/audit_intents.py --check` + `tools/build_voices_db.py --check`
-+ `tools/classify_mission_lines.py --check` + the VO pytest suite).
++ `tools/classify_mission_lines.py --check` + the VO pytest suite). The `(stream id, event)` pair the
+table states is measurable against the game and `python3 tools/vo/trace_events.py --check` measures
+it (D177): it walks `Event → action → Play target → DirectParentID chain → Sound → source id` in the
+shipped banks and prints — never rewrites — the pairs they do not confirm.
 
 - **Relational Option 5 hygiene:** UTF-8 without BOM, LF (`\n`) line endings only, pure RFC 4180 headers with no duplicate column names, explicit `true`/`false` booleans, standardized schemas (`SLOTS_SCHEMA`, `SOURCE_TRANSCRIPTS_SCHEMA`, `CORE_SCHEMA`, `BEARDLIB_SCHEMA`), and strict primary/foreign-key integrity verified offline in `tests/test_vo_schema.py`.
 - **No names or Mass Effect terms:** `"Shepard"`, `"Commander"`, `"Commando"`, and `"thermal clip(s)"` are excluded/trimmed from all Hila/Miranda clips.

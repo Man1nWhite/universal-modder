@@ -1,3 +1,16 @@
+## 2026-12-18 — the `(stream id, event)` pair is walked out of the bank (D177)
+
+`event_ids` names are FNV-1 hashes of Wwise `Event` objects; `stream_id` is the **source id** of a
+`Sound` object and names `<bank>/<id>.stream` — two id spaces, joined only by the bank's own graph.
+`tools/vo/trace_events.py` walks `Event → action list → Play action → target → DirectParentID chain
+→ Sound → source id` (parent at body offset 23 for a sound, 9 for a container; both asserted per
+object), so the pair is measured instead of asserted. First run, pinned in `BASELINE`:
+`regular_vox` 781 confirmed / 586 unconfirmed / 211 ids with no Sound in the bank,
+`robbers_mission_gen` 102 / 35 / 45, and 844 Rust BeardLib pairs that cannot be traced at all (the
+archive carries no `char_rust.bnk`). `--disagreements` lists the unconfirmed pairs; the table is
+not touched — those rows name the event their slot answers, which is a routing decision, not a
+typo. `tests/test_vo_event_trace.py` pins the offsets, the totals and `--check`.
+
 ## 2026-12-18 — `voices.csv` keeps the audio, not our reading of it (D176)
 
 The table the builders read carried fifteen columns that were *our* sentences about a row: the

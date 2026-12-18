@@ -90,7 +90,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
 , [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
 , [D174](#d174--the-bank-hash-is-fnv-1-five-invented-event-names-retire-and-markcaptain-has-no-event) — the HIRC hash is FNV-1, five cited event names (`l01x/l02x/l03x_plu`, `f41_sin`, `f41_plu`) exist in no shipped bank and retire, `mark.captain`'s `bri_*` names are a mis-transcribed `Play_loc_brb_*`, and a bank-coverage test pins the two remaining gaps
-, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled, [D176](#d176--voicescsv-keeps-the-audio-not-our-reading-of-it) — `voices.csv` drops the fifteen columns that were our own prose, verdicts, flags and counters (55 → 40) and keeps the audio, the ids, the routes and the edited ASR draft; the two tools that only wrote those cells retire
+, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled, [D176](#d176--voicescsv-keeps-the-audio-not-our-reading-of-it) — `voices.csv` drops the fifteen columns that were our own prose, verdicts, flags and counters (55 → 40) and keeps the audio, the ids, the routes and the edited ASR draft; the two tools that only wrote those cells retire, [D177](#d177--the-stream-id-event-pair-is-walked-out-of-the-bank-not-asserted) — `tools/vo/trace_events.py` walks `Event → action → container → Sound → source id` through `DirectParentID`, so the `(stream id, event)` pair is measured against the banks (781/586/211 and 102/35/45 confirmed/unconfirmed/absent, 844 untraceable in `char_rust`)
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
@@ -6663,3 +6663,49 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **Status:** applied on `arena/0d073c03-universal-modder`; the table, its schema owner, the
   builders, the tests, `voice_lines_vox/REFERENCE.md` §4 and this entry updated. The superseded
   column contract in D170/D174/D175 stays as written — the record is append-only.
+
+### D177 — the `(stream id, event)` pair is walked out of the bank, not asserted
+
+- **Decided:** 2026-12-18, the owner after D176: "those should be our ground identification with
+  stream id, correct?" → "go for it" · `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **The join is in the bank, so it gets a walker.** An `event_ids` name is the FNV-1 hash of a
+     string and the banks hold it as a HIRC `Event` (type 4, D174). A `stream_id` is *not* a HIRC
+     object id at all — it is the **source id** of a HIRC `Sound` (type 2) and it names
+     `<bank>/<id>.stream`. Nothing in the table can join the two; the bank's object graph can:
+     `Event → action list → Play action → target node → DirectParentID chain → Sound → source id`.
+     `tools/vo/trace_events.py` walks that and prints the answer per bank.
+  2. **`DirectParentID` is the hinge, and its offsets are pinned.** Every node's base params store
+     its parent, so the walk needs no re-implementation of `NodeBaseParams`: for a `Sound` the base
+     params start after the 14-byte source record, so the field is at body offset **23**; for a
+     container (5/6/7/9) the base params start at 0, so it is at offset **9**. Both hold for
+     ≥99% of every object in the two voice banks and are asserted per object, so a `.bnk` format
+     change fails the suite instead of silently mis-tracing.
+  3. **A disagreement is reported, never rewritten.** The tool's `--check` compares the walk with
+     `event_ids` and pins the totals; it does not touch `voices.csv`. A pair the banks do not
+     confirm is a decision for the owner, not a silent edit — D175/D176 already cost enough
+     invented cells.
+  4. **Two limits are stated, not hidden.** The archive the project carries has no `char_rust.bnk`
+     or `char_sydney.bnk`, so Rust's 844 BeardLib pairs cannot be traced at all; and a claimed name
+     may be an Event that lives outside the voice banks (`whistling_attention` is an Event in
+     `regular_sfx`), which the "is it an Event anywhere" test checks separately.
+- **Measured (first run, pinned in `BASELINE`):** of the `event_ids` claims the banks can be asked
+  about — `regular_vox` **781 confirmed / 586 unconfirmed / 211 ids with no Sound in the bank**,
+  `robbers_mission_gen` **102 / 35 / 45**, `char_rust` **844 pairs** untraceable (bank not shipped).
+  The unconfirmed bucket is dominated by `f21*_sin` (64 claims each: `f21a_sin`, `f21b_sin`,
+  `f21d_sin`, `f21m_sin`, `f21p_sin`, `f21r_sin`, `f21x_sin`, `f21y_sin`, `f21aa_sin`) and by
+  `f38_any`/`g18`, with 64 claims on `whistling_attention`, an SFX-bank event. That is: those rows
+  name the event the **slot** answers (the sheet's mapping), while the bank says which event
+  actually posts that id. Both statements can be true at once, and which one a pack needs is a
+  routing decision — `--disagreements` prints every pair for that decision.
+- **Also pinned:** every claimed name is an `Event` object in *some* shipped bank except
+  `bri_14`/`bri_29` (D174's open `mark.captain` item), and the walk reproduces its own totals.
+- **Not this:** no cell of `voices.csv` changed, no pack rebuilt, no claim that the unconfirmed
+  pairs are wrong, and no slot re-mapping — this entry delivers the measure, not the verdict on
+  what to do with it.
+- **Held to:** `tests/test_vo_event_trace.py` (five tests: the two offsets per object, the pinned
+  totals, every claimed name an Event, `--check` on its own), Ruff and Mypy clean, and
+  `make -sC tools/pd2-las green` green on all 11 stages — **1,219 passed, 42 budgeted skips**
+  (five tests added) with **8/8** tracked archives byte-identical (no pack reads this).
+- **Status:** applied on `arena/0d073c03-universal-modder`; the walker, its test,
+  `voice_lines_vox/REFERENCE.md` and this entry added.

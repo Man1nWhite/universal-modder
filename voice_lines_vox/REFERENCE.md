@@ -369,7 +369,18 @@ Rows are ordered heister (`Clover`, `Hila`, `Hoxton`, `Rust`, `Sydney`), then ba
 `slot`, `callout`), then the numeric id (or the slot and take index). The file is UTF-8, LF, no BOM,
 like every other table here.
 
+**`event_ids` is checkable against the game, and D177 checks it.** An event name is the FNV-1
+hash of a string and the banks hold it as a Wwise `Event`; a `stream_id` is the **source id** of a
+`Sound` object, not a Wwise object id, and it names `<bank>/<id>.stream`. The join is therefore the
+bank's own graph — `Event → action → Play target → DirectParentID chain → Sound → source id` — and
+`python3 tools/vo/trace_events.py` walks it: `--check` compares the walk with this table's
+`event_ids` and pins the totals (`regular_vox` 781 confirmed / 586 unconfirmed / 211 ids with no
+Sound in the bank; `robbers_mission_gen` 102 / 35 / 45; Rust's 844 BeardLib pairs untraceable, the
+archive has no `char_rust.bnk`), and `--disagreements` prints every pair the banks do not confirm —
+those rows name the event their **slot** answers, while the bank says which event posts that id.
+The tool reports; it never rewrites a cell.
+
 Validate and regenerate with `python3 tools/vo/ledger.py --check`,
 `python3 tools/build_voices_db.py --check` (the derived cells) and the full gate
-`python3 tools/check_voice_lines.py`; `tests/test_vo_table.py`, `tests/test_vo_schema.py` and
-`tests/test_voices_db.py` pin what this section says.
+`python3 tools/check_voice_lines.py`; `tests/test_vo_table.py`, `tests/test_vo_schema.py`,
+`tests/test_voices_db.py` and `tests/test_vo_event_trace.py` pin what this section says.
