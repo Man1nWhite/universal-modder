@@ -88,6 +88,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D169](#d169--hirc-sequence-deduplication-f11-wiring-and-geralt-redirect-cleanup) — v145 HIRC 2-part sequence deduplication and follow/name-call reassignments on Arivus (549 `.stream` stubs), `f11*` slot-1/Rust wiring (+8 IDs), `v22` silence, Geralt 8 events promoted from `SILENCE_EVENTS` (`123 → 115`), and `move.go.1.Прочь!.mp3` archived as `unmapped.*`
 , [D170](#d170--separate-canonical-intent-routes-from-numeric-id-provenance) — canonical slot/take routes are separated from numeric-ID provenance; direct callouts survive blank maps, token-only reference lines are not pack takes, and five computer-done IDs retain their evidence and review state
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
+, [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
@@ -6422,3 +6423,65 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
   and 67.68% coverage against the 63% floor. No runtime code or archive bytes changed in this follow-up.
 - **Status:** applied on `arena/c064296c-universal-modder`; source, generated tables and three tracked
   archives updated, full gate green. In-game listening verification remains pending.
+
+### D173 — Every Arivus clip answers the event it names, and the blinded slot is `nade.general`
+
+- **Decided:** 2026-12-18, one question per file, the owner answering · `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **A clip goes to the slot its own words answer, not the slot its file name suggests.** «Ты
+     выглядишь плохо, ещё раз не выживешь» is the third-revive bark (`s09c`), never an Inspire
+     surge: the 13 `s09c` ids move to `revive.critical`, and the two dead `inspire.get_up`
+     inventory rows are removed rather than left pointing at a line the slot does not say.
+     «Сейчас подниму» is the revive **hold** (`s08x_sin`), so the 13 `s08x` ids left vanilla since
+     D169 now ship it as `revive.hold` takes 1–2.
+  2. **g41x is a reaction, so the slot is `nade.general`.** `nade.flash` was still the wrong name
+     (D150 renamed `nade.generic` to it because g41x *is* FLASHBANG on the sheet): the line is the
+     bark for **being** blinded (`Я ослеп!`), not the shout for throwing one, which keeps its own
+     slot (`nade.grenade`, g43). The slot is renamed in the ledger, Hila's ME2 fallback stem table
+     and the legacy `RENAMES` record; its token is `blinded`, the 34th intent (`intents.py`), not
+     a throwable token.
+  3. **The remaining 78 `unmapped.*` clips are placed in the slot the owner named**, as inventory
+     takes beside the existing pool: civilians get «Шевельнёшься…», «На землю», «Лицом в пол»,
+     «Не провоцируй меня», «Не заставляй меня считать квадраты» (`civ.down` 5–11); the camera and
+     guard whispers join `mark.camera` (66–68) and `caution.watch` (40–41); the unit marks get
+     their five pools (`mark.*` 44–51); the kills get every short form and «Минус X» line
+     (19–28, 52–62, 81); «Вот он» is `mission.spot_mark`, «Мюрки здесь» `mission.murkies`,
+     «Монтировка» `callout.crowbar_found`, «Взорвём дверь»/«Мы можем пробурить»
+     `mission.wall_breached`, «Ищем»/«Ищите» `callout.keep_looking`/`callout.search_place`,
+     «Следующий пункт»/«Продолжаем» `mission.next_one`, «Геральт» `call_teammate.rust`,
+     «Помоги с наручниками» `cuffed.pick`, «Брось телефон»/«Даже не думай звонить` `civ.nophone`,
+     «Поехали»/«Ха, мне нашлось дело» `mask.go`, «Ну кто-то сам напросился» `assault.ready`, the
+     acks 69–80 `ack.copy` — except «Ну и ладно», which is `curse.shit` — and «Ну кто-то сам
+     напросился» is the assault **starting**, not a wave incoming.
+  4. **Three clips are deleted, not filed.** `unmapped.8/9/12` (`Камера`, `Камера`, `Охрана`) are
+     shouted (−19.0, −21.6, −19.8 dBFS RMS) where the stealth slots are whispered (−26 to −30
+     dBFS); the owner kept the whispered takes and deleted the three files rather than shipping a
+     shout into a whisper slot.
+  5. **A pool can only deal as many takes as the slot has ids.** `takes.load_takes` requires
+     `take_index` 1..n with no gaps and the pack writes one `take_index` per id, so the dealer
+     follows the pack's own lexicographic id order and deals `min(ids, takes)`. Where the owner
+     approved more lines than a slot has ids (`kill.*` 4 ids, 8 takes; `mark.camera` 5 ids, 7
+     takes), the surplus stays a recorded inventory take that no id reaches — 48 of the 78 new
+     clips play, 30 do not (they need more ids, not more takes).
+- **Measured:** `voices.csv` is 6,603 rows × 55 columns: Clover 306, Hila 1,156, Hoxton 2,319,
+  Rust 1,512, Sydney 1,310. Arivus keeps 1,558 regular ids (1,190 shipped, 368 silenced) and 472
+  mission ids (308 shipped, 164 silenced) beside 289 source-take rows (223 slot + 66 callout).
+  `intent_audit.csv` still has 162 slots; `nade.flash` is gone, `nade.general` carries `blinded`.
+  The archive writes 2,030 streams: 1,498 voiced (1,190 regular + 308 mission) and 532 intentional
+  silent stubs (368 + 164).
+- **Rebuilt packs:** `Arivus_VO_over_Old_Hoxton.7z` — 6,933,870 B, SHA-256
+  `15fbaff552a04605f7544de025460e4c3cfab12887f270e330dc43ee14efd44e`;
+  `Miranda_Lawson_VO_over_Hila_Stream.7z` — 6,133,979 B, SHA-256
+  `be8d3e24fa32c22cad1063ed6a3fb508eef9d52bbae4166a666938f3f3fb38bc`;
+  `InGameFolder.7z` — 33,015,848 B, SHA-256
+  `a119daafb8d4ca9ffba7af0eb8e9b56d746347b5197b3bcb8cb7325364e388fa`.
+- **Not this:** no new recording, no ASR run (the Russian text of every new take is the source file
+  name, flagged `owner_mapping`, not an ear or Whisper verdict), no whole-bank remap, and no
+  promise that an inventory take plays. In-game listening is not done.
+- **Held to:** derived cells, module ledger, the regenerated intent audit, the model schema and the
+  document counts are current; Ruff and Mypy pass; `make -sC tools/pd2-las green` passed all 11
+  stages — **1,222 passed, 42 budgeted skips** — and **8/8** tracked archives rebuilt to the
+  tracked bytes.
+- **Status:** applied on `arena/0d073c03-universal-modder`; ledger, audit, tests, README/REFERENCE
+  totals and three tracked archives updated. In-game listening verification remains pending and is
+  listed in `docs/pd2-las/in-game-checklist.md`.

@@ -13,7 +13,9 @@ gives that event — not against the slot's name and not against English vocabul
 - **A slot is judged by its event, not its name.** `SWAT подкатил!` is a SWAT-van arrival
   (`mission_swat_van`), not a wave start; `mission.vents`/`callout.vents` are not
   `assault.incoming`; `callout.exit` (g07 "we gotta get out") is not the escape vehicle
-  (`v26`); `nade.generic` was `nade.flash`'s event (`g41x`, 'Blinded!') all along.
+  (`v26`); `nade.generic` was `nade.flash`'s event (`g41x`, 'Blinded!') all along, and the
+  2026-12-18 pass renamed that slot again to `nade.general`: g41x is the blinded *reaction*,
+  never the shout for throwing one.
 - **Sound-alikes are noted, not "corrected".** `Считу, пизда!` is «щиту» (dative of щит),
   so the shield kill confirm is right; `Изда жирному!` is «пизда жирному», a dozer kill by
   insult — the one take naming its unit with no unit word — and Geralt kills by insult in
@@ -109,8 +111,8 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 ## The numbers
 
 - `162` positions read: `69` voiced by **both** Miranda and Geralt,
-  `48` by Miranda's mission bank, `94` by Arivus over Hoxton,
-  `99` by Geralt over Rust, `134` by Sydney on the same token,
+  `48` by Miranda's mission bank, `98` by Arivus over Hoxton,
+  `99` by Geralt over Rust, `133` by Sydney on the same token,
   `6` with token-only reference lines, `10` token-only (D163).
 - `144` name a sheet event, `30` of them a
   mission position's stand-in (D160/D166) and `2` a token-only stand-in
@@ -120,7 +122,7 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
   v11's pickup, `mission.back_to_work` against p24's `assault.retreat`), and
   `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing
   is invented to fill those.
-- `195` of the table's 6,525 rows answer no slot at all and are read off their
+- `195` of the table's 6,603 rows answer no slot at all and are read off their
   line; `12` say why they cannot be read (D165).
 - `121` slots `match` with nothing to add; `41` carry a
   verdict or a note:
@@ -161,7 +163,7 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 | `mission_hero_chopper` | `mission_hero_chopper` | match | Sydney-only token: no pack slot carries it — her `.docx` label `Helicopter Inbound` say it, so her reference lines attach by intent, not as pack takes |
 | `move.coming` | `squad_move` | match | p19 remains the canonical shared map. Exclusive ID 407710018 keeps r02a_sin as raw per-ID evidence and uses the alternate 'On my way!' take for the game's revive response; 419538427's equivalent alternate delivery keeps the expanded pool's deal free of adjacent repeats |
 | `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive. f48x_any is a separate strict rb21+assault BeardLib exception; g16, f48x_any control and every other heister keep their numeric routes |
-| `nade.flash` | `throwable` | match | g41x_any is the FLASHBANG reaction ('Blinded!'), so it is not a throw shout: was named `nade.generic`. g42x_any is TEARGAS and remains raw ID provenance on shared-sequence rows, not a second flash event |
+| `nade.general` | `blinded` | match | owner 2026-12-18: `nade.flash` was still the wrong name. g41x_any is the FLASHBANG *reaction* (`Blinded!`, `Я ослеп!`), not the shout for throwing one, so the slot is `nade.general` — a generic reaction bark. The throw keeps its own slot (`nade.grenade`, g43). g42x_any is TEARGAS and remains raw ID provenance on shared-sequence rows, not a second flash event |
 | `nade.grenade` | `throwable` | match | g43 is 'Grenade! (Throwing)'; mask, Inspire, curse and other numeric-ID links are raw provenance, not grenade events |
 | `nade.smoke` | `throwable` | match | g40x_any is 'SMOKE!'; g41x_any is FLASHBANG and the other per-ID links are raw provenance |
 | `pager.clear` | `pager` | register | Geralt's pager takes are jokes about a quiet post; they still answer the pager |

@@ -58,7 +58,7 @@ EXPECT = {
                   "move.generic": 2, "move.go": 6, "move.hold": 3,
                   "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                   "move.right": 2, "move.up": 3, "move.wrong_way": 3,
-                  "nade.flash": 2, "nade.grenade": 4, "revive.hold": 4,
+                  "nade.general": 2, "nade.grenade": 4, "revive.hold": 4,
                   "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                   "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                   "win.generic": 3},
@@ -68,27 +68,24 @@ EXPECT = {
         "two_slot": 0,
         "vorbis": 0,
         "removed_ids": 0,
-        "vanilla_ids": 381,
-        "streams": 1177,
-        "extra_streams": 304,
-        "silent_streams": 549,
+        "vanilla_ids": 368,
+        "streams": 1190,
+        "extra_streams": 308,
+        "silent_streams": 532,
         "pools": {
-            "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
-            "assault.ready": 2, "assault.retreat": 2,
-            "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-            "caution.watch": 2,
-            "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2, "civ.watch": 2,
-            "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
-            "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
-            "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
-            "inspire.run": 3, "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
-            "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
-            "mark.camera": 4, "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2,
-            "mark.medic": 2, "mark.taser": 3, "mark.turret": 4,
-            "move.down": 2, "move.generic": 2, "move.hold": 2,
-            "move.in": 2, "move.left": 2, "move.right": 2, "move.this_way": 2,
-            "move.up": 2, "pager.clear": 4, "revived.thanks": 3, "spot.place": 5,
-            "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
+            "ack.copy": 12, "ammo.low": 3, "assault.incoming": 2, "assault.ready": 3,
+            "assault.retreat": 2, "call_teammate.hey_you": 2, "call_teammate.rust": 4,
+            "caution.watch": 4, "civ.dontmove": 4, "civ.down": 11, "civ.talk": 2, "civ.ties": 2,
+            "civ.watch": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 4, "curse.shit": 2,
+            "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2, "inspire.faster": 2,
+            "inspire.move": 2, "inspire.run": 3, "kill.cloaker": 8, "kill.dozer": 6,
+            "kill.medic": 4, "kill.shield": 8, "kill.sniper": 4, "kill.taser": 7,
+            "mark.camera": 7, "mark.cloaker": 3, "mark.dozer": 5, "mark.guard": 2,
+            "mark.medic": 4, "mark.shield": 3, "mark.sniper": 2, "mark.taser": 4,
+            "mark.turret": 4, "mask.go": 3, "move.down": 2, "move.generic": 2, "move.hold": 2,
+            "move.in": 2, "move.left": 2, "move.right": 2, "move.this_way": 2, "move.up": 2,
+            "pager.clear": 4, "revive.critical": 2, "revive.hold": 2, "revived.thanks": 3,
+            "spot.place": 5, "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
         },
     },
 }
@@ -791,7 +788,12 @@ def test_hybrid_beardlib_fallback_and_scoped_redirects_in_hila_pack():
 
 
 def test_arivus_adds_only_the_eight_bank_verified_guard_and_camera_ids():
-    """D172: exact rb5/control HIRC pools gain eight IDs; sheet-only absent IDs stay flagged."""
+    """D172: exact rb5/control HIRC pools gain eight IDs; sheet-only absent IDs stay flagged.
+
+    The 2026-12-18 pass adds two camera takes on top of this pool. They are inventory: the
+    five camera ids were re-dealt over the pool's first five takes, which leaves these eight
+    ids on the same take each answers today.
+    """
     cfg = CONFIGS["arivus"]
     expected = {
         "7447989": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана.mp3"),

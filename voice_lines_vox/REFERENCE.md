@@ -209,7 +209,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,525 rows over 55 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **6,603 rows over 55 columns**, every kept
 heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
 and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
 `vo.stream` takes the ids, the vanilla/Vorbis flags and the exact per-id take; `vo.beardlib` takes

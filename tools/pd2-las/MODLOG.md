@@ -2737,3 +2737,46 @@ two new parser/VM tests raised the reason from 14 to 16 against its budget of 14
 matches the measured CI count (BeardLib 8 → 10, overall 14 → 16). Reproducing CI with LuaJIT imports
 blocked gave **1,222 passed, 42 skipped**, **67.68%** coverage against the 63% floor, and every skip
 budget OK. This follow-up changes no runtime code or tracked archive.
+
+## 2026-12-18 — D173: the rest of the Arivus clips, and the blinded slot gets its own name
+
+The owner answered one question per remaining file, so this pass is a placement pass, not a
+re-tagging sweep. The two «Ты выглядишь плохо…» clips are the third-revive bark: the 13 `s09c` ids
+move from `inspire.get_up` to `revive.critical`, the two dead `inspire.get_up` inventory rows are
+removed, and the 13 `s08x` ids that D169 left vanilla now ship «Сейчас подниму» as `revive.hold`.
+g41x is a **reaction** to being blinded, so `nade.flash` becomes `nade.general` (ledger, Hila's ME2
+fallback stems, the legacy `RENAMES` record) with the 34th intent token `blinded`; the throw keeps
+`nade.grenade`.
+
+The other 78 `unmapped.*` clips are filed where their own words belong: `civ.down` 5–11,
+`mark.camera` 5–7 and `caution.watch` 3–4 (the whispered takes), `mark.*` 44–51, every kill short
+form and «Минус X» line, `mission.spot_mark`, `mission.murkies`, `callout.crowbar_found`,
+`mission.wall_breached`, `callout.keep_looking`/`callout.search_place`, `mission.next_one`,
+`call_teammate.rust`, `cuffed.pick`, `civ.nophone`, `mask.go`, `assault.ready`, `ack.copy` and one
+`curse.shit`. `unmapped.8/9/12` are deleted instead: at −19/−21.6/−19.8 dBFS RMS they shout into
+whisper slots whose kept takes measure −26 to −30.
+
+A takes table must be gapless from take 1 and the pack writes one take per id, so the dealer
+follows the pack's own lexicographic id order and deals `min(ids, takes)` per slot. 48 of the 78 new
+clips therefore reach an id; 30 stay recorded inventory because their slot has fewer ids than the
+owner approved lines (`kill.*` 4 ids against 8 takes, `mark.camera` 5 against 7, `civ.nophone` and
+`mission.next_one` none at all in this bank). The audit lists both sides.
+
+The ledger is 6,603 × 55 (Hoxton 2,319; 289 source-take rows). Arivus keeps 1,558 regular ids
+(1,190 shipped, 368 stubs) and 472 mission ids (308 shipped, 164 stubs); the archive holds 2,030
+streams, 1,498 voiced and 532 silent. `intent_audit.csv` is regenerated at 162 slots with
+`nade.general`/`blinded` and no `nade.flash`.
+
+Rebuilt tracked archives:
+
+- `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: 6,933,870 B, SHA-256
+  `15fbaff552a04605f7544de025460e4c3cfab12887f270e330dc43ee14efd44e`.
+- `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`: 6,133,979 B, SHA-256
+  `be8d3e24fa32c22cad1063ed6a3fb508eef9d52bbae4166a666938f3f3fb38bc`.
+- `dist/InGameFolder/InGameFolder.7z`: 33,015,848 B, SHA-256
+  `a119daafb8d4ca9ffba7af0eb8e9b56d746347b5197b3bcb8cb7325364e388fa`.
+
+**Held to:** `tools/check_voice_lines.py` PASS, derived cells and the module ledger current, 162-slot
+audit regenerated, Ruff and Mypy clean, and `make -sC tools/pd2-las green` green on all 11 stages:
+**1,222 passed, 42 budgeted skips**, and **8/8** fresh archives byte-identical.
+In-game listening remains pending; the new slot checks are in `docs/pd2-las/in-game-checklist.md`.

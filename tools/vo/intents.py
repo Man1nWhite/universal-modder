@@ -27,6 +27,7 @@ INTENTS: dict[str, str] = {
     "assault_end": "The assault wave is over — pull back, back to work",
     "assault_start": "The assault wave is starting — get ready, they are coming",
     "assault_state": "An assault wave when the take does not say which end",
+    "blinded": "Reacting to being blinded — a flashbang or tear gas in the eyes",
     "call_teammate": "Calling a teammate by name or a generic \"hey, you\"",
     "caution": "Warn of danger nearby, or to hold back",
     "celebrate": "A cheer at a kill, a save or a lucky break — not the heist-end line",

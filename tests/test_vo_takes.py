@@ -31,27 +31,26 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    # D172's ID projection adds camera take 3 (new ID 30173123) and take 4 (35763493 moves 2 → 4);
-    # all four source-inventory rows already existed, so this is not two invented takes.
-    "arivus": {"rows": 148, "slots": 62,
+    # The 2026-12-18 owner pass files every remaining Arivus clip into its slot. A slot only
+    # deals as many takes as it has ids (a takes table must be gapless from 1), so the pools
+    # pinned here are the *dealt* takes: the extra inventory rows stay recorded in the ledger
+    # and show up in `intent_audit.csv`, not in this projection of the id rows.
+    "arivus": {"rows": 188, "slots": 63,
                "pools": {
-                   "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
-                   "assault.ready": 2, "assault.retreat": 2,
-                   "call_teammate.hey_you": 2, "call_teammate.rust": 2,
-                   "caution.watch": 2,
-                   "civ.dontmove": 4, "civ.down": 4, "civ.talk": 2, "civ.ties": 2,
-                   "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 2,
-                   "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
-                   "inspire.faster": 2, "inspire.get_up": 2, "inspire.move": 2,
-                   "inspire.run": 3,
-                   "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
-                   "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
-                   "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-                   "mark.camera": 4, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
-                   "move.hold": 2, "move.in": 2, "move.left": 2,
+                   "ack.copy": 8, "ammo.low": 3, "assault.incoming": 2, "assault.ready": 3,
+                   "assault.retreat": 2, "call_teammate.hey_you": 2, "call_teammate.rust": 4,
+                   "caution.watch": 4, "civ.dontmove": 4, "civ.down": 11, "civ.talk": 2,
+                   "civ.ties": 2, "cop.hands": 10, "cop.kneel": 3, "cuffed.pick": 4,
+                   "curse.shit": 2, "downed.need_help": 2, "drop.ammo": 3, "drop.medic": 2,
+                   "inspire.faster": 2, "inspire.move": 2, "inspire.run": 3, "kill.cloaker": 4,
+                   "kill.dozer": 4, "kill.medic": 4, "kill.shield": 4, "kill.sniper": 4,
+                   "kill.taser": 4, "mark.camera": 5, "mark.cloaker": 3, "mark.dozer": 5,
+                   "mark.guard": 2, "mark.medic": 4, "mark.shield": 3, "mark.sniper": 2,
+                   "mark.taser": 4, "mark.turret": 4, "mask.go": 3, "move.down": 2,
+                   "move.generic": 2, "move.hold": 2, "move.in": 2, "move.left": 2,
                    "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
-                   "revived.thanks": 3, "spot.place": 5,
-                   "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
+                   "revive.critical": 2, "revive.hold": 2, "revived.thanks": 3,
+                   "spot.place": 5, "tech.drill_jam": 2, "tech.generic": 3, "win.generic": 3,
                }},
     "hila": {"rows": 195, "slots": 85,
              "pools": {"ack.copy": 3, "ammo.low": 2,
@@ -69,7 +68,7 @@ EXPECT = {
                        "move.generic": 2, "move.go": 6, "move.hold": 3,
                        "move.left": 2, "move.on_me": 2, "move.over_there": 2,
                        "move.right": 2, "move.up": 3, "move.wrong_way": 3,
-                       "nade.flash": 2, "nade.grenade": 4, "revive.hold": 4,
+                       "nade.general": 2, "nade.grenade": 4, "revive.hold": 4,
                        "revived.thanks": 3, "spot.generic": 4, "spot.place": 3,
                        "tech.comp": 2, "tech.drilling": 3, "tech.generic": 2,
                        "win.generic": 3}},
@@ -678,7 +677,7 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
     slot_events = takes.load_slot_events()
     assert "civ.killthreat" not in slot_events and "nade.generic" not in slot_events
     assert slot_events["civ.watch"] == ["g27"]
-    assert slot_events["nade.flash"] == ["g41x_any"]
+    assert slot_events["nade.general"] == ["g41x_any"]
 
     # the sheet names the event, so the slot's own `cut_line` has to agree with it
     slot_rows = {}
@@ -688,7 +687,7 @@ def test_a_misnamed_slot_is_renamed_not_repopulated():
                     and r["category"] and r["cut_line"]:
                 slot_rows.setdefault(r["category"], r)
     assert slot_rows["civ.watch"]["cut_line"] == "Watch the civilians."
-    assert slot_rows["nade.flash"]["cut_line"] == "Flashbang!"
+    assert slot_rows["nade.general"]["cut_line"] == "Flashbang!"
 
     # both packs and the Rust id table were re-keyed together: no row is left on the old name
     for path in (hila.CONFIG.takes_csv, geralt.CONFIG.takes_csv):

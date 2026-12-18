@@ -231,7 +231,7 @@ def test_every_row_carries_a_token_and_no_category_means_a_reading_or_a_reason()
     # the readable view carries it through: every row has a token
     with (VOX / "voices.csv").open(newline="", encoding="utf-8") as f:
         view = list(csv.DictReader(f))
-    assert len(view) == 6525
+    assert len(view) == 6603
     assert not [r for r in view if not (r["intent"] or "").strip()]
     assert sum(1 for r in view if r["intent"] == "unclassified") == 12
     assert sum(1 for r in view if "read_from_line" in r["review"]) == 195
@@ -322,9 +322,12 @@ def test_a_unit_slot_names_its_unit_in_both_packs():
     # down!`, dealt to 3 Hila ids) is the English counterpart; each is still a unit kill confirm.
     sarcasm = {("kill.dozer", "Изда жирному!"), ("kill.dozer", "Fat ass is down!"),
                ("kill.medic", "Подорожник приложи!"),
-               ("kill.shield", "Считу, пизда!"), ("kill.taser", "В жопу себе свой шокер засунь!")}
+               ("kill.shield", "Считу, пизда!"), ("kill.taser", "В жопу себе свой шокер засунь!"),
+               # 2026-12-18: "not your day today" is a cloaker kill confirm by insult, the
+               # Russian counterpart of the sarcastic kill lines above
+               ("kill.cloaker", "Не твой день сегодня.")}
     assert {(w[1], w[3]) for w in wrong} <= sarcasm, wrong[:6]
-    assert len(wrong) == 7
+    assert len(wrong) == 8
 
 
 def test_the_two_packs_never_answer_a_slot_with_another_slot_s_lines():
@@ -439,9 +442,9 @@ def test_the_audit_reads_every_bank_that_voices_a_position():
     # Sydney's exact name filters also leave generic hey_you/hila empty rather than
     # copying every named call into those slots.
     assert sum(1 for r in rows.values() if r["hila_mission_takes"]) == 48
-    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 94
+    assert sum(1 for r in rows.values() if r["hoxton_takes"]) == 98
     assert sum(1 for r in rows.values() if r["rust_takes"]) == 99
-    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 134
+    assert sum(1 for r in rows.values() if r["sydney_same_intent"]) == 133
     assert rows["callout.key_found"]["hoxton_takes"] == "Нашли карту. | Нашёл карту."
     assert rows["mission.swat_van"]["sydney_same_intent"].startswith("We got a SWAT van incoming.")
     # a many-take reference bank stays readable: six lines and a count, never the whole set
@@ -572,7 +575,11 @@ def test_the_audit_separates_canonical_routes_from_numeric_id_provenance():
     assert "p34" in rows["assault.incoming"]["id_event_ids"]
     assert "p34" not in rows["assault.incoming"]["event_ids"].split("|")
     assert rows["inspire.get_up"]["event_ids"] == "f36x_any"
-    assert "s09c" in rows["inspire.get_up"]["id_event_ids"]
+    # 2026-12-18: the s09c ids are the critical-revive bark, so their evidence moved with them;
+    # the Inspire slot keeps its f36x route and the g29/g60 aliases as raw per-ID provenance
+    assert "s09c" in rows["revive.critical"]["id_event_ids"]
+    assert "s09c" not in rows["inspire.get_up"]["event_ids"].split("|")
+    assert "g29" in rows["inspire.get_up"]["id_event_ids"]
     assert rows["mark.generic"]["event_ids"] == "f42_any|f45x_any"
     assert "g23" in rows["mark.generic"]["id_event_ids"]
     assert rows["spot.place"]["event_ids"] == "g14|g92|v04"

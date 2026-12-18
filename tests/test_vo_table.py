@@ -28,12 +28,12 @@ from vo import readings  # noqa: E402
 from vo.ledger import FIELDS, sheet_parts  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
-#: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,241
-#: (1,558 regular_vox ids + 472 mission-bank ids + 211 retained Arivus source-take rows:
-#: 160 slot + 51 callout), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
+#: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,319
+#: (1,558 regular_vox ids + 472 mission-bank ids + 289 Arivus source-take rows: 223 slot +
+#: 66 callout; the 2026-12-18 pass added 78 of those takes), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
 #: takes), Rust 1,512, Sydney 1,310. The 1,379 kind=sheet rows
 #: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2241, "Rust": 1512, "Sydney": 1310}
+EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2319, "Rust": 1512, "Sydney": 1310}
 VOICES = VOX / "voices.csv"
 # D172 discovered these in the HIRC pools; no community-sheet/ASR row exists to copy.
 BANK_ONLY_ARIVUS_IDS = frozenset({
@@ -73,7 +73,7 @@ def test_schema_totals_and_kinds():
     with VOICES.open(newline="", encoding="utf-8") as f:
         assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 6525
+    assert len(rows) == sum(EXPECTED.values()) == 6603
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
@@ -208,17 +208,17 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     assert len(regular_ids) == 1558
     shipped = [r for r in regular_ids if r["state"] == "shipped (.stream)"]
     vanilla = [r for r in regular_ids if r["state"] == "left vanilla (unwritten)"]
-    assert len(shipped) == 1177 and len(vanilla) == 381
+    assert len(shipped) == 1190 and len(vanilla) == 368
     assert all(r["route"] == "stream" and r["take_index"] for r in shipped)
     assert all(r["source_file"] and r["t_start"] and r["t_end"] for r in shipped)
     assert all(not r["route"] and not r["take_index"] for r in vanilla)
-    assert len(pool_rows) == 211
+    assert len(pool_rows) == 289
     assert all(r["state"] == "recorded (stream take pool)" and not r["route"]
                for r in pool_rows)
 
     mission_shipped = [r for r in mission if r["state"] == "shipped (.stream, mission bank)"]
     mission_vanilla = [r for r in mission if r["state"] == "left vanilla (unwritten)"]
-    assert len(mission) == 472 and len(mission_shipped) == 304 and len(mission_vanilla) == 168
+    assert len(mission) == 472 and len(mission_shipped) == 308 and len(mission_vanilla) == 164
     assert all(r["route"] == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
                for r in mission_shipped)
     assert all(not r["route"] and not r["take_index"] for r in mission_vanilla)
@@ -386,8 +386,8 @@ def test_sydney_rows_errata_and_banks():
 
 def test_hoxton_clover_labels_notes_and_ear_verified():
     hc = [r for r in _rows() if r["heister"] in ("Hoxton", "Clover")]
-    assert len(hc) == 2547
-    # 306 Clover archive ids + 472 mission + 1,558 regular + 211 Hoxton source-take rows.
+    assert len(hc) == 2625
+    # 306 Clover archive ids + 472 mission + 1,558 regular + 289 Hoxton source-take rows.
     # Clover's 1,377 sheet rows moved to references/sheets/ (2026-12-14); Hoxton's
     # regular_vox rows are kind=id (classified/linked, like Rust/Hila vanilla ids).
     assert not [r for r in hc if r["kind"] == "sheet"]
@@ -410,9 +410,12 @@ def test_hoxton_clover_labels_notes_and_ear_verified():
     assert all(r["intent"] in readings.READINGS for r in read)
     assert all("line read as `" in r["notes"] for r in read)
     assert all(r["state"] == "left vanilla (unwritten)" for r in unclassified)
-    # archive-bank id rows: the original Clover/Hoxton archive rows (not the converted regular_vox ids)
-    archive_lines = [r for r in hc if r["kind"] == "id" and r["ref"]]
-    assert sum(1 for r in archive_lines if r["community_line"].strip()) == 244
+    # archive-bank id rows: the original Clover/Hoxton `.7z` archive rows (not the converted
+    # regular_vox ids). The 2026-12-18 pass re-dealt 16 of them onto an Arivus take, so their
+    # `ref` now names the loose `references/voice/Arivus` folder and they are no longer counted
+    # here — the archive rows that still ship archive audio keep their sheet line.
+    archive_lines = [r for r in hc if r["kind"] == "id" and r["ref"].endswith(".7z")]
+    assert sum(1 for r in archive_lines if r["community_line"].strip()) == 241
     assert all(r["community_line"] == "FWB heat speech" for r in hc if r["stream_id"] == "87311280")
     assert all("heat-speech summary" in r["notes"] for r in hc if r["stream_id"] == "87311280")
     ear = [r for r in hc if "ear-verified (owner" in r["notes"]]

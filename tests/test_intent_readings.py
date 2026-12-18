@@ -40,8 +40,8 @@ def test_the_reading_tokens_are_in_the_vocabulary_and_found_item_is_retired():
         assert all_tokens()[token].strip(), token   # a token without a gloss is a bare word
     assert "found_item" not in all_tokens()         # retired in D166
     assert "mission_question" not in all_tokens()   # retired in D167
-    assert len(INTENTS) == 33
-    assert len(all_tokens()) == 87
+    assert len(INTENTS) == 34   # 2026-12-18 added `blinded` for the flashbang reaction slot
+    assert len(all_tokens()) == 88
 
 
 def test_every_reading_is_a_whole_line_and_no_line_is_read_twice():

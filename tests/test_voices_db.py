@@ -32,7 +32,7 @@ from vo.ledger import ALL_HEISTERS, DERIVED, FIELDS  # noqa: E402
 EXPECTED_ROWS = {
     "Clover": (306, 0, 0),
     "Hila": (1089, 67, 0),
-    "Hoxton": (2030, 160, 51),
+    "Hoxton": (2030, 223, 66),
     "Rust": (1315, 139, 58),
     "Sydney": (1310, 0, 0),
 }
@@ -57,7 +57,7 @@ def test_the_derived_cells_are_generated_not_hand_edited():
 
 def test_every_row_appears_once_under_a_unique_key():
     rows = _rows()
-    assert len(rows) == 6525
+    assert len(rows) == 6603
     assert len({r["key"] for r in rows}) == len(rows), "a key names two rows"
     for heister in ALL_HEISTERS:
         mine = Counter(r["kind"] for r in rows if r["heister"] == heister)
@@ -81,8 +81,8 @@ def test_status_is_a_closed_normalization_of_the_states():
         "mapped_no_take", "recorded", "event_less", "recorded_unshipped"})
     assert Counter(r["status"] for r in rows) == Counter(db.STATUS[r["state"]] for r in rows)
     assert Counter(r["status"] for r in rows).most_common() == [
-        ("shipped_stream", 2543), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 775),
-        ("recorded", 278), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
+        ("shipped_stream", 2560), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 758),
+        ("recorded", 356), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
         ("recorded_unshipped", 3)]
     # a shipping status names a route, and only a shipping status does
     for row in rows:
@@ -114,7 +114,7 @@ def test_the_words_that_play_follow_the_status():
         else:
             assert row["line"] == row["en"], row["key"]
     # every id that ships (the BeardLib clip rows are takes, not ids) plus nothing else
-    assert ships == 2543 + 848 + 27, "the ids that play their own words"
+    assert ships == 2560 + 848 + 27, "the ids that play their own words"
 
 
 def test_review_tags_are_the_declared_set_and_read_as_tags():
@@ -133,7 +133,7 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
     # the three biggest flags, and the three rarest, straight off the table
     assert tags["source_conflict"] == 981
     assert tags["events_never_fire"] == 577
-    assert tags["mission_not_built"] == 394
+    assert tags["mission_not_built"] == 390
     assert tags["sheet_id_fix"] == 2
     assert tags["sheet_summary_only"] == 1
     assert tags["docx_mislabeled"] == 1
@@ -142,10 +142,10 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
     assert tags["read_from_line"] == 195
     assert tags["not_read"] == 12
     assert tags["id_absent"] == 288
-    assert tags["ear_check"] == 129
+    assert tags["ear_check"] == 127
     # D170 added two explicit bank-absence reviews; the other three computer rows
     # retain their existing review state.
-    assert sum(1 for row in rows if not row["review"]) == 3474
+    assert sum(1 for row in rows if not row["review"]) == 3480
 
 
 def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
@@ -191,8 +191,8 @@ def test_source_names_the_one_file_the_row_comes_from():
             archive, _, member = source.partition(":")
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
     # only Hoxton's unvoiced ids (silenced via stub at pack build, D168/D169) have neither
-    assert by_heister == {"Hoxton": 381}
-    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3897
+    assert by_heister == {"Hoxton": 368}
+    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3992
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():

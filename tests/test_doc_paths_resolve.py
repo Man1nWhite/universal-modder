@@ -190,9 +190,9 @@ COUNTED = [
 
 #: the table's own totals a doc may state
 TOTALS = [
-    ("README.md", "**6,525 rows over 55 columns**"),
-    ("README.md", "6,525 rows across Clover/Hila/Hoxton/Rust/Sydney"),
-    ("voice_lines_vox/REFERENCE.md", "**6,525 rows over 55 columns**"),
+    ("README.md", "**6,603 rows over 55 columns**"),
+    ("README.md", "6,603 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**6,603 rows over 55 columns**"),
 ]
 
 

@@ -426,3 +426,29 @@ supplied face-normal tile, and has not itself been seen in game.)
    the v2 hair and skin tone.
 4. **Accessories.** Sunglasses, beret, and masks against the wider hair temples and sides.
 
+
+## Arivus VO over Old Hoxton — the 2026-12-18 placement pass (D173)
+
+Install `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z` (mods folder) and play Old Hoxton. Each item
+names what should be heard, not what the file is called; a line in the wrong moment is a failure of
+the slot, not of the take.
+
+1. **Critical revive** — go down three times in one heist with a bot nearby: the third-revive bark
+   is «Ты выглядишь плохо, ещё раз не выживешь», not an Inspire shout. **Revive hold** — a teammate
+   starts reviving you: «Сейчас подниму».
+2. **Blinded** — let a flashbang land on you: `nade.general` plays «Я ослеп». Throwing a flashbang
+   yourself must not play it.
+3. **Civilians** — shout at a civilian from cover: the pool now includes «На землю», «Лицом в пол»
+   and «Шевельнёшься! Пристрелю не думаю». They are shouts for a civilian, never for a teammate.
+4. **Unit marks and kills** — mark and then kill a Dozer, Medic, Sniper, Taser and Shield: the mark
+   names the unit, the kill confirms it. With four ids per kill slot only four lines of each pool
+   can play (D173); hearing «Минус Бульдозер» instead of «Бульдозер мёртв» is expected variety,
+   hearing one unit's line on another unit is not.
+5. **Camera and guard whispers** — in stealth, mark a camera and a guard: the takes are whispered.
+   The three shouted ones were deleted, so no mark shout should stand out in a quiet heist.
+6. **Mission callouts** — find a crowbar («Монтировка»), breach a wall («Взорвём дверь»), search a
+   room («Ищем»/«Ищите»), spot the mark («Вот он»), hear «Мюрки здесь» on Murkywater. Note that
+   «Следующий пункт» («Продолжаем») cannot play yet: no id in this bank answers `v09`.
+7. **Small talk** — ack a HUD order («Да», «Ага», «Хорошо», «Сделаю», «Ясно», «Понял»), put the
+   mask on («Поехали»), call Geralt by name («Геральт»), ask for cuff help («Помоги с
+   наручниками»), tell a civilian to drop the phone («Брось телефон»).

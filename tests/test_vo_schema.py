@@ -160,13 +160,15 @@ def test_archive_provenance_is_carried_on_every_row():
     # Rust/Hila/Sydney.7z.NNN (2026-12-14) and stay as-is otherwise
     assert archive_counts == {
         "Clover.7z": 306,
-        "Hoxton.7z": 472,
+        # 2026-12-18: 16 ids that used to ship their Hoxton.7z PCM now play an Arivus take,
+        # so their `ref` names the loose take folder and their PCM cells are cleared
+        "Hoxton.7z": 456,
         "Hila.7z": 1089,
         "references/voice/Miranda": 67,
         "Rust.7z": 1315,
         "references/voice/Geralt": 197,
         "Sydney.7z": 1310,
-        "references/voice/Arivus": 211,
+        "references/voice/Arivus": 729,   # 211 inventory takes + 518 ids dealt an Arivus clip
     }
 
 
@@ -294,7 +296,7 @@ def test_pack_rust_geralt_tables_and_fks():
 
 
 def test_ledger_provenance_keys_agree_across_the_tables():
-    """Each heister's inventory rows: 4,492 PCM rows across the five ledgers, 1,085 Rust."""
+    """Each heister's inventory rows: 4,476 PCM rows across the five ledgers, 1,085 Rust."""
     pcm_counts: Counter[str] = Counter()
     total = 0
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
@@ -306,8 +308,8 @@ def test_ledger_provenance_keys_agree_across_the_tables():
                 continue
             total += 1
             pcm_counts[name] += 1
-    assert total == 4492
-    assert pcm_counts == {"clover": 306, "hoxton": 472, "hila": 1089, "rust": 1315, "sydney": 1310}
+    assert total == 4476
+    assert pcm_counts == {"clover": 306, "hoxton": 456, "hila": 1089, "rust": 1315, "sydney": 1310}
     # a PCM row carries an id (the ledger row type), not a blank stream_id, and a real member path
     rust = [r for r in _ledger_rows("rust") if r["fmt"] == "pcm"]
     assert all(r["stream_id"].isdigit() for r in rust)

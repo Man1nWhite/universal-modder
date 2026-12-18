@@ -116,7 +116,7 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
     "move.this_way": ("norvx_starter", "procer_cover_tutorial"),
     "move.up": ("procer_cover_tutorial",),
     "move.wrong_way": ("procer_cover_tutorial", "endgm2_warnings"),
-    "nade.flash": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
+    "nade.general": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
     "nade.grenade": ("endgm2_boss", "endgm2_warnings"),
     "nade.smoke": ("endgm2_warnings", "omghub", "horcr1_husks"),
     "nade.tear": ("endgm2_warnings", "horcr1_husks", "horcr1_ash"),

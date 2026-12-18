@@ -136,9 +136,12 @@ SLOT_NOTES: dict[str, tuple[str, str]] = {
     "civ.watch": ("match", "g27 is 'Watch the Civilians' (was named `civ.killthreat` with the "
                            "`cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, "
                            "the same intent as `civ.ties`"),
-    "nade.flash": ("match", "g41x_any is the FLASHBANG reaction ('Blinded!'), so it is not a throw "
-                            "shout: was named `nade.generic`. g42x_any is TEARGAS and remains raw "
-                            "ID provenance on shared-sequence rows, not a second flash event"),
+    "nade.general": ("match", "owner 2026-12-18: `nade.flash` was still the wrong name. g41x_any is "
+                              "the FLASHBANG *reaction* (`Blinded!`, `Я ослеп!`), not the shout for "
+                              "throwing one, so the slot is `nade.general` — a generic reaction bark. "
+                              "The throw keeps its own slot (`nade.grenade`, g43). g42x_any is "
+                              "TEARGAS and remains raw ID provenance on shared-sequence rows, not a "
+                              "second flash event"),
     "nade.grenade": ("match", "g43 is 'Grenade! (Throwing)'; mask, Inspire, curse and other "
                               "numeric-ID links are raw provenance, not grenade events"),
     "nade.smoke": ("match", "g40x_any is 'SMOKE!'; g41x_any is FLASHBANG and the other per-ID "
@@ -483,7 +486,7 @@ SYDNEY_UNIT_ALIASES: dict[str, tuple[str, ...]] = {
 #: Sydney's throwable labels are already fine-grained; do not copy all `throwable` lines to every
 #: nade slot merely because they share the broad token.
 SYDNEY_THROWABLE_STEMS: dict[str, set[str]] = {
-    "nade.flash": {"flashbang"},
+    "nade.general": {"flashbang"},
     "nade.grenade": {"grenade"},
     "nade.smoke": {"smoke bomb", "smoke grenade"},
     "nade.tear": {"tear gas", "teargas"},
@@ -743,7 +746,9 @@ def markdown(rows: list[dict[str, str]]) -> str:
         "- **A slot is judged by its event, not its name.** `SWAT подкатил!` is a SWAT-van arrival",
         "  (`mission_swat_van`), not a wave start; `mission.vents`/`callout.vents` are not",
         "  `assault.incoming`; `callout.exit` (g07 \"we gotta get out\") is not the escape vehicle",
-        "  (`v26`); `nade.generic` was `nade.flash`'s event (`g41x`, 'Blinded!') all along.",
+        "  (`v26`); `nade.generic` was `nade.flash`'s event (`g41x`, 'Blinded!') all along, and the",
+        "  2026-12-18 pass renamed that slot again to `nade.general`: g41x is the blinded *reaction*,",
+        "  never the shout for throwing one.",
         "- **Sound-alikes are noted, not \"corrected\".** `Считу, пизда!` is «щиту» (dative of щит),",
         "  so the shield kill confirm is right; `Изда жирному!` is «пизда жирному», a dozer kill by",
         "  insult — the one take naming its unit with no unit word — and Geralt kills by insult in",
