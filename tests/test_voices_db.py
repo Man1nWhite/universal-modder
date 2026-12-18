@@ -202,11 +202,11 @@ def test_a_reader_lands_on_the_right_row_for_each_heister():
     assert (hila["heister"], hila["category"], hila["status"], hila["route"]) == (
         "Hila", "downed.need_help", "shipped_stream", "stream")
     assert hila["line"] == "I need backup!" and hila["verdict"] == "MATCH"
-    assert hila["source"] == "references/voice/Miranda/downed.need_help.1.downed.need_help.mp3"
+    assert hila["source"] == "references/voice/Miranda/downed.need_help.1.I-need-backup.mp3"
     arivus = by_key["102707996"]                                # Arivus take over a Hoxton mission id
     assert (arivus["bank"], arivus["status"], arivus["source"]) == (
         "robbers_mission_gen", "shipped_stream",
-        "references/voice/Arivus/mark.turret.1.Вражеская-турель!.mp3")
+        "references/voice/Arivus/mark.turret.1.Вражеская-турель.mp3")
     rust = by_key["88797"]                                      # Geralt over Rust, Russian pool
     assert (rust["status"], rust["route"], rust["intent"]) == ("shipped_beardlib", "beardlib", "mask_up")
     assert rust["line"].startswith("Очередной контракт.") and rust["en"] == "Let's fucking do this."
