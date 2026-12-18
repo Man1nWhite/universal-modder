@@ -25,21 +25,26 @@ gives that event — not against the slot's name and not against English vocabul
   recording of `48` positions, and reading only `regular_vox` left every one of
   them with no line at all — as it did Arivus's Hoxton takes (`hoxton_takes`, one line per
   take, not the id rows' pools) and Sydney's wording on the same token
-  (`sydney_same_intent`, first six lines and a count).
-- **A mission position is named, not routed** (D160). The sheet gives no event for the
-  mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done` and
-  27 more read as event-less for no better reason than that;
+  (`sydney_same_intent`, first six lines and a count). Fine unit/throwable/exact-name
+  labels filter that reference column; broad token matches are comparisons, not routes.
+- **Reference lines are not pack takes** (D170). Token-only positions leave every pack-take
+  column empty and put non-pack evidence in `reference_lines`. Numeric-ID links stay in
+  `id_event_ids`/`id_event_provenance`, separate from canonical `event_ids`.
+- **A mission-bank ID is named, not routed by this table** (D160). The sheet gives no event
+  for the mission bank's ids, so `mission.keycard_found`, `mission.vents`, `mission.drill_done`
+  and 27 more read as event-less for no better reason than that;
   each now carries the vanilla event it stands in for (`v10`, `v27`, `v23`, the SWAT van's
-  own `p42`). That is a correspondence, not a route: nothing redirects these slots by
-  event, and a position stays blank rather than guessed when the sheet has no event that
-  means the same thing.
-- **Every declared intent has a position** (D163): the tokens no pack slot carries are
-  Sydney's alone — `assault_advice`, `assault_start`, `mission_civ_sit`, `mission_comp_jam`,
+  own `p42`). That is a correspondence, not a redirect of the mission-bank IDs. A separate
+  explicit take row can still route an event (including Rust direct callouts and
+  Hoxton `mission.*` callouts); a position stays blank rather than guessed when the sheet
+  has no event that means the same thing.
+- **Every declared intent has a position** (D163): the tokens no pack slot carries include
+  Sydney-only labels and line-read/reference tokens — `assault_advice`, `assault_start`, `mission_civ_sit`, `mission_comp_jam`,
   `mission_drill_jam`, `mission_explosion`, `mission_hero_chopper` (`mission_question`
   retired after moving Sydney's two smell lines to `mission_smell`) — plus
   `taunt` and `celebrate`, which the line readings needed (D165; `found_item` retired in D166), plus
   `unclassified`. A token with no row is a hole a reader cannot see, so each has one, with
-  its takes attached by intent.
+  Sydney/reference lines attached by intent in reference columns, never as pack takes.
 
 ## Lines read off the text (D165)
 
@@ -104,8 +109,9 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
 ## The numbers
 
 - `162` positions read: `69` voiced by **both** Miranda and Geralt,
-  `48` by Miranda's mission bank, `98` by Arivus over Hoxton,
-  `136` by Sydney on the same token, `10` token-only (D163).
+  `48` by Miranda's mission bank, `94` by Arivus over Hoxton,
+  `99` by Geralt over Rust, `134` by Sydney on the same token,
+  `6` with token-only reference lines, `10` token-only (D163).
 - `144` name a sheet event, `30` of them a
   mission position's stand-in (D160/D166) and `2` a token-only stand-in
   (D166). `18` carry none:
@@ -114,45 +120,59 @@ keywords: `Hurry up.` is read and `Can you bloody hurry up?` is its own line.
   v11's pickup, `mission.back_to_work` against p24's `assault.retreat`), and
   `cop.drop`/`civ.nophone`, which are not in the sheet at all. Nothing
   is invented to fill those.
-- `195` of the table's 6,517 rows answer no slot at all and are read off their
+- `195` of the table's 6,525 rows answer no slot at all and are read off their
   line; `12` say why they cannot be read (D165).
-- `130` slots `match` with nothing to add; `32` carry a
+- `121` slots `match` with nothing to add; `41` carry a
   verdict or a note:
 
 | slot | intent | verdict | note |
 | --- | --- | --- | --- |
-| `assault.incoming` | `assault_state` | match | p22/g70/p05 are wave-start / police-arrival barks (`assault_state`); Geralt's «SWAT подкатил!» and Arivus's «SWAT приехал!» (both SWAT-van arrivals) sit on `mission.swat_van` (p42) |
-| `assault.retreat` | `assault_end` | register | «Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back' |
-| `assault_advice` | `assault_advice` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Assault Advice`, `Wave Advice`, `Wave Advice or Inspire (A)?` say it, so her takes attach by intent |
-| `assault_start` | `assault_start` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Assault Wave Incoming`, `Assault Wave Incoming?`, `Assault Wave Starting or Wave Advice?` say it, so her takes attach by intent |
+| `assault.incoming` | `assault_state` | match | p22/g70/p05 are wave-start / police-arrival barks and keep the pack's broad `assault_state` token; p34/p39/p40 and other per-ID links are raw provenance. Geralt's «SWAT подкатил!» and Arivus's «SWAT приехал!» (both SWAT-van arrivals) sit on `mission.swat_van` (p42) |
+| `assault.ready` | `assault_state` | match | g50/p23 are 'Get ready for action'; the pack slot keeps the broad `assault_state` token. Sydney's finer `assault_start` token is a separate token-only position, not a reason to retoken these rows. Unrelated numeric-ID links remain in `id_event_ids` |
+| `assault.retreat` | `assault_end` | register | «Назад к работе!» is p24's own event text (assault over), so it is the same intent as Miranda's 'pulling back'; canonical events are p24|g51 (`assault_end`), while g24/v08 remain raw ID provenance |
+| `assault_advice` | `assault_advice` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Assault Advice`, `Wave Advice`, `Wave Advice or Inspire (A)?` say it, so her reference lines attach by intent, not as pack takes |
+| `assault_start` | `assault_start` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Assault Wave Incoming`, `Assault Wave Incoming?`, `Assault Wave Starting or Wave Advice?` say it, so her reference lines attach by intent, not as pack takes |
+| `callout.computer_done` | `mission_obj_done` | match | v24 is 'The Computer is done'; p08/p09 are computer-jam events. IDs 14838561 and 132611538 have sheet-supported slot_event_ids=v24 metadata with their legacy per-ID cells retained as provenance; the direct take rows independently supply the canonical v24 route. ID 199619767 remains p08|p09 and flagged for review: its community row is blank, no raw ID occurrence was found in the extracted v145 banks, and only its stored Whisper draft supports computer-done. ID 238171104 also has a blank sheet row/no raw occurrence and remains id_absent; 336667434 has a raw occurrence but retains d01x_sin|d02x_sin as never-fire provenance; raw scans are not semantic HIRC verification |
 | `callout.find_him` | `mission_find_him` | match | v41 'C'mon find him' — kept distinct from v39 'Find the target' |
 | `callout.found_another` | `mission_found_another` | match | v06 'Found another one' — kept distinct from v04 'Found it' |
 | `callout.search_place` | `mission_search_place` | match | v38 'Search the place' — kept distinct from v44 'Keep looking' |
-| `celebrate` | `celebrate` | match | line-read token (D165): no pack slot carries it — the takes' own English lines say what they do (23 rows, `tools/vo/readings.py`) |
+| `caution.wait` | `caution` | match | 647665008 and 648546553 have g67 as their direct HIRC parent, retained as raw per-ID evidence. The canonical f48x_any slot map stays unchanged because g67 already belongs to curse.slow |
+| `celebrate` | `celebrate` | match | line-read token (D165): no pack slot carries it — the reference rows' own English lines say what they do (23 rows, `tools/vo/readings.py`) |
+| `civ.dontmove` | `intimidate_civilian` | match | f03b_any remains the canonical pool label. IDs 35750267, 157308488 and 230563670 retain their numeric takes on f03a_sin/f03a_plu; only their shared f48x_any assault event uses the strict rb21+assault move.hold redirect. Their raw event cells record all three exact routes |
 | `civ.watch` | `watch_civs` | match | g27 is 'Watch the Civilians' (was named `civ.killthreat` with the `cut_line` 'Bunker down', a `civ.down` bark); the token is `watch_civs`, the same intent as `civ.ties` |
 | `cop.kneel` | `intimidate_cop` | register | l02x orders a cop to kneel; no dedicated Geralt kneel take exists, so the pack reuses his cop.hands surrender threat «Сдавайся или пристрелю!» (Surrender or I'll shoot) rather than playing vanilla Rust |
 | `downed.want_fight` | `downed_help` | register | s05a_sin is 'come heal me'; «Давай! Делай, что нужно!» asks for the same thing in Geralt's register |
-| `inspire.get_up` | `inspire_revive` | homonym | 'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. Miranda's 'Pull yourself together! You've been through worse!' sits on `revive.critical` (her `inspire.get_up` #3 is 'Get up and walk it off, you cry baby!'). Arivus's «Ты выглядишь плохо, ещё раз не выживешь!» is an `s09c` last-down warning, shipped only on his `s09c` ids (his `f36x_any` Inspire ids stay vanilla) |
-| `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult; Miranda's 'Fat ass is down!' is the English counterpart (neither names the unit word) |
-| `kill.medic` | `killed_special` | sarcasm | «Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm |
-| `kill.shield` | `killed_special` | sarcasm | «Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude |
-| `kill.taser` | `killed_special` | sarcasm | «В жопу себе свой шокер засунь!» names the taser's own weapon |
-| `loot.secured` | `pickup` | match | p27 confirms one secured bag; the three grab orders answer v51 on `callout.loot_move` and the 'all bags' takes answer p28|v22 on `mission.got_all` |
+| `inspire.get_up` | `inspire_revive` | homonym | 'Don't you fucking dare!' is the f36x Inspire surge, not a refusal: same intent as 'Get up!'. Miranda's 'Pull yourself together! You've been through worse!' sits on `revive.critical` (her `inspire.get_up` #3 is 'Get up and walk it off, you cry baby!'). Arivus's «Ты выглядишь плохо, ещё раз не выживешь!» is an `s09c` last-down warning, shipped only on his `s09c` ids (his `f36x_any` Inspire ids stay vanilla). That intentional numeric-ID exception stays visible in `id_event_ids`, separately from canonical f36x_any |
+| `kill.dozer` | `killed_special` | sarcasm | «Изда жирному!» is «пизда жирному» — a dozer kill confirm by insult; Miranda's 'Fat ass is down!' is the English counterpart (neither names the unit word); Hila take 'Fat ass is down!' [sarcasm]: dozer kill confirm by insult — names no unit word; Rust take 'Изда жирному!' [sarcasm]: «пизда жирному» — names no unit word |
+| `kill.medic` | `killed_special` | sarcasm | «Подорожник приложи!» ('put a plantain on it') is sarcasm, still a medic kill confirm; g36x_any is 'Medic Killed', while f47x_any ('There's a Medic!') is mark.medic ID provenance; Rust take 'Подорожник приложи!' [sarcasm]: plantain joke, still a kill confirm |
+| `kill.shield` | `killed_special` | sarcasm | «Считу, пизда!» is «щиту» (dative of щит) — it *does* name the shield; only the delivery is crude; Rust take 'Считу, пизда!' [sarcasm]: «щиту» (dative) — names the shield |
+| `kill.sniper` | `killed_special` | match | g35x_any is 'Sniper Killed'; f34x_any/f34y_any ('Spot Sniper' / 'Oh Shit Sniper!') belong to mark.sniper and remain only as raw ID provenance here |
+| `kill.taser` | `killed_special` | sarcasm | «В жопу себе свой шокер засунь!» names the taser's own weapon; Rust take 'В жопу себе свой шокер засунь!' [sarcasm]: names the taser's weapon |
+| `loot.secured` | `pickup` | match | p27 confirms one secured bag; the three grab orders answer v51 on `callout.loot_move` and the 'all bags' takes answer p28|v22 on `mission.got_all`. Some ID rows retain p27|p28 as source provenance, but p28 is not a canonical loot.secured event |
 | `mark.dozer` | `mark_special` | register | the sheet's f30x is 'Spot BullDozer' / 'Oh Shit BullDozer!' — Miranda's shared cut_line ('Take out the armor') is a paraphrase; her takes say 'Dozer!' / 'It's Dozer!' / 'Dozer spotted!' |
-| `mark.generic` | `mark_special` | mismatch | f42/f45 are generic 'look out' shouts, and both ids say so (Miranda's are 'Watch the cameras' / 'Stay off the cameras', and Geralt has no take for the four ids - they play vanilla). The token `mark_special` is truthful; the slot is misnamed upstream as 'Camera'. Not renamed: the ids' own readings disagree |
+| `mark.generic` | `mark_special` | mismatch | f42/f45 are generic 'look out' shouts, and both ids say so (Miranda's are 'Watch the cameras' / 'Stay off the cameras', and Geralt has no take for the four ids - they play vanilla). The token `mark_special` is truthful; the slot is misnamed upstream as 'Camera'. Not renamed: the ids' own readings disagree. The six documented g23 bank-mismatch exceptions remain in raw `id_event_ids`, not in canonical f42_any|f45x_any |
+| `mark.sniper` | `mark_special` | match | f34x_any/f34y_any are the sniper-spotting events; g35x_any is kill.sniper and p43 is raw mission-ID provenance, not canonical mark.sniper evidence |
 | `mission.oneoff_get_keycard` | `mission_keycard_needed` | match | 'Get the keycard!' is a need, not a find: split from `mission_keycard_found` |
 | `mission.swat_van` | `mission_swat_van` | match | van-specific: it shares `mission_assault_incoming` with `callout.vents` before D147, hence the split |
-| `mission_civ_sit` | `mission_civ_sit` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Sitting Taxman In Chair/Civilian Get Down?`, `v58` say it, so her takes attach by intent |
-| `mission_comp_jam` | `mission_comp_jam` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Computer Stopped`, `Hack Stopped`, `Hack Stopped Or Drill Jammed` say it, so her takes attach by intent |
-| `mission_drill_jam` | `mission_drill_jam` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Drill Jammed`, `Drill Jammed Or Hack Stopped`, `Drill Jammed/Computer Stopped` say it, so her takes attach by intent |
-| `mission_explosion` | `mission_explosion` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Objective Explosion`, `Objective Explosion?` say it, so her takes attach by intent (plus 1 line-read row, `tools/vo/readings.py`) |
-| `mission_hero_chopper` | `mission_hero_chopper` | match | Sydney-only token: no pack slot carries it — her `.docx` label `Helicopter Inbound` say it, so her takes attach by intent |
-| `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive |
-| `nade.flash` | `throwable` | match | g41x is the FLASHBANG reaction ('Blinded!'), so it is not a throw shout: was named `nade.generic` |
+| `mission_civ_sit` | `mission_civ_sit` | match | no pack slot carries it; reference/event-keyed categories `v58`; Sydney `.docx` label `Sitting Taxman In Chair/Civilian Get Down?`; lines attach by intent, not as pack-slot evidence |
+| `mission_comp_jam` | `mission_comp_jam` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Computer Stopped`, `Hack Stopped`, `Hack Stopped Or Drill Jammed` say it, so her reference lines attach by intent, not as pack takes |
+| `mission_drill_jam` | `mission_drill_jam` | match | no pack slot carries it; reference/event-keyed categories `p10`; Sydney `.docx` labels `Drill Jammed`, `Drill Jammed Or Hack Stopped`, `Drill Jammed/Computer Stopped`; lines attach by intent, not as pack-slot evidence |
+| `mission_explosion` | `mission_explosion` | match | Sydney-only token: no pack slot carries it — her `.docx` labels `Objective Explosion`, `Objective Explosion?` say it, so her reference lines attach by intent, not as pack takes (plus 1 line-read row, `tools/vo/readings.py`) |
+| `mission_hero_chopper` | `mission_hero_chopper` | match | Sydney-only token: no pack slot carries it — her `.docx` label `Helicopter Inbound` say it, so her reference lines attach by intent, not as pack takes |
+| `move.coming` | `squad_move` | match | p19 remains the canonical shared map. Exclusive ID 407710018 keeps r02a_sin as raw per-ID evidence and uses the alternate 'On my way!' take for the game's revive response; 419538427's equivalent alternate delivery keeps the expanded pool's deal free of adjacent repeats |
+| `move.hold` | `squad_move` | homonym | 'Hold on!' is 'hang tight' (g16 Keep Defending), not a revive. f48x_any is a separate strict rb21+assault BeardLib exception; g16, f48x_any control and every other heister keep their numeric routes |
+| `nade.flash` | `throwable` | match | g41x_any is the FLASHBANG reaction ('Blinded!'), so it is not a throw shout: was named `nade.generic`. g42x_any is TEARGAS and remains raw ID provenance on shared-sequence rows, not a second flash event |
+| `nade.grenade` | `throwable` | match | g43 is 'Grenade! (Throwing)'; mask, Inspire, curse and other numeric-ID links are raw provenance, not grenade events |
+| `nade.smoke` | `throwable` | match | g40x_any is 'SMOKE!'; g41x_any is FLASHBANG and the other per-ID links are raw provenance |
 | `pager.clear` | `pager` | register | Geralt's pager takes are jokes about a quiet post; they still answer the pager |
-| `spot.place` | `spot_comment` | homonym | g14/g92/v04 are 'this is the place' / 'found it' |
-| `taunt` | `taunt` | match | line-read token (D165): no pack slot carries it — the takes' own English lines say what they do (62 rows, `tools/vo/readings.py`) |
+| `spot.place` | `spot_comment` | homonym | g14/g92/v04 are 'this is the place' / 'found it'; v32 remains raw mission-ID slot-map provenance, not a canonical route |
+| `taunt` | `taunt` | match | line-read token (D165): no pack slot carries it — the reference rows' own English lines say what they do (62 rows, `tools/vo/readings.py`) |
 | `unclassified` | `unclassified` | match | no upstream category at all, and the line itself is not readable: the ids the community sheet and the `.docx` both leave blank (5 Sydney rows, 7 elsewhere); every row's own `notes` cell gives the reason (D165) |
 
-The per-take verdicts are in `intent_audit.csv`, where every position is a row; this
-table shows only the rows a reader should stop on.
+The per-take verdicts are aggregated into each row's `verdict` and `note` in
+`intent_audit.csv`, where every position is a row; this table shows only the rows a
+reader should stop on. `event_ids` are canonical slot routes or stated mission stand-ins;
+`id_event_ids` plus `id_event_provenance` retain raw numeric-ID links, review/source
+labels, and explicit never-fire exceptions without treating them as additional triggers.
+`reference_lines` is non-pack evidence for token-only rows; pack-take columns contain
+actual take rows only. Sydney's fine labels filter comparisons, not routes.

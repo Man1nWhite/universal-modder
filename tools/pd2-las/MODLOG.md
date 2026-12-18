@@ -2686,3 +2686,54 @@ report that result. The deterministic rebuild of
 **Held to:** `python tools/vo/ledger.py --check` → all 5 ledgers valid (6,494 rows);
 `pytest -q tests/test_vo_stream_pack.py tests/test_vo_takes.py tests/test_big_table.py tests/test_vo_schema.py tests/test_decisions_index.py tests/test_intent_vocabulary.py`
 → 133 passed; full `pytest -q` → 1,191 passed, 40 skipped; pack sidecar matches the archive SHA-256.
+
+## 2026-12-18 — D172: exact shared-route corrections without blanket retagging
+
+Switch-aware HIRC traces, rather than raw occurrence or ancestry guesses, add eight Arivus IDs:
+five guard IDs on `f37_any` (`7447989`, `27994648`, `186725058`, `189384261`, `251079634`) and
+three camera IDs on `f39_any` (`30173123`, `116436974`, `174236759`), all at `rb5`/control. The
+final lexicographic guard/camera deals avoid adjacent repeated takes. Sheet-only `264852499` and
+`528471296` remain `id_absent`; the eight bank-only rows keep blank community/Whisper-line cells
+rather than gaining invented transcriptions. The 19 shared `f21ab_sin` follow lines stay
+`move.this_way`, and the established direct callout/mission routes are unchanged.
+
+Hila `407710018` moves to `move.coming` take 2 with raw `r02a_sin`; `419538427` takes the
+non-repeating take-1 deal with raw `r01x_sin`. The three shared `civ.dontmove` IDs retain their
+numeric streams on `f03a_sin`/`f03a_plu`; only `f48x_any` at strict `rb21`+`assault` redirects to
+`move.hold`. The renderer emits an explicit non-nil `prefix="rb21"` so a source with no switches
+cannot inherit a nil prefix and turn the exception global. General/scoped redirects for one
+event are rejected rather than leaving BeardLib's `pairs()` order to choose a winner. Raw `g67`
+evidence on `647665008`/`648546553` remains per-ID only: canonical `caution.wait=f48x_any` and
+`curse.slow=g67` keep one owner each.
+
+The ledger is now 6,525 × 55 (eight additions, no deletions, 23 existing rows changed). Arivus has
+1,558 regular IDs and 148 take rows across 62 slots. The projection adds camera take 3 through new
+ID `30173123` and take 4 through existing `35763493` moving from take 2 to take 4; all four source
+inventory rows already existed. Its archive contains 2,030 streams (1,481 voiced and 549 intentional
+silent stubs). Hila still contains 1,062 streams; its BeardLib layer now
+contains 38 OGGs/15 redirects: the committed baseline's measured 35 Vorbis OGGs/14 redirects plus
+three `move.hold` OGGs/one scoped redirect. Older 33-OGG/12-event prose was stale.
+
+BeardLib's actual `FileIO.lua` XML conversion functions and sound classes run in LuaJIT tests for
+`value_node` flattening, boolean coercion, the non-nil `rb21` safeguard, assault/control/no-switch/
+other-heister sources, and shared events. These are offline behavioral checks, not listening proof.
+
+Rebuilt tracked archives:
+
+- `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: 5,648,542 B, SHA-256
+  `4c32e9f297b68b81f4cd5f8e6122ca91d3fd56d5c1154799eac31e47af1366b5`.
+- `dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z`: 6,133,345 B, SHA-256
+  `ed8db2b4472241f8703ab83f3beefae5ff00cc6bd2f7de7c044da13e54f20697`.
+- `dist/InGameFolder/InGameFolder.7z`: 31,731,897 B, SHA-256
+  `9f74957719982d05dae1ab85e239cbc37c7bf0ac6dcd7876d2c6d5ff7fc5f96f`.
+
+**Held to:** 165 focused tests passed; derived cells, module ledger and the 162-slot intent audit are
+current; Ruff and Mypy pass. `make -sC tools/pd2-las green` passed all 11 stages: **1,258 passed,
+26 budgeted skips**, and **8/8** fresh archives byte-identical. In-game listening verification remains
+pending and is listed in `docs/pd2-las/in-game-checklist.md`.
+
+**CI follow-up:** PR #194's `tests and skip budget` step failed because CI installs no LuaJIT and the
+two new parser/VM tests raised the reason from 14 to 16 against its budget of 14. The budget now
+matches the measured CI count (BeardLib 8 → 10, overall 14 → 16). Reproducing CI with LuaJIT imports
+blocked gave **1,222 passed, 42 skipped**, **67.68%** coverage against the 63% floor, and every skip
+budget OK. This follow-up changes no runtime code or tracked archive.

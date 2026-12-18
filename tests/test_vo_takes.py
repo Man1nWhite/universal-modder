@@ -31,7 +31,9 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 
 #: per-mod takes-table facts the suite pins (rows / slots / multi-take pools)
 EXPECT = {
-    "arivus": {"rows": 146, "slots": 62,
+    # D172's ID projection adds camera take 3 (new ID 30173123) and take 4 (35763493 moves 2 → 4);
+    # all four source-inventory rows already existed, so this is not two invented takes.
+    "arivus": {"rows": 148, "slots": 62,
                "pools": {
                    "ack.copy": 3, "ammo.low": 3, "assault.incoming": 2,
                    "assault.ready": 2, "assault.retreat": 2,
@@ -45,7 +47,7 @@ EXPECT = {
                    "kill.cloaker": 3, "kill.dozer": 3, "kill.medic": 2,
                    "kill.shield": 3, "kill.sniper": 3, "kill.taser": 3,
                    "mark.cloaker": 3, "mark.dozer": 3, "mark.guard": 2, "mark.medic": 2,
-                   "mark.camera": 2, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
+                   "mark.camera": 4, "mark.taser": 3, "mark.turret": 4, "move.down": 2, "move.generic": 2,
                    "move.hold": 2, "move.in": 2, "move.left": 2,
                    "move.right": 2, "move.this_way": 2, "move.up": 2, "pager.clear": 4,
                    "revived.thanks": 3, "spot.place": 5,
@@ -415,6 +417,55 @@ def test_the_event_table_has_one_row_per_slot():
     assert len(slots) == len(set(slots)), "a slot appears twice; the later row would win"
 
 
+def test_direct_callouts_survive_blank_maps_without_mission_id_aliases():
+    """A blank first row is not a route, and a mission ID is not a shared slot map."""
+    slots = takes.load_slot_events()
+    assert slots["callout.computer_done"] == ["v24"]
+    assert slots["callout.done"] == ["g22", "v07", "v23"]
+    assert slots["callout.backup"] == ["p32"]
+    assert slots["call_teammate.hila"] == ["f21ab_sin"]
+    assert slots["civ.nophone"] == [] and slots["cop.drop"] == []
+    assert not [slot for slot in slots if slot.startswith("mission.")]
+    assert [slot for slot, events in slots.items() if "v23" in events] == ["callout.done"]
+
+
+def test_slot_event_loader_prefers_the_authoritative_take_map(tmp_path):
+    """Synthetic rows pin the source precedence independently of today's ledger order."""
+    def row(heister, category, kind="id", slot_events="", event_ids=""):
+        result = {field: "" for field in ledger.FIELDS}
+        result.update(heister=heister, bank="regular_vox", category=category, kind=kind,
+                      slot_event_ids=slot_events, event_ids=event_ids)
+        return result
+
+    rows = [
+        # Hila's deliberately empty shared map wins over every Hoxton alias.
+        row("Hila", "shared.empty"),
+        row("Hoxton", "shared.empty", slot_events="g99", event_ids="g99"),
+        row("Hoxton", "shared.empty", "slot", "g98", "g98"),
+        # Hoxton-only mission positions are not shared bark redirects.
+        row("Hoxton", "mission.drill_done", "callout", "v23", "v23"),
+        # A later populated take map beats an earlier raw per-ID event cell.
+        row("Hoxton", "callout.computer_done", "callout", "", "p08|p09"),
+        row("Hoxton", "callout.computer_done", "callout", "v24", "v24"),
+        # With no populated take map, the direct take route beats an ID alias.
+        row("Hoxton", "callout.direct", "callout", "", "v57"),
+        row("Hoxton", "callout.direct", slot_events="g23", event_ids="g23"),
+        row("Hila", "civ.nophone"),
+        row("Hoxton", "civ.nophone", slot_events="g27", event_ids="g27"),
+    ]
+    path = tmp_path / "voices.csv"
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=ledger.FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    loaded = takes.load_slot_events(path)
+    assert loaded["shared.empty"] == []
+    assert loaded["civ.nophone"] == []
+    assert "mission.drill_done" not in loaded
+    assert loaded["callout.computer_done"] == ["v24"]
+    assert loaded["callout.direct"] == ["v57"]
+
+
 def test_an_event_name_is_claimed_by_one_slot_only():
     """One event answers one slot, with one bank-proven exception.
 
@@ -467,6 +518,29 @@ def test_geralt_drill_events_follow_their_game_phase():
     assert redirects["g22"] == ("geralt_callout_done", "rb16")
     assert redirects["v07"] == ("geralt_callout_done", "rb16")
     assert redirects["v23"] == ("geralt_callout_done", "rb16")
+
+
+def test_rust_direct_callouts_keep_their_beardlib_routes():
+    """Direct Rust callout rows are not shared regular-bank slot aliases."""
+    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
+    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
+                 for node in root.findall("./Sounds/redirect")}
+    expected = {
+        "callout.breach": (("v14",), "geralt_callout_breach"),
+        "callout.find_target": (("v39",), "geralt_callout_find_target"),
+        "callout.key_pickup": (("v11",), "geralt_callout_key_pickup"),
+        "callout.next_objective": (("v09",), "geralt_callout_next_objective"),
+        "mission.got_all": (("p28", "v22"), "geralt_mission_got_all"),
+        "mission.greeting": (("v56",), "geralt_mission_greeting"),
+        "mission.murkies": (("v50",), "geralt_mission_murkies"),
+    }
+    shared = takes.load_slot_events()
+    for slot, (events, group) in expected.items():
+        rows = [r for r in table.rows if r["slot"] == slot]
+        assert rows and all(tuple(r["event_ids"].split("|")) == events for r in rows)
+        assert all(redirects[event] == (group, "rb16") for event in events)
+        assert slot not in shared  # the BeardLib builder reads these rows directly
 
 
 def test_geralt_hostage_pools_include_all_recorded_takes():

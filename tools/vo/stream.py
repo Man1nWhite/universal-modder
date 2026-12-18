@@ -257,6 +257,19 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             if line_id in vorbis and slot not in remove_slots and slot in live
         }) if cfg.beardlib_vorbis_prefix and not include_vorbis_ids else []
         vorbis_slot_set = set(vorbis_slots)
+        explicit_redirects = cfg.beardlib_event_redirects if (
+            cfg.beardlib_vorbis_prefix and not include_vorbis_ids
+        ) else ()
+        if cfg.beardlib_event_redirects and not cfg.beardlib_vorbis_prefix:
+            raise ValueError("scoped stream redirects require a BeardLib prefix")
+        explicit_slots = {redirect.slot for redirect in explicit_redirects}
+        unknown_redirect_slots = sorted(explicit_slots - live.keys())
+        if unknown_redirect_slots:
+            raise ValueError(f"scoped redirects name slots without takes: {unknown_redirect_slots}")
+        if any(not redirect.prefixes for redirect in explicit_redirects):
+            raise ValueError("a scoped stream redirect needs at least one switch value")
+        redirect_slots = sorted(vorbis_slot_set | explicit_slots)
+        redirect_slot_set = set(redirect_slots)
         # an auxiliary bank's own pool wins for the slots it voices: its ids deal that pool, and
         # its rows are a prefix of the primary pool, so the longer of the two is the right size
         combined_live = dict(live)
@@ -268,7 +281,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 dest, start, end = cut_clip(cfg, f"{slot} take {take_number}", take,
                                             extracted, stage, ff, normalize=normalize)
                 pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
-                if slot in vorbis_slot_set:
+                if slot in redirect_slot_set:
                     pcm_by_key[(slot, take_number)] = pcm.tobytes()
                 blob = wwise_ima.encode(pcm, 1)
                 channels, rate, data = wwise_ima.read(blob)
@@ -280,7 +293,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         files = {
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
-        if vorbis_slots and cfg.beardlib_vorbis_prefix:
+        if redirect_slots and cfg.beardlib_vorbis_prefix:
             slot_events = takes_mod.load_slot_events()
             skip_ev = set(cfg.beardlib_skip_events)
             ns = cfg.beardlib_sound_prefix or cfg.name
@@ -292,10 +305,19 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 "\t</Hooks>",
                 '\t<Sounds directory="voicelines">',
             ]
-            seen_redirects: set[tuple[str, str]] = set()
-            for slot in vorbis_slots:
-                events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev]
-                if not events:
+            seen_redirects: set[tuple[str, tuple[str, ...]]] = set()
+            explicit_events = {redirect.event for redirect in explicit_redirects}
+            regular_events = {ev for slot in vorbis_slot_set for ev in slot_events.get(slot, ())
+                              if ev not in skip_ev}
+            overlap = explicit_events & regular_events
+            if overlap:
+                # BeardLib iterates redirects with pairs(), so a general and a scoped redirect for
+                # one event would make the winner depend on hash order rather than specificity.
+                raise ValueError(f"scoped and Vorbis redirects overlap for: {sorted(overlap)}")
+            for slot in redirect_slots:
+                events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev] \
+                    if slot in vorbis_slot_set else []
+                if not events and slot not in explicit_slots:
                     continue
                 slug = slot.replace(".", "_")
                 group_id = f"{ns}_{slug}"
@@ -319,15 +341,31 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                         xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
                     xml_lines.append("\t\t</random>")
                 for ev in events:
-                    rkey = (ev, cfg.beardlib_vorbis_prefix)
-                    if rkey in seen_redirects:
-                        raise ValueError(f"duplicate hybrid redirect {rkey!r}")
-                    seen_redirects.add(rkey)
+                    regular_key = (ev, (cfg.beardlib_vorbis_prefix,))
+                    if regular_key in seen_redirects:
+                        raise ValueError(f"duplicate hybrid redirect {regular_key!r}")
+                    seen_redirects.add(regular_key)
                     xml_lines.append(
                         f'\t\t<redirect id={saxutils.quoteattr(ev)} '
                         f'to={saxutils.quoteattr(group_id)} '
                         f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
                     )
+            for redirect in explicit_redirects:
+                group_id = f"{ns}_{redirect.slot.replace('.', '_')}"
+                scoped_key = (redirect.event, redirect.prefixes)
+                if scoped_key in seen_redirects:
+                    raise ValueError(f"duplicate scoped redirect {scoped_key!r}")
+                seen_redirects.add(scoped_key)
+                xml_lines.extend([
+                    f'\t\t<redirect id={saxutils.quoteattr(redirect.event)} '
+                    f'to={saxutils.quoteattr(group_id)} '
+                    f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)} prefixes_strict="true">',
+                    '\t\t\t<prefixes>',
+                    *(f'\t\t\t\t<value_node value={saxutils.quoteattr(prefix)}/>'
+                      for prefix in redirect.prefixes),
+                    '\t\t\t</prefixes>',
+                    '\t\t</redirect>',
+                ])
             xml_lines.extend(["\t</Sounds>", "</mod>"])
             files[install + "main.xml"] = ("\n".join(xml_lines) + "\n").encode("utf-8")
             files[install + "hooks/beardlib_sound_fix.lua"] = geralt.render_sound_fix_lua().encode("utf-8")

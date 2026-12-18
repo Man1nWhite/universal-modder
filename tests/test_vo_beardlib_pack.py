@@ -39,6 +39,7 @@ from vo.mods import CONFIGS  # noqa: E402
 
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "beardlib_sound"
 FIXTURE_HASHES = {
+    "FileIOXML.lua": "75e9e4f182e0b3e4e1204af61b7de0994d3937d220836a59305d3d4e741b9f0f",
     "SoundManager.lua": "d29989e13f1212a6afb57d8b7e89d9da09ab32efc6a2cdc03e72ecd85544d6f3",
     "MixedSoundSource.lua": "d1150f03aba77a7c1b976e38f0aefe068b5ebeeacab9fe9d349ffed0fc61adb7",
     "SoundsModule.lua": "d23fc7572d1953d13c91e0cfafdfbec8321502946ed23a3ca758e54caeefa708",
@@ -92,6 +93,13 @@ def _lua_runtime():
     return lupa.LuaRuntime(unpack_returned_tuples=True)
 
 
+def _xml_to_lua_input(el: ET.Element) -> str:
+    """Represent blt.parsexml's node table so BeardLib's own converter can consume it."""
+    params = ", ".join(f"[{key!r}] = {value!r}" for key, value in el.attrib.items())
+    children = ", ".join(_xml_to_lua_input(child) for child in el)
+    return f"{{ name = {el.tag!r}, params = {{{params}}}, {children} }}"
+
+
 def _xml_to_lua_config(xml_text: str) -> str:
     """Convert BeardLib `main.xml`'s `<Sounds>` node to the Lua table `ScriptSerializer` produces."""
     root = ET.fromstring(xml_text)
@@ -99,11 +107,17 @@ def _xml_to_lua_config(xml_text: str) -> str:
     assert sounds is not None
 
     def elem_to_lua(el: ET.Element) -> str:
+        # BeardLib's BLTXMLToScriptSerializerOutput returns value_node's scalar directly and
+        # stores each child both positionally and under its tag name.
+        if el.tag == "value_node":
+            return repr(el.attrib["value"])
         parts = [f"_meta = {el.tag!r}"]
         for k, v in el.attrib.items():
-            parts.append(f"{k} = {v!r}")
+            value = {"true": "true", "false": "false"}.get(v, repr(v))
+            parts.append(f"{k} = {value}")
         for child in el:
-            parts.append(elem_to_lua(child))
+            converted = elem_to_lua(child)
+            parts.extend((converted, f"{child.tag} = {converted}"))
         return "{" + ", ".join(parts) + "}"
 
     return elem_to_lua(sounds)
@@ -500,12 +514,16 @@ def _boot_beardlib_sound_vm(
     mode: str,
     *,
     with_fix: bool,
+    cfg=CFG,
+    folder: str = FOLDER,
+    mod: str = MOD,
+    mod_root: str = "assets/mod_overrides",
 ) -> tuple[object, str]:
     """Boot LuaJIT with verbatim BeardLib 5.2.0 sound classes and load shipped `main.xml`."""
-    pack_path = CFG.out_zip
+    pack_path = cfg.out_zip
     with sevenzip_pack.Archive(pack_path) as zf:
-        xml_text = zf.read(f"{FOLDER}main.xml").decode("utf-8")
-        fix_lua = zf.read(f"{FOLDER}hooks/beardlib_sound_fix.lua").decode("utf-8")
+        xml_text = zf.read(f"{folder}main.xml").decode("utf-8")
+        fix_lua = zf.read(f"{folder}hooks/beardlib_sound_fix.lua").decode("utf-8")
         ogg_members = [n for n in zf.namelist() if n.endswith(".ogg")]
 
     lua = _lua_runtime()
@@ -526,7 +544,7 @@ def _boot_beardlib_sound_vm(
     vfiles = lua.globals()["VIRTUAL_FILES"]
     vfiles["mods/BeardLib/Classes/MixedSoundSource.lua"] = True
     for m in ogg_members:
-        vfiles[f"assets/mod_overrides/{m}"] = True
+        vfiles[f"{mod_root}/{m}"] = True
 
     # 1. SuperBLT boot
     lua.execute(f"setup_superblt({mode!r})")
@@ -554,15 +572,112 @@ def _boot_beardlib_sound_vm(
     sounds_lua_tbl = _xml_to_lua_config(xml_text)
     lua.execute(
         f"""
-        geralt_mod = {{
-            Name = "{MOD}",
-            ModPath = "assets/mod_overrides/{FOLDER}",
+        voice_mod = {{
+            Name = "{mod}",
+            ModPath = "{mod_root}/{folder}",
             GetPath = function(self) return self.ModPath end,
         }}
-        SoundsModule:new(geralt_mod, {sounds_lua_tbl})
+        SoundsModule:new(voice_mod, {sounds_lua_tbl})
         """
     )
     return lua, fix_lua
+
+
+def test_hila_scoped_redirect_uses_beardlibs_own_xml_conversion():
+    """Run FileIO.lua's converter on the shipped node, including value_node and booleans."""
+    cfg = CONFIGS["hila"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    with sevenzip_pack.Archive(cfg.out_zip) as zf:
+        root = ET.fromstring(zf.read(f"{cfg.install}/main.xml"))
+    redirect = root.find("./Sounds/redirect[@id='f48x_any']")
+    assert redirect is not None
+    lua = _lua_runtime()
+    lua.execute(f"ConvertXML = dofile({str(FIXTURE_DIR / 'FileIOXML.lua')!r})")
+    lua.execute(f"PARSED_REDIRECT = ConvertXML({_xml_to_lua_input(redirect)})")
+    assert lua.eval("PARSED_REDIRECT._meta") == "redirect"
+    assert lua.eval("PARSED_REDIRECT.prefixes_strict") is True
+    assert lua.eval("type(PARSED_REDIRECT.prefixes_strict)") == "boolean"
+    assert lua.eval("PARSED_REDIRECT.prefix") == "rb21"
+    assert lua.eval("#PARSED_REDIRECT.prefixes") == 2
+    assert lua.eval("PARSED_REDIRECT.prefixes[1]") == "rb21"
+    assert lua.eval("PARSED_REDIRECT.prefixes[2]") == "assault"
+
+
+def test_hila_f48x_redirect_fires_only_for_rb21_assault_in_luajit():
+    """The shared event changes only for Hila's assault state; control/others stay vanilla here.
+
+    The fixture has no numeric .stream player, so a vanilla post is the expected control/other-
+    heister result. The archive-level test separately proves those numeric .stream files remain.
+    """
+    cfg = CONFIGS["hila"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    lua, _ = _boot_beardlib_sound_vm(
+        "modern", with_fix=True, cfg=cfg, folder=cfg.install + "/",
+        mod=cfg.install, mod_root="mods",
+    )
+    lua.execute("s = Setup:new(); s:init_finalize()")
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 38  # 35 Vorbis + 3 scoped hold takes
+    lua.execute(
+        """
+        for _, redirect in ipairs(BeardLib.Managers.Sound.redirects) do
+            if redirect.id == "f48x_any" then SCOPED_REDIRECT = redirect end
+        end
+        """
+    )
+    # FileIO's value_node conversion returns scalars into the positional prefix list; XML's
+    # "true" attribute is a Lua boolean, and prefix="rb21" stays a non-nil string.
+    assert lua.eval("type(SCOPED_REDIRECT.prefixes_strict)") == "boolean"
+    assert lua.eval("SCOPED_REDIRECT.prefixes_strict") is True
+    assert lua.eval("SCOPED_REDIRECT.prefix") == "rb21"
+    assert lua.eval("#SCOPED_REDIRECT.prefixes") == 2
+    assert lua.eval("SCOPED_REDIRECT.prefixes[1]") == "rb21"
+    assert lua.eval("SCOPED_REDIRECT.prefixes[2]") == "assault"
+    lua.execute(
+        """
+        hila_assault = SoundSource:new()
+        hila_assault:set_switch("robber", "rb21")
+        hila_assault:set_switch("wave_flag", "assault")
+        hila_assault:set_switch("int_ext", "third")
+        hila_control = SoundSource:new()
+        hila_control:set_switch("robber", "rb21")
+        hila_control:set_switch("wave_flag", "control")
+        hila_control:set_switch("int_ext", "third")
+        hoxton_assault = SoundSource:new()
+        hoxton_assault:set_switch("robber", "rb5")
+        hoxton_assault:set_switch("wave_flag", "assault")
+        hoxton_assault:set_switch("int_ext", "third")
+        hila_no_switches = SoundSource:new()
+        """
+    )
+    lua.execute(
+        """
+        PLAYED_BUFFERS = {}; VANILLA_POSTED = {}
+        hila_assault:post_event("f48x_any")
+        tick_audio(1.0, 0.016)
+        """
+    )
+    assert lua.eval("#PLAYED_BUFFERS") == 1
+    assert lua.eval("#VANILLA_POSTED") == 0
+    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
+        "mira_move_hold_1.ogg", "mira_move_hold_2.ogg", "mira_move_hold_3.ogg",
+    }
+    for source, event in (("hila_control", "f48x_any"),
+                          ("hila_no_switches", "f48x_any"),
+                          ("hoxton_assault", "f48x_any"),
+                          ("hila_assault", "f03a_sin"),
+                          ("hila_assault", "f03a_plu")):
+        lua.execute(
+            f"""
+            PLAYED_BUFFERS = {{}}; VANILLA_POSTED = {{}}
+            {source}:post_event({event!r})
+            tick_audio(2.0, 0.016)
+            """
+        )
+        assert lua.eval("#PLAYED_BUFFERS") == 0, (source, event)
+        assert lua.eval("#VANILLA_POSTED") == 1, (source, event)
+        assert lua.eval("VANILLA_POSTED[1].event") == event
 
 
 def test_without_fix_older_beardlib_or_post_reset_skips_xaudio_setup():

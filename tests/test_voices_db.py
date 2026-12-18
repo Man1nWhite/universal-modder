@@ -32,7 +32,7 @@ from vo.ledger import ALL_HEISTERS, DERIVED, FIELDS  # noqa: E402
 EXPECTED_ROWS = {
     "Clover": (306, 0, 0),
     "Hila": (1089, 67, 0),
-    "Hoxton": (2022, 160, 51),
+    "Hoxton": (2030, 160, 51),
     "Rust": (1315, 139, 58),
     "Sydney": (1310, 0, 0),
 }
@@ -57,7 +57,7 @@ def test_the_derived_cells_are_generated_not_hand_edited():
 
 def test_every_row_appears_once_under_a_unique_key():
     rows = _rows()
-    assert len(rows) == 6517
+    assert len(rows) == 6525
     assert len({r["key"] for r in rows}) == len(rows), "a key names two rows"
     for heister in ALL_HEISTERS:
         mine = Counter(r["kind"] for r in rows if r["heister"] == heister)
@@ -81,7 +81,7 @@ def test_status_is_a_closed_normalization_of_the_states():
         "mapped_no_take", "recorded", "event_less", "recorded_unshipped"})
     assert Counter(r["status"] for r in rows) == Counter(db.STATUS[r["state"]] for r in rows)
     assert Counter(r["status"] for r in rows).most_common() == [
-        ("shipped_stream", 2535), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 775),
+        ("shipped_stream", 2543), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 775),
         ("recorded", 278), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
         ("recorded_unshipped", 3)]
     # a shipping status names a route, and only a shipping status does
@@ -114,7 +114,7 @@ def test_the_words_that_play_follow_the_status():
         else:
             assert row["line"] == row["en"], row["key"]
     # every id that ships (the BeardLib clip rows are takes, not ids) plus nothing else
-    assert ships == 2535 + 848 + 27, "the ids that play their own words"
+    assert ships == 2543 + 848 + 27, "the ids that play their own words"
 
 
 def test_review_tags_are_the_declared_set_and_read_as_tags():
@@ -132,7 +132,7 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
     assert len(db.TAGS) == 25   # D165 added `read_from_line` and `not_read`
     # the three biggest flags, and the three rarest, straight off the table
     assert tags["source_conflict"] == 981
-    assert tags["events_never_fire"] == 582
+    assert tags["events_never_fire"] == 577
     assert tags["mission_not_built"] == 394
     assert tags["sheet_id_fix"] == 2
     assert tags["sheet_summary_only"] == 1
@@ -141,7 +141,39 @@ def test_review_tags_are_the_declared_set_and_read_as_tags():
     # "ambiguous"/"unclassified upstream" prose that named the flags is gone
     assert tags["read_from_line"] == 195
     assert tags["not_read"] == 12
-    assert sum(1 for row in rows if not row["review"]) == 3463
+    assert tags["id_absent"] == 288
+    assert tags["ear_check"] == 129
+    # D170 added two explicit bank-absence reviews; the other three computer rows
+    # retain their existing review state.
+    assert sum(1 for row in rows if not row["review"]) == 3474
+
+
+def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
+    """The direct v24 take route must not erase conflicting numeric-ID provenance."""
+    rows = _rows()
+    by_id = {row["stream_id"]: row for row in rows if row["heister"] == "Hoxton"}
+    expected = {
+        "14838561": ("p08|p09", "v24", "id_absent"),
+        "132611538": ("p08|p09", "v24", ""),
+        "199619767": ("p08|p09", "p08|p09", "ear_check,id_absent"),
+        "238171104": ("v24", "v24", "id_absent"),
+        "336667434": ("v24", "v24", "events_never_fire"),
+    }
+    for stream_id, (event_ids, slot_event_ids, review) in expected.items():
+        row = by_id[stream_id]
+        assert (row["category"], row["event_ids"], row["slot_event_ids"], row["review"]) == (
+            "callout.computer_done", event_ids, slot_event_ids, review)
+    assert "community sheet: Hoxton" in by_id["14838561"]["notes"]
+    assert "community sheet: Hoxton" in by_id["132611538"]["notes"]
+    assert "occurrence only, not a semantic HIRC verification" in by_id["132611538"]["notes"]
+    assert "community sheet row is blank" in by_id["199619767"]["notes"]
+    assert "legacy p08|p09 mapping retained pending primary evidence" in by_id["199619767"]["notes"]
+    assert "community Sound-files sheet row is blank" in by_id["238171104"]["notes"]
+    assert "community Sound-files sheet row is blank" in by_id["336667434"]["notes"]
+    direct_takes = [row for row in rows if row["heister"] == "Hoxton"
+                    and row["category"] == "callout.computer_done"
+                    and row["kind"] == "callout"]
+    assert direct_takes and all(row["event_ids"] == "v24" for row in direct_takes)
 
 
 def test_source_names_the_one_file_the_row_comes_from():
@@ -160,7 +192,7 @@ def test_source_names_the_one_file_the_row_comes_from():
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
     # only Hoxton's unvoiced ids (silenced via stub at pack build, D168/D169) have neither
     assert by_heister == {"Hoxton": 381}
-    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3889
+    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3897
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():
