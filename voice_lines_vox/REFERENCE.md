@@ -305,13 +305,14 @@ added `taunt` (the sheet's `g90`) and `celebrate` (`found_item` was retired in D
 `mission_got_one` and `mission_found_another`). `tools/fill_unclassified.py --check` re-derives the
 reading, and `intent_audit.md` prints the rule and the leftover reason for every line: 195 rows read,
 12 leftovers, 0 blanks. `voice_lines_vox/intent_audit.csv` (from `tools/audit_intents.py`) is the
-per-slot reading of every take against its event. Its 16 columns separate **canonical routes** from
-**numeric-ID provenance**: `event_ids` contains slot/take routes and declared mission stand-ins;
-`id_event_ids` plus `id_event_provenance` retain raw ID links, exceptional ID slot maps, review state,
-and the explicit `linked:` never-fire notes without turning them into additional triggers. A raw
-per-ID `event_ids` value may overlap a canonical route; canonical ID `slot_event_ids` are excluded
-from raw `slot-map` labels separately, while noncanonical maps remain visible. Never-fire is scoped
-to each `(linked:)` clause, not a neighboring `(bank:)` clause. Rust direct `char_rust` callout rows
+sheet-grounded half of that pass: **one row per (slot, sheet event)** — `slot`, `event_ids`,
+`intent_gloss` (the sheet's own words, verbatim), and three reference columns read from this table
+(`en_reference`, `reference_lines`, `sydney_same_intent`). The 11 columns it carried before D175
+(`intent`, `id_event_ids`, `id_event_provenance`, `sheet_event_names`, the four pack-take columns,
+`verdict`, `note`) were the tool's own bookkeeping and are gone; the findings they encoded stay in
+`docs/pd2-las/DECISIONS.md`. A slot whose ids the sheet does not name is not a row — it is listed
+under "Slots with no sheet event" in `intent_audit.md`, so the coverage hole is visible rather than
+papered over. Rust direct `char_rust` callout rows
 are BeardLib routes read by `beardlib.py`, not aliases in the shared regular-bank loader; their
 reviewed routes are `callout.breach`/`v14`, `callout.find_target`/`v39`, `callout.key_pickup`/`v11`,
 `callout.next_objective`/`v09`, `mission.got_all`/`p28|v22`, `mission.greeting`/`v56`, and

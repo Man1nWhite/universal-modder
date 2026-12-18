@@ -2812,3 +2812,30 @@ dead name. Geralt's pack loses the two bogus silence entries and the two retired
 **Held to:** `tools/check_voice_lines.py` PASS, 162-slot audit regenerated with the same five names
 removed, Ruff and Mypy clean, `make -sC tools/pd2-las green` green on all 11 stages. In-game
 listening remains pending.
+
+## D175 — intent_audit.csv keeps only what the sheet says
+
+The owner read the audit table and named the eleven columns that were this tool's own reading
+rather than evidence: `intent`, `id_event_ids`, `id_event_provenance`, `sheet_event_names`, the four
+per-bank take columns, `verdict`, `note`. The sheet is the only source that states what an event is
+— 226 ids with the name the game gives each one — so a row may now say exactly one thing:
+`slot | one sheet event | the sheet's own words for it`. `mission.manager,v33,Where's the
+manager!?,…` is the owner's example and is now literally a row.
+
+`tools/audit_intents.py` is rewritten from 881 to ~430 lines: `id_event_records`, `id_events_of`,
+`id_event_provenance`, `linked_note_events`, `audit_verdict`, `SLOT_NOTES`, `TAKES`,
+`VERDICT_SEVERITY` and the token-only row builder are deleted with their columns. One row per sheet
+event, so a two-event slot has two rows (`mark.taser` → `f32x_any`, `f32y_any`); 38 of the 140 slots
+are multi-row. A slot whose ids the sheet does not name has no row — fourteen of them (`mark.captain`
+on its two non-existent `bri_*` names, the three `call_teammate.*` on unnamed `f21*` ids,
+`civ.nophone`, `cop.drop`, six mission positions) are listed under "Slots with no sheet event" in
+`intent_audit.md` with the reason. The three reference columns stay because they are read from
+`voices.csv` (`en_reference`, `reference_lines`, `sydney_same_intent`). The D165 readings section of
+the Markdown is unchanged: 195 rows read, 12 leftovers.
+
+`intent_audit.csv` is 193 rows × 6 columns over 140 slots and 163 sheet events (was 162 × 16). In
+`tests/test_intent_vocabulary.py` four audit tests are deleted and four test the sheet contract
+instead; the Sydney name-leak test calls the selection function, since those slots lost their rows.
+
+**Held to:** `tools/check_voice_lines.py` PASS, audit current under `--check`, Ruff and Mypy clean,
+`make -sC tools/pd2-las green` green on all 11 stages, 8/8 tracked archives byte-identical.

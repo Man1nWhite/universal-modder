@@ -90,6 +90,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
 , [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
 , [D174](#d174--the-bank-hash-is-fnv-1-five-invented-event-names-retire-and-markcaptain-has-no-event) — the HIRC hash is FNV-1, five cited event names (`l01x/l02x/l03x_plu`, `f41_sin`, `f41_plu`) exist in no shipped bank and retire, `mark.captain`'s `bri_*` names are a mis-transcribed `Play_loc_brb_*`, and a bank-coverage test pins the two remaining gaps
+, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
@@ -6545,3 +6546,65 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **Status:** applied on `arena/0d073c03-universal-modder`; ledger, audit, `tools/vo/geralt.py`,
   `tools/vo/wwise.py`, a new coverage test, the vendored name list, README/REFERENCE/HANDOFF and the
   in-game checklist updated. In-game listening verification remains pending.
+
+### D175 — intent_audit.csv says only what the sheet says
+
+- **Decided:** 2026-12-18, the owner reading the table: "it looks like
+  `slot`/`intent`/`id_event_ids`/`id_event_provenance`/`sheet_event_names`/`hila_takes`/
+  `hila_mission_takes`/`hoxton_takes`/`rust_takes`/`verdict`/`note` are fake… works only with the
+  sheet. So `intent_gloss` = *Where's the manager!?*, `event_ids` = `v33`" ·
+  `arena/0d073c03-universal-modder`
+- **Decision:**
+  1. **The sheet is the evidence; the rest of the table was our own reading.** The reference sheet
+     gives 226 vanilla event ids and the name the game gives each one, so a row may state exactly
+     one shape: `slot | one sheet event | the sheet's own words for it`. `intent`, `id_event_ids`,
+     `id_event_provenance`, `sheet_event_names`, the four per-bank take columns, `verdict` and
+     `note` were the audit's judgements and bookkeeping — the D147 reading pass, the D157/D170
+     provenance labels, the D163 token rows — not something the sheet or the game says. They are
+     deleted, and the tool no longer computes them.
+  2. **One row per sheet event.** A slot that answers two events has two rows (`mark.taser` →
+     `f32x_any` *Spot Taser* and `f32y_any` *Oh Shit Taser!*), so `intent_gloss` is always the
+     sheet's wording for the id beside it. 38 of the 140 slots are multi-row.
+  3. **A slot the sheet does not name is not a row.** Fourteen slots stay outside the table
+     (`mark.captain` with its two non-existent `bri_*` names, `call_teammate.hila`/
+     `call_teammate.hoxton`/`call_teammate.rust` on unnamed `f21*` ids, `civ.nophone`, `cop.drop`,
+     `mission.back_to_work`, `mission.call_if_need`, `mission.one_more`,
+     `mission.oneoff_cleared`, `mission.oneoff_get_keycard`, `mission.oneoff_why`,
+     `mission.stand_back`, `mission.wait_watch`). The Markdown companion lists them under
+     "Slots with no sheet event" with the reason (`no event: not in the sheet at all`, or the ids
+     it cites), so the hole is stated rather than filled with an invented id.
+  4. **Three reference columns stay, because they are read, not written.** `en_reference` (the
+     English line a pack records for the slot), `reference_lines` (non-pack, left-vanilla
+     community wording) and `sydney_same_intent` (Sydney's line on the same token) all come out of
+     `voices.csv`; none is a route and none is hand-authored.
+  5. **The findings are not deleted, they change address.** The D147 slot read, D149/D159 take
+     classes, D160/D166 mission stand-ins and D165 line readings remain in this record and in the
+     `intent_audit.md` readings section, which is still generated (`195` rows read, `12` leftovers
+     — unchanged, since the readings never fed the CSV).
+- **Measured:** `intent_audit.csv` is **193 rows × 6 columns** over **140 slots** and **163 distinct
+  sheet events** (it was 162 rows × 16 columns). Every `event_ids` cell is a sheet id and every
+  `intent_gloss` is that id's sheet text — `mission.manager,v33,Where's the manager!?,…` is the
+  owner's own example, now literally a row. `tools/audit_intents.py` drops from 881 to ~430 lines;
+  `id_event_records`, `id_events_of`, `id_event_provenance`, `linked_note_events`, `audit_verdict`,
+  `SLOT_NOTES`, `TAKES`, `VERDICT_SEVERITY` and the token-only row builder are gone with their
+  columns. In `tests/test_intent_vocabulary.py` four audit tests are deleted
+  (`test_every_declared_intent_has_a_position`, `test_the_audit_separates_canonical_routes_from_
+  numeric_id_provenance`, `test_never_fire_is_scoped_to_the_linked_note_clause`,
+  `test_token_only_reference_lines_are_not_pack_takes`) and four now test the sheet contract
+  instead (`test_the_audit_table_is_generated_and_current`, `test_the_audit_says_nothing_the_sheet_
+  does_not`, `test_a_mission_position_names_the_event_it_stands_in_for`,
+  `test_the_audit_carries_a_line_from_every_source`); the Sydney name-leak test now calls the
+  selection function, because the three name slots have no row.
+- **Not this:** no change to `voices.csv` (6,603 rows stay as they were, `intent` included — it is
+  the pack's own vocabulary and `tools/vo/intents.py` still closes it), no change to the slot names
+  or to any pack, no re-recording, and no claim that the dropped verdicts were wrong — they are
+  simply not evidence the sheet can carry. `char_*.bnk` was looked for under
+  `soundbanks/<platform>/` and is not there (owner, 2026-12-18), so the `mark.captain` route stays
+  open exactly as D174 left it.
+- **Held to:** `tools/check_voice_lines.py` PASS, the regenerated CSV/Markdown current under
+  `--check`, Ruff and Mypy clean, and `make -sC tools/pd2-las green` green on all 11 stages —
+  **1,223 passed, 42 budgeted skips** (four audit tests deleted, one added) — with **8/8** tracked
+  archives byte-identical.
+- **Status:** applied on `arena/0d073c03-universal-modder`; the audit tool, its CSV and Markdown,
+  `tests/test_intent_vocabulary.py`, `voice_lines_vox/REFERENCE.md` and this entry updated. The
+  superseded column description in D170/D174 stays as written — the record is append-only.
