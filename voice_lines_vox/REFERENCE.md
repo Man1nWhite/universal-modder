@@ -346,7 +346,10 @@ for Geralt) and `engine` says which — or `manual` for Arivus's purpose-authore
 **Take windows.** A take row states its `source_file` and trim (`t_start`/`t_end`, or `splits` for a
 spliced take); a BeardLib id row joins its group's takes into `;`-joined windows. The per-id deal is
 round-robin in the stream manifest's id order (ids ordered lexically by decimal string). Take files
-are named `<slot>.<take_index>.<text>.mp3`; files no row cites are `unmapped.<original>`.
+are named `<slot>.<take_index>.<text>.<ext>`; files no row cites use
+`unmapped.<number>.<text>.<ext>`. Filename slugs omit Windows-reserved punctuation while
+`clip_text` retains the reading verbatim. Unmapped files still retain their own physical
+track and take number; they are not omitted from the source census.
 
 **`review`** — 25 space-free tags, sorted and `,`-joined, each reading a phrase or a state the table
 itself states, never a judgement it invents. 3,051 rows carry at least one; 3,474 carry none, which

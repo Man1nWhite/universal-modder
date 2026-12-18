@@ -794,14 +794,14 @@ def test_arivus_adds_only_the_eight_bank_verified_guard_and_camera_ids():
     """D172: exact rb5/control HIRC pools gain eight IDs; sheet-only absent IDs stay flagged."""
     cfg = CONFIGS["arivus"]
     expected = {
-        "7447989": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
-        "27994648": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
-        "186725058": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
-        "189384261": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
-        "251079634": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана(1).mp3"),
+        "7447989": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана.mp3"),
+        "27994648": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана.mp3"),
+        "186725058": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана.mp3"),
+        "189384261": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана.mp3"),
+        "251079634": ("mark.guard", "2", "f37_any", "mark.guard.2.Охрана.mp3"),
         "30173123": ("mark.camera", "3", "f39_any", "mark.camera.3.Осторожно.-Камера.mp3"),
         "116436974": ("mark.camera", "1", "f39_any", "mark.camera.1.Камера.mp3"),
-        "174236759": ("mark.camera", "2", "f39_any", "mark.camera.2.Камера(1).mp3"),
+        "174236759": ("mark.camera", "2", "f39_any", "mark.camera.2.Камера.mp3"),
     }
     rows = {r["stream_id"]: r for r in ledger.rows_of(cfg)
             if r["bank"] == "regular_vox" and r["kind"] == "id"}
@@ -837,7 +837,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
     response = rows["407710018"]
     assert (response["category"], response["intent"], response["take_index"]) == \
         ("move.coming", "squad_move", "2")
-    assert response["source_file"] == "move.coming.2.On-my-way!(1).mp3"
+    assert response["source_file"] == "move.coming.2.On-my-way.mp3"
     assert (response["event_ids"], response["slot_event_ids"]) == ("r02a_sin", "p19")
     assert response["community_line"] == "Just stay calm."  # original reference, not a rewrite
     alternate = rows["419538427"]
@@ -845,12 +845,12 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
     for line_id in ("647665008", "648546553"):
         row = rows[line_id]
         assert row["category"] == "caution.wait" and row["take_index"] == "1"
-        assert row["source_file"] == "caution.wait.1.Wait-for-it!.mp3"
+        assert row["source_file"] == "caution.wait.1.Wait-for-it.mp3"
         assert (row["event_ids"], row["slot_event_ids"]) == ("g67", "f48x_any")
     shared = {
-        "35750267": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies!.mp3"),
-        "157308488": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies!.mp3"),
-        "230563670": ("1", "civ.dontmove.1.civ.dontmove.mp3"),
+        "35750267": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies.mp3"),
+        "157308488": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies.mp3"),
+        "230563670": ("1", "civ.dontmove.1.DON'T-FUCKING-MOVE.mp3"),
     }
     for line_id, (take, source) in shared.items():
         row = rows[line_id]
@@ -859,7 +859,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
         assert set(row["event_ids"].split("|")) == {"f03a_sin", "f03a_plu", "f48x_any"}
         assert row["slot_event_ids"] == "f03b_any"
     control = rows["378357184"]
-    assert (control["take_index"], control["source_file"]) == ("3", "move.hold.3.Hold-on!.mp3")
+    assert (control["take_index"], control["source_file"]) == ("3", "move.hold.3.Hold-on.mp3")
     assert (control["event_ids"], control["slot_event_ids"]) == ("f48x_any", "g16")
 
 

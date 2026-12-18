@@ -196,35 +196,34 @@ def test_geralt_takes_cover_the_source_folder_and_join_slot_events():
     assert len(table.rows) == 196
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
-    assert len(archive_mp3s) == 189
+    assert len(archive_mp3s) == 188
     table_sources = {r["source_file"] for r in table.rows}
     # every referenced source is a real file of the folder
     assert table_sources <= archive_mp3s
-    # six files of the folder are not referenced by `char_rust`: the five `unmapped.*`
-    # files (incl. `unmapped.Geralt-move.go.1.Прочь!.mp3` archived in D169) and the SWAT
+    # five files of the folder are not referenced by `char_rust`: the four `unmapped.*`
+    # files (incl. `unmapped.1.Прочь.mp3` archived in D169) and the SWAT
     # take — it ships from the mission bank's `mission.swat_van` row.
     assert archive_mp3s - table_sources == {
-        "unmapped.Геральт-2026-12-10-00-07-[Calling-out-confident]-Наконец-то,-нашел!.mp3",
-        "unmapped.Геральт-civ.down (3).mp3",
-        "unmapped.Геральт-civ.down (4).mp3",
-        "unmapped.Геральт-civ.down (5).mp3",
-        "unmapped.Geralt-move.go.1.Прочь!.mp3",
-        "mission.swat_van.1.SWAT-подкатил!.mp3",
+        "unmapped.2.Наконец-то!-Нашел.mp3",
+        "unmapped.3.Живо-на-землю,-блять.mp3",
+        "unmapped.4.А-ты-чё-уставился-На-землю,-я-сказал.mp3",
+        "unmapped.1.Прочь.mp3",
+        "mission.swat_van.1.SWAT-подкатил.mp3",
     }
     # source files intentionally reused across slots (alias/redirect coverage reuse);
     # each keeps one name, taken from its first citing row (2026-12-14 rename)
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
     assert reused == {
         "caution.watch.1.Осторожно.mp3",
-        "cop.hands.3.cop.hands.mp3",
-        "civ.dontmove.1.civ.dontmove (2).mp3",
-        "downed.want_fight.1.downed.want_fight.mp3",
-        "inspire.run.1.Давай-же!.mp3",
-        "move.go.2.Давай-дальше! (1).mp3",
-        "move.go.3.Давай-дальше!.mp3",
-        "move.this_way.1.move.generic.mp3",
-        "spot.place.1.Здесь!.mp3",
-        "spot.place.2.Нашел!.mp3",
+        "cop.hands.3.Сдавайся-или-пристрелю.mp3",
+        "civ.dontmove.1.ЛЕЖАТЬ.mp3",
+        "downed.want_fight.1.Давай!-Делай,-что-нужно.mp3",
+        "inspire.run.1.Давай-же.mp3",
+        "move.go.1.Давай-дальше.mp3",
+        "move.go.2.Давай-дальше.mp3",
+        "move.this_way.1.Следуй-за-мной.mp3",
+        "spot.place.1.Здесь.mp3",
+        "spot.place.2.Нашел.mp3",
     }
     assert all("references/voice/Geralt" in r["note"] for r in table.rows)
     assert all("GERALT VOICE (PAYDAY 2).zip" not in r["note"] for r in table.rows)
