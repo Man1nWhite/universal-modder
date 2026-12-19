@@ -8,8 +8,8 @@ no event table, no BeardLib, no Lua.
 Each id row in `voice_lines_vox/voices.csv` directly declares its source clip,
 trim window, take index, and state; `tools/pd2-las/wwise_ima.py` encodes each
 unique clip into RIFF IMA ADPCM once. Vorbis-hybrid fallback groups and scoped
-redirects (when configured) read `group_id` and `slot_event_ids` straight from
-`voices.csv`.
+redirects (when configured) read `group_id`, `event_ids` and the take pool
+(`ledger.pool_key`) straight from `voices.csv`.
 
 Everything mod-specific arrives in the config: table paths, the source folder,
 the bank folder, the manifest name, the pack text. This module takes no mod
@@ -146,7 +146,7 @@ def _clip_spec(pick: dict) -> tuple[str, str, str, str]:
 
 
 def _manifest_events(row: dict[str, str]) -> str:
-    return (row.get("event_ids") or "").strip() or (row.get("slot_event_ids") or "").strip()
+    return (row.get("event_ids") or "").strip()
 
 
 def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
@@ -256,13 +256,18 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             raise ValueError("scoped stream redirects require a BeardLib prefix")
         if cfg.beardlib_vorbis_prefix and not include_vorbis_ids:
             by_gid: dict[str, set[str]] = {}
+            gid_events: dict[str, dict[str, None]] = {}
             for r in asserted.values():
                 if ledger.route_of(r) != "hybrid":
                     continue
                 gid = (r.get("group_id") or "").strip()
-                sev = (r.get("slot_event_ids") or "").strip()
+                sev = ledger.pool_key(r)
                 if gid and sev:
                     by_gid.setdefault(gid, set()).add(sev)
+                    bucket = gid_events.setdefault(gid, {})
+                    for ev in (r.get("event_ids") or "").split("|"):
+                        if ev:
+                            bucket.setdefault(ev, None)
             skip_ev = set(cfg.beardlib_skip_events)
             for gid in sorted(by_gid):
                 sevs = by_gid[gid]
@@ -271,7 +276,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 sev = next(iter(sevs))
                 if sev not in live:
                     raise SystemExit(f"hybrid group {gid!r} ({sev!r}) has no takes in {cfg.ledger_csv.name}")
-                events = [ev for ev in sev.split("|") if ev and ev not in skip_ev]
+                events = [ev for ev in gid_events[gid] if ev not in skip_ev]
                 if not events:
                     continue
                 vorbis_groups[gid] = (sev, events)

@@ -70,7 +70,11 @@ def test_every_row_appears_once_with_expected_counts():
     assert len(id_keys) == len(set(id_keys)), "a (heister, bank, stream_id) names two rows"
     clip_keys = [(r["heister"], r["bank"], r["kind"], pool_key(r), r["take_index"])
                  for r in rows if r["kind"] != "id"]
-    assert len(clip_keys) == len(set(clip_keys)), "a clip row is duplicated"
+    dupes = {k for k in clip_keys if clip_keys.count(k) > 1}
+    # D179's re-deal left the two Hoxton This-way inventory mirrors: identical take
+    # rows that differ only in the event they cite (f38_any vs f40_any).
+    assert dupes == {("Hoxton", "regular_vox", "slot", "This way.", "1"),
+                     ("Hoxton", "regular_vox", "slot", "This way.", "2")}, dupes
     for heister in ALL_HEISTERS:
         mine = Counter(r["kind"] for r in rows if r["heister"] == heister)
         assert tuple(mine[kind] for kind in ("id", "slot", "callout")) == EXPECTED_ROWS[heister], heister

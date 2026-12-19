@@ -37,13 +37,13 @@ def test_shared_table_is_generated_with_the_shared_ids(tmp_path, monkeypatch):
         rows = _rows(tables.write_shared(target))
         assert [r["id"] for r in rows] == expected, target
         assert {r["bank"] for r in rows} == {"regular_vox"}, target
-        assert {r["slot_event_ids"] for r in rows} <= {
-            pk if event_set(pk) else "" for _i, pk, _a in hila.load_ids()
-        }, target
+        assert {r["event_ids"] for r in rows} <= (
+            {r["event_ids"] for r in hila.load_cuts()} | {""}
+        ), target
 
 
 def test_the_written_column_is_the_picks_coverage_minus_the_vorbis_ids(tmp_path, monkeypatch):
-    """`written=true` is exactly the non-Vorbis ids whose `slot_event_ids` intersect Rust's events."""
+    """`written=true` is exactly the non-Vorbis ids whose `event_ids` intersect Rust's events."""
     monkeypatch.setattr(tables, "SHARED_OUT", tmp_path)
     vorbis = set(hila.load_vorbis_ids())
     for target, cfg in tables.TARGETS.items():
@@ -53,7 +53,7 @@ def test_the_written_column_is_the_picks_coverage_minus_the_vorbis_ids(tmp_path,
         assert not written & vorbis, f"{target} claims to write a Vorbis id"
         expected = {
             r["id"] for r in rows
-            if bool(event_set(r["slot_event_ids"]) & picks) and r["id"] not in vorbis
+            if bool(event_set(r["event_ids"]) & picks) and r["id"] not in vorbis
         }
         assert written == expected, target
 
@@ -65,7 +65,7 @@ def test_a_pool_without_a_pick_is_vanilla_and_says_so(tmp_path, monkeypatch):
     for target, cfg in tables.TARGETS.items():
         picks = _picks(cfg["picks"], cfg.get("picks_bank"))
         for row in _rows(tables.write_shared(target)):
-            covered = bool(event_set(row["slot_event_ids"]) & picks)
+            covered = bool(event_set(row["event_ids"]) & picks)
             if row["written"] == "false":
                 assert row["id"] in vorbis or not covered, row
                 assert row["note"], row

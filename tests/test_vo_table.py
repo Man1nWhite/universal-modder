@@ -185,17 +185,18 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
 def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():
     ids = {r["stream_id"]: r for r in _rows()
            if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"}
-    assert ids["156284016"]["slot_event_ids"] == "" and ids["156284016"]["state"] == "left vanilla (unwritten)"
+    # the id answers g17 but ships nothing: the adjudication was never about its (absent) take
+    assert ids["156284016"]["event_ids"] == "g17" and ids["156284016"]["state"] == "left vanilla (unwritten)"
     promoted = {
-        "101759875": "p24|g51", "111001935": "g24|v08", "154429687": "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin",
-        "220377451": "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin", "362945805": "g24|v08",
-        "368561768": "g50|p23", "97615609": "g50|p23", "421242775": "g16",
-        "519575314": "a01x_any|p01", "590360786": "g43", "750784848": "g50|p23",
-        "83109057": "g43", "87838968": "g50|p23", "876239921": "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin",
+        "101759875": "g51", "111001935": "g24", "154429687": "f03a_sin",
+        "220377451": "f03a_sin", "362945805": "g24",
+        "368561768": "g50", "97615609": "g50", "421242775": "g16",
+        "519575314": "a01x_any", "590360786": "g43", "750784848": "g50",
+        "83109057": "g43", "87838968": "g50", "876239921": "f03a_sin",
     }
-    for line_id, want_sev in promoted.items():
+    for line_id, want_ev in promoted.items():
         row = ids[line_id]
-        assert row["slot_event_ids"] == want_sev and row["state"] == "shipped (.stream)", row
+        assert row["event_ids"] == want_ev and row["state"] == "shipped (.stream)", row
         assert route_of(row) == "stream" and row["take_index"] and row["source_file"], row
 
 
@@ -213,11 +214,17 @@ def test_hoxton_multi_event_aliases_keep_their_pool_backed_source_classes():
         "31445723", "38060295", "394662236", "49833669", "54638662", "629696759",
         "79022201",
     }
+    named_cells = {ids[i]["event_ids"] for i in named_calls | {"36972299", "656129944"}}
+    # the named-call route claims its own pair of events; one line carries the single-event form
+    assert named_cells <= {"f13d_sin|f13l_sin|f21d_sin|f21l_sin", "f13q_sin"}, named_cells
+    assert named_cells == {"f13d_sin|f13l_sin|f21d_sin|f21l_sin", "f13q_sin"}
     for line_id in named_calls | {"36972299", "656129944"}:
-        assert ids[line_id]["slot_event_ids"] == "whistling_attention|f41_any", ids[line_id]
         assert ids[line_id]["state"] == "shipped (.stream)" and ids[line_id]["take_index"], ids[line_id]
+    follow_mega = ("f21a_sin|f21aa_sin|f21ab_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|"
+                   "f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|"
+                   "f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin")
     for line_id in follow_name_calls | come_with_me:
-        assert ids[line_id]["slot_event_ids"] == "f40_any", ids[line_id]
+        assert ids[line_id]["event_ids"] == follow_mega, ids[line_id]
         assert ids[line_id]["state"] == "shipped (.stream)" and ids[line_id]["take_index"], ids[line_id]
 
 

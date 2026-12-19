@@ -30,42 +30,42 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 #: per-mod takes-table facts the suite pins (rows / pools / multi-take pools)
 EXPECT = {
     "arivus": {
-        "rows": 191,
-        "pools_count": 64,
+        "rows": 189,
+        "pools_count": 75,
         "pools": {
-            "a01x_any|p01": 3, "d01x_sin|d02x_sin": 2, "d05": 3, "dsp_radio_checking_1": 4,
-            "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin": 11, "f03b_any": 4,
-            "f11a_sin|f11c_sin|f11b_sin|f11l_sin|f11m_sin|f11d_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|f11y_sin|f11z_sin|f11ac_sin|f11aa_sin|f11ab_sin|f11e_plu": 2,
-            "f13a_sin|f13c_sin|f13b_sin|f13l_sin|f13m_sin|f13d_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13w_sin|f13x_sin|f13y_sin|f13z_sin|f13ac_sin|f13aa_sin|f13ab_sin": 4,
-            "f21w_sin": 4, "f30x_any|f30y_any": 5, "f31x_any|f31y_any": 3,
-            "f32x_any|f32y_any": 4, "f33x_any|f33y_any": 3, "f34x_any|f34y_any": 2,
-            "f37_any": 2, "f38_any": 2, "f39_any": 5, "f40_any": 2, "f44x_any": 4, "f46x_any": 2,
-            "f47x_any": 4, "g01|g06|g20": 2, "g02|g05": 2, "g03": 2, "g04": 2, "g08": 2,
-            "g09": 3, "g10": 4, "g12|g19": 2, "g14|g92|v04": 5, "g16": 2, "g18": 2,
-            "g24|v08": 3, "g26|s32x_sin|g27": 2, "g27": 2, "g29|g60": 2, "g30x_any": 4,
-            "g31x_any": 4, "g32x_any": 4, "g33x_any": 4, "g35x_any": 4, "g36x_any": 4,
-            "g50|p23": 3, "g81x_plu": 3, "l01x_sin": 10, "l02x_sin": 3, "p06|r01x_sin": 8,
-            "p14|p16": 2, "p22|g70|p05": 2, "p24|g51": 2, "r02a_sin": 2, "s01x_plu": 3,
-            "s02x_plu": 2, "s05x_sin|s05b_sin": 3, "s09c": 2, "whistling_attention|f41_any": 2,
+            "All clear.": 4, "Ammo here.": 3, "Camera.": 2, "Camera. Careful.": 3,
+            "Cloaker down.": 4, "Cloaker!": 3, "Cops incoming.": 2, "Copy that.": 7,
+            "Damn it.": 2, "Don't move.": 4, "Down!": 2, "Dozer down.": 4, "Dozer!": 5,
+            "Drill jammed.": 2, "Drop the weapon!": 2, "Drop your weapon!": 2, "Faster!": 2,
+            "Found it.": 3, "Geralt!": 4, "Get down!": 11, "Get up!": 2, "Guard.": 2,
+            "Hands up!": 4, "Help me with these cuffs!": 4, "Hey!": 2, "I need help!": 2,
+            "Inside!": 2, "It's here.": 2, "Left!": 2, "Medic bag here.": 2, "Medic down.": 4,
+            "Medic!": 4, "Move!": 2, "Need ammo!": 2, "Needs fixing!": 2, "Nicely done!": 3,
+            "On your knees!": 3, "Right!": 2, "Run!": 3, "Shield down.": 4, "Shield!": 3,
+            "Sniper down.": 4, "Sniper!": 2, "Stay with me.": 2, "Straight ahead!": 2,
+            "Surrender!": 2, "Talk. Now.": 2, "Taser down.": 4, "Taser!": 4, "Thank you.": 3,
+            "They are pulling back.": 2, "They're coming!": 2, "This way.": 2, "Tie them.": 2,
+            "Turret!": 4, "Up!": 2, "Watch out.": 4, "Watch the civilians.": 2,
         },
     },
     "hila": {
-        "rows": 200,
-        "pools_count": 87,
+        "rows": 198,
+        "pools_count": 86,
         "pools": {
-            "bri_14|bri_29": 2, "d03_plu|d04_plu": 2, "d05": 2, "dsp_radio_checking_1": 2,
-            "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin": 5, "f03b_any": 2,
-            "f21d_sin": 3, "f21w_sin": 2, "f30x_any|f30y_any": 7, "f31x_any|f31y_any": 5,
-            "f32x_any|f32y_any": 5, "f33x_any|f33y_any": 5, "f34x_any|f34y_any": 5,
-            "f36x_any": 3, "f38_any": 2, "f39_any": 2, "f46x_any": 2,
-            "f47x_any": 2, "g01|g06|g20": 2, "g02|g05": 3, "g03": 2, "g04": 2, "g10": 3,
-            "g11": 3, "g12|g19": 2, "g13|g17": 6, "g14|g92|v04": 3, "g15": 2, "g16": 4,
-            "g18": 4, "g21": 3, "g24|v08": 3, "g25": 2, "g26|s32x_sin": 3, "g29|g60": 2,
-            "g30x_any": 4, "g31x_any": 2, "g32x_any": 4, "g33x_any": 2, "g35x_any": 2,
-            "g36x_any": 3, "g41x_any": 2, "g43": 4, "g50|p23": 2, "g80x_plu": 2,
-            "g81x_plu": 2, "g90": 2, "l01x_sin": 2, "p06|r01x_sin": 3, "p19": 5, "p24|g51": 5,
-            "p27": 2, "r02a_sin": 4, "s05x_sin|s05b_sin": 3, "s07x_sin": 2, "v32": 4,
-            "whistling_attention|f41_any": 2,
+            "Camera.": 2, "Captain.": 2, "Careful.": 3, "Clean work.": 3,
+            "Cloaker down.": 2, "Cloaker.": 5, "Computer jammed.": 2, "Copy that.": 3,
+            "Damn it.": 2, "Do not move.": 2, "Down.": 2, "Down. Now.": 5, "Dozer down.": 4,
+            "Faster.": 4, "Flashbang!": 2, "Get ready.": 2, "Go.": 6, "Grenade.": 4,
+            "Hang tight.": 4, "Hey, you.": 2, "Hoxton.": 3, "I am hit.": 2,
+            "I can take on the whole squad.": 2, "I have you.": 4, "Left.": 2,
+            "Low ammo.": 2, "Medic down.": 3, "Medic.": 2, "Need a medic bag.": 2,
+            "Nothing here. All clear.": 2, "On me.": 2, "On my way.": 5, "On your feet.": 3,
+            "Over there.": 2, "Right.": 2, "Rust.": 2, "Secured.": 2, "Shield down.": 2,
+            "Shield.": 5, "Sniper down.": 2, "Sniper.": 5, "Something is wrong.": 2,
+            "Stop.": 2, "Straight ahead.": 2, "Take out the armor": 7, "Talk.": 2,
+            "Taser down.": 4, "Taser.": 5, "Thank you.": 3, "There.": 4,
+            "They are pulling back.": 5, "This is it.": 3, "Tie them.": 3, "Up.": 3,
+            "We can cut through": 3, "Wrong way.": 3,
         },
     },
     "geralt": {
@@ -272,42 +272,42 @@ def test_hila_whisper_report_is_recorded_per_take():
             heard = row["whisper_transcript"]
             assert not row["clip_text"].startswith("(Mira TTS take"), key
             homophones = {
-                ("f44x_any", "1"): "Turret! Dead ahead!",
-                ("f21d_sin", "1"): "Arivus!",
-                ("l03x_sin", "1"): "Cuffs! Now!",
-                ("g33x_any", "1"): "Cloaker neutralized!",
-                ("g30x_any", "1"): "Dozer neutralized!",
-                ("g32x_any", "1"): "Taser down!",
-                ("g32x_any", "2"): "Taser down!",
-                ("g32x_any", "3"): "Taser down!",
-                ("f33x_any|f33y_any", "1"): "It's Cloaker!",
-                ("f30x_any|f30y_any", "1"): "Dozer spotted!",
-                ("f37_any", "1"): "Guard, over there!",
-                ("v32", "3"): "Last chance!",
-                ("f33x_any|f33y_any", "2"): "It's Cloaker!",
-                ("f33x_any|f33y_any", "3"): "It's Cloaker!",
-                ("f33x_any|f33y_any", "4"): "Cloaker spotted!",
-                ("f33x_any|f33y_any", "5"): "Cloaker spotted!",
-                ("f30x_any|f30y_any", "2"): "Dozer!",
-                ("f30x_any|f30y_any", "3"): "Dozer!",
-                ("f30x_any|f30y_any", "4"): "Dozer spotted!",
-                ("f30x_any|f30y_any", "5"): "Dozer spotted!",
-                ("f30x_any|f30y_any", "6"): "It's Dozer!",
-                ("f30x_any|f30y_any", "7"): "It's Dozer!",
-                ("f31x_any|f31y_any", "4"): "Shield!",
-                ("f31x_any|f31y_any", "5"): "Shield!",
-                ("f34x_any|f34y_any", "4"): "Sniper! Be careful!",
-                ("f32x_any|f32y_any", "2"): "TASER!",
-                ("f32x_any|f32y_any", "3"): "TASER!",
-                ("f32x_any|f32y_any", "4"): "Taser spotted!",
-                ("f32x_any|f32y_any", "5"): "Taser spotted!",
-                ("f21d_sin", "3"): "Arivus!",
-                ("f21w_sin", "2"): "Geralt!",
-                ("g33x_any", "2"): "Eat my ass, Cloaker!",
-                ("g30x_any", "3"): "Fat ass is down!",
-                ("g30x_any", "4"): "You said you were tough. So why are you on the floor, Dozer?",
-                ("g35x_any", "2"): "The sniper is fucked!",
-                ("g32x_any", "4"): "One less Taser!",
+                ("Hoxton.", "1"): "Arivus!",
+                ("Hoxton.", "3"): "Arivus!",
+                ("Shield.", "4"): "Shield!",
+                ("Shield.", "5"): "Shield!",
+                ("Taser down.", "1"): "Taser down!",
+                ("Taser down.", "2"): "Taser down!",
+                ("Taser down.", "3"): "Taser down!",
+                ("Taser down.", "4"): "One less Taser!",
+                ("Rust.", "2"): "Geralt!",
+                ("Take out the armor", "1"): "Dozer spotted!",
+                ("Take out the armor", "2"): "Dozer!",
+                ("Take out the armor", "3"): "Dozer!",
+                ("Take out the armor", "4"): "Dozer spotted!",
+                ("Take out the armor", "5"): "Dozer spotted!",
+                ("Take out the armor", "6"): "It's Dozer!",
+                ("Take out the armor", "7"): "It's Dozer!",
+                ("Taser.", "2"): "TASER!",
+                ("Taser.", "3"): "TASER!",
+                ("Taser.", "4"): "Taser spotted!",
+                ("Taser.", "5"): "Taser spotted!",
+                ("Sniper down.", "2"): "The sniper is fucked!",
+                ("Cloaker down.", "1"): "Cloaker neutralized!",
+                ("Cloaker down.", "2"): "Eat my ass, Cloaker!",
+                ("Sniper.", "4"): "Sniper! Be careful!",
+                ("Turret.", "1"): "Turret! Dead ahead!",
+                ("Guard.", "1"): "Guard, over there!",
+                ("There.", "3"): "Last chance!",
+                ("Dozer down.", "1"): "Dozer neutralized!",
+                ("Dozer down.", "3"): "Fat ass is down!",
+                ("Dozer down.", "4"): "You said you were tough. So why are you on the floor, Dozer?",
+                ("Cloaker.", "1"): "It's Cloaker!",
+                ("Cloaker.", "2"): "It's Cloaker!",
+                ("Cloaker.", "3"): "It's Cloaker!",
+                ("Cloaker.", "4"): "Cloaker spotted!",
+                ("Cloaker.", "5"): "Cloaker spotted!",
+                ("Cuffs. Now.", "1"): "Cuffs! Now!",
             }
             assert row["clip_text"] == homophones.get(key, heard), key
 
@@ -340,32 +340,43 @@ def test_the_event_table_has_one_row_per_pool():
 
 
 def test_direct_callouts_survive_blank_maps_without_mission_id_aliases():
+    """D179: a callout keeps its own cut's claim on the sheet event; `mission.*` clips
+    never alias into the shared map, and an empty claim set is simply absent."""
     pools = takes.load_pool_events()
-    assert pools["v24"] == ["v24"]
-    assert pools["g22|v07|v23"] == ["g22", "v07", "v23"]
-    assert pools["p32"] == ["p32"]
-    assert pools["f21ab_sin"] == ["f21ab_sin"]
-    assert pools["No calls."] == [] and pools["Don't."] == []
-    assert [pk for pk, events in pools.items() if "v23" in events] == ["g22|v07|v23"]
+    assert pools["Computer is done."] == ["v24"]
+    assert pools["It's done."] == ["g22", "v07", "v23"]
+    assert pools["We're done here!"] == ["g22", "v07", "v23"]
+    assert pools["I'll wait here as backup."] == ["p32"]
+    assert "f21ab_sin" in pools["This way."]
+    assert pools["No calls."] == ["f03a_plu", "f03a_sin"]
+    assert pools["Don't."] == ["l01x_sin"]
+    assert {pk for pk, events in pools.items() if "v23" in events} \
+        == {"It's done.", "We're done here!"}
+    assert not [pk for pk in pools if pk.startswith("mission.")]
 
 
-def test_pool_event_loader_prefers_the_authoritative_take_map(tmp_path):
-    def row(heister, kind="id", slot_events="", event_ids="", source_file="", cut_line=""):
+def test_pool_event_loader_reads_only_the_trusted_event_claims(tmp_path):
+    def row(heister, kind="id", event_ids="", source_file="", cut_line="",
+            bank="regular_vox"):
         result = {field: "" for field in ledger.FIELDS}
-        result.update(heister=heister, bank="regular_vox", kind=kind,
-                      slot_event_ids=slot_events, event_ids=event_ids,
-                      source_file=source_file, cut_line=cut_line)
+        result.update(heister=heister, bank=bank, kind=kind,
+                      event_ids=event_ids, source_file=source_file,
+                      cut_line=cut_line)
         return result
 
     rows = [
         row("Hila", cut_line="shared.empty"),
-        row("Hoxton", slot_events="g99", event_ids="g99", cut_line="shared.empty"),
-        row("Hoxton", "slot", "g98", "g98", cut_line="shared.empty"),
-        row("Hoxton", "callout", "v23", "v23", source_file="mission.drill_done.1.mp3"),
-        row("Hoxton", "callout", "", "v57", source_file="callout.direct.1.mp3"),
-        row("Hoxton", slot_events="v57", event_ids="g23"),
+        row("Hoxton", event_ids="g99", cut_line="shared.empty"),
+        row("Hoxton", "slot", event_ids="g98", cut_line="shared.empty"),
+        row("Hoxton", "callout", event_ids="v23",
+            source_file="mission.drill_done.1.mp3", cut_line="The drill is done!"),
+        row("Hoxton", "callout", event_ids="v57",
+            source_file="callout.direct.1.mp3", cut_line="Direct callout."),
+        row("Hoxton", event_ids="g23"),
         row("Hila", cut_line="No calls."),
-        row("Hoxton", slot_events="g27", event_ids="g27", cut_line="No calls."),
+        row("Hoxton", event_ids="g27", cut_line="No calls."),
+        row("Hila", bank="robbers_mission_gen", event_ids="v99",
+            cut_line="Mission only."),
     ]
     path = tmp_path / "voices.csv"
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -373,28 +384,36 @@ def test_pool_event_loader_prefers_the_authoritative_take_map(tmp_path):
         writer.writeheader()
         writer.writerows(rows)
     loaded = takes.load_pool_events(path)
-    assert loaded["shared.empty"] == []
-    assert loaded["No calls."] == []
-    assert "v23" not in loaded
-    assert loaded["v57"] == ["v57"]
+    assert loaded["shared.empty"] == ["g99", "g98"]
+    assert "The drill is done!" not in loaded   # mission.* clips never claim a pool
+    assert loaded["Direct callout."] == ["v57"]  # a direct callout keeps its claim
+    assert loaded["g23"] == ["g23"]  # a cut-less row pools under its trusted event
+    assert loaded["No calls."] == ["g27"]
+    assert "Mission only." not in loaded         # the mission bank is not shared
 
 
-def test_an_event_name_is_claimed_by_one_pool_only():
-    allowed = {
-        ("g26|s32x_sin|g27", "g27"),
-        ("g26|s32x_sin", "g26|s32x_sin|g27"),
-        ("g26|s32x_sin", "g27"),
-    }
-    seen = {}
-    for pk, ids in takes.load_pool_events().items():
-        for ev in ids:
-            if ev in seen:
-                first, second = seen[ev], pk
-                assert tuple(sorted((first, second))) in allowed, \
-                    f"{ev} claimed by {first} and {second}"
+def test_a_redirect_event_is_claimed_by_one_group_only():
+    """D179: every live fallback event belongs to exactly one group, and the scoped
+    g16 control family never claims a regular redirect (its id answers the event)."""
+    all_rows = ledger.read_ledger(Path("voice_lines_vox/voices.csv"))
+    rows = [r for r in all_rows
+            if r["heister"] == "Hila" and r["bank"] == "regular_vox"]
+    skip = set(hila.CONFIG.beardlib_skip_events)
+    claims: dict[str, str] = {}
+    for row in rows:
+        if ledger.route_of(row) != "hybrid" or not row["group_id"]:
+            continue
+        for ev in (row["event_ids"] or "").split("|"):
+            if not ev or ev in skip:
                 continue
-            seen[ev] = pk
-    assert seen
+            assert claims.setdefault(ev, row["group_id"]) == row["group_id"], \
+                f"{ev} claimed by {claims.get(ev)} and {row['group_id']}"
+    assert len(claims) == 13
+    scoped = {ev for row in all_rows if row["group_id"] == "geralt_move_hold"
+              for ev in (row["event_ids"] or "").split("|") if ev}
+    # the control family's own event space never collides with a regular redirect
+    assert scoped == {"g16"}
+    assert claims.keys().isdisjoint(scoped)
 
 
 def test_event_ids_are_wwise_event_names_not_voice_line_ids():
@@ -485,14 +504,11 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
 def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
     clover = [r for r in hila.load_cuts() if "Clover" in r["hila_speech"]]
     assert len(clover) == 8
-    assert {r["slot_event_ids"] for r in clover} == {"whistling_attention|f41_any"}
+    assert {r["event_ids"] for r in clover} == {"f21n_sin", "f13n_sin|f21n_sin"}
     assert {r["cut_line"] for r in clover} == {"Hey, you."}
     picks = hila.load_picks()
-    assert not [r for r in picks["whistling_attention|f41_any"] if "Lira" in (r["clip_text"] or "")]
-    assert "f21n_sin" in takes.load_pool_events()[
-        "f21a_sin|f21c_sin|f21b_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|"
-        "f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21x_sin|f21y_sin|f21z_sin|f21ac_sin|f21aa_sin"
-    ]
+    assert not [r for r in picks["Hey, you."] if "Lira" in (r["clip_text"] or "")]
+    assert "f21n_sin" in takes.load_pool_events()["Follow me."]
 
 
 def test_a_take_answers_the_event_its_group_names_not_only_its_pool():
@@ -530,41 +546,43 @@ def test_a_duplicate_take_is_not_a_mis_file_and_must_not_be_dropped():
     for row in rows:
         by_source.setdefault(row["source_file"], set()).add(row["pool_key"])
     shared = {src: pools for src, pools in by_source.items() if len(pools) > 1}
-    assert len(shared) == 7
+    assert len(shared) == 5
     assert {frozenset(v) for v in shared.values()} == {
-        frozenset({
-            "f11a_sin|f11c_sin|f11b_sin|f11l_sin|f11m_sin|f11d_sin|f11n_sin|f11o_sin|f11p_sin|"
-            "f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|f11y_sin|"
-            "f11z_sin|f11ac_sin|f11aa_sin|f11ab_sin|f11e_plu",
-            "s05a_sin",
-        }),
-        frozenset({"p14|p16", "g09"}),
-        frozenset({"f39_any", "g25"}),
-        frozenset({"g50|p23", "g90"}),
-        frozenset({"p22|g70|p05", "g90"}),
-        frozenset({"g67", "i01x_any"}),
+        frozenset({"Cops incoming.", "I can take on the whole squad."}),
+        frozenset({"Get ready.", "I can take on the whole squad."}),
+        frozenset({"Too slow.", "What's taking so long?"}),
+        frozenset({"I need backup.", "I need help."}),
+        frozenset({"Move.", "Run."}),
     }
 
 
 def test_g27_and_g41x_keep_sheet_backed_cut_lines():
     pool_events = takes.load_pool_events()
-    assert pool_events["g26|s32x_sin|g27"] == ["g26", "s32x_sin", "g27"]
-    assert pool_events["g41x_any"] == ["g41x_any"]
+    assert pool_events["Tie them."] == ["g26"]
+    assert "g27" in pool_events["Watch the civilians."]
+    assert pool_events["Flashbang!"] == ["g41x_any"]
 
     rows = ledger.read_ledger(ROOT / "voice_lines_vox/voices.csv")
     rust_by_gid = {r["group_id"]: r["cut_line"] for r in rows
                    if r["heister"] == "Rust" and r["group_id"] and r["cut_line"]}
-    hila_by_sev = {r["slot_event_ids"]: r["cut_line"] for r in rows
-                   if r["heister"] == "Hila" and r["bank"] == "regular_vox" and r["cut_line"]}
+    hila_by_event: dict[str, str] = {}
+    for r in rows:
+        if r["heister"] != "Hila" or r["bank"] != "regular_vox" or not r["cut_line"]:
+            continue
+        for ev in (r["event_ids"] or "").split("|"):
+            if ev:
+                hila_by_event.setdefault(ev, r["cut_line"])
     assert rust_by_gid["geralt_civ_watch"] == "Watch the civilians."
-    assert hila_by_sev["g41x_any"] == "Flashbang!"
+    assert hila_by_event["g41x_any"] == "Flashbang!"
 
 
 def test_the_inspire_surge_take_is_not_a_revive_hold():
     rows = takes.load_takes(hila.CONFIG.takes_csv).rows
-    surge = [r["clip_text"] for r in rows if r["pool_key"] == "f36x_any"]
+    surge = [r["clip_text"] for r in rows if r["pool_key"] == "On your feet."]
     assert "Get up and walk it off, you cry baby!" in surge
-    holds = [r["clip_text"] for r in rows if r["pool_key"] == "r02a_sin"]
+    assert any(r["event_ids"] == "f36x_any" for r in rows
+               if r["pool_key"] == "On your feet.")
+    holds = [r["clip_text"] for r in rows if r["pool_key"] == "Hang tight."]
     assert not any("Pull yourself together" in t for t in holds)
     assert len(holds) == 4
 
@@ -601,22 +619,21 @@ def test_phrase_and_bank_evidence_keep_their_destination_event_pool():
                 if r["kind"] == "id" and r["heister"] == "Hoxton" and r["bank"] == "regular_vox"]
     by_stream = {r["stream_id"]: r for r in rows}
     phrase_rows = [r for r in rows
-                   if r["slot_event_ids"] in {"g13|g17", "g09", "p14|p16"}
+                   if r["event_ids"] in {"g17", "g09", "p14|p16"}
                    and r["whisper_line"] in {"Time to go", "Time to go!", "Hurry",
                                              "Move", "Move it", "Move it!"}]
     assert len(phrase_rows) == 5, sorted(r["stream_id"] for r in phrase_rows)
     for r in phrase_rows:
         want = {
-            "Time to go": "g13|g17",
-            "Time to go!": "g13|g17",
+            "Time to go": "g17",
+            "Time to go!": "g17",
             "Hurry": "g09",
             "Move": "p14|p16",
             "Move it": "p14|p16",
             "Move it!": "p14|p16",
         }[r["whisper_line"]]
-        want_ev = "g17" if want == "g13|g17" else want
-        assert (r["slot_event_ids"], r["event_ids"]) == (want, want_ev), r["stream_id"]
-        if r["slot_event_ids"] == "g13|g17":
+        assert r["event_ids"] == want, r["stream_id"]
+        if r["event_ids"] == "g17":
             assert ledger.route_of(r) == "" and r["state"] == "left vanilla (unwritten)"
         else:
             assert ledger.route_of(r) == "stream"
@@ -634,5 +651,5 @@ def test_phrase_and_bank_evidence_keep_their_destination_event_pool():
     }
     for line_id, bank_event in bank_refiles.items():
         row = by_stream[line_id]
-        assert row["slot_event_ids"] == bank_event and row["state"] == "shipped (.stream)", row
+        assert row["event_ids"] == bank_event and row["state"] == "shipped (.stream)", row
         assert ledger.route_of(row) == "stream" and row["take_index"] and row["source_file"], row

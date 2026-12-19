@@ -159,7 +159,7 @@ def hash_to_names() -> dict[int, set[str]]:
     if NAME_LIST.is_file():
         names |= set(json.loads(NAME_LIST.read_text(encoding="utf-8")))
     for row in ledger.read_ledger(ledger.voices_path(ROOT / "voice_lines_vox")):
-        for column in ("event_ids", "slot_event_ids"):
+        for column in ("event_ids",):
             names |= {n.strip() for n in (row.get(column) or "").split("|") if n.strip()}
     out: dict[int, set[str]] = defaultdict(set)
     for name in names:

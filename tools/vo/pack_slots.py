@@ -1,6 +1,7 @@
 """Takes that were re-grouped by event, and historical exclusions.
 
-A Miranda/Geralt take row is keyed by its event pool (`slot_event_ids` / `group_id`).
+A Miranda/Geralt take row is keyed by its take pool (`pool_key`: Rust's `group_id`, else the
+line's `cut_line`).
 Every entry was decided against two pieces of ground truth, in this order:
 
 1. **The English event the destination group answers**, from
