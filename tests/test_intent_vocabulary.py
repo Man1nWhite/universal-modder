@@ -94,25 +94,35 @@ def test_the_audit_join_matches_voices_csv_exhaustively():
         assert r["id"] == "|".join(sorted(sids, key=int) + sorted(gids))
 
 
-#: event groups whose name is a unit, and the word each language uses for it
+#: event cells whose name is a unit, and the word each language uses for it
 UNIT_EVENTS = {
     "f39_any": ("camera", ("camera", "камер")),
+    "g25": ("camera", ("camera", "камер")),
+    "f33x_any": ("cloaker", ("cloaker", "клокер")),
     "f33x_any|f33y_any": ("cloaker", ("cloaker", "клокер")),
     "g33x_any": ("cloaker", ("cloaker", "клокер")),
+    "f30x_any": ("dozer", ("dozer", "бульдозер")),
     "f30x_any|f30y_any": ("dozer", ("dozer", "бульдозер")),
     "g30x_any": ("dozer", ("dozer", "бульдозер")),
     "g30x_any|g30": ("dozer", ("dozer", "бульдозер")),
+    "g30|g30x_any": ("dozer", ("dozer", "бульдозер")),
     "f37_any": ("guard", ("guard", "охран")),
     "f47x_any": ("medic", ("medic", "медик")),
     "g36x_any": ("medic", ("medic", "медик")),
+    "f31x_any": ("shield", ("shield", "щит")),
     "f31x_any|f31y_any": ("shield", ("shield", "щит")),
     "g31x_any": ("shield", ("shield", "щит")),
+    "f34x_any": ("sniper", ("sniper", "снайпер")),
     "f34x_any|f34y_any": ("sniper", ("sniper", "снайпер")),
+    "f34y_any": ("sniper", ("sniper", "снайпер")),
     "g35x_any": ("sniper", ("sniper", "снайпер")),
+    "p43": ("sniper", ("sniper", "снайпер")),
+    "f32x_any": ("taser", ("taser", "тейзер")),
     "f32x_any|f32y_any": ("taser", ("taser", "тейзер")),
     "g32x_any": ("taser", ("taser", "тейзер")),
     "f44x_any": ("turret", ("turret", "турель")),
     "f44x_any|v45": ("turret", ("turret", "турель")),
+    "v45": ("turret", ("turret", "турель")),
 }
 
 
@@ -120,7 +130,7 @@ def test_a_unit_event_names_its_unit_in_both_packs():
     """Unit mark/kill events name that unit in English and Russian (except pinned sarcasm)."""
     wrong = []
     for r in _all():
-        sev = r["slot_event_ids"]
+        sev = r["event_ids"]
         if sev not in UNIT_EVENTS:
             continue
         if not r["pack_line"] or (r["heister"] == "Rust" and r["kind"] not in {"slot", "callout"}):

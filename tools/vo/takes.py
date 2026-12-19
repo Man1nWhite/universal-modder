@@ -109,71 +109,33 @@ def load_takes(path: Path, *, beardlib: bool = False, bank: str | None = None,
 
 
 def load_pool_events(path: Path | None = None) -> dict[str, list[str]]:
-    """pool_key -> the PD2 bark event names that pool's clip answers.
+    """pool_key -> the event names the pool's rows claim (D179).
 
-    Hila's regular-bank map is authoritative for shared pools, including an intentionally
-    empty map (e.g. `Don't.` / `No calls.`). Direct Hoxton `callout` rows on `regular_vox`
-    (non-mission callouts whose `source_file` is not `mission.*`) supply their own route
-    without letting per-ID aliases overwrite Hila's canonical map or inject mission IDs.
+    The claims come from the trusted `event_ids` cells only — the sheet wording surfaced by
+    `tools/audit_intents.py`, never the removed `slot_event_ids` mapping. A pool is one line's
+    take family, so its rows can claim several events (the same recording answers each event
+    that plays that line); the value is the union over the pool's `regular_vox` rows in table
+    order, deduplicated. Mission-bank rows and `mission.*` clips recorded on the shared bank
+    never claim a shared pool — their routes belong to the extra bank.
     """
     paths = [path] if path is not None else [p for p in LEDGERS if p.is_file()]
-    rows: list[dict[str, str]] = []
+    out: dict[str, list[str]] = {}
     for ledger_path in paths:
         with ledger_path.open(newline="", encoding="utf-8") as f:
-            rows.extend(csv.DictReader(f))
-
-    regular = [r for r in rows if r.get("bank") == "regular_vox"]
-    hila_keys = {ledger_mod.pool_key(r) for r in regular
-                 if r.get("heister") == "Hila" and ledger_mod.pool_key(r)}
-    shared_keys: list[str] = []
-    for r in regular:
-        pk = ledger_mod.pool_key(r)
-        if not pk:
-            continue
-        if pk not in hila_keys:
-            if r.get("source_file", "").startswith("mission."):
-                continue
-            if r.get("heister") == "Hoxton" and r.get("kind") not in {"slot", "callout"}:
-                continue
-        if pk not in shared_keys:
-            shared_keys.append(pk)
-
-    def events(row: dict[str, str], column: str = "slot_event_ids") -> list[str]:
-        return [e for e in (row.get(column) or "").split("|") if e]
-
-    def populated(candidates: list[dict[str, str]]) -> list[str] | None:
-        for row in candidates:
-            value = events(row)
-            if value:
-                return value
-        return None
-
-    out: dict[str, list[str]] = {}
-    for pk in shared_keys:
-        candidates = [r for r in regular if ledger_mod.pool_key(r) == pk]
-        hila = [r for r in candidates if r.get("heister") == "Hila"]
-        if hila:
-            out[pk] = populated(hila) or []
-            continue
-
-        hoxton = [r for r in candidates if r.get("heister") == "Hoxton"]
-        if hoxton:
-            take_rows = [r for r in hoxton if r.get("kind") in {"slot", "callout"}]
-            if take_rows:
-                value = populated(take_rows)
-                if value is not None:
-                    out[pk] = value
-                else:
-                    out[pk] = next((events(r, "event_ids") for r in take_rows
-                                    if events(r, "event_ids")), [])
-            else:
-                out[pk] = populated(hoxton) or []
-            continue
-
-        value = populated(candidates)
-        if value is not None:
-            out[pk] = value
-        else:
-            take_list = [r for r in candidates if r.get("kind") in {"slot", "callout"}]
-            out[pk] = events(take_list[0], "event_ids") if take_list else []
+            for row in csv.DictReader(f):
+                if row.get("bank") != "regular_vox":
+                    continue
+                if (row.get("source_file") or "").startswith("mission."):
+                    continue
+                pk = ledger_mod.pool_key(row)
+                if not pk:
+                    continue
+                bucket = out.setdefault(pk, [])
+                for event in events(row):
+                    if event not in bucket:
+                        bucket.append(event)
     return out
+
+
+def events(row: dict[str, str], column: str = "event_ids") -> list[str]:
+    return [e for e in (row.get(column) or "").split("|") if e]

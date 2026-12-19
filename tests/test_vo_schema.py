@@ -79,15 +79,15 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
 
 
 def test_shared_pools_and_cuts_schema_and_fk():
-    """Hila's regular_vox: 87 unique event/line pools, FK'd from the per-id rows."""
+    """Hila's regular_vox: 86 unique event/line pools, FK'd from the per-id rows."""
     regular = _ledger_rows("hila")
     regular_ids = [r for r in regular if r["bank"] == "regular_vox" and r["kind"] == "id"]
     pools: dict[str, dict[str, str]] = {}
     for r in regular_ids:
         pools.setdefault(ledger_mod.pool_key(r), r)
-    assert len(pools) == 87
+    assert len(pools) == 86
     for pk, r in pools.items():
-        assert r["slot_event_ids"] or pk in ("Don't.", "No calls."), pk
+        assert r["event_ids"] or r["cut_line"], pk
 
     ids_seen: set[str] = set()
     for r in regular_ids:
@@ -232,7 +232,12 @@ def test_pack_rust_geralt_tables_and_fks():
     assert len(id_rows) == 1090
     assert len(mapped_ids) == len(set(mapped_ids)) == 1090
     id_pools = {ledger_mod.pool_key(id_row) for id_row in ids if ledger_mod.pool_key(id_row)}
-    assert sum(1 for r in id_rows if not r["pool_key"]) == 0
+    # D179: the ids with no group/cut/event answer nothing of ours — vanilla audio, no take
+    unmapped = [r for r in id_rows if not r["pool_key"]]
+    assert len(unmapped) == 15
+    assert {r["state"] for r in ids
+            if r["bank"] == "char_rust" and not ledger_mod.pool_key(r)} \
+        == {"mapped, no take (vanilla audio)"}
     for r in id_rows:
         if r["pool_key"]:
             assert r["pool_key"] in id_pools, f"char_rust_ids FK missing pool {r['pool_key']!r}"

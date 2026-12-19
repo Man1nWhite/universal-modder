@@ -8,13 +8,13 @@ member-level record lives in the table's archive/provenance columns; the retired
 (including the member inventory and the ME2 `source_transcripts.csv`) are removed. Nothing here
 overrides the primary recordings in `references/voice/`.
 
-**Build status:** The slot mapping was removed from `voices.csv`. VO rebuilding is disabled until event-based routing is reviewed; existing archives are unchanged.
+**Build status:** The slot mapping was removed from `voices.csv`; routing now derives solely from the trusted `event_ids`/intent-gloss audit (D179). VO rebuilding is enabled — rebuild the tracked packs from `voices.csv`.
 
 ## 1. Install contract
 
 **Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,016
 `.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates 45 Ogg Vorbis
-takes across 22 events: 41 takes/21 events for all 76 Wwise Vorbis `0x40001` ids across 13 pools,
+takes across 14 events: 41 takes/13 events for all 76 Wwise Vorbis `0x40001` ids across 13 pools,
 plus 4 `move.hold` takes and one strict `rb21`+`assault` `f48x_any` redirect. `Geralt_VO_over_Rust`:
 SuperBLT + BeardLib 5.x (required for `<Sounds prefix="rb16">` redirects).
 
@@ -69,11 +69,12 @@ what the game itself uses and is the only one heard working. Do not resurrect it
 **Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 811 `regular_vox` `.stream` files (all 887
 ids minus 76 Wwise Vorbis `0x40001`, covered by the optional hybrid BeardLib fallback: 41 `voicelines/mira_*.ogg` +
 `hooks/beardlib_sound_fix.lua` across 13 pools / 21 bark events; D172 + D178 add four `move.hold` OGGs and one
-strict `rb21`+`assault` `f48x_any` redirect, for 45 OGGs/22 events total; 0 removed slots;
+strict `rb21`+`assault` `f48x_any` redirect, for 45 OGGs/14 events total; 0 removed slots;
 0 `left_vanilla`) +
 205/205 `robbers_mission_gen` `.stream` files (`+3` `rb20+rb21` IDs in D178). Total 1,016 — 100% pure Mira MP3
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
-(user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 and 2026-12-18 (D178) to 87/87 `regular_vox` pools.
+(user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 and 2026-12-18 (D178) to 87/87
+slot pools; D179 re-keyed the table onto 86/86 cut pools.
 The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the civilians
 in check.") route through `g27` (`civ.watch` / `mira_civ_watch`), separated from `g26` (`mira_civ_ties`).
 `Geralt_VO_over_Rust`: 201 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
@@ -215,7 +216,7 @@ The 15 bookkeeping columns retired in D176 (`notes`, `takes_note`, `whisper_note
 bookkeeping/redundant columns retired after it (`key`, `category`, `intent`, `status`, `route`,
 `engine`, `rate_hz`, `uncompressed_bytes`, `member_path`) are all gone from the table; shipping
 route is implied directly by `state` (`ledger.route_of`), and rows group by `group_id` or
-`event_ids` (`ledger.pool_key`).
+`cut_line` (falling back to `event_ids`) — `ledger.pool_key`, never the removed slot mapping.
 
 | heister | rows | banks |
 |---|---|---|

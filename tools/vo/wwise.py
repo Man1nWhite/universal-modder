@@ -89,7 +89,7 @@ def shipped_object_ids(archive: Path, workdir: Path) -> set[int]:
     return ids
 
 
-def cited_events(rows: list[dict[str, str]], columns=("event_ids", "slot_event_ids")) -> set[str]:
+def cited_events(rows: list[dict[str, str]], columns=("event_ids",)) -> set[str]:
     """Every Wwise event name the ledger routes audio on."""
     out: set[str] = set()
     for row in rows:

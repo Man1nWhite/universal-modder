@@ -68,7 +68,7 @@ def test_every_cited_event_exists_in_a_shipped_bank(shipped_ids):
     cited = wwise.cited_events(_rows())
     missing = wwise.missing_events(cited, shipped_ids)
     assert missing == PENDING_CAPTAIN_EVENTS, sorted(missing)
-    assert len(cited) == 282
+    assert len(cited) == 280  # D179 dropped the slot-only associations (s32x_sin, dsp_stop_all)
 
 
 def test_the_retired_plural_events_are_gone(shipped_ids):

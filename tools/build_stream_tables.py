@@ -3,7 +3,7 @@
 
 What this answers, and what it does not: the game plays a heister line by streaming
 ``soundbanks/streamed/<bank>/<id>.stream``, and Wwise keeps no name for the audio, only the
-numeric id. So a **stream table** is ``slot_event_ids -> bank folder -> the voice-line ids
+numeric id. So a **stream table** is ``event_ids -> bank folder -> the voice-line ids
 those events cover`` — one table per heister.
 
 One bank exists for a heister, and it is not interchangeable:
@@ -58,7 +58,7 @@ TARGETS = {
     },
 }
 
-HEADER = ["slot_event_ids", "bank", "id", "vanilla_kind", "written", "target", "model",
+HEADER = ["event_ids", "bank", "id", "vanilla_kind", "written", "target", "model",
           "dedicated_bank", "note"]
 
 
@@ -75,12 +75,12 @@ def load_picks(rel: str, bank: str | None = None) -> set[str]:
         out: set[str] = set()
         for r in rows:
             if r.get("bank") == bank and r.get("take_index") and r["kind"] in ("id", "slot", "callout"):
-                out |= event_set(r.get("event_ids", "")) | event_set(r.get("slot_event_ids", ""))
+                out |= event_set(r.get("event_ids", ""))
         return out
     out = set()
     for r in rows:
         if r.get("kind", "slot") == "slot":
-            out |= event_set(r.get("event_ids", "")) | event_set(r.get("slot_event_ids", ""))
+            out |= event_set(r.get("event_ids", ""))
     return out
 
 
@@ -88,9 +88,10 @@ def write_shared(target: str) -> Path:
     cfg = TARGETS[target]
     picks = load_picks(cfg["picks"], cfg.get("picks_bank"))
     vorbis = hila.load_vorbis_ids()
+    events_by_id = {r["id"]: r["event_ids"] for r in hila.load_cuts()}
     rows = []
     for hila_id, pool_key, also in hila.load_ids():
-        sev = pool_key if event_set(pool_key) else ""
+        sev = (events_by_id.get(hila_id) or "").strip()
         covered = bool(event_set(sev) & picks)
         if hila_id in vorbis:
             note = "the vanilla bank streams this id as Wwise Vorbis; an ADPCM pack cannot write it"
@@ -104,7 +105,7 @@ def write_shared(target: str) -> Path:
         if also:
             note += f"; the id also answers {also}"
         rows.append({
-            "slot_event_ids": sev,
+            "event_ids": sev,
             "bank": SHARED,
             "id": hila_id,
             "vanilla_kind": "vorbis" if hila_id in vorbis else "adpcm",

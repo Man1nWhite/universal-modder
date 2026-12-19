@@ -259,7 +259,7 @@ Uninstall
 Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 """
 #: Safe unvoiced Rust (`rb16`) voice events redirected to the shared silent `voicelines/silence.ogg`
-#: stub (D168/D169): every `Heister Voice IDs.csv` and `slot_event_ids` event not voiced by Geralt,
+#: stub (D168/D169): every `Heister Voice IDs.csv` `event_ids` event not voiced by Geralt,
 #: excluding `dsp_*` (e.g. `dsp_stop_all` radio DSP stop), `s32x_sin` (last cable tie, skipped in
 #: `hila.py` too), `whistling_attention` (voiced by `call_teammate.hey_you`), and Rust self-calls
 #: (`f13w_sin`, `f21w_sin`). D169 moved `d03_sin`, `g30`, `p12`, `p13`, `p15`, `p45`, `v45`, `v52`

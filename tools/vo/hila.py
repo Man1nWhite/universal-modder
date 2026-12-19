@@ -140,7 +140,7 @@ def load_cuts():
     """Hila's per-id sheet record, projected from the ledger.
 
     This reads the `regular_vox` id rows and projects the columns the fits and tests need:
-    `id`, `pool_key`, `event_ids`, `slot_event_ids`, `hila_speech` (`community_line`), `cut_line`,
+    `id`, `pool_key`, `event_ids`, `hila_speech` (`community_line`), `cut_line`,
     `words`, and `vorbis`.
     """
     rows = ledger.rows_of(CONFIG)
@@ -153,7 +153,6 @@ def load_cuts():
             "hila_speech": r["community_line"],
             "pool_key": ledger.pool_key(r),
             "event_ids": r["event_ids"],
-            "slot_event_ids": r["slot_event_ids"],
             "cut_line": r["cut_line"],
             "words": str(len(r["cut_line"].split())),
             "vorbis": r["vorbis"],
@@ -403,30 +402,35 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     from . import ledger as _ledger
 
     rows = _ledger.rows_of(CONFIG)
+    primary = [r for r in rows if r["bank"] == _ledger.bank_of(CONFIG.bank)]
+    n_pools = len({_ledger.pool_key(r) for r in primary if _ledger.pool_key(r)})
+    pools = _ledger.pools(primary)
     mission = [r for r in rows
                if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
                and r["kind"] == "id"] if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
+    regular_pools = set(pools)
     mis_ids = sum(1 for r in mission
-                  if r["state"] != "left vanilla (unwritten)" and not r["slot_event_ids"])
-    mis_pools = len({r["cut_line"] for r in mission
-                     if r["state"] != "left vanilla (unwritten)" and not r["slot_event_ids"]})
+                  if r["state"] != "left vanilla (unwritten)"
+                  and _ledger.pool_key(r) not in regular_pools)
+    mis_pools = len({_ledger.pool_key(r) for r in mission
+                     if r["state"] != "left vanilla (unwritten)"
+                     and _ledger.pool_key(r) not in regular_pools})
     reuse_ids = mis_written - mis_ids
-    primary = [r for r in rows if r["bank"] == _ledger.bank_of(CONFIG.bank)]
-    n_pools = len({_ledger.pool_key(r) for r in primary if _ledger.pool_key(r)})
-    pools = _ledger.pools(primary)
-    vorbis_groups = sorted({
-        r["slot_event_ids"]
-        for r in primary
-        if r["kind"] == "id" and _ledger.route_of(r) == "hybrid" and r["slot_event_ids"] in pools
-    })
+    reuse_pools = len({_ledger.pool_key(r) for r in mission
+                       if r["state"] != "left vanilla (unwritten)"
+                       and _ledger.pool_key(r) in regular_pools})
+    hybrid_rows = [r for r in primary
+                   if r["kind"] == "id" and _ledger.route_of(r) == "hybrid"]
+    vorbis_groups = sorted({_ledger.pool_key(r) for r in hybrid_rows
+                            if _ledger.pool_key(r) in pools})
     scoped = CONFIG.beardlib_event_redirects
     fallback_keys = list(vorbis_groups) + [r.target_events for r in scoped if r.target_events in pools]
     n_ogg = sum(len(pools[k]) for k in fallback_keys)
     skip_events = set(CONFIG.beardlib_skip_events)
     vorbis_events = {
-        ev for sev in vorbis_groups for ev in sev.split("|")
+        ev for r in hybrid_rows for ev in r["event_ids"].split("|")
         if ev and ev not in skip_events
     }
     n_redirects = len(vorbis_events) + len(scoped)
@@ -476,7 +480,7 @@ WHAT IS NOT IN HERE
     BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those {len(vorbis_groups)} Vorbis groups' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
-    A separate strict rb21+assault redirect sends f48x_any to mira_move_hold (g16 takes) without
+    A separate strict rb21+assault redirect sends f48x_any to mira_move_hold (Hang tight. takes) without
     changing f03a_sin/f03a_plu, f48x_any control, or any other heister's numeric .stream route.
     Without BeardLib, all {n_files} .stream files still play normally, but that scoped
     assault exception is not active.
@@ -485,7 +489,7 @@ WHAT IS NOT IN HERE
   * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/voices.csv`).
   * `robbers_mission_gen` (auxiliary objective-callout bank, {len(mission)} Hila-exclusive ids):
     {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} across
-    {mis_pools} mission-specific pools + {reuse_ids} reusing 7 `regular_vox` event pools), and
+    {mis_pools} mission-specific pools + {reuse_ids} reusing {reuse_pools} `regular_vox` pools), and
     {mis_vanilla} uncovered ids remain vanilla Hila (`voice_lines_vox/voices.csv`).
 
 IF NOTHING CHANGES
@@ -586,7 +590,7 @@ CONFIG = StreamMod(
     # f48x_any shares three assault IDs with f03a_sin/f03a_plu. Redirect only Hila's assault
     # state to the hold pool; control and the shared numeric .stream files keep their direct routes.
     beardlib_event_redirects=(
-        StreamEventRedirect(event="f48x_any", target_events="g16", group_id="mira_move_hold",
+        StreamEventRedirect(event="f48x_any", target_events="Hang tight.", group_id="mira_move_hold",
                             prefixes=("rb21", "assault")),
     ),
     extra_banks=(

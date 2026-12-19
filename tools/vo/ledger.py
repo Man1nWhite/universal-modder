@@ -6,9 +6,9 @@ voice-line id in every bank a pack touches, three questions:
 * **what plays** — the take that id deals (`take_index` + `source_file` + `t_start`/`t_end`),
   or that it stays vanilla (`state`);
 * **how it ships** — `state` (which implies stream, BeardLib, or hybrid Vorbis fallback) plus the
-  BeardLib names (`prefix`, `sound_id`, `group_id`, `ogg_name`) and the `event_ids` /
-  `slot_event_ids` the group redirects;
-* **which clip it is** — `cut_line`, `event_ids`, `slot_event_ids`, `group_id`, and for a
+  BeardLib names (`prefix`, `sound_id`, `group_id`, `ogg_name`) and the `event_ids`
+  the group redirects;
+* **which clip it is** — `cut_line`, `event_ids`, `group_id`, and for a
   `.stream` id the `source_file` from the takes folder.
 
 `line`, `en`, `source`, and `intent_gloss` are *derived*: `tools/build_voices_db.py` recomputes them (`--check`
@@ -121,8 +121,8 @@ def event_set(value: str) -> set[str]:
 
 
 def gloss_for(row: dict[str, str], sheet: dict[str, str]) -> str:
-    """Sheet glosses matching the row's `event_ids` (or `slot_event_ids`), joined by ` | `."""
-    ev_cell = (row.get("event_ids") or "").strip() or (row.get("slot_event_ids") or "").strip()
+    """Sheet glosses matching the row's `event_ids`, joined by ` | `."""
+    ev_cell = (row.get("event_ids") or "").strip()
     seen = list(dict.fromkeys(sheet[e] for e in ev_cell.split("|") if e and e in sheet))
     return " | ".join(seen)
 
@@ -138,17 +138,19 @@ def voices_path(ledger_dir: Path) -> Path:
 
 
 def pool_key(row: dict[str, str]) -> str:
-    """Canonical grouping key for a take pool derived solely from id/event/line columns."""
+    """Canonical grouping key for a take pool, from trusted columns only (D179).
+
+    A pool is the set of interchangeable recordings of one line: Rust's BeardLib
+    `group_id`, otherwise the sheet's `cut_line` (what the clip says), falling back
+    to `event_ids` for rows with no line of their own. The removed `slot_event_ids`
+    mapping is not consulted — routing events are `event_ids` / `intent_gloss`
+    wherever an event name is needed, never this key.
+    """
     if row.get("heister") == "Rust" and (row.get("group_id") or "").strip():
         return row["group_id"].strip()
-    if row.get("heister") == "Hila" or row.get("bank") == "robbers_mission_gen":
-        return (
-            (row.get("cut_line") or "").strip()
-            or (row.get("event_ids") or "").strip()
-        )
     return (
-        (row.get("event_ids") or "").strip()
-        or (row.get("cut_line") or "").strip()
+        (row.get("cut_line") or "").strip()
+        or (row.get("event_ids") or "").strip()
     )
 
 

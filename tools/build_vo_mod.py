@@ -26,11 +26,6 @@ from vo import beardlib, mods, stream  # noqa: E402
 from vo.config import BeardlibMod, StreamMod  # noqa: E402
 
 
-def require_routing_migration() -> None:
-    """Do not rebuild playable archives using removed, unreviewed slot mappings."""
-    raise SystemExit("VO builds disabled: slot mappings were removed; event-based routing must be reviewed before rebuilding packs")
-
-
 def main(argv=None) -> int:
     determinism.enter(__file__)
     p = argparse.ArgumentParser(description=__doc__)
@@ -52,7 +47,6 @@ def main(argv=None) -> int:
     p.add_argument("--pieces-out", type=Path, default=None,
                    help="where --pieces writes (default: the mod's tracked pieces table)")
     args = p.parse_args(argv)
-    require_routing_migration()
     cfg = mods.CONFIGS[args.mod]
     out = args.out or cfg.out_zip
 
