@@ -90,7 +90,7 @@ from documents, tests and tools, so they never change; the headings are appendix
 , [D172](#d172--trace-shared-vo-routes-without-retagging-their-neighbors) — exact switch-aware traces add eight Arivus IDs and scope Hila's shared assault exception without duplicate canonical ownership or blanket retagging
 , [D173](#d173--every-arivus-clip-answers-the-event-it-names-and-the-blinded-slot-is-nadegeneral) — all 78 remaining Arivus clips placed by the event they name, `nade.flash` → `nade.general` with the 34th token `blinded`, the revive split, and three shouted stealth clips deleted
 , [D174](#d174--the-bank-hash-is-fnv-1-five-invented-event-names-retire-and-markcaptain-has-no-event) — the HIRC hash is FNV-1, five cited event names (`l01x/l02x/l03x_plu`, `f41_sin`, `f41_plu`) exist in no shipped bank and retire, `mark.captain`'s `bri_*` names are a mis-transcribed `Play_loc_brb_*`, and a bank-coverage test pins the two remaining gaps
-, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled, [D176](#d176--voicescsv-keeps-the-audio-not-our-reading-of-it) — `voices.csv` drops the fifteen columns that were our own prose, verdicts, flags and counters (55 → 40) and keeps the audio, the ids, the routes and the edited ASR draft; the two tools that only wrote those cells retire, [D177](#d177--the-stream-id-event-pair-is-walked-out-of-the-bank-not-asserted) — `tools/vo/trace_events.py` walks `Event → action → container → Sound → source id` through `DirectParentID`, so the `(stream id, event)` pair is measured against the banks (781/586/211 and 102/35/45 confirmed/unconfirmed/absent, 844 untraceable in `char_rust`), [D178](#d178--full-wwise-bank-codec--event-id-audit-across-all-three-vo-packs) — HIRC codec and switch-gated event sync across Hila, Hoxton, and Rust (76 Vorbis hybrid IDs on Hila, 132 mission + 8 regular IDs on Hoxton, Geralt unmapped/l01x_sin/s13 wiring on Rust, 0 unconfirmed traced events), [D179](#d179--vo-routing-moves-off-the-removed-slot-mapping-onto-trusted-event-ids-and-cut-line-pools) — VO routing rebuilds on the trusted `event_ids` / `intent_gloss`: take pools keyed `group_id | cut_line | event_ids`, 169 relabelled take cells + 45 re-dealt ids, the scoped `f48x_any` redirect retargeted to `Hang tight.`, and the VO build gate removed
+, [D175](#d175--intent_auditcsv-says-only-what-the-sheet-says) — `intent_audit.csv` loses the eleven invented columns and becomes one row per (slot, sheet event) with the sheet's own words as the gloss; slots the sheet does not name are listed as coverage holes instead of filled, [D176](#d176--voicescsv-keeps-the-audio-not-our-reading-of-it) — `voices.csv` drops the fifteen columns that were our own prose, verdicts, flags and counters (55 → 40) and keeps the audio, the ids, the routes and the edited ASR draft; the two tools that only wrote those cells retire, [D177](#d177--the-stream-id-event-pair-is-walked-out-of-the-bank-not-asserted) — `tools/vo/trace_events.py` walks `Event → action → container → Sound → source id` through `DirectParentID`, so the `(stream id, event)` pair is measured against the banks (781/586/211 and 102/35/45 confirmed/unconfirmed/absent, 844 untraceable in `char_rust`), [D178](#d178--full-wwise-bank-codec--event-id-audit-across-all-three-vo-packs) — HIRC codec and switch-gated event sync across Hila, Hoxton, and Rust (76 Vorbis hybrid IDs on Hila, 132 mission + 8 regular IDs on Hoxton, Geralt unmapped/l01x_sin/s13 wiring on Rust, 0 unconfirmed traced events), [D179](#d179--vo-routing-moves-off-the-removed-slot-mapping-onto-trusted-event-ids-and-cut-line-pools) — VO routing rebuilds on the trusted `event_ids` / `intent_gloss`: take pools keyed `group_id | cut_line | event_ids`, 169 relabelled take cells + 45 re-dealt ids, the scoped `f48x_any` redirect retargeted to `Hang tight.`, and the VO build gate removed, [D180](#d180--voicescsv-stores-only-what-cannot-be-computed-31-columns-become-23) — `voices.csv` stores only what cannot be computed (31 → 23 columns): `whisper_line` merges into `en`, `line`/`vorbis`/`sound_id`/`ogg_name`/`duration_s`/`fmt`/`source` become `vo.ledger` read-time helpers with the BeardLib names derived from `group_id` + `take_index`, `intent_gloss` stays derived-but-stored, and all 8 tracked archives rebuild byte-identically, [D181](#d181--take-files-are-named-slugtakeext-derived-from-the-line) — take files become `<slug>.<take>.<ext>` derived from `clip_text` (740 renamed; the fake slot labels and filename take numbers retire), D179's mission-batch rule moves off `mission.*` name parsing into `pack_slots.MISSION_POOLS`, and the four name-manifesting archives rebuild
 
 *Environment, tests and documents* — [D14](#d14--inputs-live-in-models-and-references), [D15](#d15--the-2b-templates-are-unpacked-into-buildpd2-las2b-never-committed-unpacked), [D16](#d16--skips-have-a-budget), [D17](#d17--the-readme-is-the-entry-point-and-carries-no-dates), [D19](#d19--scratch-and-caches-live-under-build-nothing-names-a-fixed-temp-path), [D20](#d20--the-source-inventory-is-tracked-and-says-only-what-the-source-contains), [D21](#d21--each-invariant-has-one-test-named-after-it-that-reads-the-tracked-packs), [D22](#d22--one-entry-point-the-readme-agentsmd-routes-to-it-handoffmd-is-the-dated-record), [D23](#d23--a-units-object-is-written-from-the-model-beside-it), [D24](#d24--the-build-encodes-only-what-it-changed-and-its-mip-levels-are-judged-as-pictures), [D25](#d25--a-pack-built-from-another-pack-is-rebuilt-with-it), [D26](#d26--the-tracked-bytes-do-not-depend-on-the-cpu-that-builds-them), [D27](#d27--one-writer-for-the-files-that-register-a-pack), [D28](#d28--one-environment-script-and-the-pins-are-written-once), [D29](#d29--the-idstring-hash-is-written-once-the-two-model-readers-stay-two), [D30](#d30--one-command-per-question-one-instruction-file-and-no-figure-in-a-document-that-a-command-prints), [D31](#d31--runtime_verified-is-false-in-every-pack), [D32](#d32--no-pack-carries-a-redistribution-restriction), [D33](#d33--what-is-stale-is-deleted-not-kept-for-later), [D34](#d34--lawson_las-ships-no-creditstxt), [D35](#d35--the-projects-self-description-starts-from-the-present), [D39](#d39--unified-rules-for-renders-docsrendersprojectext-old-tracked-renders-deleted), [D74](#d74--game-derived-exports-may-be-committed), [D93](#d93--a-change-too-small-for-a-sheet-gets-its-own-close-up-render-and-the-beard-gets-one), [D94](#d94--geralts-face-maps-are-tracked-beside-the-beard-at-the-vtfs-own-size), [D95](#d95--the-drm-and-in-game-asset-restrictions-are-removed-anti-cheat-for-online-play-stays), [D100](#d100--the-over-hila-accessory-fit-is-measured-against-vanilla-hilas-own-head-envelope), [D120](#d120--full-prune-of-retired-builders-diagnostics-tests-and-stale-documentation), [D121](#d121--the-glb-export-conjugates-its-bone-matrices-and-the-beardlib-sound-fix-hooks-open-once), [D122](#d122--the-glb-skins-joints-hang-from-one-identity-root-because-gltf-requires-it), [D123](#d123--the-vtf-fixture-was-the-defect-and-the-readers-get-the-bounds-checks-they-lacked)
 , [D171](#d171--type-the-validated-render-frame-calculation) — the validated render animation/headings values are cast for Mypy without changing runtime frame counts
@@ -6760,3 +6760,78 @@ reason; `intent` rows on Rust's shipped bank 1,270 → 1,272.
 - **Status:** applied on `arena/b3935d4f-universal-modder`; `voices.csv` (169 relabelled take
   cells, 45 re-dealt ids), the VO builders, the build gate, the tests, `README.md`,
   `voice_lines_vox/REFERENCE.md` and this entry updated; packs rebuilt.
+
+### D180 — voices.csv stores only what cannot be computed: 31 columns become 23
+
+- **Decided:** 2026-12-19, the owner on the merge-candidate analysis ("Ignore previous history. And don't mind slight changes in punctuation", then "I want intent_gloss to stay, but agree with everything else, implement it"). · `arena/38aea085-universal-modder`
+- **Decision:**
+  1. **Eight columns retire; each is a pure function of the 23 that stay.** `whisper_line` merges
+     into `en` — the two were byte-identical on all 6,685 rows where `whisper_line` was set, and
+     `en = whisper_line or cut_line` held on all 6,762 rows, so `en` already holds the merge (the
+     77 cut-line fallbacks included). `line` (→ `ledger.line_of`), `vorbis` (→ `ledger.is_vorbis`,
+     true on exactly the 76 `fallback (Vorbis hybrid…)` rows), `duration_s` (→
+     `ledger.duration_of`: `t_end - t_start`), `fmt` (→ the shape of `ref`: a `.7z` archive is
+     `pcm`, a take folder is `mp3`), and `source` (→ `ledger.source_of`) become read-time
+     helpers. `intent_gloss` stays a stored derived cell — the owner's one exception — still
+     refreshed and `--check`ed by `tools/build_voices_db.py`.
+  2. **The BeardLib names derive from `group_id` + `take_index`.** `sound_id`/`ogg_name` become
+     `ledger.sound_id_of` / `ogg_name_of` / `beardlib_names`: a pool's `<sound>` name is its
+     `group_id`, suffixed `_<take_index>` when the pool holds several takes and bare when it holds
+     one recording (49 of the 50 single-take pools). The one naming exception the shipped Geralt
+     pack carries — `geralt_mission_swat_van_1` / `mission_swat_van_1.ogg`, a singleton that keeps
+     its index — is pinned in `ledger.INDEXED_SINGLETONS`; `tests/test_vo_table.py` compares the
+     derived names against the tracked `main.xml` and Ogg list, so the derivation cannot drift
+     from the bytes heard in game.
+  3. **The small inconsistencies are normalized away, not preserved** ("don't mind slight
+     changes"): the 40 rows whose stored `duration_s` carried the ASR-segment length rather than
+     the trim window now read the window (within 30 ms on every row), and the 900 take rows whose
+     blank `fmt` contradicted their `.mp3` filename lose the empty cell entirely — a take file's
+     format is its extension. This continues D176's direction: the table keeps the audio
+     evidence, the ids and the routes, and nothing that another column computes.
+- **Held to:** `tools/vo/ledger.py --check`, `tools/build_voices_db.py --check`,
+  `tools/audit_intents.py --check`, `tools/check_voice_lines.py`, the VO pytest suites (including
+  the shipped-manifest/`main.xml` byte comparisons), and `make -sC tools/pd2-las green` — all 11
+  stages, with 8 of 8 tracked archives rebuilding byte-identically, so no pack changed.
+- **Status:** applied on `arena/38aea085-universal-modder`; `voices.csv` (31 → 23 columns; no
+  kept cell changed), `tools/vo/ledger.py` and its consumers, `tools/build_voices_db.py`, the VO
+  tests, `README.md`, `voice_lines_vox/REFERENCE.md` and this entry updated.
+
+### D181 — take files are named <slug>.<take>.<ext>, derived from the line
+
+- **Decided:** 2026-12-19, the owner on the rename menu ("Give me ideas how to rename all
+  files in references/voice", then "`<slot>` is fake though", then "Just `<slug>.<take>` =
+  `следуй-за-мной.1.mp3`"). · `arena/38aea085-universal-modder`
+- **Decision:**
+  1. **The name is the line and the take number, and nothing else.** Every take file in
+     `references/voice/{Miranda,Geralt,Arivus}/` is now `<slug>.<take>.<ext>`: `slug` is
+     `clip_text` run through `ledger.slugify` (lowercase, whitespace to `-`, punctuation
+     dropped, native script kept) and `<take>` numbers that line's recordings 1..N within
+     the folder (`move.this_way.1.Следуй-за-мной.mp3` → `следуй-за-мной.1.mp3`,
+     `unmapped.1.Hold-position.mp3` → `hold-position.1.mp3`). The old
+     `<slot>.<take_index>.<text>.<ext>` carried two fakes the owner called out: the slot
+     labels are session lore — 104 of them served several pools at once, and 16 names were
+     duplicated across both Russian folders — and the filename number disagreed with the
+     row's `take_index` on 459 rows (`take_index` is renumbered per pool by
+     `pack_slots.renumber()`). A name now stores only what the table cannot compute: which
+     recording of the line it is. `tests/test_voice_files.py` pins the derivation and the
+     1..N numbering.
+  2. **The one fact the fake slots did carry moves into data.** D179's rule — mission-batch
+     clips kept in the shared tables never claim a shared pool — was implemented by parsing
+     `mission.*` filename slots in `takes.load_pool_events`. The batch is now declared in
+     `vo.pack_slots.MISSION_POOLS` (heister → pool keys), the pattern `MOVES` and
+     `INDEXED_SINGLETONS` already set; the fixture that pinned the rule by filename keeps
+     passing unchanged because it names the real pool "The drill is done!".
+  3. **Everything keyed on the old names followed.** All 4,435 `source_file` cells, the 3
+     `pack_slots.MOVES` keys, the pinned source sets in the VO tests (`test_vo_schema`'s
+     mission-batch check now pins the batch's 51 line slugs instead of name prefixes), and
+     the naming contract in `voice_lines_vox/REFERENCE.md`. The four archives whose
+     manifests record source names (the Hila/Arivus/Geralt VO packs + `InGameFolder`)
+     rebuilt with new bytes; audio bytes are untouched — the 14 Arivus `.wav` files keep
+     their extension, per "just `<slug>.<take>`". Earlier entries in this log quote
+     pre-D181 names.
+- **Held to:** `tools/check_voice_lines.py`, `tools/check_decisions_index.py`, the VO pytest
+  suites (shipped-manifest/`main.xml` byte comparisons and the new take-name pin), and
+  `make -sC tools/pd2-las green`.
+- **Status:** applied on `arena/38aea085-universal-modder`; 740 take files renamed,
+  `voices.csv`, `tools/vo/{ledger,takes,pack_slots}.py`, the VO tests, `README.md`,
+  `voice_lines_vox/REFERENCE.md`, and this entry updated; 4 tracked archives rebuilt.

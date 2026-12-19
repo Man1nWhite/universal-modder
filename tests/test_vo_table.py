@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import FIELDS, pool_key, route_of  # noqa: E402
+from vo.ledger import FIELDS, beardlib_names, pool_key, route_of  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
 EXPECTED = {"Clover": 306, "Hila": 1160, "Hoxton": 2461, "Rust": 1525, "Sydney": 1310}
@@ -178,8 +178,7 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     assert all(route_of(r) == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
                for r in mission_shipped)
     assert all(not route_of(r) and not r["take_index"] for r in mission_vanilla)
-    assert all(not r["prefix"] and not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
-               for r in rows)
+    assert all(not r["prefix"] and not r["group_id"] for r in rows)
 
 
 def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():
@@ -234,20 +233,27 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
         oggs = {n.rsplit("/", 1)[-1] for n in zf.namelist() if n.endswith(".ogg")}
 
     rows = _rust()
+    names = beardlib_names(rows)
+
+    def name_of(r: dict) -> tuple[str, str]:
+        return names[(r["heister"], r["group_id"], r["take_index"])]
+
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
     assert len(clips) == 201
-    assert {r["ogg_name"] for r in clips if route_of(r)} | {"silence.ogg"} == oggs
-    assert {r["ogg_name"] for r in clips if not route_of(r)} == set()
-    assert len({r["sound_id"] for r in clips}) == 201
+    assert {name_of(r)[1] for r in clips if route_of(r)} | {"silence.ogg"} == oggs
+    assert {name_of(r)[1] for r in clips if not route_of(r)} == set()
+    assert len({name_of(r)[0] for r in clips}) == 201
     assert len({r["group_id"] for r in clips}) == 98
-    by_sound = {r["sound_id"]: r for r in clips}
+    by_sound = {name_of(r)[0]: r for r in clips}
     for r in rows:
         if r["kind"] == "id" and route_of(r) == "beardlib":
-            c = by_sound[r["sound_id"]]
-            for column in ("group_id", "ogg_name", "prefix", "take_index"):
+            c = by_sound[name_of(r)[0]]
+            for column in ("group_id", "prefix", "take_index"):
                 assert r[column] == c[column], (r["stream_id"], column)
+            assert name_of(r) == name_of(c), (r["stream_id"], "derived names")
             assert set(r["event_ids"].split("|")) & set(c["event_ids"].split("|"))
-            assert f'<sound id="{c["sound_id"]}" path="{c["ogg_name"]}"/>' in xml
+            sid, ogg = name_of(c)
+            assert f'<sound id="{sid}" path="{ogg}"/>' in xml
             assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
 
 

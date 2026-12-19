@@ -37,15 +37,15 @@ RATE = 44100
 HF_BAND = (4000, 9000)
 #: the source files the current picks cut from (one folder per character, matched by file name)
 SOURCES = (
-    "civ.down.1.Down!-Now.mp3",                # civ.down take 1
-    "call_teammate.hey_you.1.Hey.mp3",        # call_teammate.hey_you take 1
-    "call_teammate.hey_you.2.Hey.mp3",     # call_teammate.hey_you take 2
-    "cop.hands.1.Hands-up.mp3",                         # cop.hands take 1
-    "cop.hands.2.Hands-up.mp3",                         # cop.hands take 2
-    "civ.nophone.1.On-the-ground!-Don't-even-try-to-take-a-fucking-selfie-with-me.mp3",           # civ.nophone
-    "call_teammate.hoxton.1.Arivus.mp3",       # call_teammate.hoxton take 1
-    "call_teammate.hoxton.2.White-boy.mp3",   # call_teammate.hoxton take 2
-    "call_teammate.rust.1.Geralt.mp3",           # call_teammate.rust take 1
+    "down-now.1.mp3",                # civ.down take 1
+    "hey.1.mp3",        # call_teammate.hey_you take 1
+    "hey.2.mp3",     # call_teammate.hey_you take 2
+    "hands-up.1.mp3",                         # cop.hands take 1
+    "hands-up.2.mp3",                         # cop.hands take 2
+    "on-the-ground-dont-even-try-to-take-a-fucking-selfie-with-me.1.mp3",           # civ.nophone
+    "arivus.1.mp3",       # call_teammate.hoxton take 1
+    "white-boy.1.mp3",   # call_teammate.hoxton take 2
+    "geralt.1.mp3",           # call_teammate.rust take 1
 )
 
 

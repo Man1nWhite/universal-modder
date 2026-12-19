@@ -47,11 +47,15 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                     if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
     if not ledger_clips:
         raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")
+    names = ledger.beardlib_names(ledger_clips)
     takes = []
     for clip in ledger_clips:
         if not clip.get("source_file"):
-            raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['sound_id']!r} names no source")
+            raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['group_id']!r} take "
+                             f"{clip['take_index']!r} names no source")
         ev_str = "|".join(e for e in clip["event_ids"].split("|") if e)
+        sound_id, ogg_name = names[
+            (clip["heister"], clip["group_id"].strip(), clip["take_index"].strip())]
         takes.append({
             "kind": clip["kind"],
             "take_index": clip["take_index"],
@@ -62,9 +66,9 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             "cut_line": clip["cut_line"],
             "clip_text": clip.get("clip_text", ""),
             "prefix": clip["prefix"],
-            "sound_id": clip["sound_id"],
+            "sound_id": sound_id,
             "group_id": clip["group_id"],
-            "ogg_name": clip["ogg_name"],
+            "ogg_name": ogg_name,
             "event_ids": ev_str,
             "intent_gloss": ledger.gloss_for(clip, sheet),
         })

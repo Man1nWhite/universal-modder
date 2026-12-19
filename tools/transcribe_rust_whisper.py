@@ -128,7 +128,7 @@ def load_character_inventory(character: str) -> list[dict[str, str]]:
     from vo import ledger as ledger_mod
 
     rows = [r for r in ledger_mod.read_heister(character, VOICES.parent)
-            if r["kind"] == "id" and r["fmt"] == "pcm"]
+            if r["kind"] == "id" and r["ref"].endswith(".7z")]
     rows.sort(key=lambda r: (r["bank"], int(r["stream_id"])))
     return [{"id": r["stream_id"], "archive_folder": r["bank"],
              "wav_name": f"{r['stream_id']}.english.wav"} for r in rows]

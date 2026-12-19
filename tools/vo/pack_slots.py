@@ -13,7 +13,7 @@ Every entry was decided against two pieces of ground truth, in this order:
    ("Let's get this loot moving", `geralt_callout_loot_move`).
 
 Exclusions mark takes whose row stays in the ledger for provenance without any `event_ids`,
-so `beardlib.build()` skips them and the event stays vanilla (e.g. `drop.body.1.Мешки-тут.mp3`
+so `beardlib.build()` skips them and the event stays vanilla (e.g. `мешки-тут.1.mp3`
 shouting at a stealth `s13` event).
 """
 from __future__ import annotations
@@ -30,14 +30,30 @@ CALLOUT_POOLS: dict[str, dict[str, tuple[str, str]]] = {
 MOVES: dict[str, dict[tuple[str, str], str]] = {
     "hila_miranda": {},
     "rust_geralt": {
-        ("geralt_loot_secured", "callout.loot_move.1.Хватай-это-всё.mp3"): "geralt_callout_loot_move",
-        ("geralt_loot_secured", "callout.loot_move.2.Хватай-это-дерьмо.mp3"): "geralt_callout_loot_move",
-        ("geralt_loot_secured", "callout.loot_move.5.Вынесем-это-дерьмо.mp3"): "geralt_callout_loot_move",
+        ("geralt_loot_secured", "хватай-это-всё.1.mp3"): "geralt_callout_loot_move",
+        ("geralt_loot_secured", "хватай-это-дерьмо.1.mp3"): "geralt_callout_loot_move",
+        ("geralt_loot_secured", "вынесем-это-дерьмо.1.mp3"): "geralt_callout_loot_move",
     },
 }
 
 #: table -> (group_id, source_file) -> why the take ships nowhere (`s13` wired to `drop.body.1`).
 EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {}
+
+#: heister -> pool keys recorded for the mission-callout batch (D179). Their takes sit in
+#: the shared tables as kept inventory, but their `event_ids` claims never route a shared
+#: pool — the routes belong to `robbers_mission_gen`. The batch used to be identified by the
+#: take files' `mission.*` name slots; D181 renamed the files to `<slug>.<take>.<ext>` and
+#: moved the fact here, where it is data instead of filename archaeology.
+MISSION_POOLS: dict[str, frozenset[str]] = {
+    "Hoxton": frozenset({
+        "That's all of it.", "We got everything!", "Chopper!", "SWAT van!",
+        "On to the next one!", "Take them out!", "The drill is done!", "Murkies here!",
+    }),
+    "Rust": frozenset({
+        "geralt_mission_got_all", "geralt_mission_greeting", "geralt_mission_murkies",
+        "geralt_mission_swat_van",
+    }),
+}
 
 
 def _is_callout_group(group_id: str) -> bool:
@@ -45,7 +61,7 @@ def _is_callout_group(group_id: str) -> bool:
 
 
 def renumber(rows: list[dict[str, str]], groups: set[str]) -> None:
-    """Make `take_index` 1..N per group in row order, and re-derive BeardLib names."""
+    """Make `take_index` 1..N per group in row order (BeardLib names derive from it)."""
     seen: dict[str, int] = {}
     for row in rows:
         gid = row.get("group_id") or row.get("pool_key", "")
@@ -53,11 +69,6 @@ def renumber(rows: list[dict[str, str]], groups: set[str]) -> None:
             continue
         n = seen[gid] = seen.get(gid, 0) + 1
         row["take_index"] = str(n)
-        if row["kind"] != "callout" or not row.get("group_id"):
-            continue
-        row["sound_id"] = f"{gid}_{n}"
-        stem = gid.removeprefix("geralt_").removeprefix("mira_")
-        row["ogg_name"] = f"{stem}_{n}.ogg"
 
 
 def apply_moves(table: str, rows: list[dict[str, str]], pool_events: dict[str, list[str]] | dict[str, dict[str, str]]) -> int:

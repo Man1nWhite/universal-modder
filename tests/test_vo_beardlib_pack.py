@@ -72,10 +72,12 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     from vo import ledger
 
     rows = ledger.rows_of(CFG)
+    names = ledger.beardlib_names(rows)
     ids = [r for r in rows if r["bank"] == "char_rust" and r["kind"] == "id"
            and r["group_id"] == "geralt_cop_kneel"]
     assert len(ids) == 14
-    assert all(ledger.route_of(r) == "beardlib" and r["sound_id"] == "geralt_cop_kneel"
+    assert all(ledger.route_of(r) == "beardlib"
+               and names[(r["heister"], r["group_id"], r["take_index"])][0] == "geralt_cop_kneel"
                for r in ids)
     with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")

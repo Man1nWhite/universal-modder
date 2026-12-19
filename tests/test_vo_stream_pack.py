@@ -620,9 +620,10 @@ def test_hila_watch_civilians_vorbis_lines_redirect_the_event_that_plays_them():
              if r["stream_id"] in {"180008979", "395725229"}}
     assert set(lines) == {"180008979", "395725229"}
     for row in lines.values():
-        assert ledger.route_of(row) == "hybrid" and row["vorbis"] == "true"
+        assert ledger.route_of(row) == "hybrid" and ledger.is_vorbis(row)
         assert row["group_id"] == "mira_civ_watch"
-        assert row["event_ids"] == "g27" and row["source_file"].startswith("civ.watch.")
+        assert row["event_ids"] == "g27" \
+            and row["source_file"] == "stop-staring-at-my-tits-and-hit-the-fucking-ground.1.mp3"
     with sevenzip_pack.Archive(cfg.out_zip) as z:
         prefix = f"{cfg.install}/"
         root = ET.fromstring(z.read(prefix + "main.xml"))
@@ -707,22 +708,23 @@ def test_hybrid_beardlib_fallback_and_scoped_redirects_in_hila_pack():
         assert len({el.get("id") for el in redirect_els}) == 14
         assert {"g27", "g90", "g50"} <= {el.get("id") for el in regular}
         assert "s32x_sin" not in {el.get("id") for el in redirect_els}
-        geralt_ids = {r["sound_id"] for r in ledger.rows_of(CONFIGS["geralt"])
-                      if r["kind"] in {"slot", "callout"} and r["sound_id"]}
+        geralt_rows = [r for r in ledger.rows_of(CONFIGS["geralt"])
+                       if r["kind"] in {"slot", "callout"}]
+        geralt_ids = {sid for sid, _ogg in ledger.beardlib_names(geralt_rows).values()}
         assert not (set(sounds) & geralt_ids)
 
 
 def test_arivus_adds_only_the_eight_bank_verified_guard_and_camera_ids():
     cfg = CONFIGS["arivus"]
     expected = {
-        "7447989": ("2", "f37_any", "mark.guard.2.Охрана.mp3"),
-        "27994648": ("2", "f37_any", "mark.guard.2.Охрана.mp3"),
-        "186725058": ("2", "f37_any", "mark.guard.2.Охрана.mp3"),
-        "189384261": ("2", "f37_any", "mark.guard.2.Охрана.mp3"),
-        "251079634": ("2", "f37_any", "mark.guard.2.Охрана.mp3"),
-        "30173123": ("1", "f39_any", "mark.camera.3.Осторожно.-Камера.mp3"),
-        "116436974": ("1", "f39_any", "mark.camera.1.Камера.mp3"),
-        "174236759": ("2", "f39_any", "mark.camera.2.Камера.mp3"),
+        "7447989": ("2", "f37_any", "охрана.2.mp3"),
+        "27994648": ("2", "f37_any", "охрана.2.mp3"),
+        "186725058": ("2", "f37_any", "охрана.2.mp3"),
+        "189384261": ("2", "f37_any", "охрана.2.mp3"),
+        "251079634": ("2", "f37_any", "охрана.2.mp3"),
+        "30173123": ("1", "f39_any", "осторожно-камера.1.mp3"),
+        "116436974": ("1", "f39_any", "камера.1.mp3"),
+        "174236759": ("2", "f39_any", "камера.2.mp3"),
     }
     rows = {r["stream_id"]: r for r in ledger.rows_of(cfg)
             if r["bank"] == "regular_vox" and r["kind"] == "id"}
@@ -748,7 +750,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
             if r["bank"] == "regular_vox" and r["kind"] == "id"}
     response = rows["407710018"]
     assert response["take_index"] == "2"
-    assert response["source_file"] == "move.coming.2.On-my-way.mp3"
+    assert response["source_file"] == "on-my-way.2.mp3"
     assert response["event_ids"] == "r02a_sin"
     assert ledger.pool_key(response) == "On my way."
     assert response["community_line"] == "Just stay calm."
@@ -757,13 +759,13 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
     for line_id in ("647665008", "648546553"):
         row = rows[line_id]
         assert row["take_index"] == "1"
-        assert row["source_file"] == "caution.wait.1.Wait-for-it.mp3"
+        assert row["source_file"] == "wait-for-it.1.mp3"
         assert row["event_ids"] == "g67"
         assert ledger.pool_key(row) == "Wait."
     shared = {
-        "35750267": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies.mp3"),
-        "157308488": ("2", "civ.dontmove.2.Nobody-moves,-nobody-dies.mp3"),
-        "230563670": ("1", "civ.dontmove.1.DON'T-FUCKING-MOVE.mp3"),
+        "35750267": ("2", "nobody-moves-nobody-dies.1.mp3"),
+        "157308488": ("2", "nobody-moves-nobody-dies.1.mp3"),
+        "230563670": ("1", "dont-fucking-move.1.mp3"),
     }
     for line_id, (take, source) in shared.items():
         row = rows[line_id]
@@ -771,7 +773,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
         assert set(row["event_ids"].split("|")) == {"f03a_sin", "f03a_plu", "f48x_any"}
         assert ledger.pool_key(row) == "Do not move."
     control = rows["378357184"]
-    assert (control["take_index"], control["source_file"]) == ("3", "move.hold.3.Hold-on.mp3")
+    assert (control["take_index"], control["source_file"]) == ("3", "hold-on.1.mp3")
     assert control["event_ids"] == "f48x_any"
     assert ledger.pool_key(control) == "Hang tight."
 
