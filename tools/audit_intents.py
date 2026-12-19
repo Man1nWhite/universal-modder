@@ -2,7 +2,7 @@
 
 The sheet (`references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv`) is the
 authority for `event_ids` and `intent_gloss`. This tool joins every sheet event directly
-against `voice_lines_vox/voices.csv` by `event_ids` and `slot_event_ids`, emitting only:
+against `voice_lines_vox/voices.csv` by `event_ids` only, emitting only:
 
 * `event_ids` — the sheet event id;
 * `intent_gloss` — the sheet's own words for that event, verbatim;
@@ -43,7 +43,7 @@ def build() -> list[dict[str, str]]:
         gid = (r.get("group_id") or "").strip()
         if not sid and not gid:
             continue
-        events = event_set(r.get("event_ids", "")) | event_set(r.get("slot_event_ids", ""))
+        events = event_set(r.get("event_ids", ""))
         for ev in events:
             if ev not in sheet:
                 continue
@@ -81,7 +81,8 @@ def markdown(rows: list[dict[str, str]]) -> str:
         "> re-run the tool. `intent_audit.csv` is the machine copy of this pass.",
         "",
         "Every row joins one reference-sheet event (`event_ids`, `intent_gloss`) to the matching",
-        "`stream_id` and `group_id` values (`id`) in `voices.csv`.",
+        "`stream_id` and `group_id` values (`id`) in `voices.csv` using `event_ids` only.",
+        "These are recorded claims, not independently verified event-to-ID links.",
         "",
         f"- `{len(rows)}` matched sheet events with numeric `stream_id` and/or BeardLib `group_id` targets.",
         "",

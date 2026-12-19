@@ -11,7 +11,7 @@ voice-line id in every bank a pack touches, three questions:
 * **which clip it is** — `cut_line`, `event_ids`, `slot_event_ids`, `group_id`, and for a
   `.stream` id the `source_file` from the takes folder.
 
-`line`, `en`, and `source` are *derived*: `tools/build_voices_db.py` recomputes them (`--check`
+`line`, `en`, `source`, and `intent_gloss` are *derived*: `tools/build_voices_db.py` recomputes them (`--check`
 fails on a stale cell), so no one types them by hand.
 
 The five per-heister `big_table_*.csv` files this replaces are deleted (D164). The table is
@@ -34,7 +34,7 @@ FIELDS = [
     "line", "en", "pack_line", "cut_line", "whisper_line", "community_line", "clip_text",
     "whisper_transcript",
     # --- shipping/binding: where the line goes ---
-    "state", "event_ids", "slot_event_ids",
+    "state", "event_ids", "intent_gloss",
     "prefix", "sound_id", "group_id", "ogg_name", "take_index", "vorbis",
     # --- provenance: where the record came from ---
     "ref", "fmt",
@@ -46,7 +46,7 @@ FIELDS = [
 ]
 
 #: the cells `tools/build_voices_db.py` derives; a stale one fails its `--check` (D164)
-DERIVED = ("line", "en", "source")
+DERIVED = ("line", "en", "source", "intent_gloss")
 
 #: the one table's name and the name the pre-D164 per-heister files had
 VOICES_NAME = "voices.csv"
@@ -143,13 +143,11 @@ def pool_key(row: dict[str, str]) -> str:
         return row["group_id"].strip()
     if row.get("heister") == "Hila" or row.get("bank") == "robbers_mission_gen":
         return (
-            (row.get("slot_event_ids") or "").strip()
-            or (row.get("cut_line") or "").strip()
+            (row.get("cut_line") or "").strip()
             or (row.get("event_ids") or "").strip()
         )
     return (
-        (row.get("slot_event_ids") or "").strip()
-        or (row.get("event_ids") or "").strip()
+        (row.get("event_ids") or "").strip()
         or (row.get("cut_line") or "").strip()
     )
 
@@ -450,8 +448,8 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                     if not r.get(col):
                         errs.append(f"{where}: BeardLib shipped id must have {col}")
             elif state == "fallback (Vorbis hybrid; no ADPCM .stream)":
-                if not r.get("group_id") or not r.get("slot_event_ids") or r.get("vorbis") != "true":
-                    errs.append(f"{where}: hybrid fallback id must have group_id, slot_event_ids, vorbis=true")
+                if not r.get("group_id") or r.get("vorbis") != "true":
+                    errs.append(f"{where}: hybrid fallback id must have group_id and vorbis=true")
 
         # numeric fields (when present)
         for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s"):
