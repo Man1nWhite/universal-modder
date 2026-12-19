@@ -26,11 +26,13 @@ class StreamEventRedirect:
 
     BeardLib calls these values prefixes even when they come from different switch groups. Strict
     matching lets a shared event change for one heister/state without retagging numeric IDs that
-    other events also use.
+    other events also use. `target_events` names the `slot_event_ids` pool whose takes play, and
+    `group_id` names the `<random>` / `<sound>` prefix in `main.xml`.
     """
 
     event: str
-    slot: str
+    target_events: str
+    group_id: str
     prefixes: tuple[str, ...]
 
 
@@ -56,7 +58,7 @@ class StreamMod:
     render_mod_txt: Callable     # () -> str
     render_main_xml: Callable    # () -> str
     csv_id_column: str = "id"        # standardized id column in the ledger's sources
-    beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis slots
+    beardlib_vorbis_prefix: str | None = None   # e.g. "rb21": hybrid <Sounds> fallback for Vorbis pools
     beardlib_sound_prefix: str = ""             # sound_id/ogg namespace prefix (avoids cross-pack collisions)
     beardlib_skip_events: tuple[str, ...] = ()  # event_ids excluded from hybrid <redirect> (e.g. s32x_sin)
     beardlib_event_redirects: tuple[StreamEventRedirect, ...] = ()  # strict switch-scoped exceptions
@@ -83,8 +85,8 @@ class BeardlibMod:
     zip_epoch: tuple[int, ...]   # pinned ZipInfo date for byte-stable packs
     target_peak_dbfs: float      # take-to-take level match target
     render_main_xml: Callable    # (takes, **silence) -> str
-    render_mod_txt: Callable     # (num_clips, num_intents, num_events) -> str
-    render_readme: Callable      # (num_clips, num_slots, num_events) -> str
+    render_mod_txt: Callable     # (num_clips, num_groups, num_events) -> str
+    render_readme: Callable      # (num_clips, num_groups, num_events) -> str
     render_lua: Callable         # () -> the XAudio lifecycle fix hook
     language: str = "en"         # spoken language of the mod's takes for Whisper ASR
     afilter: str = ""            # optional ffmpeg -af filter before peak normalization (e.g. compressor)

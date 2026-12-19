@@ -5,14 +5,11 @@ This is the route the game itself uses: every heister line is a file
 writing a file with our audio under the heister's id replaces that one line —
 no event table, no BeardLib, no Lua.
 
-The clips come from the mod's takes table, which decides each slot's source —
-a file in the mod's source folder — and the sub-ranges it keeps; they
-are encoded as IMA ADPCM in Wwise's RIFF container by
-``tools/pd2-las/wwise_ima.py``. One file per id, dealt round-robin across a
-slot's takes so a repeated bark varies instead of replaying one clip. Three
-kinds of id are left vanilla: the ones the vanilla bank streams as Wwise Vorbis
-(only a Wwise encoder could write those), the ids of removed slots, and the ids
-whose own line means something else than their slot's clip.
+Each id row in `voice_lines_vox/voices.csv` directly declares its source clip,
+trim window, take index, and state; `tools/pd2-las/wwise_ima.py` encodes each
+unique clip into RIFF IMA ADPCM once. Vorbis-hybrid fallback groups and scoped
+redirects (when configured) read `group_id` and `slot_event_ids` straight from
+`voices.csv`.
 
 Everything mod-specific arrives in the config: table paths, the source folder,
 the bank folder, the manifest name, the pack text. This module takes no mod
@@ -39,30 +36,24 @@ from .config import ExtraStreamBank, StreamMod
 
 
 def _ledger_rows(cfg: StreamMod) -> list[dict]:
-    """The mod's ledger rows for the bank this pack writes, in id order.
-
-    The ledger is the build input (D145): it states, per id, the take that id plays
-    and whether it ships at all. Nothing here re-derives the deal.
-    """
+    """The mod's ledger rows for the bank this pack writes, in id order."""
     return [r for r in ledger.rows_of(cfg) if r["bank"] == ledger.bank_of(cfg.bank)]
 
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
-    """(id, slot, also_slots) per voice-line id, in the ledger's id order."""
+    """(id, pool_key, "") per voice-line id, in the ledger's id order."""
     rows = _ledger_rows(cfg)
     if not rows:
         raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
     out: list[tuple[str, str, str]] = []
     for r in sorted((row for row in rows if row["kind"] == "id"),
                     key=lambda r: r["stream_id"]):
-        line_id, slot = r["stream_id"].strip(), r["category"].strip()
+        line_id, pk = r["stream_id"].strip(), ledger.pool_key(r)
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
-        # A genuinely unclassified line may still be explicitly left vanilla. It
-        # has no pool/slot, but is retained in the manifest as an ID-level decision.
-        if not slot and r["state"] != "left vanilla (unwritten)":
-            raise SystemExit(f"voice-line id {line_id} names no slot")
-        out.append((line_id, slot, ""))
+        if not pk and r["state"] != "left vanilla (unwritten)":
+            raise SystemExit(f"voice-line id {line_id} has no event/line identity")
+        out.append((line_id, pk, ""))
     return out
 
 
@@ -76,12 +67,12 @@ def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
 
 
 def load_removed(cfg: StreamMod) -> dict[str, dict]:
-    """Slots the pack does not answer, left for the vanilla line (none in the ledger)."""
+    """Pools the pack does not answer, left for the vanilla line (none in the ledger)."""
     return {}
 
 
 def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
-    """Ids the pack leaves vanilla although their slot ships: id -> the reason."""
+    """Ids the pack leaves vanilla: id -> the reason."""
     out: dict[str, str] = {}
     for r in _ledger_rows(cfg):
         if r["state"] == "left vanilla (unwritten)":
@@ -93,31 +84,31 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
 
 
 def load_picks(cfg: StreamMod) -> dict[str, list[dict]]:
-    """This bank's take pools, read from its ledger rows (D151: no retired takes table).
+    """This bank's take pools, keyed by `ledger.pool_key`.
 
-    Stream-route ID rows state the deal. Retained `kind=slot`/`callout` rows can
-    also carry additional takes that no ID happened to receive, so the pool reader
-    merges and deduplicates those source-inventory rows by take index.
+    Stream-route packs deal `id` and `slot` take pools; unshipped `callout`
+    inventory rows (such as Hoxton's retained mission callout snippets) stay out
+    of the stream pool index.
     """
-    return ledger.pools(_ledger_rows(cfg))
+    return ledger.pools([r for r in _ledger_rows(cfg) if r["kind"] != "callout"])
 
 
 def asserted_take(row: dict) -> int:
-    """The take index the ledger asserts for this id (1-based, into the slot's pool)."""
+    """The take index the ledger asserts for this id (1-based, into the pool)."""
     cell = (row.get("take_index") or "").strip()
     if not cell:
         raise SystemExit(f"{row['stream_id']}: the ledger says it ships but names no take")
     return int(cell)
 
 
-def cut_clip(cfg: StreamMod, slot: str, pick: dict,
+def cut_clip(cfg: StreamMod, label: str, pick: dict,
              extracted: dict[str, Path], work: Path, ff: str,
              normalize: bool = True) -> tuple[Path, float, float]:
-    """The slot's clip as an ogg, cut and level-matched from its curated pick."""
+    """The clip as an ogg, cut and level-matched from its curated pick."""
     base = Path(pick["source_file"]).name
     src = extracted.get(base)
     if src is None:
-        raise SystemExit(f"{slot}: {base} is not in {cfg.source_dir}")
+        raise SystemExit(f"{label}: {base} is not in {cfg.source_dir}")
     ranges = takes_mod.parse_splits(pick.get("splits", ""))
     if ranges:
         dest = work / f"{Path(base).stem}_cut{len(ranges)}.ogg"
@@ -126,7 +117,7 @@ def cut_clip(cfg: StreamMod, slot: str, pick: dict,
     else:
         start, end = float(pick["t_start"]), float(pick["t_end"])
         if end <= start:
-            raise SystemExit(f"{slot}: {cfg.ledger_csv.name} has no usable range for {base}")
+            raise SystemExit(f"{label}: {cfg.ledger_csv.name} has no usable range for {base}")
         dest = work / f"{Path(base).stem}_p{start:.2f}-{end:.2f}.ogg"
         clips.cut_ogg(src, start, end, dest, ff)
     if normalize:
@@ -145,40 +136,50 @@ def write_zip(out: Path, files: dict[str, bytes], zip_date: tuple) -> tuple[int,
     return len(data), sha
 
 
+def _clip_spec(pick: dict) -> tuple[str, str, str, str]:
+    return (
+        pick.get("source_file") or pick.get("source_ogg") or "",
+        pick.get("t_start") or "",
+        pick.get("t_end") or "",
+        pick.get("splits") or "",
+    )
+
+
+def _manifest_events(row: dict[str, str]) -> str:
+    return (row.get("event_ids") or "").strip() or (row.get("slot_event_ids") or "").strip()
+
+
 def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
           include_vorbis_ids: bool = False, source_dir: Path | None = None) -> dict:
     """Build the mod's `.stream` pack; returns the pack stats."""
-    # fail before any decoding work: a typo in the source folder used to be discovered
-    # only after the picks were resolved, as an empty `available` mapping
     source_dir = source_dir or cfg.source_dir
     if not source_dir.is_dir():
         raise SystemExit(f"source folder is not a directory: {source_dir}")
     determinism.enter(__file__)
     ff = clips.ffmpeg_bin()
+    sheet = ledger.sheet_events()
 
     ids = load_ids(cfg)
     vorbis = load_vorbis_ids(cfg)
     picks = load_picks(cfg)
     removed = load_removed(cfg)
     vanilla = load_vanilla_ids(cfg)
-    remove_slots = set(removed)
-    slots = {slot for line_id, slot, _also in ids if slot and line_id not in vanilla}
-    unpicked = sorted(slots - picks.keys() - remove_slots)
+    remove_keys = set(removed)
+    pool_keys = {pk for line_id, pk, _also in ids if pk and line_id not in vanilla}
+    unpicked = sorted(pool_keys - picks.keys() - remove_keys)
     if unpicked:
-        raise SystemExit(f"slots without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
+        raise SystemExit(f"pools without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
     unknown = sorted(vorbis.keys() - {line_id for line_id, _s, _a in ids})
     if unknown:
         raise SystemExit(f"{cfg.ledger_csv.name} names Vorbis ids the ledger does not carry: "
                          + ", ".join(unknown))
-    slot_of = {line_id: slot for line_id, slot, _also in ids}
-    unknown_vanilla = sorted(vanilla.keys() - slot_of.keys())
+    pk_of = {line_id: pk for line_id, pk, _also in ids}
+    unknown_vanilla = sorted(vanilla.keys() - pk_of.keys())
     if unknown_vanilla:
         raise SystemExit(f"{cfg.ledger_csv.name} names vanilla ids the ledger does not carry: "
                          + ", ".join(unknown_vanilla))
-    # a vanilla id under a removed slot, or a Vorbis id, is already vanilla: the table would
-    # claim a decision the pack makes anyway
     redundant = sorted(line_id for line_id in vanilla
-                       if line_id in vorbis or slot_of[line_id] in remove_slots)
+                       if line_id in vorbis or pk_of[line_id] in remove_keys)
     if redundant:
         raise SystemExit(f"{cfg.ledger_csv.name} marks ids as vanilla that are vanilla anyway: "
                          + ", ".join(redundant))
@@ -186,15 +187,13 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     if silent:
         raise SystemExit(f"{cfg.ledger_csv.name} leaves ids without a reason: " + ", ".join(silent))
 
-    # Auxiliary stream banks (e.g. robbers_mission_gen): ids, vanilla flags and the
-    # per-id take all come from the ledger; only the take clips come from their table.
     ledger_rows = ledger.rows_of(cfg)
-    extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, list[dict]], dict[str, str]]] = []
+    asserted = {r["stream_id"]: r for r in ledger_rows
+                if r["bank"] == ledger.bank_of(cfg.bank) and r["kind"] == "id"}
+
+    extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, str]]] = []
     for eb in cfg.extra_banks:
-        # the bank's id rows; its clip rows (D151) are take data, not ids
         eb_rows = [r for r in ledger_rows if r["bank"] == ledger.bank_of(eb.bank)
-                   # the ledger's kind=sheet rows (community sheets whose ids no pack ships)
-                   # are facts, never ids, so they must not reach the builder
                    and r["kind"] == "id"]
         if not eb_rows:
             raise SystemExit(f"no {ledger.bank_of(eb.bank)} rows in {cfg.ledger_csv.name}")
@@ -203,97 +202,119 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         for r in eb_rows:
             eid = r["stream_id"].strip()
             if not eid.isdigit() or eid in seen_eb:
-                raise SystemExit(f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}")
+                raise SystemExit(
+                    f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}"
+                )
             seen_eb.add(eid)
             if r["state"] == "left vanilla (unwritten)":
                 eb_vanilla[eid] = "no replacement take"
-        eb_picks = ledger.pools([r for r in ledger_rows
-                                 if r["bank"] == ledger.bank_of(eb.bank)])
-        # An auxiliary bank may name a slot the primary bank also voices: its ids then deal the
-        # same pool (the mission bank's `ack.copy` and the main bank's are one pool). What it may
-        # not do is claim a *different* pool under the same name, which would build two clips for
-        # one slot and ship whichever won.
-        # An auxiliary bank may voice a slot the primary bank also voices: it deals the same pool
-        # to fewer ids, so its own rows are a PREFIX of the primary pool. What it may not do is
-        # claim different clips under the same slot name, which would build one slot twice.
-        def _clips(pool):
-            return [(t["source_file"], t["t_start"], t["t_end"]) for t in pool]
+            elif not r.get("source_file"):
+                raise SystemExit(
+                    f"{cfg.ledger_csv.name} names {ledger.bank_of(eb.bank)} id {eid} without a source clip"
+                )
+        extra_loaded.append((eb, sorted(eb_rows, key=lambda r: r["stream_id"]), eb_vanilla))
 
-        divergent = sorted(slot for slot in set(eb_picks) & set(picks)
-                           if _clips(picks[slot])[:len(eb_picks[slot])] != _clips(eb_picks[slot]))
-        if divergent:
-            raise SystemExit(f"the {ledger.bank_of(eb.bank)} bank gives a different pool than the "
-                             f"primary bank for: " + ", ".join(divergent))
-        eb_live_slots = {r["category"].strip() for r in eb_rows if r["stream_id"] not in eb_vanilla}
-        eb_unpicked = sorted(slot for slot in eb_live_slots
-                             if slot not in eb_picks and slot not in picks)
-        if eb_unpicked:
-            raise SystemExit(f"{cfg.ledger_csv.name} names {ledger.bank_of(eb.bank)} slots without takes: "
-                             + ", ".join(eb_unpicked))
-        extra_loaded.append((eb, sorted(eb_rows, key=lambda r: r["stream_id"]), eb_picks, eb_vanilla))
-
-    # The context manager cleans the scratch tree deterministically, even on error;
-    # a bare TemporaryDirectory() leaked it until interpreter shutdown.
     with tempfile.TemporaryDirectory(prefix=f"{cfg.name}_stream_") as work:
         stage = Path(work)
-        live = {slot: p for slot, p in picks.items() if slot not in remove_slots}
-        all_extra_takes = {slot: t for _eb, _rows, eb_picks, _van in extra_loaded for slot, t in eb_picks.items()}
-        available = clips.available_by_name(source_dir)
-        source_bases = {Path(p["source_ogg"]).name
-                        for pool in (live, all_extra_takes)
-                        for takes in pool.values() for p in takes}
-        unknown = sorted(source_bases - available.keys())
-        if unknown:
-            raise SystemExit(f"source clips not found in {source_dir}: " + ", ".join(unknown))
-        extracted = {base: available[base] for base in sorted(source_bases)}
+        live = {pk: p for pk, p in picks.items() if pk not in remove_keys}
 
-        clip = {}
-        pcm_by_key: dict[tuple[str, int], bytes] = {}
-        vorbis_slots = sorted({
-            slot for line_id, slot, _also in ids
-            if line_id in vorbis and slot not in remove_slots and slot in live
-        }) if cfg.beardlib_vorbis_prefix and not include_vorbis_ids else []
-        vorbis_slot_set = set(vorbis_slots)
+        # Collect every unique clip window needed from primary pools and extra banks.
+        specs_to_encode: dict[tuple[str, str, str, str], dict] = {}
+        for pk in sorted(live):
+            for take in live[pk]:
+                spec = _clip_spec(take)
+                if spec not in specs_to_encode:
+                    specs_to_encode[spec] = {
+                        "source_file": spec[0],
+                        "t_start": spec[1],
+                        "t_end": spec[2],
+                        "splits": spec[3],
+                        "label": pk,
+                    }
+        for eb, eb_rows, eb_vanilla in extra_loaded:
+            for r in eb_rows:
+                eid = r["stream_id"].strip()
+                if eid in eb_vanilla:
+                    continue
+                spec = _clip_spec(r)
+                if spec not in specs_to_encode:
+                    specs_to_encode[spec] = {
+                        "source_file": spec[0],
+                        "t_start": spec[1],
+                        "t_end": spec[2],
+                        "splits": spec[3],
+                        "label": f"{ledger.bank_of(eb.bank)}:{eid}",
+                    }
+
+        # Determine which clips need Vorbis OGGs for hybrid fallback or scoped redirects.
+        vorbis_groups: dict[str, tuple[str, list[str]]] = {}
+        redirect_specs: set[tuple[str, str, str, str]] = set()
         explicit_redirects = cfg.beardlib_event_redirects if (
             cfg.beardlib_vorbis_prefix and not include_vorbis_ids
         ) else ()
         if cfg.beardlib_event_redirects and not cfg.beardlib_vorbis_prefix:
             raise ValueError("scoped stream redirects require a BeardLib prefix")
-        explicit_slots = {redirect.slot for redirect in explicit_redirects}
-        unknown_redirect_slots = sorted(explicit_slots - live.keys())
-        if unknown_redirect_slots:
-            raise ValueError(f"scoped redirects name slots without takes: {unknown_redirect_slots}")
-        if any(not redirect.prefixes for redirect in explicit_redirects):
-            raise ValueError("a scoped stream redirect needs at least one switch value")
-        redirect_slots = sorted(vorbis_slot_set | explicit_slots)
-        redirect_slot_set = set(redirect_slots)
-        # an auxiliary bank's own pool wins for the slots it voices: its ids deal that pool, and
-        # its rows are a prefix of the primary pool, so the longer of the two is the right size
-        combined_live = dict(live)
-        for slot, pool in all_extra_takes.items():
-            if len(pool) >= len(combined_live.get(slot, [])):
-                combined_live[slot] = pool
-        for slot in sorted(combined_live):
-            for take_number, take in enumerate(combined_live[slot], 1):
-                dest, start, end = cut_clip(cfg, f"{slot} take {take_number}", take,
-                                            extracted, stage, ff, normalize=normalize)
-                pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
-                if slot in redirect_slot_set:
-                    pcm_by_key[(slot, take_number)] = pcm.tobytes()
-                blob = wwise_ima.encode(pcm, 1)
-                channels, rate, data = wwise_ima.read(blob)
-                assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
-                clip[(slot, take_number)] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
-                                            pcm.shape[0] // wwise_ima.FRAMES * wwise_ima.FRAMES)
+        if cfg.beardlib_vorbis_prefix and not include_vorbis_ids:
+            by_gid: dict[str, set[str]] = {}
+            for r in asserted.values():
+                if ledger.route_of(r) != "hybrid":
+                    continue
+                gid = (r.get("group_id") or "").strip()
+                sev = (r.get("slot_event_ids") or "").strip()
+                if gid and sev:
+                    by_gid.setdefault(gid, set()).add(sev)
+            skip_ev = set(cfg.beardlib_skip_events)
+            for gid in sorted(by_gid):
+                sevs = by_gid[gid]
+                if len(sevs) != 1:
+                    raise ValueError(f"hybrid group {gid!r} maps to multiple event sets: {sorted(sevs)}")
+                sev = next(iter(sevs))
+                if sev not in live:
+                    raise SystemExit(f"hybrid group {gid!r} ({sev!r}) has no takes in {cfg.ledger_csv.name}")
+                events = [ev for ev in sev.split("|") if ev and ev not in skip_ev]
+                if not events:
+                    continue
+                vorbis_groups[gid] = (sev, events)
+                for take in live[sev]:
+                    redirect_specs.add(_clip_spec(take))
+            for redirect in explicit_redirects:
+                if redirect.target_events not in live:
+                    raise ValueError(
+                        f"scoped redirect {redirect.event!r} names missing event pool {redirect.target_events!r}"
+                    )
+                if not redirect.prefixes:
+                    raise ValueError("a scoped stream redirect needs at least one switch value")
+                for take in live[redirect.target_events]:
+                    redirect_specs.add(_clip_spec(take))
+
+        available = clips.available_by_name(source_dir)
+        source_bases = {Path(spec[0]).name for spec in specs_to_encode}
+        unknown_sources = sorted(source_bases - available.keys())
+        if unknown_sources:
+            raise SystemExit(f"source clips not found in {source_dir}: " + ", ".join(unknown_sources))
+        extracted = {base: available[base] for base in sorted(source_bases)}
+
+        clip = {}
+        pcm_by_key: dict[tuple[str, str, str, str], bytes] = {}
+        for spec in sorted(specs_to_encode):
+            entry = specs_to_encode[spec]
+            dest, start, end = cut_clip(
+                cfg, entry["label"], entry, extracted, stage, ff, normalize=normalize
+            )
+            pcm = clips.pcm_mono(dest, ff, rate=wwise_ima.SAMPLE_RATE)
+            if spec in redirect_specs:
+                pcm_by_key[spec] = pcm.tobytes()
+            blob = wwise_ima.encode(pcm, 1)
+            channels, rate, _data = wwise_ima.read(blob)
+            assert channels == 1 and rate == wwise_ima.SAMPLE_RATE
+            clip[spec] = (blob, start, end, pcm.shape[0] / wwise_ima.SAMPLE_RATE,
+                          pcm.shape[0] // wwise_ima.FRAMES * wwise_ima.FRAMES)
 
         install = cfg.install + "/"
         files = {
             install + "mod.txt": cfg.render_mod_txt().encode("utf-8"),
         }
-        if redirect_slots and cfg.beardlib_vorbis_prefix:
-            slot_events = takes_mod.load_slot_events()
-            skip_ev = set(cfg.beardlib_skip_events)
-            ns = cfg.beardlib_sound_prefix or cfg.name
+        if (vorbis_groups or explicit_redirects) and cfg.beardlib_vorbis_prefix:
             xml_lines = [
                 f'<mod name={saxutils.quoteattr(cfg.install)} min_lib_ver="3.38" '
                 'core_class="hooks/beardlib_sound_fix.lua">',
@@ -304,28 +325,20 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             ]
             seen_redirects: set[tuple[str, tuple[str, ...]]] = set()
             explicit_events = {redirect.event for redirect in explicit_redirects}
-            regular_events = {ev for slot in vorbis_slot_set for ev in slot_events.get(slot, ())
-                              if ev not in skip_ev}
+            regular_events = {ev for _sev, events in vorbis_groups.values() for ev in events}
             overlap = explicit_events & regular_events
             if overlap:
-                # BeardLib iterates redirects with pairs(), so a general and a scoped redirect for
-                # one event would make the winner depend on hash order rather than specificity.
                 raise ValueError(f"scoped and Vorbis redirects overlap for: {sorted(overlap)}")
-            for slot in redirect_slots:
-                events = [ev for ev in slot_events.get(slot, ()) if ev not in skip_ev] \
-                    if slot in vorbis_slot_set else []
-                if not events and slot not in explicit_slots:
-                    continue
-                slug = slot.replace(".", "_")
-                group_id = f"{ns}_{slug}"
-                slot_takes = live[slot]
+
+            for group_id, (sev, events) in sorted(vorbis_groups.items()):
+                pool_takes = live[sev]
                 sound_ids: list[str] = []
-                for take_index in range(1, len(slot_takes) + 1):
-                    sid = group_id if len(slot_takes) == 1 else f"{group_id}_{take_index}"
+                for take_index, take in enumerate(pool_takes, 1):
+                    sid = group_id if len(pool_takes) == 1 else f"{group_id}_{take_index}"
                     ogg_name = f"{sid}.ogg"
                     ogg_path = stage / ogg_name
                     ogg_bytes = clips.encode_vorbis_deterministic(
-                        pcm_by_key[(slot, take_index)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
+                        pcm_by_key[_clip_spec(take)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
                     )
                     files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
                     xml_lines.append(
@@ -348,7 +361,26 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                         f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
                     )
             for redirect in explicit_redirects:
-                group_id = f"{ns}_{redirect.slot.replace('.', '_')}"
+                group_id = redirect.group_id
+                pool_takes = live[redirect.target_events]
+                sound_ids = []
+                for take_index, take in enumerate(pool_takes, 1):
+                    sid = group_id if len(pool_takes) == 1 else f"{group_id}_{take_index}"
+                    ogg_name = f"{sid}.ogg"
+                    ogg_path = stage / ogg_name
+                    ogg_bytes = clips.encode_vorbis_deterministic(
+                        pcm_by_key[_clip_spec(take)], ogg_path, ff, rate=wwise_ima.SAMPLE_RATE,
+                    )
+                    files[f"{install}voicelines/{ogg_name}"] = ogg_bytes
+                    xml_lines.append(
+                        f'\t\t<sound id={saxutils.quoteattr(sid)} path={saxutils.quoteattr(ogg_name)}/>'
+                    )
+                    sound_ids.append(sid)
+                if len(sound_ids) > 1:
+                    xml_lines.append(f'\t\t<random id={saxutils.quoteattr(group_id)}>')
+                    for sid in sound_ids:
+                        xml_lines.append(f'\t\t\t<sound id={saxutils.quoteattr(sid)}/>')
+                    xml_lines.append("\t\t</random>")
                 scoped_key = (redirect.event, redirect.prefixes)
                 if scoped_key in seen_redirects:
                     raise ValueError(f"duplicate scoped redirect {scoped_key!r}")
@@ -368,6 +400,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             files[install + "hooks/beardlib_sound_fix.lua"] = geralt.render_sound_fix_lua().encode("utf-8")
         else:
             files[install + "main.xml"] = cfg.render_main_xml().encode("utf-8")
+
         manifest = io.StringIO()
         w = csv.writer(manifest, lineterminator="\n")
         silent_blob = b""
@@ -380,21 +413,21 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
             assert sch == 1 and srate == wwise_ima.SAMPLE_RATE
             silent_s = cfg.silence_frames / wwise_ima.SAMPLE_RATE
 
-        w.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
-                    "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
+        w.writerow([cfg.id_column, "event_ids", "intent_gloss", "take_index", "cut_line",
+                    "source_ogg", "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
         seconds = 0.0
         removed_ids = 0
         vanilla_ids = 0
         primary_silent = 0
-        # The per-id deal is the ledger's: it states the take each id plays (D145), so the
-        # build applies an assignment instead of re-deriving one. An id that does not ship
-        # names no take.
-        asserted = {r["stream_id"]: r for r in ledger_rows if r["bank"] == ledger.bank_of(cfg.bank)}
-        for line_id, slot, also in ids:
-            takes = live.get(slot) or picks.get(slot) or []
-            written = slot not in remove_slots and line_id not in vanilla
-            assigned_take: int | str = asserted_take(asserted[line_id]) if written else ""
-            if slot in remove_slots:
+        for line_id, pk, _also in ids:
+            row = asserted[line_id]
+            takes = live.get(pk) or picks.get(pk) or []
+            written = pk not in remove_keys and line_id not in vanilla
+            assigned_take: int | str = asserted_take(row) if written else ""
+            src_pick = (takes[assigned_take - 1]
+                        if takes and isinstance(assigned_take, int) and assigned_take <= len(takes)
+                        else row)
+            if pk in remove_keys:
                 removed_ids += 1
                 if cfg.silence_unvoiced:
                     skipped = f"silenced: {cfg.removed_note}"
@@ -420,57 +453,69 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                     clip_s, frames, blob = 0.0, 0, b""
             elif line_id in vorbis and not include_vorbis_ids:
                 assert isinstance(assigned_take, int)
-                blob, start, end, clip_s, frames = clip[(slot, assigned_take)]
+                blob, start, end, clip_s, frames = clip[_clip_spec(src_pick)]
                 skipped = "vorbis id left vanilla"
             else:
                 assert isinstance(assigned_take, int)
-                blob, start, end, clip_s, frames = clip[(slot, assigned_take)]
+                blob, start, end, clip_s, frames = clip[_clip_spec(src_pick)]
                 skipped = ""
             if not skipped:
                 files[f"{install}{cfg.bank}/{line_id}.stream"] = blob
                 seconds += clip_s
-            src_pick = takes[assigned_take - 1] if takes and isinstance(assigned_take, int) else {}
-            cut_label = "(silence)" if skipped.startswith("silenced:") else src_pick.get("cut_line", "")
-            w.writerow([line_id, slot, assigned_take, also, cut_label,
-                        src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
-                        f"{clip_s:.3f}", frames, len(blob), skipped])
+            cut_label = (
+                "(silence)"
+                if skipped.startswith("silenced:")
+                else (src_pick.get("cut_line", "") if isinstance(assigned_take, int) else "")
+            )
+            src_ogg = (
+                (src_pick.get("source_ogg") or src_pick.get("source_file", ""))
+                if isinstance(assigned_take, int)
+                else ""
+            )
+            w.writerow([
+                line_id, _manifest_events(row), ledger.gloss_for(row, sheet),
+                assigned_take, cut_label, src_ogg,
+                f"{start:.3f}", f"{end:.3f}", f"{clip_s:.3f}", frames, len(blob), skipped,
+            ])
         files[install + cfg.manifest_name] = manifest.getvalue().encode("utf-8")
-        n_primary_total = sum(1 for name in files if name.startswith(f"{install}{cfg.bank}/") and name.endswith(".stream"))
+        n_primary_total = sum(
+            1 for name in files if name.startswith(f"{install}{cfg.bank}/") and name.endswith(".stream")
+        )
         n_primary_files = n_primary_total - primary_silent
+
         extra_stats: list[dict] = []
         extra_seconds = 0.0
         extra_silent = 0
-        for eb, eb_rows, eb_picks, eb_vanilla in extra_loaded:
+        for eb, eb_rows, eb_vanilla in extra_loaded:
             em = io.StringIO()
             ew = csv.writer(em, lineterminator="\n")
-            ew.writerow([cfg.id_column, "slot", "take_index", "also_slots", "cut_line", "source_ogg",
-                         "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
+            ew.writerow([cfg.id_column, "event_ids", "intent_gloss", "take_index", "cut_line",
+                         "source_ogg", "t_start", "t_end", "clip_s", "frames", "stream_bytes", "skipped"])
             eb_written = 0
             eb_silent = 0
             eb_sec = 0.0
             for r in eb_rows:
                 eid = r["stream_id"].strip()
-                slot = r["category"].strip()
+                ev_cell = _manifest_events(r)
+                gloss = ledger.gloss_for(r, sheet)
                 if eid in eb_vanilla:
                     if cfg.silence_unvoiced:
                         files[f"{install}{eb.bank}/{eid}.stream"] = silent_blob
                         eb_silent += 1
-                        ew.writerow([eid, slot, "", "", "(silence)", "", "0.000", "0.000",
+                        ew.writerow([eid, ev_cell, gloss, "", "(silence)", "", "0.000", "0.000",
                                      f"{silent_s:.3f}", cfg.silence_frames, len(silent_blob),
                                      f"silenced: {cfg.vanilla_note}: {eb_vanilla[eid]}"])
                     else:
                         skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
-                        ew.writerow([eid, slot, "", "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
+                        ew.writerow([eid, ev_cell, gloss, "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
                     continue
-                slot_takes = eb_picks.get(slot) or live[slot]
                 t_idx = asserted_take(r)
-                blob, start, end, clip_s, frames = clip[(slot, t_idx)]
+                blob, start, end, clip_s, frames = clip[_clip_spec(r)]
                 files[f"{install}{eb.bank}/{eid}.stream"] = blob
                 eb_written += 1
                 eb_sec += clip_s
-                src_pick = slot_takes[t_idx - 1]
-                ew.writerow([eid, slot, t_idx, "", src_pick.get("cut_line", ""),
-                             src_pick.get("source_ogg", ""), f"{start:.3f}", f"{end:.3f}",
+                ew.writerow([eid, ev_cell, gloss, t_idx, r.get("cut_line", ""),
+                             r.get("source_file", ""), f"{start:.3f}", f"{end:.3f}",
                              f"{clip_s:.3f}", frames, len(blob), ""])
             files[install + eb.manifest_name] = em.getvalue().encode("utf-8")
             extra_seconds += eb_sec

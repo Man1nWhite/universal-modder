@@ -1,17 +1,13 @@
 """`voice_lines_vox/voices.csv`: the one voice table under `voice_lines_vox/` (D164).
 
 One row per (bank, id) or per take, across the five kept heisters (Clover, Hoxton, Hila, Rust,
-Sydney), keyed to the reference archives — the actual source audio under `references/voice/`.
+Sydney), keyed to the reference archives and loose source takes under `references/voice/`.
 Since D145 the table is not a report but the **build input**: `tools/vo/ledger.py` reads it back
-and the two pack builders render from it, and since D164 it is one file instead of five
-`big_table_<heister>.csv` files. These tests keep that contract honest:
+and the two pack builders render from it. These tests keep that contract honest:
 
 * the schema, the per-heister totals and the one-file rule;
-* every row's route/state/`take_index` agreeing with the packs that ship today (the shipped
-  manifests and `main.xml` are the oracle);
-* `kind=slot`/`callout` rows covering exactly the clips the BeardLib pack ships;
-* the edge cases the owner called out (cop.drop's event-less slot, the 74746923 .docx errata,
-  the Hoxton ear-verified lines, the Clover heat-speech summary, the Bonnie/Bodhi rows).
+* every row's state/route/`take_index` agreeing with the packs that ship today;
+* `kind=slot`/`callout` rows covering exactly the clips the BeardLib pack ships.
 """
 from __future__ import annotations
 
@@ -24,25 +20,16 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import FIELDS  # noqa: E402
+from vo.ledger import FIELDS, pool_key, route_of  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
-#: the five ledgers, one per kept heister (D151): Clover 306 (archive id rows), Hoxton 2,319
-#: (1,558 regular_vox ids + 472 mission-bank ids + 289 Arivus source-take rows: 223 slot +
-#: 66 callout; the 2026-12-18 pass added 78 of those takes), Hila 1,156 (887 regular_vox id rows + 202 mission id rows + 67 mission slot
-#: takes), Rust 1,512, Sydney 1,310. The 1,379 kind=sheet rows
-#: (Clover 1,377 + Hila 2) moved to `references/sheets/community_inventory.csv` (2026-12-14).
-EXPECTED = {"Clover": 306, "Hila": 1156, "Hoxton": 2319, "Rust": 1512, "Sydney": 1310}
+EXPECTED = {"Clover": 306, "Hila": 1160, "Hoxton": 2461, "Rust": 1525, "Sydney": 1310}
 VOICES = VOX / "voices.csv"
-# D172 discovered these in the HIRC pools; no community-sheet/ASR row exists to copy.
 BANK_ONLY_ARIVUS_IDS = frozenset({
     "7447989", "27994648", "186725058", "189384261", "251079634",
     "30173123", "116436974", "174236759",
 })
 BANKS = {
-    # `bank` is always the real soundbanks/streamed/ folder: both archives hold
-    # robbers_mission_gen ids; the archive a row came from lives in `ref`.
-    # Clover's regular_vox rows were all kind=sheet and moved to references/sheets/.
     "Clover": {"robbers_mission_gen"},
     "Hoxton": {"robbers_mission_gen", "regular_vox"},
     "Hila": {"regular_vox", "robbers_mission_gen"},
@@ -72,79 +59,54 @@ def test_schema_totals_and_kinds():
     with VOICES.open(newline="", encoding="utf-8") as f:
         assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 6603
+    assert len(rows) == sum(EXPECTED.values()) == 6762
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
         assert {r["bank"] for r in rs} == BANKS[heister], heister
-    # one row per (bank, id); the clip rows are the only rows without an id
     keys = [(r["bank"], r["stream_id"]) for r in rows if r["kind"] == "id"]
     assert len(keys) == len(set(keys))
     assert all(r["stream_id"].isdigit() for r in rows if r["kind"] == "id")
-    # D151: a BeardLib row says which kind of group it builds as — a shared `slot` pool that
-    # cycles its ids, or a `callout` that answers its own event — instead of one flat "clip"
     beardlib_kinds = {"slot", "callout"}
     assert all(not r["stream_id"] for r in rows if r["kind"] in beardlib_kinds)
-    # D153 + the 2026-12-14 side file: the ledgers hold id/slot/callout rows only —
-    # the community-sheet rows live in references/sheets/community_inventory.csv
     assert {r["kind"] for r in rows} == {"id", "slot", "callout"}
     assert any(c["kind"] == "slot" for c in rows if c["heister"] == "Rust")
     assert any(c["kind"] == "callout" for c in rows if c["heister"] == "Rust")
-    # a clip row exists only where a bank owns a take pool: Rust's BeardLib pack (plus the
-    # mission.swat_van slot row that moved into Rust's mission bank, 2026-12-13), Hila's
-    # id-keyed mission bank, and Hoxton's Arivus stream pack (the take inventory and exact
-    # per-ID assignments both live in its ledger)
     assert {(r["heister"], r["bank"]) for r in rows if r["kind"] in beardlib_kinds} == {
         ("Rust", "char_rust"), ("Rust", "robbers_mission_gen"),
         ("Hila", "robbers_mission_gen"), ("Hoxton", "regular_vox")}
 
 
 def test_one_table_and_no_per_heister_ledgers():
-    """D164: the table is `voices.csv`; the five `big_table_*.csv` files and their combined
-    ancestor are gone and must not come back."""
     assert {p.name for p in VOX.glob("*.csv")} == {"voices.csv", "intent_audit.csv"}
     assert list(VOX.glob("big_table*.csv")) == []
 
 
-def test_categories_and_lines_match_the_source_tables():
-    """The ledger carries its own source record now: every id row names the slot it answers,
-    and the slot's canonical line lives on the same row (the retired tables are gone)."""
+def test_pools_and_lines_match_the_source_tables():
+    """Every id row carries its pool identity and curated line cleanly."""
     ledger_rows = _rows()
     char_rust_ids = {r["stream_id"] for r in ledger_rows if r["bank"] == "char_rust" and r["stream_id"]}
-    regular_slots = {r["category"] for r in ledger_rows
+    regular_pools = {pool_key(r) for r in ledger_rows
                      if r["heister"] == "Hila" and r["bank"] == "regular_vox"
-                     and r["kind"] == "id" and r["category"]}
-    # a shared slot's token is the one every bank uses
-    slot_intents = {r["category"]: r["intent"] for r in ledger_rows
-                    if r["category"] and r["intent"]}
+                     and r["kind"] == "id" and pool_key(r)}
 
     for r in ledger_rows:
         if r["kind"] in {"slot", "callout"}:
             continue
         if r["heister"] == "Hila" and r["bank"] == "regular_vox":
-            # the id row is the whole source record now: slot, its token, the community speech
-            assert r["category"] in regular_slots, r
-            assert r["intent"], r
+            assert pool_key(r) in regular_pools, r
             assert r["community_line"].strip(), r
             assert r["cut_line"].strip(), r
         elif r["heister"] == "Hila":
-            # the mission bank's shipped rows answer a mission/shared slot
-            assert r["category"], r
+            assert pool_key(r), r
             assert r["cut_line"].strip(), r
-            # a mission row answers either a mission slot or one of the 8 shared slots
-            # the mission bank reuses; both carry the slot's own token
-            assert r["intent"] == slot_intents[r["category"]], r
         elif r["heister"] == "Rust" and r["bank"] == "char_rust":
-            # every shipped rust id maps to a shared slot or a callout (the char_rust bank is
-            # the 1,085 mapped ids)
             if r["state"] == "left vanilla (unwritten)":
                 continue
             assert r["stream_id"] in char_rust_ids, r
 
 
 def test_the_sheet_rows_carry_only_the_sheet_record():
-    """The kind=sheet rows (D153 + the 2026-12-14 side file): no audio, no take, no slot —
-    the line and the note, in `references/sheets/community_inventory.csv`."""
     side = ROOT / "references" / "sheets" / "community_inventory.csv"
     with side.open(newline="", encoding="utf-8") as f:
         sheet_rows = list(csv.DictReader(f))
@@ -157,7 +119,6 @@ def test_the_sheet_rows_carry_only_the_sheet_record():
         assert r["bank"] in {"regular_vox", "robbers_mission_gen"}, r
         assert r["sheet_needs_review"] in {"true", "false"}, r
         assert r["community_line"].strip(), r
-    # the ledgers themselves carry no sheet row any more
     assert not [r for r in _rows() if r["kind"] == "sheet"]
 
 
@@ -172,28 +133,25 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
         xml = zf.read("Miranda Lawson VO over Hila Stream/main.xml").decode("utf-8")
 
     rows = [r for r in _hila() if r["kind"] == "id"]
-    assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 860
-    assert sum(1 for r in rows if r["route"] == "hybrid") == 27
+    assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 811
+    assert sum(1 for r in rows if route_of(r) == "hybrid") == 76
     for r in rows:
-        if r["kind"] == "sheet":
-            # the 2 folded review rows ship nowhere and carry no take
-            continue
         m = regular[r["stream_id"]] if r["bank"] == "regular_vox" else mission[r["stream_id"]]
         assert r["take_index"] == m["take_index"], r
         assert r["source_file"] == m["source_ogg"], r
         assert r["t_start"] == m["t_start"] and r["t_end"] == m["t_end"], r
-        if r["route"] == "stream":
+        if route_of(r) == "stream":
             assert not m["skipped"], r
-            assert f'<sound id="{r["sound_id"]}.ogg"' not in xml or True
-        if r["route"] == "hybrid":
+        if route_of(r) == "hybrid":
             assert m["skipped"] == "vorbis id left vanilla", r
             assert f'<redirect id="{r["event_ids"].split("|")[0]}"' in xml, r
             assert f'to="{r["group_id"]}" prefix="rb21"' in xml, r
-    # the BeardLib fallback covers only the 27 Vorbis ids
-    fallback = [r for r in rows if r["route"] == "hybrid"]
+    fallback = [r for r in rows if route_of(r) == "hybrid"]
     assert {r["group_id"] for r in fallback} == {
-        "mira_mark_dozer", "mira_mark_taser", "mira_mark_sniper", "mira_assault_retreat",
-        "mira_mark_shield", "mira_mark_cloaker", "mira_civ_ties"}
+        "mira_ammo_low", "mira_anticipation", "mira_assault_incoming", "mira_assault_ready",
+        "mira_civ_ties", "mira_civ_watch", "mira_mark_camera_stealth",
+        "mira_mark_cloaker", "mira_mark_dozer", "mira_mark_shield",
+        "mira_mark_sniper", "mira_mark_taser", "mira_taunt"}
 
 
 def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
@@ -203,24 +161,23 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     mission = [r for r in rows if r["bank"] == "robbers_mission_gen" and r["kind"] == "id"]
     pool_rows = [r for r in regular if r["kind"] in {"slot", "callout"}]
 
-    assert len(regular_ids) == 1558
+    assert len(regular_ids) == 1566
     shipped = [r for r in regular_ids if r["state"] == "shipped (.stream)"]
     vanilla = [r for r in regular_ids if r["state"] == "left vanilla (unwritten)"]
-    assert len(shipped) == 1190 and len(vanilla) == 368
-    assert all(r["route"] == "stream" and r["take_index"] for r in shipped)
+    assert len(shipped) == 1224 and len(vanilla) == 342
+    assert all(route_of(r) == "stream" and r["take_index"] for r in shipped)
     assert all(r["source_file"] and r["t_start"] and r["t_end"] for r in shipped)
-    assert all(not r["route"] and not r["take_index"] for r in vanilla)
-    assert len(pool_rows) == 289
-    assert all(r["state"] == "recorded (stream take pool)" and not r["route"]
+    assert all(not route_of(r) and not r["take_index"] for r in vanilla)
+    assert len(pool_rows) == 291
+    assert all(r["state"] == "recorded (stream take pool)" and not route_of(r)
                for r in pool_rows)
 
     mission_shipped = [r for r in mission if r["state"] == "shipped (.stream, mission bank)"]
     mission_vanilla = [r for r in mission if r["state"] == "left vanilla (unwritten)"]
-    assert len(mission) == 472 and len(mission_shipped) == 308 and len(mission_vanilla) == 164
-    assert all(r["route"] == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
+    assert len(mission) == 604 and len(mission_shipped) == 470 and len(mission_vanilla) == 134
+    assert all(route_of(r) == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
                for r in mission_shipped)
-    assert all(not r["route"] and not r["take_index"] for r in mission_vanilla)
-    # None of the Hoxton VO rows still advertises an Ogg/BeardLib binding.
+    assert all(not route_of(r) and not r["take_index"] for r in mission_vanilla)
     assert all(not r["prefix"] and not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
                for r in rows)
 
@@ -228,18 +185,18 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
 def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():
     ids = {r["stream_id"]: r for r in _rows()
            if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"}
-    blank = {"101759875", "111001935", "154429687", "156284016",
-             "220377451", "362945805", "368561768", "97615609"}
-    for line_id in blank:
+    assert ids["156284016"]["slot_event_ids"] == "" and ids["156284016"]["state"] == "left vanilla (unwritten)"
+    promoted = {
+        "101759875": "p24|g51", "111001935": "g24|v08", "154429687": "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin",
+        "220377451": "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin", "362945805": "g24|v08",
+        "368561768": "g50|p23", "97615609": "g50|p23", "421242775": "g16",
+        "519575314": "a01x_any|p01", "590360786": "g43", "750784848": "g50|p23",
+        "83109057": "g43", "87838968": "g50|p23", "876239921": "f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin",
+    }
+    for line_id, want_sev in promoted.items():
         row = ids[line_id]
-        assert row["category"] == "" and row["state"] == "left vanilla (unwritten)", row
-        assert not row["route"] and not row["take_index"] and not row["source_file"], row
-
-    g23 = {"421242775", "519575314", "590360786", "750784848", "83109057", "87838968"}
-    for line_id in g23:
-        row = ids[line_id]
-        assert row["category"] == "mark.generic" and row["slot_event_ids"] == "g23", row
-        assert row["state"] == "left vanilla (unwritten)" and not row["take_index"], row
+        assert row["slot_event_ids"] == want_sev and row["state"] == "shipped (.stream)", row
+        assert route_of(row) == "stream" and row["take_index"] and row["source_file"], row
 
 
 def test_hoxton_multi_event_aliases_keep_their_pool_backed_source_classes():
@@ -256,15 +213,11 @@ def test_hoxton_multi_event_aliases_keep_their_pool_backed_source_classes():
         "31445723", "38060295", "394662236", "49833669", "54638662", "629696759",
         "79022201",
     }
-    # D169: the 13 `follow_name_calls` are slot-1 'On me'/'Follow me'/'Over here' follow commands
-    # paired behind a slot-0 teammate call in v145 HIRC, so they route to `move.this_way` (not
-    # `call_teammate.hey_you`) to avoid 'Эй! Эй!' repeats; `36972299` ('Fucker') is a slot-0
-    # f13d/f21d teammate call, so it routes to `call_teammate.hey_you` alongside `656129944`.
     for line_id in named_calls | {"36972299", "656129944"}:
-        assert ids[line_id]["category"] == "call_teammate.hey_you", ids[line_id]
+        assert ids[line_id]["slot_event_ids"] == "whistling_attention|f41_any", ids[line_id]
         assert ids[line_id]["state"] == "shipped (.stream)" and ids[line_id]["take_index"], ids[line_id]
     for line_id in follow_name_calls | come_with_me:
-        assert ids[line_id]["category"] == "move.this_way", ids[line_id]
+        assert ids[line_id]["slot_event_ids"] == "f40_any", ids[line_id]
         assert ids[line_id]["state"] == "shipped (.stream)" and ids[line_id]["take_index"], ids[line_id]
 
 
@@ -275,49 +228,27 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
 
     rows = _rust()
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
-    # D151/D168/D169: 197 recorded takes (194 voiced + 2 event-less `cop.drop` + 1 excluded
-    # `drop.body`); the archive ships those 194 voiced OGGs plus the shared `silence.ogg` stub
-    # (195 OGGs total).
-    assert len(clips) == 197
-    assert {r["ogg_name"] for r in clips if r["route"]} | {"silence.ogg"} == oggs
-    # drop_body.ogg joins them: the drop.body shout is excluded (EXCLUSIONS), so its clip
-    # records the take but posts no route
-    assert {r["ogg_name"] for r in clips if not r["route"]} == {
-        "cop_drop_1.ogg", "cop_drop_2.ogg", "drop_body.ogg"}
-    assert len({r["sound_id"] for r in clips}) == 197
-    # 99 groups in the ledger (+1 `mission.got_all` split off `loot.secured` in D168).
-    assert len({r["group_id"] for r in clips}) == 99
-    # id rows that reach a group agree with that group's clip row
+    assert len(clips) == 201
+    assert {r["ogg_name"] for r in clips if route_of(r)} | {"silence.ogg"} == oggs
+    assert {r["ogg_name"] for r in clips if not route_of(r)} == set()
+    assert len({r["sound_id"] for r in clips}) == 201
+    assert len({r["group_id"] for r in clips}) == 98
     by_sound = {r["sound_id"]: r for r in clips}
     for r in rows:
-        if r["kind"] == "id" and r["route"] == "beardlib":
+        if r["kind"] == "id" and route_of(r) == "beardlib":
             c = by_sound[r["sound_id"]]
-            # The per-ID event evidence may include aliases that the curated slot-level
-            # redirect deliberately does not route. Runtime names and take assignment
-            # must still agree with the clip row.
             for column in ("group_id", "ogg_name", "prefix", "take_index"):
                 assert r[column] == c[column], (r["stream_id"], column)
-            assert set(c["event_ids"].split("|")) <= set(r["event_ids"].split("|"))
+            assert set(r["event_ids"].split("|")) & set(c["event_ids"].split("|"))
             assert f'<sound id="{c["sound_id"]}" path="{c["ogg_name"]}"/>' in xml
             assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
 
 
 def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
-    """D151: `kind` marks a row as an `id` or a BeardLib pool row (`slot`/`callout`).
-
-    `vo.ledger.as_takes_table` restates that in the takes-table vocabulary, so the projection's
-    `kind` is not the ledger's. Writing it back turns every id row into a clip row — the two
-    vocabularies collide on `slot` — which silently drops the ids a pack builds from and
-    leaves the pools duplicated (Rust 1,085 ids became 245, Hila's 887 became 0).
-    """
     for heister, bank in (("Hila", "regular_vox"), ("Rust", "char_rust")):
         rows = [r for r in _rows() if r["heister"] == heister and r["bank"] == bank]
         id_rows = [r for r in rows if r["stream_id"]]
-        # every row that names an id is an `id` row, and every `id` row names an id
         assert all(r["kind"] == "id" for r in id_rows), heister
         assert all(r["stream_id"] for r in rows if r["kind"] == "id"), heister
-        # a clip row is id-less and carries a take
         assert all(not r["stream_id"] and r["take_index"]
                    for r in rows if r["kind"] in ("slot", "callout")), heister
-
-

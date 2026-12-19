@@ -66,7 +66,7 @@ HOMOPHONES: dict[str, dict[str, str]] = {
 
 #: how a *line* names a unit when it does not use the plain word — an inflected form, a nickname,
 #: or (for the deliberate misreadings the owner corrected) a homophone of the unit word itself.
-#: Keys are the unit after `mark.`/`kill.`; values are lowercase stems that count as naming it.
+#: Keys are the unit name (`cloaker`, `dozer`, ...); values are lowercase stems matching it.
 #: «Изда жирному» is «пизда жирному» and «Считу» is «щиту», so those two *do* name their unit;
 #: only the medic line, a sarcastic "put a plantain on it", does not.
 UNIT_WORDS: dict[str, tuple[str, ...]] = {

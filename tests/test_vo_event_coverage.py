@@ -68,7 +68,7 @@ def test_every_cited_event_exists_in_a_shipped_bank(shipped_ids):
     cited = wwise.cited_events(_rows())
     missing = wwise.missing_events(cited, shipped_ids)
     assert missing == PENDING_CAPTAIN_EVENTS, sorted(missing)
-    assert len(cited) == 235
+    assert len(cited) == 282
 
 
 def test_the_retired_plural_events_are_gone(shipped_ids):

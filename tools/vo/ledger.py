@@ -4,83 +4,76 @@ One row per (bank, id) or per take, every kept heister in one file — it answer
 voice-line id in every bank a pack touches, three questions:
 
 * **what plays** — the take that id deals (`take_index` + `source_file` + `t_start`/`t_end`),
-  or that it stays vanilla (`state`), and why;
-* **how it ships** — the route (`route`: `stream` = id-keyed Wwise file, `beardlib` = Ogg +
-  event redirect, `hybrid` = BeardLib fallback for a Vorbis id, blank = nothing ships) plus the
-  BeardLib names (`prefix`, `sound_id`, `group_id`, `ogg_name`) and the `event_ids` the group
-  redirects;
-* **which clip it is** — `intent` + `cut_line` + `category` (the slot), and for a `.stream` id the
-  source `source_file` from the takes table.
+  or that it stays vanilla (`state`);
+* **how it ships** — `state` (which implies stream, BeardLib, or hybrid Vorbis fallback) plus the
+  BeardLib names (`prefix`, `sound_id`, `group_id`, `ogg_name`) and the `event_ids` /
+  `slot_event_ids` the group redirects;
+* **which clip it is** — `cut_line`, `event_ids`, `slot_event_ids`, `group_id`, and for a
+  `.stream` id the `source_file` from the takes folder.
 
-The first columns are the readable ones (`key`, `kind`, `bank`, `stream_id`, `category`,
-`intent`, `line`, `en`, `status`), then the take and route decisions, then provenance and the
-numbers, far right. `key`, `line`, `en`, `status` and `source` are *derived*: `tools/build_voices_db.py`
-recomputes them (`--check` fails on a stale cell), so no one types them by hand.
+`line`, `en`, and `source` are *derived*: `tools/build_voices_db.py` recomputes them (`--check`
+fails on a stale cell), so no one types them by hand.
 
 The five per-heister `big_table_*.csv` files this replaces are deleted (D164). The table is
 deliberately flat and denormalized: the take-level metadata a rig needs (the source wording, its
 ASR evidence, the trim window) is carried here too, so nothing reads a takes or cut table to build
-a pack. The community-sheet rows (`kind=sheet`: no audio, no take, no slot) live apart in
+a pack. The community-sheet rows (`kind=sheet`: no audio, no take) live apart in
 `references/sheets/community_inventory.csv`.
 """
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from pathlib import Path
 
 FIELDS = [
-    # --- identity: what the row is (the readable prefix) ---
-    "heister", "key", "kind", "bank", "stream_id", "category", "intent",
-    # --- the words: what is said (the readable reading first, then its sources) ---
+    # --- identity: what the row is ---
+    "heister", "kind", "bank", "stream_id",
+    # --- the words: what is said (derived readings first, then sources) ---
     "line", "en", "pack_line", "cut_line", "whisper_line", "community_line", "clip_text",
     "whisper_transcript",
     # --- shipping/binding: where the line goes ---
-    "status", "route", "state", "event_ids", "slot_event_ids",
+    "state", "event_ids", "slot_event_ids",
     "prefix", "sound_id", "group_id", "ogg_name", "take_index", "vorbis",
     # --- provenance: where the record came from ---
-    "ref", "engine", "fmt",
+    "ref", "fmt",
     # --- files + numbers: the evidence, deliberately far right ---
     "source_file", "t_start", "t_end", "duration_s",
-    "avg_logprob", "no_speech_prob", "audio_duration_s", "rate_hz",
-    "uncompressed_bytes", "member_path",
-    # --- the derived cells (D158/D164): the readable summary of everything to their left ---
+    "avg_logprob", "no_speech_prob", "audio_duration_s",
+    # --- the derived source locator ---
     "source",
 ]
 
 #: the cells `tools/build_voices_db.py` derives; a stale one fails its `--check` (D164)
-DERIVED = ("key", "line", "en", "status", "source")
+DERIVED = ("line", "en", "source")
 
 #: the one table's name and the name the pre-D164 per-heister files had
 VOICES_NAME = "voices.csv"
 
+#: canonical PAYDAY 2 sheet listing vanilla event ids and glosses
+SHEET_PATH = Path(__file__).resolve().parents[2] / (
+    "references/sheets/Payday 2 Voiceline IDs - Heister Voice IDs.csv"
+)
+
 #: `kind=id` — one row per voice-line id, the unit a `.stream` build writes and the unit a
-#: BeardLib pack covers by group. `kind=slot`/`callout` — one row per BeardLib take, for the
-#: groups a pack ships that no numeric id reaches (Rust's direct callouts): `stream_id` is
-#: blank. See D151 for the slot/callout rename of the pre-2026-12 `clip` kind.
-#: (`kind=sheet` rows left the ledgers for `references/sheets/community_inventory.csv`.)
+#: BeardLib pack covers by group. `kind=slot`/`callout` — one row per BeardLib/pool take, for the
+#: groups a pack ships that no numeric id reaches (Rust's direct callouts) or source take inventory:
+#: `stream_id` is blank.
 KINDS = {"id", "slot", "callout"}
 
-#: the vocabulary's "upstream gives no category and the line is not readable either" token, and
-#: every token a category-less row may carry instead: the line readings (D165). Imported lazily so
-#: this module stays free of `vo.intents`/`vo.readings` at import time.
-REASON_TOKEN = "unclassified"
-
-
-def _reading_tokens() -> frozenset[str]:
-    from . import readings
-
-    return frozenset(readings.READINGS)
-
-
-READING_TOKENS = frozenset(_reading_tokens()) | {REASON_TOKEN}
-
-#: `state` values that mean the id ships the pack's audio (route says how)
+#: `state` values that mean the id ships the pack's audio (route is derived from `state`)
 SHIPPING_STATES = {
     "shipped (.stream)": "stream",
     "shipped (BeardLib)": "beardlib",
     "fallback (Vorbis hybrid; no ADPCM .stream)": "hybrid",
     "shipped (.stream, mission bank)": "stream",
+}
+
+#: `state` values whose own pack/take line is what plays (so `line` prefers `pack_line`/`clip_text`)
+PLAYS_STATES = set(SHIPPING_STATES) | {
+    "recorded (stream take pool)",
+    "recorded (id-keyed bank; the ids carry it)",
 }
 
 #: every `state` value the ledgers use (closed set: a new state must be declared here)
@@ -99,14 +92,7 @@ VALID_STATES = {
     "recorded (stream take pool)",
 }
 
-VALID_ROUTES = {"", "stream", "beardlib", "hybrid"}
 VALID_BOOL = {"true", "false"}
-
-#: `engine` — who produced the row's transcript (closed set: `manual` = the Arivus pack's
-#: purpose-authored takes, whose text is the pack's own rather than an ASR draft)
-ENGINES = ("faster-whisper small (ct2 int8, en)",
-           "faster-whisper small (ct2 int8, ru)",
-           "manual")
 
 #: the five kept heisters, in table order
 ALL_HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
@@ -114,6 +100,31 @@ ALL_HEISTERS = ("Clover", "Hila", "Hoxton", "Rust", "Sydney")
 #: which heister's rows a bank holds: only the mission bank is shared, and it is read for Hila
 HEISTER_OF_BANK = {"regular_vox": "Hila", "robbers_mission_gen": "Hila",
                    "char_rust": "Rust", "char_rust_ids": "Rust", "mission_cuts": "Hila"}
+
+
+def sheet_events(path: Path | None = None) -> dict[str, str]:
+    """Event id -> the gloss the reference sheet gives it."""
+    target = path or SHEET_PATH
+    out: dict[str, str] = {}
+    with target.open(newline="", encoding="utf-8") as f:
+        for row in list(csv.reader(f))[4:]:
+            for cell in row:
+                m = re.match(r"\s*([a-z][a-z0-9_]*)\s+-\s+(.*)", cell)
+                if m:
+                    out.setdefault(m.group(1), m.group(2).strip())
+    return out
+
+
+def event_set(value: str) -> set[str]:
+    """The non-empty event ids in one pipe-separated cell."""
+    return {e for e in (value or "").split("|") if e}
+
+
+def gloss_for(row: dict[str, str], sheet: dict[str, str]) -> str:
+    """Sheet glosses matching the row's `event_ids` (or `slot_event_ids`), joined by ` | `."""
+    ev_cell = (row.get("event_ids") or "").strip() or (row.get("slot_event_ids") or "").strip()
+    seen = list(dict.fromkeys(sheet[e] for e in ev_cell.split("|") if e and e in sheet))
+    return " | ".join(seen)
 
 
 def bank_of(bank: str) -> str:
@@ -124,6 +135,36 @@ def bank_of(bank: str) -> str:
 def voices_path(ledger_dir: Path) -> Path:
     """The voice table in a directory."""
     return ledger_dir / VOICES_NAME
+
+
+def pool_key(row: dict[str, str]) -> str:
+    """Canonical grouping key for a take pool derived solely from id/event/line columns."""
+    if row.get("heister") == "Rust" and (row.get("group_id") or "").strip():
+        return row["group_id"].strip()
+    if row.get("heister") == "Hila" or row.get("bank") == "robbers_mission_gen":
+        return (
+            (row.get("slot_event_ids") or "").strip()
+            or (row.get("cut_line") or "").strip()
+            or (row.get("event_ids") or "").strip()
+        )
+    return (
+        (row.get("slot_event_ids") or "").strip()
+        or (row.get("event_ids") or "").strip()
+        or (row.get("cut_line") or "").strip()
+    )
+
+
+def row_label(row: dict[str, str]) -> str:
+    """Human-readable identifier for diagnostics when a row has no `key` column."""
+    if row.get("kind") == "id" and (row.get("stream_id") or "").strip():
+        return row["stream_id"].strip()
+    return ":".join((
+        row.get("heister", ""),
+        row.get("bank", ""),
+        row.get("kind", ""),
+        pool_key(row),
+        row.get("take_index", ""),
+    ))
 
 
 def read_ledger(path: Path) -> list[dict[str, str]]:
@@ -175,14 +216,8 @@ def write_heister(heister: str, rows: list[dict[str, str]], ledger_dir: Path) ->
 
 
 def route_of(row: dict[str, str]) -> str:
-    """The route cell if it is set, else the one its `state` implies."""
-    if row.get("route"):
-        return row["route"]
+    """The shipping route implied by the row's `state` (stream, beardlib, hybrid, or empty)."""
     return SHIPPING_STATES.get(row.get("state", ""), "")
-
-
-def by_slot(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
-    return [r for r in rows if r["category"] == slot]
 
 
 def first(rows: list[dict[str, str]], **match: str) -> dict[str, str] | None:
@@ -192,85 +227,65 @@ def first(rows: list[dict[str, str]], **match: str) -> dict[str, str] | None:
     return None
 
 
-#: the columns each retired `packs/` table carried, in order (what a reader of that table saw)
+#: the columns each projected takes table carries, in order
 TAKES_FIELDS = {
     "regular_vox": [
-        "slot", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
+        "pool_key", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
         "clip_text", "duration_s", "whisper_transcript",
         "avg_logprob", "no_speech_prob"],
     "robbers_mission_gen": [
-        "slot", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
+        "pool_key", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
         "clip_text", "duration_s", "whisper_transcript",
         "avg_logprob", "no_speech_prob"],
     "char_rust": [
-        "slot", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
+        "pool_key", "kind", "take_index", "source_file", "t_start", "t_end", "splits", "cut_line",
         "clip_text", "duration_s", "whisper_transcript",
         "avg_logprob", "no_speech_prob",
         "prefix", "sound_id", "group_id", "ogg_name", "event_ids"],
 }
-TAKES_FIELDS["char_rust_ids"] = ["slot", "id"]
-TAKES_FIELDS["mission_cuts"] = ["id", "hila_speech", "slot", "cut_line"]
+TAKES_FIELDS["char_rust_ids"] = ["pool_key", "id"]
+TAKES_FIELDS["mission_cuts"] = ["id", "hila_speech", "pool_key", "cut_line"]
 
 
 def as_takes_table(rows: list[dict[str, str]], bank: str,
                    *, heister: str | None = None) -> list[dict[str, str]]:
-    """One bank's rows in the retired takes-table shape; `heister` defaults to the bank's owner.
+    """One bank's rows in the projected takes-table shape; `heister` defaults to the bank's owner.
 
-    D151 dropped `packs/`; this is the projection that keeps the older tooling (the Whisper
-    verifier, the schema tests, the mapper) working off the ledger instead.
-
-    * A BeardLib bank's takes *are* its clip rows (`kind` `slot`/`callout`), one row per take.
-      Its id rows only restate the take the group deals, with `;`-joined pools, so they are
-      skipped.
-    * An id-keyed bank projects its id rows, one per (slot, take).
-    * The mission bank also voices eight shared slots out of the primary bank's pool; those are
-      the primary table's rows, not the mission table's, so they are left out here (they are the
-      rows that carry no `source_row`, i.e. no mission take of their own).
+    D151 dropped `packs/`; this projection keeps consumers and schema checks working off `voices.csv`.
     """
     owner = heister or HEISTER_OF_BANK.get(bank)
     if owner:
-        # every heister's rows share the file now: a bank projection is one heister's rows or it
-        # would dedup two heisters' takes of the same slot into one (D164)
         rows = [r for r in rows if r["heister"] == owner]
     clips = [r for r in rows
              if r.get("bank") == bank and r["kind"] in ("slot", "callout")
              and r.get("state") != "recorded (stream take pool)"]
     id_rows = [r for r in rows
                if r.get("bank") == bank and r["kind"] == "id" and r.get("take_index")]
-    # A BeardLib pack's takes are its shipped clip rows. An id-keyed pack instead
-    # carries the exact take deal on each id row; retained clip rows are inventory.
     projected = clips or id_rows
     if bank == "robbers_mission_gen":
-        # the mission bank's pool is its own clip rows again: they are the ones that record a take
-        # (`recorded (id-keyed bank; the ids carry it)`), while the id rows that borrowed a
-        # primary-bank pool carry no take of their own. The retired `source_row` cell said the same
-        # thing; the state says it without a bookkeeping column (D176).
         projected = [r for r in rows
                      if r.get("bank") == bank and r.get("take_index")
                      and r["state"] == "recorded (id-keyed bank; the ids carry it)"]
     if bank == "char_rust_ids":
-        return [{"slot": r["category"], "id": r["stream_id"]}
+        return [{"pool_key": pool_key(r), "id": r["stream_id"]}
                 for r in rows if r["bank"] == "char_rust" and r["stream_id"]]
     if bank == "mission_cuts":
-        # the shipped mission ids — Hila's table; no other heister's ledger feeds this
-        # projection (the community-sheet rows live in references/sheets/)
         return [{"id": r["stream_id"], "hila_speech": r["community_line"],
-                 "slot": r["category"], "cut_line": r["cut_line"]}
+                 "pool_key": pool_key(r), "cut_line": r["cut_line"]}
                 for r in rows
                 if r["heister"] == "Hila" and r["bank"] == "robbers_mission_gen"
                 and r["stream_id"]
                 and r["kind"] == "id"]
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
-    # two ids can deal the same take: the first row that deals it answers for it, and the table's
-    # order is fixed (heister, bank, kind, numeric id), so the answer never depends on load order
     for r in projected:
+        pk = pool_key(r)
         kind = r["kind"] if r["kind"] in ("slot", "callout") else "slot"
-        if (r["category"], r["take_index"], kind) in seen:
+        if (pk, r["take_index"], kind) in seen:
             continue
-        seen.add((r["category"], r["take_index"], kind))
+        seen.add((pk, r["take_index"], kind))
         out.append({
-            "slot": r["category"], "kind": kind, "take_index": r["take_index"],
+            "pool_key": pk, "kind": kind, "take_index": r["take_index"],
             "source_file": r["source_file"], "t_start": r["t_start"],
             "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
             "clip_text": r["clip_text"], "duration_s": r["duration_s"],
@@ -279,36 +294,26 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
             "sound_id": r["sound_id"], "group_id": r["group_id"], "ogg_name": r["ogg_name"],
             "event_ids": r["event_ids"],
         })
-    # stable and independent of the table's row order, which is sorted by numeric id
-    out.sort(key=lambda r: (r["slot"], int(r["take_index"] or 0), r["kind"]))
+    out.sort(key=lambda r: (r["pool_key"], int(r["take_index"] or 0), r["kind"]))
     return out
 
 
-def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
-    """One slot's takes, in `take_index` order, as the builders' take dicts.
-
-    The keys are the ones the old `packs/*/takes.csv` rows carried, so a builder's call site does
-    not change: `source_file`, `t_start`, `t_end`, `splits`, `clip_text` and the Whisper numbers that
-    were only ever recorded, never built from.
-    """
+def takes_of(rows: list[dict[str, str]], key: str) -> list[dict[str, str]]:
+    """One pool's takes, in `take_index` order, as the builders' take dicts."""
     out = []
     seen: set[str] = set()
     for r in rows:
-        if r.get("category") != slot or not r.get("take_index"):
+        if pool_key(r) != key or not r.get("take_index"):
             continue
         if not r.get("source_file"):
-            # an id row can name its slot's take number without the ledger recording the clip on
-            # *that* bank: Hila's mission bank falls back to the main bank's pool for the 8 slots
-            # it does not voice itself, and names their takes in `take_index` only
             continue
         if r["take_index"] in seen:
-            continue  # an id row repeats its slot's take; one row per take is the pool
+            continue
         seen.add(r["take_index"])
         out.append({
-            "slot": slot,
+            "pool_key": key,
             "take_index": r["take_index"],
             "source_file": r["source_file"],
-            # the source the build cuts from
             "source_ogg": r["source_file"],
             "t_start": r.get("t_start", ""),
             "t_end": r.get("t_end", ""),
@@ -323,22 +328,18 @@ def takes_of(rows: list[dict[str, str]], slot: str) -> list[dict[str, str]]:
 
 
 def pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
-    """slot -> takes, for every slot the given rows voice (a builder's `by_slot`).
-
-    A clip row and an id row can both name the same take (Hila's mission bank keeps a clip row per
-    take next to the ids that deal them), so a slot's pool is deduped on `take_index` — the ledger
-    says the same thing twice and that is not a second take.
-    """
+    """pool_key -> takes, for every pool the given rows voice."""
     out: dict[str, list[dict[str, str]]] = {}
     for r in rows:
-        if r.get("category") and r.get("take_index"):
-            out.setdefault(r["category"], [])
-    for slot in out:
-        out[slot] = takes_of(rows, slot)
-    for slot, takes in out.items():
+        pk = pool_key(r)
+        if pk and r.get("take_index"):
+            out.setdefault(pk, [])
+    for pk in out:
+        out[pk] = takes_of(rows, pk)
+    for pk, takes in out.items():
         got = [int(t["take_index"]) for t in takes]
         if got != list(range(1, len(takes) + 1)):
-            raise SystemExit(f"ledger: take_index gap for {slot!r}: {got}")
+            raise SystemExit(f"ledger: take_index gap for {pk!r}: {got}")
     return out
 
 
@@ -349,14 +350,6 @@ def pools(rows: list[dict[str, str]]) -> dict[str, list[dict[str, str]]]:
 def _is_float(s: str) -> bool:
     try:
         float(s)
-        return True
-    except (TypeError, ValueError):
-        return False
-
-
-def _is_int(s: str) -> bool:
-    try:
-        int(s)
         return True
     except (TypeError, ValueError):
         return False
@@ -374,9 +367,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
     seen_ids: set[tuple[str, str]] = set()
 
     for i, r in enumerate(rows, 2):  # 1 = header
-        where = f"{label}row {i} (bank={r.get('bank','?')}, kind={r.get('kind','?')}, id={r.get('stream_id','?')}, cat={r.get('category','?')})"
+        where = (f"{label}row {i} (bank={r.get('bank','?')}, kind={r.get('kind','?')}, "
+                 f"id={r.get('stream_id','?')}, pool={pool_key(r)})")
 
-        # unknown columns / missing columns
         extra = set(r.keys()) - set(FIELDS) - {None}
         missing = set(FIELDS) - set(r.keys())
         if extra:
@@ -392,20 +385,8 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             continue
 
         state = r.get("state", "")
-        route = r.get("route", "")
         if state not in VALID_STATES:
             errs.append(f"{where}: unknown state {state!r}")
-        if route not in VALID_ROUTES:
-            errs.append(f"{where}: unknown route {route!r}")
-
-        # route/state consistency
-        expected_route = SHIPPING_STATES.get(state, "")
-        if expected_route and route != expected_route:
-            errs.append(f"{where}: state {state!r} requires route {expected_route!r}, got {route!r}")
-        if route and not expected_route:
-            errs.append(f"{where}: route {route!r} but state {state!r} is not a shipping state")
-        if not route and expected_route:
-            errs.append(f"{where}: shipping state {state!r} but route is empty")
 
         # id/stream_id shape
         sid = r.get("stream_id", "")
@@ -422,15 +403,9 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: kind={kind} must not have stream_id")
 
         # booleans
-        for col in ("vorbis",):
-            v = r.get(col, "")
-            if v and v not in VALID_BOOL:
-                errs.append(f"{where}: {col} must be true/false, got {v!r}")
-
-        # transcript engine
-        eng = r.get("engine", "")
-        if eng and eng not in ENGINES:
-            errs.append(f"{where}: unknown engine {eng!r}")
+        v = r.get("vorbis", "")
+        if v and v not in VALID_BOOL:
+            errs.append(f"{where}: vorbis must be true/false, got {v!r}")
 
         # take_index
         ti = r.get("take_index", "")
@@ -454,69 +429,35 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                     if _is_float(a) and _is_float(b) and float(a) >= float(b):
                         errs.append(f"{where}: t_start >= t_end ({a} >= {b})")
 
-        # pooled-field consistency (the id rows that pooled t_start/t_end are
-        # single-valued since the take mirrors moved to the take rows)
-        pooled_cols = {"t_start": _split_pooled(ts) if ts else [],
-                       "t_end": _split_pooled(te) if te else []}
-        pooled_counts = {k: len(v) for k, v in pooled_cols.items() if ";" in ("; ".join(v)) and len(v) > 1}
-        if pooled_counts:
-            # when any is pooled, all present pooled fields must agree on count
-            counts = set(pooled_counts.values())
-            if len(counts) > 1:
-                detail = ", ".join(f"{k}={n}" for k, n in sorted(pooled_counts.items()))
-                errs.append(f"{where}: pooled field part counts disagree: {detail}")
-            else:
-                n = next(iter(counts))
-                for k, parts in pooled_cols.items():
-                    if parts and len(parts) != n:
-                        errs.append(f"{where}: {k} has {len(parts)} part(s) but pooled fields have {n}")
-
         # kind-specific invariants
         if kind in ("slot", "callout"):
-            if not r.get("category"):
-                errs.append(f"{where}: kind={kind} must have category")
+            if not pool_key(r):
+                errs.append(f"{where}: kind={kind} must identify its group/event/line")
             if not r.get("take_index"):
                 errs.append(f"{where}: kind={kind} must have take_index")
             if not r.get("source_file"):
                 errs.append(f"{where}: kind={kind} must have source_file")
 
         if kind == "id" and state in SHIPPING_STATES:
-            if not r.get("category"):
-                errs.append(f"{where}: shipped id row must have category")
-            if not r.get("intent"):
-                errs.append(f"{where}: shipped id row must have intent")
             if not r.get("take_index"):
                 errs.append(f"{where}: shipped id row must have take_index")
             if not r.get("source_file"):
                 errs.append(f"{where}: shipped id row must have source_file")
             if not r.get("pack_line"):
                 errs.append(f"{where}: shipped id row must have pack_line")
-
-        # one token per row (D161): `intent` is a total column, never an empty cell. A row with no
-        # upstream category carries one of exactly two things (D165): a **line reading** from
-        # `tools/vo/readings.py` — the English line says what the take does — or `unclassified`
-        # with a stated reason. Both leave `category` blank, because a line says nothing about which
-        # slot a take sits in; a reading is not a slot claim.
-        if not (r.get("intent") or "").strip():
-            errs.append(f"{where}: every row carries an intent (`unclassified` when no category)")
-        elif r["intent"].strip() == "unclassified" and (r.get("category") or "").strip():
-            errs.append(f"{where}: `unclassified` is the no-category token, but this row has "
-                        f"category {r['category']!r}")
-        elif not (r.get("category") or "").strip() and r["intent"].strip() not in READING_TOKENS:
-            errs.append(f"{where}: no category, so the intent must be a line reading "
-                        f"({', '.join(sorted(READING_TOKENS - {REASON_TOKEN}))}) or "
-                        f"{REASON_TOKEN!r}, got {r['intent']!r}")
+            if state == "shipped (BeardLib)":
+                for col in ("prefix", "sound_id", "group_id", "ogg_name"):
+                    if not r.get(col):
+                        errs.append(f"{where}: BeardLib shipped id must have {col}")
+            elif state == "fallback (Vorbis hybrid; no ADPCM .stream)":
+                if not r.get("group_id") or not r.get("slot_event_ids") or r.get("vorbis") != "true":
+                    errs.append(f"{where}: hybrid fallback id must have group_id, slot_event_ids, vorbis=true")
 
         # numeric fields (when present)
-        for col in ("uncompressed_bytes", "rate_hz"):
-            v = r.get(col, "")
-            if v and (not v.lstrip("-").isdigit()):
-                errs.append(f"{where}: {col} must be integer, got {v!r}")
         for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s"):
-            v = r.get(col, "")
-            if v and not _is_float(v):
-                errs.append(f"{where}: {col} must be numeric, got {v!r}")
-        # no_speech_prob range when present
+            val = r.get(col, "")
+            if val and not _is_float(val):
+                errs.append(f"{where}: {col} must be numeric, got {val!r}")
         nsp = r.get("no_speech_prob", "")
         if nsp and _is_float(nsp):
             fv = float(nsp)
@@ -524,12 +465,12 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
                 errs.append(f"{where}: no_speech_prob out of range: {nsp!r}")
 
         # whitespace hygiene
-        for col, v in r.items():
-            if v is None:
+        for col, val in r.items():
+            if val is None:
                 continue
-            if v != v.strip():
+            if val != val.strip():
                 errs.append(f"{where}: {col} has leading/trailing whitespace")
-            if "\t" in v or "\r" in v or "\n" in v:
+            if "\t" in val or "\r" in val or "\n" in val:
                 errs.append(f"{where}: {col} contains tab/CR/LF")
 
     return errs
