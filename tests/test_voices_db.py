@@ -127,24 +127,12 @@ def test_the_words_that_play_follow_the_state():
     assert ships == 3875, "the ids that play their own words"
 
 
-def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
-    """The direct v24 take route must not erase conflicting numeric-ID provenance."""
+def test_computer_done_rows_keep_recorded_id_events():
     rows = _rows()
     by_id = {row["stream_id"]: row for row in rows if row["heister"] == "Hoxton"}
-    expected = {
-        "14838561": ("p08|p09", "v24"),
-        "132611538": ("v24", "v24"),
-        "199619767": ("p08|p09", "p08|p09"),
-        "238171104": ("v24", "v24"),
-        "336667434": ("v24", "v24"),
-    }
-    for stream_id, (event_ids, slot_event_ids) in expected.items():
-        row = by_id[stream_id]
-        assert (row["event_ids"], row["slot_event_ids"]) == (event_ids, slot_event_ids)
-    direct_takes = [row for row in rows if row["heister"] == "Hoxton"
-                    and row["event_ids"] == "v24"
-                    and row["kind"] == "callout"]
-    assert direct_takes
+    assert by_id["14838561"]["event_ids"] == "p08|p09"
+    assert by_id["199619767"]["event_ids"] == "p08|p09"
+    assert "slot_event_ids" not in by_id["14838561"]
 
 
 def test_source_names_the_one_file_the_row_comes_from():
@@ -195,3 +183,21 @@ def test_a_reader_lands_on_the_right_row_for_each_heister():
                 and r["kind"] == "slot" and r["group_id"] == "geralt_mask_go"
                 and r["take_index"] == "2")
     assert (take["kind"], take["line"]) == ("slot", "Бойня сама себя не устроит.")
+
+
+def test_intent_glosses_use_id_events_only():
+    """The gloss uses recorded event claims only, without the retired slot mapping."""
+    rows = _rows()
+    row = next(r for r in rows if r['heister'] == 'Hoxton' and r['stream_id'] == '14838561')
+    assert row['intent_gloss'] == ('p08: Computer is Jammed (d03_plu is better) | '
+                                   'p09: Computer Jammed Again (d04_plu is better)')
+    assert 'slot_event_ids' not in row
+    assert 'slot_intent_gloss' not in row
+    assert db._intent_gloss('missing_event|missing_event', {}) == 'missing_event: [not in reference sheet]'
+    assert db._intent_gloss('', {}) == ''
+
+
+def test_intent_gloss_is_derived_from_sheet_not_manually_typed():
+    row = next(r for r in _rows() if r['stream_id'] == '14838561' and r['heister'] == 'Hoxton')
+    row['intent_gloss'] = 'wrong'
+    assert db.refresh([row])[0]['intent_gloss'].startswith('p08: Computer is Jammed')

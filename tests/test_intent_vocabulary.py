@@ -2,7 +2,7 @@
 
 `intent_audit.csv` carries only `event_ids`, `intent_gloss` (from the authoritative PAYDAY 2
 reference sheet), and `id` (every matching `stream_id` and `group_id` joined directly from
-`voices.csv` by `event_ids|slot_event_ids`).
+`voices.csv` by `event_ids` only).
 """
 from __future__ import annotations
 
@@ -62,10 +62,10 @@ def test_audit_ids_and_glosses_come_directly_from_the_sheet():
     assert all(r["intent_gloss"] == sheet[event] for event, r in by_event.items())
     assert by_event["g26"]["intent_gloss"] == "Use Cable Ties"
     assert by_event["g27"]["intent_gloss"] == "Watch the Civilians"
-    assert by_event["s32x_sin"]["intent_gloss"] == "That was my Last Cable Tie"
+    assert "s32x_sin" not in by_event  # only slot associations mention it
     assert by_event["v33"]["intent_gloss"] == "Where's the manager!?"
     assert by_event["v33"]["id"] == "75115809|150026179|421607843|565082001|geralt_callout_manager"
-    assert "mira_civ_ties" in by_event["s32x_sin"]["id"].split("|")
+    assert "14838561" not in by_event["v24"]["id"].split("|")  # slot-only association
     assert "geralt_mission_swat_van" in by_event["p42"]["id"].split("|")
 
 
@@ -79,7 +79,7 @@ def test_the_audit_join_matches_voices_csv_exhaustively():
         gid = r["group_id"].strip()
         if not sid and not gid:
             continue
-        for ev in event_set(r["event_ids"]) | event_set(r["slot_event_ids"]):
+        for ev in event_set(r["event_ids"]):
             if ev in sheet:
                 sids, gids = expected.setdefault(ev, (set(), set()))
                 if sid:

@@ -2,12 +2,13 @@
 """Keep the derived cells of `voice_lines_vox/voices.csv` honest (D164).
 
 `voices.csv` is the one voice table: `tools/vo/ledger.py` owns the schema and the builders read
-it directly. Three of its columns are *derived* — nobody types them, this tool recomputes them
+it directly. Four of its columns are *derived* — nobody types them, this tool recomputes them
 from the row itself:
 
 * **`line`** — the words that play: the pack's line when the row ships or is recorded, else the
   English reading;
 * **`en`** — the English reading of the row's own audio (the edited ASR draft, else the cut line);
+* **`intent_gloss`** — reference-sheet glosses for each event;
 * **`source`** — the one file the row's audio comes from (`references/voice/<Char>/<file>` or
   `<archive>.7z:<id>.english.wav`).
 
@@ -38,6 +39,7 @@ from vo.ledger import (  # noqa: E402
     pool_key,
     read_ledger,
     row_label,
+    sheet_events,
     voices_path,
     write_ledger,
 )
@@ -71,6 +73,12 @@ def _sort_key(row: dict[str, str]) -> tuple:
             -1, f"{pool_key(row)}:{int(row['take_index']):03d}")
 
 
+def _intent_gloss(events: str, sheet: dict[str, str]) -> str:
+    """Keep every event named, including those absent from the sheet, in source order."""
+    names = list(dict.fromkeys(e.strip() for e in events.split("|") if e.strip()))
+    return " | ".join(f"{event}: {sheet.get(event, '[not in reference sheet]')}" for event in names)
+
+
 def refresh(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     """The same rows with the derived cells recomputed — order kept, every other cell untouched."""
     voice_dir: dict[str, str] = {}
@@ -78,6 +86,7 @@ def refresh(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         if row["source_file"] and row["ref"].startswith("references/voice/"):
             voice_dir.setdefault(row["heister"], row["ref"])
 
+    sheet = sheet_events()
     out: list[dict[str, str]] = []
     for row in rows:
         english = _english(row)
@@ -87,6 +96,7 @@ def refresh(rows: list[dict[str, str]]) -> list[dict[str, str]]:
             "line": take_line if row["state"] in PLAYS_STATES and take_line else english,
             "en": english,
             "source": _source(row, voice_dir.get(row["heister"], "")),
+            "intent_gloss": _intent_gloss(row["event_ids"], sheet),
         })
         out.append(fresh)
     return out
