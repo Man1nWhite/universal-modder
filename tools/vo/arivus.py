@@ -59,10 +59,11 @@ INSTALL
 COVERAGE
   * {n_files} of {n_ids} regular-voice IDs have Arivus audio assigned.
   * {mission_written} of {mission_ids} `robbers_mission_gen` IDs use curated
-    Arivus slot/callout takes.
+    Arivus takes.
   * {total_silent} IDs ({n_vanilla + n_removed} regular + {mission_silent} mission) have
-    no assigned take (including `move.go` pending a dedicated recording) and ship a
-    deterministic 2,048-frame (~46.4 ms) silent `.stream` stub instead of vanilla audio.
+    no assigned take (including unvoiced events such as `g13|g17` pending a dedicated
+    recording) and ship a deterministic 2,048-frame (~46.4 ms) silent `.stream` stub
+    instead of vanilla audio.
   * {n_vorbis} IDs are marked as Wwise Vorbis.
 
 The shipped clips are cut from `references/voice/Arivus/` and encoded as mono,

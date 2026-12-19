@@ -196,7 +196,7 @@ end
 
 apply_beardlib_sound_fix()
 """
-def render_readme(num_clips: int, num_slots: int, num_events: int) -> str:
+def render_readme(num_clips: int, num_groups: int, num_events: int) -> str:
     num_sil = len(SILENCE_EVENTS)
     return f"""{MOD_NAME} — PAYDAY 2 Voice Pack
 =================================
@@ -219,8 +219,8 @@ Install (pick ONE folder — do not install in both at once)
       `PAYDAY 2/mods/{MOD_FOLDER}/main.xml` exists.)
   2. Start PAYDAY 2 and play a heist as Rust (or with Rust as an AI / co-op teammate).
 
-Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark slots plus direct Rust callouts; {num_events} voiced + {num_sil} silent event redirects)
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Coverage ({num_clips} Russian Ogg Vorbis takes across {num_groups} sound-pool groups plus direct Rust callouts; {num_events} voiced + {num_sil} silent event redirects)
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   - The v2 archive is the sole active audio source: every source MP3 is included once;
     no takes from the superseded Geralt archive are mixed into this pack.
   - `<random>` selects one member of each multi-take pool per trigger; it does not
@@ -231,7 +231,7 @@ Coverage ({num_clips} Russian Ogg Vorbis takes across {num_slots} shared bark sl
     teammate-follow routes are kept separate.
   - Additional Rust callouts cover teammate summons, stealth markers, movement, doors,
     search, loot, mission chatter, pagers, and equipment responses.
-  - {num_sil} safe unvoiced Rust voice events (`Heister Voice IDs.csv` + unvoiced bark slots,
+  - {num_sil} safe unvoiced Rust voice events (`Heister Voice IDs.csv` + unvoiced events,
     excluding `dsp_*`, `s32x_sin`, `whistling_attention`, and self-calls `f13w_sin`/`f21w_sin`)
     redirect to a single shared `voicelines/silence.ogg` (`geralt_silence`).
   - Other heisters (Hila `rb21`, Old Hoxton `rb5`, Dallas `rb4`, etc.) are untouched even
@@ -264,7 +264,8 @@ Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 #: `hila.py` too), `whistling_attention` (voiced by `call_teammate.hey_you`), and Rust self-calls
 #: (`f13w_sin`, `f21w_sin`). D169 moved `d03_sin`, `g30`, `p12`, `p13`, `p15`, `p45`, `v45`, `v52`
 #: onto their matching voiced Geralt slots (123 → 115 silenced events); D174 dropped `bri_14` and
-#: `bri_29`, which are not Wwise events in any of the game's 143 shipped banks (115 → 113).
+#: `bri_29`, which are not Wwise events in any of the game's 143 shipped banks (115 → 113); and
+#: wiring `drop.body.1` to `s13` drops `s13` from the silence set (113 → 112).
 SILENCE_EVENTS: tuple[str, ...] = (
     "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin", "f13c_sin",
     "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin", "f13r_sin",
@@ -276,7 +277,7 @@ SILENCE_EVENTS: tuple[str, ...] = (
     "p18", "p19", "p20", "p21", "p25", "p26", "p29", "p30",
     "p33", "p34", "p35", "p36", "p37", "p38", "p39", "p40",
     "p41", "p43", "p44", "p46", "p47", "r01x_sin", "s07x_sin", "s09a",
-    "s09b", "s09c", "s12", "s13", "s14", "s20x_sin", "s21x_sin", "t01x_sin",
+    "s09b", "s09c", "s12", "s14", "s20x_sin", "s21x_sin", "t01x_sin",
     "t02x_sin", "t03x_sin", "v05", "v12", "v13", "v17", "v18", "v19",
     "v20", "v21", "v25", "v28", "v29", "v30", "v31", "v34",
     "v36", "v37", "v40", "v42", "v43", "v46", "v48", "v49",
@@ -284,12 +285,12 @@ SILENCE_EVENTS: tuple[str, ...] = (
 )
 
 
-def render_mod_txt(num_clips: int, num_intents: int, num_events: int) -> str:
+def render_mod_txt(num_clips: int, num_groups: int, num_events: int) -> str:
     return (
         "{\n"
         f'  "name": "{MOD_NAME}",\n'
         '  "description": "Geralt of Rivia voice pack over Rust (rb16): '
-        f'{num_clips} Ogg Vorbis takes across {num_intents} intents ({num_events} voiced + '
+        f'{num_clips} Ogg Vorbis takes across {num_groups} sound groups ({num_events} voiced + '
         f'{len(SILENCE_EVENTS)} silenced bark events), '
         'with BeardLib 5.2.0 XAudio lifecycle fix.",\n'
         '  "author": "universal-modder",\n'

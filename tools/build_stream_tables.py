@@ -3,10 +3,8 @@
 
 What this answers, and what it does not: the game plays a heister line by streaming
 ``soundbanks/streamed/<bank>/<id>.stream``, and Wwise keeps no name for the audio, only the
-numeric id. So a **stream table** is ``intent slot -> bank folder -> the voice-line ids that
-slot's file must be written under`` — one table per heister. The slot -> *bark event* table
-(``slot_event_ids.csv``) is a different thing: it names what the game posts, not which file
-the game reads, and keying a pack on it is the route that failed silently in game (D61).
+numeric id. So a **stream table** is ``slot_event_ids -> bank folder -> the voice-line ids
+those events cover`` — one table per heister.
 
 One bank exists for a heister, and it is not interchangeable:
 
@@ -40,15 +38,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo import hila  # noqa: E402  (load_ids, load_vorbis_ids, the shared ids)
+from vo import hila  # noqa: E402
+from vo.ledger import event_set  # noqa: E402
 
 SHARED = "regular_vox"
 SHARED_OUT = ROOT / "build" / "vo"
 
-#: The heister with an active VO pack. `voice` is the Wwise `robber` switch value (the
-#: speaker switch, not a file name — see the bank-module rules in voice_lines_vox/REFERENCE.md);
-#: `model` is the unit the head packs target; `bank` is the dedicated folder (`char_rust`,
-#: measured but not written by any pack).
 TARGETS = {
     "rust": {
         "heister": "Rust",
@@ -56,8 +51,6 @@ TARGETS = {
         "voice": "rb16",
         "bank": "char_rust",
         "pack": "Geralt_VO_over_Rust.7z",
-        # D164: `packs/` and the per-heister ledgers are retired; the one voice table's
-        # `char_rust` rows are the takes
         "picks": "voice_lines_vox/voices.csv",
         "picks_bank": "char_rust",
         "dedicated": "the primary Rust reference archive ships `char_rust` (1085 ids), but whether his heister "
@@ -65,12 +58,12 @@ TARGETS = {
     },
 }
 
-HEADER = ["slot", "bank", "id", "vanilla_kind", "written", "target", "model",
+HEADER = ["slot_event_ids", "bank", "id", "vanilla_kind", "written", "target", "model",
           "dedicated_bank", "note"]
 
 
 def load_picks(rel: str, bank: str | None = None) -> set[str]:
-    """The slots a `--picks` file names: a voice table (`bank=` picks the rows) or a takes table."""
+    """The Wwise event ids covered by takes in `rel` for `bank`."""
     path = ROOT / rel
     if not path.is_file():
         raise SystemExit(f"missing {path}")
@@ -79,13 +72,16 @@ def load_picks(rel: str, bank: str | None = None) -> set[str]:
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"]:
-        # the voice table — this bank's rows that name a take, which is what "picked" means
-        return {r["category"].strip() for r in rows
-                if r.get("bank") == bank and r.get("category")
-                and r.get("take_index") and r["kind"] in ("id", "slot", "callout")}
-    if rows and "slot" in rows[0]:
-        return {r["slot"].strip() for r in rows if r.get("slot") and r.get("kind", "slot") == "slot"}
-    return {r["intent_id"].strip() for r in rows if r.get("intent_id") and r.get("kind", "slot") == "slot"}
+        out: set[str] = set()
+        for r in rows:
+            if r.get("bank") == bank and r.get("take_index") and r["kind"] in ("id", "slot", "callout"):
+                out |= event_set(r.get("event_ids", "")) | event_set(r.get("slot_event_ids", ""))
+        return out
+    out = set()
+    for r in rows:
+        if r.get("kind", "slot") == "slot":
+            out |= event_set(r.get("event_ids", "")) | event_set(r.get("slot_event_ids", ""))
+    return out
 
 
 def write_shared(target: str) -> Path:
@@ -93,20 +89,22 @@ def write_shared(target: str) -> Path:
     picks = load_picks(cfg["picks"], cfg.get("picks_bank"))
     vorbis = hila.load_vorbis_ids()
     rows = []
-    for hila_id, slot, also in hila.load_ids():
+    for hila_id, pool_key, also in hila.load_ids():
+        sev = pool_key if event_set(pool_key) else ""
+        covered = bool(event_set(sev) & picks)
         if hila_id in vorbis:
             note = "the vanilla bank streams this id as Wwise Vorbis; an ADPCM pack cannot write it"
             written = "false"
-        elif slot in picks:
+        elif covered:
             note = f"covered by the {cfg['heister']} takes (pack retired 2026-11-28, D89)"
             written = "true"
         else:
-            note = f"no take for this slot in the {cfg['heister']} set; left vanilla"
+            note = f"no take for these events in the {cfg['heister']} set; left vanilla"
             written = "false"
         if also:
             note += f"; the id also answers {also}"
         rows.append({
-            "slot": slot,
+            "slot_event_ids": sev,
             "bank": SHARED,
             "id": hila_id,
             "vanilla_kind": "vorbis" if hila_id in vorbis else "adpcm",

@@ -58,7 +58,7 @@ EXPECT = {
     # −5 retired in D174: f41_sin/f41_plu and l01x/l02x/l03x_plu) + 113 silenced events (D174
     # dropped the two bogus bri_* names; plus mission.got_all/v22 & mission.swat_van/p42 =
     # 176 total redirects)
-    "geralt": {"oggs": 195, "events": 175, "silence_events": 113},
+    "geralt": {"oggs": 202, "events": 176, "silence_events": 112},
 }
 
 CFG = geralt.CONFIG
@@ -68,14 +68,14 @@ FOLDER = MOD + "/"
 
 
 def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
-    """The reported vanilla l02x kneel bark must not remain an uncovered Rust slot."""
+    """The reported vanilla l02x kneel bark must not remain an uncovered Rust group."""
     from vo import ledger
 
     rows = ledger.rows_of(CFG)
     ids = [r for r in rows if r["bank"] == "char_rust" and r["kind"] == "id"
-           and r["category"] == "cop.kneel"]
-    assert len(ids) == 8
-    assert all(r["route"] == "beardlib" and r["sound_id"] == "geralt_cop_kneel"
+           and r["group_id"] == "geralt_cop_kneel"]
+    assert len(ids) == 14
+    assert all(ledger.route_of(r) == "beardlib" and r["sound_id"] == "geralt_cop_kneel"
                for r in ids)
     with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
@@ -620,7 +620,7 @@ def test_hila_f48x_redirect_fires_only_for_rb21_assault_in_luajit():
         mod=cfg.install, mod_root="mods",
     )
     lua.execute("s = Setup:new(); s:init_finalize()")
-    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 38  # 35 Vorbis + 3 scoped hold takes
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 45  # 41 Vorbis + 4 scoped hold takes
     lua.execute(
         """
         for _, redirect in ipairs(BeardLib.Managers.Sound.redirects) do
@@ -662,8 +662,8 @@ def test_hila_f48x_redirect_fires_only_for_rb21_assault_in_luajit():
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert lua.eval("#VANILLA_POSTED") == 0
-    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        "mira_move_hold_1.ogg", "mira_move_hold_2.ogg", "mira_move_hold_3.ogg",
+    assert [Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name] <= {
+        "mira_move_hold_1.ogg", "mira_move_hold_2.ogg", "mira_move_hold_3.ogg", "mira_move_hold_4.ogg",
     }
     for source, event in (("hila_control", "f48x_any"),
                           ("hila_no_switches", "f48x_any"),
@@ -791,12 +791,12 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("#PLAYED_BUFFERS") == 2
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
         r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
-        if r["slot"] == "call_teammate.hila"
+        if r["group_id"] == "geralt_call_teammate_hila"
     }
     assert lua.eval("PLAYED_BUFFERS[1].source:is_relative()") is True  # 1st-person Rust (already on frame 1!)
     assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name in {
         r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
-        if r["slot"] == "call_teammate.hoxton"
+        if r["group_id"] == "geralt_call_teammate_hoxton"
     }
     assert lua.eval("PLAYED_BUFFERS[2].source:is_relative()") is False  # 3rd-person/AI 3D spatialized
     assert lua.eval("PLAYED_BUFFERS[2].source._pos.x") == 150
@@ -812,7 +812,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["kill.dozer"]
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_pool["geralt_kill_dozer"]
     }
 
     # 3. Every multi-take pool (including all six named-special kill pools)
@@ -823,9 +823,9 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     # beardlib=True: only routable rows ship, so only they can be cycled here —
     # the phrase-matrix retirements (cop.drop, civ.nophone) have no event to post.
     for row in takes.load_takes(CFG.takes_csv, beardlib=True).rows:
-        pool_rows.setdefault(row["slot"], []).append(row)
+        pool_rows.setdefault(row["group_id"], []).append(row)
     now = 3.0
-    for slot, rows in pool_rows.items():
+    for gid, rows in pool_rows.items():
         if len(rows) < 2:
             continue
         event = rows[0]["event_ids"].split("|")[0]
@@ -838,10 +838,10 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
             Path(str(lua.eval(f"PLAYED_BUFFERS[{idx}].path"))).name
             for idx in range(1, len(rows) + 1)
         }
-        assert played == {r["ogg_name"] for r in rows}, slot
+        assert played == {r["ogg_name"] for r in rows}, gid
         now += len(rows) * 0.1 + 0.2
 
-    # 4. Newly covered Rust callouts play (`whistling_attention` is voiced by `call_teammate.hey_you`);
+    # 4. Newly covered Rust callouts play (`whistling_attention` is voiced by `geralt_call_teammate_hey_you`);
     # safe unvoiced events (`g90`, `v58`) resolve to the shared `silence.ogg` stub (D168), while
     # excluded events (`dsp_stop_all`, `s32x_sin`, self-calls `f13w_sin`/`f21w_sin`) and unknown
     # events stay vanilla.
@@ -863,7 +863,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name == "silence.ogg"
     assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name == "silence.ogg"
     assert Path(str(lua.eval("PLAYED_BUFFERS[3].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_slot["pager.clear"]
+        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_pool["geralt_pager_clear"]
     }
     assert lua.eval("#VANILLA_POSTED") == 4
 

@@ -2,13 +2,13 @@
 
 Each take ships as a trimmed mono 44.1 kHz Ogg Vorbis clip under `voicelines/`;
 `main.xml` declares the `<sound>` entries, `<random>` pools for multi-take
-slots, and `<redirect>` entries that point the heister's bark events at them
+groups, and `<redirect>` entries that point the heister's bark events at them
 (only that heister: every redirect carries the mod's `prefix`). Lines the
-takes table does not cover stay vanilla — there are no silent stubs. A Lua
+table does not cover stay vanilla — there are no silent stubs. A Lua
 hook ships beside the pack fixing BeardLib 5.2.0's `<Sounds>` lifecycle bugs
-with modern SuperBLT (see the mod's renderer for the four bugs).
+with modern SuperBLT.
 
-Everything mod-specific arrives in the config: the takes table, the source
+Everything mod-specific arrives in the config: the ledger, the source
 folder of loose take files, the pack text. This module takes no mod
 branches.
 """
@@ -42,9 +42,7 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     if not cfg.source_dir.is_dir():
         raise SystemExit(f"missing source directory {cfg.source_dir}")
     ff = clips.ffmpeg_bin()
-    # The ledger is the build input, and since D151 it carries the clip metadata too: its
-    # `beardlib` rows are one per clip and name the Ogg, the sound/group ids, the prefix, the
-    # events to redirect AND the source/trim/splits a build needs. Nothing else is consulted.
+    sheet = ledger.sheet_events()
     ledger_clips = [r for r in ledger.rows_of(cfg)
                     if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
     if not ledger_clips:
@@ -53,8 +51,8 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     for clip in ledger_clips:
         if not clip.get("source_file"):
             raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['sound_id']!r} names no source")
+        ev_str = "|".join(e for e in clip["event_ids"].split("|") if e)
         takes.append({
-            "slot": clip["category"],
             "kind": clip["kind"],
             "take_index": clip["take_index"],
             "source_file": clip["source_file"],
@@ -67,13 +65,15 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             "sound_id": clip["sound_id"],
             "group_id": clip["group_id"],
             "ogg_name": clip["ogg_name"],
-            "event_ids": "|".join(e for e in clip["event_ids"].split("|") if e),
+            "event_ids": ev_str,
+            "intent_gloss": ledger.gloss_for(clip, sheet),
         })
 
     files_to_pack: dict[str, bytes] = {}
     manifest_rows: list[list[str]] = [
         [
-            "intent_id",
+            "event_ids",
+            "intent_gloss",
             "kind",
             "take_index",
             "sound_id",
@@ -85,14 +85,12 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             "duration_s",
             "gain_db",
             "cut_line",
-            "event_ids",
             "prefix",
         ]
     ]
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        # The sources are loose files under `source_dir`, one file per take, keyed by name.
         for idx, row in enumerate(takes):
             mp3_name = row["source_file"]
             src = cfg.source_dir / Path(mp3_name).name
@@ -107,7 +105,7 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                 mp3_path, t_start, t_end, ff, rate=SAMPLE_RATE,
                 target_dbfs=cfg.target_peak_dbfs, min_gain_db=MIN_GAIN_DB,
                 max_gain_db=MAX_GAIN_DB, threshold_db=GAIN_THRESHOLD_DB, fade_s=FADE_SECONDS,
-                afilter=getattr(cfg, 'afilter', ''))
+                afilter=getattr(cfg, "afilter", ""))
 
             ogg_path = tmp / row["ogg_name"]
             ogg_bytes = clips.encode_vorbis_deterministic(pcm_bytes, ogg_path, ff, rate=SAMPLE_RATE)
@@ -116,7 +114,8 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
 
             manifest_rows.append(
                 [
-                    row["slot"],
+                    row["event_ids"],
+                    row["intent_gloss"],
                     row["kind"],
                     row["take_index"],
                     row["sound_id"],
@@ -128,7 +127,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                     f"{dur_s:.3f}",
                     f"{gain_db:+.2f}",
                     row["cut_line"],
-                    row["event_ids"],
                     row["prefix"],
                 ]
             )
@@ -146,9 +144,13 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             rel_silence = f"voicelines/{silence_ogg_name}"
             files_to_pack[f"{cfg.mod_folder}/{rel_silence}"] = silence_bytes
             sil_dur = cfg.silence_frames / SAMPLE_RATE
+            sil_gloss = " | ".join(
+                dict.fromkeys(sheet[e] for e in silence_events if e in sheet)
+            )
             manifest_rows.append(
                 [
-                    "",
+                    "|".join(silence_events),
+                    sil_gloss,
                     "silence",
                     "1",
                     silence_sid,
@@ -160,7 +162,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                     f"{sil_dur:.3f}",
                     "+0.00",
                     "(silence)",
-                    "|".join(silence_events),
                     cfg.prefix,
                 ]
             )
@@ -175,8 +176,8 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     else:
         main_xml = cfg.render_main_xml(takes)
     num_clips = len(takes)
-    num_slots = len({r["slot"] for r in takes if r["kind"] == "slot"})
-    num_intents = len({r["slot"] for r in takes})
+    num_pool_groups = len({r["group_id"] for r in takes if r["kind"] == "slot"})
+    num_groups = len({r["group_id"] for r in takes})
     num_events = len({ev for r in takes for ev in r["event_ids"].split("|") if ev})
     num_silence_events = len(silence_events)
 
@@ -185,9 +186,9 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
 
     files_to_pack[f"{cfg.mod_folder}/main.xml"] = main_xml.encode("utf-8")
     files_to_pack[f"{cfg.mod_folder}/mod.txt"] = cfg.render_mod_txt(
-        num_clips, num_intents, num_events).encode("utf-8")
+        num_clips, num_groups, num_events).encode("utf-8")
     files_to_pack[f"{cfg.mod_folder}/README.txt"] = cfg.render_readme(
-        num_clips, num_slots, num_events).encode("utf-8")
+        num_clips, num_pool_groups, num_events).encode("utf-8")
     files_to_pack[f"{cfg.mod_folder}/{cfg.manifest_name}"] = csv_buf.getvalue().encode("utf-8")
     files_to_pack[f"{cfg.mod_folder}/hooks/beardlib_sound_fix.lua"] = cfg.render_lua().encode("utf-8")
 
@@ -200,14 +201,14 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     sil_msg = f" + {num_silence_events} silenced via {silence_ogg_name}" if num_silence_events else ""
     print(
         f"wrote {out_zip} ({out_zip.stat().st_size:,} bytes: {num_clips} OGG clips, "
-        f"{num_slots} slots + {num_intents - num_slots} callouts, "
+        f"{num_pool_groups} pool groups + {num_groups - num_pool_groups} callouts, "
         f"{num_events} redirected events{sil_msg} on {cfg.prefix})"
     )
     return {
         "out": out_zip,
         "clips": num_clips,
-        "slots": num_slots,
-        "intents": num_intents,
+        "groups": num_groups,
+        "pool_groups": num_pool_groups,
         "events": num_events,
         "silence_events": num_silence_events,
         "bytes": out_zip.stat().st_size,

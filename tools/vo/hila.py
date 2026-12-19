@@ -139,10 +139,9 @@ INTENT_STEMS: dict[str, tuple[str, ...]] = {
 def load_cuts():
     """Hila's per-id sheet record, projected from the ledger.
 
-    The ledger is the only tracked table: `shared/cuts.csv` was retired and removed. This reads the
-    `regular_vox` id rows and projects the columns the fits and tests need: `id`, the slot an id
-    answers, the community wording of the line (`community_line`), and the cut line. The old
-    `sheet_text`/`left_vanilla`/`overlap_with_original` cells are gone with their columns (D176).
+    This reads the `regular_vox` id rows and projects the columns the fits and tests need:
+    `id`, `pool_key`, `event_ids`, `slot_event_ids`, `hila_speech` (`community_line`), `cut_line`,
+    `words`, and `vorbis`.
     """
     rows = ledger.rows_of(CONFIG)
     out = []
@@ -152,8 +151,9 @@ def load_cuts():
         out.append({
             "id": r["stream_id"],
             "hila_speech": r["community_line"],
-            "intent": r["intent"],
-            "slot": r["category"],
+            "pool_key": ledger.pool_key(r),
+            "event_ids": r["event_ids"],
+            "slot_event_ids": r["slot_event_ids"],
             "cut_line": r["cut_line"],
             "words": str(len(r["cut_line"].split())),
             "vorbis": r["vorbis"],
@@ -162,21 +162,17 @@ def load_cuts():
 
 
 def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]]:
-    """Hila's takes as slot -> takes, read from the ledger; every row is a slot take.
-
-    D151: the takes table is gone, the ledger is the only input. `rows` lets a caller pass the
-    subset it already read (a test, or `manifest_rows`), otherwise the whole ledger is read.
-    """
+    """Hila's takes as pool_key -> takes, read from the ledger."""
     rows = ledger.rows_of(CONFIG) if rows is None else rows
-    by_slot = ledger.pools([r for r in rows if r["bank"] == ledger.bank_of(CONFIG.bank)])
-    for slot, take_list in by_slot.items():
+    by_pool = ledger.pools([r for r in rows if r["bank"] == ledger.bank_of(CONFIG.bank)])
+    for pk, take_list in by_pool.items():
         for row in take_list:
             for col in ("cut_line", "clip_text"):
                 if FORBIDDEN.search(row.get(col) or ""):
                     raise ValueError(
-                        f"forbidden phrase in Miranda take {slot!r} ({col}): {row.get(col)!r}"
+                        f"forbidden phrase in Miranda take {pk!r} ({col}): {row.get(col)!r}"
                     )
-    return by_slot
+    return by_pool
 
 
 def load_splits():
@@ -351,103 +347,88 @@ def pick_piece_for_slot(slot, hint, oggs, splits, used_keys):
 def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
     """The `hila_slot_pieces.csv` body: one row per take, the pick it resolves to.
 
-    Columns match what `fit` writes, because fitting can also regenerate this file:
-    slot, take index, cut line, source ogg, piece index, window, duration and the
-    phrase splits. A slot without a curated pick falls back to the same heuristic
-    the builders use (as take 1).
+    Columns match what `fit` writes: pool_key, take index, cut line, source ogg, piece index,
+    window, duration and the phrase splits.
     """
-    slot_piece = {}
-    slot_file = {}
+    pool_piece = {}
+    pool_file = {}
     used: set[str] = set()
     removed = load_removed()
-    picks = {s: p for s, p in picks.items() if s not in removed}
+    picks = {k: p for k, p in picks.items() if k not in removed}
     by_base = {base: path for _size, base, path in oggs}
-    for slot in sorted(picks):
-        for take_index, pk in enumerate(picks[slot], 1):
-            base = pk["source_ogg"]
+    for pk in sorted(picks):
+        for take_index, pk_row in enumerate(picks[pk], 1):
+            base = pk_row["source_ogg"]
             path = by_base.get(base)
             if path is None:
-                print(f"WARN pick source not in archive: {slot} take {take_index} -> {base}")
+                print(f"WARN pick source not in archive: {pk} take {take_index} -> {base}")
                 continue
-            ranges = parse_splits(pk.get("splits", ""))
+            ranges = parse_splits(pk_row.get("splits", ""))
             if ranges:
-                slot_piece[(slot, take_index)] = (path, 0, ranges[0][0], ranges[-1][1])
+                pool_piece[(pk, take_index)] = (path, 0, ranges[0][0], ranges[-1][1])
             else:
-                slot_piece[(slot, take_index)] = (path, 0, float(pk["t_start"]), float(pk["t_end"]))
-            slot_file[slot] = path
+                pool_piece[(pk, take_index)] = (path, 0, float(pk_row["t_start"]), float(pk_row["t_end"]))
+            pool_file[pk] = path
             used.add(path)
     for row in rows:
-        slot = row["slot"]
-        if slot in removed or slot in slot_file:
+        pk = row["pool_key"]
+        if pk in removed or pk in pool_file:
             continue
-        (path, idx, a, b), _score = pick_piece_for_slot(slot, "", oggs, splits, used)
-        slot_piece[(slot, 1)] = (path, idx, a, b)
-        slot_file[slot] = path
-    # one row per take: the cut table is per voice-line id, and several ids answer
-    # the same slot; the first row's cut line is the one the slot's clips are cut for
+        (path, idx, a, b), _score = pick_piece_for_slot(pk, "", oggs, splits, used)
+        pool_piece[(pk, 1)] = (path, idx, a, b)
+        pool_file[pk] = path
     cut_line: dict[str, str] = {}
     for row in rows:
-        cut_line.setdefault(row["slot"], row["cut_line"])
-    out = [["slot", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
+        cut_line.setdefault(row["pool_key"], row["cut_line"])
+    out = [["pool_key", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
             "duration_s", "splits"]]
-    for slot, take_index in sorted(slot_piece):
-        path, idx, a, b = slot_piece[(slot, take_index)]
-        cut = cut_line.get(slot, "")
-        takes = picks.get(slot) or []
-        pk = takes[take_index - 1] if take_index - 1 < len(takes) else None
-        if pk and pk.get("cut_line"):
-            cut = pk["cut_line"]
-        # a spliced pick is as long as its pieces, not as long as the span it covers
-        ranges = parse_splits(pk.get("splits", "")) if pk else []
-        # b is None for an unsplit whole-file piece: no measured window, so no duration
+    for pk, take_index in sorted(pool_piece):
+        path, idx, a, b = pool_piece[(pk, take_index)]
+        cut = cut_line.get(pk, "")
+        takes = picks.get(pk) or []
+        pk_row = takes[take_index - 1] if take_index - 1 < len(takes) else None
+        if pk_row and pk_row.get("cut_line"):
+            cut = pk_row["cut_line"]
+        ranges = parse_splits(pk_row.get("splits", "")) if pk_row else []
         heard = sum(e - s_ for s_, e in ranges) if ranges else (b - a if b is not None else 0.0)
         b_str = f"{b:.3f}" if b is not None else ""
-        out.append([slot, take_index, cut, Path(path).name, idx, f"{a:.3f}", b_str,
-                    f"{heard:.3f}", pk.get("splits", "") if pk else ""])
+        out.append([pk, take_index, cut, Path(path).name, idx, f"{a:.3f}", b_str,
+                    f"{heard:.3f}", pk_row.get("splits", "") if pk_row else ""])
     return out
 
 
 def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: int,
            n_vanilla: int) -> str:
-    """The README.txt inside the zip.
-
-    D151: every count here comes from the ledger, not from `packs/` — the mission bank's
-    written/vanilla split off its own rows, the Vorbis fallback off the `hybrid` route.
-    """
+    """The README.txt inside the zip, derived directly from `voices.csv`."""
     from . import ledger as _ledger
-    from . import takes as _takes
 
     rows = _ledger.rows_of(CONFIG)
-    # the mission bank's *ids*: its clip rows (D151) are its takes, not ids. The ledger's
-    # kind=sheet rows (community sheets whose ids no pack ships) are facts, never ids, so
-    # the counts here come from the shipped ids only.
     mission = [r for r in rows
                if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
                and r["kind"] == "id"] if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
     mis_ids = sum(1 for r in mission
-                  if r["state"] != "left vanilla (unwritten)" and r["category"].startswith("mission."))
-    mis_slots = len({r["category"] for r in mission
-                     if r["state"] != "left vanilla (unwritten)" and r["category"].startswith("mission.")})
-    # the written ids whose slot is a shared `regular_vox` one, not a `mission.*` slot
+                  if r["state"] != "left vanilla (unwritten)" and not r["slot_event_ids"])
+    mis_pools = len({r["cut_line"] for r in mission
+                     if r["state"] != "left vanilla (unwritten)" and not r["slot_event_ids"]})
     reuse_ids = mis_written - mis_ids
-    n_slots = len({r["category"] for r in rows
-                   if r["bank"] == _ledger.bank_of(CONFIG.bank) and r["category"]})
-    # Use the same primary-bank pools and canonical slot map as stream.build(); mission rows that
-    # reuse a slot must not add phantom OGGs or events to this README.
     primary = [r for r in rows if r["bank"] == _ledger.bank_of(CONFIG.bank)]
+    n_pools = len({_ledger.pool_key(r) for r in primary if _ledger.pool_key(r)})
     pools = _ledger.pools(primary)
-    hybrid_ids = {r["stream_id"] for r in primary if _ledger.route_of(r) == "hybrid"}
-    vorbis_slots = {r["category"] for r in primary if r["kind"] == "id"
-                    and r["stream_id"] in hybrid_ids and r["category"] in pools}
+    vorbis_groups = sorted({
+        r["slot_event_ids"]
+        for r in primary
+        if r["kind"] == "id" and _ledger.route_of(r) == "hybrid" and r["slot_event_ids"] in pools
+    })
     scoped = CONFIG.beardlib_event_redirects
-    fallback_slots = vorbis_slots | {redirect.slot for redirect in scoped}
-    n_ogg = sum(len(pools[slot]) for slot in fallback_slots)
+    fallback_keys = list(vorbis_groups) + [r.target_events for r in scoped if r.target_events in pools]
+    n_ogg = sum(len(pools[k]) for k in fallback_keys)
     skip_events = set(CONFIG.beardlib_skip_events)
-    slot_events = _takes.load_slot_events()
-    vorbis_events = {event for slot in vorbis_slots for event in slot_events.get(slot, ())
-                     if event not in skip_events}
+    vorbis_events = {
+        ev for sev in vorbis_groups for ev in sev.split("|")
+        if ev and ev not in skip_events
+    }
     n_redirects = len(vorbis_events) + len(scoped)
     return f"""{INSTALL}
 
@@ -494,27 +475,27 @@ WHAT IS NOT IN HERE
     This stream pack leaves those lines vanilla on the .stream layer; when
     BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
-    intercepts those {len(vorbis_slots)} Vorbis slots' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
-    A separate strict rb21+assault redirect sends f48x_any to move.hold without changing
-    f03a_sin/f03a_plu, f48x_any control, or any other heister's numeric .stream route.
+    intercepts those {len(vorbis_groups)} Vorbis groups' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
+    A separate strict rb21+assault redirect sends f48x_any to mira_move_hold (g16 takes) without
+    changing f03a_sin/f03a_plu, f48x_any control, or any other heister's numeric .stream route.
     Without BeardLib, all {n_files} .stream files still play normally, but that scoped
     assault exception is not active.
-  * {n_removed} ids answer removed slots (`voice_lines_vox/voices.csv`): all {n_slots}
-    `regular_vox` slots now carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
+  * {n_removed} ids are left unwritten by removal rule (`voice_lines_vox/voices.csv`): all {n_pools}
+    `regular_vox` take pools carry purpose-authored Mira MP3 takes (0 ME2 OGGs active).
   * {n_vanilla} ids in `regular_vox` are left vanilla on purpose (`voice_lines_vox/voices.csv`).
-  * `robbers_mission_gen` (auxiliary objective-callout bank, 202 Hila-exclusive ids):
-    {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} via
-    {mis_slots} mission-specific slots + {reuse_ids} reusing 8 `regular_vox` slots), and
+  * `robbers_mission_gen` (auxiliary objective-callout bank, {len(mission)} Hila-exclusive ids):
+    {mis_written} ids are replaced under `soundbanks/streamed/robbers_mission_gen/` ({mis_ids} across
+    {mis_pools} mission-specific pools + {reuse_ids} reusing 7 `regular_vox` event pools), and
     {mis_vanilla} uncovered ids remain vanilla Hila (`voice_lines_vox/voices.csv`).
 
 IF NOTHING CHANGES
 Check that the folder is in mods/ and not nested, that Hila is the heister you
 hear (rb21), and that no other Hila voice pack is installed. A second pack
 writing the same ids wins or loses by load order.
-The 27 Vorbis ids and the scoped f48x_any assault correction need BeardLib to read
+The {n_vorbis} Vorbis ids and the scoped f48x_any assault correction need BeardLib to read
 this folder's main.xml: installing the folder under assets\\mod_overrides\\ serves
 the .stream files but never registers the <Sounds prefix="rb21"> fallback, so those
-{len(vorbis_slots)} Vorbis slots stay vanilla Hila and f48x_any keeps its direct routes. The
+{len(vorbis_groups)} Vorbis groups stay vanilla Hila and f48x_any keeps its direct routes. The
 fallback lives in mods\\ only - check the main-menu Mods list for a tick next to
 "Miranda Lawson VO over Hila Stream", and watch the log for BeardLib's
 "Incoming sound check:" lines when a mark or the assault-over bark plays.
@@ -523,11 +504,11 @@ CONTENTS
   main.xml                                  mod marker + BeardLib Vorbis fallback and strict scoped redirects
   mod.txt                                   BLT mod-list metadata
   hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
-  voicelines/                               {n_ogg} Ogg Vorbis takes for {len(fallback_slots)} fallback slots ({n_redirects} bark events)
+  voicelines/                               {n_ogg} Ogg Vorbis takes for {len(fallback_keys)} fallback groups ({n_redirects} bark events)
   soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
-  soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files (of 202 Hila-exclusive mission-callout ids; {mis_vanilla} vanilla)
-  hila_stream_map.csv                       regular_vox id -> slot -> source clip (build manifest)
-  hila_mission_stream_map.csv               robbers_mission_gen id -> slot -> source clip (build manifest)
+  soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files (of {len(mission)} Hila-exclusive mission-callout ids; {mis_vanilla} vanilla)
+  hila_stream_map.csv                       regular_vox id -> event_ids -> intent_gloss -> source clip (build manifest)
+  hila_mission_stream_map.csv               robbers_mission_gen id -> event_ids -> intent_gloss -> source clip (build manifest)
 
 Source takes: references/voice/Miranda/ — the five recording batches
   (LAWSON, the three 2026-12-05 Mira batches and 2026-12-10) unpacked into one
@@ -605,7 +586,8 @@ CONFIG = StreamMod(
     # f48x_any shares three assault IDs with f03a_sin/f03a_plu. Redirect only Hila's assault
     # state to the hold pool; control and the shared numeric .stream files keep their direct routes.
     beardlib_event_redirects=(
-        StreamEventRedirect(event="f48x_any", slot="move.hold", prefixes=("rb21", "assault")),
+        StreamEventRedirect(event="f48x_any", target_events="g16", group_id="mira_move_hold",
+                            prefixes=("rb21", "assault")),
     ),
     extra_banks=(
         ExtraStreamBank(

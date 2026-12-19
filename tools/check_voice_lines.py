@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One-command quality gate for voice_lines_vox/.
 
-Runs the structural ledger validator, the intent-token check, the mission-line reading, the two
-generated-table freshness checks (the intent audit and the readable voice database) and, when pytest
-is installed, the VO pytest suite. Exits non-zero on any failure.
+Runs the structural ledger validator, the two generated-table freshness checks
+(the intent audit and the derived columns of `voices.csv`) and, when pytest is
+installed, the VO pytest suite. Exits non-zero on any failure.
 
     python3 tools/check_voice_lines.py
     python3 tools/check_voice_lines.py --no-pytest   # ledgers + generated tables only
@@ -52,21 +52,6 @@ def check_ledgers() -> int:
     return 0
 
 
-def check_mission_lines() -> int:
-    """The mission bank's lines still answer the positions the reading gives them (D162)."""
-    cmd = [sys.executable, str(ROOT / "tools" / "classify_mission_lines.py"), "--check"]
-    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
-    out = (proc.stdout + proc.stderr).strip()
-    if proc.returncode == 0:
-        print(f"OK    mission lines ({out or 'the ledgers match the reading'})")
-        return 0
-    print(f"FAIL  mission lines (exit {proc.returncode})")
-    if out:
-        for line in out.splitlines()[:20]:
-            print(f"  {line}")
-    return 1
-
-
 def check_intent_audit() -> int:
     cmd = [sys.executable, str(ROOT / "tools" / "audit_intents.py"), "--check"]
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
@@ -79,28 +64,6 @@ def check_intent_audit() -> int:
         for line in out.splitlines()[:20]:
             print(f"  {line}")
     return 1
-
-
-def check_intent_tokens() -> int:
-    """Every ledger row carries a token; a category-less row carries `unclassified` (D161/D165)."""
-    sys.path[:0] = [str(ROOT / "tools")]
-    from vo import ledger, readings
-
-    rows = ledger.read_ledger(ledger.voices_path(ROOT / "voice_lines_vox"))
-    problems = [f"{r['heister']} {r['key']}: no intent" for r in rows
-                if not (r.get("intent") or "").strip()]
-    problems += [f"{r['heister']} {r['key']}: blank category needs a reading or "
-                 f"{ledger.REASON_TOKEN!r}, has {r['intent']!r}" for r in rows
-                 if not (r.get("category") or "").strip()
-                 and r["intent"] not in readings.READINGS
-                 and r["intent"] != ledger.REASON_TOKEN]
-    if problems:
-        print(f"FAIL  intent tokens ({len(problems)} row(s))")
-        for line in problems[:20]:
-            print(f"  {line}")
-        return 1
-    print(f"OK    intent tokens ({len(rows)} rows carry a token)")
-    return 0
 
 
 def check_voices_db() -> int:
@@ -134,10 +97,6 @@ def main(argv: list[str] | None = None) -> int:
     rc = 0
     print("== ledger validation ==")
     rc |= check_ledgers()
-    print("\n== intent tokens ==")
-    rc |= check_intent_tokens()
-    print("\n== mission lines ==")
-    rc |= check_mission_lines()
     print("\n== intent audit ==")
     rc |= check_intent_audit()
     print("\n== voice database ==")

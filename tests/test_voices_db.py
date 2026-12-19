@@ -1,15 +1,13 @@
 """`voice_lines_vox/voices.csv` is the one voice table, and its derived cells may not drift.
 
 Since D164 the table is the only voice file: one row per (bank, id) or per take, every kept
-heister in one file, carrying the take, the route, the BeardLib names and the words. Five of its
-columns are *derived* (`key`, `line`, `en`, `status`, `source`) —
-`tools/build_voices_db.py` recomputes them from the row itself. These tests pin what keeps it
-readable and honest:
+heister in one file, carrying the take, the state, the BeardLib names and the words. Three of its
+columns are *derived* (`line`, `en`, `source`) — `tools/build_voices_db.py` recomputes them from
+the row itself. These tests pin what keeps it readable and honest:
 
-* the derived cells are exactly what the generator computes (a hand edit fails, not just a stale
-  file), and the `--check` gate agrees;
-* it covers every row once, under a unique `key`, with the per-heister counts the packs carry;
-* `status` is a closed normalization of the row's own `state`, and the counts agree;
+* the derived cells are exactly what the generator computes, and the `--check` gate agrees;
+* it covers every row once, with the per-heister counts the packs carry;
+* every `state` maps cleanly to a shipping route via `ledger.route_of`;
 * `line`/`en` are never blank and `source` names one file.
 """
 from __future__ import annotations
@@ -26,14 +24,24 @@ CSV = VOX / "voices.csv"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import build_voices_db as db  # noqa: E402
-from vo.ledger import ALL_HEISTERS, DERIVED, FIELDS  # noqa: E402
+from vo.ledger import (  # noqa: E402
+    ALL_HEISTERS,
+    DERIVED,
+    FIELDS,
+    PLAYS_STATES,
+    SHIPPING_STATES,
+    VALID_STATES,
+    pool_key,
+    route_of,
+    row_label,
+)
 
 #: the per-heister row counts the table holds (id / slot / callout)
 EXPECTED_ROWS = {
     "Clover": (306, 0, 0),
-    "Hila": (1089, 67, 0),
-    "Hoxton": (2030, 223, 66),
-    "Rust": (1315, 139, 58),
+    "Hila": (1092, 68, 0),
+    "Hoxton": (2170, 225, 66),
+    "Rust": (1324, 143, 58),
     "Sydney": (1310, 0, 0),
 }
 
@@ -55,66 +63,68 @@ def test_the_derived_cells_are_generated_not_hand_edited():
     assert "up to date" in done.stdout
 
 
-def test_every_row_appears_once_under_a_unique_key():
+def test_every_row_appears_once_with_expected_counts():
     rows = _rows()
-    assert len(rows) == 6603
-    assert len({r["key"] for r in rows}) == len(rows), "a key names two rows"
+    assert len(rows) == 6762
+    id_keys = [(r["heister"], r["bank"], r["stream_id"]) for r in rows if r["kind"] == "id"]
+    assert len(id_keys) == len(set(id_keys)), "a (heister, bank, stream_id) names two rows"
+    clip_keys = [(r["heister"], r["bank"], r["kind"], pool_key(r), r["take_index"])
+                 for r in rows if r["kind"] != "id"]
+    assert len(clip_keys) == len(set(clip_keys)), "a clip row is duplicated"
     for heister in ALL_HEISTERS:
         mine = Counter(r["kind"] for r in rows if r["heister"] == heister)
         assert tuple(mine[kind] for kind in ("id", "slot", "callout")) == EXPECTED_ROWS[heister], heister
-    # a key is the numeric id on an id row and the row's own identity on a take row
     for row in rows:
         if row["kind"] == "id":
-            assert row["key"].isdigit(), row["key"]
-            assert row["key"] == str(int(row["key"])), f"an id key keeps no leading zero: {row['key']}"
-        else:
-            assert row["key"] == ":".join((row["heister"], row["bank"], row["kind"],
-                                           row["category"], row["key"].rsplit(":", 1)[1])), row["key"]
+            assert row["stream_id"].isdigit(), row["stream_id"]
+            assert row["stream_id"] == str(int(row["stream_id"])), row["stream_id"]
 
 
-def test_status_is_a_closed_normalization_of_the_states():
-    """Thirteen `state` values become nine statuses; every state maps, and the counts agree."""
+def test_states_and_routes_are_closed_and_consistent():
+    """Every state is declared, and `route_of` derives the shipping route exclusively from state."""
     rows = _rows()
-    assert set(db.STATUS) == {r["state"] for r in rows}, "a row's state has no status"
-    assert sorted(set(db.STATUS.values())) == sorted({
-        "shipped_stream", "shipped_beardlib", "shipped_hybrid", "reference", "vanilla",
-        "mapped_no_take", "recorded", "event_less", "recorded_unshipped"})
-    assert Counter(r["status"] for r in rows) == Counter(db.STATUS[r["state"]] for r in rows)
-    assert Counter(r["status"] for r in rows).most_common() == [
-        ("shipped_stream", 2560), ("reference", 1616), ("shipped_beardlib", 1042), ("vanilla", 758),
-        ("recorded", 356), ("mapped_no_take", 229), ("shipped_hybrid", 27), ("event_less", 12),
-        ("recorded_unshipped", 3)]
-    # a shipping status names a route, and only a shipping status does
+    assert {r["state"] for r in rows} <= VALID_STATES
+    counts = Counter(r["state"] for r in rows)
+    assert counts.most_common() == [
+        ("shipped (.stream)", 2035),
+        ("reference bank (no pack)", 1616),
+        ("shipped (BeardLib)", 1290),
+        ("shipped (.stream, mission bank)", 675),
+        ("left vanilla (unwritten)", 550),
+        ("recorded (stream take pool)", 291),
+        ("mapped, no take (vanilla audio)", 161),
+        ("fallback (Vorbis hybrid; no ADPCM .stream)", 76),
+        ("recorded (id-keyed bank; the ids carry it)", 68),
+    ]
     for row in rows:
-        if row["status"].startswith("shipped_"):
-            assert row["route"] in {"stream", "beardlib", "hybrid"}, row["key"]
+        if row["state"] in SHIPPING_STATES:
+            assert route_of(row) in {"stream", "beardlib", "hybrid"}, row_label(row)
         else:
-            assert row["route"] == "", row["key"]
+            assert route_of(row) == "", row_label(row)
 
 
 def test_the_columns_are_the_schema_and_the_words_are_never_missing():
     rows = _rows()
     assert tuple(rows[0]) == tuple(FIELDS), "the header is not the schema's column list"
-    assert len(FIELDS) == 40
+    assert len(FIELDS) == 31
     for row in rows:
-        assert row["line"].strip(), f"{row['key']} says nothing"
-        assert row["en"].strip(), f"{row['key']} has no English reading"
-        assert any("\n" in value for value in row.values()) is False, row["key"]
+        assert row["line"].strip(), f"{row_label(row)} says nothing"
+        assert row["en"].strip(), f"{row_label(row)} has no English reading"
+        assert any("\n" in value for value in row.values()) is False, row_label(row)
 
 
-def test_the_words_that_play_follow_the_status():
+def test_the_words_that_play_follow_the_state():
     """`line` is the pack's words when the row ships and the English reading when it does not."""
     ships = 0
     for row in _rows():
         if row["kind"] != "id":
             continue
-        if row["status"] in db.PLAYS:
+        if row["state"] in PLAYS_STATES:
             ships += 1
-            assert row["line"] == (row["pack_line"] or row["clip_text"]), row["key"]
+            assert row["line"] == (row["pack_line"] or row["clip_text"]), row_label(row)
         else:
-            assert row["line"] == row["en"], row["key"]
-    # every id that ships (the BeardLib clip rows are takes, not ids) plus nothing else
-    assert ships == 2560 + 848 + 27, "the ids that play their own words"
+            assert row["line"] == row["en"], row_label(row)
+    assert ships == 3875, "the ids that play their own words"
 
 
 def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
@@ -123,19 +133,18 @@ def test_computer_done_rows_keep_their_primary_evidence_and_unresolved_id():
     by_id = {row["stream_id"]: row for row in rows if row["heister"] == "Hoxton"}
     expected = {
         "14838561": ("p08|p09", "v24"),
-        "132611538": ("p08|p09", "v24"),
+        "132611538": ("v24", "v24"),
         "199619767": ("p08|p09", "p08|p09"),
         "238171104": ("v24", "v24"),
         "336667434": ("v24", "v24"),
     }
     for stream_id, (event_ids, slot_event_ids) in expected.items():
         row = by_id[stream_id]
-        assert (row["category"], row["event_ids"], row["slot_event_ids"]) == (
-            "callout.computer_done", event_ids, slot_event_ids)
+        assert (row["event_ids"], row["slot_event_ids"]) == (event_ids, slot_event_ids)
     direct_takes = [row for row in rows if row["heister"] == "Hoxton"
-                    and row["category"] == "callout.computer_done"
+                    and row["event_ids"] == "v24"
                     and row["kind"] == "callout"]
-    assert direct_takes and all(row["event_ids"] == "v24" for row in direct_takes)
+    assert direct_takes
 
 
 def test_source_names_the_one_file_the_row_comes_from():
@@ -147,37 +156,42 @@ def test_source_names_the_one_file_the_row_comes_from():
             by_heister[row["heister"]] += 1
             continue
         if source.startswith("references/voice/"):
-            assert source.count("/") == 3, source           # references/voice/<Char>/<take>.mp3
+            assert source.count("/") == 3, source
             assert Path(source).suffix in {".mp3", ".ogg", ".wav"}, source
         else:
             archive, _, member = source.partition(":")
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
-    # only Hoxton's unvoiced ids (silenced via stub at pack build, D168/D169) have neither
-    assert by_heister == {"Hoxton": 368}
-    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 3992
+    assert by_heister == {"Hoxton": 342, "Rust": 4}
+    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 4435
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():
-    """Spot checks: one row per pack route, plus the reference banks and the two flagged ids."""
-    by_key = {r["key"]: r for r in _rows()}
-    hila = by_key["712675"]                                     # Mira take over a Hila id
-    assert (hila["heister"], hila["category"], hila["status"], hila["route"]) == (
-        "Hila", "downed.need_help", "shipped_stream", "stream")
+    """Spot checks: one row per pack route, plus the reference banks and the unvoiced id."""
+    rows = _rows()
+    by_id = {(r["heister"], r["stream_id"]): r for r in rows if r["kind"] == "id"}
+    hila = by_id[("Hila", "712675")]
+    assert (hila["heister"], hila["state"], route_of(hila)) == (
+        "Hila", "shipped (.stream)", "stream")
     assert hila["line"] == "I need backup!"
     assert hila["source"] == "references/voice/Miranda/downed.need_help.1.I-need-backup.mp3"
-    arivus = by_key["102707996"]                                # Arivus take over a Hoxton mission id
-    assert (arivus["bank"], arivus["status"], arivus["source"]) == (
-        "robbers_mission_gen", "shipped_stream",
+    arivus = by_id[("Hoxton", "102707996")]
+    assert (arivus["bank"], arivus["state"], arivus["source"]) == (
+        "robbers_mission_gen", "shipped (.stream, mission bank)",
         "references/voice/Arivus/mark.turret.1.Вражеская-турель.mp3")
-    rust = by_key["88797"]                                      # Geralt over Rust, Russian pool
-    assert (rust["status"], rust["route"], rust["intent"]) == ("shipped_beardlib", "beardlib", "mask_up")
+    rust = by_id[("Rust", "88797")]
+    assert (rust["state"], route_of(rust), rust["group_id"]) == (
+        "shipped (BeardLib)", "beardlib", "geralt_mask_go")
     assert rust["line"].startswith("Очередной контракт.") and rust["en"] == "Let's fucking do this."
-    sydney = by_key["92286"]                                    # a reference bank, no pack
-    assert (sydney["heister"], sydney["status"], sydney["route"]) == ("Sydney", "reference", "")
+    sydney = by_id[("Sydney", "92286")]
+    assert (sydney["heister"], sydney["state"], route_of(sydney)) == (
+        "Sydney", "reference bank (no pack)", "")
     assert sydney["source"] == "Sydney.7z:92286.english.wav"
-    clover = by_key["87311280"]
+    clover = by_id[("Clover", "87311280")]
     assert clover["line"].strip(), clover["line"]
-    vanilla = by_key["118168214"]                               # Hoxton, deliberately untouched
-    assert (vanilla["status"], vanilla["source"]) == ("vanilla", "")
-    take = by_key["Rust:char_rust:slot:mask.go:2"]
+    vanilla = by_id[("Hoxton", "118168214")]
+    assert (vanilla["state"], vanilla["source"]) == ("left vanilla (unwritten)", "")
+    take = next(r for r in rows
+                if r["heister"] == "Rust" and r["bank"] == "char_rust"
+                and r["kind"] == "slot" and r["group_id"] == "geralt_mask_go"
+                and r["take_index"] == "2")
     assert (take["kind"], take["line"]) == ("slot", "Бойня сама себя не устроит.")

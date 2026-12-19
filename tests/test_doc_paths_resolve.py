@@ -180,19 +180,17 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 
 #: (doc, the exact fragment it states, the bank whose projection the fragment counts)
 COUNTED = [
-    # a `char_rust_ids` projection is the id rows, not the take rows
-    ("README.md", "1,085 rows over 75/85 slots", "char_rust_ids"),
-    ("README.md", "`1,085` `char_rust` id rows over `75` of the `85` slots", "char_rust_ids"),
-    ("README.md", "`195` pure Mira MP3 takes across all `85` slots", "regular_vox"),
-    ("README.md", "`67` mission takes across `41` slots", "robbers_mission_gen"),
-    ("README.md", "the `197` Russian take rows (`196` from `char_rust`", "char_rust"),
+    ("README.md", "`1,090` `char_rust` id rows", "char_rust_ids"),
+    ("README.md", "`200` pure Mira MP3 takes across all `87` pools", "regular_vox"),
+    ("README.md", "`68` mission takes across `41` pools", "robbers_mission_gen"),
+    ("README.md", "the `201` Russian take rows (`200` from `char_rust`", "char_rust"),
 ]
 
 #: the table's own totals a doc may state
 TOTALS = [
-    ("README.md", "**6,603 rows over 40 columns**"),
-    ("README.md", "6,603 rows across Clover/Hila/Hoxton/Rust/Sydney"),
-    ("voice_lines_vox/REFERENCE.md", "**6,603 rows over 40 columns**"),
+    ("README.md", "**6,762 rows over 31 columns**"),
+    ("README.md", "6,762 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**6,762 rows over 31 columns**"),
 ]
 
 
@@ -220,10 +218,12 @@ def test_the_quoted_counts_are_the_tables_own_counts():
     """
     import re
 
+    from vo import ledger as ledger_mod
+
     table_rows = _csv_rows("voices.csv")
-    total_slots = len({r["category"] for r in table_rows
-                        if r["heister"] == "Hila" and r["bank"] == "regular_vox"
-                        and r["kind"] == "id"})
+    total_pools = len({ledger_mod.pool_key(r) for r in table_rows
+                       if r["heister"] == "Hila" and r["bank"] == "regular_vox"
+                       and r["kind"] == "id"})
     for doc, phrase in TOTALS:
         text = (ROOT / doc).read_text(encoding="utf-8")
         assert phrase in text, f"{doc} no longer states {phrase!r}"
@@ -237,14 +237,12 @@ def test_the_quoted_counts_are_the_tables_own_counts():
         stated = {int(n.replace(",", "")) for n in re.findall(r"[\d,]{2,}", phrase)}
         assert len(rows) in stated, (
             f"{doc} states {sorted(stated)} where voices.csv holds {len(rows)} rows for {bank}")
-        # a BeardLib projection also carries callout groups, which are not shared slots
-        if "slot" in rows[0] and bank not in ("mission_cuts", "char_rust"):
-            mapped_slots = len({r["slot"] for r in rows})
-            assert any(n in phrase for n in (f"{mapped_slots}/", f"`{mapped_slots}`")), (
-                f"{doc} does not state the {mapped_slots} mapped slots")
-            # the mission-cuts and mission-takes projections count ids, not slots
+        if "pool_key" in rows[0] and bank not in ("mission_cuts", "char_rust", "char_rust_ids"):
+            mapped_pools = len({r["pool_key"] for r in rows})
+            assert any(n in phrase for n in (f"{mapped_pools}/", f"`{mapped_pools}`")), (
+                f"{doc} does not state the {mapped_pools} mapped pools")
             if bank not in ("robbers_mission_gen", "mission_cuts"):
-                assert mapped_slots <= total_slots, "a table maps more slots than slots.csv holds"
+                assert mapped_pools <= total_pools, "a table maps more pools than regular_vox holds"
 
 
 def test_every_references_archive_is_catalogued_in_references_readme():

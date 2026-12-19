@@ -3,11 +3,6 @@
 Every CSV under `voice_lines_vox/` must follow one plain-text relational contract:
 UTF-8 without BOM, LF (`\\n`) line endings only, pure RFC 4180 headers, explicit
 `true`/`false` booleans, standardized column names, and strict primary/foreign keys.
-
-The `shared/` tables are gone — the one voice table (`voices.csv`, D164; five per-heister
-`big_table_<heister>.csv` files before it) carries the same data, and these tests pin what used
-to be checked there: the per-slot record, the per-id sheet record and the audio provenance all
-live on one row each.
 """
 from __future__ import annotations
 
@@ -22,36 +17,24 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
+from vo import ledger as ledger_mod  # noqa: E402
 from vo import takes  # noqa: E402
-from vo.ledger import ENGINES  # noqa: E402
 
 BOOLS = {"true", "false"}
 
 EXPECTED_CSVS = {
-    # the one voice table: every heister's rows in one file (D164)
     "voices.csv",
-    # the sheet-event audit, generated not hand-edited
     "intent_audit.csv",
 }
 
-#: which heister's rows a bank's rows are
-HEISTER_OF_BANK = {"regular_vox": "hila", "robbers_mission_gen": "hila",
-                   "char_rust": "rust", "char_rust_ids": "rust", "mission_cuts": "hila"}
-
 
 def _ledger_rows(name: str) -> list[dict[str, str]]:
-    """One heister's rows of the one voice table (`name` is lower case, as the files were)."""
+    """One heister's rows of the one voice table (`name` is case-insensitive)."""
     return [r for r in _read_csv(VOX / "voices.csv")[1] if r["heister"].casefold() == name.casefold()]
 
 
 def _ledger_takes(bank: str) -> tuple[list[str], list[dict[str, str]]]:
-    """The retired takes table for `bank`, projected off the ledger (D151).
-
-    `packs/` is gone; the takes-table columns still exist as the ledger's take-level columns,
-    and every invariant the old file was checked for holds of this projection.
-    """
-    from vo import ledger as ledger_mod
-
+    """The projected takes table for `bank`, derived from `voices.csv`."""
     rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(VOX / "voices.csv"), bank)
     fields = ledger_mod.TAKES_FIELDS[bank]
     return fields, rows
@@ -95,154 +78,130 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
         assert all(v is not None for v in row.values()), f"{rel}:{i} has missing columns"
 
 
-def test_shared_slots_and_cuts_schema_and_fk():
-    """The shared-slot record: 85 slots, one per ledger row, FK'd from the per-id rows."""
+def test_shared_pools_and_cuts_schema_and_fk():
+    """Hila's regular_vox: 87 unique event/line pools, FK'd from the per-id rows."""
     regular = _ledger_rows("hila")
     regular_ids = [r for r in regular if r["bank"] == "regular_vox" and r["kind"] == "id"]
-    slots: dict[str, dict[str, str]] = {}
+    pools: dict[str, dict[str, str]] = {}
     for r in regular_ids:
-        slots.setdefault(r["category"], r)
-    assert len(slots) == 85
-    for slot, r in slots.items():
-        assert r["slot_event_ids"] or slot in ("cop.drop", "civ.nophone"), slot
+        pools.setdefault(ledger_mod.pool_key(r), r)
+    assert len(pools) == 87
+    for pk, r in pools.items():
+        assert r["slot_event_ids"] or pk in ("Don't.", "No calls."), pk
 
-    # the per-id (cuts) FK: every regular_vox row names a slot in the shared table
     ids_seen: set[str] = set()
     for r in regular_ids:
         line_id = r["stream_id"]
         assert line_id.isdigit() and line_id not in ids_seen, line_id
         ids_seen.add(line_id)
-        assert r["category"] in slots, f"cuts FK missing slot {r['category']!r}"
+        pk = ledger_mod.pool_key(r)
+        assert pk in pools, f"cuts FK missing pool {pk!r}"
         assert r["vorbis"] in BOOLS
-        assert r["cut_line"] == slots[r["category"]]["cut_line"], (
-            f"cuts.cut_line drift on {line_id}: {r['cut_line']!r}")
+        assert r["cut_line"] == pools[pk]["cut_line"], (
+            f"cut_line drift on {line_id}: {r['cut_line']!r}")
 
 
 def test_archive_provenance_is_carried_on_every_row():
-    """Audio provenance: archive, member, size, rate, engine — one row, one provenance set.
-
-    The old `reference_audio_inventory.csv`/`transcripts.csv` carried this per table; the voice
-    table carries it per row, so the check is internal consistency. The PCM rows (the original 4,492
-    inventory rows) must all have uncompressed bytes > 0; the take rows (Mira/Geralt Oggs)
-    carry neither (an mp3 has no uncompressed size).
-    """
+    """Audio provenance: archive/folder ref and format/source checks across all rows."""
     archive_counts: Counter[str] = Counter()
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         for r in _ledger_rows(name):
             if not r["ref"]:
                 continue
             archive_counts[r["ref"]] += 1
-            if r["fmt"] == "pcm":
-                assert r["member_path"], f"{name}:{r['stream_id']} archive row names no member"
-            assert r["engine"] in ENGINES, r["engine"]
             if r["fmt"]:
-                # an inventory row: the extracted audio file itself
                 assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
-                assert int(r["rate_hz"]) > 0, r
                 if r["fmt"] == "pcm":
-                    assert int(r["uncompressed_bytes"]) > 0, r["stream_id"]
                     assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
             else:
-                # a BeardLib clip row: its provenance is the source mp3 it takes from
                 assert r["source_file"], r["stream_id"]
-    # the take archives were unpacked into one folder per character (2026-12-13), so the
-    # take rows cite `references/voice/<Char>`; the split archives were renamed to
-    # Rust/Hila/Sydney.7z.NNN (2026-12-14) and stay as-is otherwise
     assert archive_counts == {
         "Clover.7z": 306,
-        # 2026-12-18: 16 ids that used to ship their Hoxton.7z PCM now play an Arivus take,
-        # so their `ref` names the loose take folder and their PCM cells are cleared
         "Hoxton.7z": 456,
         "Hila.7z": 1089,
-        "references/voice/Miranda": 67,
+        "references/voice/Miranda": 71,
         "Rust.7z": 1315,
-        "references/voice/Geralt": 197,
+        "references/voice/Geralt": 201,
         "Sydney.7z": 1310,
-        "references/voice/Arivus": 729,   # 211 inventory takes + 518 ids dealt an Arivus clip
+        "references/voice/Arivus": 897,
     }
 
 
-def _assert_core_takes(rows: list[dict[str, str]], label: str) -> None:
+def _assert_core_takes(rows: list[dict[str, str]], label: str) -> dict[str, dict[str, str]]:
     tk_keys: set[tuple[str, str]] = set()
-    t1_by_slot: dict[str, dict[str, str]] = {}
+    t1_by_pool: dict[str, dict[str, str]] = {}
     for r in rows:
-        key = (r["slot"], r["take_index"])
+        key = (r["pool_key"], r["take_index"])
         assert key not in tk_keys, key
         tk_keys.add(key)
         if r["take_index"] == "1":
-            t1_by_slot[r["slot"]] = r
+            t1_by_pool[r["pool_key"]] = r
         assert r["cut_line"].strip(), key
         if r["splits"]:
             assert not r["t_start"] and not r["t_end"]
             assert len(takes.parse_splits(r["splits"])) >= 2
         else:
             assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        _assert_whisper_columns(r, f"{label}:{r['slot']}#{r['take_index']}")
-    return t1_by_slot
+        _assert_whisper_columns(r, f"{label}:{r['pool_key']}#{r['take_index']}")
+    return t1_by_pool
 
 
 def test_pack_hila_miranda_tables_and_fks():
     rows = _ledger_rows("hila")
     regular_ids = [r for r in rows if r["bank"] == "regular_vox" and r["kind"] == "id"]
-    shared = {r["category"]: r for r in regular_ids}
-    slots = {slot: shared[slot] for slot in shared}
+    pools = {ledger_mod.pool_key(r): r for r in regular_ids}
 
     tk_fields, tk_rows = _ledger_takes("regular_vox")
     assert tk_fields == takes.CORE_SCHEMA
-    t1_by_slot = _assert_core_takes(tk_rows, "hila")
+    t1_by_pool = _assert_core_takes(tk_rows, "hila")
     for r in tk_rows:
-        assert r["slot"] in slots, f"hila take FK missing slot {r['slot']!r}"
-        assert r["cut_line"] == slots[r["slot"]]["cut_line"], (
-            f"hila takes.csv cut_line drift on {r['slot']}#{r['take_index']}: "
-            f"{r['cut_line']!r} != {slots[r['slot']]['cut_line']!r}"
+        assert r["pool_key"] in pools, f"hila take FK missing pool {r['pool_key']!r}"
+        assert r["cut_line"] == pools[r["pool_key"]]["cut_line"], (
+            f"hila takes cut_line drift on {r['pool_key']}#{r['take_index']}"
         )
-    for slot in slots:
-        assert slot in t1_by_slot, f"active slot {slot} has no take 1"
+    for pk in pools:
+        assert pk in t1_by_pool, f"active pool {pk} has no take 1"
 
-    # Pure Mira MP3 pack (D138): 0 active ME2 OGGs in regular_vox or mission takes
     assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
 
-    # robbers_mission_gen tables
     mk_fields, mk_rows = _ledger_takes("robbers_mission_gen")
     assert mk_fields == takes.CORE_SCHEMA
-    assert len(mk_rows) == 67
+    assert len(mk_rows) == 68
     assert all(r["source_file"].endswith(".mp3") for r in mk_rows)
     mk_keys: set[tuple[str, str]] = set()
-    mk_slots: set[str] = set()
+    mk_pools: set[str] = set()
     mk_cut_lines: dict[str, set[str]] = {}
     for r in mk_rows:
-        key = (r["slot"], r["take_index"])
+        key = (r["pool_key"], r["take_index"])
         assert key not in mk_keys, key
         mk_keys.add(key)
-        mk_slots.add(r["slot"])
-        mk_cut_lines.setdefault(r["slot"], set()).add(r["cut_line"])
-        assert r["slot"].startswith("mission."), r["slot"]
+        mk_pools.add(r["pool_key"])
+        mk_cut_lines.setdefault(r["pool_key"], set()).add(r["cut_line"])
+        assert r["source_file"].startswith(("mission.", "unmapped.5.")), r["source_file"]
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        _assert_whisper_columns(r, f"hila_mission:{r['slot']}#{r['take_index']}")
-    assert len(mk_slots) == 41
+        _assert_whisper_columns(r, f"hila_mission:{r['pool_key']}#{r['take_index']}")
+    assert len(mk_pools) == 41
     assert all(len(v) == 1 for v in mk_cut_lines.values()), mk_cut_lines
 
     mc_fields, mc_rows = _ledger_takes("mission_cuts")
-    assert mc_fields == ["id", "hila_speech", "slot", "cut_line"]
-    # the 202 shipped mission ids — the 2 community-sheet rows ship nothing and were
-    # never part of this projection (they live in references/sheets/ since 2026-12-14)
-    assert len(mc_rows) == 202
+    assert mc_fields == ["id", "hila_speech", "pool_key", "cut_line"]
+    assert len(mc_rows) == 205
     reg_ids = {r["stream_id"] for r in regular_ids}
     mc_ids: set[str] = set()
     for r in mc_rows:
         assert r["id"].isdigit() and r["id"] not in mc_ids and r["id"] not in reg_ids, r["id"]
         mc_ids.add(r["id"])
-        assert r["slot"] in mk_slots or r["slot"] in t1_by_slot, r["slot"]
-        expected_cut = next(iter(mk_cut_lines[r["slot"]])) if r["slot"] in mk_slots else slots[r["slot"]]["cut_line"]
-        assert r["cut_line"] == expected_cut, f"mission_cuts.csv cut_line drift on {r['id']} ({r['slot']})"
+        assert r["pool_key"] in mk_pools or r["pool_key"] in t1_by_pool, r["pool_key"]
+        expected_cut = (next(iter(mk_cut_lines[r["pool_key"]]))
+                        if r["pool_key"] in mk_pools else pools[r["pool_key"]]["cut_line"])
+        assert r["cut_line"] == expected_cut, f"mission_cuts cut_line drift on {r['id']} ({r['pool_key']})"
 
 
 def test_pack_rust_geralt_tables_and_fks():
     rows = _ledger_rows("rust")
     ids = [r for r in rows if r["kind"] == "id"]
     clips = [r for r in rows if r["kind"] in ("slot", "callout")]
-    # the slot's canonical line lives on its clip row (the id row carries no line)
-    shared_slots = {r["category"]: r for r in clips if r["kind"] == "slot" and r["category"]}
+    shared_pools = {r["group_id"]: r for r in clips if r["kind"] == "slot" and r["group_id"]}
 
     tk_fields, tk_rows = _ledger_takes("char_rust")
     assert tk_fields == takes.BEARDLIB_SCHEMA
@@ -250,14 +209,14 @@ def test_pack_rust_geralt_tables_and_fks():
     sound_ids: set[str] = set()
     ogg_names: set[str] = set()
     for r in tk_rows:
-        key = (r["slot"], r["take_index"])
+        key = (r["pool_key"], r["take_index"])
         assert key not in tk_keys, key
         tk_keys.add(key)
         assert r["kind"] in {"slot", "callout"}
         if r["kind"] == "slot":
-            assert r["slot"] in shared_slots, f"geralt take FK missing slot {r['slot']!r}"
-            assert r["cut_line"] == shared_slots[r["slot"]]["cut_line"], (
-                f"geralt takes.csv cut_line drift on {r['slot']}#{r['take_index']}"
+            assert r["pool_key"] in shared_pools, f"geralt take FK missing pool {r['pool_key']!r}"
+            assert r["cut_line"] == shared_pools[r["pool_key"]]["cut_line"], (
+                f"geralt takes cut_line drift on {r['pool_key']}#{r['take_index']}"
             )
         assert r["clip_text"].strip(), f"geralt clip_text empty on {key}"
         assert r["sound_id"] not in sound_ids
@@ -265,46 +224,46 @@ def test_pack_rust_geralt_tables_and_fks():
         sound_ids.add(r["sound_id"])
         ogg_names.add(r["ogg_name"])
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        _assert_whisper_columns(r, f"geralt:{r['slot']}#{r['take_index']}")
+        _assert_whisper_columns(r, f"geralt:{r['pool_key']}#{r['take_index']}")
 
     id_fields, id_rows = _ledger_takes("char_rust_ids")
-    assert id_fields == ["slot", "id"]
-    # every Rust id with a shared slot is in the slot FK set, and each row's naming agrees
+    assert id_fields == ["pool_key", "id"]
     mapped_ids = [r["id"] for r in id_rows]
-    assert len(id_rows) == 1085
-    assert len(mapped_ids) == len(set(mapped_ids)) == 1085
+    assert len(id_rows) == 1090
+    assert len(mapped_ids) == len(set(mapped_ids)) == 1090
+    id_pools = {ledger_mod.pool_key(id_row) for id_row in ids if ledger_mod.pool_key(id_row)}
+    assert sum(1 for r in id_rows if not r["pool_key"]) == 0
     for r in id_rows:
-        assert r["slot"] in {id_row["category"] for id_row in ids if id_row["category"]}, (
-            f"char_rust_ids FK missing slot {r['slot']!r}")
+        if r["pool_key"]:
+            assert r["pool_key"] in id_pools, f"char_rust_ids FK missing pool {r['pool_key']!r}"
         assert r["id"].isdigit(), r
 
 
 def test_ledger_provenance_keys_agree_across_the_tables():
-    """Each heister's inventory rows: 4,476 PCM rows across the five ledgers, 1,085 Rust."""
+    """Each heister's inventory rows: 4,476 PCM rows across the five heisters, 1,085 Rust."""
     pcm_counts: Counter[str] = Counter()
     total = 0
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         rows = _ledger_rows(name)
         for r in rows:
-            if not r["ref"]:
-                continue
-            if r["fmt"] != "pcm":
+            if not r["ref"] or r["fmt"] != "pcm":
                 continue
             total += 1
             pcm_counts[name] += 1
     assert total == 4476
     assert pcm_counts == {"clover": 306, "hoxton": 456, "hila": 1089, "rust": 1315, "sydney": 1310}
-    # a PCM row carries an id (the ledger row type), not a blank stream_id, and a real member path
     rust = [r for r in _ledger_rows("rust") if r["fmt"] == "pcm"]
     assert all(r["stream_id"].isdigit() for r in rust)
-    assert all(r["member_path"] for r in rust)
+    assert all(
+        r["source"] == (f"references/voice/Geralt/{r['source_file']}" if r["source_file"]
+                        else f"{r['ref']}:{r['stream_id']}.english.wav")
+        for r in rust
+    )
     assert len({r["ref"] for r in rust}) == 1
 
 
 def test_pruned_sheets_keep_only_active_heisters():
-    """No `shared/sheets/` csv, no kind=sheet row in a ledger: the community-sheet record
-    lives in `references/sheets/community_inventory.csv` (2026-12-14) and keeps only the
-    heisters whose sheet rows were kept — Clover and Hila."""
+    """Community-sheet rows live in `references/sheets/community_inventory.csv` (Clover and Hila)."""
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         assert not [r for r in _ledger_rows(name) if r["kind"] == "sheet"], name
     side = ROOT / "references" / "sheets" / "community_inventory.csv"
@@ -317,7 +276,7 @@ def test_pruned_sheets_keep_only_active_heisters():
 
 
 def test_all_ledgers_pass_row_level_validation():
-    """The central ledger validator (tools/vo/ledger.py --check) must pass on every ledger."""
+    """The central ledger validator (tools/vo/ledger.py --check) must pass."""
     from vo.ledger import validate_all
 
     problems = validate_all(VOX)

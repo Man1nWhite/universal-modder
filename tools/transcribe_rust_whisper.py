@@ -122,18 +122,16 @@ def load_wav_16k(path: Path) -> tuple[int, int, float, np.ndarray]:
 
 
 def load_character_inventory(character: str) -> list[dict[str, str]]:
-    """The ledger's id rows for ``character``: member paths, folders and ids to transcribe."""
+    """The ledger's id rows for ``character``: bank folders, ids, and WAV filenames to transcribe."""
     import sys
     sys.path[:0] = [str(ROOT / "tools")]
     from vo import ledger as ledger_mod
 
     rows = [r for r in ledger_mod.read_heister(character, VOICES.parent)
-            if r["kind"] == "id" and r["member_path"].strip()]
-    # the archive's folder is the member path's parent (the ledger dropped `archive_folder`)
-    folder = lambda r: r["member_path"].replace("\\", "/").rsplit("/", 1)[0]  # noqa: E731
-    rows.sort(key=lambda r: (folder(r), int(r["stream_id"])))
-    return [{"id": r["stream_id"], "archive_folder": folder(r),
-             "member_path": r["member_path"]} for r in rows]
+            if r["kind"] == "id" and r["fmt"] == "pcm"]
+    rows.sort(key=lambda r: (r["bank"], int(r["stream_id"])))
+    return [{"id": r["stream_id"], "archive_folder": r["bank"],
+             "wav_name": f"{r['stream_id']}.english.wav"} for r in rows]
 
 
 def transcribe_standalone(model, audio16: np.ndarray, beam_size: int, prompt: str) -> tuple[str, float, float]:
@@ -282,15 +280,16 @@ def run_character(model, character: str, wav_dir: Path, checkpoint: Path, beam_s
           flush=True)
 
     if todo_inv:
+        wav_by_name = {p.name: p for p in sorted(wav_dir.rglob("*.wav"))}
         loaded: list[dict] = []
         for r in todo_inv:
-            wav_path = wav_dir / r["member_path"]
-            if not wav_path.is_file():
-                raise SystemExit(f"missing extracted WAV: {wav_path}")
+            wav_path = wav_by_name.get(r["wav_name"])
+            if wav_path is None or not wav_path.is_file():
+                raise SystemExit(f"missing extracted WAV {r['wav_name']!r} in {wav_dir}")
             sr, ch, dur, audio16 = load_wav_16k(wav_path)
             loaded.append({
                 "key": f"{r['archive_folder']}:{r['id']}",
-                "inv": r,
+                "inv": {**r, "rel_path": wav_path.relative_to(wav_dir).as_posix()},
                 "sr": sr,
                 "ch": ch,
                 "dur": dur,
@@ -329,7 +328,7 @@ def run_character(model, character: str, wav_dir: Path, checkpoint: Path, beam_s
             return {
                 "source_archive": archive_name,
                 "bank": r["archive_folder"],
-                "source_file": r["member_path"],
+                "source_file": r["rel_path"],
                 "id": r["id"],
                 "fmt": "pcm",
                 "rate_hz": str(item["sr"]),
