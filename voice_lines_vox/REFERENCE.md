@@ -78,7 +78,8 @@ slot pools; D179 re-keyed the table onto 86/86 cut pools.
 The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the civilians
 in check.") route through `g27` (`civ.watch` / `mira_civ_watch`), separated from `g26` (`mira_civ_ties`).
 `Geralt_VO_over_Rust`: 201 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
-across 98 groups — 66 slot groups (142 takes, including `cop.kneel`, `cop.drop.{1,2}` under `l01x_sin`, `drop.body.1` under `s13`, and `unmapped.{1..4}`) + 31 direct callout groups
+across 98 groups — 66 slot groups (142 takes, including the `cop.kneel` and `cop.drop` takes
+under `l01x_sin`, the body-drop take under `s13`, and four more wired in D178) + 31 direct callout groups
 (`callout.*`, `mission.*`, `call_teammate.hila`) + 1 `mission.swat_van` — with 177 voiced + 112 silenced event redirects on `prefix="rb16"`.
 The `cop.kneel` take reuses the existing `cop.hands` surrender recording (`Сдавайся или пристрелю!`)
 for `l02x_sin` only (D174 dropped `l02x_plu`, which exists in no shipped bank); no separate kneel recording was added. All 188 active MP3s in the
@@ -179,9 +180,9 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
   via BeardLib `<Sounds>` event redirects on `prefix="rb16"` (D99).
 - **F4.** The Miranda pack was heard in game and works (2026-11-25, user report). The Geralt pack
   has NOT been heard in game yet. Nothing here is in-game-verified beyond the Miranda pack.
-- **F5.** Hila's bank carries 27 Wwise Vorbis ids (fmt tag `0xFFFF`, flagged `vorbis=true` on
-  Hila's rows) — none of them decodable with the ADPCM codec; a dedicated-bank ADPCM pack
-  must filter Vorbis out the same way.
+- **F5.** Hila's bank carries 27 Wwise Vorbis ids (fmt tag `0xFFFF`, flagged by the
+  `fallback (Vorbis hybrid; no ADPCM .stream)` state on Hila's rows) — none of them decodable
+  with the ADPCM codec; a dedicated-bank ADPCM pack must filter Vorbis out the same way.
 
 **Coverage (as at 2026-12-09).**
 
@@ -203,12 +204,13 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,762 rows over 31 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **6,762 rows over 23 columns**, every kept
 heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
 and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
-`vo.stream` takes the ids, the vanilla/Vorbis flags, and each id's source take; `vo.beardlib` takes
-Rust's clip rows (`sound_id`/`group_id`/`ogg_name`/`prefix`/`event_ids`). Nothing reads a separate
-takes or cuts table: every take, trim, and source lives on the row that deals it.
+`vo.stream` takes the ids, the hybrid-fallback rows, and each id's source take; `vo.beardlib`
+takes Rust's clip rows (`prefix`/`group_id`/`event_ids`; the BeardLib `<sound>` and Ogg names
+derive from `group_id` + `take_index`). Nothing reads a separate takes or cuts table: every take,
+trim, and source lives on the row that deals it.
 
 The 15 bookkeeping columns retired in D176 (`notes`, `takes_note`, `whisper_note`,
 `whisper_draft_note`, `verdict`, `review`, `left_vanilla`, `overlap_with_original`, `n_ids`,
@@ -217,6 +219,12 @@ bookkeeping/redundant columns retired after it (`key`, `category`, `intent`, `st
 `engine`, `rate_hz`, `uncompressed_bytes`, `member_path`) are all gone from the table; shipping
 route is implied directly by `state` (`ledger.route_of`), and rows group by `group_id` or
 `cut_line` (falling back to `event_ids`) — `ledger.pool_key`, never the removed slot mapping.
+The 8 columns retired by the schema consolidation (D180) are each a pure function of the 23 that
+remain: `whisper_line` merged into `en` (identical on every row where it was set), and `line`,
+`vorbis`, `sound_id`, `ogg_name`, `duration_s`, `fmt`, and `source` became `vo.ledger` helpers
+(`line_of`, `is_vorbis`, `sound_id_of`, `ogg_name_of`, `beardlib_names`, `duration_of`,
+`source_of`) computed at read time — the shipped-pack tests pin the derived names against the
+tracked bytes, so nothing else may drift.
 
 | heister | rows | banks |
 |---|---|---|
@@ -229,27 +237,27 @@ route is implied directly by `state` (`ledger.route_of`), and rows group by `gro
 The 1,379 community-sheet rows are not here: they live in
 `references/sheets/community_inventory.csv` (2026-12-14).
 
-**Columns, in file order** (identity, the words, shipping, provenance, files and numbers, then the
-derived source locator):
+**Columns, in file order** (identity, the words, shipping, provenance, then files and numbers):
 
 - **identity** — `heister` (`Clover`/`Hila`/`Hoxton`/`Rust`/`Sydney`), `kind` (`id`, `slot`, or
   `callout`), `bank` (the real `soundbanks/streamed/<bank>/` folder — the archive a row came from
   lives in `ref`, never in `bank`), `stream_id` (blank on a take row).
-- **the words** — `line` (the words that play), `en` (the English reading), `pack_line` (the line
+- **the words** — `en` (the English reading: the edited ASR draft, else the curated line — the
+  column `whisper_line` merged into), `pack_line` (the line
   the pack plays: Hila the assigned take's `clip_text`, Rust the pool's **Russian** lines joined by
-  ` | `), `cut_line` (the curated reference line), `whisper_line` (the edited ASR draft),
+  ` | `), `cut_line` (the curated reference line),
   `community_line` (the community sheet's wording), `clip_text` (the take's own text),
   `whisper_transcript` (what the ASR heard verbatim).
 - **event intent** — `intent_gloss` is derived from the reference sheet used by the intent audit, preserving each event name. `[not in reference sheet]` means no gloss is available; this cell does not verify an ID-event relationship.
 - **shipping** — `state` (implies route `stream`, `beardlib`, `hybrid`, or blank via
-  `ledger.route_of`), `event_ids` (recorded event claims), `prefix`/`sound_id`/`group_id`/`ogg_name` (the BeardLib names: which heister
-  switch, which Ogg, which group; blank on a pure `.stream` row), `take_index`, `vorbis`
-  (`true`/`false` on every row).
-- **provenance** — `ref` (the archive or loose take folder), `fmt` (`pcm` or `mp3`).
-- **files and numbers** — `source_file`, `t_start`/`t_end`, `duration_s`, `avg_logprob`,
-  `no_speech_prob`, `audio_duration_s`.
-- **derived** — `line`, `en`, `source`, and `intent_gloss` are computed from the row by `tools/build_voices_db.py`;
-  `--check` fails on a stale cell, so nobody types them. Glosses come from the reference sheet directly (the same source as the audit), not by joining the audit IDs: the audit uses the table’s `event_ids` claims, which do not by themselves prove an event-to-ID link.
+  `ledger.route_of`), `event_ids` (recorded event claims), `prefix`/`group_id` (the BeardLib
+  binding: which heister switch, which take group; blank on a pure `.stream` row), `take_index`.
+- **provenance** — `ref` (the archive `.7z` of extracted `pcm` members, or the loose `mp3` take
+  folder; the format is the ref's shape, not its own cell).
+- **files and numbers** — `source_file`, `t_start`/`t_end`, `avg_logprob`,
+  `no_speech_prob`, `audio_duration_s` (the untrimmed member length).
+- **derived** — `intent_gloss` is computed from the row by `tools/build_voices_db.py`;
+  `--check` fails on a stale cell, so nobody types it. Glosses come from the reference sheet directly (the same source as the audit), not by joining the audit IDs: the audit uses the table’s `event_ids` claims, which do not by themselves prove an event-to-ID link. Everything else the slimmed schema no longer stores is computed at read time by `vo.ledger` helpers: `line_of` (the words that play: `pack_line`/`clip_text` when the row plays, else `en`), `is_vorbis` (the hybrid-fallback rows), `sound_id_of`/`ogg_name_of`/`beardlib_names` (the BeardLib `<sound>` and Ogg names: `group_id` + `_<take_index>` when a pool holds several takes, bare when it holds one recording — the pinned `geralt_mission_swat_van` singleton keeps its index to match the shipped pack), `duration_of` (`t_end - t_start`), and `source_of`.
 
 **`kind`** — `id` (a numeric voice-line id) or `slot`/`callout` (a row without one). Rust's rows are
 BeardLib take groups; Hoxton's 289 are retained source-take inventory supporting the stream-id
@@ -267,7 +275,7 @@ assignments; Hila's 67 mission rows are the source takes for her mission ids.
 | `mapped, no take (vanilla audio)` | 161 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
 | `reference bank (no pack)` | 1,616 | — | Clover and Sydney |
 
-**`source`** is the one file a row's audio comes from: its take
+**`source`** (`ledger.source_of`) is the one file a row's audio comes from: its take
 (`references/voice/<Char>/<name>.mp3`), else its extracted archive member
 (`<archive>.7z:<id>.english.wav`), else blank (`342` unvoiced Hoxton regular ids and `4` unvoiced Rust `r03x_sin` ids have neither).
 
@@ -293,8 +301,11 @@ the direct takes supply the canonical route. `199619767` retains `p08|p09`, `238
 **Take windows.** A take row states its `source_file` and trim (`t_start`/`t_end`); a BeardLib id
 row joins its group's takes into `;`-joined windows. The per-id deal is round-robin in the stream
 manifest's id order (ids ordered lexically by decimal string). Take files are named
-`<slot>.<take_index>.<text>.<ext>`; files no row cites use `unmapped.<number>.<text>.<ext>`.
-Filename slugs omit Windows-reserved punctuation while `clip_text` retains the reading verbatim.
+`<slug>.<take>.<ext>` (D181): `slug` is `clip_text` run through `ledger.slugify` (lowercase,
+whitespace to `-`, punctuation dropped, native script kept) and `<take>` numbers that line's
+recordings 1..N within the folder — `move.this_way.1.Следуй-за-мной.mp3` is now
+`следуй-за-мной.1.mp3`. `clip_text` retains the reading verbatim; the name is derived from it,
+and `tests/test_voice_files.py` pins the derivation and the numbering.
 
 Rows are ordered heister (`Clover`, `Hila`, `Hoxton`, `Rust`, `Sydney`), then bank, then kind (`id`,
 `slot`, `callout`), then the numeric id (or pool and take index). The file is UTF-8, LF, no BOM,

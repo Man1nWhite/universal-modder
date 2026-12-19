@@ -9,11 +9,15 @@ are not takes and stay archived.
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 VOICE = ROOT / "references" / "voice"
+sys.path[:0] = [str(ROOT / "tools")]
+
+from vo import ledger  # noqa: E402
 
 #: heister -> the character folder its take sources live in
 FOLDERS = {
@@ -55,5 +59,31 @@ def test_take_rows_cite_the_folder_not_a_deleted_archive():
     for heister, folder in FOLDERS.items():
         want = f"references/voice/{folder}"
         for r in _rows(heister):
-            if r["fmt"] == "mp3":
+            if r["ref"] and not r["ref"].endswith(".7z"):
                 assert r["ref"] == want, (heister, r["stream_id"], r["ref"])
+
+
+def test_take_file_names_derive_from_the_line_and_take_number():
+    """D181: a take file is named `<slug>.<take>.<ext>` — `ledger.slugify(clip_text)` and
+    the k-th recording of that line in its folder. Nothing else lives in the name (the old
+    `<slot>.<take_index>.<text>` slots were session labels no row carries), and the take
+    numbers run 1..N per slug so the name cannot drift out of the table again."""
+    for heister, folder in FOLDERS.items():
+        cited: dict[str, set[str]] = {}
+        for r in _rows(heister):
+            if r["source_file"]:
+                cited.setdefault(r["source_file"], set())
+                if r["clip_text"].strip():
+                    cited[r["source_file"]].add(ledger.slugify(r["clip_text"]))
+        by_slug: dict[str, list[int]] = {}
+        for p in (VOICE / folder).iterdir():
+            if not p.is_file():
+                continue
+            slug, sep, take = p.stem.rpartition(".")
+            assert sep and slug and take.isdigit(), p.name
+            want = cited.get(p.name, set())
+            if want:
+                assert want == {slug}, (p.name, sorted(want))
+            by_slug.setdefault(slug, []).append(int(take))
+        for slug, nums in by_slug.items():
+            assert sorted(nums) == list(range(1, len(nums) + 1)), (folder, slug, sorted(nums))

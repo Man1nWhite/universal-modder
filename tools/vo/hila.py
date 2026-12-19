@@ -141,7 +141,7 @@ def load_cuts():
 
     This reads the `regular_vox` id rows and projects the columns the fits and tests need:
     `id`, `pool_key`, `event_ids`, `hila_speech` (`community_line`), `cut_line`,
-    `words`, and `vorbis`.
+    `words`, and `vorbis` (derived from `state`: the hybrid-fallback rows).
     """
     rows = ledger.rows_of(CONFIG)
     out = []
@@ -155,7 +155,7 @@ def load_cuts():
             "event_ids": r["event_ids"],
             "cut_line": r["cut_line"],
             "words": str(len(r["cut_line"].split())),
-            "vorbis": r["vorbis"],
+            "vorbis": "true" if ledger.is_vorbis(r) else "false",
         })
     return out
 

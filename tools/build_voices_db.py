@@ -2,18 +2,16 @@
 """Keep the derived cells of `voice_lines_vox/voices.csv` honest (D164).
 
 `voices.csv` is the one voice table: `tools/vo/ledger.py` owns the schema and the builders read
-it directly. Four of its columns are *derived* — nobody types them, this tool recomputes them
-from the row itself:
+it directly. One column is *derived* — nobody types it, this tool recomputes it from the row
+itself:
 
-* **`line`** — the words that play: the pack's line when the row ships or is recorded, else the
-  English reading;
-* **`en`** — the English reading of the row's own audio (the edited ASR draft, else the cut line);
-* **`intent_gloss`** — reference-sheet glosses for each event;
-* **`source`** — the one file the row's audio comes from (`references/voice/<Char>/<file>` or
-  `<archive>.7z:<id>.english.wav`).
+* **`intent_gloss`** — reference-sheet glosses for each event named in `event_ids`.
 
 Everything else in the file is typed by hand or by the tool that filled it; this tool never
-touches those cells, never reorders rows and never drops one.
+touches those cells, never reorders rows and never drops one. What the schema no longer stores
+is a pure function of these columns: `vo.ledger.line_of` / `is_vorbis` / `duration_of` /
+`sound_id_of` / `ogg_name_of` / `beardlib_names` / `source_of` derive the words that play, the
+Vorbis flag, the trim length, the BeardLib names, and the source locator at read time.
 
     python3 tools/build_voices_db.py            # rewrite the derived cells in place
     python3 tools/build_voices_db.py --check     # exit 1 if a derived cell is stale (CI, `green`)
@@ -32,45 +30,14 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo.ledger import (  # noqa: E402
-    ALL_HEISTERS,
     DERIVED,
     FIELDS,
-    PLAYS_STATES,
-    pool_key,
     read_ledger,
     row_label,
     sheet_events,
     voices_path,
     write_ledger,
 )
-
-
-def _english(row: dict[str, str]) -> str:
-    """The English reading of the row's own audio: the ASR draft, else the curated line."""
-    return row["whisper_line"] or row["cut_line"]
-
-
-def _take_line(row: dict[str, str]) -> str:
-    """The pack's words for the row: its pack line, else the take's own text."""
-    return row["pack_line"] or row["clip_text"]
-
-
-def _source(row: dict[str, str], voice_dir: str) -> str:
-    """The one file the row's audio comes from: its take, else its extracted archive member."""
-    if row["source_file"]:
-        return f"{voice_dir}/{row['source_file']}" if voice_dir else row["source_file"]
-    if row["ref"] and row["stream_id"] and row["fmt"] == "pcm":
-        return f"{row['ref']}:{row['stream_id']}.english.wav"
-    return ""
-
-
-def _sort_key(row: dict[str, str]) -> tuple:
-    """Heister, then bank, then kind, then the numeric id (ids) or pool + take (clips)."""
-    kind_rank = {"id": 0, "slot": 1, "callout": 2}[row["kind"]]
-    if row["kind"] == "id":
-        return (ALL_HEISTERS.index(row["heister"]), row["bank"], kind_rank, int(row["stream_id"]), "")
-    return (ALL_HEISTERS.index(row["heister"]), row["bank"], kind_rank,
-            -1, f"{pool_key(row)}:{int(row['take_index']):03d}")
 
 
 def _intent_gloss(events: str, sheet: dict[str, str]) -> str:
@@ -81,23 +48,11 @@ def _intent_gloss(events: str, sheet: dict[str, str]) -> str:
 
 def refresh(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     """The same rows with the derived cells recomputed — order kept, every other cell untouched."""
-    voice_dir: dict[str, str] = {}
-    for row in rows:
-        if row["source_file"] and row["ref"].startswith("references/voice/"):
-            voice_dir.setdefault(row["heister"], row["ref"])
-
     sheet = sheet_events()
     out: list[dict[str, str]] = []
     for row in rows:
-        english = _english(row)
-        take_line = _take_line(row)
         fresh = dict(row)
-        fresh.update({
-            "line": take_line if row["state"] in PLAYS_STATES and take_line else english,
-            "en": english,
-            "source": _source(row, voice_dir.get(row["heister"], "")),
-            "intent_gloss": _intent_gloss(row["event_ids"], sheet),
-        })
+        fresh.update({"intent_gloss": _intent_gloss(row["event_ids"], sheet)})
         out.append(fresh)
     return out
 

@@ -6,13 +6,15 @@ voice-line id in every bank a pack touches, three questions:
 * **what plays** — the take that id deals (`take_index` + `source_file` + `t_start`/`t_end`),
   or that it stays vanilla (`state`);
 * **how it ships** — `state` (which implies stream, BeardLib, or hybrid Vorbis fallback) plus the
-  BeardLib names (`prefix`, `sound_id`, `group_id`, `ogg_name`) and the `event_ids`
-  the group redirects;
+  BeardLib binding (`prefix`, `group_id`) and the `event_ids` the group redirects;
 * **which clip it is** — `cut_line`, `event_ids`, `group_id`, and for a
   `.stream` id the `source_file` from the takes folder.
 
-`line`, `en`, `source`, and `intent_gloss` are *derived*: `tools/build_voices_db.py` recomputes them (`--check`
-fails on a stale cell), so no one types them by hand.
+`intent_gloss` is *derived*: `tools/build_voices_db.py` recomputes it (`--check` fails on a stale
+cell), so no one types it by hand. Everything the schema no longer stores is a pure function of
+these columns and lives here as a helper: `line_of` (the words that play), `is_vorbis` (the
+hybrid-fallback flag), `duration_of` (the trim length), `sound_id_of`/`ogg_name_of`/
+`beardlib_names` (the BeardLib `<sound>` and Ogg names), and `source_of` (the one audio file).
 
 The five per-heister `big_table_*.csv` files this replaces are deleted (D164). The table is
 deliberately flat and denormalized: the take-level metadata a rig needs (the source wording, its
@@ -30,23 +32,21 @@ from pathlib import Path
 FIELDS = [
     # --- identity: what the row is ---
     "heister", "kind", "bank", "stream_id",
-    # --- the words: what is said (derived readings first, then sources) ---
-    "line", "en", "pack_line", "cut_line", "whisper_line", "community_line", "clip_text",
+    # --- the words: what is said (the merged English reading first, then the sources) ---
+    "en", "pack_line", "cut_line", "community_line", "clip_text",
     "whisper_transcript",
     # --- shipping/binding: where the line goes ---
     "state", "event_ids", "intent_gloss",
-    "prefix", "sound_id", "group_id", "ogg_name", "take_index", "vorbis",
+    "prefix", "group_id", "take_index",
     # --- provenance: where the record came from ---
-    "ref", "fmt",
+    "ref",
     # --- files + numbers: the evidence, deliberately far right ---
-    "source_file", "t_start", "t_end", "duration_s",
+    "source_file", "t_start", "t_end",
     "avg_logprob", "no_speech_prob", "audio_duration_s",
-    # --- the derived source locator ---
-    "source",
 ]
 
 #: the cells `tools/build_voices_db.py` derives; a stale one fails its `--check` (D164)
-DERIVED = ("line", "en", "source", "intent_gloss")
+DERIVED = ("intent_gloss",)
 
 #: the one table's name and the name the pre-D164 per-heister files had
 VOICES_NAME = "voices.csv"
@@ -220,6 +220,105 @@ def route_of(row: dict[str, str]) -> str:
     return SHIPPING_STATES.get(row.get("state", ""), "")
 
 
+#: take pools whose BeardLib names always carry the `_<take_index>` suffix even as a single
+#: recording — a naming choice of the shipped Geralt pack (`voicelines/mission_swat_van_1.ogg`).
+#: The shipped-pack tests pin these names against the tracked bytes, so this set is the one
+#: place a derived name may deviate from the single-take convention, and only to match them.
+INDEXED_SINGLETONS = frozenset({"geralt_mission_swat_van"})
+
+
+def line_of(row: dict[str, str]) -> str:
+    """The words that play: the pack's line when the row ships or is recorded, else `en`."""
+    take_line = (row.get("pack_line") or row.get("clip_text") or "").strip()
+    if row.get("state") in PLAYS_STATES and take_line:
+        return take_line
+    return row.get("en", "")
+
+
+def is_vorbis(row: dict[str, str]) -> bool:
+    """True when the vanilla bank streams the id as Wwise Vorbis (the hybrid fallback rows)."""
+    return route_of(row) == "hybrid"
+
+
+def duration_of(row: dict[str, str]) -> str:
+    """The trimmed seconds the row's take window covers (`t_end - t_start`), 3 decimals."""
+    ts, te = (row.get("t_start") or "").strip(), (row.get("t_end") or "").strip()
+    if not (ts and te):
+        return ""
+    return f"{float(te) - float(ts):.3f}"
+
+
+def slugify(text: str) -> str:
+    """The take-file slug of a line (D181): lowercase, whitespace to `-`, punctuation
+    dropped, native script kept. `move.this_way.1.Следуй-за-мной.mp3` became
+    `следуй-за-мной.1.mp3`: the name is `<slugify(clip_text)>.<take>.<ext>`, so this
+    function is the whole naming rule and `tests/test_voice_files.py` pins it.
+    """
+    out = []
+    for ch in (text or "").strip().lower():
+        if ch.isalnum() or ch == "-":
+            out.append(ch)
+        elif ch.isspace() or ch == "_":
+            out.append("-")
+    slug = re.sub(r"-{2,}", "-", "".join(out)).strip("-")
+    if not slug:
+        raise SystemExit(f"slugify: no slug left of {text!r}")
+    return slug
+
+
+def sound_id_of(row: dict[str, str], pool_takes: int) -> str:
+    """The BeardLib `<sound>` name of the row's take.
+
+    A pool's name is its `group_id`, suffixed `_<take_index>` when the pool holds several
+    takes (or is a pinned `INDEXED_SINGLETONS` pool); a single-recording bark pool drops
+    the index (`geralt_move_follow`, not `geralt_move_follow_1`).
+    """
+    gid, ti = (row.get("group_id") or "").strip(), (row.get("take_index") or "").strip()
+    if not gid or not ti:
+        return ""
+    return f"{gid}_{ti}" if pool_takes > 1 or gid in INDEXED_SINGLETONS else gid
+
+
+def ogg_name_of(sound_id: str) -> str:
+    """The `voicelines/` Ogg name of a take: its sound id without the `geralt_` voice prefix."""
+    return sound_id.removeprefix("geralt_") + ".ogg" if sound_id else ""
+
+
+def beardlib_names(rows: list[dict[str, str]]) -> dict[tuple[str, str, str], tuple[str, str]]:
+    """(heister, group_id, take_index) -> (sound_id, ogg_name) for every named take in `rows`."""
+    takes: dict[tuple[str, str], set[str]] = {}
+    for r in rows:
+        gid, ti = (r.get("group_id") or "").strip(), (r.get("take_index") or "").strip()
+        if gid and ti:
+            takes.setdefault((r.get("heister", ""), gid), set()).add(ti)
+    out: dict[tuple[str, str, str], tuple[str, str]] = {}
+    for r in rows:
+        gid, ti = (r.get("group_id") or "").strip(), (r.get("take_index") or "").strip()
+        if not (gid and ti):
+            continue
+        sid = sound_id_of(r, len(takes[(r.get("heister", ""), gid)]))
+        out[(r.get("heister", ""), gid, ti)] = (sid, ogg_name_of(sid))
+    return out
+
+
+def voice_dirs(rows: list[dict[str, str]]) -> dict[str, str]:
+    """heister -> the `references/voice/<Char>` folder its take files live in."""
+    out: dict[str, str] = {}
+    for r in rows:
+        if (r.get("source_file") or "") and (r.get("ref") or "").startswith("references/voice/"):
+            out.setdefault(r.get("heister", ""), r["ref"])
+    return out
+
+
+def source_of(row: dict[str, str], voice_dir: str = "") -> str:
+    """The one file the row's audio comes from: its take, else its extracted archive member."""
+    if row.get("source_file"):
+        return f"{voice_dir}/{row['source_file']}" if voice_dir else row["source_file"]
+    if (row.get("ref") or "").endswith(".7z") and row.get("stream_id"):
+        return f"{row['ref']}:{row['stream_id']}.english.wav"
+    return ""
+
+
 def first(rows: list[dict[str, str]], **match: str) -> dict[str, str] | None:
     for r in rows:
         if all(r.get(k, "") == v for k, v in match.items()):
@@ -278,20 +377,23 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
                 and r["kind"] == "id"]
     out: list[dict[str, str]] = []
     seen: set[tuple[str, str, str]] = set()
+    names = beardlib_names(rows)
     for r in projected:
         pk = pool_key(r)
         kind = r["kind"] if r["kind"] in ("slot", "callout") else "slot"
         if (pk, r["take_index"], kind) in seen:
             continue
         seen.add((pk, r["take_index"], kind))
+        sound_id, ogg_name = names.get(
+            (r["heister"], (r.get("group_id") or "").strip(), r["take_index"]), ("", ""))
         out.append({
             "pool_key": pk, "kind": kind, "take_index": r["take_index"],
             "source_file": r["source_file"], "t_start": r["t_start"],
             "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
-            "clip_text": r["clip_text"], "duration_s": r["duration_s"],
+            "clip_text": r["clip_text"], "duration_s": duration_of(r),
             "whisper_transcript": r["whisper_transcript"], "avg_logprob": r["avg_logprob"],
             "no_speech_prob": r["no_speech_prob"], "prefix": r["prefix"],
-            "sound_id": r["sound_id"], "group_id": r["group_id"], "ogg_name": r["ogg_name"],
+            "sound_id": sound_id, "group_id": r["group_id"], "ogg_name": ogg_name,
             "event_ids": r["event_ids"],
         })
     out.sort(key=lambda r: (r["pool_key"], int(r["take_index"] or 0), r["kind"]))
@@ -320,7 +422,7 @@ def takes_of(rows: list[dict[str, str]], key: str) -> list[dict[str, str]]:
             "splits": r.get("splits", ""),
             "cut_line": r.get("cut_line", ""),
             "clip_text": r.get("clip_text", ""),
-            "duration_s": r.get("duration_s", ""),
+            "duration_s": duration_of(r),
             "whisper_transcript": r.get("whisper_transcript", ""),
         })
     out.sort(key=lambda t: int(t["take_index"]))
@@ -402,12 +504,7 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             if sid:
                 errs.append(f"{where}: kind={kind} must not have stream_id")
 
-        # booleans
-        v = r.get("vorbis", "")
-        if v and v not in VALID_BOOL:
-            errs.append(f"{where}: vorbis must be true/false, got {v!r}")
-
-        # take_index
+        # booleans and take_index
         ti = r.get("take_index", "")
         if ti and (not ti.isdigit() or int(ti) < 1):
             errs.append(f"{where}: take_index must be a positive integer, got {ti!r}")
@@ -446,15 +543,15 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
             if not r.get("pack_line"):
                 errs.append(f"{where}: shipped id row must have pack_line")
             if state == "shipped (BeardLib)":
-                for col in ("prefix", "sound_id", "group_id", "ogg_name"):
+                for col in ("prefix", "group_id"):
                     if not r.get(col):
                         errs.append(f"{where}: BeardLib shipped id must have {col}")
             elif state == "fallback (Vorbis hybrid; no ADPCM .stream)":
-                if not r.get("group_id") or r.get("vorbis") != "true":
-                    errs.append(f"{where}: hybrid fallback id must have group_id and vorbis=true")
+                if not r.get("group_id"):
+                    errs.append(f"{where}: hybrid fallback id must have group_id")
 
         # numeric fields (when present)
-        for col in ("duration_s", "avg_logprob", "no_speech_prob", "audio_duration_s"):
+        for col in ("avg_logprob", "no_speech_prob", "audio_duration_s"):
             val = r.get(col, "")
             if val and not _is_float(val):
                 errs.append(f"{where}: {col} must be numeric, got {val!r}")

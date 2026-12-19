@@ -138,7 +138,7 @@ def test_a_unit_event_names_its_unit_in_both_packs():
         unit, words = UNIT_EVENTS[sev]
         line = r["pack_line"].lower()
         if not any(w in line for w in words):
-            wrong.append((r["heister"], unit, r["ogg_name"] or r["stream_id"], r["pack_line"][:44]))
+            wrong.append((r["heister"], unit, r["stream_id"] or r["group_id"], r["pack_line"][:44]))
     sarcasm = {
         ("dozer", "Изда жирному!"),
         ("dozer", "Fat ass is down!"),

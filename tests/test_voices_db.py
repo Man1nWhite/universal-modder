@@ -1,14 +1,16 @@
 """`voice_lines_vox/voices.csv` is the one voice table, and its derived cells may not drift.
 
 Since D164 the table is the only voice file: one row per (bank, id) or per take, every kept
-heister in one file, carrying the take, the state, the BeardLib names and the words. Three of its
-columns are *derived* (`line`, `en`, `source`) — `tools/build_voices_db.py` recomputes them from
-the row itself. These tests pin what keeps it readable and honest:
+heister in one file, carrying the take, the state, the BeardLib binding and the words. One of
+its columns is *derived* (`intent_gloss`) — `tools/build_voices_db.py` recomputes it from the
+row itself — and everything the slimmed schema no longer stores (the words that play, the
+Vorbis flag, the BeardLib names, the trim length, the source locator) is a pure function of
+these columns via `vo.ledger` helpers. These tests pin what keeps it readable and honest:
 
 * the derived cells are exactly what the generator computes, and the `--check` gate agrees;
 * it covers every row once, with the per-heister counts the packs carry;
 * every `state` maps cleanly to a shipping route via `ledger.route_of`;
-* `line`/`en` are never blank and `source` names one file.
+* `en` is never blank and `ledger.source_of` names one file.
 """
 from __future__ import annotations
 
@@ -31,9 +33,12 @@ from vo.ledger import (  # noqa: E402
     PLAYS_STATES,
     SHIPPING_STATES,
     VALID_STATES,
+    line_of,
     pool_key,
     route_of,
     row_label,
+    source_of,
+    voice_dirs,
 )
 
 #: the per-heister row counts the table holds (id / slot / callout)
@@ -110,24 +115,24 @@ def test_states_and_routes_are_closed_and_consistent():
 def test_the_columns_are_the_schema_and_the_words_are_never_missing():
     rows = _rows()
     assert tuple(rows[0]) == tuple(FIELDS), "the header is not the schema's column list"
-    assert len(FIELDS) == 31
+    assert len(FIELDS) == 23
     for row in rows:
-        assert row["line"].strip(), f"{row_label(row)} says nothing"
+        assert line_of(row).strip(), f"{row_label(row)} says nothing"
         assert row["en"].strip(), f"{row_label(row)} has no English reading"
         assert any("\n" in value for value in row.values()) is False, row_label(row)
 
 
 def test_the_words_that_play_follow_the_state():
-    """`line` is the pack's words when the row ships and the English reading when it does not."""
+    """`line_of` is the pack's words when the row ships and the English reading when it does not."""
     ships = 0
     for row in _rows():
         if row["kind"] != "id":
             continue
         if row["state"] in PLAYS_STATES:
             ships += 1
-            assert row["line"] == (row["pack_line"] or row["clip_text"]), row_label(row)
+            assert line_of(row) == (row["pack_line"] or row["clip_text"]), row_label(row)
         else:
-            assert row["line"] == row["en"], row_label(row)
+            assert line_of(row) == row["en"], row_label(row)
     assert ships == 3875, "the ids that play their own words"
 
 
@@ -141,9 +146,10 @@ def test_computer_done_rows_keep_recorded_id_events():
 
 def test_source_names_the_one_file_the_row_comes_from():
     rows = _rows()
+    dirs = voice_dirs(rows)
     by_heister = Counter()
     for row in rows:
-        source = row["source"]
+        source = source_of(row, dirs.get(row["heister"], ""))
         if not source:
             by_heister[row["heister"]] += 1
             continue
@@ -154,39 +160,42 @@ def test_source_names_the_one_file_the_row_comes_from():
             archive, _, member = source.partition(":")
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
     assert by_heister == {"Hoxton": 342, "Rust": 4}
-    assert sum(1 for r in rows if r["source"].startswith("references/voice/")) == 4435
+    assert sum(1 for r in rows
+               if source_of(r, dirs.get(r["heister"], "")).startswith("references/voice/")) == 4435
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():
     """Spot checks: one row per pack route, plus the reference banks and the unvoiced id."""
     rows = _rows()
+    dirs = voice_dirs(rows)
     by_id = {(r["heister"], r["stream_id"]): r for r in rows if r["kind"] == "id"}
     hila = by_id[("Hila", "712675")]
     assert (hila["heister"], hila["state"], route_of(hila)) == (
         "Hila", "shipped (.stream)", "stream")
-    assert hila["line"] == "I need backup!"
-    assert hila["source"] == "references/voice/Miranda/downed.need_help.1.I-need-backup.mp3"
+    assert line_of(hila) == "I need backup!"
+    assert source_of(hila, dirs["Hila"]) == \
+        "references/voice/Miranda/i-need-backup.1.mp3"
     arivus = by_id[("Hoxton", "102707996")]
-    assert (arivus["bank"], arivus["state"], arivus["source"]) == (
+    assert (arivus["bank"], arivus["state"], source_of(arivus, dirs["Hoxton"])) == (
         "robbers_mission_gen", "shipped (.stream, mission bank)",
-        "references/voice/Arivus/mark.turret.1.Вражеская-турель.mp3")
+        "references/voice/Arivus/вражеская-турель.1.mp3")
     rust = by_id[("Rust", "88797")]
     assert (rust["state"], route_of(rust), rust["group_id"]) == (
         "shipped (BeardLib)", "beardlib", "geralt_mask_go")
-    assert rust["line"].startswith("Очередной контракт.") and rust["en"] == "Let's fucking do this."
+    assert line_of(rust).startswith("Очередной контракт.") and rust["en"] == "Let's fucking do this."
     sydney = by_id[("Sydney", "92286")]
     assert (sydney["heister"], sydney["state"], route_of(sydney)) == (
         "Sydney", "reference bank (no pack)", "")
-    assert sydney["source"] == "Sydney.7z:92286.english.wav"
+    assert source_of(sydney) == "Sydney.7z:92286.english.wav"
     clover = by_id[("Clover", "87311280")]
-    assert clover["line"].strip(), clover["line"]
+    assert line_of(clover).strip(), line_of(clover)
     vanilla = by_id[("Hoxton", "118168214")]
-    assert (vanilla["state"], vanilla["source"]) == ("left vanilla (unwritten)", "")
+    assert (vanilla["state"], source_of(vanilla)) == ("left vanilla (unwritten)", "")
     take = next(r for r in rows
                 if r["heister"] == "Rust" and r["bank"] == "char_rust"
                 and r["kind"] == "slot" and r["group_id"] == "geralt_mask_go"
                 and r["take_index"] == "2")
-    assert (take["kind"], take["line"]) == ("slot", "Бойня сама себя не устроит.")
+    assert (take["kind"], line_of(take)) == ("slot", "Бойня сама себя не устроит.")
 
 
 def test_intent_glosses_use_id_events_only():

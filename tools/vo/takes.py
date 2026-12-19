@@ -15,6 +15,7 @@ import csv
 from pathlib import Path
 
 from . import ledger as ledger_mod
+from . import pack_slots
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -115,8 +116,9 @@ def load_pool_events(path: Path | None = None) -> dict[str, list[str]]:
     `tools/audit_intents.py`, never the removed `slot_event_ids` mapping. A pool is one line's
     take family, so its rows can claim several events (the same recording answers each event
     that plays that line); the value is the union over the pool's `regular_vox` rows in table
-    order, deduplicated. Mission-bank rows and `mission.*` clips recorded on the shared bank
-    never claim a shared pool — their routes belong to the extra bank.
+    order, deduplicated. Mission-bank rows and the mission-batch clips kept in the shared
+    tables never claim a shared pool — their routes belong to the extra bank (D179; the
+    batch is declared in `vo.pack_slots.MISSION_POOLS`, D181).
     """
     paths = [path] if path is not None else [p for p in LEDGERS if p.is_file()]
     out: dict[str, list[str]] = {}
@@ -125,10 +127,10 @@ def load_pool_events(path: Path | None = None) -> dict[str, list[str]]:
             for row in csv.DictReader(f):
                 if row.get("bank") != "regular_vox":
                     continue
-                if (row.get("source_file") or "").startswith("mission."):
-                    continue
                 pk = ledger_mod.pool_key(row)
                 if not pk:
+                    continue
+                if pk in pack_slots.MISSION_POOLS.get(row.get("heister") or "", ()):
                     continue
                 bucket = out.setdefault(pk, [])
                 for event in events(row):

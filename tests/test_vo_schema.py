@@ -27,6 +27,27 @@ EXPECTED_CSVS = {
     "intent_audit.csv",
 }
 
+#: the take-file slugs of the `robbers_mission_gen` batch (D181 names, one per recorded
+#: line): a mission-bank take is a recording of exactly these lines — a source outside the
+#: set is contamination from another batch's session.
+MISSION_SLUGS = frozenset({
+    "bain", "chopper", "computers-done", "cover-your-ears", "done", "escape-is-here",
+    "focus-on-the-objective", "found-a-crowbar", "found-another-one", "found-it",
+    "get-it-open", "get-the-keycard", "give-me-a-shout-if-you-need-me", "got-one",
+    "got-the-keycard", "grab-everything-you-can", "i-dont-like-this", "im-on-it",
+    "its-here", "its-open-move-in", "keep-looking", "keycard-worked",
+    "listen-up-this-is-a-robbery-well-harm-no-one-were-after-the-banks-money-not-yours-"
+    "your-money-is-insured-by-the-federal-government-youre-not-gonna-lose-a-dime-you-hear-"
+    "dont-try-to-be-a-hero",
+    "move-the-loot", "murkies-everywhere", "next-objective-move", "on-to-the-next-one",
+    "one-more", "open-the-door", "our-rides-here", "search-the-area", "so-is-this-enough",
+    "stop-them-theyre-taking-our-loot", "swat-van", "take-him-down", "target-spotted",
+    "thats-all-of-it", "thats-it-lets-clear-them-out", "thats-one-bag", "the-drills-done",
+    "theyre-in-the-vents", "we-got-everything", "were-done-here", "were-in",
+    "were-through-the-wall", "what-now", "whats-that-smell", "whats-up",
+    "wheres-the-bank-manager", "why-am-i-doing-this", "you-go-ahead-ill-keep-watch",
+})
+
 
 def _ledger_rows(name: str) -> list[dict[str, str]]:
     """One heister's rows of the one voice table (`name` is case-insensitive)."""
@@ -96,7 +117,6 @@ def test_shared_pools_and_cuts_schema_and_fk():
         ids_seen.add(line_id)
         pk = ledger_mod.pool_key(r)
         assert pk in pools, f"cuts FK missing pool {pk!r}"
-        assert r["vorbis"] in BOOLS
         assert r["cut_line"] == pools[pk]["cut_line"], (
             f"cut_line drift on {line_id}: {r['cut_line']!r}")
 
@@ -109,10 +129,8 @@ def test_archive_provenance_is_carried_on_every_row():
             if not r["ref"]:
                 continue
             archive_counts[r["ref"]] += 1
-            if r["fmt"]:
-                assert r["fmt"] in {"pcm", "mp3"}, r["fmt"]
-                if r["fmt"] == "pcm":
-                    assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
+            if r["ref"].endswith(".7z"):
+                assert float(r["audio_duration_s"]) > 0.0, r["stream_id"]
             else:
                 assert r["source_file"], r["stream_id"]
     assert archive_counts == {
@@ -177,7 +195,7 @@ def test_pack_hila_miranda_tables_and_fks():
         mk_keys.add(key)
         mk_pools.add(r["pool_key"])
         mk_cut_lines.setdefault(r["pool_key"], set()).add(r["cut_line"])
-        assert r["source_file"].startswith(("mission.", "unmapped.5.")), r["source_file"]
+        assert r["source_file"].rsplit(".", 2)[0] in MISSION_SLUGS, r["source_file"]
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
         _assert_whisper_columns(r, f"hila_mission:{r['pool_key']}#{r['take_index']}")
     assert len(mk_pools) == 41
@@ -251,17 +269,18 @@ def test_ledger_provenance_keys_agree_across_the_tables():
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
         rows = _ledger_rows(name)
         for r in rows:
-            if not r["ref"] or r["fmt"] != "pcm":
+            if not r["ref"] or not r["ref"].endswith(".7z"):
                 continue
             total += 1
             pcm_counts[name] += 1
     assert total == 4476
     assert pcm_counts == {"clover": 306, "hoxton": 456, "hila": 1089, "rust": 1315, "sydney": 1310}
-    rust = [r for r in _ledger_rows("rust") if r["fmt"] == "pcm"]
+    rust = [r for r in _ledger_rows("rust") if r["ref"].endswith(".7z")]
     assert all(r["stream_id"].isdigit() for r in rust)
     assert all(
-        r["source"] == (f"references/voice/Geralt/{r['source_file']}" if r["source_file"]
-                        else f"{r['ref']}:{r['stream_id']}.english.wav")
+        ledger_mod.source_of(r, "references/voice/Geralt")
+        == (f"references/voice/Geralt/{r['source_file']}" if r["source_file"]
+            else f"{r['ref']}:{r['stream_id']}.english.wav")
         for r in rust
     )
     assert len({r["ref"] for r in rust}) == 1

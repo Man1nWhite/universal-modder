@@ -182,20 +182,20 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
     table_sources = {r["source_file"] for r in table.rows}
     assert table_sources <= archive_mp3s
     assert archive_mp3s - table_sources == {
-        "mission.swat_van.1.SWAT-подкатил.mp3",
+        "swat-подкатил.1.mp3",
     }
     reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
     assert reused == {
-        "caution.watch.1.Осторожно.mp3",
-        "cop.hands.3.Сдавайся-или-пристрелю.mp3",
-        "civ.dontmove.1.ЛЕЖАТЬ.mp3",
-        "downed.want_fight.1.Давай!-Делай,-что-нужно.mp3",
-        "inspire.run.1.Давай-же.mp3",
-        "move.go.1.Давай-дальше.mp3",
-        "move.go.2.Давай-дальше.mp3",
-        "move.this_way.1.Следуй-за-мной.mp3",
-        "spot.place.1.Здесь.mp3",
-        "spot.place.2.Нашел.mp3",
+        "осторожно.1.mp3",
+        "сдавайся-или-пристрелю.1.mp3",
+        "лежать.1.mp3",
+        "давай-делай-что-нужно.1.mp3",
+        "давай-же.1.mp3",
+        "давай-дальше.1.mp3",
+        "давай-дальше.2.mp3",
+        "следуй-за-мной.1.mp3",
+        "здесь.1.mp3",
+        "нашел.1.mp3",
     }
 
     slot_rows = [r for r in table.rows if r["kind"] == "slot"]
@@ -340,7 +340,7 @@ def test_the_event_table_has_one_row_per_pool():
 
 
 def test_direct_callouts_survive_blank_maps_without_mission_id_aliases():
-    """D179: a callout keeps its own cut's claim on the sheet event; `mission.*` clips
+    """D179: a callout keeps its own cut's claim on the sheet event; mission-batch clips
     never alias into the shared map, and an empty claim set is simply absent."""
     pools = takes.load_pool_events()
     assert pools["Computer is done."] == ["v24"]
@@ -385,7 +385,7 @@ def test_pool_event_loader_reads_only_the_trusted_event_claims(tmp_path):
         writer.writerows(rows)
     loaded = takes.load_pool_events(path)
     assert loaded["shared.empty"] == ["g99", "g98"]
-    assert "The drill is done!" not in loaded   # mission.* clips never claim a pool
+    assert "The drill is done!" not in loaded   # mission-batch pools never claim (D179/D181)
     assert loaded["Direct callout."] == ["v57"]  # a direct callout keeps its claim
     assert loaded["g23"] == ["g23"]  # a cut-less row pools under its trusted event
     assert loaded["No calls."] == ["g27"]
@@ -620,8 +620,8 @@ def test_phrase_and_bank_evidence_keep_their_destination_event_pool():
     by_stream = {r["stream_id"]: r for r in rows}
     phrase_rows = [r for r in rows
                    if r["event_ids"] in {"g17", "g09", "p14|p16"}
-                   and r["whisper_line"] in {"Time to go", "Time to go!", "Hurry",
-                                             "Move", "Move it", "Move it!"}]
+                   and r["en"] in {"Time to go", "Time to go!", "Hurry",
+                                   "Move", "Move it", "Move it!"}]
     assert len(phrase_rows) == 5, sorted(r["stream_id"] for r in phrase_rows)
     for r in phrase_rows:
         want = {
@@ -631,13 +631,13 @@ def test_phrase_and_bank_evidence_keep_their_destination_event_pool():
             "Move": "p14|p16",
             "Move it": "p14|p16",
             "Move it!": "p14|p16",
-        }[r["whisper_line"]]
+        }[r["en"]]
         assert r["event_ids"] == want, r["stream_id"]
         if r["event_ids"] == "g17":
             assert ledger.route_of(r) == "" and r["state"] == "left vanilla (unwritten)"
         else:
             assert ledger.route_of(r) == "stream"
-        assert not r["sound_id"] and not r["group_id"] and not r["ogg_name"]
+        assert not r["group_id"] and not r["prefix"]
 
     bank_refiles = {
         "110232256": "f40_any",
