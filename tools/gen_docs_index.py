@@ -34,7 +34,7 @@ moving or renaming a document — `make -sC tools/pd2-las green` fails while thi
 
 Start with [AGENTS.md](../AGENTS.md) if you are new here: it has one command per question.
 The field notes (how a game was actually modded) live in [`knowledge/`](../knowledge/INDEX.md);
-this directory holds the project's own guides, audits and evidence.
+this directory holds the project's own guides and evidence (the dated audits and the decision record are deleted).
 
 """
 
@@ -78,7 +78,7 @@ def build() -> str:
     sections: list[tuple[str, list[Path], str]] = [
         ("Guides", top, "The CI contract. The VO install contract and the format write-up live in `voice_lines_vox/REFERENCE.md`; the one voice table every builder reads is `voice_lines_vox/voices.csv`."),
         ("PAYDAY 2 work", sorted((DOCS / "pd2-las").rglob("*.md")),
-         "Handoffs, decisions and format notes for the packs in `dist/`."),
+         "Handoffs, guides and format notes for the packs in `dist/`."),
         ("Audits", sorted((DOCS / "audits").rglob("*.md"), reverse=True),
          "Dated sweeps and second passes. Numbers in them are a snapshot of their day: take sizes, "
          "hashes and counts from `make -sC tools/pd2-las status`, never from a document."),

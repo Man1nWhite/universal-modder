@@ -21,9 +21,9 @@ to be found by hand.
    must list it.
 5. **Build it:** `make -sC tools/pd2-las <target>`. Done means `make -sC tools/pd2-las status`
    reports `"is": "tracked"` for the new pack — the bytes in `dist/` are the bytes in git.
-6. **Document it:** the pack's row in `docs/renders/…` if it ships a preview sheet, the decision
-   in `docs/pd2-las/DECISIONS.md` (one entry, dated, with the reasoning), and the install
-   instructions in `docs/pd2-las/in-game-checklist.md`. Regenerate `docs/README.md`
+6. **Document it:** the pack's row in `docs/renders/…` if it ships a preview sheet, the status row
+   in `docs/pd2-las/HANDOFF.md` (what was built and seen in game), and the install instructions
+   in `docs/pd2-las/in-game-checklist.md`. Regenerate `docs/README.md`
    (`python tools/gen_docs_index.py`) after adding or renaming a document.
 7. **Prove it:** `make -sC tools/pd2-las green` locally, or push and let `test` + `packs` run.
    `packs` rebuilds every tracked `.7z` from scratch and compares it with the sidecar.
@@ -41,12 +41,11 @@ to be found by hand.
    `missing` until the deletion is committed.
 4. **Sweep the references:** `tests/test_pack_paths_resolve.py` fails on any
    `dist/<group>/<name>.7z` left in a script or a live doc; `dist_paths.dist_path()` raises on
-   a name with no folder, so a stale name cannot silently create one. Dated records
-   (`docs/audits/`, `docs/pd2-las/DECISIONS.md`, `tools/pd2-las/MODLOG.md`, the per-batch
+   a name with no folder, so a stale name cannot silently create one. Dated records (the per-batch
    `docs/renders/**/README.md`) are history and are allowed to keep the old name.
 5. **Keep the renders** in `docs/renders/` as provenance; the preview script stops rendering a
    pack that is gone, and the batch README says which build it shows.
-6. **Say so** in `docs/pd2-las/DECISIONS.md` (what was retired, why, what replaced it) and
+6. **Say so** in `docs/pd2-las/HANDOFF.md` (what was retired, why, what replaced it) and
    regenerate the docs index.
 
 ## What fails if a step is skipped

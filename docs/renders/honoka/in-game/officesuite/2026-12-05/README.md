@@ -2,7 +2,7 @@
 
 One user-supplied PNG of a heist played in **Hop to It** with `OfficeSuite_over_Bunny` installed,
 archived byte-identically to the upload (no resizing or recompression; the red arrows are the user's
-own annotation). It is the evidence for [D134](../../../../../pd2-las/DECISIONS.md): geometry of the
+own annotation). It is the evidence for D134: geometry of the
 outfit hanging in the first-person view.
 
 | # | Upload | Archived file | View | Shows |

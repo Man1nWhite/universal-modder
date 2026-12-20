@@ -160,16 +160,9 @@ def test_the_policy_is_written_down_and_has_a_home_for_tool_output() -> None:
 
 
 def test_no_tracked_document_sends_renders_to_build() -> None:
-    """The instruction is gone from the docs too, not only from the code.
-
-    `DECISIONS.md` is exempt: it is the record that *names* the retired destinations to explain why
-    they are retired, and a record that cannot quote history is not a record.
-    """
-    record = REPO / "docs" / "pd2-las" / "DECISIONS.md"
+    """The instruction is gone from the docs too, not only from the code."""
     offenders = []
     for path in sorted((REPO / "docs").rglob("*.md")) + [REPO / "README.md"]:
-        if path == record:
-            continue
         text = path.read_text(encoding="utf-8")
         for retired in RETIRED_DESTINATIONS[:3]:
             if retired + "/" in text:

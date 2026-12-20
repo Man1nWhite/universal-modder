@@ -3,7 +3,7 @@
 
 These are the frame and mesh post-process helpers extracted when the TMC-only
 Honoka LAS pack and its driver were deleted on 2026-11-15
-(`docs/pd2-las/DECISIONS.md`, D40). `build_honoko2_dae.py` uses the TMC frame,
+(the decision record, D40 — the record is deleted). `build_honoko2_dae.py` uses the TMC frame,
 world-bind, wrist-cut, sliver-drop, and fallback-icon helpers; the wrist cut is
 also the heister-glove seam.
 

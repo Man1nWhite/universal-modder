@@ -80,9 +80,9 @@ character. Offline the sleeve ends read as a clean cuff; what only the game can 
    ground while turning — no hand, and no hole where the hands used to be.
 
 `OfficeSuite_Head` shared this body and would have needed the same checks; it was retired on
-2026-11-26 (D83), as was the native Hila override (D82).
+2026-11-26 (D83), as was the native Hila override.
 
-## Retired: `OfficeSuite_Head` and the native Hila override (D82/D83)
+## Retired: `OfficeSuite_Head` and the native Hila override
 
 Both packs are gone from `dist/` (2026-11-26), and so is the Romance line they were built from, so
 this page has no install steps for them and no checks left open. What was left unconfirmed at the
@@ -244,7 +244,7 @@ the tracked ones.
    judge by ear: `revive.hold` take 5 stops on the decay of "together" because the source
    has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
    `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
-   `docs/audits/2026-12-01-whisper-clip-check.md`) may sound abrupt.
+   `docs/audits/2026-12-01-whisper-clip-check.md`, deleted with the old audits, D182) may sound abrupt.
 1f. **`Arivus_VO_over_Old_Hoxton` — current id-keyed `.stream` pack (D154/D157; not yet heard in game).**
    Install `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: close PAYDAY 2, then extract the whole
    `Arivus VO over Old Hoxton` folder into `PAYDAY 2\\mods\\` (not `assets\\mod_overrides\\`).
