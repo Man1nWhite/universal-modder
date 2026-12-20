@@ -2,7 +2,7 @@
 
 What runs here:
 
-1. an outfit registration matching the shape of a pack that ships no hands (the hook that fills ``LegendaryArmours``, as in the retired ``Christie_LAS`` and ``Christie_Clover_LAS``; the removed ``Honoko2``..``Honoko4`` and the pre-D55 ``OfficeSuite`` shared it before they had hands);
+1. an outfit registration matching the shape of a pack that ships no hands (the hook that fills ``LegendaryArmours``, as in the retired ``Christie_LAS`` and ``Christie_Clover_LAS``; the removed ``Honoko2``..``Honoko4`` and the early ``OfficeSuite`` shared it before they had hands);
 2. the real LAS 4.1.9 init hook, verbatim from
    ``tests/fixtures/las_loader_4.1.9.lua``;
 3. the real BeardLib glove code paths — including the blackmarket and glove

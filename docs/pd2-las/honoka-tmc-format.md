@@ -4,7 +4,7 @@
 `OfficeSuite` ships today inside `OfficeSuite_over_Bunny` from the Collada export tracked in `references/honoka/`
 plus the 12 garment DDS textures (`MAT_TEXTURE_SOURCES`) and 2 user diffuse overrides, reading
 `references/templates/Outfit for Honoka-109-1-1-1628020933.zip` for its TMC skin weights and joint world binds
-(`docs/pd2-las/DECISIONS.md`, D40–D46, D50, D117). The standalone `.rigged.glb` preview export (regenerable at
+(the decision record, D40–D46, D50, D117 — the record is deleted). The standalone `.rigged.glb` preview export (regenerable at
 any time via `tools/pd2-las/tmc_export.py`) and the 15 unused `L_*.dds` maps were trimmed in D120. Read the
 decode sections as written; the last section says what the shipped build takes from this file.
 

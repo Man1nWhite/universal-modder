@@ -203,7 +203,7 @@ CENTRE_WRIST = 1.0
 #: The outfit's one tracked pack: the slim, cleared geometry in the user's third colourway,
 #: `references/honoka/Tex_07(L_7)3.dds` (revised black jacket and light shirt), updated by
 #: the user at `main` 526480e (D45/D46), hands cut where the palms begin (D59, clipped on the
-#: plane since D60; they were the outfit's own from D55 until then).
+#: plane since D60; they were the outfit's own from the own-hands decision until then).
 #:
 #: `Honoko2` (base proportions), `Honoko3` (5% slim) and `Honoko4` (slim, alternate suit)
 #: were built from this same source until D57; their last bytes stay reachable through git

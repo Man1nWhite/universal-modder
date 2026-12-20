@@ -119,7 +119,6 @@ def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
 
     docs = [
         ROOT / "README.md",
-        ROOT / "docs" / "pd2-las" / "DECISIONS.md",
     ]
     for path in docs:
         text = path.read_text(encoding="utf-8")

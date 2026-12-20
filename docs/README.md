@@ -5,9 +5,9 @@ moving or renaming a document — `make -sC tools/pd2-las green` fails while thi
 
 Start with [AGENTS.md](../AGENTS.md) if you are new here: it has one command per question.
 The field notes (how a game was actually modded) live in [`knowledge/`](../knowledge/INDEX.md);
-this directory holds the project's own guides, audits and evidence.
+this directory holds the project's own guides and evidence (the dated audits and the decision record are deleted).
 
-17 documents, plus the [render and capture index](renders/README.md) (11 archived sets).
+6 documents, plus the [render and capture index](renders/README.md) (11 archived sets).
 
 ## Guides
 
@@ -19,12 +19,11 @@ The CI contract. The VO install contract and the format write-up live in `voice_
 
 ## PAYDAY 2 work
 
-Handoffs, decisions and format notes for the packs in `dist/`.
+Handoffs, guides and format notes for the packs in `dist/`.
 
 | Document | Path |
 |---|---|
 | [Add or retire a distribution pack](pd2-las/ADD-A-PACK.md) | `pd2-las/ADD-A-PACK.md` |
-| [pd2-las — decisions, and why](pd2-las/DECISIONS.md) | `pd2-las/DECISIONS.md` |
 | [HANDOFF — where the pd2-las packs stand](pd2-las/HANDOFF.md) | `pd2-las/HANDOFF.md` |
 | [Shipping Geralt's mission lines: the route question, scoped](pd2-las/MISSION_VO_ROUTE.md) | `pd2-las/MISSION_VO_ROUTE.md` |
 | [Honoka "Secret Report" TMC — decode findings and rigged export (2026-11-14/15)](pd2-las/honoka-tmc-format.md) | `pd2-las/honoka-tmc-format.md` |
@@ -36,16 +35,6 @@ Dated sweeps and second passes. Numbers in them are a snapshot of their day: tak
 
 | Document | Path |
 |---|---|
-| [The Hila VO pack is past the 25 MB cap, and it stays in git](audits/2026-12-07-vo-pack-over-cap.md) | `audits/2026-12-07-vo-pack-over-cap.md` |
-| [Whisper clip check: the shipped Hila `.stream` clips vs `hila_stream_takes.csv`](audits/2026-12-01-whisper-clip-check.md) | `audits/2026-12-01-whisper-clip-check.md` |
-| [`references/` — what it holds, what can go, and how to group it (2026-11-26)](audits/2026-11-26-references-inventory.md) | `audits/2026-11-26-references-inventory.md` |
-| [Christie rebuild — redo, from a deleted builder back to verifiable bytes (2026-11-14)](audits/2026-11-14-christie-rebuild-redo.md) | `audits/2026-11-14-christie-rebuild-redo.md` |
-| [What an agent pays to start here, before and after](audits/2026-11-13-agent-entry.md) | `audits/2026-11-13-agent-entry.md` |
-| [Tools that do one job in more than one place](audits/2026-11-12-tool-merge.md) | `audits/2026-11-12-tool-merge.md` |
-| [The tracked packs and the CPU that builds them](audits/2026-11-12-cpu-independence.md) | `audits/2026-11-12-cpu-independence.md` |
-| [Repository mistakes — a sweep, 2026-11-05](audits/2026-11-05-repository-mistakes.md) | `audits/2026-11-05-repository-mistakes.md` |
-| [Second pass over the Garry's Mod tooling: what was wrong, what is better](audits/2026-11-05-gmod-tools-second-pass.md) | `audits/2026-11-05-gmod-tools-second-pass.md` |
-| [Repository audit and route change — retire the old-model pipeline, start the LAS route](audits/2026-10-18-route-change-audit.md) | `audits/2026-10-18-route-change-audit.md` |
 
 ## Renders and captures
 

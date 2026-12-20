@@ -2,7 +2,7 @@
 
 Four user-supplied PNGs of `OfficeSuite` wearing white buttoned dress gloves in PAYDAY 2, archived
 byte-identically to the uploads (no resizing, recompression or annotation). They are the evidence
-for [D75](../../../../../pd2-las/DECISIONS.md): the outfit's own wrist standing through the gloves'
+for D75: the outfit's own wrist standing through the gloves'
 cuffs in first person, while the menu's third-person turntable looks nearly clean.
 
 | # | Upload | Archived file | View | Shows |

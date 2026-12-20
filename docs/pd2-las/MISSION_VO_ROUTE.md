@@ -97,5 +97,5 @@ So for the mission bank, id → line **and** length are both known today.
 ## Source
 
 `voice_lines_vox/voices.csv`, `tools/vo/{config,stream}.py`,
-the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), [D76](DECISIONS.md#d76--geralts-takes-are-re-keyed-to-char_rust-the-map-that-names-the-ids-is-the-one-open-input),
+the design it was scoped against, `tools/build_character_stream_mod.py` (**pruned in D120**), D76,
 D138, D139.

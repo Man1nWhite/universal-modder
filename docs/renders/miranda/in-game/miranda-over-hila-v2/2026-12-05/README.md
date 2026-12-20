@@ -2,8 +2,8 @@
 
 Four user-supplied PNGs of `Miranda_over_Hila_v2` worn over `OfficeSuite_over_Bunny`, archived
 byte-identically to the uploads (PNG bytes under `.webp` upload names; renamed, not
-re-encoded). They are the evidence for [D136](../../../../../pd2-las/DECISIONS.md) and
-[D137](../../../../../pd2-las/DECISIONS.md): two seams where the head meets the body.
+re-encoded). They are the evidence for D136 and
+D137: two seams where the head meets the body.
 
 | # | Upload | Archived file | View | Shows |
 | --- | --- | --- | --- | --- |

@@ -41,8 +41,9 @@ check_nm_convention.py, check_test_suite_mutations.py).
 **The owner retired it on 2026-11-26 (D83)**, together with the other two ME2 packs
 (`OfficeSuite_Head`, `Miranda_Romance_over_Hila`): the pipeline, its tests, its audits, its rig
 contract and its pack are gone from the tree. What it decided and what it learned is still written
-down — its dated status and journal were pruned with the retired port; the remaining [audit records](../../docs/audits/)
-cover selected findings such as the winding repair and green-channel question. The port's own test module went with the code it tested.
+down — its dated status and journal were pruned with the retired port, and the dated audit records
+that covered selected findings such as the winding repair and green-channel question were deleted
+with the old documentation (D182). The port's own test module went with the code it tested.
 
 The LAS contract itself did not go: it is in
 [`knowledge/games/payday-2/las-armor-skin-outfit.md`](../../knowledge/games/payday-2/las-armor-skin-outfit.md),
