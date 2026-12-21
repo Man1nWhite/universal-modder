@@ -387,7 +387,7 @@ def takes_of(rows: list[dict[str, str]], key: str) -> list[dict[str, str]]:
             continue
         candidates.append((int(r["take_index"]), encounter, r))
     candidates.sort(key=lambda c: (c[0], c[1]))
-    out = []
+    out: list[dict[str, str]] = []
     seen_specs: set[tuple[str, str, str, str]] = set()
     for _old_index, _encounter, r in candidates:
         spec = (r["source_file"], r.get("t_start", ""), r.get("t_end", ""), r.get("splits", ""))
@@ -447,7 +447,7 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
     """Row-level invariants for a ledger. Returns a list of error strings (empty = ok)."""
     errs: list[str] = []
     label = f"{name}: " if name else ""
-    seen_ids: set[tuple[str, str]] = set()
+    seen_ids: set[tuple[str, str, str]] = set()
 
     for i, r in enumerate(rows, 2):  # 1 = header
         where = (f"{label}row {i} (bank={r.get('bank','?')}, kind={r.get('kind','?')}, "

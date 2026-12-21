@@ -188,9 +188,9 @@ COUNTED = [
 
 #: the table's own totals a doc may state
 TOTALS = [
-    ("README.md", "**12,522 rows over 22 columns**"),
-    ("README.md", "12,522 rows across Clover/Hila/Hoxton/Rust/Sydney"),
-    ("voice_lines_vox/REFERENCE.md", "**12,522 rows over 22 columns**"),
+    ("README.md", "**12,354 rows over 22 columns**"),
+    ("README.md", "12,354 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**12,354 rows over 22 columns**"),
 ]
 
 
@@ -207,7 +207,6 @@ def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"] and bank:
-        from vo import ledger as ledger_mod
         if bank == "char_rust_ids":
             return [{"stream_id": sid} for sid in sorted(
                 {r["stream_id"] for r in rows

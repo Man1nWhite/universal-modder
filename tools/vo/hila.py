@@ -195,7 +195,7 @@ def pick_piece_for_slot(pool_key, hint, oggs, splits, used_keys):
     return piece, sc
 
 
-def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
+def manifest_rows(rows, picks, oggs, splits) -> list[list[str | int]]:
     """The `hila_slot_pieces.csv` body: one row per take, the pick it resolves to.
 
     Columns: pool_key, take index, cut line, source ogg, piece index, window, duration
@@ -231,7 +231,7 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
     cut_line: dict[str, str] = {}
     for row in rows:
         cut_line.setdefault(row["pool_key"], row["cut_line"])
-    out = [["pool_key", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
+    out: list[list[str | int]] = [["pool_key", "take_index", "cut_line", "source_ogg", "piece", "t_start", "t_end",
             "duration_s", "splits"]]
     for pk, take_index in sorted(pool_piece):
         path, idx, a, b = pool_piece[(pk, take_index)]

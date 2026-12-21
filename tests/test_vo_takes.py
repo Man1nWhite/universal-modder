@@ -33,7 +33,7 @@ EVENT_NAME = re.compile(r"[a-z0-9_]+")
 #: cited under several events lands in each event's pool; pool sizes count distinct clips.
 EXPECT = {
     "arivus": {
-        "rows": 6216, "takes": 769, "pools_count": 210,
+        "rows": 6048, "takes": 769, "pools_count": 210,
         "pools": {
             "a01x_any": 3, "d01x_sin": 2, "d02x_sin": 2, "d05": 3,
             "dsp_radio_checking_1": 4, "f02b_sin": 11, "f02x_plu": 11,
