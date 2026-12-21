@@ -207,7 +207,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **12,354 rows over 22 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **12,249 rows over 22 columns**, every kept
 heister in one file, **one row per event** (multi-event claims split into one row each, D184 —
 `group_id` is gone; only events and the intent gloss name a line's role), compiled once from the
 reference archives and the retired community sheet exports. `tools/vo/ledger.py` owns the schema
@@ -237,7 +237,7 @@ tracked bytes, so nothing else may drift.
 |---|---|---|
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
 | Hila | 2,145 | `regular_vox` 1,872 + `robbers_mission_gen` 273 (205 `id` + 68 mission `slot` takes) |
-| Hoxton | 6,128 | `regular_vox` 5,391 (4,801 `id` + 510 `slot` + 80 `callout` Arivus source-take rows) + `robbers_mission_gen` 737 |
+| Hoxton | 6,023 | `regular_vox` 5,286 (4,696 `id` + 510 `slot` + 80 `callout` Arivus source-take rows) + `robbers_mission_gen` 737 |
 | Rust | 2,465 | `char_rust` 2,230 (1,914 `id` + 248 `slot` + 68 `callout`) + `robbers_mission_gen` 235 (234 `id` + the swat-van `slot`) |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
@@ -275,7 +275,7 @@ assignments; Hila's 68 mission rows are the source takes for her mission ids.
 
 | `state` | rows | implied route | what it means |
 |---|---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 6,184 / 808 | `stream` | an id-keyed Wwise file the pack writes |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 6,079 / 808 | `stream` | an id-keyed Wwise file the pack writes |
 | `shipped (BeardLib)` | 1,779 | `beardlib` | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 76 | `hybrid` | the BeardLib fallback for an id vanilla streams as Vorbis (`0x40001`) |
 | `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 590 / 68 | — | a take the ids above it deal |
