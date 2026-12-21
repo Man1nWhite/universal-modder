@@ -6,8 +6,7 @@ against `voice_lines_vox/voices.csv` by `event_ids` only, emitting only:
 
 * `event_ids` — the sheet event id;
 * `intent_gloss` — the sheet's own words for that event, verbatim;
-* `id` — every matching `stream_id` (sorted numerically) and `group_id` (sorted lexically)
-  from `voices.csv`, joined by `|`.
+* `id` — every matching `stream_id` (sorted numerically) from `voices.csv`, joined by `|`.
 
 Sheet events absent from `voices.csv`, or present only on ID-less unshipped rows, are omitted.
 Run `python3 tools/audit_intents.py` after updating `voices.csv`; `--check` fails if either
@@ -37,24 +36,19 @@ def build() -> list[dict[str, str]]:
     sheet = sheet_events(SHEET)
     rows = read_ledger(voices_path(VOX))
     stream_ids: dict[str, set[str]] = {}
-    group_ids: dict[str, set[str]] = {}
     for r in rows:
         sid = (r.get("stream_id") or "").strip()
-        gid = (r.get("group_id") or "").strip()
-        if not sid and not gid:
+        if not sid:
             continue
         events = event_set(r.get("event_ids", ""))
         for ev in events:
             if ev not in sheet:
                 continue
-            if sid:
-                stream_ids.setdefault(ev, set()).add(sid)
-            if gid:
-                group_ids.setdefault(ev, set()).add(gid)
+            stream_ids.setdefault(ev, set()).add(sid)
 
     out: list[dict[str, str]] = []
-    for ev in sorted(stream_ids.keys() | group_ids.keys()):
-        ids = sorted(stream_ids.get(ev, set()), key=int) + sorted(group_ids.get(ev, set()))
+    for ev in sorted(stream_ids):
+        ids = sorted(stream_ids[ev], key=int)
         if ids:
             out.append({
                 "event_ids": ev,
@@ -81,10 +75,10 @@ def markdown(rows: list[dict[str, str]]) -> str:
         "> re-run the tool. `intent_audit.csv` is the machine copy of this pass.",
         "",
         "Every row joins one reference-sheet event (`event_ids`, `intent_gloss`) to the matching",
-        "`stream_id` and `group_id` values (`id`) in `voices.csv` using `event_ids` only.",
+        "`stream_id` values (`id`) in `voices.csv` using `event_ids` only.",
         "These are recorded claims, not independently verified event-to-ID links.",
         "",
-        f"- `{len(rows)}` matched sheet events with numeric `stream_id` and/or BeardLib `group_id` targets.",
+        f"- `{len(rows)}` matched sheet events with numeric `stream_id` targets.",
         "",
         "## The table",
         "",

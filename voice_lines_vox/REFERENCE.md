@@ -207,23 +207,25 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,762 rows over 23 columns**, every kept
-heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
-and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
-`vo.stream` takes the ids, the hybrid-fallback rows, and each id's source take; `vo.beardlib`
-takes Rust's clip rows (`prefix`/`group_id`/`event_ids`; the BeardLib `<sound>` and Ogg names
-derive from `group_id` + `take_index`). Nothing reads a separate takes or cuts table: every take,
-trim, and source lives on the row that deals it.
+per-heister `big_table_*.csv` files before it, D151): **12,522 rows over 22 columns**, every kept
+heister in one file, **one row per event** (multi-event claims split into one row each, D184 —
+`group_id` is gone; only events and the intent gloss name a line's role), compiled once from the
+reference archives and the retired community sheet exports. `tools/vo/ledger.py` owns the schema
+and reads it back; `vo.stream` takes the ids, the hybrid-fallback rows, and each id's source take;
+`vo.beardlib` takes Rust's clip rows (`prefix`/`event_ids`; the BeardLib `<sound>` and Ogg names
+derive from the event pool: `sound_id_of(event, pos, pool_takes)`). Nothing reads a separate takes
+or cuts table: every take, trim, and source lives on the row that deals it.
 
 The 15 bookkeeping columns retired in D176 (`notes`, `takes_note`, `whisper_note`,
 `whisper_draft_note`, `verdict`, `review`, `left_vanilla`, `overlap_with_original`, `n_ids`,
 `example_id`, `sheet_id`, `sheet_text`, `named_by`, `source_row`, `transcript_bank`) and the 9
 bookkeeping/redundant columns retired after it (`key`, `category`, `intent`, `status`, `route`,
 `engine`, `rate_hz`, `uncompressed_bytes`, `member_path`) are all gone from the table; shipping
-route is implied directly by `state` (`ledger.route_of`), and takes group by the full
-`event_ids` string — `ledger.pool_key` is the normalized event key, never the removed slot
-mapping. (BeardLib packs still name their sound groups by `group_id`, and stream builders
-match each id's asserted clip inside its event pool.)
+route is implied directly by `state` (`ledger.route_of`), and takes group by event —
+`ledger.pool_key` is the normalized event key (`pool_key(row)` joins a merged id's claimed events
+with `|` in table order), never the removed slot mapping. (BeardLib packs name their sound groups
+by the event that plays them, and stream builders match each id's asserted clip inside its event
+pool.) `group_id`, the last slot-era column, retired with the one-row-per-event split (D184).
 The 8 columns retired by the schema consolidation (D180) are each a pure function of the 23 that
 remain: `whisper_line` merged into `en` (identical on every row where it was set), and `line`,
 `vorbis`, `sound_id`, `ogg_name`, `duration_s`, `fmt`, and `source` became `vo.ledger` helpers
@@ -234,9 +236,9 @@ tracked bytes, so nothing else may drift.
 | heister | rows | banks |
 |---|---|---|
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
-| Hila | 1,160 | `regular_vox` 887 + `robbers_mission_gen` 205, plus 68 mission `slot` takes |
-| Hoxton | 2,461 | `regular_vox` 1,566 + `robbers_mission_gen` 604, plus 225 `slot` and 66 `callout` Arivus source-take rows |
-| Rust | 1,525 | `char_rust` 1,291 (1,090 id + 143 `slot` + 58 `callout`) + `robbers_mission_gen` 234 |
+| Hila | 2,145 | `regular_vox` 1,872 + `robbers_mission_gen` 273 (205 `id` + 68 mission `slot` takes) |
+| Hoxton | 6,296 | `regular_vox` 5,559 (4,969 `id` + 510 `slot` + 80 `callout` Arivus source-take rows) + `robbers_mission_gen` 737 |
+| Rust | 2,465 | `char_rust` 2,230 (1,914 `id` + 248 `slot` + 68 `callout`) + `robbers_mission_gen` 235 (234 `id` + the swat-van `slot`) |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
 The 1,379 community-sheet rows are not here: they live in
@@ -255,30 +257,32 @@ The 1,379 community-sheet rows are not here: they live in
   `whisper_transcript` (what the ASR heard verbatim).
 - **event intent** — `intent_gloss` is derived from the reference sheet used by the intent audit, preserving each event name. `[not in reference sheet]` means no gloss is available; this cell does not verify an ID-event relationship.
 - **shipping** — `state` (implies route `stream`, `beardlib`, `hybrid`, or blank via
-  `ledger.route_of`), `event_ids` (recorded event claims), `prefix`/`group_id` (the BeardLib
-  binding: which heister switch, which take group; blank on a pure `.stream` row), `take_index`.
+  `ledger.route_of`), `event_ids` (this row's event claim — one event per row; a merged id's
+  rows rejoin at read time via `vo.ledger.merge_id_rows`), `prefix` (the BeardLib heister
+  switch; blank on a pure `.stream` row), `take_index`.
 - **provenance** — `ref` (the archive `.7z` of extracted `pcm` members, or the loose `mp3` take
   folder; the format is the ref's shape, not its own cell).
 - **files and numbers** — `source_file`, `t_start`/`t_end`, `avg_logprob`,
   `no_speech_prob`, `audio_duration_s` (the untrimmed member length).
 - **derived** — `intent_gloss` is computed from the row by `tools/build_voices_db.py`;
-  `--check` fails on a stale cell, so nobody types it. Glosses come from the reference sheet directly (the same source as the audit), not by joining the audit IDs: the audit uses the table’s `event_ids` claims, which do not by themselves prove an event-to-ID link. Everything else the slimmed schema no longer stores is computed at read time by `vo.ledger` helpers: `line_of` (the words that play: `pack_line`/`clip_text` when the row plays, else `en`), `is_vorbis` (the hybrid-fallback rows), `sound_id_of`/`ogg_name_of`/`beardlib_names` (the BeardLib `<sound>` and Ogg names: `group_id` + `_<take_index>` when a pool holds several takes, bare when it holds one recording — the pinned `geralt_mission_swat_van` singleton keeps its index to match the shipped pack), `duration_of` (`t_end - t_start`), and `source_of`.
+  `--check` fails on a stale cell, so nobody types it. Glosses come from the reference sheet directly (the same source as the audit), not by joining the audit IDs: the audit uses the table’s `event_ids` claims, which do not by themselves prove an event-to-ID link. Everything else the slimmed schema no longer stores is computed at read time by `vo.ledger` helpers: `line_of` (the words that play: `pack_line`/`clip_text` when the row plays, else `en`), `is_vorbis` (the hybrid-fallback rows), `sound_id_of`/`ogg_name_of`/`beardlib_names` (the BeardLib `<sound>` and Ogg names, event-keyed since D184: bare `event` when the event pool holds one take, `event_<pos>` when it holds several, with `pos` the pool position), `duration_of` (`t_end - t_start`), and `source_of`.
 
 **`kind`** — `id` (a numeric voice-line id) or `slot`/`callout` (a row without one). Rust's rows are
-BeardLib take groups; Hoxton's 289 are retained source-take inventory supporting the stream-id
-assignments; Hila's 67 mission rows are the source takes for her mission ids.
+BeardLib take groups; Hoxton's 590 are retained source-take inventory supporting the stream-id
+assignments; Hila's 68 mission rows are the source takes for her mission ids.
 
 **`state`** — what the **pack** does with the row, and what `ledger.route_of(row)` reads:
 
 | `state` | rows | implied route | what it means |
 |---|---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,035 / 675 | `stream` | an id-keyed Wwise file the pack writes |
-| `shipped (BeardLib)` | 1,290 | `beardlib` | an Ogg plus event redirects |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 6,352 / 808 | `stream` | an id-keyed Wwise file the pack writes |
+| `shipped (BeardLib)` | 1,779 | `beardlib` | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 76 | `hybrid` | the BeardLib fallback for an id vanilla streams as Vorbis (`0x40001`) |
-| `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 291 / 68 | — | a take the ids above it deal |
-| `left vanilla (unwritten)` | 550 | — | no assigned take (`Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
-| `mapped, no take (vanilla audio)` | 161 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
+| `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 590 / 68 | — | a take the ids above it deal |
+| `left vanilla (unwritten)` | 621 | — | no assigned take (`Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
+| `mapped, no take (vanilla audio)` | 603 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
 | `reference bank (no pack)` | 1,616 | — | Clover and Sydney |
+| `event-less (unshipped)` | 9 | — | a cut row whose source has no event claim |
 
 **`source`** (`ledger.source_of`) is the one file a row's audio comes from: its take
 (`references/voice/<Char>/<name>.mp3`), else its extracted archive member
@@ -289,7 +293,7 @@ The linked PAYDAY 2 reference sheet (`references/sheets/Payday 2 Voiceline IDs -
 is the sole authority for `event_ids` and `intent_gloss`. `tools/audit_intents.py` joins the
 sheet directly against `voices.csv` on `event_ids` (not slot associations) and emits **only** three
 columns: `event_ids`, `intent_gloss` (verbatim from the sheet), and `id` (every
-matching numeric `stream_id` and BeardLib `group_id` joined by `|`). The retired classifier tools
+matching numeric `stream_id`, sorted, joined by `|`). The retired classifier tools
 `tools/vo/intents.py`, `tools/vo/readings.py`, and `tools/classify_mission_lines.py` are deleted,
 and the old reference columns (`en_reference`, `reference_lines`, `sydney_same_intent`) are gone.
 `python3 tools/audit_intents.py --check` checks both the CSV and its generated Markdown summary.

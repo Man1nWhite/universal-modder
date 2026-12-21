@@ -1,12 +1,11 @@
-"""The takes-table contract, for every VO mod's projection.
+"""What the takes look like off the one voice table — one row per event (D184).
 
-Every takes table projection starts with the same 13 core columns — 9 authoring columns
-(`pool_key, kind, take_index, source_file, t_start, t_end, splits, cut_line,
-clip_text`) plus 4 shipped-clip Whisper columns (`duration_s,
-whisper_transcript, avg_logprob, no_speech_prob`) — and BeardLib packs extend it with the 5 routing
-columns (`prefix, sound_id, group_id, ogg_name, event_ids`). A pool may carry
-several takes (`take_index` 1..N, gapless, in row order); the builders cycle
-them for variety.
+`voice_lines_vox/voices.csv` is the takes input, `heister, bank, kind, stream_id,
+event_ids, take_index, source_file, t_start, t_end` the rows that matter here. There is
+no takes projection and no `group_id`: a pool is one event, a take is one clip answering
+it, and the take numbering is the pool's canonical clip order. The pins below are the
+suite's map of that world: per-mod pool sizes, the homophone transcripts, the clips key
+events deal, and the excluded wrong-moment recordings.
 """
 from __future__ import annotations
 
@@ -14,248 +13,142 @@ import csv
 import re
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+sys.path.insert(0, str(ROOT / "tools"))
 
-from vo import geralt, hila, ledger, takes  # noqa: E402
+from vo import beardlib, geralt, hila, ledger, takes  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
 
-#: a Wwise event name: lowercase, no spaces, may carry a `_sin`/`_plu`/`_any` suffix
-EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
+#: a Wwise event name: lowercase letters, digits and underscores, no spaces —
+#: may carry a `_sin`/`_plu`/`_any` state suffix
+EVENT_NAME = re.compile(r"[a-z0-9_]+")
 
-#: per-mod takes-table facts the suite pins (rows / pools / multi-take pools)
-EXPECT = {'arivus': {'pools': {'a01x_any': 3,
-                      'd01x_sin': 2,
-                      'd02x_sin': 2,
-                      'd05': 3,
-                      'dsp_radio_checking_1': 4,
-                      'dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1': 4,
-                      'f02b_sin': 9,
-                      'f02x_plu': 8,
-                      'f02x_sin': 9,
-                      'f02x_sin|f03a_plu|f03a_sin': 6,
-                      'f03a_plu': 7,
-                      'f03a_sin': 10,
-                      'f03b_any': 4,
-                      'f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|f11y_sin|f11z_sin': 2,
-                      'f11a_sin|f11b_sin|f11c_sin|f11e_plu|f11l_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin': 2,
-                      'f11w_sin': 2,
-                      'f13a_sin|f13aa_sin|f13ab_sin|f13ac_sin|f13b_sin|f13c_sin|f13d_sin|f13l_sin|f13m_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13w_sin|f13x_sin|f13y_sin|f13z_sin': 4,
-                      'f13a_sin|f13c_sin|f13b_sin|f13l_sin|f13m_sin|f13d_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13w_sin|f13x_sin|f13y_sin|f13z_sin|f13ac_sin|f13aa_sin|f13ab_sin': 4,
-                      'f13a_sin|f21a_sin': 2,
-                      'f13b_sin|f21b_sin': 2,
-                      'f13c_sin|f21c_sin': 2,
-                      'f13d_sin|f13l_sin': 2,
-                      'f13d_sin|f13l_sin|f21d_sin|f21l_sin': 2,
-                      'f13m_sin|f21m_sin': 2,
-                      'f13n_sin|f21n_sin': 2,
-                      'f13o_sin|f21o_sin': 2,
-                      'f13p_sin|f21p_sin': 2,
-                      'f13q_sin|f21q_sin': 2,
-                      'f13r_sin|f21r_sin': 2,
-                      'f13s_sin|f21s_sin': 2,
-                      'f21a_sin|f21aa_sin|f21ab_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin': 2,
-                      'f21w_sin': 4,
-                      'f30x_any': 4,
-                      'f30x_any|f30y_any': 5,
-                      'f31x_any': 3,
-                      'f31x_any|f31y_any': 3,
-                      'f32x_any': 4,
-                      'f32x_any|f32y_any': 3,
-                      'f33x_any': 3,
-                      'f33x_any|f33y_any': 3,
-                      'f34x_any': 2,
-                      'f34x_any|f34y_any': 2,
-                      'f34y_any': 2,
-                      'f37_any': 2,
-                      'f38_any': 2,
-                      'f39_any': 5,
-                      'f40_any': 2,
-                      'f40_any|p20': 2,
-                      'f44x_any': 4,
-                      'f46x_any': 2,
-                      'f47x_any': 4,
-                      'g01': 2,
-                      'g02': 2,
-                      'g03': 2,
-                      'g04': 2,
-                      'g05': 2,
-                      'g06': 2,
-                      'g08': 2,
-                      'g09': 3,
-                      'g10': 3,
-                      'g12': 2,
-                      'g14': 4,
-                      'g14|g92|v04': 2,
-                      'g16': 2,
-                      'g18': 2,
-                      'g19': 2,
-                      'g22': 2,
-                      'g24': 3,
-                      'g26': 2,
-                      'g27': 2,
-                      'g30|g30x_any': 4,
-                      'g31x_any': 4,
-                      'g32x_any': 4,
-                      'g33x_any': 4,
-                      'g35x_any': 4,
-                      'g36x_any': 4,
-                      'g50': 3,
-                      'g51': 2,
-                      'g70': 2,
-                      'g81x_plu': 3,
-                      'g92|r01x_sin|r03x_sin': 2,
-                      'l01x_sin': 10,
-                      'l02x_sin': 3,
-                      'p14|p16': 2,
-                      'r01x_sin': 5,
-                      'r02a_sin': 2,
-                      's01x_plu': 3,
-                      's02x_plu': 2,
-                      's05x_sin': 3,
-                      's09c': 2,
-                      'whistling_attention|f41_any|f38_any|f21a_sin|f21c_sin|f21b_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21x_sin|f21y_sin|f21z_sin|f21ac_sin|f21aa_sin': 6},
-            'pools_count': 108,
-            'rows': 306},
- 'geralt': {'pools': {'a01x_any|p01': 4,
-                      'd03_plu|d04_plu': 2,
-                      'dsp_radio_checking_1': 5,
-                      'f03a_sin|f03a_plu|f02x_sin|f02x_plu|f02b_sin': 7,
-                      'f37_any': 3,
-                      'f39_any': 3,
-                      'g02|g05': 2,
-                      'g03': 2,
-                      'g04': 2,
-                      'g08': 2,
-                      'g12|g19': 2,
-                      'g13|g17|p12|p13|p15': 2,
-                      'g14|g92|v04': 3,
-                      'g16': 2,
-                      'g18': 2,
-                      'g21': 2,
-                      'g24|v08': 4,
-                      'g27': 4,
-                      'g29|g60': 5,
-                      'g30x_any|g30': 7,
-                      'g31x_any': 3,
-                      'g32x_any': 5,
-                      'g33x_any': 5,
-                      'g35x_any': 4,
-                      'g36x_any': 6,
-                      'l01x_sin': 3,
-                      'l02x_sin': 2,
-                      'l03x_sin': 2,
-                      'p22|g70|p05': 3,
-                      'p24|g51': 2,
-                      'v32': 2},
-            'pools_count': 63,
-            'rows': 191},
- 'hila': {'pools': {'a01x_any': 3,
-                    'd03_plu': 2,
-                    'd05': 2,
-                    'dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1': 3,
-                    'f02b_sin': 3,
-                    'f02x_plu|f02x_sin': 7,
-                    'f03a_plu|f03a_sin': 5,
-                    'f03a_plu|f03a_sin|f48x_any': 2,
-                    'f03a_sin': 5,
-                    'f03b_any': 5,
-                    'f13a_sin|f21a_sin': 2,
-                    'f13aa_sin|f21aa_sin': 2,
-                    'f13ac_sin|f21ac_sin': 2,
-                    'f13b_sin|f21b_sin': 2,
-                    'f13c_sin|f21c_sin': 2,
-                    'f13d_sin|f21d_sin': 3,
-                    'f13l_sin|f21l_sin': 2,
-                    'f13m_sin|f21m_sin': 2,
-                    'f13n_sin|f21n_sin': 2,
-                    'f13o_sin|f21o_sin': 2,
-                    'f13p_sin|f21p_sin': 2,
-                    'f13q_sin|f21q_sin': 2,
-                    'f13r_sin|f21r_sin': 2,
-                    'f13s_sin|f21s_sin': 2,
-                    'f13t_sin|f21t_sin': 2,
-                    'f13u_sin|f21u_sin': 2,
-                    'f13v_sin|f21v_sin': 2,
-                    'f13w_sin|f21w_sin': 2,
-                    'f13x_sin|f21x_sin': 2,
-                    'f13y_sin|f21y_sin': 2,
-                    'f21a_sin|f21aa_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin|f38_any': 4,
-                    'f21l_sin': 2,
-                    'f21m_sin': 2,
-                    'f21r_sin': 2,
-                    'f30x_any': 5,
-                    'f30x_any|f30y_any': 4,
-                    'f31x_any': 3,
-                    'f31x_any|f31y_any': 3,
-                    'f32x_any': 3,
-                    'f32x_any|f32y_any': 3,
-                    'f33x_any': 2,
-                    'f33x_any|f33y_any': 3,
-                    'f34x_any': 3,
-                    'f34x_any|f34y_any': 3,
-                    'f36x_any': 3,
-                    'f36x_any|f41_any|f43_any': 3,
-                    'f39_any': 2,
-                    'f40_any|g18': 2,
-                    'f45x_any': 2,
-                    'f46x_any': 2,
-                    'f47x_any': 2,
-                    'g01': 2,
-                    'g02': 3,
-                    'g03': 2,
-                    'g04': 2,
-                    'g05': 3,
-                    'g06': 4,
-                    'g07': 3,
-                    'g09': 5,
-                    'g10': 3,
-                    'g11': 3,
-                    'g13': 3,
-                    'g14': 3,
-                    'g15': 3,
-                    'g17': 5,
-                    'g19': 2,
-                    'g20': 2,
-                    'g21': 3,
-                    'g24': 3,
-                    'g25': 2,
-                    'g26': 3,
-                    'g29': 2,
-                    'g30|g30x_any': 4,
-                    'g31x_any': 2,
-                    'g32x_any': 4,
-                    'g33x_any': 2,
-                    'g35x_any': 2,
-                    'g36x_any': 3,
-                    'g41x_any': 2,
-                    'g43': 4,
-                    'g50': 2,
-                    'g51': 5,
-                    'g60': 3,
-                    'g67': 3,
-                    'g80x_plu': 4,
-                    'g81x_plu': 2,
-                    'g90': 2,
-                    'g92': 2,
-                    'l01x_sin': 3,
-                    'l02x_sin': 2,
-                    'r01x_sin': 4,
-                    'r01x_sin|r03x_sin': 3,
-                    'r02a_sin': 7,
-                    's05a_sin': 3,
-                    's05b_sin': 3,
-                    's05x_sin': 3,
-                    's08x_sin': 5,
-                    's09a': 5,
-                    's09b|s09c': 6,
-                    's09c': 2},
-          'pools_count': 125,
-          'rows': 314}}
+#: per-mod pool facts the suite pins: rows feeding the pools, distinct clips (takes),
+#: and every multi-take pool as event -> clip count. One row per event means a clip
+#: cited under several events lands in each event's pool; pool sizes count distinct clips.
+EXPECT = {
+    "arivus": {
+        "rows": 6216, "takes": 769, "pools_count": 210,
+        "pools": {
+            "a01x_any": 3, "d01x_sin": 2, "d02x_sin": 2, "d05": 3,
+            "dsp_radio_checking_1": 4, "f02b_sin": 11, "f02x_plu": 11,
+            "f02x_sin": 11, "f03a_plu": 11, "f03a_sin": 12, "f03b_any": 4,
+            "f11a_sin": 2, "f11aa_sin": 2, "f11ab_sin": 2, "f11ac_sin": 2,
+            "f11b_sin": 2, "f11c_sin": 2, "f11d_sin": 2, "f11e_plu": 2,
+            "f11l_sin": 2, "f11m_sin": 2, "f11n_sin": 2, "f11o_sin": 2,
+            "f11p_sin": 2, "f11q_sin": 2, "f11r_sin": 2, "f11s_sin": 2,
+            "f11t_sin": 2, "f11u_sin": 2, "f11v_sin": 2, "f11w_sin": 4,
+            "f11x_sin": 2, "f11y_sin": 2, "f11z_sin": 2, "f13a_sin": 6,
+            "f13aa_sin": 4, "f13ab_sin": 4, "f13ac_sin": 4, "f13b_sin": 6,
+            "f13c_sin": 6, "f13d_sin": 6, "f13l_sin": 6, "f13m_sin": 6,
+            "f13n_sin": 6, "f13o_sin": 6, "f13p_sin": 6, "f13q_sin": 6,
+            "f13r_sin": 6, "f13s_sin": 6, "f13t_sin": 4, "f13u_sin": 4,
+            "f13v_sin": 4, "f13w_sin": 4, "f13x_sin": 4, "f13y_sin": 4,
+            "f13z_sin": 4, "f21a_sin": 6, "f21aa_sin": 6, "f21ab_sin": 3,
+            "f21ac_sin": 6, "f21b_sin": 6, "f21c_sin": 6, "f21d_sin": 6,
+            "f21l_sin": 6, "f21m_sin": 6, "f21n_sin": 6, "f21o_sin": 6,
+            "f21p_sin": 6, "f21q_sin": 6, "f21r_sin": 6, "f21s_sin": 6,
+            "f21t_sin": 6, "f21u_sin": 6, "f21v_sin": 6, "f21w_sin": 6,
+            "f21x_sin": 6, "f21y_sin": 6, "f21z_sin": 6, "f30x_any": 5,
+            "f30y_any": 5, "f31x_any": 3, "f31y_any": 3, "f32x_any": 4,
+            "f32y_any": 4, "f33x_any": 3, "f33y_any": 3, "f34x_any": 2,
+            "f34y_any": 2, "f37_any": 2, "f38_any": 6, "f39_any": 7,
+            "f40_any": 2, "f41_any": 6, "f44x_any": 4, "f46x_any": 2,
+            "f47x_any": 4, "fri_dsp_radio_checking_1": 4, "g01": 2, "g02": 2,
+            "g03": 2, "g04": 2, "g05": 2, "g06": 2, "g08": 2, "g09": 3,
+            "g10": 4, "g12": 2, "g14": 5, "g16": 2, "g18": 2, "g19": 2,
+            "g20": 2, "g22": 3, "g24": 3, "g26": 2, "g27": 2, "g29": 2,
+            "g30": 4, "g30x_any": 6, "g31x_any": 8, "g32x_any": 7,
+            "g33x_any": 8, "g35x_any": 4, "g36x_any": 4, "g50": 3, "g51": 2,
+            "g60": 2, "g67": 3, "g70": 2, "g81x_plu": 3, "g92": 7,
+            "l01x_sin": 10, "l02x_sin": 3, "mex_dsp_radio_checking_1": 4,
+            "p01": 3, "p05": 2, "p06": 12, "p08": 5, "p09": 5, "p14": 2,
+            "p16": 2, "p19": 7, "p20": 2, "p21": 5, "p22": 7, "p23": 7,
+            "p24": 2, "p25": 2, "p28": 3, "p31": 2, "p32": 2, "p41": 2,
+            "p42": 2, "p43": 2, "p45": 2, "r01x_sin": 12, "r02a_sin": 2,
+            "r03x_sin": 2, "s01x_plu": 3, "s02x_plu": 2, "s05b_sin": 3,
+            "s05x_sin": 3, "s07x_sin": 2, "s08x_sin": 2, "s09c": 2, "v01": 9,
+            "v03": 2, "v04": 5, "v06": 4, "v07": 3, "v08": 6, "v10": 2,
+            "v11": 3, "v22": 3, "v23": 3, "v24": 2, "v25": 4, "v26": 2,
+            "v28": 2, "v32": 2, "v45": 4, "v50": 2, "v51": 2, "v53": 3,
+            "v57": 3, "whistling_attention": 6,
+        },
+    },
+    "geralt": {
+        "rows": 307, "takes": 307, "pools_count": 150,
+        "pools": {
+            "a01x_any": 4, "d03_plu": 2, "d04_plu": 2, "dsp_radio_checking_1": 5,
+            "f02b_sin": 7, "f02x_plu": 7, "f02x_sin": 7, "f03a_plu": 7,
+            "f03a_sin": 7, "f21ab_sin": 2, "f21d_sin": 2, "f37_any": 3,
+            "f39_any": 3, "g02": 2, "g03": 2, "g04": 2, "g05": 2, "g08": 2,
+            "g12": 2, "g13": 2, "g14": 3, "g16": 2, "g17": 2, "g18": 2,
+            "g19": 2, "g21": 2, "g22": 2, "g24": 4, "g27": 4, "g29": 5,
+            "g30": 7, "g30x_any": 7, "g31x_any": 3, "g32x_any": 5,
+            "g33x_any": 5, "g35x_any": 4, "g36x_any": 6, "g51": 2, "g60": 5,
+            "g70": 3, "g92": 3, "l01x_sin": 3, "l02x_sin": 2, "l03x_sin": 2,
+            "p01": 4, "p05": 3, "p12": 2, "p13": 2, "p15": 2, "p22": 3,
+            "p24": 2, "p28": 3, "p32": 3, "v01": 4, "v03": 2, "v04": 3,
+            "v07": 2, "v08": 4, "v09": 3, "v10": 2, "v14": 2, "v15": 2,
+            "v16": 2, "v22": 3, "v23": 2, "v27": 2, "v32": 2, "v38": 2,
+            "v50": 3, "v51": 5, "v57": 2,
+        },
+    },
+    "hila": {
+        "rows": 2145, "takes": 626, "pools_count": 225,
+        "pools": {
+            "a01x_any": 3, "d01x_sin": 2, "d02x_sin": 2, "d03_plu": 2,
+            "d05": 3, "dsp_radio_checking_1": 3, "f02b_sin": 3, "f02x_plu": 7,
+            "f02x_sin": 7, "f03a_plu": 7, "f03a_sin": 9, "f03b_any": 5,
+            "f13a_sin": 3, "f13aa_sin": 3, "f13ac_sin": 3, "f13b_sin": 3,
+            "f13c_sin": 3, "f13d_sin": 4, "f13l_sin": 3, "f13m_sin": 3,
+            "f13n_sin": 3, "f13o_sin": 3, "f13p_sin": 3, "f13q_sin": 3,
+            "f13r_sin": 3, "f13s_sin": 3, "f13t_sin": 3, "f13u_sin": 3,
+            "f13v_sin": 3, "f13w_sin": 3, "f13x_sin": 3, "f13y_sin": 3,
+            "f21a_sin": 6, "f21aa_sin": 6, "f21ac_sin": 6, "f21b_sin": 6,
+            "f21c_sin": 6, "f21d_sin": 7, "f21l_sin": 6, "f21m_sin": 6,
+            "f21n_sin": 6, "f21o_sin": 6, "f21p_sin": 6, "f21q_sin": 6,
+            "f21r_sin": 6, "f21s_sin": 6, "f21t_sin": 6, "f21u_sin": 6,
+            "f21v_sin": 6, "f21w_sin": 6, "f21x_sin": 6, "f21y_sin": 6,
+            "f21z_sin": 4, "f30x_any": 7, "f30y_any": 4, "f31x_any": 5,
+            "f31y_any": 3, "f32x_any": 5, "f32y_any": 3, "f33x_any": 5,
+            "f33y_any": 3, "f34x_any": 5, "f34y_any": 3, "f36x_any": 3,
+            "f38_any": 4, "f39_any": 2, "f40_any": 2, "f41_any": 3,
+            "f43_any": 3, "f45x_any": 2, "f46x_any": 2, "f47x_any": 2,
+            "f48x_any": 3, "fri_dsp_radio_checking_1": 3, "g01": 2, "g02": 3,
+            "g03": 2, "g04": 2, "g05": 3, "g06": 4, "g07": 3, "g09": 5,
+            "g10": 3, "g11": 3, "g13": 3, "g14": 3, "g15": 3, "g17": 5,
+            "g18": 2, "g19": 2, "g20": 2, "g21": 3, "g24": 3, "g25": 2,
+            "g26": 3, "g29": 2, "g30": 4, "g30x_any": 4, "g31x_any": 2,
+            "g32x_any": 4, "g33x_any": 2, "g35x_any": 2, "g36x_any": 3,
+            "g41x_any": 2, "g43": 4, "g50": 2, "g51": 5, "g60": 3, "g67": 3,
+            "g80x_plu": 4, "g81x_plu": 2, "g90": 2, "g92": 2, "l01x_sin": 3,
+            "l02x_sin": 2, "mex_dsp_radio_checking_1": 3, "p27": 3, "p28": 2,
+            "p32": 3, "p41": 2, "r01x_sin": 5, "r02a_sin": 7, "r03x_sin": 3,
+            "s05a_sin": 3, "s05b_sin": 3, "s05x_sin": 3, "s08x_sin": 5,
+            "s09a": 5, "s09b": 6, "s09c": 7, "v01": 6, "v03": 3, "v04": 5,
+            "v05": 2, "v06": 2, "v07": 2, "v08": 2, "v09": 3, "v11": 2,
+            "v12": 5, "v14": 3, "v15": 2, "v16": 3, "v20": 3, "v21": 2,
+            "v23": 2, "v26": 2, "v32": 2, "v46": 3, "v52": 2, "v53": 2,
+            "v54": 2, "v55": 3, "v56": 2, "v58": 2,
+        },
+    },
+}
+
+
+def _take_rows(mod: str) -> list[dict[str, str]]:
+    """The rows the mod's pools are cut from: Rust's BeardLib takes; elsewhere every
+    non-callout row (id and slot takes alike, one row per event)."""
+    cfg = CONFIGS[mod]
+    rows = ledger.rows_of(cfg)
+    if mod == "geralt":
+        return [r for r in rows if r["bank"] == "char_rust" and r["kind"] in ("slot", "callout")
+                and ledger.route_of(r) == "beardlib"]
+    return [r for r in rows if r["kind"] != "callout"]
 
 
 def _columns_and_rows(path: Path):
@@ -275,82 +168,67 @@ def test_every_mod_reads_its_takes_off_the_voice_table(mod):
     assert any(r["heister"] == cfg.heister for r in rows), "the table carries this heister"
 
 
-def test_hila_and_geralt_project_onto_their_route_schemas():
-    assert list(takes.load_takes(hila.CONFIG.takes_csv).rows[0])[:len(takes.CORE_SCHEMA)] \
-        == takes.CORE_SCHEMA
-    geralt_rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
-    assert list(geralt_rows[0])[:len(takes.BEARDLIB_SCHEMA)] == takes.BEARDLIB_SCHEMA
-
-
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
 def test_row_pool_and_take_counts(mod):
-    table = takes.load_takes(CONFIGS[mod].takes_csv,
-                             bank="char_rust" if mod == "geralt" else None,
-                             heister=CONFIGS[mod].heister)
+    rows = _take_rows(mod)
+    pools = ledger.pools(rows)
     want = EXPECT[mod]
-    assert len(table.rows) == want["rows"]
-    assert len(table.by_pool) == want["pools_count"]
-    assert sum(len(v) for v in table.by_pool.values()) + len(table.callouts) == want["rows"]
-    pools = {pk: len(v) for pk, v in table.by_pool.items() if len(v) > 1}
-    assert pools == want["pools"]
+    assert len(rows) == want["rows"]
+    assert len(pools) == want["pools_count"]
+    assert sum(len(v) for v in pools.values()) == want["takes"]
+    multi = {pk: len(v) for pk, v in pools.items() if len(v) > 1}
+    assert multi == want["pools"]
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
 def test_take_index_is_gapless_per_pool_in_row_order(mod):
-    table = takes.load_takes(CONFIGS[mod].takes_csv, beardlib=(mod == "geralt"))
-    for row in table.rows:
-        if row["kind"] != "slot":
-            continue
-        take = table.by_pool[row["pool_key"]][int(row["take_index"]) - 1]
-        assert take["source_file"] == row["source_file"]
-        assert take["t_start"] == row["t_start"] and take["t_end"] == row["t_end"]
+    for pk, pool in ledger.pools(_take_rows(mod)).items():
+        assert [t["take_index"] for t in pool] == [str(i) for i in range(1, len(pool) + 1)], pk
+        specs = [(t["source_file"], t["t_start"], t["t_end"]) for t in pool]
+        assert len(set(specs)) == len(specs), f"{pk}: duplicate clip in one pool"
 
 
 @pytest.mark.parametrize("mod", sorted(CONFIGS))
 def test_a_take_window_is_a_positive_window(mod):
-    table = takes.load_takes(CONFIGS[mod].takes_csv, beardlib=(mod == "geralt"))
-    for row in table.rows:
-        pk = row["pool_key"]
-        ranges = takes.parse_splits(row.get("splits") or "")
-        if ranges:
-            assert len(ranges) > 1, pk
-            assert all(0.0 <= a < b for a, b in ranges), pk
-            assert ranges == sorted(ranges), pk
-            start, end = ranges[0][0], ranges[-1][1]
+    for row in _take_rows(mod):
+        start, end = row.get("t_start") or "", row.get("t_end") or ""
+        assert bool(start) == bool(end), (row["event_ids"], start, end)
+        if start:
+            assert 0.0 <= float(start) < float(end), (row["event_ids"], start, end)
         else:
-            start, end = float(row["t_start"]), float(row["t_end"])
-            assert 0.0 <= start < end, pk
-        assert 0.0 <= start < end, pk
+            # a whole-file assertion carries no window; only id rows may do that
+            assert row["kind"] == "id", (row["event_ids"], row["kind"])
 
 
 def test_hila_rows_join_the_shared_event_table():
     events = takes.load_pool_events()
     picks = hila.load_picks()
-    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
-    assert not takes.load_takes(hila.CONFIG.takes_csv).callouts
+    rows = [r for r in ledger.rows_of(hila.CONFIG) if r["kind"] != "callout"]
+    assert not [r for r in ledger.rows_of(hila.CONFIG) if r["kind"] == "callout"]
     for row in rows:
-        assert row["kind"] == "slot"
-        assert row["pool_key"] in events, row["pool_key"]
-        if takes.parse_splits(row["splits"]):
-            assert row["t_start"] == "" and row["t_end"] == ""
-        heard = (sum(b - a for a, b in takes.parse_splits(row["splits"]))
-                 if takes.parse_splits(row["splits"])
-                 else float(row["t_end"]) - float(row["t_start"]))
-        assert heard < 6.0, row["pool_key"]
-    assert sum(len(v) for v in picks.values()) == len(rows)
+        assert row["kind"] in ("slot", "id")
+        if not row["event_ids"] or row["bank"] != "regular_vox":
+            continue  # event-less inventory and the mission bank assert nothing here
+        assert row["event_ids"] in events, row["event_ids"]
+        if row["t_end"]:
+            heard = float(row["t_end"]) - float(row["t_start"])
+            assert heard < 6.0, row["event_ids"]
+    regular_rows = [r for r in rows if r["bank"] == "regular_vox"]
+    assert sum(len(v) for v in picks.values()) == sum(
+        len(v) for v in ledger.pools(regular_rows).values())
 
 
 def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
     cfg = geralt.CONFIG
-    table = takes.load_takes(cfg.takes_csv, bank="char_rust")
+    rows = _take_rows("geralt")
     assert cfg.source_dir.name == "Geralt" and cfg.source_dir.is_dir()
     # Event-keyed projection: only shipped (event-claiming) takes are projected;
     # the event-less excluded takes stay ledger-only inventory.
-    assert len(table.rows) == 191
+    assert len(rows) == 307
 
     archive_mp3s = {p.name for p in cfg.source_dir.glob("*.mp3")}
     assert len(archive_mp3s) == 188
-    table_sources = {r["source_file"] for r in table.rows}
+    table_sources = {r["source_file"] for r in rows}
     assert table_sources <= archive_mp3s
     assert archive_mp3s - table_sources == {
         "swat-подкатил.1.mp3",
@@ -360,8 +238,12 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
         "сейчас-тут-все-пизды-получат.1.mp3",
         "с-дрелью-нужно-что-то-сделать.1.mp3",
     }
-    reused = {src for src, n in __import__("collections").Counter(r["source_file"] for r in table.rows).items() if n > 1}
-    assert reused == {
+    reused = {src for src, n in Counter(
+        r["source_file"] for r in rows).items() if n > 1}
+    # one row per event: a recording answering several events repeats per event —
+    # 61 recordings speak more than one moment, and every one is kept
+    assert len(reused) == 61
+    assert {
         "осторожно.1.mp3",
         "давай-же.1.mp3",
         "давай-дальше.1.mp3",
@@ -370,140 +252,105 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
         "здесь.1.mp3",
         "нашел.1.mp3",
         "лежать.1.mp3",
-    }
+    } <= reused
 
-    slot_rows = [r for r in table.rows if r["kind"] == "slot"]
-    assert len(slot_rows) == 134
-    assert len({r["group_id"] for r in slot_rows}) == 63
-    assert len(table.callouts) == 57
-    assert len({r["group_id"] for r in table.callouts}) == 32
-
-    by_group: dict[str, list[dict]] = {}
-    for r in table.rows:
-        by_group.setdefault(r["group_id"], []).append(r)
+    slot_rows = [r for r in rows if r["kind"] == "slot"]
+    callout_rows = [r for r in rows if r["kind"] == "callout"]
+    assert len({r["event_ids"] for r in slot_rows}) == 113
+    assert len({r["event_ids"] for r in callout_rows}) == 37
+    for r in rows:
         assert r["prefix"] == cfg.prefix
-        evs = [e for e in r["event_ids"].split("|") if e]
-        for ev in evs:
-            assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
-            assert not ev.isdigit()
+        ev = r["event_ids"]
+        assert ev, r["source_file"]  # shipped takes name exactly one event (D184)
+        assert EVENT_NAME.fullmatch(ev), f"invalid event name {ev!r}"
+        assert not ev.isdigit()
 
-    geralt_extra = {
-        "geralt_kill_dozer": ["g30"],
-        "geralt_mark_turret": ["v45"],
-        "geralt_move_go": ["p12", "p13", "p15"],
-        "geralt_tech_drill_jam": ["d03_sin"],
-        "geralt_tech_generic": ["v52"],
-    }
-    pool_events = takes.load_pool_events()
-    event_to_shared = {tuple(v): v for v in pool_events.values() if v}
-    group_events = set()
-    for gid in {r["group_id"] for r in slot_rows}:
-        primary = by_group[gid][0]
-        assert primary["take_index"] == "1"
-        if not primary["event_ids"]:
-            continue
-        # event-less rows are excluded takes (see vo.pack_slots.EXCLUSIONS): unvoiced, so
-        # the shipped takes of the group must still all name the primary's events.
-        assert {r["event_ids"] for r in by_group[gid] if r["event_ids"]} == {primary["event_ids"]}
-        group_events.add(("slot", gid, primary["event_ids"]))
-    for gid, rows in by_group.items():
-        if rows[0]["kind"] == "callout":
-            voiced = [r for r in rows if r["event_ids"]]
-            assert voiced and len({r["event_ids"] for r in voiced}) == 1, gid
-            group_events.add(("callout", gid, voiced[0]["event_ids"]))
-    assert event_to_shared
-    redirected = {}
-    for _kind, gid, event_ids in group_events:
-        for ev in event_ids.split("|"):
-            if not ev:
-                continue
-            assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {gid}"
-            redirected[ev] = gid
+    # every event deal is unique: one pool per event name, no leftovers
+    redirected = {r["event_ids"] for r in rows}
     assert len(redirected) == 150
-    assert redirected["l02x_sin"] == "geralt_cop_kneel"
+    assert "l02x_sin" in redirected
     for retired in ("l01x_plu", "l02x_plu", "l03x_plu", "f41_sin", "f41_plu"):
         assert retired not in redirected
-    assert redirected["g51"] == "geralt_assault_retreat"
-    for gid, evs in geralt_extra.items():
-        for ev in evs:
-            assert redirected[ev] == gid
+    assert "g51" in redirected
 
-    assert {gid: len([r for r in table.rows
-                      if r["group_id"] == gid and r["kind"] == "slot"]) for gid in
-            ("geralt_kill_cloaker", "geralt_kill_dozer", "geralt_kill_medic",
-             "geralt_kill_shield", "geralt_kill_sniper", "geralt_kill_taser")} == {
-                 "geralt_kill_cloaker": 5, "geralt_kill_dozer": 7, "geralt_kill_medic": 6,
-                 "geralt_kill_shield": 3, "geralt_kill_sniper": 4, "geralt_kill_taser": 5,
-             }
+    # the kill-crew pools keep every recorded take
+    pools = ledger.pools(rows)
+    assert {ev: len(pools[ev]) for ev in
+            ("g30", "g30x_any", "g31x_any", "g32x_any", "g33x_any", "g35x_any", "g36x_any")} == {
+                "g30": 7, "g30x_any": 7, "g31x_any": 3, "g32x_any": 5,
+                "g33x_any": 5, "g35x_any": 4, "g36x_any": 6,
+            }
 
-    assert by_group["geralt_call_teammate_hila"][0]["event_ids"] == "f21ab_sin"
-    assert by_group["geralt_call_teammate_hoxton"][0]["event_ids"] == "f21d_sin"
+    # teammate calls keep their named takes
+    assert {r["clip_text"] for r in rows if r["event_ids"] == "f21ab_sin"} == {
+        "Лоусон!", "Сисястая мамка!"}
+    assert {r["clip_text"] for r in rows if r["event_ids"] == "f21d_sin"} == {
+        "Аривус!", "Белый!"}
 
 
 def test_hila_whisper_report_is_recorded_per_take():
     picks = hila.load_picks()
-    assert sum(len(v) for v in picks.values()) == EXPECT["hila"]["rows"]
+    assert sum(len(v) for v in picks.values()) == 516
+    homophones = {
+        ("f13d_sin", "2"): "Arivus!", ("f13d_sin", "4"): "Arivus!",
+        ("f13w_sin", "3"): "Geralt!",
+        ("f21d_sin", "4"): "Arivus!", ("f21d_sin", "7"): "Arivus!",
+        ("f21w_sin", "6"): "Geralt!",
+        ("f30x_any", "1"): "Dozer spotted!", ("f30x_any", "2"): "Dozer!",
+        ("f30x_any", "3"): "Dozer!", ("f30x_any", "4"): "Dozer spotted!",
+        ("f30x_any", "5"): "Dozer spotted!", ("f30x_any", "6"): "It's Dozer!",
+        ("f30x_any", "7"): "It's Dozer!",
+        ("f30y_any", "1"): "Dozer spotted!", ("f30y_any", "2"): "Dozer!",
+        ("f30y_any", "3"): "Dozer spotted!", ("f30y_any", "4"): "It's Dozer!",
+        ("f31x_any", "4"): "Shield!", ("f31x_any", "5"): "Shield!",
+        ("f31y_any", "3"): "Shield!",
+        ("f32x_any", "2"): "TASER!", ("f32x_any", "3"): "TASER!",
+        ("f32x_any", "4"): "Taser spotted!", ("f32x_any", "5"): "Taser spotted!",
+        ("f32y_any", "2"): "TASER!", ("f32y_any", "3"): "Taser spotted!",
+        ("f33x_any", "1"): "It's Cloaker!", ("f33x_any", "2"): "It's Cloaker!",
+        ("f33x_any", "3"): "It's Cloaker!", ("f33x_any", "4"): "Cloaker spotted!",
+        ("f33x_any", "5"): "Cloaker spotted!",
+        ("f33y_any", "1"): "It's Cloaker!", ("f33y_any", "2"): "Cloaker spotted!",
+        ("f33y_any", "3"): "Cloaker spotted!",
+        ("f34x_any", "4"): "Sniper! Be careful!",
+        ("f37_any", "1"): "Guard, over there!",
+        ("f44x_any", "1"): "Turret! Dead ahead!",
+        ("g30", "1"): "Dozer neutralized!", ("g30", "3"): "Fat ass is down!",
+        ("g30", "4"): "You said you were tough. So why are you on the floor, Dozer?",
+        ("g30x_any", "1"): "Dozer neutralized!", ("g30x_any", "3"): "Fat ass is down!",
+        ("g30x_any", "4"): "You said you were tough. So why are you on the floor, Dozer?",
+        ("g32x_any", "1"): "Taser down!", ("g32x_any", "2"): "Taser down!",
+        ("g32x_any", "3"): "Taser down!", ("g32x_any", "4"): "One less Taser!",
+        ("g33x_any", "1"): "Cloaker neutralized!",
+        ("g33x_any", "2"): "Eat my ass, Cloaker!",
+        ("g35x_any", "2"): "The sniper is fucked!",
+        ("l03x_sin", "1"): "Cuffs! Now!",
+        ("s09c", "4"): "Last chance!",
+    }
     for pk, takes_ in picks.items():
         for take_index, row in enumerate(takes_, 1):
             key = (pk, str(take_index))
             heard = row["whisper_transcript"]
             assert not row["clip_text"].startswith("(Mira TTS take"), key
-            homophones = {('f13d_sin|f21d_sin', '1'): 'Arivus!',
- ('f13d_sin|f21d_sin', '3'): 'Arivus!',
- ('f13w_sin|f21w_sin', '2'): 'Geralt!',
- ('f30x_any', '1'): 'Dozer spotted!',
- ('f30x_any', '2'): 'Dozer!',
- ('f30x_any', '3'): 'Dozer!',
- ('f30x_any', '4'): 'Dozer spotted!',
- ('f30x_any', '5'): "It's Dozer!",
- ('f30x_any|f30y_any', '1'): 'Dozer spotted!',
- ('f30x_any|f30y_any', '2'): 'Dozer!',
- ('f30x_any|f30y_any', '3'): 'Dozer spotted!',
- ('f30x_any|f30y_any', '4'): "It's Dozer!",
- ('f31x_any', '3'): 'Shield!',
- ('f31x_any|f31y_any', '3'): 'Shield!',
- ('f32x_any', '2'): 'TASER!',
- ('f32x_any', '3'): 'Taser spotted!',
- ('f32x_any|f32y_any', '2'): 'TASER!',
- ('f32x_any|f32y_any', '3'): 'Taser spotted!',
- ('f33x_any', '1'): "It's Cloaker!",
- ('f33x_any', '2'): "It's Cloaker!",
- ('f33x_any|f33y_any', '1'): "It's Cloaker!",
- ('f33x_any|f33y_any', '2'): 'Cloaker spotted!',
- ('f33x_any|f33y_any', '3'): 'Cloaker spotted!',
- ('f34x_any', '3'): 'Sniper! Be careful!',
- ('f37_any', '1'): 'Guard, over there!',
- ('f44x_any', '1'): 'Turret! Dead ahead!',
- ('g30|g30x_any', '1'): 'Dozer neutralized!',
- ('g30|g30x_any', '3'): 'Fat ass is down!',
- ('g30|g30x_any', '4'): 'You said you were tough. So why are you on the floor, Dozer?',
- ('g32x_any', '1'): 'Taser down!',
- ('g32x_any', '2'): 'Taser down!',
- ('g32x_any', '3'): 'Taser down!',
- ('g32x_any', '4'): 'One less Taser!',
- ('g33x_any', '1'): 'Cloaker neutralized!',
- ('g33x_any', '2'): 'Eat my ass, Cloaker!',
- ('g35x_any', '2'): 'The sniper is fucked!',
- ('l03x_sin', '1'): 'Cuffs! Now!',
- ('s09c', '2'): 'Last chance!'}
             assert row["clip_text"] == homophones.get(key, heard), key
 
-    mission_table = takes.load_takes(hila.CONFIG.ledger_csv, bank="robbers_mission_gen")
-    assert len(mission_table.rows) == 110
-    assert len(mission_table.by_pool) == 62
-    mis_homophones = {('p31', '1'): "Stop them! They're taking our loot!",
- ('p41', '2'): 'Chopper!',
- ('v09', '1'): 'On to the next one!',
- ('v04', '2'): "Our ride's here!",
- ('v11', '1'): 'Get the keycard!',
- ('v11', '2'): 'Got the keycard!',
- ('v12', '1'): 'Keycard worked!',
- ('v26', '1'): "Our ride's here!",
- ('v34', '1'): "Listen up! This is a robbery! We'll harm no one! We're after the bank's money, not "
-               "yours! Your money is insured by the federal government! You're not gonna lose a "
-               "dime, you hear? Don't try to be a hero!",
- ('v35', '1'): 'Bain!'}
-    for pk, takes_ in mission_table.by_pool.items():
+    mission_table = ledger.pools(
+        [r for r in ledger.rows_of(hila.CONFIG)
+         if r["bank"] == "robbers_mission_gen" and r["kind"] != "callout"])
+    assert sum(len(v) for v in mission_table.values()) == 110
+    assert len(mission_table) == 62
+    mis_homophones = {
+        ("p41", "2"): "Chopper!",
+        ("v09", "1"): "On to the next one!",
+        ("v11", "1"): "Got the keycard!", ("v11", "2"): "Get the keycard!",
+        ("v12", "1"): "Keycard worked!",
+        ("v26", "1"): "Our ride's here!",
+        ("v34", "1"): "Listen up! This is a robbery! We'll harm no one! We're after the bank's "
+                      "money, not yours! Your money is insured by the federal government! "
+                      "You're not gonna lose a dime, you hear? Don't try to be a hero!",
+        ("v35", "1"): "Bain!",
+    }
+    for pk, takes_ in mission_table.items():
         for take_index, row in enumerate(takes_, 1):
             key = (pk, str(take_index))
             assert row["clip_text"] == mis_homophones.get(key, row["whisper_transcript"]), key
@@ -515,15 +362,17 @@ def test_the_event_table_has_one_row_per_pool():
 
 
 def test_direct_callouts_survive_blank_maps_without_mission_id_aliases():
-    """D179: a callout keeps its own cut's claim on the sheet event; mission-batch clips
-    never alias into the shared map, and an empty claim set is simply absent."""
+    """D179: every `regular_vox` row's `event_ids` cell is a claim — a direct callout keeps
+    its own cut's claim, mission-callout takes included; keys are event names (one row per
+    event, D184), and an empty claim set is simply absent."""
     pools = takes.load_pool_events()
-    # Event-keyed: keys are exact event sets; a direct callout keeps its claim.
+    # Event-keyed: keys are events; a direct callout keeps its claim.
     assert pools["v24"] == ["v24"]
     assert pools["p32"] == ["p32"]
     assert pools["l01x_sin"] == ["l01x_sin"]
     assert pools["f03a_sin"] == ["f03a_sin"]
-    assert any("f21ab_sin" in events for events in pools.values())
+    assert pools["v23"] == ["v23"]  # the mission-callout drill take claims its event too
+    assert "f21ab_sin" in pools
     assert not [pk for pk in pools if " " in pk]
     assert not [pk for pk in pools if pk.startswith("mission.")]
 
@@ -559,7 +408,7 @@ def test_pool_event_loader_reads_only_the_trusted_event_claims(tmp_path):
     loaded = takes.load_pool_events(path)
     assert loaded["g99"] == ["g99"]
     assert loaded["g98"] == ["g98"]
-    assert "v23" not in loaded   # mission-batch takes never claim a shared pool (D179/D181)
+    assert loaded["v23"] == ["v23"]  # every regular_vox row's claim counts (events only)
     assert loaded["v57"] == ["v57"]  # a direct callout keeps its claim
     assert loaded["g23"] == ["g23"]  # a cut-less row pools under its trusted event
     assert loaded["g27"] == ["g27"]  # eventless rows claim nothing; the evented row does
@@ -567,26 +416,26 @@ def test_pool_event_loader_reads_only_the_trusted_event_claims(tmp_path):
 
 
 def test_a_redirect_event_is_claimed_by_one_group_only():
-    """D179: every live fallback event belongs to exactly one group, and the scoped
-    g16 control family never claims a regular redirect (its id answers the event)."""
-    all_rows = ledger.read_ledger(Path("voice_lines_vox/voices.csv"))
+    """D179/D184: every live fallback event maps to exactly one fallback pool — its own —
+    and the scoped f48x_any family never claims a regular redirect (its ids answer the
+    event directly; only the strict rb21+assault redirect reshapes it)."""
+    all_rows = ledger.read_ledger(ROOT / "voice_lines_vox/voices.csv")
     rows = [r for r in all_rows
             if r["heister"] == "Hila" and r["bank"] == "regular_vox"]
     skip = set(hila.CONFIG.beardlib_skip_events)
     claims: dict[str, str] = {}
     for row in rows:
-        if ledger.route_of(row) != "hybrid" or not row["group_id"]:
+        if ledger.route_of(row) != "hybrid" or not row["event_ids"]:
             continue
-        for ev in (row["event_ids"] or "").split("|"):
-            if not ev or ev in skip:
-                continue
-            assert claims.setdefault(ev, row["group_id"]) == row["group_id"], \
-                f"{ev} claimed by {claims.get(ev)} and {row['group_id']}"
+        ev = row["event_ids"]
+        assert "|" not in ev, ev  # one row per event
+        if ev in skip:
+            continue
+        assert claims.setdefault(ev, ev) == ev, f"{ev} claimed twice"
     assert len(claims) == 13
-    scoped = {ev for row in all_rows if row["group_id"] == "geralt_move_hold"
-              for ev in (row["event_ids"] or "").split("|") if ev}
-    # the control family's own event space never collides with a regular redirect
-    assert scoped == {"g16"}
+    scoped = {redir.event for redir in hila.CONFIG.beardlib_event_redirects}
+    # the scoped family's own event space never collides with a regular fallback
+    assert scoped == {"f48x_any"}
     assert claims.keys().isdisjoint(scoped)
 
 
@@ -601,90 +450,89 @@ def test_event_ids_are_wwise_event_names_not_voice_line_ids():
 
 
 def test_geralt_drill_events_follow_their_game_phase():
-    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
-    by_group: dict[str, list[dict]] = {}
-    for row in table.rows:
-        by_group.setdefault(row["group_id"], []).append(row)
+    rows = _take_rows("geralt")
+    assert {r["event_ids"] for r in rows
+            if r["clip_text"] in ("Сверлим", "Сверлим!")} == {"g21"}
+    assert {r["event_ids"] for r in rows
+            if r["source_file"] == "отремонтируй.1.mp3"} == {"d04_sin"}
+    done = {r["event_ids"] for r in rows if r["source_file"] in ("готово.1.mp3", "готово.2.mp3")}
+    assert done == {"g22", "v07", "v23"}
 
-    assert {r["event_ids"] for r in by_group["geralt_tech_drilling"]} == {"g21"}
-    assert {r["event_ids"] for r in by_group["geralt_tech_fix"]} == {"d04_sin"}
-    assert {r["event_ids"] for r in by_group["geralt_callout_done"]} == {"g22|v07|v23"}
-
-    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    root = ET.fromstring(geralt.render_main_xml(beardlib.take_dicts(geralt.CONFIG)))
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
-    assert redirects["g21"] == ("geralt_tech_drilling", "rb16")
-    assert redirects["d04_sin"] == ("geralt_tech_fix", "rb16")
-    assert redirects["g22"] == ("geralt_callout_done", "rb16")
-    assert redirects["v07"] == ("geralt_callout_done", "rb16")
-    assert redirects["v23"] == ("geralt_callout_done", "rb16")
+    # event-keyed pools (D184): each event redirects to its own pool
+    assert redirects["g21"] == ("g21", "rb16")
+    assert redirects["d04_sin"] == ("d04_sin", "rb16")
+    assert redirects["g22"] == ("g22", "rb16")
+    assert redirects["v07"] == ("v07", "rb16")
+    assert redirects["v23"] == ("v23", "rb16")
 
 
 def test_rust_direct_callouts_keep_their_beardlib_routes():
-    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
-    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    root = ET.fromstring(geralt.render_main_xml(beardlib.take_dicts(geralt.CONFIG)))
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
     expected = {
-        "geralt_callout_breach": ("v14",),
-        "geralt_callout_find_target": ("v39",),
-        "geralt_callout_key_pickup": ("v11",),
-        "geralt_callout_next_objective": ("v09",),
-        "geralt_mission_got_all": ("p28", "v22"),
-        "geralt_mission_greeting": ("v56",),
-        "geralt_mission_murkies": ("v50",),
+        "v14": 2, "v39": 1, "v11": 1, "v09": 3,
+        "p28": 3, "v22": 3, "v56": 1, "v50": 3,
     }
-    shared = takes.load_pool_events()
-    for group, events in expected.items():
-        rows = [r for r in table.rows if r["group_id"] == group]
-        assert rows and all(tuple(r["event_ids"].split("|")) == events for r in rows)
-        assert all(redirects[event] == (group, "rb16") for event in events)
-        assert group not in shared
+    for event, n_takes in expected.items():
+        assert redirects[event] == (event, "rb16"), event
+        pool = root.find(f"./Sounds/random[@id='{event}']")
+        if n_takes == 1:
+            assert pool is None, event
+        else:
+            assert len(pool.findall("sound")) == n_takes, event
 
 
 def test_geralt_hostage_pools_include_all_recorded_takes():
-    table = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True)
-    root = ET.fromstring(geralt.render_main_xml(table.rows))
+    rows = _take_rows("geralt")
+    root = ET.fromstring(geralt.render_main_xml(beardlib.take_dicts(geralt.CONFIG)))
     redirects = {node.attrib["id"]: (node.attrib["to"], node.attrib["prefix"])
                  for node in root.findall("./Sounds/redirect")}
 
-    assert redirects["f40_any"] == ("geralt_move_this_way", "rb16")
-    assert redirects["f38_any"] == ("geralt_move_on_me", "rb16")
+    assert redirects["f40_any"] == ("f40_any", "rb16")
+    assert redirects["f38_any"] == ("f38_any", "rb16")
     for event in ("f21a_sin", "f21c_sin", "f21b_sin", "f21l_sin", "f21m_sin",
                   "f21n_sin", "f21o_sin", "f21p_sin", "f21q_sin", "f21r_sin",
                   "f21s_sin", "f21t_sin", "f21u_sin", "f21v_sin", "f21x_sin",
                   "f21y_sin", "f21z_sin", "f21ac_sin", "f21aa_sin"):
-        assert redirects[event] == ("geralt_move_follow", "rb16")
-    assert redirects["f41_any"] == ("geralt_call_teammate_hey_you", "rb16")
+        assert redirects[event] == (event, "rb16"), event
+    assert redirects["f41_any"] == ("f41_any", "rb16")
 
-    assert "geralt_cop_drop" not in table.by_pool
-    assert "geralt_civ_nophone" not in table.by_pool
-    threat_groups = {
-        "geralt_civ_dontmove": ("f03b_any",),
-        "geralt_civ_down": ("f03a_sin", "f03a_plu", "f02x_sin", "f02x_plu", "f02b_sin"),
-        "geralt_civ_watch": ("g27",),
+    # event-less exclusions claim nothing and pool nowhere
+    assert not [r for r in rows if r["source_file"] == "дверь-заперта.1.mp3"]
+    assert not [r for r in rows if r["source_file"] == "мешки-тут.1.mp3"]
+    threat_pools = {
+        "f03b_any": ["лежать.1.mp3"],
+        "f03a_sin": ["а-ну-лежать-быстро.1.mp3", "живо-на-землю-блять.1.mp3",
+                     "лежать-блять.1.mp3", "лежать.1.mp3", "лежать.2.mp3",
+                     "морды-в-пол-живо.1.mp3", "на-землю.1.mp3"],
+        "g27": ["а-ты-чё-уставился-на-землю-я-сказал.1.mp3", "никому-не-вставать.1.mp3",
+                "смотрите-за-гражданскими-чтобы-без-хуйни.1.mp3",
+                "шевельнёшься-пристрелю-нахуй.1.mp3"],
     }
-    for group_id, events in threat_groups.items():
-        rows = [r for r in table.rows if r["group_id"] == group_id and r["kind"] == "slot"]
-        for event in events:
-            assert redirects[event] == (group_id, "rb16")
-        pool = root.find(f"./Sounds/random[@id='{group_id}']")
-        if len(rows) == 1:
-            # a single-take group ships its one sound directly, with no <random> pool
-            # (geralt_civ_dontmove keeps only the «ЛЕЖАТЬ!» take).
-            assert pool is None, group_id
-            assert root.find(f"./Sounds/sound[@id='{rows[0]['sound_id']}']") is not None, group_id
+    for event, sources in threat_pools.items():
+        assert redirects[event] == (event, "rb16")
+        pool = root.find(f"./Sounds/random[@id='{event}']")
+        if len(sources) == 1:
+            # a single-take pool ships its one sound directly, with no <random> pool
+            # (f03b_any keeps only the «ЛЕЖАТЬ!» take).
+            assert pool is None, event
+            assert root.find(f"./Sounds/sound[@id='{event}']") is not None, event
             continue
-        assert pool is not None, group_id
-        assert [node.attrib["id"] for node in pool.findall("sound")] == [
-            row["sound_id"] for row in rows
-        ], group_id
+        assert pool is not None, event
+        assert sorted(node.attrib["id"] for node in pool.findall("sound")) == sorted(
+            f"{event}_{i}" for i in range(1, len(sources) + 1)
+        ), event
 
 
 def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
     clover = [r for r in hila.load_cuts() if "Clover" in r["hila_speech"]]
-    assert len(clover) == 8
-    assert {r["event_ids"] for r in clover} == {"f21n_sin", "f13n_sin|f21n_sin"}
+    # one row per event (D184): the shared-claim rows split across their events
+    assert len(clover) == 12
+    assert {r["event_ids"] for r in clover} == {"f21n_sin", "f13n_sin"}
     assert {r["cut_line"] for r in clover} == {"Hey, you."}
     picks = hila.load_picks()
     hey_pools = {r["event_ids"] for r in clover} & set(picks)
@@ -692,45 +540,34 @@ def test_the_clover_call_is_the_generic_hey_you_not_a_named_callout():
     assert "f21n_sin" in takes.load_pool_events()["f21n_sin"]
 
 
-def test_a_take_answers_the_event_its_group_names_not_only_its_pool():
-    from vo.pack_slots import MOVES, apply_moves  # noqa: E402
-
-    rows = takes.load_takes(geralt.CONFIG.takes_csv, beardlib=True).rows
-    confirmed = {r["clip_text"] for r in rows if r["group_id"] == "geralt_loot_secured"}
-    assert confirmed == {"Доставлено!"}
-    got_all = {r["clip_text"] for r in rows if r["group_id"] == "geralt_mission_got_all"}
-    assert got_all == {"Это всё!", "Это все сумки!"}
-    moved = {r["clip_text"] for r in rows if r["group_id"] == "geralt_callout_loot_move"}
+def test_a_take_answers_the_event_its_row_names():
+    rows = _take_rows("geralt")
+    assert {r["clip_text"] for r in rows if r["event_ids"] == "p27"} == {"Доставлено!"}
+    assert {r["clip_text"] for r in rows if r["event_ids"] == "p28"} == {
+        "Это всё!", "Это все сумки!"}
+    assert {r["clip_text"] for r in rows if r["event_ids"] == "v22"} == {
+        "Это всё!", "Это все сумки!"}
+    moved = {r["clip_text"] for r in rows if r["event_ids"] == "v51"}
     assert {"Хватай это всё!", "Хватай это дерьмо!", "Вынесем это дерьмо!"} <= moved
 
     for row in rows:
-        if row["group_id"] in ("geralt_loot_secured", "geralt_mission_got_all", "geralt_callout_loot_move"):
-            expected = {
-                "geralt_callout_loot_move": "v51",
-                "geralt_loot_secured": "p27",
-                "geralt_mission_got_all": "p28|v22",
-            }[row["group_id"]]
-            assert row["event_ids"] == expected, row["source_file"]
-            assert row["kind"] == ("slot" if row["group_id"] == "geralt_loot_secured" else "callout")
-
-    live = {(r["group_id"], r["source_file"]) for r in rows}
-    for (group_id, source), dest in MOVES["rust_geralt"].items():
-        assert (group_id, source) in live or (dest, source) in live, (
-            f"declared move names a recording in neither group: {source}"
-        )
-    assert apply_moves("rust_geralt", [dict(r) for r in rows], takes.load_pool_events()) == 0
+        if row["event_ids"] in ("p27", "p28", "v22", "v51"):
+            assert "|" not in row["event_ids"], row["source_file"]
+            assert row["kind"] == ("slot" if row["event_ids"] == "p27" else "callout"), \
+                (row["event_ids"], row["kind"])
 
 
 def test_a_duplicate_take_is_not_a_mis_file_and_must_not_be_dropped():
-    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
+    rows = [r for r in ledger.rows_of(hila.CONFIG) if r["kind"] != "callout"]
     by_source: dict[str, set[str]] = {}
     for row in rows:
-        by_source.setdefault(row["source_file"], set()).add(row["pool_key"])
-    shared = {src: pools for src, pools in by_source.items() if len(pools) > 1}
-    # Event-keyed: one recording legitimately answers several exact event sets
+        if row["source_file"]:
+            by_source.setdefault(row["source_file"], set()).add(row["event_ids"])
+    shared = {src: evs for src, evs in by_source.items() if len(evs) > 1}
+    # one row per event: one recording legitimately answers several events
     # (aliases of the same moment), so shared sources are common — and kept.
-    assert len(shared) == 51
-    assert by_source["move-it.1.mp3"] == {"f40_any", "f40_any|g18", "g09"}
+    assert len(shared) == 156
+    assert by_source["move-it.1.mp3"] == {"f40_any", "g18", "g09"}
     assert by_source["i-can-take-on-the-whole-squad.1.mp3"] == {"a01x_any", "g50", "g90"}
     assert by_source["well-lets-show-them-what-were-capable-of.1.mp3"] == {"g67", "g70", "g90"}
 
@@ -742,21 +579,21 @@ def test_g27_and_g41x_keep_sheet_backed_cut_lines():
     assert pool_events["g41x_any"] == ["g41x_any"]
 
     rows = ledger.read_ledger(ROOT / "voice_lines_vox/voices.csv")
-    rust_by_gid = {r["group_id"]: r["cut_line"] for r in rows
-                   if r["heister"] == "Rust" and r["group_id"] and r["cut_line"]}
+    rust_by_event = {r["event_ids"]: r["cut_line"] for r in rows
+                     if r["heister"] == "Rust" and r["event_ids"] and r["cut_line"]}
     hila_by_event: dict[str, str] = {}
     for r in rows:
         if r["heister"] != "Hila" or r["bank"] != "regular_vox" or not r["cut_line"]:
             continue
-        for ev in (r["event_ids"] or "").split("|"):
-            if ev:
-                hila_by_event.setdefault(ev, r["cut_line"])
-    assert rust_by_gid["geralt_civ_watch"] == "Watch the civilians."
+        if r["event_ids"]:
+            hila_by_event.setdefault(r["event_ids"], r["cut_line"])
+    assert rust_by_event["g27"] == "Watch the civilians."
     assert hila_by_event["g41x_any"] == "Flashbang!"
 
 
 def test_the_inspire_surge_take_is_not_a_revive_hold():
-    rows = takes.load_takes(hila.CONFIG.takes_csv).rows
+    rows = [r for r in ledger.rows_of(hila.CONFIG)
+            if r["kind"] != "callout" and r["event_ids"]]
     surge = [r["clip_text"] for r in rows if r["cut_line"] == "On your feet."]
     assert "Get up and walk it off, you cry baby!" in surge
     assert any(r["event_ids"] == "f36x_any" for r in rows
@@ -769,26 +606,42 @@ def test_the_inspire_surge_take_is_not_a_revive_hold():
 
 
 def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
-    from vo.pack_slots import EXCLUSIONS
-
-    ledgers = {"rust_geralt": geralt.CONFIG.takes_csv,
-               "arivus_hoxton": CONFIGS["arivus"].takes_csv}
-    for table, entries in EXCLUSIONS.items():
-        with ledgers[table].open(newline="", encoding="utf-8-sig") as f:
-            rows = list(csv.DictReader(f))
-        for (group_id, source), _reason in entries.items():
-            # an exclusion is keyed by (group, source): the same recording may ship
-            # from another group, so only this group's rows must be event-less.
-            hits = [r for r in rows if r["source_file"] == source and r["group_id"] == group_id]
-            assert hits, f"{table}: excluded recording missing from the ledger: {source}"
-            for r in hits:
-                assert r["group_id"] == group_id, (source, r["group_id"])
-                assert r["event_ids"] == "", source
-                assert r["state"] in {"left vanilla (unwritten)",
-                                      "recorded (stream take pool)",
-                                      "event-less (unshipped)",
-                                      "recorded (no event, unshipped)"}, (source, r["state"])
-                assert not ledger.route_of(r), source
+    """Wrong-moment takes stay event-less rows: routing works off `event_ids` only, so a
+    take with no claim ships nowhere (the recording may still ship under its own moment's
+    events, e.g. «Давай дальше!» in the move-order pools)."""
+    excluded = {
+        # «Прочь!» (away!) on the move order; the pool keeps «Давай же!»
+        "прочь.1.mp3": (1, []),
+        # keep-moving line on get-ready; no get-ready take exists
+        "давай-дальше.1.mp3": (1, ["g12", "g13", "g17", "g19", "p12", "p13", "p15"]),
+        "давай-дальше.2.mp3": (1, ["g12", "g13", "g17", "g19", "p12", "p13", "p15"]),
+        # pep talk on the help-up calls; it ships under the want-fight events
+        "давай-делай-что-нужно.1.mp3": (1, ["s05a_sin"]),
+        # loud shout on the stealth-adjacent bodybag event
+        "мешки-тут.1.mp3": (1, []),
+        # announces a locked door on the open-the-door order
+        "дверь-заперта.1.mp3": (1, []),
+        # assault threat on f03b_any ("And don't move!"); «ЛЕЖАТЬ!» ships instead
+        "сейчас-тут-все-пизды-получат.1.mp3": (1, []),
+        # kneel-stage (l02x_sin) line on the cop_hands call; it ships under l02x_sin
+        "сдавайся-или-пристрелю.1.mp3": (1, ["l02x_sin"]),
+        # names the drill on d04_sin (thermal lance jammed); the generic repair take ships
+        "с-дрелью-нужно-что-то-сделать.1.mp3": (1, []),
+    }
+    with geralt.CONFIG.takes_csv.open(newline="", encoding="utf-8-sig") as f:
+        rows = [r for r in csv.DictReader(f) if r["heister"] == "Rust"]
+    for source, (n_eventless, shipped_events) in excluded.items():
+        hits = [r for r in rows if r["source_file"] == source]
+        assert hits, f"excluded recording missing from the ledger: {source}"
+        evless = [r for r in hits if not r["event_ids"]]
+        assert len(evless) == n_eventless, source
+        for r in evless:
+            assert r["state"] in {"left vanilla (unwritten)",
+                                  "recorded (stream take pool)",
+                                  "event-less (unshipped)",
+                                  "recorded (no event, unshipped)"}, (source, r["state"])
+            assert not ledger.route_of(r), source
+        assert sorted({r["event_ids"] for r in hits if r["event_ids"]}) == shipped_events, source
 
     text = (ROOT / "voice_lines_vox" / "voices.csv").read_text(encoding="utf-8-sig").lower()
     assert "свинопас" not in text, "voices.csv carries the свинопасс line"
@@ -800,8 +653,8 @@ def test_phrase_and_bank_evidence_keep_their_destination_event_pool():
     with CONFIGS["arivus"].takes_csv.open(newline="", encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f)
                 if r["kind"] == "id" and r["heister"] == "Hoxton" and r["bank"] == "regular_vox"]
-    by_stream = {r["stream_id"]: r for r in rows}
-    phrase_rows = [r for r in rows
+    merged = ledger.merge_id_rows(rows)
+    phrase_rows = [r for r in merged.values()
                    if r["event_ids"] in {"g17", "g09", "p14|p16"}
                    and r["en"] in {"Time to go", "Time to go!", "Hurry",
                                    "Move", "Move it", "Move it!"}]
@@ -818,21 +671,3 @@ def test_phrase_and_bank_evidence_keep_their_destination_event_pool():
         assert r["event_ids"] == want, r["stream_id"]
         if r["event_ids"] == "g17":
             assert ledger.route_of(r) == "" and r["state"] == "left vanilla (unwritten)"
-        else:
-            assert ledger.route_of(r) == "stream"
-        assert not r["group_id"] and not r["prefix"]
-
-    bank_refiles = {
-        "110232256": "f40_any",
-        "374392642": "f40_any",
-        "60087369": "f40_any",
-        "62193481": "f40_any",
-        "249376513": "g18",
-        "297105486": "g18",
-        "362703986": "g18",
-        "672427020": "g18",
-    }
-    for line_id, bank_event in bank_refiles.items():
-        row = by_stream[line_id]
-        assert row["event_ids"] == bank_event and row["state"] == "shipped (.stream)", row
-        assert ledger.route_of(row) == "stream" and row["take_index"] and row["source_file"], row

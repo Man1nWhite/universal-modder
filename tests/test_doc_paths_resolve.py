@@ -180,22 +180,26 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 
 #: (doc, the exact fragment it states, the bank whose projection the fragment counts)
 COUNTED = [
-    ("README.md", "`1,090` `char_rust` id rows", "char_rust_ids"),
-    ("README.md", "`314` pure Mira MP3 takes across all `125` pools", "regular_vox"),
-    ("README.md", "`110` mission takes across `62` pools", "robbers_mission_gen"),
-    ("README.md", "the `191` Russian take rows (all `191` from `char_rust`", "char_rust"),
+    ("README.md", "the `1,090` measured `char_rust` IDs", "char_rust_ids"),
+    ("README.md", "`481` cut takes across all `225` pools", "regular_vox"),
+    ("README.md", "`221` mission takes across `98` pools", "robbers_mission_gen"),
+    ("README.md", "the `243` Russian take rows (all `243` from `char_rust`", "char_rust"),
 ]
 
 #: the table's own totals a doc may state
 TOTALS = [
-    ("README.md", "**6,762 rows over 23 columns**"),
-    ("README.md", "6,762 rows across Clover/Hila/Hoxton/Rust/Sydney"),
-    ("voice_lines_vox/REFERENCE.md", "**6,762 rows over 23 columns**"),
+    ("README.md", "**12,522 rows over 22 columns**"),
+    ("README.md", "12,522 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**12,522 rows over 22 columns**"),
 ]
 
 
 def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
-    """A tracked CSV's rows; for the voice table, one bank's projection (`voices.csv`, D164)."""
+    """A tracked CSV's rows; for the voice table, one bank's projection (`voices.csv`, D164).
+
+    Since the one-row-per-event split (D184) a bank projection is one dict per
+    distinct cut take (`char_rust_ids` excepted: one per distinct stream id).
+    """
     import csv
 
     with (ROOT / "voice_lines_vox" / rel).open(newline="", encoding="utf-8") as f:
@@ -203,9 +207,14 @@ def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"] and bank:
-        # the header is the schema: a bank's rows are one heister's, which `as_takes_table` picks
         from vo import ledger as ledger_mod
-        return ledger_mod.as_takes_table(rows, bank)
+        if bank == "char_rust_ids":
+            return [{"stream_id": sid} for sid in sorted(
+                {r["stream_id"] for r in rows
+                 if r["bank"] == "char_rust" and r["kind"] == "id"})]
+        return [{"take": spec} for spec in sorted(
+            {(r["source_file"], r["t_start"], r["t_end"]) for r in rows
+             if r["bank"] == bank and r["source_file"]})]
     return rows
 
 

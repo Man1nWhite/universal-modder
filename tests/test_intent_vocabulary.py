@@ -1,7 +1,7 @@
 """Checks for `voice_lines_vox/intent_audit.csv`, `intent_audit.md`, and cross-pack unit alignment.
 
 `intent_audit.csv` carries only `event_ids`, `intent_gloss` (from the authoritative PAYDAY 2
-reference sheet), and `id` (every matching `stream_id` and `group_id` joined directly from
+reference sheet), and `id` (every matching `stream_id` joined directly from
 `voices.csv` by `event_ids` only).
 """
 from __future__ import annotations
@@ -64,34 +64,29 @@ def test_audit_ids_and_glosses_come_directly_from_the_sheet():
     assert by_event["g27"]["intent_gloss"] == "Watch the Civilians"
     assert "s32x_sin" not in by_event  # only slot associations mention it
     assert by_event["v33"]["intent_gloss"] == "Where's the manager!?"
-    assert by_event["v33"]["id"] == "75115809|150026179|421607843|565082001|geralt_callout_manager"
+    assert by_event["v33"]["id"] == "75115809|150026179|421607843|565082001"
     assert "14838561" not in by_event["v24"]["id"].split("|")  # slot-only association
-    assert "geralt_mission_swat_van" in by_event["p42"]["id"].split("|")
+    # the mission swat-van take is an id-less slot row: p42's ids are numeric only
+    assert all(part.isdigit() for part in by_event["p42"]["id"].split("|"))
 
 
 def test_the_audit_join_matches_voices_csv_exhaustively():
-    """Every sheet event present on any `stream_id` or `group_id` row appears with all IDs."""
+    """Every sheet event present on any `stream_id` row appears with all IDs."""
     sheet = sheet_events()
     ledger_rows = read_ledger(voices_path(VOX))
-    expected: dict[str, tuple[set[str], set[str]]] = {}
+    expected: dict[str, set[str]] = {}
     for r in ledger_rows:
         sid = r["stream_id"].strip()
-        gid = r["group_id"].strip()
-        if not sid and not gid:
+        if not sid:
             continue
         for ev in event_set(r["event_ids"]):
             if ev in sheet:
-                sids, gids = expected.setdefault(ev, (set(), set()))
-                if sid:
-                    sids.add(sid)
-                if gid:
-                    gids.add(gid)
+                expected.setdefault(ev, set()).add(sid)
 
     rows = list(csv.DictReader((VOX / "intent_audit.csv").open(newline="", encoding="utf-8")))
     assert [r["event_ids"] for r in rows] == sorted(expected)
     for r in rows:
-        sids, gids = expected[r["event_ids"]]
-        assert r["id"] == "|".join(sorted(sids, key=int) + sorted(gids))
+        assert r["id"] == "|".join(sorted(expected[r["event_ids"]], key=int))
 
 
 #: event cells whose name is a unit, and the word each language uses for it
@@ -99,29 +94,26 @@ UNIT_EVENTS = {
     "f39_any": ("camera", ("camera", "камер")),
     "g25": ("camera", ("camera", "камер")),
     "f33x_any": ("cloaker", ("cloaker", "клокер")),
-    "f33x_any|f33y_any": ("cloaker", ("cloaker", "клокер")),
+    "f33y_any": ("cloaker", ("cloaker", "клокер")),
     "g33x_any": ("cloaker", ("cloaker", "клокер")),
     "f30x_any": ("dozer", ("dozer", "бульдозер")),
-    "f30x_any|f30y_any": ("dozer", ("dozer", "бульдозер")),
+    "f30y_any": ("dozer", ("dozer", "бульдозер")),
+    "g30": ("dozer", ("dozer", "бульдозер")),
     "g30x_any": ("dozer", ("dozer", "бульдозер")),
-    "g30x_any|g30": ("dozer", ("dozer", "бульдозер")),
-    "g30|g30x_any": ("dozer", ("dozer", "бульдозер")),
     "f37_any": ("guard", ("guard", "охран")),
     "f47x_any": ("medic", ("medic", "медик")),
     "g36x_any": ("medic", ("medic", "медик")),
     "f31x_any": ("shield", ("shield", "щит")),
-    "f31x_any|f31y_any": ("shield", ("shield", "щит")),
+    "f31y_any": ("shield", ("shield", "щит")),
     "g31x_any": ("shield", ("shield", "щит")),
     "f34x_any": ("sniper", ("sniper", "снайпер")),
-    "f34x_any|f34y_any": ("sniper", ("sniper", "снайпер")),
     "f34y_any": ("sniper", ("sniper", "снайпер")),
     "g35x_any": ("sniper", ("sniper", "снайпер")),
     "p43": ("sniper", ("sniper", "снайпер")),
     "f32x_any": ("taser", ("taser", "тейзер")),
-    "f32x_any|f32y_any": ("taser", ("taser", "тейзер")),
+    "f32y_any": ("taser", ("taser", "тейзер")),
     "g32x_any": ("taser", ("taser", "тейзер")),
     "f44x_any": ("turret", ("turret", "турель")),
-    "f44x_any|v45": ("turret", ("turret", "турель")),
     "v45": ("turret", ("turret", "турель")),
 }
 
@@ -129,6 +121,7 @@ UNIT_EVENTS = {
 def test_a_unit_event_names_its_unit_in_both_packs():
     """Unit mark/kill events name that unit in English and Russian (except pinned sarcasm)."""
     wrong = []
+    seen = set()
     for r in _all():
         sev = r["event_ids"]
         if sev not in UNIT_EVENTS:
@@ -138,7 +131,11 @@ def test_a_unit_event_names_its_unit_in_both_packs():
         unit, words = UNIT_EVENTS[sev]
         line = r["pack_line"].lower()
         if not any(w in line for w in words):
-            wrong.append((r["heister"], unit, r["stream_id"] or r["group_id"], r["pack_line"][:44]))
+            key = (r["heister"], r["stream_id"], r["source_file"], r["take_index"])
+            if key in seen:
+                continue
+            seen.add(key)
+            wrong.append((r["heister"], unit, r["stream_id"] or r["source_file"], r["pack_line"][:44]))
     sarcasm = {
         ("dozer", "Изда жирному!"),
         ("dozer", "Fat ass is down!"),
@@ -153,15 +150,16 @@ def test_a_unit_event_names_its_unit_in_both_packs():
 
 def test_geralt_kills_by_insult_and_still_names_the_unit():
     pins = {
-        ("geralt_kill_shield", "Считу, пизда!"),
-        ("geralt_kill_dozer", "Изда жирному!"),
-        ("geralt_kill_medic", "Подорожник приложи!"),
-        ("geralt_kill_taser", "В жопу себе свой шокер засунь!"),
+        ("g31x_any", "Считу, пизда!"),
+        ("g30x_any", "Изда жирному!"),
+        ("g30", "Изда жирному!"),
+        ("g36x_any", "Подорожник приложи!"),
+        ("g32x_any", "В жопу себе свой шокер засунь!"),
     }
     lines: dict[str, set[str]] = defaultdict(set)
     for r in _rows("rust"):
         if r["kind"] in {"slot", "callout"}:
-            # BeardLib groups the takes by group_id; the insult must ship in its group.
-            lines[r["group_id"]].add(r["pack_line"])
-    for gid, line in pins:
-        assert line in lines[gid], (gid, line)
+            # the event pool is the group now (D184); the insult must ship in its pool.
+            lines[r["event_ids"]].add(r["pack_line"])
+    for ev, line in pins:
+        assert line in lines[ev], (ev, line)

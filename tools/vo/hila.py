@@ -257,47 +257,50 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
     primary = [r for r in rows if r["bank"] == _ledger.bank_of(CONFIG.bank)]
     n_pools = len({_ledger.pool_key(r) for r in primary if _ledger.pool_key(r)})
     pools = _ledger.pools(primary)
-    mission = [r for r in rows
-               if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
-               and r["kind"] == "id"] if CONFIG.extra_banks else []
+    mission = list(_ledger.merge_id_rows(
+        [r for r in rows
+         if r["bank"] == _ledger.bank_of(CONFIG.extra_banks[0].bank)
+         and r["kind"] == "id"],
+        "hila mission bank").values()) if CONFIG.extra_banks else []
     mis_written = sum(1 for r in mission if r["state"] != "left vanilla (unwritten)")
     mis_vanilla = len(mission) - mis_written
     regular_pools = set(pools)
-    mis_ids = sum(1 for r in mission
-                  if r["state"] != "left vanilla (unwritten)"
-                  and _ledger.pool_key(r) not in regular_pools)
-    mis_pools = len({_ledger.pool_key(r) for r in mission
-                     if r["state"] != "left vanilla (unwritten)"
-                     and _ledger.pool_key(r) not in regular_pools})
+
+    def _evs(r: dict) -> list[str]:
+        return [e for e in r["event_ids"].split("|") if e]
+
+    mis_rows = [r for r in mission
+                if r["state"] != "left vanilla (unwritten)"
+                and any(e not in regular_pools for e in _evs(r))]
+    mis_ids = len(mis_rows)
+    mis_pools = len({e for r in mis_rows for e in _evs(r) if e not in regular_pools})
     reuse_ids = mis_written - mis_ids
-    reuse_pools = len({_ledger.pool_key(r) for r in mission
+    reuse_pools = len({e for r in mission
                        if r["state"] != "left vanilla (unwritten)"
-                       and _ledger.pool_key(r) in regular_pools})
+                       for e in _evs(r) if e in regular_pools})
     hybrid_rows = [r for r in primary
                    if r["kind"] == "id" and _ledger.route_of(r) == "hybrid"]
-    vorbis_groups = sorted({r["group_id"] for r in hybrid_rows if r["group_id"]})
-    scoped = CONFIG.beardlib_event_redirects
-    fallback_keys = list(vorbis_groups) + [r.group_id for r in scoped]
-    # OGG count mirrors the builder: per hybrid group, the deduped union of the
-    # event pools its rows answer; per scoped redirect, its resolved takes.
-    n_ogg = 0
-    for gid in vorbis_groups:
-        ev_keys = {_ledger.pool_key(r) for r in hybrid_rows if r["group_id"] == gid}
-        specs = {(t["source_file"], t["t_start"], t["t_end"], t.get("splits", ""))
-                 for k in ev_keys for t in pools.get(k, [])}
-        n_ogg += len(specs)
-    for redir in scoped:
-        if redir.target_group:
-            n_ogg += len({(r["source_file"], r["t_start"], r["t_end"], r.get("splits", ""))
-                          for r in primary
-                          if r["group_id"] == redir.target_group and r["source_file"]})
-        elif redir.target_events in pools:
-            n_ogg += len(pools[redir.target_events])
     skip_events = set(CONFIG.beardlib_skip_events)
     vorbis_events = {
         ev for r in hybrid_rows for ev in r["event_ids"].split("|")
         if ev and ev not in skip_events
     }
+    scoped = CONFIG.beardlib_event_redirects
+    fallback_keys = sorted(vorbis_events) + [r.event for r in scoped]
+    # OGG count mirrors the builder: per hybrid event, its event pool's takes; per
+    # scoped redirect, its resolved clips.
+    n_ogg = 0
+    for ev in vorbis_events:
+        specs = {(t["source_file"], t["t_start"], t["t_end"], t.get("splits", ""))
+                 for t in pools.get(ev, [])}
+        n_ogg += len(specs)
+    for redir in scoped:
+        if redir.target_specs:
+            n_ogg += len({(r["source_file"], r["t_start"], r["t_end"])
+                          for r in primary
+                          if r.get("source_file") in set(redir.target_specs)})
+        elif redir.target_events in pools:
+            n_ogg += len(pools[redir.target_events])
     n_redirects = len(vorbis_events) + len(scoped)
     return f"""{INSTALL}
 
@@ -314,8 +317,10 @@ A working copy of PAYDAY 2 with SuperBLT (or any BLT build): the .stream file
 replacements work with SuperBLT alone. BeardLib 5.x (with SuperBLT XAudio) is
 optional and activates the bundled <Sounds prefix="rb21"> Ogg Vorbis fallback
 for the {n_vorbis} Wwise Vorbis ids that cannot be written as ADPCM .stream files,
-plus the strict rb21+assault f48x_any hold redirect. Without BeardLib, that one
-scoped assault correction is not active; the numeric .stream routes still play.
+plus the strict rb21+assault f48x_any hold redirect (the four hold-position
+takes: on-my-way, be-right-there, ive-got-you-hold-on, hold-position). Without
+BeardLib, that one scoped assault correction is not active; the numeric .stream
+routes still play.
 
 INSTALL
   1. Close PAYDAY 2.
@@ -344,8 +349,9 @@ WHAT IS NOT IN HERE
     This stream pack leaves those lines vanilla on the .stream layer; when
     BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
-    intercepts those {len(vorbis_groups)} Vorbis groups' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
-    A separate strict rb21+assault redirect sends f48x_any to mira_move_hold (hold-position takes) without
+    intercepts those {n_vorbis} Vorbis ids' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
+    A separate strict rb21+assault redirect sends f48x_any to the four hold-position takes
+    (on-my-way, be-right-there, ive-got-you-hold-on, hold-position) without
     changing f03a_sin/f03a_plu, f48x_any control, or any other heister's numeric .stream route.
     Without BeardLib, all {n_files} .stream files still play normally, but that scoped
     assault exception is not active.
@@ -364,7 +370,7 @@ writing the same ids wins or loses by load order.
 The {n_vorbis} Vorbis ids and the scoped f48x_any assault correction need BeardLib to read
 this folder's main.xml: installing the folder under assets\\mod_overrides\\ serves
 the .stream files but never registers the <Sounds prefix="rb21"> fallback, so those
-{len(vorbis_groups)} Vorbis groups stay vanilla Hila and f48x_any keeps its direct routes. The
+{n_vorbis} Vorbis ids stay vanilla Hila and f48x_any keeps its direct routes. The
 fallback lives in mods\\ only - check the main-menu Mods list for a tick next to
 "Miranda Lawson VO over Hila Stream", and watch the log for BeardLib's
 "Incoming sound check:" lines when a mark or the assault-over bark plays.
@@ -373,7 +379,7 @@ CONTENTS
   main.xml                                  mod marker + BeardLib Vorbis fallback and strict scoped redirects
   mod.txt                                   BLT mod-list metadata
   hooks/beardlib_sound_fix.lua              idempotent BeardLib 5.2.0 XAudio lifecycle fix (coexists with Geralt pack)
-  voicelines/                               {n_ogg} Ogg Vorbis takes for {len(fallback_keys)} fallback groups ({n_redirects} bark events)
+  voicelines/                               {n_ogg} Ogg Vorbis takes for {len(fallback_keys)} fallback pools ({n_redirects} bark events)
   soundbanks/streamed/regular_vox/          {n_files} .stream files, {seconds:.0f}s of audio in all
   soundbanks/streamed/robbers_mission_gen/  {mis_written} .stream files (of {len(mission)} Hila-exclusive mission-callout ids; {mis_vanilla} vanilla)
   hila_stream_map.csv                       regular_vox id -> event_ids -> intent_gloss -> source clip (build manifest)
@@ -453,10 +459,12 @@ CONFIG = StreamMod(
     beardlib_sound_prefix="mira",
     beardlib_skip_events=("s32x_sin",),
     # f48x_any shares three assault IDs with f03a_sin/f03a_plu. Redirect only Hila's assault
-    # state to the hold pool; control and the shared numeric .stream files keep their direct routes.
+    # state to the hold takes (explicit clips: the curated subset no one event names);
+    # control and the shared numeric .stream files keep their direct routes.
     beardlib_event_redirects=(
-        StreamEventRedirect(event="f48x_any", target_events="", group_id="mira_move_hold",
-                            prefixes=("rb21", "assault"), target_group="mira_move_hold"),
+        StreamEventRedirect(event="f48x_any", target_events="", prefixes=("rb21", "assault"),
+                            target_specs=("on-my-way.1.mp3", "be-right-there.1.mp3",
+                                          "ive-got-you-hold-on.1.mp3", "hold-position.1.mp3")),
     ),
     extra_banks=(
         ExtraStreamBank(

@@ -36,12 +36,15 @@ GAIN_THRESHOLD_DB = 0.2
 FADE_SECONDS = 0.005
 
 
-def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
-    """Build the mod's BeardLib pack and write its `.sha256` sidecar; returns stats."""
-    determinism.enter(__file__)
-    if not cfg.source_dir.is_dir():
-        raise SystemExit(f"missing source directory {cfg.source_dir}")
-    ff = clips.ffmpeg_bin()
+def take_dicts(cfg: BeardlibMod) -> list[dict[str, str]]:
+    """The BeardLib takes of the table: one dict per (event, clip), named event-keyed (D184).
+
+    The same list `build()` packs and `render_main_xml()` turns into `main.xml`, so a test
+    can assert the shipped XML without cutting a byte of audio. Each dict carries
+    `kind/take_index/source_file/t_start/t_end/splits/cut_line/clip_text/prefix/
+    sound_id/ogg_name/event_ids/intent_gloss`; `event_ids` is the one event the take
+    answers and `take_index` its 1-based position in that event's pool.
+    """
     sheet = ledger.sheet_events()
     ledger_clips = [r for r in ledger.rows_of(cfg)
                     if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
@@ -49,16 +52,23 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         raise SystemExit(f"no beardlib rows in {cfg.ledger_csv.name}")
     names = ledger.beardlib_names(ledger_clips)
     takes = []
+    seen_specs: set[tuple] = set()
     for clip in ledger_clips:
+        ev = (clip.get("event_ids") or "").strip()
         if not clip.get("source_file"):
-            raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['group_id']!r} take "
+            raise SystemExit(f"{cfg.ledger_csv.name}: clip {ev!r} take "
                              f"{clip['take_index']!r} names no source")
-        ev_str = "|".join(e for e in clip["event_ids"].split("|") if e)
-        sound_id, ogg_name = names[
-            (clip["heister"], clip["group_id"].strip(), clip["take_index"].strip())]
+        if not ev or "|" in ev:
+            raise SystemExit(f"{cfg.ledger_csv.name}: a BeardLib take must name exactly one "
+                             f"event (one row per event, D184), got {ev!r}")
+        spec = (clip["source_file"], clip["t_start"], clip["t_end"])
+        if (clip["heister"], ev, spec) in seen_specs:
+            continue  # one sound per distinct clip in the event pool
+        seen_specs.add((clip["heister"], ev, spec))
+        sound_id, ogg_name, pos = names[(clip["heister"], ev, spec)]
         takes.append({
             "kind": clip["kind"],
-            "take_index": clip["take_index"],
+            "take_index": pos,
             "source_file": clip["source_file"],
             "t_start": clip["t_start"],
             "t_end": clip["t_end"],
@@ -67,11 +77,21 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             "clip_text": clip.get("clip_text", ""),
             "prefix": clip["prefix"],
             "sound_id": sound_id,
-            "group_id": clip["group_id"],
             "ogg_name": ogg_name,
-            "event_ids": ev_str,
+            "event_ids": ev,
             "intent_gloss": ledger.gloss_for(clip, sheet),
         })
+    return takes
+
+
+def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
+    """Build the mod's BeardLib pack and write its `.sha256` sidecar; returns stats."""
+    determinism.enter(__file__)
+    if not cfg.source_dir.is_dir():
+        raise SystemExit(f"missing source directory {cfg.source_dir}")
+    ff = clips.ffmpeg_bin()
+    sheet = ledger.sheet_events()
+    takes = take_dicts(cfg)
 
     files_to_pack: dict[str, bytes] = {}
     manifest_rows: list[list[str]] = [
@@ -81,7 +101,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
             "kind",
             "take_index",
             "sound_id",
-            "group_id",
             "ogg_path",
             "source_mp3",
             "t_start",
@@ -123,7 +142,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                     row["kind"],
                     row["take_index"],
                     row["sound_id"],
-                    row["group_id"],
                     rel_ogg,
                     mp3_name,
                     f"{t_start:.3f}",
@@ -158,7 +176,6 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
                     "silence",
                     "1",
                     silence_sid,
-                    silence_sid,
                     rel_silence,
                     "",
                     "0.000",
@@ -180,8 +197,8 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
     else:
         main_xml = cfg.render_main_xml(takes)
     num_clips = len(takes)
-    num_pool_groups = len({r["group_id"] for r in takes if r["kind"] == "slot"})
-    num_groups = len({r["group_id"] for r in takes})
+    num_pool_groups = len({r["event_ids"] for r in takes if r["kind"] == "slot"})
+    num_groups = len({r["event_ids"] for r in takes})
     num_events = len({ev for r in takes for ev in r["event_ids"].split("|") if ev})
     num_silence_events = len(silence_events)
 

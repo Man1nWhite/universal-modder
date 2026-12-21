@@ -51,10 +51,12 @@ EXPECT = {
     # arivus: 184 = 186 − 2 stealth-shout oggs excluded (the bodybag shout);
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
-    # geralt: 192 voiced OGGs + 1 shared silence.ogg = 193 OGGs; 151 voiced events
-    # and 137 silenced events (the wrong-moment takes behind g50/p23, the f11* help-up
+    # geralt: 308 event-keyed take oggs (307 Rust cut windows + 1 mission) plus
+    # the build's shared silence.ogg = 309 OGGs; shared clips copy per event pool
+    # now (D184), so the old 193 shared-clip oggs are gone. 151 voiced events and
+    # 137 silenced events (the wrong-moment takes behind g50/p23, the f11* help-up
     # calls, p45 and s13 were excluded; g41x_any is voiced by the flashbang callout now)
-    "geralt": {"oggs": 193, "events": 151, "silence_events": 137},
+    "geralt": {"oggs": 309, "events": 151, "silence_events": 137},
 }
 
 CFG = geralt.CONFIG
@@ -70,16 +72,19 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     rows = ledger.rows_of(CFG)
     names = ledger.beardlib_names(rows)
     ids = [r for r in rows if r["bank"] == "char_rust" and r["kind"] == "id"
-           and r["group_id"] == "geralt_cop_kneel"]
+           and r["event_ids"] == "l02x_sin"]
     assert len(ids) == 14
-    assert all(ledger.route_of(r) == "beardlib"
-               and names[(r["heister"], r["group_id"], r["take_index"])][0].startswith("geralt_cop_kneel")
+    assert all(ledger.route_of(r) == "beardlib" and r["take_index"] == "1"
                for r in ids)
+    for r in ids:
+        key = (r["heister"], r["event_ids"], (r["source_file"], r["t_start"], r["t_end"]))
+        assert names[key][0].startswith("l02x_sin")
     with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
-        assert FOLDER + "voicelines/cop_kneel_1.ogg" in z.namelist()
-        for ev in ("l02x_sin",):
-            assert f'<redirect id="{ev}" to="geralt_cop_kneel" prefix="rb16"/>' in xml
+        assert FOLDER + "voicelines/l02x_sin_1.ogg" in z.namelist()
+        assert FOLDER + "voicelines/l02x_sin_2.ogg" in z.namelist()
+        # event-keyed pool (D184): the redirect names the event it answers
+        assert '<redirect id="l02x_sin" to="l02x_sin" prefix="rb16"/>' in xml
 
 
 def _lua_runtime():

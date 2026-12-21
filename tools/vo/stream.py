@@ -8,7 +8,7 @@ no event table, no BeardLib, no Lua.
 Each id row in `voice_lines_vox/voices.csv` directly declares its source clip,
 trim window, take index, and state; `tools/pd2-las/wwise_ima.py` encodes each
 unique clip into RIFF IMA ADPCM once. Vorbis-hybrid fallback groups and scoped
-redirects (when configured) read `group_id`, `event_ids` and the take pool
+redirects (when configured) read `event_ids` and the take pool
 (`ledger.pool_key`) straight from `voices.csv`.
 
 Everything mod-specific arrives in the config: table paths, the source folder,
@@ -41,20 +41,29 @@ def _ledger_rows(cfg: StreamMod) -> list[dict]:
 
 
 def load_ids(cfg: StreamMod) -> list[tuple[str, str, str]]:
-    """(id, pool_key, "") per voice-line id, in the ledger's id order."""
+    """"(id, events, "")" per voice-line id, in the ledger's id order.
+
+    One row per event (D184) means an id repeats in the table; the shipped unit is the
+    `.stream` file, so this lists each id once with its full `event_ids` claim (joined in
+    table order). An id with no event claim (events == "") still ships by its numeric id.
+    """
     rows = _ledger_rows(cfg)
     if not rows:
         raise SystemExit(f"no {cfg.bank} rows in {cfg.ledger_csv.name}")
-    out: list[tuple[str, str, str]] = []
+    claims: dict[str, list[str]] = {}
+    order: list[str] = []
     for r in sorted((row for row in rows if row["kind"] == "id"),
                     key=lambda r: r["stream_id"]):
-        line_id, pk = r["stream_id"].strip(), ledger.pool_key(r)
+        line_id = r["stream_id"].strip()
         if not line_id.isdigit():
             raise SystemExit(f"not a numeric voice-line id: {line_id!r}")
-        # Event-id keying: an id with no event claim (pk == "") still ships by its
-        # numeric id; it simply belongs to no event pool.
-        out.append((line_id, pk, ""))
-    return out
+        if line_id not in claims:
+            claims[line_id] = []
+            order.append(line_id)
+        ev = ledger.pool_key(r)
+        if ev and ev not in claims[line_id]:
+            claims[line_id].append(ev)
+    return [(line_id, "|".join(claims[line_id]), "") for line_id in order]
 
 
 def load_vorbis_ids(cfg: StreamMod) -> dict[str, str]:
@@ -77,7 +86,8 @@ def load_vanilla_ids(cfg: StreamMod) -> dict[str, str]:
     for r in _ledger_rows(cfg):
         if r["state"] == "left vanilla (unwritten)":
             line_id = r["stream_id"]
-            if line_id in out:
+            # one row per event (D184): an id repeats across its split rows
+            if line_id in out and out[line_id] != "no replacement take":
                 raise SystemExit(f"{cfg.ledger_csv.name} names {line_id} as left_vanilla twice")
             out[line_id] = "no replacement take"
     return out
@@ -104,10 +114,10 @@ def asserted_take(row: dict) -> int:
 def _take_for_row(row: dict, takes: list[dict]) -> dict:
     """The pool take matching this id's asserted clip, else the id row itself.
 
-    Event pools merge every legacy line pool answering the same event(s), so the
-    legacy take_index no longer addresses the pool reliably; the clip spec
-    (source + trim window) does. A spec absent from the pool (blank-event ids)
-    falls back to the row's own asserted clip.
+    Event pools merge every claim answering the same event, so the row's take_index
+    no longer addresses the pool reliably; the clip spec (source + trim window) does.
+    A spec absent from the pool (blank-event ids) falls back to the row's own asserted
+    clip.
     """
     spec = _clip_spec(row)
     for take in takes:
@@ -193,7 +203,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
     removed = load_removed(cfg)
     vanilla = load_vanilla_ids(cfg)
     remove_keys = set(removed)
-    pool_keys = {pk for line_id, pk, _also in ids if pk and line_id not in vanilla}
+    pool_keys = {ev for line_id, pk, _also in ids if pk and line_id not in vanilla
+                 for ev in pk.split("|")}
     unpicked = sorted(pool_keys - picks.keys() - remove_keys)
     if unpicked:
         raise SystemExit(f"pools without a clip in {cfg.ledger_csv.name}: " + ", ".join(unpicked))
@@ -216,8 +227,11 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         raise SystemExit(f"{cfg.ledger_csv.name} leaves ids without a reason: " + ", ".join(silent))
 
     ledger_rows = ledger.rows_of(cfg)
-    asserted = {r["stream_id"]: r for r in ledger_rows
-                if r["bank"] == ledger.bank_of(cfg.bank) and r["kind"] == "id"}
+    # one row per event (D184): merge each id's split rows back into one virtual row
+    asserted = {sid: r for (_bank, sid), r in ledger.merge_id_rows(
+        [r for r in ledger_rows
+         if r["bank"] == ledger.bank_of(cfg.bank) and r["kind"] == "id"],
+        cfg.ledger_csv.name).items()}
 
     extra_loaded: list[tuple[ExtraStreamBank, list[dict], dict[str, str]]] = []
     for eb in cfg.extra_banks:
@@ -225,22 +239,22 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                    and r["kind"] == "id"]
         if not eb_rows:
             raise SystemExit(f"no {ledger.bank_of(eb.bank)} rows in {cfg.ledger_csv.name}")
-        seen_eb: set[str] = set()
+        merged_eb = {sid: r for (_bank, sid), r in ledger.merge_id_rows(
+            eb_rows, cfg.ledger_csv.name).items()}
         eb_vanilla: dict[str, str] = {}
-        for r in eb_rows:
-            eid = r["stream_id"].strip()
-            if not eid.isdigit() or eid in seen_eb:
+        for eid, r in merged_eb.items():
+            if not eid.strip().isdigit():
                 raise SystemExit(
-                    f"{cfg.ledger_csv.name}: invalid or duplicate {ledger.bank_of(eb.bank)} id {eid!r}"
+                    f"{cfg.ledger_csv.name}: invalid {ledger.bank_of(eb.bank)} id {eid!r}"
                 )
-            seen_eb.add(eid)
             if r["state"] == "left vanilla (unwritten)":
                 eb_vanilla[eid] = "no replacement take"
             elif not r.get("source_file"):
                 raise SystemExit(
                     f"{cfg.ledger_csv.name} names {ledger.bank_of(eb.bank)} id {eid} without a source clip"
                 )
-        extra_loaded.append((eb, sorted(eb_rows, key=lambda r: r["stream_id"]), eb_vanilla))
+        extra_loaded.append(
+            (eb, sorted(merged_eb.values(), key=lambda r: r["stream_id"]), eb_vanilla))
 
     with tempfile.TemporaryDirectory(prefix=f"{cfg.name}_stream_") as work:
         stage = Path(work)
@@ -300,49 +314,34 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         if cfg.beardlib_event_redirects and not cfg.beardlib_vorbis_prefix:
             raise ValueError("scoped stream redirects require a BeardLib prefix")
         if cfg.beardlib_vorbis_prefix and not include_vorbis_ids:
-            by_gid: dict[str, set[str]] = {}
-            gid_events: dict[str, dict[str, None]] = {}
+            hybrid_events: dict[str, None] = {}
             for r in asserted.values():
                 if ledger.route_of(r) != "hybrid":
                     continue
-                gid = (r.get("group_id") or "").strip()
-                sev = ledger.pool_key(r)
-                if gid and sev:
-                    by_gid.setdefault(gid, set()).add(sev)
-                    bucket = gid_events.setdefault(gid, {})
-                    for ev in (r.get("event_ids") or "").split("|"):
-                        if ev:
-                            bucket.setdefault(ev, None)
+                for ev in (r.get("event_ids") or "").split("|"):
+                    if ev:
+                        hybrid_events.setdefault(ev, None)
             skip_ev = set(cfg.beardlib_skip_events)
-            for gid in sorted(by_gid):
-                # Event-keyed: a hybrid group may answer several exact event sets
-                # (e.g. f33x_any and f33x_any|f33y_any); its takes are the deduped
-                # union of those event pools, in sorted event order.
-                sevs = sorted(by_gid[gid])
-                missing = [sev for sev in sevs if sev not in live]
-                if missing:
-                    raise SystemExit(f"hybrid group {gid!r} ({missing!r}) has no takes in {cfg.ledger_csv.name}")
-                events = [ev for ev in gid_events[gid] if ev not in skip_ev]
-                if not events:
+            for ev in sorted(hybrid_events):
+                # Event-keyed (D184): the fallback pool of an event is that event's
+                # take pool; each hybrid event redirects to its own pool.
+                if ev in skip_ev:
                     continue
-                group_takes: list[dict] = []
-                seen_group_specs: set[tuple[str, str, str, str]] = set()
-                for sev in sevs:
-                    for take in live[sev]:
-                        spec = _clip_spec(take)
-                        if spec not in seen_group_specs:
-                            seen_group_specs.add(spec)
-                            group_takes.append(take)
-                vorbis_groups[gid] = (group_takes, events)
+                if ev not in live:
+                    raise SystemExit(f"hybrid event {ev!r} has no takes in {cfg.ledger_csv.name}")
+                group_takes = list(live[ev])
+                if not group_takes:
+                    continue
+                vorbis_groups[ev] = (group_takes, [ev])
                 for take in group_takes:
                     redirect_specs.add(_clip_spec(take))
             for redirect in explicit_redirects:
                 if not redirect.prefixes:
                     raise ValueError("a scoped stream redirect needs at least one switch value")
-                if redirect.target_group:
+                if redirect.target_specs:
+                    want = set(redirect.target_specs)
                     grows = [r for r in asserted.values()
-                             if (r.get("group_id") or "").strip() == redirect.target_group
-                             and r.get("source_file")]
+                             if r.get("source_file") in want]
                     grows.sort(key=lambda r: (int(r["take_index"] or 0), r["stream_id"]))
                     group_takes = []
                     seen_group_specs = set()
@@ -356,11 +355,12 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                             specs_to_encode[spec] = {
                                 "source_file": spec[0], "t_start": spec[1],
                                 "t_end": spec[2], "splits": spec[3],
-                                "label": f"{redirect.target_group}:{r['stream_id']}",
+                                "label": f"{redirect.event}:{r['stream_id']}",
                             }
-                    if not group_takes:
+                    missing = sorted(want - {t["source_file"] for t in group_takes})
+                    if missing:
                         raise ValueError(
-                            f"scoped redirect {redirect.event!r} names missing group {redirect.target_group!r}"
+                            f"scoped redirect {redirect.event!r} names missing clips {missing!r}"
                         )
                     scoped_takes[id(redirect)] = group_takes
                     for take in group_takes:
@@ -447,7 +447,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                         f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
                     )
             for redirect in explicit_redirects:
-                group_id = redirect.group_id
+                group_id = redirect.event
                 pool_takes = scoped_takes[id(redirect)]
                 sound_ids = []
                 for take_index, take in enumerate(pool_takes, 1):
@@ -507,7 +507,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
         primary_silent = 0
         for line_id, pk, _also in ids:
             row = asserted[line_id]
-            takes = live.get(pk) or picks.get(pk) or []
+            first_pk = pk.split("|", 1)[0] if pk else ""
+            takes = live.get(first_pk) or picks.get(first_pk) or []
             written = pk not in remove_keys and line_id not in vanilla
             assigned_take: int | str = asserted_take(row) if written else ""
             # Only rows that ship (or need their clip measured for a vorbis skip)
@@ -605,7 +606,8 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                         skipped = f"{cfg.vanilla_note}: {eb_vanilla[eid]}"
                         ew.writerow([eid, ev_cell, gloss, "", "", "", "0.000", "0.000", "0.000", 0, 0, skipped])
                     continue
-                pos = _pool_position(eb_picks.get(ledger.pool_key(r)) or [], r)
+                pos = _pool_position(
+                    eb_picks.get(ledger.pool_key(r).split("|", 1)[0]) or [], r)
                 t_idx = pos if pos is not None else asserted_take(r)
                 blob, start, end, clip_s, frames = clip[_clip_spec(r)]
                 files[f"{install}{eb.bank}/{eid}.stream"] = blob

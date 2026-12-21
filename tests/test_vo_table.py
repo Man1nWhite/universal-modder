@@ -20,10 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import FIELDS, beardlib_names, event_key, pool_key, pools, route_of  # noqa: E402
+from vo.ledger import (  # noqa: E402
+    FIELDS, beardlib_names, event_key, merge_id_rows, pool_key, pools, route_of,
+)
 import sevenzip_pack  # noqa: E402
 
-EXPECTED = {"Clover": 306, "Hila": 1160, "Hoxton": 2461, "Rust": 1525, "Sydney": 1310}
+#: per-heister row counts (one row per event, D184)
+EXPECTED = {"Clover": 306, "Hila": 2145, "Hoxton": 6296, "Rust": 2465, "Sydney": 1310}
 VOICES = VOX / "voices.csv"
 BANK_ONLY_ARIVUS_IDS = frozenset({
     "7447989", "27994648", "186725058", "189384261", "251079634",
@@ -59,12 +62,12 @@ def test_schema_totals_and_kinds():
     with VOICES.open(newline="", encoding="utf-8") as f:
         assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 6762
+    assert len(rows) == sum(EXPECTED.values()) == 12522
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"
         assert {r["bank"] for r in rs} == BANKS[heister], heister
-    keys = [(r["bank"], r["stream_id"]) for r in rows if r["kind"] == "id"]
+    keys = [(r["bank"], r["stream_id"], r["event_ids"]) for r in rows if r["kind"] == "id"]
     assert len(keys) == len(set(keys))
     assert all(r["stream_id"].isdigit() for r in rows if r["kind"] == "id")
     beardlib_kinds = {"slot", "callout"}
@@ -128,7 +131,8 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
         mission = manifest("hila_mission_stream_map.csv")
         xml = zf.read("Miranda Lawson VO over Hila Stream/main.xml").decode("utf-8")
 
-    rows = [r for r in _hila() if r["kind"] == "id"]
+    # one row per event (D184): the manifest row is the id's merged row
+    rows = list(merge_id_rows([r for r in _hila() if r["kind"] == "id"], "hila").values())
     assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 811
     assert sum(1 for r in rows if route_of(r) == "hybrid") == 76
     pools_by_bank = {
@@ -137,8 +141,9 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     }
 
     def _manifest_take(row: dict[str, str]) -> str:
-        """Manifest numbering: event-pool position of the asserted clip."""
-        takes_ = pools_by_bank[row["bank"]].get(pool_key(row)) or []
+        """Manifest numbering: position of the asserted clip in the first event's pool."""
+        first_pk = pool_key(row).split("|", 1)[0] if pool_key(row) else ""
+        takes_ = pools_by_bank[row["bank"]].get(first_pk) or []
         spec = (row["source_file"], row["t_start"], row["t_end"], row.get("splits", ""))
         for i, t in enumerate(takes_, 1):
             if (t.get("source_file") or t.get("source_ogg") or "",
@@ -158,22 +163,23 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
             assert not m["skipped"], r
         if route_of(r) == "hybrid":
             assert m["skipped"] == "vorbis id left vanilla", r
-            assert f'<redirect id="{r["event_ids"].split("|")[0]}"' in xml, r
-            assert f'to="{r["group_id"]}" prefix="rb21"' in xml, r
+            for ev in (r["event_ids"] or "").split("|"):
+                if ev:
+                    # event-keyed fallback (D184): each event redirects to its own pool
+                    assert f'<redirect id="{ev}" to="{ev}" prefix="rb21"' in xml, r
     fallback = [r for r in rows if route_of(r) == "hybrid"]
-    assert {r["group_id"] for r in fallback} == {
-        "mira_ammo_low", "mira_anticipation", "mira_assault_incoming", "mira_assault_ready",
-        "mira_civ_ties", "mira_civ_watch", "mira_mark_camera_stealth",
-        "mira_mark_cloaker", "mira_mark_dozer", "mira_mark_shield",
-        "mira_mark_sniper", "mira_mark_taser", "mira_taunt"}
+    assert {ev for r in fallback for ev in r["event_ids"].split("|") if ev} == {
+        "f30x_any", "f31x_any", "f32x_any", "f33x_any", "f34x_any", "g25", "g26", "g27",
+        "g50", "g70", "g81x_plu", "g90", "i01x_any"}
 
 
 def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     rows = [r for r in _rows() if r["heister"] == "Hoxton"]
-    regular = [r for r in rows if r["bank"] == "regular_vox"]
-    regular_ids = [r for r in regular if r["kind"] == "id"]
-    mission = [r for r in rows if r["bank"] == "robbers_mission_gen" and r["kind"] == "id"]
-    pool_rows = [r for r in regular if r["kind"] in {"slot", "callout"}]
+    # one row per event (D184): the id-level facts live on the merged rows
+    merged = list(merge_id_rows([r for r in rows if r["kind"] == "id"], "hoxton").values())
+    regular_ids = [r for r in merged if r["bank"] == "regular_vox"]
+    mission = [r for r in merged if r["bank"] == "robbers_mission_gen"]
+    pool_rows = [r for r in rows if r["bank"] == "regular_vox" and r["kind"] in {"slot", "callout"}]
 
     assert len(regular_ids) == 1566
     shipped = [r for r in regular_ids if r["state"] == "shipped (.stream)"]
@@ -182,7 +188,7 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     assert all(route_of(r) == "stream" and r["take_index"] for r in shipped)
     assert all(r["source_file"] and r["t_start"] and r["t_end"] for r in shipped)
     assert all(not route_of(r) and not r["take_index"] for r in vanilla)
-    assert len(pool_rows) == 291
+    assert len(pool_rows) == 590
     assert all(r["state"] == "recorded (stream take pool)" and not route_of(r)
                for r in pool_rows)
 
@@ -192,7 +198,7 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     assert all(route_of(r) == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
                for r in mission_shipped)
     assert all(not route_of(r) and not r["take_index"] for r in mission_vanilla)
-    assert all(not r["prefix"] and not r["group_id"] for r in rows)
+    assert all(not r["prefix"] and "group_id" not in r for r in rows)
 
 
 def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():
@@ -214,8 +220,10 @@ def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():
 
 
 def test_hoxton_multi_event_aliases_keep_their_pool_backed_source_classes():
-    ids = {r["stream_id"]: r for r in _rows()
-           if r["heister"] == "Hoxton" and r["bank"] == "regular_vox" and r["kind"] == "id"}
+    ids = {r["stream_id"]: r
+           for r in merge_id_rows([r for r in _rows()
+                                  if r["heister"] == "Hoxton" and r["bank"] == "regular_vox"
+                                  and r["kind"] == "id"], "hoxton").values()}
     follow_name_calls = {
         "11669749", "12220358", "1782828", "236512", "19371893", "28337680",
         "283555", "31546519", "32339927", "38382499", "41499291", "64388200",
@@ -228,7 +236,8 @@ def test_hoxton_multi_event_aliases_keep_their_pool_backed_source_classes():
         "79022201",
     }
     named_cells = {ids[i]["event_ids"] for i in named_calls | {"36972299", "656129944"}}
-    # the named-call route claims its own pair of events; one line carries the single-event form
+    # the named-call route claims its own pair of events; one line carries the single-event
+    # form — a merged row's claim is its split rows' events rejoined (D184)
     assert named_cells <= {"f13d_sin|f13l_sin|f21d_sin|f21l_sin", "f13q_sin"}, named_cells
     assert named_cells == {"f13d_sin|f13l_sin|f21d_sin|f21l_sin", "f13q_sin"}
     for line_id in named_calls | {"36972299", "656129944"}:
@@ -250,28 +259,29 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
     clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
     shipped = [r for r in clips if route_of(r)]
     # names derive from the shipped clips only: event-less excluded takes ship no Ogg
-    # and must not suffix-count their group (single-take groups stay unsuffixed).
+    # and must not count toward a pool (single-take pools stay unsuffixed). One row per
+    # event (D184): the pool is the event and names are keyed (heister, event, clip).
     names = beardlib_names(shipped)
 
-    def name_of(r: dict) -> tuple[str, str]:
-        return names[(r["heister"], r["group_id"], r["take_index"])]
+    def name_of(r: dict) -> tuple[str, str, str]:
+        return names[(r["heister"], r["event_ids"],
+                      (r["source_file"], r["t_start"], r["t_end"]))]
 
-    assert len(clips) == 201
-    assert len(shipped) == 192
+    assert len(clips) == 317
+    assert len(shipped) == 308
     assert {name_of(r)[1] for r in shipped} | {"silence.ogg"} == oggs
-    assert len({name_of(r)[0] for r in shipped}) == 192
-    assert len({r["group_id"] for r in shipped}) == 96
-    by_sound = {name_of(r)[0]: r for r in shipped}
+    assert len({name_of(r)[0] for r in shipped}) == 308
+    assert len({r["event_ids"] for r in shipped}) == 151
+    by_take = {(r["source_file"], r["take_index"]): r for r in shipped}
     for r in rows:
         if r["kind"] == "id" and route_of(r) == "beardlib":
-            c = by_sound[name_of(r)[0]]
-            for column in ("group_id", "prefix", "take_index"):
-                assert r[column] == c[column], (r["stream_id"], column)
-            assert name_of(r) == name_of(c), (r["stream_id"], "derived names")
-            assert set(r["event_ids"].split("|")) & set(c["event_ids"].split("|"))
-            sid, ogg = name_of(c)
+            # an id row asserts a shipped take: the clip of its source at its legacy
+            # take position (group ids are gone; the pair names the take)
+            c = by_take[(r["source_file"], r["take_index"])]
+            assert r["prefix"] == c["prefix"], (r["stream_id"], "prefix")
+            sid, ogg, _pos = name_of(c)
             assert f'<sound id="{sid}" path="{ogg}"/>' in xml
-            assert f'<redirect id="{c["event_ids"].split("|")[0]}" to="{c["group_id"]}" prefix="rb16"/>' in xml
+            assert f'<redirect id="{c["event_ids"]}" to="{c["event_ids"]}" prefix="rb16"/>' in xml
 
 
 def test_kind_is_the_ledger_row_type_and_never_comes_back_from_a_projection():
