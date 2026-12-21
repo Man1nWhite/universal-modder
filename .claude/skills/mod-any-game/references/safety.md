@@ -37,6 +37,18 @@ legal advice. When a game's EULA or mod policy matters, read it (search "<publis
   Commercial use, monetization and leaked material raise the risk sharply. Knowledge from betas and leaks is
   fine to use; don't ship leaked code or builds, or a mod that only runs with them.
 
+## Git state and recovery
+A strange git state (`HEAD` behind the branch, uncommitted work, a "deleted" `dist/`) is **never** a
+reason for `git reset --hard`, `git checkout -- .` or `git clean -fd`: each discards unpushed work,
+and one has already cost this repo commits. Recover with `git fetch`, `git stash push -u`, `git
+rebase origin/<branch>`, `git stash pop`; reset only once `git log origin/<branch>..HEAD` is empty
+*and* a stash holds every edit. Generated tables are rebuilt, not merged. Lost only
+`.venv`/`dist/`? `make -sC tools/pd2-las env`. (D148.)
+
+Old data is not evidence either: a comment, a pull-request body or git history that disagrees with
+a table describes the past. Read the table the command prints (`status`, `green`, the CSV a pipeline
+names), fix the comment, and never rebuild a fact from history.
+
 ## The user's machine
 - **Back up first:** `um backup create` for saves, profiles and config, before any modded launch. Restoring
   should be one command, written down in MODLOG.md.

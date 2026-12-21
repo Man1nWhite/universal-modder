@@ -15,7 +15,7 @@ overrides the primary recordings in `references/voice/`.
 **Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,016
 `.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates 45 Ogg Vorbis
 takes across 14 events: 41 takes/13 events for all 76 Wwise Vorbis `0x40001` ids across 13 pools,
-plus 4 `move.hold` takes and one strict `rb21`+`assault` `f48x_any` redirect. `Geralt_VO_over_Rust`:
+plus 4 `mira_move_hold` takes and one strict `rb21`+`assault` `f48x_any` redirect. `Geralt_VO_over_Rust`:
 SuperBLT + BeardLib 5.x (required for `<Sounds prefix="rb16">` redirects).
 
 **Layout.**
@@ -28,7 +28,7 @@ PAYDAY 2/
          ├─ mod.txt               ← makes the folder appear in the main-menu mod list
          ├─ README.txt
          ├─ hooks/beardlib_sound_fix.lua  ← idempotent BeardLib 5.2.0 XAudio lifecycle fix
-         ├─ voicelines/mira_*.ogg ← 45 Ogg Vorbis takes for 14 fallback groups (13 Vorbis + move.hold)
+         ├─ voicelines/mira_*.ogg ← 45 Ogg Vorbis takes for 14 fallback groups (13 Vorbis + mira_move_hold)
          ├─ hila_stream_map.csv + hila_mission_stream_map.csv  ← build manifests
          └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream
 ```
@@ -39,7 +39,7 @@ exists (one folder deep — double nesting is the classic failure). For
 2. Start the game. 3. Play a heist as the pack's heister. 4. Without BeardLib, the Miranda
 `.stream` files play with no Lua activity; with BeardLib 5.x installed,
 `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across heist transitions and the
-strict `rb21`+`assault` redirect activates D172's `f48x_any` → `move.hold` exception. Without
+strict `rb21`+`assault` redirect activates D172's `f48x_any` → `mira_move_hold` exception. Without
 BeardLib that exception is inactive; all numeric `.stream` routes still play.
 
 **Uninstall.** Remove the folder, or toggle the mod off in the main-menu list. Nothing is written
@@ -68,7 +68,7 @@ what the game itself uses and is the only one heard working. Do not resurrect it
 
 **Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 811 `regular_vox` `.stream` files (all 887
 ids minus 76 Wwise Vorbis `0x40001`, covered by the optional hybrid BeardLib fallback: 41 `voicelines/mira_*.ogg` +
-`hooks/beardlib_sound_fix.lua` across 13 pools / 21 bark events; D172 + D178 add four `move.hold` OGGs and one
+`hooks/beardlib_sound_fix.lua` across 13 pools / 21 bark events; D172 + D178 add four `mira_move_hold` OGGs and one
 strict `rb21`+`assault` `f48x_any` redirect, for 45 OGGs/14 events total; 0 removed slots;
 0 `left_vanilla`) +
 205/205 `robbers_mission_gen` `.stream` files (`+3` `rb20+rb21` IDs in D178). Total 1,016 — 100% pure Mira MP3
@@ -76,22 +76,22 @@ strict `rb21`+`assault` `f48x_any` redirect, for 45 OGGs/14 events total; 0 remo
 (user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 and 2026-12-18 (D178) to 87/87
 slot pools; D179 re-keyed the table onto 86/86 cut pools.
 The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the civilians
-in check.") route through `g27` (`civ.watch` / `mira_civ_watch`), separated from `g26` (`mira_civ_ties`).
+in check.") route through `g27` (`mira_civ_watch`), separated from `g26` (`mira_civ_ties`).
 `Geralt_VO_over_Rust`: 201 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
-across 98 groups — 66 slot groups (142 takes, including the `cop.kneel` and `cop.drop` takes
-under `l01x_sin`, the body-drop take under `s13`, and four more wired in D178) + 31 direct callout groups
-(`callout.*`, `mission.*`, `call_teammate.hila`) + 1 `mission.swat_van` — with 177 voiced + 112 silenced event redirects on `prefix="rb16"`.
-The `cop.kneel` take reuses the existing `cop.hands` surrender recording (`Сдавайся или пристрелю!`)
+across 98 groups — 66 slot groups (142 takes, including `geralt_cop_kneel`, the two drop-weapon takes
+on `l01x_sin`, the body-drop take on `geralt_drop_body` (`s13`), and four more wired in D178) + 31 direct callout groups
+(`geralt_callout_*`, `geralt_mission_*`, `geralt_call_teammate_hila`) + 1 `geralt_mission_swat_van` — with 177 voiced + 112 silenced event redirects on `prefix="rb16"`.
+The `geralt_cop_kneel` take reuses the existing `geralt_cop_hands` surrender recording (`Сдавайся или пристрелю!`)
 for `l02x_sin` only (D174 dropped `l02x_plu`, which exists in no shipped bank); no separate kneel recording was added. All 188 active MP3s in the
-folder back Rust's take rows (`200` `char_rust` + `1` `mission.swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `1,040` match voiced events and `50` stay vanilla/silenced; in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` match voiced events and `74` stay vanilla/silenced.
+folder back Rust's take rows (`200` `char_rust` + `1` `geralt_mission_swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `1,040` match voiced events and `50` stay vanilla/silenced; in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` match voiced events and `74` stay vanilla/silenced.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
 `PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).
 `Geralt_VO_over_Rust_Stream` (historical): 315 `.stream` files for the 29 slots the set carries
-(alternate takes `civ.down` (2..4), `mask.go` (2), `inspire.faster` (2) left unused). Retired and
+(alternate takes of the down-order, mask-on and inspire-faster pools left unused). Retired and
 deleted from `dist/` 2026-11-28 (D89); superseded by `Geralt_VO_over_Rust` (D99).
 `Arivus over Old Hoxton` (historical prototype): 324 `.stream` files — 18 slots the set carries plus
-`call_teammate.hey_you` (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
+the `Hey, you.` pool (the Geralt "Hoxton." callout borrowed per the owner's 2026-11-25 decision).
 Retired and deleted from `dist/` 2026-11-28 (D89); never heard in game.
 
 ## 2. The `.stream` file format
@@ -135,7 +135,7 @@ bytes — which is what makes offline encoding possible and what makes the per-b
 **The 76 Wwise-Vorbis (`0x40001`) Hila `regular_vox` ids** (49 in earlier `cbSize 48` + 27 pre-existing `vorbis=true`, after reverting the 4 false-positive ADPCM `p24|g51` IDs `31514573, 106075211, 611761996, 1021664295` to `.stream` in D178):
 An ADPCM pack cannot write these ids (`f30x..f34x` ×21, `g90` ×20, `g50` ×13, `g81x_plu` ×8, `g25` ×3, `g26` ×3, `g70` ×3, `i01x_any` ×3, `g27` ×2); they are skipped on the `.stream` layer and covered by the optional BeardLib
 `<Sounds prefix="rb21">` Ogg fallback when BeardLib 5.x is installed (`vorbis=true`, state `fallback (Vorbis hybrid; no ADPCM .stream)`).
-The two “Watch the civilians” Vorbis IDs (`180008979`, `395725229`) are routed through `g27` (`civ.watch` / `mira_civ_watch`), separate from `g26` (`civ.ties` / `mira_civ_ties`).
+The two “Watch the civilians” Vorbis IDs (`180008979`, `395725229`) are routed through `g27` (`mira_civ_watch`), separate from `g26` (`mira_civ_ties`).
 
 **Codec and build.** `tools/pd2-las/wwise_ima.py` — read/decode/encode/write a `.stream`: header,
 duration, peak. Reproducible (integer-only numpy batches; `-fflags +bitexact`; per-block start-index
@@ -289,7 +289,7 @@ matching numeric `stream_id` and BeardLib `group_id` joined by `|`). The retired
 and the old reference columns (`en_reference`, `reference_lines`, `sydney_same_intent`) are gone.
 `python3 tools/audit_intents.py --check` checks both the CSV and its generated Markdown summary.
 
-**Computer-done ID evidence (D170/D178).** The direct Hoxton `callout.computer_done` takes independently
+**Computer-done ID evidence (D170/D178).** The direct Hoxton computer-done takes independently
 carry `v24` (“The Computer is done”). Sheet rows support `14838561` (`p08|p09`) and `robbers_mission_gen.bnk`
 places `132611538` directly under `v24` (D178 synced `event_ids` from stale `p08|p09` to `v24`);
 the direct takes supply the canonical route. `199619767` retains `p08|p09`, `238171104` retains
@@ -303,7 +303,7 @@ row joins its group's takes into `;`-joined windows. The per-id deal is round-ro
 manifest's id order (ids ordered lexically by decimal string). Take files are named
 `<slug>.<take>.<ext>` (D181): `slug` is `clip_text` run through `ledger.slugify` (lowercase,
 whitespace to `-`, punctuation dropped, native script kept) and `<take>` numbers that line's
-recordings 1..N within the folder — `move.this_way.1.Следуй-за-мной.mp3` is now
+recordings 1..N within the folder — a take whose clip text is «Следуй за мной!» is now
 `следуй-за-мной.1.mp3`. `clip_text` retains the reading verbatim; the name is derived from it,
 and `tests/test_voice_files.py` pins the derivation and the numbering.
 

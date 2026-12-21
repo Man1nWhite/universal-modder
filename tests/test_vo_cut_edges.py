@@ -2,12 +2,12 @@
 
 The pack answers Hila's lines with *sub-ranges* of Miranda's scene dialogue, so the
 one thing a pick has to get right is its two edges. Two of them did not, and the
-2026-11-25 report heard it in the game: `civ.down` ended at 1.020 s of
+2026-11-25 report heard it in the game: the `Down. Now.` pick ended at 1.020 s of
 `procer_cover_tutorial_a_S_INT.011.ogg`, which is inside "Shepard" ("keep you head
-down, Shep"), and `call_teammate.hey_you` started at 1.310 s of
-`profre_cover_tutorial_a_S_INT.002.ogg`, on the "-ard" of the same name. `hey_you` was
-re-picked, then (2026-11-25, D67) re-cut to one shouted "You". The `civ.down` and
-`civ.nophone` slots were replaced (2026-11-25) by purpose-authored takes from
+down, Shep"), and the `Hey, you.` pick started at 1.310 s of
+`profre_cover_tutorial_a_S_INT.002.ogg`, on the "-ard" of the same name. The `Hey, you.`
+pick was re-picked, then (2026-11-25, D67) re-cut to one shouted "You". The `Down. Now.` and
+`No calls.` pools were replaced (2026-11-25) by purpose-authored takes from
 `references/voice/LAWSON VOICE (PAYDAY 2).7z`, so their edges are now the silence at the
 edges of a whole TTS take instead of a hand-trimmed window.
 
@@ -37,15 +37,15 @@ RATE = 44100
 HF_BAND = (4000, 9000)
 #: the source files the current picks cut from (one folder per character, matched by file name)
 SOURCES = (
-    "down-now.1.mp3",                # civ.down take 1
-    "hey.1.mp3",        # call_teammate.hey_you take 1
-    "hey.2.mp3",     # call_teammate.hey_you take 2
-    "hands-up.1.mp3",                         # cop.hands take 1
-    "hands-up.2.mp3",                         # cop.hands take 2
-    "on-the-ground-dont-even-try-to-take-a-fucking-selfie-with-me.1.mp3",           # civ.nophone
-    "arivus.1.mp3",       # call_teammate.hoxton take 1
-    "white-boy.1.mp3",   # call_teammate.hoxton take 2
-    "geralt.1.mp3",           # call_teammate.rust take 1
+    "down-now.1.mp3",                # "Down. Now." take 1
+    "hey.1.mp3",        # "Hey, you." take 1
+    "hey.2.mp3",     # "Hey, you." take 2
+    "hands-up.1.mp3",                         # "Stop." take 1
+    "hands-up.2.mp3",                         # "Stop." take 2
+    "on-the-ground-dont-even-try-to-take-a-fucking-selfie-with-me.1.mp3",           # "No calls."
+    "arivus.1.mp3",       # "Hoxton." take 1
+    "white-boy.1.mp3",   # "Hoxton." take 2
+    "geralt.1.mp3",           # "Rust." take 1
 )
 
 
@@ -112,7 +112,7 @@ def _hf_share(seg: np.ndarray) -> float:
 
 
 def test_the_down_line_is_the_whole_take(decode_source):
-    """`civ.down`: the purpose-authored take, silence-trimmed at both edges.
+    """The `Down. Now.` pool: the purpose-authored take, silence-trimmed at both edges.
 
     The previous pick cut into "Shepard" and played "Shep"; the pool now plays the
     Mira TTS take for the line, which contains no names at all. The contract is
@@ -136,7 +136,7 @@ def test_the_down_line_is_the_whole_take(decode_source):
 
 
 def test_the_hey_you_line_is_one_shouted_word(decode_source):
-    """`call_teammate.hey_you`: replaced by the 2-take purpose-authored "Hey!" pool (D138).
+    """The `Hey, you.` pool: replaced by the 2-take purpose-authored "Hey!" pair (D138).
 
     Previously a 0.12 s single-word ME2 cut ("You" from `twrvxl_oldfriend_d_S_INT.043.ogg`);
     both takes in `Mira 20261205 2.7z` are whole TTS takes, silence-trimmed at both edges.
@@ -156,7 +156,7 @@ def test_the_hey_you_line_is_one_shouted_word(decode_source):
 
 
 def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):
-    """`cop.hands`: replaced by the 2-take purpose-authored "Hands up!" pool (D135).
+    """The `Stop.` pool: replaced by the 2-take purpose-authored "Hands up!" pair (D135).
 
     Previously a 0.28 s single-word ME2 cut ("stop" from `norvx_relationship_03_h_S_INT.037.ogg`);
     both takes in `Mira 2026.12.05.7z.001` are whole TTS takes, silence-trimmed at both edges.
@@ -176,7 +176,7 @@ def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):
 
 
 def test_the_no_calls_line_is_the_whole_take(decode_source):
-    """`civ.nophone`: the whole purpose-authored take, silence-trimmed at both edges."""
+    """The `No calls.` pool: the whole purpose-authored take, silence-trimmed at both edges."""
     pick = _pick("No calls.")
     pcm = decode_source(pick["source_ogg"])
     start, end = float(pick["t_start"]), float(pick["t_end"])
@@ -194,7 +194,7 @@ def test_the_no_calls_line_is_the_whole_take(decode_source):
 
 
 def test_the_modded_crew_callout_takes_keep_silence_margins_at_both_edges(decode_source):
-    """`call_teammate.hoxton` (3 takes) and `call_teammate.rust`: whole takes, silence-trimmed."""
+    """The `Hoxton.` and `Rust.` pools: whole takes, silence-trimmed."""
     picks = hila.load_picks()
     for pk in ("Hoxton.", "Rust."):
         for pick in picks[pk]:

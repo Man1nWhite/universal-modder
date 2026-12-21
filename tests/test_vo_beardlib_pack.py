@@ -5,10 +5,8 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
   1. All 196 routable MP3 takes from `references/voice/Geralt/` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups (2 of the 197 ledger rows
-     are the 2026-12-10 phrase-matrix retirement `cop.drop` — recorded, event-less, shipped
-     nowhere); all six named-special kill pools retain every take, and no clip outside the
-     source folder is active.
+     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups; all six
+     named-special kill pools retain every take, and no clip outside the source folder is active.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
   3. Without `beardlib_sound_fix.lua`, BeardLib 5.2.0 reproduces all three `<Sounds>` bugs
@@ -50,14 +48,13 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    # arivus: 184 = 186 − 2 drop.body oggs excluded as stealth shouts (EXCLUSIONS);
+    # arivus: 184 = 186 − 2 stealth-shout oggs excluded (the bodybag shout);
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
-    # geralt: 194 voiced OGGs (dropped move.go 'Прочь!' in D169) + 1 shared silence.ogg
+    # geralt: 194 voiced OGGs (dropped the 'Прочь!' take in D169) + 1 shared silence.ogg
     # = 195 OGGs; 175 voiced char_rust events (+8 redirects moved out of SILENCE_EVENTS in D169,
-    # −5 retired in D174: f41_sin/f41_plu and l01x/l02x/l03x_plu) + 113 silenced events (D174
-    # dropped the two bogus bri_* names; plus mission.got_all/v22 & mission.swat_van/p42 =
-    # 176 total redirects)
+    # −5 retired in D174: f41_sin/f41_plu and l01x/l02x/l03x_plu) + 113 silenced events
+    # (plus mission.got_all/v22 & geralt_mission_swat_van/p42 = 176 total redirects)
     "geralt": {"oggs": 202, "events": 176, "silence_events": 112},
 }
 
@@ -823,7 +820,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     # guarantees round-robin variety (production draws may repeat).
     pool_rows = {}
     # beardlib=True: only routable rows ship, so only they can be cycled here —
-    # the phrase-matrix retirements (cop.drop, civ.nophone) have no event to post.
+    # event-less rows carry no event to post and are not part of the cycle.
     for row in takes.load_takes(CFG.takes_csv, beardlib=True).rows:
         pool_rows.setdefault(row["group_id"], []).append(row)
     now = 3.0

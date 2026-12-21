@@ -57,7 +57,7 @@ voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwi
 voices_arivus:  ## Arivus_VO_over_Old_Hoxton: Russian id-keyed Wwise .stream voice over Old Hoxton; no BeardLib required -> dist/Arivus/
 	$(call BUILD,tools/build_vo_mod.py --mod arivus)
 
-voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16; 2 event-less cop.drop rows retired by the 2026-12-10 phrase matrix) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
+voices_geralt:  ## Geralt_VO_over_Rust: 196 of 198 v2 Ogg Vorbis takes over Rust (prefix rb16) via BeardLib <Sounds> + XAudio lifecycle fix -> dist/Geralt/
 	$(call BUILD,tools/build_vo_mod.py --mod geralt)
 
 # Repackages the tracked assets and voice packs into one root-install archive.

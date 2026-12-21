@@ -88,7 +88,6 @@ def test_every_claimed_pair_names_a_shipped_event(banks):
     Event in `regular_sfx` — which is exactly why the claim is checked against every shipped bank
     and the *route* is checked separately by the trace.
     """
-    pending = {"bri_14", "bri_29"}          # `mark.captain`: no event in any shipped bank
     event_hashes: set[int] = set()
     for path in banks.values():
         event_hashes |= {oid for oid, (kind, _body) in tracer.bank_objects(path).items()
@@ -98,7 +97,7 @@ def test_every_claimed_pair_names_a_shipped_event(banks):
         for row in csv.DictReader(handle):
             for name in (row["event_ids"] or "").split("|"):
                 name = name.strip()
-                if name and name not in pending and wwise.fnv1(name) not in event_hashes:
+                if name and wwise.fnv1(name) not in event_hashes:
                     missing.add(name)
     assert not missing, f"claimed events no voice bank holds: {sorted(missing)}"
 
