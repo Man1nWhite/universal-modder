@@ -223,8 +223,8 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
             used.add(path)
     for row in rows:
         pk = row["pool_key"]
-        if pk in removed or pk in pool_file:
-            continue
+        if not pk or pk in removed or pk in pool_file:
+            continue  # event-less ids ship by number alone; they have no piece row
         (path, idx, a, b), _score = pick_piece_for_slot(pk, "", oggs, splits, used)
         pool_piece[(pk, 1)] = (path, idx, a, b)
         pool_file[pk] = path
@@ -275,11 +275,24 @@ def readme(n_files: int, n_ids: int, n_vorbis: int, seconds: float, n_removed: i
                        and _ledger.pool_key(r) in regular_pools})
     hybrid_rows = [r for r in primary
                    if r["kind"] == "id" and _ledger.route_of(r) == "hybrid"]
-    vorbis_groups = sorted({_ledger.pool_key(r) for r in hybrid_rows
-                            if _ledger.pool_key(r) in pools})
+    vorbis_groups = sorted({r["group_id"] for r in hybrid_rows if r["group_id"]})
     scoped = CONFIG.beardlib_event_redirects
-    fallback_keys = list(vorbis_groups) + [r.target_events for r in scoped if r.target_events in pools]
-    n_ogg = sum(len(pools[k]) for k in fallback_keys)
+    fallback_keys = list(vorbis_groups) + [r.group_id for r in scoped]
+    # OGG count mirrors the builder: per hybrid group, the deduped union of the
+    # event pools its rows answer; per scoped redirect, its resolved takes.
+    n_ogg = 0
+    for gid in vorbis_groups:
+        ev_keys = {_ledger.pool_key(r) for r in hybrid_rows if r["group_id"] == gid}
+        specs = {(t["source_file"], t["t_start"], t["t_end"], t.get("splits", ""))
+                 for k in ev_keys for t in pools.get(k, [])}
+        n_ogg += len(specs)
+    for redir in scoped:
+        if redir.target_group:
+            n_ogg += len({(r["source_file"], r["t_start"], r["t_end"], r.get("splits", ""))
+                          for r in primary
+                          if r["group_id"] == redir.target_group and r["source_file"]})
+        elif redir.target_events in pools:
+            n_ogg += len(pools[redir.target_events])
     skip_events = set(CONFIG.beardlib_skip_events)
     vorbis_events = {
         ev for r in hybrid_rows for ev in r["event_ids"].split("|")
@@ -332,7 +345,7 @@ WHAT IS NOT IN HERE
     BeardLib 5.x (with SuperBLT XAudio) is installed, the bundled hybrid
     <Sounds prefix="rb21"> fallback (voicelines/*.ogg + hooks/beardlib_sound_fix.lua)
     intercepts those {len(vorbis_groups)} Vorbis groups' {len(vorbis_events)} bark events with matching Ogg Vorbis takes.
-    A separate strict rb21+assault redirect sends f48x_any to mira_move_hold (Hang tight. takes) without
+    A separate strict rb21+assault redirect sends f48x_any to mira_move_hold (hold-position takes) without
     changing f03a_sin/f03a_plu, f48x_any control, or any other heister's numeric .stream route.
     Without BeardLib, all {n_files} .stream files still play normally, but that scoped
     assault exception is not active.
@@ -442,8 +455,8 @@ CONFIG = StreamMod(
     # f48x_any shares three assault IDs with f03a_sin/f03a_plu. Redirect only Hila's assault
     # state to the hold pool; control and the shared numeric .stream files keep their direct routes.
     beardlib_event_redirects=(
-        StreamEventRedirect(event="f48x_any", target_events="Hang tight.", group_id="mira_move_hold",
-                            prefixes=("rb21", "assault")),
+        StreamEventRedirect(event="f48x_any", target_events="", group_id="mira_move_hold",
+                            prefixes=("rb21", "assault"), target_group="mira_move_hold"),
     ),
     extra_banks=(
         ExtraStreamBank(

@@ -41,20 +41,30 @@ EXPECT = {
         "streams": 811,
         "extra_streams": 205,
         "pools": {
-            "Camera.": 2, "Captain.": 2, "Careful.": 3, "Clean work.": 3,
-            "Cloaker down.": 2, "Cloaker.": 5, "Computer jammed.": 2, "Copy that.": 3,
-            "Damn it.": 2, "Do not move.": 2, "Down.": 2, "Down. Now.": 5, "Dozer down.": 4,
-            "Faster.": 4, "Flashbang!": 2, "Get ready.": 2, "Go.": 6, "Grenade.": 4,
-            "Hang tight.": 4, "Hey, you.": 2, "Hoxton.": 3, "I am hit.": 2,
-            "I can take on the whole squad.": 2, "I have you.": 4, "Left.": 2,
-            "Low ammo.": 2, "Medic down.": 3, "Medic.": 2, "Need a medic bag.": 2,
-            "Nothing here. All clear.": 2, "On me.": 2, "On my way.": 5, "On your feet.": 3,
-            "Over there.": 2, "Right.": 2, "Rust.": 2, "Secured.": 2, "Shield down.": 2,
-            "Shield.": 5, "Sniper down.": 2, "Sniper.": 5, "Something is wrong.": 2,
-            "Stop.": 2, "Straight ahead.": 2, "Take out the armor": 7, "Talk.": 2,
-            "Taser down.": 4, "Taser.": 5, "Thank you.": 3, "There.": 4,
-            "They are pulling back.": 5, "This is it.": 3, "Tie them.": 3, "Up.": 3,
-            "We can cut through": 3, "Wrong way.": 3,
+            'a01x_any': 3, 'd03_plu': 2, 'd05': 2,
+            'dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1': 3,
+            'f02b_sin': 3, 'f02x_plu|f02x_sin': 7, 'f03a_plu|f03a_sin': 5,
+            'f03a_plu|f03a_sin|f48x_any': 2, 'f03a_sin': 5, 'f03b_any': 5, 'f13a_sin|f21a_sin': 2,
+            'f13aa_sin|f21aa_sin': 2, 'f13ac_sin|f21ac_sin': 2, 'f13b_sin|f21b_sin': 2,
+            'f13c_sin|f21c_sin': 2, 'f13d_sin|f21d_sin': 3, 'f13l_sin|f21l_sin': 2,
+            'f13m_sin|f21m_sin': 2, 'f13n_sin|f21n_sin': 2, 'f13o_sin|f21o_sin': 2,
+            'f13p_sin|f21p_sin': 2, 'f13q_sin|f21q_sin': 2, 'f13r_sin|f21r_sin': 2,
+            'f13s_sin|f21s_sin': 2, 'f13t_sin|f21t_sin': 2, 'f13u_sin|f21u_sin': 2,
+            'f13v_sin|f21v_sin': 2, 'f13w_sin|f21w_sin': 2, 'f13x_sin|f21x_sin': 2,
+            'f13y_sin|f21y_sin': 2,
+            'f21a_sin|f21aa_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin|f38_any': 4,
+            'f21l_sin': 2, 'f21m_sin': 2, 'f21r_sin': 2, 'f30x_any': 5, 'f30x_any|f30y_any': 4,
+            'f31x_any': 3, 'f31x_any|f31y_any': 3, 'f32x_any': 3, 'f32x_any|f32y_any': 3,
+            'f33x_any': 2, 'f33x_any|f33y_any': 3, 'f34x_any': 3, 'f34x_any|f34y_any': 3,
+            'f36x_any': 3, 'f36x_any|f41_any|f43_any': 3, 'f39_any': 2, 'f40_any|g18': 2,
+            'f45x_any': 2, 'f46x_any': 2, 'f47x_any': 2, 'g01': 2, 'g02': 3, 'g03': 2, 'g04': 2,
+            'g05': 3, 'g06': 4, 'g07': 3, 'g09': 5, 'g10': 3, 'g11': 3, 'g13': 3, 'g14': 3,
+            'g15': 3, 'g17': 5, 'g19': 2, 'g20': 2, 'g21': 3, 'g24': 3, 'g25': 2, 'g26': 3,
+            'g29': 2, 'g30|g30x_any': 4, 'g31x_any': 2, 'g32x_any': 4, 'g33x_any': 2,
+            'g35x_any': 2, 'g36x_any': 3, 'g41x_any': 2, 'g43': 4, 'g50': 2, 'g51': 5, 'g60': 3,
+            'g67': 3, 'g80x_plu': 4, 'g81x_plu': 2, 'g90': 2, 'g92': 2, 'l01x_sin': 3,
+            'l02x_sin': 2, 'r01x_sin': 4, 'r01x_sin|r03x_sin': 3, 'r02a_sin': 7, 's05a_sin': 3,
+            's05b_sin': 3, 's05x_sin': 3, 's08x_sin': 5, 's09a': 5, 's09b|s09c': 6, 's09c': 2,
         },
     },
     "arivus": {
@@ -67,19 +77,34 @@ EXPECT = {
         "extra_streams": 470,
         "silent_streams": 476,
         "pools": {
-            "All clear.": 4, "Ammo here.": 3, "Camera.": 2, "Camera. Careful.": 5,
-            "Cloaker down.": 8, "Cloaker!": 3, "Cops incoming.": 2, "Copy that.": 11,
-            "Don't move.": 4, "Down!": 2, "Dozer down.": 6, "Dozer!": 5,
-            "Drill jammed.": 2, "Drop the weapon!": 2, "Drop your weapon!": 2, "Faster!": 2,
-            "Found it.": 3, "Geralt!": 4, "Get down!": 11, "Get up!": 2, "Guard.": 2,
-            "Hands up!": 4, "Help me with these cuffs!": 4, "Hey!": 2, "I need help!": 2,
-            "I'm on it!": 2, "Inside!": 2, "It's here.": 2, "Left!": 2, "Medic bag here.": 2, "Medic down.": 4,
-            "Medic!": 4, "Move!": 2, "Need ammo!": 2, "Needs fixing!": 2, "Nicely done!": 3,
-            "On your knees!": 3, "Right!": 2, "Run!": 3, "Shield down.": 8, "Shield!": 3,
-            "Sniper down.": 4, "Sniper!": 2, "Straight ahead!": 2,
-            "Surrender!": 2, "Talk. Now.": 2, "Taser down.": 7, "Taser!": 4, "Thank you.": 3,
-            "They are pulling back.": 2, "They're coming!": 2, "This way.": 2, "Tie them.": 2,
-            "Turret!": 4, "Up!": 2, "Watch out.": 3, "Watch the civilians.": 2,
+            'a01x_any': 3, 'd01x_sin': 2, 'd02x_sin': 2, 'd05': 3, 'dsp_radio_checking_1': 4,
+            'dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1': 4,
+            'f02b_sin': 9, 'f02x_plu': 8, 'f02x_sin': 9, 'f02x_sin|f03a_plu|f03a_sin': 6,
+            'f03a_plu': 7, 'f03a_sin': 10, 'f03b_any': 4,
+            'f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|f11y_sin|f11z_sin': 2,
+            'f11a_sin|f11b_sin|f11c_sin|f11e_plu|f11l_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin': 2,
+            'f11w_sin': 2,
+            'f13a_sin|f13aa_sin|f13ab_sin|f13ac_sin|f13b_sin|f13c_sin|f13d_sin|f13l_sin|f13m_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13w_sin|f13x_sin|f13y_sin|f13z_sin': 4,
+            'f13a_sin|f13c_sin|f13b_sin|f13l_sin|f13m_sin|f13d_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13w_sin|f13x_sin|f13y_sin|f13z_sin|f13ac_sin|f13aa_sin|f13ab_sin': 4,
+            'f13a_sin|f21a_sin': 2, 'f13b_sin|f21b_sin': 2, 'f13c_sin|f21c_sin': 2,
+            'f13d_sin|f13l_sin': 2, 'f13d_sin|f13l_sin|f21d_sin|f21l_sin': 2,
+            'f13m_sin|f21m_sin': 2, 'f13n_sin|f21n_sin': 2, 'f13o_sin|f21o_sin': 2,
+            'f13p_sin|f21p_sin': 2, 'f13q_sin|f21q_sin': 2, 'f13r_sin|f21r_sin': 2,
+            'f13s_sin|f21s_sin': 2,
+            'f21a_sin|f21aa_sin|f21ab_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin': 2,
+            'f21w_sin': 4, 'f30x_any': 4, 'f30x_any|f30y_any': 5, 'f31x_any': 3,
+            'f31x_any|f31y_any': 3, 'f32x_any': 4, 'f32x_any|f32y_any': 4, 'f33x_any': 3,
+            'f33x_any|f33y_any': 3, 'f34x_any': 2, 'f34x_any|f34y_any': 2, 'f34y_any': 2,
+            'f37_any': 2, 'f38_any': 2, 'f39_any': 7, 'f40_any': 2, 'f40_any|p20': 2,
+            'f44x_any': 4, 'f46x_any': 2, 'f47x_any': 4, 'g01': 2, 'g02': 2, 'g03': 2, 'g04': 2,
+            'g05': 2, 'g06': 2, 'g08': 2, 'g09': 3, 'g10': 4, 'g12': 2, 'g14': 4, 'g14|g92|v04': 5,
+            'g16': 2, 'g18': 2, 'g19': 2, 'g22': 2, 'g24': 3, 'g26': 2, 'g27': 2, 'g29|g60': 2,
+            'g30|g30x_any': 4, 'g31x_any': 8, 'g32x_any': 7, 'g33x_any': 8, 'g35x_any': 4,
+            'g36x_any': 4, 'g50': 3, 'g51': 2, 'g67': 3, 'g70': 2, 'g81x_plu': 3,
+            'g92|r01x_sin|r03x_sin': 2, 'l01x_sin': 10, 'l02x_sin': 3, 'p06|r01x_sin': 12,
+            'p14|p16': 2, 'p22|g70|p05': 2, 'r01x_sin': 5, 'r02a_sin': 2, 's01x_plu': 3,
+            's02x_plu': 2, 's05x_sin': 3, 's09c': 2,
+            'whistling_attention|f41_any|f38_any|f21a_sin|f21c_sin|f21b_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21x_sin|f21y_sin|f21z_sin|f21ac_sin|f21aa_sin': 6,
         },
     },
 }
@@ -171,8 +196,25 @@ def test_every_pool_the_ids_use_asks_for_a_curated_clip(mod):
     assert not missing, f"pools without a clip in {cfg.takes_csv.name}: {missing}"
 
 
+def _spec_of(take: dict) -> tuple[str, str, str, str]:
+    return (take.get("source_file") or take.get("source_ogg") or "",
+            take.get("t_start") or "", take.get("t_end") or "",
+            take.get("splits") or "")
+
+
+def _pool_position(takes_: list[dict], spec: tuple[str, str, str, str]) -> int:
+    for i, t in enumerate(takes_, 1):
+        if _spec_of(t) == spec:
+            return i
+    raise AssertionError(f"spec {spec!r} not in pool")
+
+
 @pytest.mark.parametrize("mod", STREAM_MODS)
-def test_a_pool_with_several_takes_deals_them_round_robin_across_its_ids(mod):
+def test_every_id_ships_its_ledger_asserted_clip_at_its_event_pool_position(mod):
+    """Manifest fidelity: each shipped id's clip is the one its ledger row asserts,
+    numbered by position in the event pool. (Back-to-back alternation in file
+    order is not a play property - the engine picks variant ids per event - so
+    authored repeats ship as authored; the old counter-dealing hid them.)"""
     cfg = CONFIGS[mod]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
@@ -189,25 +231,24 @@ def test_a_pool_with_several_takes_deals_them_round_robin_across_its_ids(mod):
     vorbis_ids = stream.load_vorbis_ids(cfg)
     vorbis_pools = {pk for line_id, pk, _a in all_ids if line_id in vorbis_ids}
     pool_of_id = {line_id: pk for line_id, pk, _a in all_ids}
+    asserted = {r["stream_id"]: r for r in ledger.rows_of(cfg)
+                if r["bank"] == ledger.bank_of(cfg.bank) and r["kind"] == "id"}
     for pk, n_takes in pools.items():
         expected_ids = {line_id for line_id, id_pk, _also in all_ids
                         if id_pk == pk and line_id not in vanilla_ids
                         and id_pk not in removed_pools}
         pool_rows = [r for r in rows if r[cfg.id_column] in expected_ids and r["take_index"]]
-        dealt = [r["take_index"] for r in pool_rows]
-        assert dealt, f"no id answers {pk}"
+        assert pool_rows, f"no id answers {pk}"
         assert {r[cfg.id_column] for r in pool_rows} == expected_ids, pk
-        assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{pk} repeats a take back to back"
-        if pk in vorbis_pools:
-            assert sorted(set(dealt), key=int) == [
-                str(i) for i in range(1, min(n_takes, len(pool_rows)) + 1)], pk
-        else:
-            assert sorted(set(dealt), key=int) == [
-                str(i) for i in range(1, min(n_takes, len(pool_rows)) + 1)], pk
+        for r in pool_rows:
+            lrow = asserted[r[cfg.id_column]]
+            assert r["source_ogg"] == lrow["source_file"], r[cfg.id_column]
+            assert int(r["take_index"]) == _pool_position(picks[pk], _spec_of(lrow)), r[cfg.id_column]
     for r in rows:
         if r["take_index"]:
             pk = pool_of_id[r[cfg.id_column]]
-            assert 1 <= int(r["take_index"]) <= len(picks[pk]), r
+            if pk:  # event-less ids keep their asserted index; no pool to bound it
+                assert 1 <= int(r["take_index"]) <= len(picks[pk]), r
     assert len(manifest_by_id) == EXPECT[mod]["ids"]
 
 
@@ -407,12 +448,17 @@ def test_hila_extra_mission_bank_matches_manifest_and_pools():
     mis_rows = [r for r in ledger.rows_of(cfg) if r["bank"] == Path(eb.bank).name]
     mis_picks = ledger.pools(mis_rows)
     pool_of = {r["stream_id"]: ledger.pool_key(r) for r in mis_rows if r["kind"] == "id"}
+    mis_by_id = {r["stream_id"]: r for r in mis_rows if r["kind"] == "id"}
     live = [r for r in rows if not r["skipped"]]
     for pk, take_list in mis_picks.items():
         if len(take_list) > 1:
-            dealt = [r["take_index"] for r in live if pool_of[r[cfg.id_column]] == pk]
-            assert sorted(set(dealt), key=int) == [str(i) for i in range(1, len(take_list) + 1)], pk
-            assert all(a != b for a, b in zip(dealt, dealt[1:])), f"{pk} repeats back to back"
+            dealt = [r for r in live if pool_of[r[cfg.id_column]] == pk]
+            assert sorted({r["take_index"] for r in dealt}, key=int) == \
+                [str(i) for i in range(1, len(take_list) + 1)], pk
+            for r in dealt:
+                lrow = mis_by_id[r[cfg.id_column]]
+                assert r["source_ogg"] == lrow["source_file"], r[cfg.id_column]
+                assert int(r["take_index"]) == _pool_position(take_list, _spec_of(lrow)), r[cfg.id_column]
 
 
 @pytest.mark.parametrize("mod", STREAM_MODS)
@@ -475,7 +521,7 @@ def _minimal_stream_cfg(tmp_path, ledger_rows=None):
     row = dict.fromkeys(FIELDS, "")
     row.update(heister="Hila", kind="id", stream_id="1", event_ids="g18", bank="test",
                state="shipped (.stream)", take_index="1",
-               source_file="clip.ogg")
+               source_file="clip.ogg", t_start="0", t_end="1")
     rows = ledger_rows if ledger_rows is not None else [row]
     with ledger_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
@@ -525,7 +571,7 @@ def test_source_dir_can_supply_every_clip_without_the_reference_archives(monkeyp
     source = tmp_path / "source"
     source.mkdir()
     (source / "clip.ogg").write_bytes(b"already extracted")
-    pick = {"source_ogg": "nested/clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
+    pick = {"source_ogg": "nested/clip.ogg", "source_file": "clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
     monkeypatch.setattr(stream, "load_picks", lambda c: {"g18": [pick]})
     monkeypatch.setattr(clips, "ffmpeg_bin", lambda: "ffmpeg")
     monkeypatch.setattr(stream, "cut_clip", lambda *a, **kw: ((a[4] / "clip.ogg"), 0.0, 1.0))
@@ -542,7 +588,7 @@ def test_source_dir_reports_clips_missing_from_the_source_folder(monkeypatch, tm
     cfg = _minimal_stream_cfg(tmp_path)
     source = tmp_path / "source"
     source.mkdir()
-    pick = {"source_ogg": "nested/clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
+    pick = {"source_ogg": "nested/clip.ogg", "source_file": "clip.ogg", "t_start": "0", "t_end": "1", "cut_line": "hello"}
     monkeypatch.setattr(stream, "load_picks", lambda c: {"g18": [pick]})
     monkeypatch.setattr(clips, "ffmpeg_bin", lambda: "ffmpeg")
     with pytest.raises(SystemExit, match="source clips not found.*clip.ogg"):
@@ -645,19 +691,19 @@ def test_hybrid_beardlib_fallback_and_scoped_redirects_in_hila_pack():
     vorbis = set(stream.load_vorbis_ids(cfg))
     vorbis_pools = sorted({pk for line_id, pk, _a in stream.load_ids(cfg) if line_id in vorbis})
     assert vorbis_pools == [
-        "Camera.",
-        "Cloaker.",
-        "Cops incoming.",
-        "Get ready.",
-        "I can take on the whole squad.",
-        "Low ammo.",
-        "Shield.",
-        "Sniper.",
-        "Take out the armor",
-        "Taser.",
-        "Tie them.",
-        "Watch the civilians.",
-        "What's taking so long?",
+        "f30x_any",
+        "f31x_any",
+        "f32x_any",
+        "f33x_any",
+        "f34x_any",
+        "g25",
+        "g26",
+        "g27",
+        "g50",
+        "g70",
+        "g81x_plu",
+        "g90",
+        "i01x_any",
     ]
     hybrid_groups = {
         r["group_id"]: ledger.pool_key(r)
@@ -681,19 +727,36 @@ def test_hybrid_beardlib_fallback_and_scoped_redirects_in_hila_pack():
         assert sounds_el is not None and sounds_el.get("directory") == "voicelines"
         sounds = {el.get("id"): el.get("path") for el in sounds_el.findall("sound")}
         picks = stream.load_picks(cfg)
-        fallback_map = dict(hybrid_groups)
+
+        def _spec(take):
+            return (take.get("source_file") or take.get("source_ogg") or "",
+                    take.get("t_start") or "", take.get("t_end") or "",
+                    take.get("splits") or "")
+
+        # Builder semantics: a hybrid group's takes are the deduped union of
+        # its event pools; a scoped redirect's are its target group's rows.
+        group_events: dict[str, set[str]] = {}
+        for r in ledger.rows_of(cfg):
+            if ledger.route_of(r) == "hybrid" and r["group_id"] and ledger.pool_key(r):
+                group_events.setdefault(r["group_id"], set()).add(ledger.pool_key(r))
+        take_counts: dict[str, int] = {
+            gid: len({_spec(t) for sev in sevs for t in picks.get(sev, [])})
+            for gid, sevs in group_events.items()
+        }
         for redir in cfg.beardlib_event_redirects:
-            fallback_map[redir.group_id] = redir.target_events
-        assert len(sounds) == sum(len(picks[sev]) for sev in fallback_map.values())
+            grows = [r for r in ledger.rows_of(cfg)
+                     if (r.get("group_id") or "").strip() == redir.target_group and r.get("source_file")]
+            take_counts[redir.group_id] = len({_spec(r) for r in grows})
+        assert len(sounds) == sum(take_counts.values())
         for sid, rel in sounds.items():
             assert sid and sid.startswith("mira_")
             ogg_member = f"{cfg.install}/voicelines/{rel}"
             assert ogg_member in names
             assert z.read(ogg_member)[:4] == b"OggS"
         groups = {el.get("id"): el for el in sounds_el.findall("random")}
-        assert set(groups) == {gid for gid, sev in fallback_map.items() if len(picks[sev]) > 1}
+        assert set(groups) == {gid for gid, n in take_counts.items() if n > 1}
         for gid, rnd in groups.items():
-            n_takes = len(picks[fallback_map[gid]])
+            n_takes = take_counts[gid]
             assert [c.get("id") for c in rnd.findall("sound")] == [
                 f"{gid}_{i}" for i in range(1, n_takes + 1)
             ], gid
@@ -736,11 +799,15 @@ def test_arivus_adds_only_the_eight_bank_verified_guard_and_camera_ids():
         assert row["state"] == "shipped (.stream)"
     if cfg.out_zip.is_file():
         manifest = {r[cfg.id_column]: r for r in _pack_rows(cfg, cfg.manifest_name)}
+        picks = stream.load_picks(cfg)
         with sevenzip_pack.Archive(cfg.out_zip) as z:
             names = set(z.namelist())
         for line_id, (take, _event, source) in expected.items():
             assert f"{cfg.install}/{cfg.bank}/{line_id}.stream" in names
-            assert manifest[line_id]["take_index"] == take
+            # Manifest numbers by event-pool position, which may differ from the
+            # ledger row's legacy per-line take_index.
+            pos = _pool_position(picks[ledger.pool_key(rows[line_id])], _spec_of(rows[line_id]))
+            assert manifest[line_id]["take_index"] == str(pos), (line_id, take)
             assert manifest[line_id]["source_ogg"] == source
 
 
@@ -752,7 +819,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
     assert response["take_index"] == "2"
     assert response["source_file"] == "on-my-way.2.mp3"
     assert response["event_ids"] == "r02a_sin"
-    assert ledger.pool_key(response) == "On my way."
+    assert ledger.pool_key(response) == "r02a_sin"
     assert response["community_line"] == "Just stay calm."
     alternate = rows["419538427"]
     assert alternate["take_index"] == "1" and alternate["event_ids"] == "r01x_sin"
@@ -761,7 +828,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
         assert row["take_index"] == "1"
         assert row["source_file"] == "wait-for-it.1.mp3"
         assert row["event_ids"] == "g67"
-        assert ledger.pool_key(row) == "Wait."
+        assert ledger.pool_key(row) == "g67"
     shared = {
         "35750267": ("2", "nobody-moves-nobody-dies.1.mp3"),
         "157308488": ("2", "nobody-moves-nobody-dies.1.mp3"),
@@ -771,25 +838,26 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
         row = rows[line_id]
         assert (row["take_index"], row["source_file"]) == (take, source)
         assert set(row["event_ids"].split("|")) == {"f03a_sin", "f03a_plu", "f48x_any"}
-        assert ledger.pool_key(row) == "Do not move."
+        assert ledger.pool_key(row) == "f03a_plu|f03a_sin|f48x_any"
     control = rows["378357184"]
-    assert (control["take_index"], control["source_file"]) == ("3", "hold-on.1.mp3")
+    assert (control["take_index"], control["source_file"]) == ("4", "hold-position.1.mp3")
     assert control["event_ids"] == "f48x_any"
-    assert ledger.pool_key(control) == "Hang tight."
+    assert ledger.pool_key(control) == "f48x_any"
 
 
 def test_hila_f48x_redirect_requires_rb21_and_assault_without_retagging_shared_streams():
     cfg = CONFIGS["hila"]
-    assert [(r.event, r.target_events, r.group_id, r.prefixes) for r in cfg.beardlib_event_redirects] == [
-        ("f48x_any", "Hang tight.", "mira_move_hold", ("rb21", "assault")),
+    assert [(r.event, r.target_events, r.group_id, r.target_group, r.prefixes)
+            for r in cfg.beardlib_event_redirects] == [
+        ("f48x_any", "", "mira_move_hold", "mira_move_hold", ("rb21", "assault")),
     ]
     pools = takes.load_pool_events()
     claiming = {ev: sorted(pk for pk, evs in pools.items() if ev in evs)
                 for ev in ("g16", "f48x_any", "g67")}
-    assert claiming["g16"] == ["Hold here.", "Hold position."]
-    assert claiming["f48x_any"] == ["Do not move.", "Hang tight.", "Wait."]
-    assert claiming["g67"] == ["Cops incoming.", "Get ready.", "Wait.",
-                               "What's taking so long?"]
+    # Event-keyed pools: a pool is named by the full event set it answers.
+    assert claiming["g16"] == ["g16"]
+    assert claiming["f48x_any"] == ["f03a_plu|f03a_sin|f48x_any", "f48x_any"]
+    assert claiming["g67"] == ["g67"]
     if not cfg.out_zip.is_file():
         pytest.skip("dist/ is absent from this sandbox snapshot")
     with sevenzip_pack.Archive(cfg.out_zip) as z:

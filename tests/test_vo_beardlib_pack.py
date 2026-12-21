@@ -51,10 +51,10 @@ EXPECT = {
     # arivus: 184 = 186 − 2 stealth-shout oggs excluded (the bodybag shout);
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
-    # geralt: 193 voiced OGGs + 1 shared silence.ogg = 194 OGGs; 151 voiced events
+    # geralt: 192 voiced OGGs + 1 shared silence.ogg = 193 OGGs; 151 voiced events
     # and 137 silenced events (the wrong-moment takes behind g50/p23, the f11* help-up
     # calls, p45 and s13 were excluded; g41x_any is voiced by the flashbang callout now)
-    "geralt": {"oggs": 194, "events": 151, "silence_events": 137},
+    "geralt": {"oggs": 193, "events": 151, "silence_events": 137},
 }
 
 CFG = geralt.CONFIG

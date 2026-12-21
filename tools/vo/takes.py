@@ -113,12 +113,12 @@ def load_pool_events(path: Path | None = None) -> dict[str, list[str]]:
     """pool_key -> the event names the pool's rows claim (D179).
 
     The claims come from the trusted `event_ids` cells only — the sheet wording surfaced by
-    `tools/audit_intents.py`, never the removed `slot_event_ids` mapping. A pool is one line's
-    take family, so its rows can claim several events (the same recording answers each event
-    that plays that line); the value is the union over the pool's `regular_vox` rows in table
-    order, deduplicated. Mission-bank rows and the mission-batch clips kept in the shared
-    tables never claim a shared pool — their routes belong to the extra bank (D179; the
-    batch is declared in `vo.pack_slots.MISSION_POOLS`, D181).
+    `tools/audit_intents.py`, never the removed `slot_event_ids` mapping. Pool keys are event
+    ids now, so the result maps each exact event set to the individual events its rows claim;
+    the value is the union over the pool's `regular_vox` rows in table order, deduplicated.
+    Mission-bank rows and the mission-batch clips kept in the shared tables never claim a
+    shared pool — their routes belong to the extra bank (D179; the batch is declared by
+    cut line / group id in `vo.pack_slots.MISSION_POOLS`, D181).
     """
     paths = [path] if path is not None else [p for p in LEDGERS if p.is_file()]
     out: dict[str, list[str]] = {}
@@ -130,7 +130,8 @@ def load_pool_events(path: Path | None = None) -> dict[str, list[str]]:
                 pk = ledger_mod.pool_key(row)
                 if not pk:
                     continue
-                if pk in pack_slots.MISSION_POOLS.get(row.get("heister") or "", ()):
+                mission_batch = pack_slots.MISSION_POOLS.get(row.get("heister") or "", ())
+                if (row.get("cut_line") or "") in mission_batch or (row.get("group_id") or "") in mission_batch:
                     continue
                 bucket = out.setdefault(pk, [])
                 for event in events(row):

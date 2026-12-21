@@ -34,7 +34,6 @@ from vo.ledger import (  # noqa: E402
     SHIPPING_STATES,
     VALID_STATES,
     line_of,
-    pool_key,
     route_of,
     row_label,
     source_of,
@@ -73,7 +72,9 @@ def test_every_row_appears_once_with_expected_counts():
     assert len(rows) == 6762
     id_keys = [(r["heister"], r["bank"], r["stream_id"]) for r in rows if r["kind"] == "id"]
     assert len(id_keys) == len(set(id_keys)), "a (heister, bank, stream_id) names two rows"
-    clip_keys = [(r["heister"], r["bank"], r["kind"], pool_key(r), r["take_index"])
+    # Clip inventory rows are authored per legacy line/group, so their natural
+    # key is (group_id or cut_line, take_index); event keying happens at projection.
+    clip_keys = [(r["heister"], r["bank"], r["kind"], (r["group_id"] or r["cut_line"]), r["take_index"])
                  for r in rows if r["kind"] != "id"]
     dupes = {k for k in clip_keys if clip_keys.count(k) > 1}
     # D179's re-deal left the two Hoxton This-way inventory mirrors: identical take
@@ -97,14 +98,14 @@ def test_states_and_routes_are_closed_and_consistent():
     assert counts.most_common() == [
         ("shipped (.stream)", 2035),
         ("reference bank (no pack)", 1616),
-        ("shipped (BeardLib)", 1186),
+        ("shipped (BeardLib)", 1185),
         ("shipped (.stream, mission bank)", 675),
         ("left vanilla (unwritten)", 550),
         ("recorded (stream take pool)", 291),
         ("mapped, no take (vanilla audio)", 257),
         ("fallback (Vorbis hybrid; no ADPCM .stream)", 76),
         ("recorded (id-keyed bank; the ids carry it)", 68),
-        ("event-less (unshipped)", 8),
+        ("event-less (unshipped)", 9),
     ]
     for row in rows:
         if row["state"] in SHIPPING_STATES:

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import event_set, pool_key, read_ledger, sheet_events, voices_path  # noqa: E402
+from vo.ledger import event_set, read_ledger, sheet_events, voices_path  # noqa: E402
 
 HEISTERS = ("clover", "hila", "hoxton", "rust", "sydney")
 
@@ -161,6 +161,7 @@ def test_geralt_kills_by_insult_and_still_names_the_unit():
     lines: dict[str, set[str]] = defaultdict(set)
     for r in _rows("rust"):
         if r["kind"] in {"slot", "callout"}:
-            lines[pool_key(r)].add(r["pack_line"])
+            # BeardLib groups the takes by group_id; the insult must ship in its group.
+            lines[r["group_id"]].add(r["pack_line"])
     for gid, line in pins:
         assert line in lines[gid], (gid, line)
