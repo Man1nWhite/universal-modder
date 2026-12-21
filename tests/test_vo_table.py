@@ -233,18 +233,21 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
         oggs = {n.rsplit("/", 1)[-1] for n in zf.namelist() if n.endswith(".ogg")}
 
     rows = _rust()
-    names = beardlib_names(rows)
+    clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
+    shipped = [r for r in clips if route_of(r)]
+    # names derive from the shipped clips only: event-less excluded takes ship no Ogg
+    # and must not suffix-count their group (single-take groups stay unsuffixed).
+    names = beardlib_names(shipped)
 
     def name_of(r: dict) -> tuple[str, str]:
         return names[(r["heister"], r["group_id"], r["take_index"])]
 
-    clips = [r for r in rows if r["kind"] in {"slot", "callout"}]
     assert len(clips) == 201
-    assert {name_of(r)[1] for r in clips if route_of(r)} | {"silence.ogg"} == oggs
-    assert {name_of(r)[1] for r in clips if not route_of(r)} == set()
-    assert len({name_of(r)[0] for r in clips}) == 201
-    assert len({r["group_id"] for r in clips}) == 98
-    by_sound = {name_of(r)[0]: r for r in clips}
+    assert len(shipped) == 193
+    assert {name_of(r)[1] for r in shipped} | {"silence.ogg"} == oggs
+    assert len({name_of(r)[0] for r in shipped}) == 193
+    assert len({r["group_id"] for r in shipped}) == 96
+    by_sound = {name_of(r)[0]: r for r in shipped}
     for r in rows:
         if r["kind"] == "id" and route_of(r) == "beardlib":
             c = by_sound[name_of(r)[0]]

@@ -29,7 +29,8 @@ FOLDERS = {
 #: the unpacked sets, one folder per character (pinned by the extraction census).
 #: Arivus lost its three loud stealth clips (the camera/guard shouts `unmapped.8/9/12`) on
 #: 2026-12-18 — the owner kept the whispered takes and deleted the shouts (292 -> 289).
-FILE_COUNTS = {"Geralt": 188, "Miranda": 263, "Arivus": 289}
+#: Miranda lost the two unmapped `Lira!` callouts (263 -> 261) at the owner's call.
+FILE_COUNTS = {"Geralt": 188, "Miranda": 261, "Arivus": 289}
 
 
 def _rows(heister: str) -> list[dict[str, str]]:

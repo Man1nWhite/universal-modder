@@ -49,7 +49,7 @@ elsewhere; removal is complete.
 not installed (or event `s32x_sin`, intentionally skipped in the BeardLib fallback because `p31`
 overlaps non-Vorbis IDs); (b) a slot left vanilla by rule (0 removed slots; 0 `left_vanilla` ids in Hila's rows;
      the mission bank ships all 205 of its ids); (c) an uncovered Rust bark/mission
-line in `Geralt_VO_over_Rust` (177 voiced + 112 silenced redirects are active); (d) another pack installed after
+line in `Geralt_VO_over_Rust` (151 voiced + 137 silenced redirects are active); (d) another pack installed after
 this one writing the same ids — last wins.
 
 **Troubleshooting the install.** 1. `mods/<folder>/main.xml` must exist exactly one folder deep.
@@ -77,13 +77,15 @@ strict `rb21`+`assault` `f48x_any` redirect, for 45 OGGs/14 events total; 0 remo
 slot pools; D179 re-keyed the table onto 86/86 cut pools.
 The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the civilians
 in check.") route through `g27` (`mira_civ_watch`), separated from `g26` (`mira_civ_ties`).
-`Geralt_VO_over_Rust`: 201 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
-across 98 groups — 66 slot groups (142 takes, including `geralt_cop_kneel`, the two drop-weapon takes
-on `l01x_sin`, the body-drop take on `geralt_drop_body` (`s13`), and four more wired in D178) + 31 direct callout groups
-(`geralt_callout_*`, `geralt_mission_*`, `geralt_call_teammate_hila`) + 1 `geralt_mission_swat_van` — with 177 voiced + 112 silenced event redirects on `prefix="rb16"`.
-The `geralt_cop_kneel` take reuses the existing `geralt_cop_hands` surrender recording (`Сдавайся или пристрелю!`)
-for `l02x_sin` only (D174 dropped `l02x_plu`, which exists in no shipped bank); no separate kneel recording was added. All 188 active MP3s in the
-folder back Rust's take rows (`200` `char_rust` + `1` `geralt_mission_swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `1,040` match voiced events and `50` stay vanilla/silenced; in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` match voiced events and `74` stay vanilla/silenced.
+`Geralt_VO_over_Rust`: 193 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
+across 96 groups — 63 slot groups (135 takes, including `geralt_cop_kneel` with its two surrender takes and the two drop-weapon takes
+on `l01x_sin`, and four more wired in D178) + 32 direct callout groups
+(`geralt_callout_*`, `geralt_mission_*`, `geralt_call_teammate_hila`) + 1 `geralt_mission_swat_van` slot — with 151 voiced + 137 silenced event redirects on `prefix="rb16"`.
+The wrong-moment group takes were excluded for the silence stub: «Давай дальше!» on the assault-ready events, the pep talk on
+the `f11*` help-up calls, and the loud bodybag shout on `s13`; «Ни хуя не вижу!» moved from keep-looking to the new
+`geralt_callout_flashbang` (`g41x_any`).
+The `geralt_cop_kneel` pool (`l02x_sin`) carries `Сдавайся или пристрелю!` (moved out of `geralt_cop_hands`, where it queued behind the hands-up stage) plus `Сдавайся, Пидор!`; D174 dropped `l02x_plu`, which exists in no shipped bank. All 188 active MP3s in the
+folder back Rust's take rows (`200` `char_rust` + `1` `geralt_mission_swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `833` ship Geralt audio and `257` are mapped-no-take (silenced or left vanilla with their events); in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` ship Geralt audio and `74` stay left vanilla.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
 `PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).

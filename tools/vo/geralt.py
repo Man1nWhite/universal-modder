@@ -262,20 +262,26 @@ Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 #: stub (D168/D169): every `Heister Voice IDs.csv` `event_ids` event not voiced by Geralt,
 #: excluding `dsp_*` (e.g. `dsp_stop_all` radio DSP stop), `s32x_sin` (last cable tie, skipped in
 #: `hila.py` too), `whistling_attention` (voiced by `geralt_call_teammate_hey_you`), Rust self-calls
-#: (`f13w_sin`, `f21w_sin`), the events D169 moved onto their matching voiced Geralt pools, and
-#: `s13` (wired to `geralt_drop_body`).
+#: (`f13w_sin`, `f21w_sin`, and `f11w_sin` — the downed help-up group left with no fitting take),
+#: and the events D169 moved onto their matching voiced Geralt pools. `g41x_any` left this list
+#: when «Ни хуя не вижу!» moved to `geralt_callout_flashbang`; `g50|p23`, the `f11*` help-up
+#: events (minus `f11w_sin`), `p45`, and `s13` joined it when their only takes were excluded
+#: as wrong-moment lines (see `vo.pack_slots.EXCLUSIONS`).
 SILENCE_EVENTS: tuple[str, ...] = (
+    "f11a_sin", "f11aa_sin", "f11ab_sin", "f11ac_sin", "f11b_sin", "f11c_sin",
+    "f11d_sin", "f11e_plu", "f11l_sin", "f11m_sin", "f11n_sin", "f11o_sin", "f11p_sin", "f11q_sin",
+    "f11r_sin", "f11s_sin", "f11t_sin", "f11u_sin", "f11v_sin", "f11x_sin", "f11y_sin", "f11z_sin",
     "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin", "f13c_sin",
     "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin", "f13r_sin",
     "f13s_sin", "f13t_sin", "f13u_sin", "f13v_sin", "f13x_sin", "f13y_sin", "f13z_sin", "f43_any",
     "f46x_any", "g01", "g06", "g11", "g15", "g20", "g23", "g25",
-    "g26", "g28", "g41x_any", "g61", "g62", "g63", "g64", "g65",
+    "g26", "g28", "g50", "g61", "g62", "g63", "g64", "g65",
     "g66", "g67", "g68", "g69", "g72", "g90", "i01x_any", "p02",
     "p03", "p04", "p06", "p07", "p08", "p09", "p10", "p17",
-    "p18", "p19", "p20", "p21", "p25", "p26", "p29", "p30",
+    "p18", "p19", "p20", "p21", "p23", "p25", "p26", "p29", "p30",
     "p33", "p34", "p35", "p36", "p37", "p38", "p39", "p40",
-    "p41", "p43", "p44", "p46", "p47", "r01x_sin", "s07x_sin", "s09a",
-    "s09b", "s09c", "s12", "s14", "s20x_sin", "s21x_sin", "t01x_sin",
+    "p41", "p43", "p44", "p45", "p46", "p47", "r01x_sin", "s07x_sin", "s09a",
+    "s09b", "s09c", "s12", "s13", "s14", "s20x_sin", "s21x_sin", "t01x_sin",
     "t02x_sin", "t03x_sin", "v05", "v12", "v13", "v17", "v18", "v19",
     "v20", "v21", "v25", "v28", "v29", "v30", "v31", "v34",
     "v36", "v37", "v40", "v42", "v43", "v46", "v48", "v49",
