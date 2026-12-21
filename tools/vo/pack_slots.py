@@ -55,10 +55,12 @@ EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {
             "loud shout on the stealth-adjacent s13 bodybag event",
         ("geralt_callout_open_door", "дверь-заперта.1.mp3"):
             "announces a locked door on the v15|v16 open-the-door order",
-        ("geralt_civ_dontmove", "лежать.1.mp3"):
-            "get-down line already in geralt_civ_down; f03b_any is the follow-up “And don't move!”",
+        ("geralt_civ_dontmove", "сейчас-тут-все-пизды-получат.1.mp3"):
+            "assault threat on f03b_any (\"And don't move!\"); the fitting «ЛЕЖАТЬ!» take ships instead",
         ("geralt_cop_hands", "сдавайся-или-пристрелю.1.mp3"):
             "kneel-stage (l02x_sin) line; the take ships in geralt_cop_kneel",
+        ("geralt_tech_fix", "с-дрелью-нужно-что-то-сделать.1.mp3"):
+            "names the drill on d04_sin (thermal lance jammed); the generic repair take ships",
     },
 }
 

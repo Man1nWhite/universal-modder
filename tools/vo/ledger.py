@@ -137,21 +137,31 @@ def voices_path(ledger_dir: Path) -> Path:
     return ledger_dir / VOICES_NAME
 
 
-def pool_key(row: dict[str, str]) -> str:
-    """Canonical grouping key for a take pool, from trusted columns only (D179).
+def event_key(row: dict[str, str]) -> str:
+    """The row's routing key: its `event_ids` cell, normalized (order-preserving dedupe).
 
-    A pool is the set of interchangeable recordings of one line: Rust's BeardLib
-    `group_id`, otherwise the sheet's `cut_line` (what the clip says), falling back
-    to `event_ids` for rows with no line of their own. The removed `slot_event_ids`
-    mapping is not consulted — routing events are `event_ids` / `intent_gloss`
-    wherever an event name is needed, never this key.
+    Mapping is by event id only: rows that answer the same bank event(s) form one
+    group, whatever editorial line (`cut_line`) or sound group (`group_id`) they
+    carry. Rows with no event claim (direct/scripted lines, unshipped inventory)
+    key to ``""`` and ship by their numeric id alone.
     """
-    if row.get("heister") == "Rust" and (row.get("group_id") or "").strip():
-        return row["group_id"].strip()
-    return (
-        (row.get("cut_line") or "").strip()
-        or (row.get("event_ids") or "").strip()
-    )
+    seen: list[str] = []
+    for ev in (row.get("event_ids") or "").split("|"):
+        ev = ev.strip()
+        if ev and ev not in seen:
+            seen.append(ev)
+    return "|".join(seen)
+
+
+def pool_key(row: dict[str, str]) -> str:
+    """Canonical grouping key for a take pool: the event id(s) only.
+
+    Deliberately *not* `cut_line` or `group_id`: pooling by editorial line let a
+    take curated for one moment answer a different event that happened to share
+    the line's pool label. Grouping by `event_ids` keeps every take inside the
+    event(s) it actually answers. `group_id` remains only BeardLib sound naming.
+    """
+    return event_key(row)
 
 
 def row_label(row: dict[str, str]) -> str:
@@ -362,9 +372,10 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
                if r.get("bank") == bank and r["kind"] == "id" and r.get("take_index")]
     projected = clips or id_rows
     if bank == "robbers_mission_gen":
-        projected = [r for r in rows
-                     if r.get("bank") == bank and r.get("take_index")
-                     and r["state"] == "recorded (id-keyed bank; the ids carry it)"]
+        # Event-keyed: slot inventory rows carry no event claim of their own, so
+        # their key is derived from the id rows carrying the same clip (below);
+        # both row sets compete as spec representatives (slot rows are curated).
+        projected = clips + id_rows
     if bank == "char_rust_ids":
         return [{"pool_key": pool_key(r), "id": r["stream_id"]}
                 for r in rows if r["bank"] == "char_rust" and r["stream_id"]]
@@ -375,26 +386,61 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
                 if r["heister"] == "Hila" and r["bank"] == "robbers_mission_gen"
                 and r["stream_id"]
                 and r["kind"] == "id"]
-    out: list[dict[str, str]] = []
-    seen: set[tuple[str, str, str]] = set()
-    names = beardlib_names(rows)
-    for r in projected:
-        pk = pool_key(r)
-        kind = r["kind"] if r["kind"] in ("slot", "callout") else "slot"
-        if (pk, r["take_index"], kind) in seen:
+    # Event-keyed projection: dedupe by clip spec inside each event group and
+    # renumber 1..N (legacy per-line take_index values collide across merged pools).
+    # BeardLib sound names still look up by the row's original take_index. When
+    # several rows carry the same spec, the representative prefers a row with
+    # Whisper evidence (mission id rows vary in what they carry).
+    def _kind_of(row: dict[str, str]) -> str:
+        return row["kind"] if row["kind"] in ("slot", "callout") else "slot"
+
+    # Clip spec -> event key, from the id rows that carry both (mission slot
+    # inventory rows have no event claim of their own under event keying).
+    spec_event: dict[tuple[str, str, str, str], str] = {}
+    for r in rows:
+        if r["kind"] == "id" and r.get("source_file") and pool_key(r):
+            spec_event.setdefault(
+                (r["source_file"], r["t_start"], r["t_end"], r.get("splits", "")),
+                pool_key(r),
+            )
+
+    def _pk_of(row: dict[str, str]) -> str:
+        return pool_key(row) or spec_event.get(
+            (row["source_file"], row["t_start"], row["t_end"], row.get("splits", "")), "")
+
+    best: dict[tuple[str, str, str, str, str, str], tuple[tuple[int, int, int], str, dict[str, str]]] = {}
+    for encounter, r in enumerate(projected):
+        pk = _pk_of(r)
+        if not pk:
             continue
-        seen.add((pk, r["take_index"], kind))
+        spec = (pk, _kind_of(r), r["source_file"], r["t_start"], r["t_end"], r.get("splits", ""))
+        whisper = r.get("whisper_transcript") or ""
+        rank = (0 if whisper and whisper == (r.get("clip_text") or "") else
+                1 if whisper else 2,
+                int(r["take_index"] or 0), encounter)
+        if spec not in best or rank < best[spec][0]:
+            best[spec] = (rank, pk, r)
+    representatives = sorted(
+        best.values(),
+        key=lambda b: (b[1], _kind_of(b[2]), b[0][1], b[0][2]),
+    )
+    out: list[dict[str, str]] = []
+    counters: dict[tuple[str, str], int] = {}
+    names = beardlib_names(rows)
+    for _rank, pk, r in representatives:
+        kind = _kind_of(r)
+        counters[(pk, kind)] = counters.get((pk, kind), 0) + 1
         sound_id, ogg_name = names.get(
             (r["heister"], (r.get("group_id") or "").strip(), r["take_index"]), ("", ""))
         out.append({
-            "pool_key": pk, "kind": kind, "take_index": r["take_index"],
+            "pool_key": pk, "kind": kind, "take_index": str(counters[(pk, kind)]),
             "source_file": r["source_file"], "t_start": r["t_start"],
             "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
             "clip_text": r["clip_text"], "duration_s": duration_of(r),
             "whisper_transcript": r["whisper_transcript"], "avg_logprob": r["avg_logprob"],
             "no_speech_prob": r["no_speech_prob"], "prefix": r["prefix"],
             "sound_id": sound_id, "group_id": r["group_id"], "ogg_name": ogg_name,
-            "event_ids": r["event_ids"],
+            "event_ids": pk,
         })
     out.sort(key=lambda r: (r["pool_key"], int(r["take_index"] or 0), r["kind"]))
     return out
@@ -402,19 +448,27 @@ def as_takes_table(rows: list[dict[str, str]], bank: str,
 
 def takes_of(rows: list[dict[str, str]], key: str) -> list[dict[str, str]]:
     """One pool's takes, in `take_index` order, as the builders' take dicts."""
+    # Event groups merge every legacy line pool that answers the same event(s),
+    # so the rows' own take_index values (asserted per legacy pool) collide here.
+    # Dedupe by the clip itself (source + trim window) and renumber 1..N in
+    # (legacy take_index, encounter) order; builders match an id's asserted clip
+    # spec inside its event pool instead of trusting the legacy index.
+    candidates: list[tuple[int, int, dict[str, str]]] = []
+    for encounter, r in enumerate(rows):
+        if pool_key(r) != key or not r.get("take_index") or not r.get("source_file"):
+            continue
+        candidates.append((int(r["take_index"]), encounter, r))
+    candidates.sort(key=lambda c: (c[0], c[1]))
     out = []
-    seen: set[str] = set()
-    for r in rows:
-        if pool_key(r) != key or not r.get("take_index"):
+    seen_specs: set[tuple[str, str, str, str]] = set()
+    for _old_index, _encounter, r in candidates:
+        spec = (r["source_file"], r.get("t_start", ""), r.get("t_end", ""), r.get("splits", ""))
+        if spec in seen_specs:
             continue
-        if not r.get("source_file"):
-            continue
-        if r["take_index"] in seen:
-            continue
-        seen.add(r["take_index"])
+        seen_specs.add(spec)
         out.append({
             "pool_key": key,
-            "take_index": r["take_index"],
+            "take_index": str(len(out) + 1),
             "source_file": r["source_file"],
             "source_ogg": r["source_file"],
             "t_start": r.get("t_start", ""),
@@ -425,7 +479,6 @@ def takes_of(rows: list[dict[str, str]], key: str) -> list[dict[str, str]]:
             "duration_s": duration_of(r),
             "whisper_transcript": r.get("whisper_transcript", ""),
         })
-    out.sort(key=lambda t: int(t["take_index"]))
     return out
 
 
@@ -528,8 +581,10 @@ def validate_rows(rows: list[dict[str, str]], *, name: str = "") -> list[str]:
 
         # kind-specific invariants
         if kind in ("slot", "callout"):
-            if not pool_key(r):
-                errs.append(f"{where}: kind={kind} must identify its group/event/line")
+            # Event-id keying: only a shipped take must name its event(s). Recorded
+            # inventory and event-less exclusions may carry no event claim.
+            if state in SHIPPING_STATES and not pool_key(r):
+                errs.append(f"{where}: kind={kind} shipped take must name its event_ids")
             if not r.get("take_index"):
                 errs.append(f"{where}: kind={kind} must have take_index")
             if not r.get("source_file"):

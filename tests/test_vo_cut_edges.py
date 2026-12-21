@@ -49,10 +49,17 @@ SOURCES = (
 )
 
 
-def _pick(pool_key: str) -> dict:
-    picks = hila.load_picks()
-    assert pool_key in picks, f"{pool_key} has no curated pick"
-    return picks[pool_key][0]
+def _picks_for(*source_names: str) -> list[dict]:
+    """The curated picks cutting these source files, wherever event keying filed them."""
+    wanted = set(source_names)
+    found = {t["source_file"]: t for pool in hila.load_picks().values() for t in pool
+             if t["source_file"] in wanted}
+    assert set(found) == wanted, f"missing curated picks for {sorted(wanted - set(found))}"
+    return [found[name] for name in source_names]
+
+
+def _pick(source_name: str) -> dict:
+    return _picks_for(source_name)[0]
 
 
 @pytest.fixture(scope="module")
@@ -119,7 +126,7 @@ def test_the_down_line_is_the_whole_take(decode_source):
     that nothing is clipped off either end: the pre-roll stays inside the file's
     own leading silence and the post-roll inside its trailing silence.
     """
-    pick = _pick("Down. Now.")
+    pick = _pick("down-now.1.mp3")  # "Down. Now." take 1
     pcm = decode_source(pick["source_ogg"])
     start, end = float(pick["t_start"]), float(pick["t_end"])
     loudest = _loudest_db(pcm, start, end)
@@ -141,7 +148,7 @@ def test_the_hey_you_line_is_one_shouted_word(decode_source):
     Previously a 0.12 s single-word ME2 cut ("You" from `twrvxl_oldfriend_d_S_INT.043.ogg`);
     both takes in `Mira 20261205 2.7z` are whole TTS takes, silence-trimmed at both edges.
     """
-    picks = hila.load_picks()["Hey, you."]
+    picks = _picks_for("hey.1.mp3", "hey.2.mp3")  # "Hey, you." pair
     assert len(picks) == 2
     for pick in picks:
         pcm = decode_source(pick["source_ogg"])
@@ -161,7 +168,7 @@ def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):
     Previously a 0.28 s single-word ME2 cut ("stop" from `norvx_relationship_03_h_S_INT.037.ogg`);
     both takes in `Mira 2026.12.05.7z.001` are whole TTS takes, silence-trimmed at both edges.
     """
-    picks = hila.load_picks()["Stop."]
+    picks = _picks_for("hands-up.1.mp3", "hands-up.2.mp3")  # "Stop." pair
     assert len(picks) == 2
     for pick in picks:
         pcm = decode_source(pick["source_ogg"])
@@ -177,7 +184,7 @@ def test_the_stop_line_is_the_word_and_not_the_next_one(decode_source):
 
 def test_the_no_calls_line_is_the_whole_take(decode_source):
     """The `No calls.` pool: the whole purpose-authored take, silence-trimmed at both edges."""
-    pick = _pick("No calls.")
+    pick = _pick("on-the-ground-dont-even-try-to-take-a-fucking-selfie-with-me.1.mp3")  # "No calls."
     pcm = decode_source(pick["source_ogg"])
     start, end = float(pick["t_start"]), float(pick["t_end"])
     loudest = _loudest_db(pcm, start, end)
@@ -195,9 +202,8 @@ def test_the_no_calls_line_is_the_whole_take(decode_source):
 
 def test_the_modded_crew_callout_takes_keep_silence_margins_at_both_edges(decode_source):
     """The `Hoxton.` and `Rust.` pools: whole takes, silence-trimmed."""
-    picks = hila.load_picks()
-    for pk in ("Hoxton.", "Rust."):
-        for pick in picks[pk]:
+    # "Hoxton." pair (arivus.1, white-boy.1) and "Rust." take 1 (geralt.1)
+    for pick in _picks_for("arivus.1.mp3", "white-boy.1.mp3", "geralt.1.mp3"):
             pcm = decode_source(pick["source_ogg"])
             start, end = float(pick["t_start"]), float(pick["t_end"])
             loudest = _loudest_db(pcm, start, end)

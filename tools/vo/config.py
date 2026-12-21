@@ -26,14 +26,17 @@ class StreamEventRedirect:
 
     BeardLib calls these values prefixes even when they come from different switch groups. Strict
     matching lets a shared event change for one heister/state without retagging numeric IDs that
-    other events also use. `target_events` names the take pool (`ledger.pool_key`) whose takes
-    play, and `group_id` names the `<random>` / `<sound>` prefix in `main.xml`.
+    other events also use. `target_events` names the event pool (`ledger.pool_key`) whose takes
+    play, or `target_group` names a ledger `group_id` whose rows' clips play when the wanted
+    takes span several events (event keying cannot name that union). `group_id` names the
+    `<random>` / `<sound>` prefix in `main.xml`.
     """
 
     event: str
     target_events: str
     group_id: str
     prefixes: tuple[str, ...]
+    target_group: str = ""
 
 
 @dataclass(frozen=True)

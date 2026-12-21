@@ -67,9 +67,10 @@ play. Kept on 2026-11-24/25 as evidence; removed from `dist/` on 2026-11-25. The
 what the game itself uses and is the only one heard working. Do not resurrect it without a new reason.
 
 **Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 811 `regular_vox` `.stream` files (all 887
-ids minus 76 Wwise Vorbis `0x40001`, covered by the optional hybrid BeardLib fallback: 41 `voicelines/mira_*.ogg` +
-`hooks/beardlib_sound_fix.lua` across 13 pools / 21 bark events; D172 + D178 add four `mira_move_hold` OGGs and one
-strict `rb21`+`assault` `f48x_any` redirect, for 45 OGGs/14 events total; 0 removed slots;
+ids minus 76 Wwise Vorbis `0x40001`, covered by the optional hybrid BeardLib fallback: 30 `voicelines/mira_*.ogg` +
+`hooks/beardlib_sound_fix.lua` across 13 groups (each group's takes are the deduped union of the event pools its
+rows answer); D172 + D178 add four `mira_move_hold` OGGs and one strict `rb21`+`assault` `f48x_any` redirect, for
+34 OGGs/14 events total; 0 removed slots;
 0 `left_vanilla`) +
 205/205 `robbers_mission_gen` `.stream` files (`+3` `rb20+rb21` IDs in D178). Total 1,016 — 100% pure Mira MP3
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
@@ -85,7 +86,7 @@ The wrong-moment group takes were excluded for the silence stub: «Давай д
 the `f11*` help-up calls, and the loud bodybag shout on `s13`; «Ни хуя не вижу!» moved from keep-looking to the new
 `geralt_callout_flashbang` (`g41x_any`).
 The `geralt_cop_kneel` pool (`l02x_sin`) carries `Сдавайся или пристрелю!` (moved out of `geralt_cop_hands`, where it queued behind the hands-up stage) plus `Сдавайся, Пидор!`; D174 dropped `l02x_plu`, which exists in no shipped bank. All 188 active MP3s in the
-folder back Rust's take rows (`200` `char_rust` + `1` `geralt_mission_swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `833` ship Geralt audio and `257` are mapped-no-take (silenced or left vanilla with their events); in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` ship Geralt audio and `74` stay left vanilla.
+folder back Rust's take rows (`192` `char_rust` + `1` `geralt_mission_swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `833` ship Geralt audio and `257` are mapped-no-take (silenced or left vanilla with their events); in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` ship Geralt audio and `74` stay left vanilla.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
 `PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).
@@ -219,8 +220,10 @@ The 15 bookkeeping columns retired in D176 (`notes`, `takes_note`, `whisper_note
 `example_id`, `sheet_id`, `sheet_text`, `named_by`, `source_row`, `transcript_bank`) and the 9
 bookkeeping/redundant columns retired after it (`key`, `category`, `intent`, `status`, `route`,
 `engine`, `rate_hz`, `uncompressed_bytes`, `member_path`) are all gone from the table; shipping
-route is implied directly by `state` (`ledger.route_of`), and rows group by `group_id` or
-`cut_line` (falling back to `event_ids`) — `ledger.pool_key`, never the removed slot mapping.
+route is implied directly by `state` (`ledger.route_of`), and takes group by the full
+`event_ids` string — `ledger.pool_key` is the normalized event key, never the removed slot
+mapping. (BeardLib packs still name their sound groups by `group_id`, and stream builders
+match each id's asserted clip inside its event pool.)
 The 8 columns retired by the schema consolidation (D180) are each a pure function of the 23 that
 remain: `whisper_line` merged into `en` (identical on every row where it was set), and `line`,
 `vorbis`, `sound_id`, `ogg_name`, `duration_s`, `fmt`, and `source` became `vo.ledger` helpers

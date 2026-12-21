@@ -31,19 +31,23 @@ EXPECTED_CSVS = {
 #: line): a mission-bank take is a recording of exactly these lines — a source outside the
 #: set is contamination from another batch's session.
 MISSION_SLUGS = frozenset({
-    "bain", "chopper", "computers-done", "cover-your-ears", "done", "escape-is-here",
+    "bain", "chopper", "computers-done", "copy-that", "cover-your-ears", "done", "down",
+    "down-now", "escape-is-here", "excellent-work", "got-it",
     "focus-on-the-objective", "found-a-crowbar", "found-another-one", "found-it",
     "get-it-open", "get-the-keycard", "give-me-a-shout-if-you-need-me", "got-one",
     "got-the-keycard", "grab-everything-you-can", "i-dont-like-this", "im-on-it",
-    "its-here", "its-open-move-in", "keep-looking", "keycard-worked",
+    "its-here", "its-open-move-in", "its-stuck-somethings-wrong", "keep-looking",
+    "keycard-worked",
     "listen-up-this-is-a-robbery-well-harm-no-one-were-after-the-banks-money-not-yours-"
     "your-money-is-insured-by-the-federal-government-youre-not-gonna-lose-a-dime-you-hear-"
     "dont-try-to-be-a-hero",
-    "move-the-loot", "murkies-everywhere", "next-objective-move", "on-to-the-next-one",
-    "one-more", "open-the-door", "our-rides-here", "search-the-area", "so-is-this-enough",
+    "move-the-loot", "murkies-everywhere", "next-objective-move", "nicely-done",
+    "on-to-the-next-one", "one-more", "open-the-door", "our-rides-here", "search-the-area",
+    "shit", "so-is-this-enough",
     "stop-them-theyre-taking-our-loot", "swat-van", "take-him-down", "target-spotted",
     "thats-all-of-it", "thats-it-lets-clear-them-out", "thats-one-bag", "the-drills-done",
-    "theyre-in-the-vents", "we-got-everything", "were-done-here", "were-in",
+    "there-it-is", "theyre-in-the-vents", "this-doesnt-look-good", "this-is-the-place",
+    "we-got-everything", "were-done-here", "were-in",
     "were-through-the-wall", "what-now", "whats-that-smell", "whats-up",
     "wheres-the-bank-manager", "why-am-i-doing-this", "you-go-ahead-ill-keep-watch",
 })
@@ -100,15 +104,15 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
 
 
 def test_shared_pools_and_cuts_schema_and_fk():
-    """Hila's regular_vox: 86 unique event/line pools, FK'd from the per-id rows."""
+    """Hila's regular_vox: 125 event pools (+ blank-event ids), FK'd from per-id rows."""
     regular = _ledger_rows("hila")
     regular_ids = [r for r in regular if r["bank"] == "regular_vox" and r["kind"] == "id"]
-    pools: dict[str, dict[str, str]] = {}
+    pools: dict[str, set[str]] = {}
     for r in regular_ids:
-        pools.setdefault(ledger_mod.pool_key(r), r)
-    assert len(pools) == 86
-    for pk, r in pools.items():
-        assert r["event_ids"] or r["cut_line"], pk
+        pools.setdefault(ledger_mod.pool_key(r), set()).add(r["cut_line"])
+    assert len(pools) == 126  # 125 event sets + the blank-event key
+    for pk, cuts in pools.items():
+        assert pk or cuts, pk
 
     ids_seen: set[str] = set()
     for r in regular_ids:
@@ -117,7 +121,7 @@ def test_shared_pools_and_cuts_schema_and_fk():
         ids_seen.add(line_id)
         pk = ledger_mod.pool_key(r)
         assert pk in pools, f"cuts FK missing pool {pk!r}"
-        assert r["cut_line"] == pools[pk]["cut_line"], (
+        assert r["cut_line"] in pools[pk], (
             f"cut_line drift on {line_id}: {r['cut_line']!r}")
 
 
@@ -167,24 +171,27 @@ def _assert_core_takes(rows: list[dict[str, str]], label: str) -> dict[str, dict
 def test_pack_hila_miranda_tables_and_fks():
     rows = _ledger_rows("hila")
     regular_ids = [r for r in rows if r["bank"] == "regular_vox" and r["kind"] == "id"]
-    pools = {ledger_mod.pool_key(r): r for r in regular_ids}
+    pools: dict[str, set[str]] = {}
+    for r in regular_ids:
+        pools.setdefault(ledger_mod.pool_key(r), set()).add(r["cut_line"])
 
     tk_fields, tk_rows = _ledger_takes("regular_vox")
     assert tk_fields == takes.CORE_SCHEMA
     t1_by_pool = _assert_core_takes(tk_rows, "hila")
     for r in tk_rows:
         assert r["pool_key"] in pools, f"hila take FK missing pool {r['pool_key']!r}"
-        assert r["cut_line"] == pools[r["pool_key"]]["cut_line"], (
+        assert r["cut_line"] in pools[r["pool_key"]], (
             f"hila takes cut_line drift on {r['pool_key']}#{r['take_index']}"
         )
     for pk in pools:
-        assert pk in t1_by_pool, f"active pool {pk} has no take 1"
+        if pk:
+            assert pk in t1_by_pool, f"active pool {pk} has no take 1"
 
     assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
 
     mk_fields, mk_rows = _ledger_takes("robbers_mission_gen")
     assert mk_fields == takes.CORE_SCHEMA
-    assert len(mk_rows) == 68
+    assert len(mk_rows) == 110
     assert all(r["source_file"].endswith(".mp3") for r in mk_rows)
     mk_keys: set[tuple[str, str]] = set()
     mk_pools: set[str] = set()
@@ -197,9 +204,12 @@ def test_pack_hila_miranda_tables_and_fks():
         mk_cut_lines.setdefault(r["pool_key"], set()).add(r["cut_line"])
         assert r["source_file"].rsplit(".", 2)[0] in MISSION_SLUGS, r["source_file"]
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        _assert_whisper_columns(r, f"hila_mission:{r['pool_key']}#{r['take_index']}")
-    assert len(mk_pools) == 41
-    assert all(len(v) == 1 for v in mk_cut_lines.values()), mk_cut_lines
+        # Mission id rows assert clip + event but omit the Whisper audit columns;
+        # slot inventory rows carry them. The projection prefers rows that do.
+        if r["whisper_transcript"]:
+            assert float(r["duration_s"]) > 0.0, f"hila_mission:{r['pool_key']}#{r['take_index']}"
+    assert len(mk_pools) == 62
+    # Event pools may span several legacy cut lines; FK is by event, not by line.
 
     mc_fields, mc_rows = _ledger_takes("mission_cuts")
     assert mc_fields == ["id", "hila_speech", "pool_key", "cut_line"]
@@ -209,17 +219,18 @@ def test_pack_hila_miranda_tables_and_fks():
     for r in mc_rows:
         assert r["id"].isdigit() and r["id"] not in mc_ids and r["id"] not in reg_ids, r["id"]
         mc_ids.add(r["id"])
-        assert r["pool_key"] in mk_pools or r["pool_key"] in t1_by_pool, r["pool_key"]
-        expected_cut = (next(iter(mk_cut_lines[r["pool_key"]]))
-                        if r["pool_key"] in mk_pools else pools[r["pool_key"]]["cut_line"])
-        assert r["cut_line"] == expected_cut, f"mission_cuts cut_line drift on {r['id']} ({r['pool_key']})"
+        assert not r["pool_key"] or r["pool_key"] in mk_pools or r["pool_key"] in t1_by_pool, r["pool_key"]
+        if r["pool_key"]:
+            allowed_cuts = mk_cut_lines.get(r["pool_key"], set()) | pools.get(r["pool_key"], set())
+            assert r["cut_line"] in allowed_cuts, f"mission_cuts cut_line drift on {r['id']} ({r['pool_key']})"
 
 
 def test_pack_rust_geralt_tables_and_fks():
     rows = _ledger_rows("rust")
     ids = [r for r in rows if r["kind"] == "id"]
     clips = [r for r in rows if r["kind"] in ("slot", "callout")]
-    shared_pools = {r["group_id"]: r for r in clips if r["kind"] == "slot" and r["group_id"]}
+    shared_pools = {ledger_mod.event_key(r): r for r in clips
+                    if r["kind"] == "slot" and r["group_id"] and ledger_mod.event_key(r)}
 
     tk_fields, tk_rows = _ledger_takes("char_rust")
     assert tk_fields == takes.BEARDLIB_SCHEMA

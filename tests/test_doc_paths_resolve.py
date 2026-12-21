@@ -181,9 +181,9 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 #: (doc, the exact fragment it states, the bank whose projection the fragment counts)
 COUNTED = [
     ("README.md", "`1,090` `char_rust` id rows", "char_rust_ids"),
-    ("README.md", "`198` pure Mira MP3 takes across all `86` pools", "regular_vox"),
-    ("README.md", "`68` mission takes across `41` pools", "robbers_mission_gen"),
-    ("README.md", "the `201` Russian take rows (`200` from `char_rust`", "char_rust"),
+    ("README.md", "`314` pure Mira MP3 takes across all `125` pools", "regular_vox"),
+    ("README.md", "`110` mission takes across `62` pools", "robbers_mission_gen"),
+    ("README.md", "the `191` Russian take rows (all `191` from `char_rust`", "char_rust"),
 ]
 
 #: the table's own totals a doc may state

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
-from vo.ledger import FIELDS, beardlib_names, pool_key, route_of  # noqa: E402
+from vo.ledger import FIELDS, beardlib_names, event_key, pool_key, pools, route_of  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
 EXPECTED = {"Clover": 306, "Hila": 1160, "Hoxton": 2461, "Rust": 1525, "Sydney": 1310}
@@ -83,22 +83,18 @@ def test_one_table_and_no_per_heister_ledgers():
 
 
 def test_pools_and_lines_match_the_source_tables():
-    """Every id row carries its pool identity and curated line cleanly."""
+    """Event-keyed routing: every row's pool identity is exactly its event id(s)."""
     ledger_rows = _rows()
     char_rust_ids = {r["stream_id"] for r in ledger_rows if r["bank"] == "char_rust" and r["stream_id"]}
-    regular_pools = {pool_key(r) for r in ledger_rows
-                     if r["heister"] == "Hila" and r["bank"] == "regular_vox"
-                     and r["kind"] == "id" and pool_key(r)}
 
     for r in ledger_rows:
+        assert pool_key(r) == event_key(r), r
         if r["kind"] in {"slot", "callout"}:
             continue
         if r["heister"] == "Hila" and r["bank"] == "regular_vox":
-            assert pool_key(r) in regular_pools, r
             assert r["community_line"].strip(), r
             assert r["cut_line"].strip(), r
         elif r["heister"] == "Hila":
-            assert pool_key(r), r
             assert r["cut_line"].strip(), r
         elif r["heister"] == "Rust" and r["bank"] == "char_rust":
             if r["state"] == "left vanilla (unwritten)":
@@ -135,9 +131,27 @@ def test_routes_and_take_indices_match_the_shipped_hila_manifests():
     rows = [r for r in _hila() if r["kind"] == "id"]
     assert sum(1 for r in rows if r["state"] == "shipped (.stream)") == 811
     assert sum(1 for r in rows if route_of(r) == "hybrid") == 76
+    pools_by_bank = {
+        bank: pools([r for r in _hila() if r["bank"] == bank])
+        for bank in ("regular_vox", "robbers_mission_gen")
+    }
+
+    def _manifest_take(row: dict[str, str]) -> str:
+        """Manifest numbering: event-pool position of the asserted clip."""
+        takes_ = pools_by_bank[row["bank"]].get(pool_key(row)) or []
+        spec = (row["source_file"], row["t_start"], row["t_end"], row.get("splits", ""))
+        for i, t in enumerate(takes_, 1):
+            if (t.get("source_file") or t.get("source_ogg") or "",
+                    t["t_start"], t["t_end"], t.get("splits", "")) == spec:
+                return str(i)
+        return row["take_index"]  # event-less rows keep their asserted index
+
     for r in rows:
         m = regular[r["stream_id"]] if r["bank"] == "regular_vox" else mission[r["stream_id"]]
-        assert r["take_index"] == m["take_index"], r
+        if m["take_index"]:
+            assert _manifest_take(r) == m["take_index"], r
+        else:
+            assert r["take_index"] == "", r
         assert r["source_file"] == m["source_ogg"], r
         assert r["t_start"] == m["t_start"] and r["t_end"] == m["t_end"], r
         if route_of(r) == "stream":
@@ -243,9 +257,9 @@ def test_routes_names_and_events_match_the_shipped_geralt_main_xml():
         return names[(r["heister"], r["group_id"], r["take_index"])]
 
     assert len(clips) == 201
-    assert len(shipped) == 193
+    assert len(shipped) == 192
     assert {name_of(r)[1] for r in shipped} | {"silence.ogg"} == oggs
-    assert len({name_of(r)[0] for r in shipped}) == 193
+    assert len({name_of(r)[0] for r in shipped}) == 192
     assert len({r["group_id"] for r in shipped}) == 96
     by_sound = {name_of(r)[0]: r for r in shipped}
     for r in rows:
