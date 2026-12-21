@@ -51,11 +51,10 @@ EXPECT = {
     # arivus: 184 = 186 − 2 stealth-shout oggs excluded (the bodybag shout);
     # 156 = 157 − the s13 redirect they carried
     "arivus": {"oggs": 184, "events": 156},
-    # geralt: 194 voiced OGGs (dropped the 'Прочь!' take in D169) + 1 shared silence.ogg
-    # = 195 OGGs; 175 voiced char_rust events (+8 redirects moved out of SILENCE_EVENTS in D169,
-    # −5 retired in D174: f41_sin/f41_plu and l01x/l02x/l03x_plu) + 113 silenced events
-    # (plus mission.got_all/v22 & geralt_mission_swat_van/p42 = 176 total redirects)
-    "geralt": {"oggs": 202, "events": 176, "silence_events": 112},
+    # geralt: 193 voiced OGGs + 1 shared silence.ogg = 194 OGGs; 151 voiced events
+    # and 137 silenced events (the wrong-moment takes behind g50/p23, the f11* help-up
+    # calls, p45 and s13 were excluded; g41x_any is voiced by the flashbang callout now)
+    "geralt": {"oggs": 194, "events": 151, "silence_events": 137},
 }
 
 CFG = geralt.CONFIG
@@ -74,11 +73,11 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
            and r["group_id"] == "geralt_cop_kneel"]
     assert len(ids) == 14
     assert all(ledger.route_of(r) == "beardlib"
-               and names[(r["heister"], r["group_id"], r["take_index"])][0] == "geralt_cop_kneel"
+               and names[(r["heister"], r["group_id"], r["take_index"])][0].startswith("geralt_cop_kneel")
                for r in ids)
     with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
-        assert FOLDER + "voicelines/cop_kneel.ogg" in z.namelist()
+        assert FOLDER + "voicelines/cop_kneel_1.ogg" in z.namelist()
         for ev in ("l02x_sin",):
             assert f'<redirect id="{ev}" to="geralt_cop_kneel" prefix="rb16"/>' in xml
 

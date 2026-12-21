@@ -30,22 +30,22 @@ EVENT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 #: per-mod takes-table facts the suite pins (rows / pools / multi-take pools)
 EXPECT = {
     "arivus": {
-        "rows": 189,
+        "rows": 187,
         "pools_count": 75,
         "pools": {
             "All clear.": 4, "Ammo here.": 3, "Camera.": 2, "Camera. Careful.": 3,
             "Cloaker down.": 4, "Cloaker!": 3, "Cops incoming.": 2, "Copy that.": 7,
-            "Damn it.": 2, "Don't move.": 4, "Down!": 2, "Dozer down.": 4, "Dozer!": 5,
+            "Don't move.": 4, "Down!": 2, "Dozer down.": 4, "Dozer!": 5,
             "Drill jammed.": 2, "Drop the weapon!": 2, "Drop your weapon!": 2, "Faster!": 2,
             "Found it.": 3, "Geralt!": 4, "Get down!": 11, "Get up!": 2, "Guard.": 2,
             "Hands up!": 4, "Help me with these cuffs!": 4, "Hey!": 2, "I need help!": 2,
-            "Inside!": 2, "It's here.": 2, "Left!": 2, "Medic bag here.": 2, "Medic down.": 4,
-            "Medic!": 4, "Move!": 2, "Need ammo!": 2, "Needs fixing!": 2, "Nicely done!": 3,
-            "On your knees!": 3, "Right!": 2, "Run!": 3, "Shield down.": 4, "Shield!": 3,
-            "Sniper down.": 4, "Sniper!": 2, "Stay with me.": 2, "Straight ahead!": 2,
+            "I'm on it!": 2, "Inside!": 2, "It's here.": 2, "Left!": 2, "Medic bag here.": 2,
+            "Medic down.": 4, "Medic!": 4, "Move!": 2, "Need ammo!": 2, "Needs fixing!": 2,
+            "Nicely done!": 3, "On your knees!": 3, "Right!": 2, "Run!": 3, "Shield down.": 4,
+            "Shield!": 3, "Sniper down.": 4, "Sniper!": 2, "Straight ahead!": 2,
             "Surrender!": 2, "Talk. Now.": 2, "Taser down.": 4, "Taser!": 4, "Thank you.": 3,
             "They are pulling back.": 2, "They're coming!": 2, "This way.": 2, "Tie them.": 2,
-            "Turret!": 4, "Up!": 2, "Watch out.": 4, "Watch the civilians.": 2,
+            "Turret!": 4, "Up!": 2, "Watch out.": 3, "Watch the civilians.": 2,
         },
     },
     "hila": {
@@ -73,8 +73,8 @@ EXPECT = {
         "pools_count": 66,
         "pools": {
             "geralt_assault_incoming": 3, "geralt_assault_ready": 2, "geralt_assault_retreat": 2,
-            "geralt_civ_dontmove": 5, "geralt_civ_down": 4, "geralt_civ_watch": 4,
-            "geralt_cop_cuffs": 2, "geralt_cop_hands": 5, "geralt_curse_shit": 5,
+            "geralt_civ_dontmove": 2, "geralt_civ_down": 7, "geralt_civ_watch": 4,
+            "geralt_cop_cuffs": 2, "geralt_cop_hands": 4, "geralt_cop_kneel": 2, "geralt_curse_shit": 5,
             "geralt_inspire_faster": 2, "geralt_inspire_move": 2, "geralt_kill_cloaker": 5,
             "geralt_kill_dozer": 7, "geralt_kill_medic": 6, "geralt_kill_shield": 3,
             "geralt_kill_sniper": 4, "geralt_kill_taser": 5, "geralt_mark_camera": 3,
@@ -202,7 +202,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
     assert len(slot_rows) == 142
     assert len({r["group_id"] for r in slot_rows}) == 66
     assert len(table.callouts) == 58
-    assert len({r["group_id"] for r in table.callouts}) == 31
+    assert len({r["group_id"] for r in table.callouts}) == 32
 
     by_group: dict[str, list[dict]] = {}
     for r in table.rows:
@@ -214,7 +214,6 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
             assert not ev.isdigit()
 
     geralt_extra = {
-        "geralt_downed_need_help": ["p45"],
         "geralt_kill_dozer": ["g30"],
         "geralt_mark_turret": ["v45"],
         "geralt_move_go": ["p12", "p13", "p15"],
@@ -229,12 +228,15 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
         assert primary["take_index"] == "1"
         if not primary["event_ids"]:
             continue
-        assert {r["event_ids"] for r in by_group[gid]} == {primary["event_ids"]}
+        # event-less rows are excluded takes (see vo.pack_slots.EXCLUSIONS): unvoiced, so
+        # the shipped takes of the group must still all name the primary's events.
+        assert {r["event_ids"] for r in by_group[gid] if r["event_ids"]} == {primary["event_ids"]}
         group_events.add(("slot", gid, primary["event_ids"]))
     for gid, rows in by_group.items():
         if rows[0]["kind"] == "callout":
-            assert len({r["event_ids"] for r in rows}) == 1, gid
-            group_events.add(("callout", gid, rows[0]["event_ids"]))
+            voiced = [r for r in rows if r["event_ids"]]
+            assert voiced and len({r["event_ids"] for r in voiced}) == 1, gid
+            group_events.add(("callout", gid, voiced[0]["event_ids"]))
     assert event_to_shared
     redirected = {}
     for _kind, gid, event_ids in group_events:
@@ -243,7 +245,7 @@ def test_geralt_takes_cover_the_source_folder_and_join_pool_events():
                 continue
             assert ev not in redirected, f"duplicate redirect {ev!r}: {redirected.get(ev)} / {gid}"
             redirected[ev] = gid
-    assert len(redirected) == 176
+    assert len(redirected) == 150
     assert redirected["l02x_sin"] == "geralt_cop_kneel"
     for retired in ("l01x_plu", "l02x_plu", "l03x_plu", "f41_sin", "f41_plu"):
         assert retired not in redirected
@@ -495,6 +497,12 @@ def test_geralt_hostage_pools_include_all_recorded_takes():
         for event in events:
             assert redirects[event] == (group_id, "rb16")
         pool = root.find(f"./Sounds/random[@id='{group_id}']")
+        if len(rows) == 1:
+            # a single-take group ships its one sound directly, with no <random> pool
+            # (geralt_civ_dontmove keeps only the «don't move» threat take).
+            assert pool is None, group_id
+            assert root.find(f"./Sounds/sound[@id='{rows[0]['sound_id']}']") is not None, group_id
+            continue
         assert pool is not None, group_id
         assert [node.attrib["id"] for node in pool.findall("sound")] == [
             row["sound_id"] for row in rows
@@ -596,7 +604,9 @@ def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():
         with ledgers[table].open(newline="", encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
         for (group_id, source), _reason in entries.items():
-            hits = [r for r in rows if r["source_file"] == source]
+            # an exclusion is keyed by (group, source): the same recording may ship
+            # from another group, so only this group's rows must be event-less.
+            hits = [r for r in rows if r["source_file"] == source and r["group_id"] == group_id]
             assert hits, f"{table}: excluded recording missing from the ledger: {source}"
             for r in hits:
                 assert r["group_id"] == group_id, (source, r["group_id"])

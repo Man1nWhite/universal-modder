@@ -33,11 +33,34 @@ MOVES: dict[str, dict[tuple[str, str], str]] = {
         ("geralt_loot_secured", "хватай-это-всё.1.mp3"): "geralt_callout_loot_move",
         ("geralt_loot_secured", "хватай-это-дерьмо.1.mp3"): "geralt_callout_loot_move",
         ("geralt_loot_secured", "вынесем-это-дерьмо.1.mp3"): "geralt_callout_loot_move",
+        ("geralt_callout_keep_looking", "ни-хуя-не-вижу.1.mp3"): "geralt_callout_flashbang",
     },
 }
 
-#: table -> (group_id, source_file) -> why the take ships nowhere (`geralt_drop_body` wired to `s13`).
-EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {}
+#: table -> (group_id, source_file) -> why the take ships nowhere from that group.
+#: The row stays in the ledger event-less (the file may still ship from another group);
+#: a group left with no takes keeps its events vanilla-silenced via `SILENCE_EVENTS`.
+EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {
+    "rust_geralt": {
+        ("geralt_inspire_move", "прочь.1.mp3"):
+            "«Прочь!» (away!) on the p14|p16 order to move; the pool keeps «Давай же!»",
+        ("geralt_assault_ready", "давай-дальше.1.mp3"):
+            "keep-moving line (ships in geralt_move_go) on g50|p23 get-ready; no get-ready take exists",
+        ("geralt_assault_ready", "давай-дальше.2.mp3"):
+            "keep-moving line (ships in geralt_move_go) on g50|p23 get-ready; no get-ready take exists",
+        ("geralt_downed_need_help", "давай-делай-что-нужно.1.mp3"):
+            "pep talk on the f11* help-up calls; the take ships in geralt_downed_want_fight "
+            "(s05a), the moment it fits, and no help-up take exists",
+        ("geralt_drop_body", "мешки-тут.1.mp3"):
+            "loud shout on the stealth-adjacent s13 bodybag event",
+        ("geralt_callout_open_door", "дверь-заперта.1.mp3"):
+            "announces a locked door on the v15|v16 open-the-door order",
+        ("geralt_civ_dontmove", "лежать.1.mp3"):
+            "get-down line already in geralt_civ_down; f03b_any is the follow-up “And don't move!”",
+        ("geralt_cop_hands", "сдавайся-или-пристрелю.1.mp3"):
+            "kneel-stage (l02x_sin) line; the take ships in geralt_cop_kneel",
+    },
+}
 
 #: heister -> pool keys recorded for the mission-callout batch (D179). Their takes sit in
 #: the shared tables as kept inventory, but their `event_ids` claims never route a shared

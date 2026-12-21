@@ -97,13 +97,14 @@ def test_states_and_routes_are_closed_and_consistent():
     assert counts.most_common() == [
         ("shipped (.stream)", 2035),
         ("reference bank (no pack)", 1616),
-        ("shipped (BeardLib)", 1290),
+        ("shipped (BeardLib)", 1186),
         ("shipped (.stream, mission bank)", 675),
         ("left vanilla (unwritten)", 550),
         ("recorded (stream take pool)", 291),
-        ("mapped, no take (vanilla audio)", 161),
+        ("mapped, no take (vanilla audio)", 257),
         ("fallback (Vorbis hybrid; no ADPCM .stream)", 76),
         ("recorded (id-keyed bank; the ids carry it)", 68),
+        ("event-less (unshipped)", 8),
     ]
     for row in rows:
         if row["state"] in SHIPPING_STATES:
@@ -133,7 +134,7 @@ def test_the_words_that_play_follow_the_state():
             assert line_of(row) == (row["pack_line"] or row["clip_text"]), row_label(row)
         else:
             assert line_of(row) == row["en"], row_label(row)
-    assert ships == 3875, "the ids that play their own words"
+    assert ships == 3779, "the ids that play their own words"
 
 
 def test_computer_done_rows_keep_recorded_id_events():
@@ -161,7 +162,7 @@ def test_source_names_the_one_file_the_row_comes_from():
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
     assert by_heister == {"Hoxton": 342, "Rust": 4}
     assert sum(1 for r in rows
-               if source_of(r, dirs.get(r["heister"], "")).startswith("references/voice/")) == 4435
+               if source_of(r, dirs.get(r["heister"], "")).startswith("references/voice/")) == 4339
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():
