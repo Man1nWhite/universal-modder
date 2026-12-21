@@ -250,8 +250,8 @@ def duration_of(row: dict[str, str]) -> str:
 
 def slugify(text: str) -> str:
     """The take-file slug of a line (D181): lowercase, whitespace to `-`, punctuation
-    dropped, native script kept. `move.this_way.1.Следуй-за-мной.mp3` became
-    `следуй-за-мной.1.mp3`: the name is `<slugify(clip_text)>.<take>.<ext>`, so this
+    dropped, native script kept — a clip whose text is «Следуй за мной!» becomes
+    `следуй-за-мной.1.mp3`. The name is `<slugify(clip_text)>.<take>.<ext>`, so this
     function is the whole naming rule and `tests/test_voice_files.py` pins it.
     """
     out = []

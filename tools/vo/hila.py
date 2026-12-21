@@ -1,13 +1,11 @@
-"""Miranda Lawson's voice over Hila: takes, heuristics, renderers, intent vocabulary.
+"""Miranda Lawson's voice over Hila: takes, cut pools, renderers.
 
-Everything in this module is Hila's own: the heart of her five-bank ledger, her
-Vorbis ids, the slots left vanilla for her, the ME-scene stem heuristics that guess a
-clip for a slot nobody picked, and the README/mod.txt/main.xml text of her pack. The
-`.stream` backend in `vo.stream` does the cutting and packaging from `CONFIG`
-without knowing whose voice it is. The five ledgers are the only tracked VO table:
-the earlier `shared/cuts.csv`, `shared/slots.csv`, `shared/transcripts.csv`,
-`shared/source_transcripts.csv` and `shared/sheets/` were retired and removed in the ledger
-migration; the cut/slot/provenance columns are carried on every ledger row.
+Everything in this module is Hila's own: the heart of her two-bank ledger, her
+Vorbis ids, the pools left vanilla for her, and the README/mod.txt/main.xml text of her
+pack. The `.stream` backend in `vo.stream` does the cutting and packaging from `CONFIG`
+without knowing whose voice it is. `voice_lines_vox/voices.csv` is the one tracked VO
+table; every pool is keyed by its cut line (D179), and the words a row carries come
+from that table, never from a name kept beside it here.
 """
 from __future__ import annotations
 
@@ -23,7 +21,7 @@ from . import ledger
 from .config import ExtraStreamBank, StreamEventRedirect, StreamMod
 from .takes import parse_splits
 
-#: purpose-authored Mira takes for individual slots (TTS); slot-keyed by file name.
+#: purpose-authored Mira takes (TTS); one file per take, named from its clip text.
 #: The five recording archives were unpacked into this one folder and deleted
 #: on 2026-12-13 (one folder per character; the builds read the loose files).
 MIRA_DIR = ROOT / "references/voice/Miranda"
@@ -32,7 +30,6 @@ MIRA_DIR = ROOT / "references/voice/Miranda"
 LEDGER = ROOT / "voice_lines_vox/voices.csv"
 #: the leftover `hila_slot_pieces.csv` write target (build scratch; nothing tracked)
 PIECES = ROOT / "build/vo/hila_slot_pieces.csv"
-BARK_MIN = 0.28
 BARK_MAX = 1.35
 HEAD_CUT = 0.95
 
@@ -47,99 +44,12 @@ BANK = "soundbanks/streamed/regular_vox"
 DEFAULT_OUT = ROOT / "dist/Miranda/Miranda_Lawson_VO_over_Hila_Stream.7z"
 ZIP_DATE = (2026, 11, 25, 0, 0, 0)
 
-# Filename stems that actually sound like the slot (ME2/3 scene), not spreadsheet hints.
-# Shorter combat/tutorial/warning barks beat romance/debrief speeches.
-INTENT_STEMS: dict[str, tuple[str, ...]] = {
-    "ack.copy": ("norvx_starter", "procer_cover_tutorial"),
-    "ammo.low": ("endgm2_warnings", "endgm2_leaderbarks", "horcr1_spaceport", "cspcr2_escape"),
-    "assault.incoming": ("endgm2_warnings", "endgm2_leaderbarks", "horcr1_collector", "cspcr2_platform"),
-    "assault.ready": ("endgm2_warnings", "endgm2_leaderbarks", "procer_cover_tutorial"),
-    "assault.retreat": ("horcr1_collector_retreat", "endgm2_warnings", "cspcr2_escape"),
-    "call_teammate.hey_you": ("norvx_starter", "pronor_illusive", "procer_cover_tutorial"),
-    "caution.wait": ("procer_cover_tutorial", "endgm2_warnings", "norvx_starter"),
-    "caution.watch": ("endgm2_warnings", "procer_cover_tutorial", "horcr1_ash"),
-    "civ.dontmove": ("procer_vixen_briefing", "procer_vixen_intro", "bchlml_fatherfinal"),
-    "civ.down": ("procer_vixen_briefing", "procer_vixen_intro"),
-    "civ.watch": ("procer_vixen_briefing", "bchlml_fatherfinal", "endgm2_boss"),
-    "civ.nophone": ("procer_vixen_briefing", "procer_vixen_intro"),
-    "civ.talk": ("procer_vixen_briefing", "prscva", "bchlml_fatherfinal"),
-    "civ.ties": ("procer_vixen_briefing", "procer_cover_tutorial"),
-    "cop.cuffs": ("procer_vixen_intro", "procer_vixen_briefing", "bchlml_fatherfinal"),
-    "cop.drop": ("procer_vixen_intro", "procer_vixen_briefing", "endgm2_boss"),
-    "cop.hands": ("procer_vixen_intro", "procer_vixen_briefing"),
-    "cop.kneel": ("procer_vixen_intro", "procer_vixen_briefing"),
-    "cuffed.pick": ("twrvxl_aboutaboy", "bchlml_village", "horcr1"),
-    "curse.shit": ("endgm2_warnings", "horcr1_spaceport", "endgm1_warship", "cspcr2_escape"),
-    "curse.slow": ("endgm2_warnings", "procer_cover_tutorial", "endgm2_leaderbarks"),
-    "downed.need_help": ("horcr1_collector", "horcr1_spaceport", "endgm2_warnings", "bchlml_village"),
-    "downed.want_fight": ("horcr1_boss", "endgm2_boss", "endgm2_warnings"),
-    "drop.ammo": ("endgm2_warnings", "endgm2_leaderbarks", "cspcr2_escape"),
-    "drop.body": ("cspcr2_bodies", "cspcr2_coffin", "endgm2_warnings"),
-    "drop.fak": ("norvx_relationship", "endgm2_team", "horcr1_professor"),
-    "drop.medic": ("norvx_relationship", "endgm2_team", "horcr1_spaceport"),
-    "hurt.hit": ("horcr1_spaceport", "endgm2_warnings", "horcr1_professor"),
-    "hurt.medic": ("horcr1_spaceport", "endgm2_warnings", "norvx_relationship"),
-    "inspire.faster": ("procer_cover_tutorial", "endgm2_leaderbarks", "norvx_starter"),
-    "inspire.get_up": ("endgm2_team", "norvx_relationship", "endgm2_warnings"),
-    "inspire.move": ("procer_cover_tutorial", "norvx_starter", "endgm2_leaderbarks"),
-    "inspire.run": ("procer_cover_tutorial", "endgm2_warnings", "cspcr2_escape"),
-    "kill.cloaker": ("endgm2_boss", "endgm2_leaderbarks", "jnkkga", "horcr1_collector"),
-    "kill.dozer": ("endgm2_boss", "endgm2_leaderbarks", "horcr1_collector"),
-    "kill.medic": ("endgm2_boss", "endgm2_leaderbarks", "endgm2_warnings"),
-    "kill.shield": ("endgm2_boss", "cspcr2_escape", "endgm2_leaderbarks"),
-    "kill.sniper": ("endgm2_boss", "endgm2_leaderbarks", "horcr1_collector"),
-    "kill.taser": ("profre_mech", "endgm2_boss", "endgm2_leaderbarks"),
-    "loot.secured": ("endgm2_teamc_success", "n7_hench", "cspcr2_escape"),
-    "mark.camera": ("endgm2_warnings", "procer_cover_tutorial", "cithub_avina"),
-    "mark.captain": ("endgm2_leaderbarks", "endgm1_warship", "endgm2_boss"),
-    "mark.cloaker": ("endgm2_warnings", "endgm2_leaderbarks", "jnkkga"),
-    "mark.dozer": ("endgm2_warnings", "endgm2_leaderbarks", "endgm2_boss"),
-    "mark.generic": ("endgm2_warnings", "procer_cover_tutorial", "endgm2_leaderbarks"),
-    "mark.guard": ("endgm2_warnings", "procer_cover_tutorial", "horcr1_ash"),
-    "mark.medic": ("endgm2_warnings", "endgm2_leaderbarks"),
-    "mark.shield": ("endgm2_warnings", "cspcr2_platform", "endgm2_leaderbarks"),
-    "mark.sniper": ("endgm2_warnings", "endgm2_leaderbarks", "horcr1_collector"),
-    "mark.taser": ("profre_mech", "endgm2_warnings", "endgm2_leaderbarks"),
-    "mark.turret": ("endgm2_warnings", "norcvc_conflict", "profre_spaceport"),
-    "mask.go": ("pronor_illusive", "norvx_starter", "n7_hench"),
-    "move.coming": ("norvx_starter", "procer_cover_tutorial"),
-    "move.down": ("procer_cover_tutorial",),
-    "move.follow": ("norvx_starter", "procer_cover_tutorial", "pronor"),
-    "move.generic": ("norvx_starter", "procer_cover_tutorial"),
-    "move.go": ("procer_cover_tutorial", "cspcr2_escape", "norvx_starter"),
-    "move.hold": ("procer_cover_tutorial", "endgm2_warnings", "norvx_starter"),
-    "move.in": ("norvx_starter", "procer_cover_tutorial"),
-    "move.left": ("procer_cover_tutorial",),
-    "move.on_me": ("norvx_starter", "procer_cover_tutorial"),
-    "move.over_there": ("norvx_starter", "procer_cover_tutorial"),
-    "move.right": ("procer_cover_tutorial",),
-    "move.this_way": ("norvx_starter", "procer_cover_tutorial"),
-    "move.up": ("procer_cover_tutorial",),
-    "move.wrong_way": ("procer_cover_tutorial", "endgm2_warnings"),
-    "nade.general": ("endgm2_warnings", "endgm2_boss", "endgm2_leaderbarks"),
-    "nade.grenade": ("endgm2_boss", "endgm2_warnings"),
-    "nade.smoke": ("endgm2_warnings", "omghub", "horcr1_husks"),
-    "nade.tear": ("endgm2_warnings", "horcr1_husks", "horcr1_ash"),
-    "pager.clear": ("twrvxl_main_contact", "cithub_avina", "norvx_starter"),
-    "pager.cover": ("twrvxl_main_contact", "norvx_relationship", "cithub"),
-    "revive.critical": ("norvx_relationship", "endgm2_team"),
-    "revive.hold": ("norvx_relationship", "endgm2_team"),
-    "revived.thanks": ("norvx_loyalty", "norvx_relationship", "endgm2_team"),
-    "spot.generic": ("norvx_starter", "procer_cover_tutorial", "cithub"),
-    "spot.place": ("cithub", "norvx_starter", "pronor"),
-    "tech.comp": ("gthgtl", "cithub_avina", "twrvxl_main_contact"),
-    "tech.drill_jam": ("twrvxl_main_contact", "gthgtl", "horcr1_professor"),
-    "tech.drilling": ("twrvxl_main_contact", "procer_cover_tutorial", "gthgtl"),
-    "tech.fix": ("twrvxl_oldfriend", "twrvxl_main_contact", "gthgtl"),
-    "tech.generic": ("twrvxl_main_contact", "gthgtl", "cithub_avina"),
-    "win.generic": ("endgm2_teamc_success", "n7_hench", "endgm2_longwalk"),
-}
 
 
 def load_cuts():
     """Hila's per-id sheet record, projected from the ledger.
 
-    This reads the `regular_vox` id rows and projects the columns the fits and tests need:
+    This reads the `regular_vox` id rows and projects the columns the manifest and tests need:
     `id`, `pool_key`, `event_ids`, `hila_speech` (`community_line`), `cut_line`,
     `words`, and `vorbis` (derived from `state`: the hybrid-fallback rows).
     """
@@ -240,34 +150,6 @@ def tokens_from_hint(hint: str):
     return parts
 
 
-def pick_file_for_slot(slot: str, hint: str, oggs, used: set[str]) -> str:
-    """Return archive path of a short ogg matching hint tokens, else next unused short file."""
-    toks = tokens_from_hint(hint)
-    candidates = []
-    for size, base, path in oggs:
-        b = base.lower()
-        if toks and any(t in b for t in toks):
-            candidates.append((size, path))
-    if not candidates:
-        candidates = [(size, path) for size, _b, path in oggs]
-    # prefer unused, then smaller
-    unused = [c for c in candidates if c[1] not in used]
-    pool = unused or candidates
-    pool.sort()
-    return pool[0][1]
-
-
-def bark_score(start: float, end: float, phrase_index: int) -> float:
-    d = end - start
-    if d < BARK_MIN:
-        return 9.0
-    if d > BARK_MAX:
-        # still usable if we will head-cut; worse than a natural bark
-        return 2.0 + d + phrase_index * 0.05
-    # prefer ~0.7s command, first phrase of a longer line
-    return abs(d - 0.7) + phrase_index * 0.08
-
-
 def expand_pieces(archive_path: str, splits: dict):
     """Only first phrase, or a head-cut of a long first phrase. No mid-speech tails."""
     base = Path(archive_path).name
@@ -281,56 +163,26 @@ def expand_pieces(archive_path: str, splits: dict):
     return [(archive_path, 0, a, b)]
 
 
-def stem_rank(slot: str, filename: str) -> int:
-    stems = INTENT_STEMS.get(slot) or ()
-    fn = filename.lower()
-    for i, stem in enumerate(stems):
-        if stem in fn:
-            return i
-    return 99
+def pick_piece_for_slot(pool_key, hint, oggs, splits, used_keys):
+    """Pick a short first phrase for a pool nobody curated: hint tokens, else any piece.
 
-
-def pick_piece_for_slot(slot, hint, oggs, splits, used_keys):
-    """Prefer short first-phrases from the intent's ME scene, not spreadsheet lore hints."""
+    Pools are keyed by their cut line, so no scene ranking applies here; the choice is
+    deterministic and the manifest records which file it resolved to.
+    """
     pool = []
-    for size, base, path in oggs:
-        rank = stem_rank(slot, base)
-        if rank == 99:
+    toks = tokens_from_hint(hint)
+    for _size, base, path in oggs:
+        if toks and not any(t in base.lower() for t in toks):
             continue
         for piece in expand_pieces(path, splits):
-            _p, idx, a, b = piece
-            key = (_p, idx, round(a, 3), round(b, 3) if b is not None else None)
+            key = (piece[0], piece[1], piece[2], piece[3])
             if key in used_keys:
                 continue
+            a, b = piece[2], piece[3]
             dur = 0.7 if b is None else (b - a)
-            # short is good; wrong scene is not
-            sc = rank * 3.0 + abs(dur - 0.55) + (0.4 if dur > 1.0 else 0)
-            pool.append((sc, dur, key, piece))
+            pool.append((10 + abs(dur - 0.55), dur, key, piece))
     if not pool:
-        # reuse a same-scene bark rather than a random other conversation
-        for size, base, path in oggs:
-            if stem_rank(slot, base) == 99:
-                continue
-            for piece in expand_pieces(path, splits):
-                a, b = piece[2], piece[3]
-                dur = 0.7 if b is None else (b - a)
-                key = (piece[0], piece[1], round(a, 3), round(b, 3) if b is not None else None)
-                pool.append((30 + abs(dur - 0.55), dur, key, piece))
-    if not pool:
-        # fallback: original hint tokens, first phrase only
-        toks = tokens_from_hint(hint)
-        for size, base, path in oggs:
-            if toks and not any(t in base.lower() for t in toks):
-                continue
-            for piece in expand_pieces(path, splits):
-                key = (piece[0], piece[1], piece[2], piece[3])
-                if key in used_keys:
-                    continue
-                a, b = piece[2], piece[3]
-                dur = 0.7 if b is None else (b - a)
-                pool.append((10 + abs(dur - 0.55), dur, key, piece))
-    if not pool:
-        for size, base, path in oggs:
+        for _size, _base, path in oggs:
             piece = expand_pieces(path, splits)[0]
             key = (piece[0], piece[1], piece[2], piece[3])
             if key in used_keys:
@@ -346,8 +198,8 @@ def pick_piece_for_slot(slot, hint, oggs, splits, used_keys):
 def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
     """The `hila_slot_pieces.csv` body: one row per take, the pick it resolves to.
 
-    Columns match what `fit` writes: pool_key, take index, cut line, source ogg, piece index,
-    window, duration and the phrase splits.
+    Columns: pool_key, take index, cut line, source ogg, piece index, window, duration
+    and the phrase splits.
     """
     pool_piece = {}
     pool_file = {}
@@ -551,7 +403,7 @@ def main_xml() -> str:
 def refresh_pieces(out: Path | None = None) -> int:
     """Refresh `hila_slot_pieces.csv`: the plan the builders cut from (nothing packaged).
 
-    No ffmpeg and no cutting. A slot without a curated pick falls back to the
+    No ffmpeg and no cutting. A pool without a curated take falls back to the
     same heuristic the manifest uses (as take 1).
     """
     dest = out or PIECES

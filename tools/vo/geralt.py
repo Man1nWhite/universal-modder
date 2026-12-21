@@ -261,11 +261,9 @@ Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 #: Safe unvoiced Rust (`rb16`) voice events redirected to the shared silent `voicelines/silence.ogg`
 #: stub (D168/D169): every `Heister Voice IDs.csv` `event_ids` event not voiced by Geralt,
 #: excluding `dsp_*` (e.g. `dsp_stop_all` radio DSP stop), `s32x_sin` (last cable tie, skipped in
-#: `hila.py` too), `whistling_attention` (voiced by `call_teammate.hey_you`), and Rust self-calls
-#: (`f13w_sin`, `f21w_sin`). D169 moved `d03_sin`, `g30`, `p12`, `p13`, `p15`, `p45`, `v45`, `v52`
-#: onto their matching voiced Geralt slots (123 → 115 silenced events); D174 dropped `bri_14` and
-#: `bri_29`, which are not Wwise events in any of the game's 143 shipped banks (115 → 113); and
-#: wiring `drop.body.1` to `s13` drops `s13` from the silence set (113 → 112).
+#: `hila.py` too), `whistling_attention` (voiced by `geralt_call_teammate_hey_you`), Rust self-calls
+#: (`f13w_sin`, `f21w_sin`), the events D169 moved onto their matching voiced Geralt pools, and
+#: `s13` (wired to `geralt_drop_body`).
 SILENCE_EVENTS: tuple[str, ...] = (
     "f13a_sin", "f13aa_sin", "f13ab_sin", "f13ac_sin", "f13b_sin", "f13c_sin",
     "f13d_sin", "f13l_sin", "f13m_sin", "f13n_sin", "f13o_sin", "f13p_sin", "f13q_sin", "f13r_sin",

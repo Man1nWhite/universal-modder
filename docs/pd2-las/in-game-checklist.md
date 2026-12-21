@@ -118,11 +118,11 @@ from; the packaging contract (and the reason for the drop) is in
 
 The only Hila voice pack that ships: SuperBLT alone plays all **1,062 `.stream` files** — 860 in
 `regular_vox` + 202 in `robbers_mission_gen` — across all **85/85** `regular_vox` slots + **41**
-`mission.*` slots (D135, D138, D139). BeardLib 5.x (with SuperBLT XAudio) is optional and activates
+mission-bank slots (D135, D138, D139). BeardLib 5.x (with SuperBLT XAudio) is optional and activates
 the bundled eight-slot `<Sounds prefix="rb21">` Ogg Vorbis fallback (`voicelines/mira_*.ogg` +
 `hooks/beardlib_sound_fix.lua` across 15 bark events) for the **27 Wwise Vorbis** ids that cannot
 be written as ADPCM `.stream` files: 35 OGGs/14 events on seven Vorbis slots, plus D172's three
-`move.hold` OGGs and one strict `rb21`+`assault` `f48x_any` redirect. Ids left vanilla in `regular_vox`: `0` removed-slot ids and
+`mira_move_hold` OGGs and one strict `rb21`+`assault` `f48x_any` redirect. Ids left vanilla in `regular_vox`: `0` removed-slot ids and
 `0` `left_vanilla` ids (`11` keyword-collision ids were resolved in D138). All 202 mission-bank ids
 are written (`0` vanilla). **Heard in game on 2026-11-25: the user installed the earlier build and
 reported it works — the tracked pack has grown since (`Mira 2026.12.05.7z.001`, then `Mira 20261205
@@ -134,10 +134,10 @@ the tracked ones.
    the BeardLib pack failed on 2026-11-24, so the id-keyed route is the one that works.
 1a. **The two clips the 2026-11-25 report named.** Both were cut inside a word and re-cut by
    measurement (`slot_picks.csv`, `tests/test_vo_cut_edges.py` — renamed from `test_hila_cut_edges.py` in D131):
-   - `civ.down` (46 ids) should say **"Keep your head down,"** and stop there — no fragment of
+   - The `Down. Now.` pool (46 ids) should say **"Keep your head down,"** and stop there — no fragment of
      "Shepard" after "down". It used to end 0.2 s inside that name and played as "keep you head down,
      Shep".
-   - `call_teammate.hey_you` (158 ids) should say **"you take point"** — three words, not just "you".
+   - The `Hey, you.` pool (158 ids) should say **"you take point"** — three words, not just "you".
      *(That check is history: D67 made it one shouted "You", D138 the 2-take "Hey!" pool this slot
      plays now. Since 2026-12-08, D142, the slot answers `142` ids — Clover's 8 are back in it — and
      Clover's call is the generic **"Hey, you."** again; no named callout ships for her.)*
@@ -146,14 +146,14 @@ the tracked ones.
    wrong* (a fragment of the neighbouring word): the first is a playback-length question, the second
    is another edge to move, and they are different fixes.
 1b. **The two clips the next report named** (2026-11-25, same day):
-   - `cop.hands` (5 ids) should say **"Stop."** as one whole word. It used to play a chopped "smi",
+   - The `Stop.` pool (5 ids) should say **"Stop."** as one whole word. It used to play a chopped "smi",
      because 0.420 s of the source is the start of "smiling", not the end of "stop". If it still
      sounds odd, say whether a fricative is missing from the front or the word is cut off at the
      back — those are the two edges, and they move independently.
-   - `civ.nophone` (1 id) is now **"I'd rather we didn't."** rather than "There's nothing we can do,".
+   - The `No calls.` pool (1 id) is now **"I'd rather we didn't."** rather than "There's nothing we can do,".
      It is the pick the pack's vocabulary allows for *don't make that call*; if a better-sounding
      take exists, it can only be another line from the same archive.
-1c. **`call_teammate.hey_you` is one word now** (2026-11-25, same day). It shipped 0.667 s of
+1c. **The `Hey, you.` pool is one word now** (2026-11-25, same day). It shipped 0.667 s of
    "you take point" and the report heard "just you"; the shipped `.stream` decodes as three
    syllables, so the line is now a single shouted "You" (0.289 s). Call a teammate: one clear
    word, not a clipped one. If it still sounds cut, the game is stopping the line before the file
@@ -164,21 +164,21 @@ the tracked ones.
    batches at −1.5 dBFS, and 2026-12-10) unpacked into the folder 2026-12-13 with the archives
    deleted (D141: the seven Vorbis slots' fresh takes),
    including all 18 previously removed slots, all 9 D135 upgraded slots, all 5 D138 movement/ack
-   sub-slots (`ack.copy`, `move.coming`, `move.down`, `move.over_there`, `move.wrong_way`), and all
-   `202` Hila mission-bank IDs (`41` `mission.*` slots + `8` reused `regular_vox` slots). Only the
+   sub-slots (`Copy that.`, `On my way.`, `Down.`, `Over there.`, `Wrong way.`), and all
+   `202` Hila mission-bank IDs (`41` mission-bank slots + `8` reused `regular_vox` slots). Only the
    `27` Wwise Vorbis IDs remain skipped on the `.stream` layer (covered by the bundled BeardLib
    `<Sounds prefix="rb21">` Ogg fallback (`35` Vorbis takes before D172; `38` total now, including
-   three scoped `move.hold` takes) when BeardLib 5.x is installed;
+   three scoped `mira_move_hold` takes) when BeardLib 5.x is installed;
    `0` `left_vanilla` IDs remain).
 1d-i. **D172 Hila route corrections — offline/XML/LuaJIT verified, NOT heard in game.** With
    BeardLib enabled and `Log Sounds` on, trigger Hila's assault `f48x_any` barks. IDs `35750267`,
-   `157308488` and `230563670` must use the three-take `move.hold` OGG pool, while their
-   `f03a_sin`/`f03a_plu` routes retain their existing `civ.dontmove` numeric streams. Hila control
+   `157308488` and `230563670` must use the three-take `mira_move_hold` OGG pool, while their
+   `f03a_sin`/`f03a_plu` routes retain their existing `Do not move.` numeric streams. Hila control
    (`378357184`), sources with no switches, and other heisters must not take the scoped redirect.
-   Without BeardLib, only the numeric routes play. Also listen for `407710018` using `move.coming`
-   take 2 (“On my way!”), `419538427` using take 1, and the two `caution.wait` IDs `647665008` /
+   Without BeardLib, only the numeric routes play. Also listen for `407710018` using the `On my way.`
+   pool take 2 (“On my way!”), `419538427` using take 1, and the two `Wait.` IDs `647665008` /
    `648546553` retaining “Wait for it!”. Their raw `g67` evidence does not create a second shared
-   canonical owner; `g67` remains `curse.slow`, and the shared `caution.wait` map remains `f48x_any`.
+   canonical owner; `g67` keeps its own take, and the shared assault map remains `f48x_any`.
    Record the heard line, heister, wave state, event and numeric ID from the log; offline traces are
    not listening verification.
 1e. **`Geralt_VO_over_Rust` v2 — user-tested 2026-12-10; drill routes corrected in the follow-up build.**
@@ -194,31 +194,31 @@ the tracked ones.
    `Готово!` pool, shared with `v07`. Verify all three phases in game.
 
    **Hostage routes to check separately:** since the 2026-12-10 phrase matrix every event sits on the
-   pool whose reference lines match the sheet phrase — `f03b_any` (“And don't move!”) → `civ.dontmove`
-   (5 takes, the two former `civ.nophone` takes merged in); `f03a_sin/plu` (“Stay Down!”),
+   pool whose reference lines match the sheet phrase — `f03b_any` (“And don't move!”) → `geralt_civ_dontmove`
+   (5 takes, the two no-phone takes merged in); `f03a_sin/plu` (“Stay Down!”),
    `f02x_sin/plu` (“Get Down!”) and `f02b_sin` (“I told you
-   to get down!”) → `civ.down` (3 takes); `g27` (“Watch the Civilians”) → `civ.killthreat` (3) — all
+   to get down!”) → `geralt_civ_down` (3 takes); `g27` (“Watch the Civilians”) → `geralt_civ_watch` (3) — all
    redirected for Rust (`rb16`). Two owner remaps ride in the same build: `s13` (bodybag placed)
    plays the “Мешки тут!” take as `geralt_drop_body`, the `g29|g60` curse pool gained
-   “Зараза, сука, падла!”, and `downed.need_help` (`f11*`) lost its only take — expect vanilla Rust
-   when a downed heister calls for help. `f46x_any` (Taxman Interrogation) is `civ.talk`'s event but has no
+   “Зараза, сука, падла!”, and `geralt_downed_need_help` (`f11*`) lost its only take — expect vanilla Rust
+   when a downed heister calls for help. `f46x_any` (Taxman Interrogation) is the interrogation pool's event but has no
    Geralt take, so it plays vanilla. The escort order is routed too: `f40_any` is the
    `escort_keep/escort_go` “Get Moving!” event and plays Geralt’s “Следуй за мной!” take (D174 retired `f41_sin`/`f41_plu`:
    FNV-1 of both names hits no object in any of the 143 shipped banks, so they could never fire).
    The `f21*` family keeps its existing named teammate-call routes (where present), and `f38_any`
    remains the generic squad-follow event; neither is used as a hostage route.
    The Geralt redirect is scoped to Rust (`rb16`) and does not change Hila's separate voice route.
-   The take lasts 1.570 s versus `move.this_way`'s measured 0.51–0.79 s vanilla range, so check that
+   The take lasts 1.570 s versus `geralt_move_this_way`'s measured 0.51–0.79 s vanilla range, so check that
    the full Russian phrase finishes in game; if it is cut, it needs a shorter recording.
 
-   The three civilian command groups that still carry events (`civ.dontmove`, `civ.down`,
-   `civ.killthreat`) have their recorded take pools in the XML; `cop.drop` is
-   recorded but event-less since the phrase matrix and ships no redirect. Each pool is a
+   The three civilian command groups that still carry events (`geralt_civ_dontmove`, `geralt_civ_down`,
+   `geralt_civ_watch`) have their recorded take pools in the XML; the two drop-weapon takes ride
+   `geralt_cop_hands` on `l01x_sin`. Each pool is a
    `<random>` choice, not an enforced round-robin: the LuaJIT test fixture cycles through every member
    to prove that each file is loadable, but the game may repeat a choice and a short test may miss a
    variant. When testing, compare repeated triggers of the *same event*; enable BeardLib's Log Sounds
    and note each `Incoming sound check: ID … Prefixes …` line. The v2 source has no separate
-   interrogation/talk or cable-tie Geralt take; `civ.ties` still falls through to Rust. If any listed
+   interrogation/talk or cable-tie Geralt take; the cable-tie pool still falls through to Rust. If any listed
    escort/threat event still plays Rust, record its ID and prefix too.
 
    A Miranda/Hila retreat bark is expected when **Hila** is the speaker: her existing pack redirects
@@ -230,20 +230,20 @@ the tracked ones.
    retired and deleted 2026-11-28 (D89).
 1g. **Take variety (D133, updated to exclude `"thermal clip"`).** Eight slots now rotate their
    takes round-robin across their ids, so the same bark triggered repeatedly plays a different clip
-   each time: `call_teammate.hey_you` (6 x "You"), `move.generic` ("Follow me!" / "Moving out." /
-   4 x "Come on."), `civ.down` ("Down! Now!" / "Get behind cover now!" / "Get into cover!" / "Keep
-   your head down." / "Stay in cover." / "Find some cover"), and the new pools — `revive.hold`
+   each time: the generic teammate-call pool (6 x "You"), the movement pool ("Follow me!" / "Moving out." /
+   4 x "Come on."), the `Down. Now.` pool ("Down! Now!" / "Get behind cover now!" / "Get into cover!" / "Keep
+   your head down." / "Stay in cover." / "Find some cover"), and the new pools — the revive-hold pool
    ("Get up and walk it off, you cry baby!" / "Wake up." / "Do you hear me?" / "We're here to help
-   you." / "I'm the one who put you back together." / "Don't die."), `curse.shit` (6 x "Damn it!"),
-   `win.generic` ("Excellent." / "Nice work." / "Perfect." / "Excellent choice." / "Not bad." /
-   "Coast is clear."), `move.go` ("Let's go," / "Let's go!" / "We need to move fast." / "Get to the
-   door! Run!" / "We should go." / "Hurry!"), and `tech.generic`
-   ("Something's wrong." / "That can't be right." / "There. On the monitor."). (`ammo.low` keeps its
+   you." / "I'm the one who put you back together." / "Don't die."), the curse pool (6 x "Damn it!"),
+   the win pool ("Excellent." / "Nice work." / "Perfect." / "Excellent choice." / "Not bad." /
+   "Coast is clear."), the go pool ("Let's go," / "Let's go!" / "We need to move fast." / "Get to the
+   door! Run!" / "We should go." / "Hurry!"), and the tech pool
+   ("Something's wrong." / "That can't be right." / "There. On the monitor."). (`Low ammo.` keeps its
    single clean `"I'm out"` take; `"thermal clip"` takes are excluded by rule.) To hear the rotation,
    trigger one bark several times in a row (calling a teammate is the easiest). Two things to
-   judge by ear: `revive.hold` take 5 stops on the decay of "together" because the source
-   has no pause there; and the older clips that stop on energy (`spot.place`, `downed.want_fight`,
-   `civ.down` takes 2/3/6, `call_teammate.hey_you` takes 3/4, `tech.drilling` — audit §8 of
+   judge by ear: the revive-hold take 5 stops on the decay of "together" because the source
+   has no pause there; and the older clips that stop on energy (the spot take, the downed-fight take,
+   `Down. Now.` takes 2/3/6, `Hey, you.` takes 3/4, the drilling take — audit §8 of
    `docs/audits/2026-12-01-whisper-clip-check.md`, deleted with the old audits, D182) may sound abrupt.
 1f. **`Arivus_VO_over_Old_Hoxton` — current id-keyed `.stream` pack (D154/D157; not yet heard in game).**
    Install `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: close PAYDAY 2, then extract the whole
@@ -437,7 +437,7 @@ the slot, not of the take.
 1. **Critical revive** — go down three times in one heist with a bot nearby: the third-revive bark
    is «Ты выглядишь плохо, ещё раз не выживешь», not an Inspire shout. **Revive hold** — a teammate
    starts reviving you: «Сейчас подниму».
-2. **Blinded** — let a flashbang land on you: `nade.general` plays «Я ослеп». Throwing a flashbang
+2. **Blinded** — let a flashbang land on you: the `I'm blinded!` pool plays «Я ослеп». Throwing a flashbang
    yourself must not play it.
 3. **Civilians** — shout at a civilian from cover: the pool now includes «На землю», «Лицом в пол»
    and «Шевельнёшься! Пристрелю не думаю». They are shouts for a civilian, never for a teammate.

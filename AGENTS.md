@@ -18,15 +18,16 @@ The work in this fork is PAYDAY 2: tracked packs in `dist/`, built by three pipe
 | Before changing a builder, codec or pack contents | `README.md` (the three pipelines, the VO data, the archives and their shared invariants), then that pipeline's own README |
 
 - Take sizes, hashes and counts from `status` and `green`, not from a document.
-- No `make` (native Windows)? `python tools/tasks.py <target>` runs the same targets (a test keeps the lists equal).
-- A rebuilt pack needs no document edited: commit the `.7z` with its `.sha256` (`status` prints it if
-  the builder writes the sidecar itself; `make -sC tools/pd2-las status` is the check).
-- A strange git state (`HEAD` behind the branch, uncommitted work, "deleted" `dist/`) is **never** a
-  reason for `git reset --hard`, `git checkout -- .` or `git clean -fd`: each discards unpushed work,
-  and one has already cost this repo commits. Recover with `git fetch`, `git stash push -u`, `git
-  rebase origin/<branch>`, `git stash pop`; reset only once `git log origin/<branch>..HEAD` is empty
-  *and* a stash holds every edit. Generated tables are rebuilt, not merged. Lost only
-  `.venv`/`dist/`? `make -sC tools/pd2-las env`. (D148.)
+- **Current data only:** quote what a command prints (`status`, `green`, the tables), never a
+  comment, a PR body or git history. When a comment and `voice_lines_vox/voices.csv`
+  disagree, the table wins and the comment gets fixed; `tests/test_retired_records.py`
+  fails while a retired name is quoted anywhere.
+- No `make` (native Windows)? `python tools/tasks.py <target>` runs the same targets.
+- A rebuilt pack needs no document edited: commit the `.7z` with its `.sha256`; `status` is the check.
+- A strange git state (`HEAD` behind, uncommitted work, "deleted" `dist/`) is **never** a reason for
+  `git reset --hard`, `git checkout -- .` or `git clean -fd`: each discards unpushed work. Recover
+  with `git fetch` + `git stash push -u` / `rebase` / `stash pop` (recipe in
+  `skills/mod-any-game/references/safety.md`); generated tables are rebuilt, not merged. (D148.)
 ## Modding any other game
 `skills/mod-any-game/SKILL.md` is the loop: intake → recon → route → lab (backups) → source of truth →
 vertical slice → assets → verify in the real game → showcase → publish. Search the knowledge base first
@@ -47,8 +48,8 @@ once your human agrees, open a PR (`knowledge/README.md`, `CONTRIBUTING.md`).
 - **Saves:** `um backup` saves before modded launches.
 - **What you ship:** game-derived assets and exports may be committed anywhere at the owner's call;
   keep decompiles and secrets out.
-- **Renders:** tracked renders go in `docs/renders/<project>/<ext>/...` (`docs/renders/README.md`);
-  renders under the tracked `docs/renders/` tree (D110).
+- **Renders:** tracked renders go in `docs/renders/<project>/<ext>/...` (`docs/renders/README.md`,
+  D110).
 - **Processes:** kill by exact PID (`um win kill`), never a name pattern.
 - **Ask first** before: driving mouse/keyboard (and never focus a game with an online mode while the user
   types); installing loaders into game folders or changing the registry; publishing anything, PRs included.

@@ -36,7 +36,7 @@ MOVES: dict[str, dict[tuple[str, str], str]] = {
     },
 }
 
-#: table -> (group_id, source_file) -> why the take ships nowhere (`s13` wired to `drop.body.1`).
+#: table -> (group_id, source_file) -> why the take ships nowhere (`geralt_drop_body` wired to `s13`).
 EXCLUSIONS: dict[str, dict[tuple[str, str], str]] = {}
 
 #: heister -> pool keys recorded for the mission-callout batch (D179). Their takes sit in
