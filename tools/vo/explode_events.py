@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""One row per event: explode `voices.csv` and apply the four audit fixes (one-time pass).
+
+Before this pass the voice table keyed one row per (bank, id) or per take and carried a
+pipe-joined `event_ids` cell naming every event the row answers. After it:
+
+* **one row per event** — every row names exactly one event (or none, for the take
+  inventory and id rows that answer no event by design); a row that answered N events
+  becomes N rows, in the cell's own order, sharing every other cell;
+* **`take_index` is the event pool's position** — pools are keyed `(heister, bank,
+  event)` and merge every row kind (id, slot, callout) that carries the same clip
+  spec, renumbered 1..N in (old take_index, file order) so a shared clip gets one
+  index everywhere it appears. Take rows with no event claim follow their clip into
+  the first event pool that carries the same spec, so one clip has one index;
+* **the confirmed mistakes of `MISTAKEN_MAPPINGS.md` are fixed** (§1, §2, §3A,
+  §3B — the 115 rows the first audit proved wrong against the shipped bank graph, the
+  take naming rule and the pool intent — plus §7, the second pass's `pack_line`
+  pool-part corrections (94 pre-split rows → 133 after the explode): `Изда жирному!`→`Пизда жирному!` in `geralt_kill_dozer`,
+  the `geralt_cop_kneel` take dropped from `geralt_cop_hands`, and the two missing
+  `geralt_civ_down` take texts added back).
+
+The pass is deterministic and re-runnable against its input copy: it never reads the
+file it writes.
+
+    python3 tools/vo/explode_events.py            # build/ref/voices_before.csv -> voices.csv
+    python3 tools/vo/explode_events.py --check    # exit 1 if the output would differ
+"""
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
+
+from vo.ledger import FIELDS, sheet_events, write_ledger  # noqa: E402
+
+SRC = ROOT / "build" / "ref" / "voices_before.csv"
+DST = ROOT / "voice_lines_vox" / "voices.csv"
+
+#: §3A — the canonical clip pool of `group_id=geralt_move_follow` (the shipped slot row's
+#: cell): the 19 `f21*` follow events whose `main.xml` redirects all target the group.
+#: The 106 id rows that carried the take on name-call pools are re-bound to it.
+FOLLOW_POOL = (
+    "f21a_sin|f21c_sin|f21b_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|"
+    "f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21x_sin|f21y_sin|"
+    "f21z_sin|f21ac_sin|f21aa_sin"
+)
+
+#: §3B — the canonical pool of `group_id=geralt_call_teammate_hila`: the Hila name-call
+#: event the shipped callout rows answer (the 7 id rows carried the take on the follow pool).
+HIla_NAME_POOL = "f21ab_sin"
+
+#: §7 — `geralt_civ_down`'s pool-join listed four of the pool's six take texts.
+_CIV_DOWN_STALE = "А ну лежать! Быстро! | Лежать! | Морды в пол! Живо! | Живо на землю, блять!"
+_CIV_DOWN_FULL = (
+    "На землю! | Лежать! | ЛЕЖАТЬ БЛЯТЬ | А ну лежать! Быстро! | "
+    "Морды в пол! Живо! | Живо на землю, блять!"
+)
+
+
+def events_of(row: dict[str, str]) -> list[str]:
+    """The row's event claims, deduplicated in cell order."""
+    seen: list[str] = []
+    for ev in (row.get("event_ids") or "").split("|"):
+        ev = ev.strip()
+        if ev and ev not in seen:
+            seen.append(ev)
+    return seen
+
+
+def spec_of(row: dict[str, str]) -> tuple[str, str, str]:
+    """The clip spec a take row carries: source file plus trim window."""
+    return (row.get("source_file") or "", row.get("t_start") or "", row.get("t_end") or "")
+
+
+def apply_audit_fixes(rows: list[dict[str, str]]) -> dict[str, int]:
+    """MISTAKEN_MAPPINGS.md §1/§2/§3/§7 — the confirmed mistakes, in place."""
+    hits = {"§1": 0, "§2": 0, "§3A": 0, "§3B": 0, "§7": 0}
+    for row in rows:
+        if (row.get("heister") == "Hoxton" and row.get("kind") == "id"
+                and row.get("stream_id") == "112561212"):
+            # §1: the bank graph links this id to the Chains name-call pair only.
+            row["event_ids"] = "f13b_sin|f21b_sin"
+            hits["§1"] += 1
+        if row.get("heister") == "Hila" and row.get("kind") == "id" \
+                and row.get("stream_id") == "29320553":
+            # §2: the take is «Excellent work!» (Mission Success), not the mask-on line.
+            row["pack_line"] = "Excellent work!"
+            hits["§2"] += 1
+        if row.get("heister") == "Rust" and row.get("kind") == "id" \
+                and row.get("group_id") == "geralt_move_follow":
+            # §3A: the follow take was bound to name-call pools; bind it to the group's
+            # own follow pool (every event there redirects to the group in main.xml).
+            row["event_ids"] = FOLLOW_POOL
+            hits["§3A"] += 1
+        if row.get("heister") == "Rust" and row.get("kind") == "id" \
+                and row.get("group_id") == "geralt_call_teammate_hila":
+            # §3B: the Hila name-call take was bound to the follow pool; bind it to the
+            # Hila name-call event its callout rows answer.
+            row["event_ids"] = HIla_NAME_POOL
+            hits["§3B"] += 1
+        # §7 — second pass: a pool-join pack_line must list exactly the pool's takes.
+        if row.get("group_id") == "geralt_kill_dozer" and "Изда жирному!" in (row.get("pack_line") or ""):
+            # Whisper's «Изда» is the registered mishearing; the take (and its audio) is «Пизда».
+            row["pack_line"] = row["pack_line"].replace("Изда жирному!", "Пизда жирному!")
+            hits["§7"] += 1
+        if row.get("group_id") == "geralt_cop_hands" and "Сдавайся, Пидор!" in (row.get("pack_line") or ""):
+            # That take ships in geralt_cop_kneel, not in this pool.
+            row["pack_line"] = row["pack_line"].replace("Сдавайся, Пидор! | ", "").replace(" | Сдавайся, Пидор!", "")
+            hits["§7"] += 1
+        if row.get("group_id") == "geralt_civ_down" and row.get("kind") == "id" \
+                and row.get("pack_line") == _CIV_DOWN_STALE:
+            # The pool ships six takes; the join listed only four.
+            row["pack_line"] = _CIV_DOWN_FULL
+            hits["§7"] += 1
+    want = {"§1": 1, "§2": 1, "§3A": 106, "§3B": 7, "§7": 94}
+    if hits != want:
+        raise SystemExit(f"audit fix counts drifted: got {hits}, want {want}")
+    return hits
+
+
+def renumber(rows: list[dict[str, str]]) -> tuple[dict[str, int], dict]:
+    """Compute every event pool's clip positions; renumber the event-less take rows.
+
+    Pools are `(heister, bank, event)`; candidates are the take rows claiming the
+    event, ordered by (old take_index, file order), deduplicated by clip spec so an
+    id row and the slot/callout row carrying the same clip share one index. One clip
+    can sit at different positions in different event pools, so the per-event index
+    is applied by `explode` on the exploded rows; take rows without an event claim
+    take the index of the first event pool holding their clip.
+    """
+    pools: dict[tuple[str, str, str], list[tuple[int, int, tuple[str, str, str]]]] = {}
+    for enc, row in enumerate(rows):
+        if not (row.get("take_index") and row.get("source_file")):
+            continue
+        old = int(row["take_index"])
+        spec = spec_of(row)
+        for ev in events_of(row):
+            pools.setdefault((row["heister"], row["bank"], ev), []).append((old, enc, spec))
+
+    spec_index: dict[tuple[str, str, str, tuple[str, str, str]], int] = {}
+    for key, candidates in pools.items():
+        candidates.sort(key=lambda c: (c[0], c[1]))
+        seen: dict[tuple[str, str, str], int] = {}
+        for _old, _enc, spec in candidates:
+            if spec not in seen:
+                seen[spec] = len(seen) + 1
+        for spec, index in seen.items():
+            spec_index[(*key, spec)] = index
+
+    # one clip = one index for the event-less take rows: they join the first pool
+    # that carries their clip (the same first-wins rule the projections used)
+    first_pool: dict[tuple[str, str, str, tuple[str, str, str]], int] = {}
+    for (heister, bank, _ev, spec), index in spec_index.items():
+        first_pool.setdefault((heister, bank, spec), index)
+
+    changed = 0
+    for row in rows:
+        if not (row.get("take_index") and row.get("source_file")):
+            continue
+        if events_of(row):
+            continue  # applied per exploded event row in explode()
+        new = first_pool.get((row["heister"], row["bank"], spec_of(row)),
+                             int(row["take_index"]))
+        if str(new) != row["take_index"]:
+            row["take_index"] = str(new)
+            changed += 1
+    return {"renumbered": changed, "pools": len(pools)}, spec_index
+
+
+def explode(rows: list[dict[str, str]],
+            spec_index: dict[tuple[str, str, str, tuple[str, str, str]], int]
+            ) -> list[dict[str, str]]:
+    """One output row per event, carrying that event pool's clip position."""
+    sheet = sheet_events()
+    out: list[dict[str, str]] = []
+    for row in rows:
+        events = events_of(row)
+        if not events:
+            out.append(row)
+            continue
+        for ev in events:
+            fresh = dict(row)
+            fresh["event_ids"] = ev
+            fresh["intent_gloss"] = f"{ev}: {sheet.get(ev, '[not in reference sheet]')}"
+            if fresh.get("take_index") and fresh.get("source_file"):
+                fresh["take_index"] = str(
+                    spec_index[(row["heister"], row["bank"], ev, spec_of(row))])
+            out.append(fresh)
+    return out
+
+
+def build(src: Path = SRC) -> list[dict[str, str]]:
+    with src.open(newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if list(reader.fieldnames or []) != FIELDS:
+            raise SystemExit(f"{src}: header is not the voice schema")
+        rows = list(reader)
+    fixes = apply_audit_fixes(rows)
+    stats, spec_index = renumber(rows)
+    out = explode(rows, spec_index)
+    # the explosion's own invariants: one event per row, one index per clip per pool
+    for row in out:
+        if len(events_of(row)) > 1:
+            raise SystemExit(f"row still names several events: {row['stream_id']} {row['event_ids']}")
+    seen: dict[tuple[str, str, str, tuple[str, str, str]], str] = {}
+    for row in out:
+        if not (row.get("take_index") and row.get("source_file")):
+            continue
+        for ev in events_of(row) or [""]:
+            key = (row["heister"], row["bank"], ev, spec_of(row))
+            prior = seen.setdefault(key, row["take_index"])
+            if prior != row["take_index"]:
+                raise SystemExit(f"clip {spec_of(row)!r} indexes {prior} and {row['take_index']} "
+                                 f"in {key[:3]}")
+    print(f"exploded {len(rows)} -> {len(out)} rows; fixes {fixes}; "
+          f"{stats['pools']} event pools, {stats['renumbered']} take_index cells rewritten")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    rows = build()
+    if "--check" in args:
+        with DST.open(newline="", encoding="utf-8") as f:
+            have = list(csv.DictReader(f))
+        if have != rows:
+            print(f"{DST.name} differs from a fresh pass over {SRC.name}", file=sys.stderr)
+            return 1
+        print(f"{DST.name} matches a fresh pass ({len(rows)} rows)")
+        return 0
+    write_ledger(DST, rows)
+    print(f"wrote {DST.relative_to(ROOT)} ({len(rows)} rows, {len(FIELDS)} columns)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

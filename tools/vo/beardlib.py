@@ -53,9 +53,14 @@ def build(cfg: BeardlibMod, *, out: Path | None = None) -> dict:
         if not clip.get("source_file"):
             raise SystemExit(f"{cfg.ledger_csv.name}: clip {clip['group_id']!r} take "
                              f"{clip['take_index']!r} names no source")
-        ev_str = "|".join(e for e in clip["event_ids"].split("|") if e)
+        ev_str = ledger.event_key(clip)
+        if not ev_str:
+            raise SystemExit(
+                f"{cfg.ledger_csv.name}: beardlib clip {clip['group_id']!r} take "
+                f"{clip['take_index']!r} claims no event — event-named pools "
+                f"need one")
         sound_id, ogg_name = names[
-            (clip["heister"], clip["group_id"].strip(), clip["take_index"].strip())]
+            (clip["heister"], ev_str, clip["take_index"].strip())]
         takes.append({
             "kind": clip["kind"],
             "take_index": clip["take_index"],

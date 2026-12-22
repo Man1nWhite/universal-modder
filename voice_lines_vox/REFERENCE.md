@@ -13,9 +13,10 @@ overrides the primary recordings in `references/voice/`.
 ## 1. Install contract
 
 **Prerequisites.** `Miranda_Lawson_VO_over_Hila_Stream`: any BLT / SuperBLT build for all 1,016
-`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates 45 Ogg Vorbis
-takes across 14 events: 41 takes/13 events for all 76 Wwise Vorbis `0x40001` ids across 13 pools,
-plus 4 `mira_move_hold` takes and one strict `rb21`+`assault` `f48x_any` redirect. `Geralt_VO_over_Rust`:
+`.stream` files; BeardLib 5.x (with SuperBLT XAudio) is optional and activates 34 Ogg Vorbis
+takes across 14 events: 30 takes for all 76 Wwise Vorbis `0x40001` ids across 13 pools
+(27 in 10 `<random>` pools + 3 single-`<sound>` events), plus the 4 `mira_move_hold` takes
+under one strict `rb21`+`assault` `f48x_any` redirect. `Geralt_VO_over_Rust`:
 SuperBLT + BeardLib 5.x (required for `<Sounds prefix="rb16">` redirects).
 
 **Layout.**
@@ -28,7 +29,7 @@ PAYDAY 2/
          ├─ mod.txt               ← makes the folder appear in the main-menu mod list
          ├─ README.txt
          ├─ hooks/beardlib_sound_fix.lua  ← idempotent BeardLib 5.2.0 XAudio lifecycle fix
-         ├─ voicelines/mira_*.ogg ← 45 Ogg Vorbis takes for 14 fallback groups (13 Vorbis + mira_move_hold)
+         ├─ voicelines/*.ogg ← 34 Ogg Vorbis takes (event-named) for 14 fallback groups (13 Vorbis + mira_move_hold)
          ├─ hila_stream_map.csv + hila_mission_stream_map.csv  ← build manifests
          └─ soundbanks/streamed/{regular_vox,robbers_mission_gen}/<id>.stream
 ```
@@ -67,26 +68,27 @@ play. Kept on 2026-11-24/25 as evidence; removed from `dist/` on 2026-11-25. The
 what the game itself uses and is the only one heard working. Do not resurrect it without a new reason.
 
 **Pack notes.** `Miranda_Lawson_VO_over_Hila_Stream`: 811 `regular_vox` `.stream` files (all 887
-ids minus 76 Wwise Vorbis `0x40001`, covered by the optional hybrid BeardLib fallback: 30 `voicelines/mira_*.ogg` +
+ids minus 76 Wwise Vorbis `0x40001`, covered by the optional hybrid BeardLib fallback: 30 event-named `voicelines/*.ogg` +
 `hooks/beardlib_sound_fix.lua` across 13 groups (each group's takes are the deduped union of the event pools its
 rows answer); D172 + D178 add four `mira_move_hold` OGGs and one strict `rb21`+`assault` `f48x_any` redirect, for
 34 OGGs/14 events total; 0 removed slots;
 0 `left_vanilla`) +
 205/205 `robbers_mission_gen` `.stream` files (`+3` `rb20+rb21` IDs in D178). Total 1,016 — 100% pure Mira MP3
 (0 ME2 OGGs). Manifests: `hila_stream_map.csv` and `hila_mission_stream_map.csv`. Heard in game
-(user, 2026-11-25): works; expanded 2026-12-05 (D138) to 85/85 and 2026-12-18 (D178) to 87/87
-slot pools; D179 re-keyed the table onto 86/86 cut pools.
+(user, 2026-11-25): works; expanded 2026-12-05 (D138) and 2026-12-18 (D178); D179 re-keyed the
+table onto event pools and today's table is one row per event — 164 `regular_vox` id pools
+(151 `.stream`-only + 13 Vorbis-fallback) and 63 mission pools.
 The Vorbis ids `180008979` ("Make sure they behave.") and `395725229` ("Keep the civilians
 in check.") route through `g27` (`mira_civ_watch`), separated from `g26` (`mira_civ_ties`).
-`Geralt_VO_over_Rust`: 193 voiced mono 44.1 kHz Ogg Vorbis files from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub
-across 96 groups — 63 slot groups (135 takes, including `geralt_cop_kneel` with its two surrender takes and the two drop-weapon takes
-on `l01x_sin`, and four more wired in D178) + 32 direct callout groups
-(`geralt_callout_*`, `geralt_mission_*`, `geralt_call_teammate_hila`) + 1 `geralt_mission_swat_van` slot — with 151 voiced + 137 silenced event redirects on `prefix="rb16"`.
+`Geralt_VO_over_Rust`: 308 voiced mono 44.1 kHz Ogg Vorbis files named after their events from `references/voice/Geralt/` plus 1 shared `silence.ogg` stub —
+309 OGGs across 99 take groups (67 slot groups, including `geralt_cop_kneel` with its two surrender takes, the two drop-weapon takes
+on `l01x_sin`, four more wired in D178 and `geralt_mission_swat_van` riding the mission bank as `p42`, plus 32 direct callout groups
+`geralt_callout_*`, `geralt_mission_*`, `geralt_call_teammate_hila`); 96 of them ship — 9 wrong-moment take rows on the other 3 groups stay event-less — with 151 voiced + 137 silenced event redirects on `prefix="rb16"`.
 The wrong-moment group takes were excluded for the silence stub: «Давай дальше!» on the assault-ready events, the pep talk on
 the `f11*` help-up calls, and the loud bodybag shout on `s13`; «Ни хуя не вижу!» moved from keep-looking to the new
 `geralt_callout_flashbang` (`g41x_any`).
 The `geralt_cop_kneel` pool (`l02x_sin`) carries `Сдавайся или пристрелю!` (moved out of `geralt_cop_hands`, where it queued behind the hands-up stage) plus `Сдавайся, Пидор!`; D174 dropped `l02x_plu`, which exists in no shipped bank. All 188 active MP3s in the
-folder back Rust's take rows (`192` `char_rust` + `1` `geralt_mission_swat_van` in `robbers_mission_gen`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `833` ship Geralt audio and `257` are mapped-no-take (silenced or left vanilla with their events); in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` ship Geralt audio and `74` stay left vanilla.
+folder back Rust's take rows (`307` `char_rust` take representatives + `1` `geralt_mission_swat_van` in `robbers_mission_gen` shipped as `p42`, D178). Of the 1,090 `char_rust` ids (`+5` pure-`rb16` IDs in D178), `833` ship Geralt audio and `257` are mapped-no-take (silenced or left vanilla with their events); in `robbers_mission_gen` (`234` ids, `+4` in D178), `160` ship Geralt audio and `74` stay left vanilla.
 BeardLib `<Sounds>` + `hooks/beardlib_sound_fix.lua` keeps XAudio buffers alive across
 `Setup:unload_packages` into heists. Extract into
 `PAYDAY 2/assets/mod_overrides/Geralt VO over Rust/` (or `mods/`).
@@ -168,7 +170,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
   community ROBBERS_MISSION_GEN export does match the primary reference archives (Hila 196/202,
   Rust 224/230, Sydney 231/232). Treat every id→line pair for the pack bank as UNVERIFIED by that sheet.
 - **R7.** `char_rust`: 1,085 ids from the Rust archive are inventoried, Whisper-small transcribed
-  (1,085 non-empty) and mapped across 68 shipped groups; the map is **filled**, awaiting in-game verification.
+  (1,085 non-empty) and mapped — 833 ship Geralt audio, 257 are mapped-no-take — across the pack's 96 shipped groups; the map is **filled**, awaiting in-game verification.
 
 **Findings.**
 - **F1. ID-space mismatch** (measured 2026-11-27): 0 of 887 Hila pack-bank ids are in the community
@@ -207,12 +209,13 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **6,762 rows over 23 columns**, every kept
-heister in one file, one row per (bank, id) or per take, compiled once from the reference archives
-and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
+per-heister `big_table_*.csv` files before it, D151): **14,160 rows over 23 columns**, every kept
+heister in one file, one row per event (a row that answered N events became N rows, each naming
+exactly one; `tools/vo/explode_events.py` is the re-runnable pass), compiled once from the
+reference archives and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
 `vo.stream` takes the ids, the hybrid-fallback rows, and each id's source take; `vo.beardlib`
-takes Rust's clip rows (`prefix`/`group_id`/`event_ids`; the BeardLib `<sound>` and Ogg names
-derive from `group_id` + `take_index`). Nothing reads a separate takes or cuts table: every take,
+takes Rust's clip rows (`prefix`/`group_id`/`event_ids`; the BeardLib `<sound>`/`<random>`/
+`<redirect>` and Ogg names derive from the row's event via `ledger.beardlib_names`). Nothing reads a separate takes or cuts table: every take,
 trim, and source lives on the row that deals it.
 
 The 15 bookkeeping columns retired in D176 (`notes`, `takes_note`, `whisper_note`,
@@ -222,8 +225,8 @@ bookkeeping/redundant columns retired after it (`key`, `category`, `intent`, `st
 `engine`, `rate_hz`, `uncompressed_bytes`, `member_path`) are all gone from the table; shipping
 route is implied directly by `state` (`ledger.route_of`), and takes group by the full
 `event_ids` string — `ledger.pool_key` is the normalized event key, never the removed slot
-mapping. (BeardLib packs still name their sound groups by `group_id`, and stream builders
-match each id's asserted clip inside its event pool.)
+mapping. (BeardLib packs name their sound pools by event — `group_id` stays as the row's take-group
+provenance — and stream builders match each id's asserted clip inside its event pool.)
 The 8 columns retired by the schema consolidation (D180) are each a pure function of the 23 that
 remain: `whisper_line` merged into `en` (identical on every row where it was set), and `line`,
 `vorbis`, `sound_id`, `ogg_name`, `duration_s`, `fmt`, and `source` became `vo.ledger` helpers
@@ -234,9 +237,9 @@ tracked bytes, so nothing else may drift.
 | heister | rows | banks |
 |---|---|---|
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
-| Hila | 1,160 | `regular_vox` 887 + `robbers_mission_gen` 205, plus 68 mission `slot` takes |
-| Hoxton | 2,461 | `regular_vox` 1,566 + `robbers_mission_gen` 604, plus 225 `slot` and 66 `callout` Arivus source-take rows |
-| Rust | 1,525 | `char_rust` 1,291 (1,090 id + 143 `slot` + 58 `callout`) + `robbers_mission_gen` 234 |
+| Hila | 2,145 | `regular_vox` 1,872 id rows (887 ids) + `robbers_mission_gen` 205 id rows, plus 68 mission `slot` takes |
+| Hoxton | 6,275 | `regular_vox` 4,948 id rows + `robbers_mission_gen` 737 id rows, plus 510 `slot` and 80 `callout` Arivus source-take rows |
+| Rust | 4,124 | `char_rust` 3,889 (3,573 id + 248 `slot` + 68 `callout`) + `robbers_mission_gen` 235 (234 id + 1 `slot`) |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
 The 1,379 community-sheet rows are not here: they live in
@@ -262,22 +265,22 @@ The 1,379 community-sheet rows are not here: they live in
 - **files and numbers** — `source_file`, `t_start`/`t_end`, `avg_logprob`,
   `no_speech_prob`, `audio_duration_s` (the untrimmed member length).
 - **derived** — `intent_gloss` is computed from the row by `tools/build_voices_db.py`;
-  `--check` fails on a stale cell, so nobody types it. Glosses come from the reference sheet directly (the same source as the audit), not by joining the audit IDs: the audit uses the table’s `event_ids` claims, which do not by themselves prove an event-to-ID link. Everything else the slimmed schema no longer stores is computed at read time by `vo.ledger` helpers: `line_of` (the words that play: `pack_line`/`clip_text` when the row plays, else `en`), `is_vorbis` (the hybrid-fallback rows), `sound_id_of`/`ogg_name_of`/`beardlib_names` (the BeardLib `<sound>` and Ogg names: `group_id` + `_<take_index>` when a pool holds several takes, bare when it holds one recording — the pinned `geralt_mission_swat_van` singleton keeps its index to match the shipped pack), `duration_of` (`t_end - t_start`), and `source_of`.
+  `--check` fails on a stale cell, so nobody types it. Glosses come from the reference sheet directly (the same source as the audit), not by joining the audit IDs: the audit uses the table’s `event_ids` claims, which do not by themselves prove an event-to-ID link. Everything else the slimmed schema no longer stores is computed at read time by `vo.ledger` helpers: `line_of` (the words that play: `pack_line`/`clip_text` when the row plays, else `en`), `is_vorbis` (the hybrid-fallback rows), `sound_id_of`/`ogg_name_of`/`beardlib_names` (the BeardLib `<sound>` and Ogg names: the event name, with `_<i>` for a multi-take `<random>` member and bare for a single-take event — `p42` for the `geralt_mission_swat_van` take, matching the shipped pack), `duration_of` (`t_end - t_start`), and `source_of`.
 
 **`kind`** — `id` (a numeric voice-line id) or `slot`/`callout` (a row without one). Rust's rows are
-BeardLib take groups; Hoxton's 289 are retained source-take inventory supporting the stream-id
-assignments; Hila's 67 mission rows are the source takes for her mission ids.
+BeardLib take groups; Hoxton's 590 are retained source-take inventory supporting the stream-id
+assignments; Hila's 68 mission rows are the source takes for her mission ids.
 
 **`state`** — what the **pack** does with the row, and what `ledger.route_of(row)` reads:
 
 | `state` | rows | implied route | what it means |
 |---|---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 2,035 / 675 | `stream` | an id-keyed Wwise file the pack writes |
-| `shipped (BeardLib)` | 1,290 | `beardlib` | an Ogg plus event redirects |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 6,331 / 808 | `stream` | an id-keyed Wwise file the pack writes |
+| `shipped (BeardLib)` | 3,438 | `beardlib` | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 76 | `hybrid` | the BeardLib fallback for an id vanilla streams as Vorbis (`0x40001`) |
-| `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 291 / 68 | — | a take the ids above it deal |
-| `left vanilla (unwritten)` | 550 | — | no assigned take (`Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
-| `mapped, no take (vanilla audio)` | 161 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
+| `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 590 / 68 | — | a take the ids above it deal |
+| `left vanilla (unwritten)` | 621 | — | no assigned take (`Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
+| `mapped, no take (vanilla audio)` | 603 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
 | `reference bank (no pack)` | 1,616 | — | Clover and Sydney |
 
 **`source`** (`ledger.source_of`) is the one file a row's audio comes from: its take
@@ -295,9 +298,9 @@ and the old reference columns (`en_reference`, `reference_lines`, `sydney_same_i
 `python3 tools/audit_intents.py --check` checks both the CSV and its generated Markdown summary.
 
 **Computer-done ID evidence (D170/D178).** The direct Hoxton computer-done takes independently
-carry `v24` (“The Computer is done”). Sheet rows support `14838561` (`p08|p09`) and `robbers_mission_gen.bnk`
+carry `v24` (“The Computer is done”). Sheet rows support `14838561` (`p08` and `p09`, one row each) and `robbers_mission_gen.bnk`
 places `132611538` directly under `v24` (D178 synced `event_ids` from stale `p08|p09` to `v24`);
-the direct takes supply the canonical route. `199619767` retains `p08|p09`, `238171104` retains
+the direct takes supply the canonical route. `199619767` answers `p08` and `p09` likewise, `238171104` retains
 `v24`, and `336667434` retains `v24` in the former slot mapping.
 
 **Whisper columns** — `whisper_transcript` is what the ASR heard verbatim, beside `avg_logprob` and
@@ -313,7 +316,7 @@ recordings 1..N within the folder — a take whose clip text is «Следуй �
 and `tests/test_voice_files.py` pins the derivation and the numbering.
 
 Rows are ordered heister (`Clover`, `Hila`, `Hoxton`, `Rust`, `Sydney`), then bank, then kind (`id`,
-`slot`, `callout`), then the numeric id (or pool and take index). The file is UTF-8, LF, no BOM,
+`slot`, `callout`), then the numeric id and its event (or pool and take index). The file is UTF-8, LF, no BOM,
 like every other table here.
 
 **`event_ids` is checkable against the game, and D177 checks it.** An event name is the FNV-1
@@ -321,9 +324,9 @@ hash of a string and the banks hold it as a Wwise `Event`; a `stream_id` is the 
 `Sound` object, not a Wwise object id, and it names `<bank>/<id>.stream`. The join is therefore the
 bank's own graph — `Event → action → Play target → DirectParentID chain → Sound → source id` — and
 `python3 tools/vo/trace_events.py` walks it: `--check` compares the walk with this table's
-`event_ids` and pins the totals (`regular_vox` 781 confirmed / 586 unconfirmed / 211 ids with no
-Sound in the bank; `robbers_mission_gen` 102 / 35 / 45; Rust's 844 BeardLib pairs untraceable, the
-archive has no `char_rust.bnk`), and `--disagreements` prints every pair the banks do not confirm —
+`event_ids` and pins the totals (`regular_vox` 2,229 confirmed / 0 unconfirmed / 211 ids with no
+Sound in the bank; `robbers_mission_gen` 894 / 0 / 45; 1,075 claimed pairs live in banks the
+archive does not carry (`char_rust`, `char_sydney`) and cannot be traced), and `--disagreements` prints every pair the banks do not confirm —
 the tool reports; it never rewrites a cell.
 
 Validate and regenerate with `python3 tools/vo/ledger.py --check`,

@@ -181,17 +181,112 @@ def test_a_dead_path_is_only_allowed_when_the_line_says_so():
 #: (doc, the exact fragment it states, the bank whose projection the fragment counts)
 COUNTED = [
     ("README.md", "`1,090` `char_rust` id rows", "char_rust_ids"),
-    ("README.md", "`314` pure Mira MP3 takes across all `125` pools", "regular_vox"),
+    ("README.md", "`516` pure Mira MP3 takes across all `163` pools", "regular_vox"),
     ("README.md", "`110` mission takes across `62` pools", "robbers_mission_gen"),
-    ("README.md", "the `191` Russian take rows (all `191` from `char_rust`", "char_rust"),
+    ("README.md", "the `307` Russian take rows (all `307` from `char_rust`", "char_rust"),
 ]
 
 #: the table's own totals a doc may state
 TOTALS = [
-    ("README.md", "**6,762 rows over 23 columns**"),
-    ("README.md", "6,762 rows across Clover/Hila/Hoxton/Rust/Sydney"),
-    ("voice_lines_vox/REFERENCE.md", "**6,762 rows over 23 columns**"),
+    ("README.md", "**14,160 rows over 23 columns**"),
+    ("README.md", "14,160 rows across Clover/Hila/Hoxton/Rust/Sydney"),
+    ("voice_lines_vox/REFERENCE.md", "**14,160 rows over 23 columns**"),
 ]
+
+
+#: the bank -> owning heister map the deleted `as_takes_table` projection keyed off
+HEISTER_OF_BANK = {"regular_vox": "Hila", "robbers_mission_gen": "Hila",
+                   "char_rust": "Rust", "char_rust_ids": "Rust", "mission_cuts": "Hila"}
+
+
+def _bank_projection(rows: list[dict], bank: str) -> list[dict]:
+    """One bank's rows in the projected takes-table shape (the deleted `as_takes_table`).
+
+    Kept local to the tests that quote per-bank counts: it dedupes each event pool by
+    clip spec and renumbers 1..N so a shared clip is one take. `char_rust_ids` is the
+    id map itself — one row per distinct id.
+    """
+    from vo import ledger as ledger_mod
+
+    owner = HEISTER_OF_BANK.get(bank)
+    if owner:
+        rows = [r for r in rows if r["heister"] == owner]
+    if bank == "char_rust_ids":
+        seen: set[str] = set()
+        out = []
+        for r in rows:
+            if r["bank"] == "char_rust" and r["stream_id"] and r["stream_id"] not in seen:
+                seen.add(r["stream_id"])
+                out.append({"pool_key": ledger_mod.pool_key(r), "id": r["stream_id"]})
+        return out
+    if bank == "mission_cuts":
+        return [{"id": r["stream_id"], "hila_speech": r["community_line"],
+                 "pool_key": ledger_mod.pool_key(r), "cut_line": r["cut_line"]}
+                for r in rows
+                if r["heister"] == "Hila" and r["bank"] == "robbers_mission_gen"
+                and r["stream_id"] and r["kind"] == "id"]
+    clips = [r for r in rows
+             if r.get("bank") == bank and r["kind"] in ("slot", "callout")
+             and r.get("state") != "recorded (stream take pool)"]
+    id_rows = [r for r in rows
+               if r.get("bank") == bank and r["kind"] == "id" and r.get("take_index")]
+    projected = clips or id_rows
+    if bank == "robbers_mission_gen":
+        projected = clips + id_rows
+
+    def _kind_of(row: dict) -> str:
+        return row["kind"] if row["kind"] in ("slot", "callout") else "slot"
+
+    # Clip spec -> event key, from the id rows that carry both (mission slot
+    # inventory rows have no event claim of their own).
+    spec_event: dict[tuple, str] = {}
+    for r in rows:
+        if r["kind"] == "id" and r.get("source_file") and ledger_mod.pool_key(r):
+            spec_event.setdefault(
+                (r["source_file"], r["t_start"], r["t_end"], r.get("splits", "")),
+                ledger_mod.pool_key(r),
+            )
+
+    def _pk_of(row: dict) -> str:
+        return ledger_mod.pool_key(row) or spec_event.get(
+            (row["source_file"], row["t_start"], row["t_end"], row.get("splits", "")), "")
+
+    best: dict[tuple, tuple] = {}
+    for encounter, r in enumerate(projected):
+        pk = _pk_of(r)
+        if not pk:
+            continue
+        spec = (pk, _kind_of(r), r["source_file"], r["t_start"], r["t_end"], r.get("splits", ""))
+        whisper = r.get("whisper_transcript") or ""
+        rank = (0 if whisper and whisper == (r.get("clip_text") or "") else
+                1 if whisper else 2,
+                int(r["take_index"] or 0), encounter)
+        if spec not in best or rank < best[spec][0]:
+            best[spec] = (rank, pk, r)
+    representatives = sorted(
+        best.values(),
+        key=lambda b: (b[1], _kind_of(b[2]), b[0][1], b[0][2]),
+    )
+    out = []
+    counters: dict[tuple, int] = {}
+    names = ledger_mod.beardlib_names(rows)
+    for _rank, pk, r in representatives:
+        kind = _kind_of(r)
+        counters[(pk, kind)] = counters.get((pk, kind), 0) + 1
+        sound_id, ogg_name = names.get(
+            (r["heister"], (r.get("group_id") or "").strip(), r["take_index"]), ("", ""))
+        out.append({
+            "pool_key": pk, "kind": kind, "take_index": str(counters[(pk, kind)]),
+            "source_file": r["source_file"], "t_start": r["t_start"],
+            "t_end": r["t_end"], "splits": r.get("splits", ""), "cut_line": r["cut_line"],
+            "clip_text": r["clip_text"], "duration_s": ledger_mod.duration_of(r),
+            "whisper_transcript": r["whisper_transcript"], "avg_logprob": r["avg_logprob"],
+            "no_speech_prob": r["no_speech_prob"], "prefix": r["prefix"],
+            "sound_id": sound_id, "group_id": r["group_id"], "ogg_name": ogg_name,
+            "event_ids": pk,
+        })
+    out.sort(key=lambda r: (r["pool_key"], int(r["take_index"] or 0), r["kind"]))
+    return out
 
 
 def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
@@ -203,9 +298,7 @@ def _csv_rows(rel: str, bank: str | None = None) -> list[dict]:
         rows = list(reader)
         fields = reader.fieldnames or []
     if fields[:1] == ["heister"] and bank:
-        # the header is the schema: a bank's rows are one heister's, which `as_takes_table` picks
-        from vo import ledger as ledger_mod
-        return ledger_mod.as_takes_table(rows, bank)
+        return _bank_projection(rows, bank)
     return rows
 
 

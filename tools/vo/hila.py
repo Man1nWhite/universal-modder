@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 from . import ledger
 from .config import ExtraStreamBank, StreamEventRedirect, StreamMod
-from .takes import parse_splits
+from .ledger import parse_splits
 
 #: purpose-authored Mira takes (TTS); one file per take, named from its clip text.
 #: The five recording archives were unpacked into this one folder and deleted
@@ -52,22 +52,32 @@ def load_cuts():
     This reads the `regular_vox` id rows and projects the columns the manifest and tests need:
     `id`, `pool_key`, `event_ids`, `hila_speech` (`community_line`), `cut_line`,
     `words`, and `vorbis` (derived from `state`: the hybrid-fallback rows).
+    The table is one row per ``id x event``; this projection is per id, so an
+    id's rows join into one record with its events (file order).
     """
     rows = ledger.rows_of(CONFIG)
-    out = []
+    index: dict[str, dict] = {}
     for r in rows:
         if r["bank"] != ledger.bank_of(CONFIG.bank) or r["kind"] != "id":
             continue
-        out.append({
-            "id": r["stream_id"],
-            "hila_speech": r["community_line"],
-            "pool_key": ledger.pool_key(r),
-            "event_ids": r["event_ids"],
-            "cut_line": r["cut_line"],
-            "words": str(len(r["cut_line"].split())),
-            "vorbis": "true" if ledger.is_vorbis(r) else "false",
-        })
-    return out
+        line_id = r["stream_id"]
+        rec = index.get(line_id)
+        if rec is None:
+            index[line_id] = {
+                "id": line_id,
+                "hila_speech": r["community_line"],
+                "pool_key": ledger.pool_key(r),
+                "event_ids": r["event_ids"],
+                "cut_line": r["cut_line"],
+                "words": str(len(r["cut_line"].split())),
+                "vorbis": "true" if ledger.is_vorbis(r) else "false",
+            }
+        else:
+            joined = "|".join(dict.fromkeys(
+                e for e in f"{rec['event_ids']}|{r['event_ids']}".split("|") if e))
+            rec["event_ids"] = joined
+            rec["pool_key"] = joined
+    return list(index.values())
 
 
 def load_picks(rows: list[dict[str, str]] | None = None) -> dict[str, list[dict]]:
@@ -223,11 +233,15 @@ def manifest_rows(rows, picks, oggs, splits) -> list[list[str]]:
             used.add(path)
     for row in rows:
         pk = row["pool_key"]
-        if not pk or pk in removed or pk in pool_file:
+        if not pk or pk in removed:
             continue  # event-less ids ship by number alone; they have no piece row
-        (path, idx, a, b), _score = pick_piece_for_slot(pk, "", oggs, splits, used)
-        pool_piece[(pk, 1)] = (path, idx, a, b)
-        pool_file[pk] = path
+        # A per-id claim joins its events; the real pools are those events.
+        for ev in pk.split("|"):
+            if ev in removed or ev in pool_file:
+                continue
+            (path, idx, a, b), _score = pick_piece_for_slot(ev, "", oggs, splits, used)
+            pool_piece[(ev, 1)] = (path, idx, a, b)
+            pool_file[ev] = path
     cut_line: dict[str, str] = {}
     for row in rows:
         cut_line.setdefault(row["pool_key"], row["cut_line"])

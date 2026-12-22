@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
+from . import ledger  # noqa: E402
 from .config import BeardlibMod  # noqa: E402
 
 #: the purpose-authored takes, loose under references/voice/Geralt (the recording
@@ -266,7 +267,8 @@ Delete `{MOD_FOLDER}` from `assets/mod_overrides/` (or `mods/`).
 #: and the events D169 moved onto their matching voiced Geralt pools. `g41x_any` left this list
 #: when «Ни хуя не вижу!» moved to `geralt_callout_flashbang`; `g50|p23`, the `f11*` help-up
 #: events (minus `f11w_sin`), `p45`, and `s13` joined it when their only takes were excluded
-#: as wrong-moment lines (see `vo.pack_slots.EXCLUSIONS`).
+#: as wrong-moment lines (the retired slot curation's EXCLUSIONS list; the ledger's
+#: Rust rows now carry the surviving takes only).
 SILENCE_EVENTS: tuple[str, ...] = (
     "f11a_sin", "f11aa_sin", "f11ab_sin", "f11ac_sin", "f11b_sin", "f11c_sin",
     "f11d_sin", "f11e_plu", "f11l_sin", "f11m_sin", "f11n_sin", "f11o_sin", "f11p_sin", "f11q_sin",
@@ -309,39 +311,58 @@ def render_main_xml(
     silence_ogg: str = "",
     silence_events: tuple[str, ...] = (),
 ) -> str:
-    """Render BeardLib `main.xml` mirroring `Marine VO for Rust`'s `<Sounds>` structure."""
-    groups: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
+    """Render BeardLib `main.xml`: one event-named pool per event.
+
+    The rows are one per ``take x event``: every row registers its own
+    ``<sound>``, an event whose pool holds several takes gets a ``<random>``
+    over them, and each event redirects to its own pool id. Scoping lives on
+    the ``<Sounds prefix>`` element (BeardLib copies it down to every child in
+    ``SoundsModule:ReadSounds``), so this pack's event names cannot collide
+    with another pack's — every registration inherits ``rb16`` here.
+    """
+    prefixes = {row["prefix"] for row in takes if row.get("prefix")}
+    if len(prefixes) > 1:
+        raise ValueError(f"mixed sound prefixes {sorted(prefixes)} — one pack, one prefix")
+    pack_prefix = prefixes.pop() if prefixes else "rb16"
+
+    pools: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
     for row in takes:
-        groups.setdefault(row["group_id"], []).append(row)
+        ev = ledger.event_key(row)
+        if not ev:
+            raise ValueError(f"take {row['sound_id']!r} claims no event — "
+                             "event-named pools need one")
+        pools.setdefault(ev, []).append(row)
 
     lines = [
         f'<mod name={saxutils.quoteattr(MOD_NAME)} min_lib_ver="3.38" core_class="hooks/beardlib_sound_fix.lua">',
         '\t<Hooks directory="hooks">',
         '\t\t<hook source_file="lib/setups/setup" file="beardlib_sound_fix.lua"/>',
         "\t</Hooks>",
-        '\t<Sounds directory="voicelines">',
+        f'\t<Sounds directory="voicelines" prefix={saxutils.quoteattr(pack_prefix)}>',
     ]
     seen_redirects: set[tuple[str, str]] = set()
-    for group_id, group_rows in groups.items():
-        for row in group_rows:
+    for ev, pool_rows in pools.items():
+        seen_sids: set[str] = set()
+        for row in pool_rows:
+            if row["sound_id"] in seen_sids:
+                raise ValueError(f"duplicate sound id {row['sound_id']!r} in event {ev!r}")
+            seen_sids.add(row["sound_id"])
             sid = saxutils.quoteattr(row["sound_id"])
             opath = saxutils.quoteattr(row["ogg_name"])
             lines.append(f"\t\t<sound id={sid} path={opath}/>")
-        if len(group_rows) > 1:
-            lines.append(f"\t\t<random id={saxutils.quoteattr(group_id)}>")
-            for row in group_rows:
+        if len(pool_rows) > 1:
+            lines.append(f"\t\t<random id={saxutils.quoteattr(ev)}>")
+            for row in pool_rows:
                 lines.append(f"\t\t\t<sound id={saxutils.quoteattr(row['sound_id'])}/>")
             lines.append("\t\t</random>")
-        prefix = group_rows[0]["prefix"]
-        events = [e for e in group_rows[0]["event_ids"].split("|") if e]
-        for ev in events:
+        for prefix in sorted({row["prefix"] for row in pool_rows}):
             key = (ev, prefix)
             if key in seen_redirects:
                 raise ValueError(f"duplicate redirect event {ev!r} for prefix {prefix!r}")
             seen_redirects.add(key)
             lines.append(
                 f"\t\t<redirect id={saxutils.quoteattr(ev)} "
-                f"to={saxutils.quoteattr(group_id)} "
+                f"to={saxutils.quoteattr(ev)} "
                 f"prefix={saxutils.quoteattr(prefix)}/>"
             )
     if silence_events:
@@ -351,7 +372,7 @@ def render_main_xml(
             f"\t\t<sound id={saxutils.quoteattr(silence_sound_id)} "
             f"path={saxutils.quoteattr(silence_ogg)}/>"
         )
-        prefix = takes[0]["prefix"] if takes else "rb16"
+        prefix = pack_prefix
         for ev in silence_events:
             key = (ev, prefix)
             if key in seen_redirects:

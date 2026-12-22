@@ -140,7 +140,7 @@ def test_a_unit_event_names_its_unit_in_both_packs():
         if not any(w in line for w in words):
             wrong.append((r["heister"], unit, r["stream_id"] or r["group_id"], r["pack_line"][:44]))
     sarcasm = {
-        ("dozer", "Изда жирному!"),
+        ("dozer", "Пизда жирному!"),
         ("dozer", "Fat ass is down!"),
         ("medic", "Подорожник приложи!"),
         ("shield", "Считу, пизда!"),
@@ -154,7 +154,7 @@ def test_a_unit_event_names_its_unit_in_both_packs():
 def test_geralt_kills_by_insult_and_still_names_the_unit():
     pins = {
         ("geralt_kill_shield", "Считу, пизда!"),
-        ("geralt_kill_dozer", "Изда жирному!"),
+        ("geralt_kill_dozer", "Пизда жирному!"),
         ("geralt_kill_medic", "Подорожник приложи!"),
         ("geralt_kill_taser", "В жопу себе свой шокер засунь!"),
     }

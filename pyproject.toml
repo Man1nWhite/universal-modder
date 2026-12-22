@@ -109,7 +109,6 @@ files = [
     "tools/vo/config.py",
     "tools/vo/clips.py",
     "tools/vo/stream.py",
-    "tools/vo/takes.py",
 ]
 ignore_missing_imports = true
 warn_unused_ignores = true

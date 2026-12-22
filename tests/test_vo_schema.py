@@ -18,7 +18,6 @@ VOX = ROOT / "voice_lines_vox"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 from vo import ledger as ledger_mod  # noqa: E402
-from vo import takes  # noqa: E402
 
 BOOLS = {"true", "false"}
 
@@ -58,13 +57,6 @@ def _ledger_rows(name: str) -> list[dict[str, str]]:
     return [r for r in _read_csv(VOX / "voices.csv")[1] if r["heister"].casefold() == name.casefold()]
 
 
-def _ledger_takes(bank: str) -> tuple[list[str], list[dict[str, str]]]:
-    """The projected takes table for `bank`, derived from `voices.csv`."""
-    rows = ledger_mod.as_takes_table(ledger_mod.read_ledger(VOX / "voices.csv"), bank)
-    fields = ledger_mod.TAKES_FIELDS[bank]
-    return fields, rows
-
-
 def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     with path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -74,7 +66,7 @@ def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
 
 
 def _assert_whisper_columns(row: dict[str, str], label: str) -> None:
-    assert float(row["duration_s"]) > 0.0, label
+    assert float(ledger_mod.duration_of(row)) > 0.0, label
     assert row["whisper_transcript"], label
     assert float(row["avg_logprob"]) <= 0.0, label
     assert 0.0 <= float(row["no_speech_prob"]) <= 1.0, label
@@ -104,25 +96,32 @@ def test_csv_hygiene_lf_no_bom_pure_rfc4180(rel: str):
 
 
 def test_shared_pools_and_cuts_schema_and_fk():
-    """Hila's regular_vox: 125 event pools (+ blank-event ids), FK'd from per-id rows."""
+    """Hila's regular_vox: 163 event pools (+ blank-event ids), FK'd from per-id rows.
+
+    The table is one row per ``id x event``: an id's rows share one voice
+    (state, cut, clip) and each row's cut must sit in its own event pool.
+    """
     regular = _ledger_rows("hila")
     regular_ids = [r for r in regular if r["bank"] == "regular_vox" and r["kind"] == "id"]
     pools: dict[str, set[str]] = {}
     for r in regular_ids:
         pools.setdefault(ledger_mod.pool_key(r), set()).add(r["cut_line"])
-    assert len(pools) == 126  # 125 event sets + the blank-event key
+    assert len(pools) == 164  # 163 event pools + the blank-event key
     for pk, cuts in pools.items():
         assert pk or cuts, pk
 
-    ids_seen: set[str] = set()
+    by_id: dict[str, dict[str, str]] = {}
     for r in regular_ids:
         line_id = r["stream_id"]
-        assert line_id.isdigit() and line_id not in ids_seen, line_id
-        ids_seen.add(line_id)
+        assert line_id.isdigit(), line_id
+        first = by_id.setdefault(line_id, r)
+        for col in ("state", "cut_line", "source_file", "t_start", "t_end"):
+            assert r[col] == first[col], f"{line_id}: {col} drifts across the id's rows"
         pk = ledger_mod.pool_key(r)
         assert pk in pools, f"cuts FK missing pool {pk!r}"
         assert r["cut_line"] in pools[pk], (
             f"cut_line drift on {line_id}: {r['cut_line']!r}")
+    assert len(by_id) == 887
 
 
 def test_archive_provenance_is_carried_on_every_row():
@@ -139,142 +138,164 @@ def test_archive_provenance_is_carried_on_every_row():
                 assert r["source_file"], r["stream_id"]
     assert archive_counts == {
         "Clover.7z": 306,
-        "Hoxton.7z": 456,
-        "Hila.7z": 1089,
+        "Hoxton.7z": 528,
+        "Hila.7z": 2074,
         "references/voice/Miranda": 71,
-        "Rust.7z": 1315,
-        "references/voice/Geralt": 201,
+        "Rust.7z": 3798,
+        "references/voice/Geralt": 317,
         "Sydney.7z": 1310,
-        "references/voice/Arivus": 897,
+        "references/voice/Arivus": 2141,
     }
 
 
-def _assert_core_takes(rows: list[dict[str, str]], label: str) -> dict[str, dict[str, str]]:
-    tk_keys: set[tuple[str, str]] = set()
-    t1_by_pool: dict[str, dict[str, str]] = {}
+def _assert_take_windows(rows: list[dict[str, str]], label: str, *,
+                         whisper_audit: bool = True) -> None:
+    """Every take row: a usable window, and Whisper evidence where it claims some.
+
+    ``whisper_audit=False`` for the mission id rows: they assert clip + event
+    but omit the Whisper audit columns (the slot inventory rows carry them),
+    so only rows that do carry a transcript are checked.
+    """
     for r in rows:
-        key = (r["pool_key"], r["take_index"])
-        assert key not in tk_keys, key
-        tk_keys.add(key)
-        if r["take_index"] == "1":
-            t1_by_pool[r["pool_key"]] = r
+        key = (ledger_mod.pool_key(r), r["take_index"])
         assert r["cut_line"].strip(), key
-        if r["splits"]:
+        splits = r.get("splits") or ""
+        if ledger_mod.parse_splits(splits):
             assert not r["t_start"] and not r["t_end"]
-            assert len(takes.parse_splits(r["splits"])) >= 2
+            assert len(ledger_mod.parse_splits(splits)) >= 2
         else:
             assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        _assert_whisper_columns(r, f"{label}:{r['pool_key']}#{r['take_index']}")
-    return t1_by_pool
+        if whisper_audit:
+            _assert_whisper_columns(r, f"{label}:{key[0]}#{key[1]}")
+        elif r.get("whisper_transcript"):
+            assert float(ledger_mod.duration_of(r)) > 0.0, f"{label}:{key[0]}#{key[1]}"
 
 
 def test_pack_hila_miranda_tables_and_fks():
+    """Miranda's packs: the regular and mission pools, FK'd from the id rows."""
     rows = _ledger_rows("hila")
     regular_ids = [r for r in rows if r["bank"] == "regular_vox" and r["kind"] == "id"]
-    pools: dict[str, set[str]] = {}
-    for r in regular_ids:
-        pools.setdefault(ledger_mod.pool_key(r), set()).add(r["cut_line"])
+    regular_take_rows = [r for r in regular_ids if (r.get("take_index") or "").strip()]
+    _assert_take_windows(regular_take_rows, "hila")
 
-    tk_fields, tk_rows = _ledger_takes("regular_vox")
-    assert tk_fields == takes.CORE_SCHEMA
-    t1_by_pool = _assert_core_takes(tk_rows, "hila")
-    for r in tk_rows:
-        assert r["pool_key"] in pools, f"hila take FK missing pool {r['pool_key']!r}"
-        assert r["cut_line"] in pools[r["pool_key"]], (
-            f"hila takes cut_line drift on {r['pool_key']}#{r['take_index']}"
-        )
-    for pk in pools:
-        if pk:
-            assert pk in t1_by_pool, f"active pool {pk} has no take 1"
+    pools = ledger_mod.pools(regular_ids)
+    assert len(pools) == 163
+    # every pooled take row addresses its own clip at its stored pool position,
+    # and every pool carries at least one take with Whisper evidence.
+    for r in regular_take_rows:
+        pk = ledger_mod.pool_key(r)
+        if not pk:
+            continue  # event-less shipped takes carry no pool
+        take = pools[pk][int(r["take_index"]) - 1]
+        assert (take["source_file"], take["t_start"], take["t_end"]) == \
+            (r["source_file"], r["t_start"], r["t_end"]), (
+            f"hila:{pk}#{r['take_index']}")
+    assert all(any(t["whisper_transcript"] for t in takes) for takes in pools.values())
+    assert all(r["source_file"].endswith(".mp3") for r in regular_take_rows)
 
-    assert all(r["source_file"].endswith(".mp3") for r in tk_rows)
-
-    mk_fields, mk_rows = _ledger_takes("robbers_mission_gen")
-    assert mk_fields == takes.CORE_SCHEMA
-    assert len(mk_rows) == 110
-    assert all(r["source_file"].endswith(".mp3") for r in mk_rows)
-    mk_keys: set[tuple[str, str]] = set()
-    mk_pools: set[str] = set()
-    mk_cut_lines: dict[str, set[str]] = {}
-    for r in mk_rows:
-        key = (r["pool_key"], r["take_index"])
-        assert key not in mk_keys, key
-        mk_keys.add(key)
-        mk_pools.add(r["pool_key"])
-        mk_cut_lines.setdefault(r["pool_key"], set()).add(r["cut_line"])
+    mission_rows = [r for r in rows
+                    if r["bank"] == "robbers_mission_gen" and r["kind"] == "id"]
+    mission_take_rows = [r for r in mission_rows if (r.get("take_index") or "").strip()]
+    _assert_take_windows(mission_take_rows, "hila_mission", whisper_audit=False)
+    mission_pools = ledger_mod.pools(mission_rows)
+    assert len(mission_pools) == 62
+    assert sum(len(v) for v in mission_pools.values()) == 110
+    for r in mission_take_rows:
+        pk = ledger_mod.pool_key(r)
+        if not pk:
+            continue  # event-less mission takes carry no pool
+        take = mission_pools[pk][int(r["take_index"]) - 1]
+        assert (take["source_file"], take["t_start"], take["t_end"]) == \
+            (r["source_file"], r["t_start"], r["t_end"]), (
+            f"mission:{pk}#{r['take_index']}")
         assert r["source_file"].rsplit(".", 2)[0] in MISSION_SLUGS, r["source_file"]
-        assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        # Mission id rows assert clip + event but omit the Whisper audit columns;
-        # slot inventory rows carry them. The projection prefers rows that do.
-        if r["whisper_transcript"]:
-            assert float(r["duration_s"]) > 0.0, f"hila_mission:{r['pool_key']}#{r['take_index']}"
-    assert len(mk_pools) == 62
-    # Event pools may span several legacy cut lines; FK is by event, not by line.
-
-    mc_fields, mc_rows = _ledger_takes("mission_cuts")
-    assert mc_fields == ["id", "hila_speech", "pool_key", "cut_line"]
+    # mission_cuts: one record per mission id (the ids are one row each here),
+    # FK'd into the mission or regular pools by event and cut.
+    mc_rows = [r for r in mission_rows]
     assert len(mc_rows) == 205
+    mc_ids = [r["stream_id"] for r in mc_rows]
     reg_ids = {r["stream_id"] for r in regular_ids}
-    mc_ids: set[str] = set()
+    assert len(set(mc_ids)) == len(mc_ids) == 205
+    assert not (set(mc_ids) & reg_ids)
+    all_cuts: dict[str, set[str]] = {pk: {t["cut_line"] for t in takes}
+                                     for pk, takes in pools.items()}
+    for pk, takes in mission_pools.items():
+        all_cuts.setdefault(pk, set()).update(t["cut_line"] for t in takes)
     for r in mc_rows:
-        assert r["id"].isdigit() and r["id"] not in mc_ids and r["id"] not in reg_ids, r["id"]
-        mc_ids.add(r["id"])
-        assert not r["pool_key"] or r["pool_key"] in mk_pools or r["pool_key"] in t1_by_pool, r["pool_key"]
-        if r["pool_key"]:
-            allowed_cuts = mk_cut_lines.get(r["pool_key"], set()) | pools.get(r["pool_key"], set())
-            assert r["cut_line"] in allowed_cuts, f"mission_cuts cut_line drift on {r['id']} ({r['pool_key']})"
+        assert r["stream_id"].isdigit(), r["stream_id"]
+        pk = ledger_mod.pool_key(r)
+        if pk:
+            assert pk in all_cuts, f"mission_cuts FK missing pool {pk!r}"
+            assert r["cut_line"] in all_cuts[pk], (
+                f"mission_cuts cut_line drift on {r['stream_id']} ({pk})")
 
 
 def test_pack_rust_geralt_tables_and_fks():
+    """Geralt's pack: the char_rust take rows and their BeardLib names, FK'd."""
     rows = _ledger_rows("rust")
     ids = [r for r in rows if r["kind"] == "id"]
     clips = [r for r in rows if r["kind"] in ("slot", "callout")]
     shared_pools = {ledger_mod.event_key(r): r for r in clips
-                    if r["kind"] == "slot" and r["group_id"] and ledger_mod.event_key(r)}
+                    if r["kind"] == "slot" and r["group_id"]
+                    and ledger_mod.event_key(r)}
 
-    tk_fields, tk_rows = _ledger_takes("char_rust")
-    assert tk_fields == takes.BEARDLIB_SCHEMA
+    take_rows = [r for r in clips
+                 if r["bank"] == "char_rust" and (r.get("take_index") or "").strip()
+                 and ledger_mod.event_key(r)]
+    assert len(take_rows) == 307
+    names = ledger_mod.beardlib_names(take_rows)
     tk_keys: set[tuple[str, str]] = set()
     sound_ids: set[str] = set()
     ogg_names: set[str] = set()
-    for r in tk_rows:
-        key = (r["pool_key"], r["take_index"])
+    for r in take_rows:
+        ev = ledger_mod.event_key(r)
+        key = (ev, r["take_index"])
         assert key not in tk_keys, key
         tk_keys.add(key)
         assert r["kind"] in {"slot", "callout"}
         if r["kind"] == "slot":
-            assert r["pool_key"] in shared_pools, f"geralt take FK missing pool {r['pool_key']!r}"
-            assert r["cut_line"] == shared_pools[r["pool_key"]]["cut_line"], (
-                f"geralt takes cut_line drift on {r['pool_key']}#{r['take_index']}"
+            assert ev in shared_pools, f"geralt take FK missing pool {ev!r}"
+            assert r["cut_line"] == shared_pools[ev]["cut_line"], (
+                f"geralt takes cut_line drift on {ev}#{r['take_index']}"
             )
         assert r["clip_text"].strip(), f"geralt clip_text empty on {key}"
-        assert r["sound_id"] not in sound_ids
-        assert r["ogg_name"] not in ogg_names
-        sound_ids.add(r["sound_id"])
-        ogg_names.add(r["ogg_name"])
+        sound_id, ogg_name = names[(r["heister"], ev, r["take_index"].strip())]
+        assert sound_id and sound_id not in sound_ids
+        assert ogg_name and ogg_name not in ogg_names
+        sound_ids.add(sound_id)
+        ogg_names.add(ogg_name)
         assert 0.0 <= float(r["t_start"]) < float(r["t_end"])
-        _assert_whisper_columns(r, f"geralt:{r['pool_key']}#{r['take_index']}")
+        _assert_whisper_columns(r, f"geralt:{ev}#{r['take_index']}")
 
-    id_fields, id_rows = _ledger_takes("char_rust_ids")
-    assert id_fields == ["pool_key", "id"]
-    mapped_ids = [r["id"] for r in id_rows]
+    # char_rust_ids: one record per distinct id, its events joined
+    by_id: dict[str, list[dict[str, str]]] = {}
+    for r in ids:
+        if r["bank"] == "char_rust" and r["stream_id"]:
+            by_id.setdefault(r["stream_id"], []).append(r)
+    id_rows = []
+    for line_id, rs in by_id.items():
+        events = "|".join(dict.fromkeys(
+            e for x in rs for e in (x["event_ids"] or "").split("|") if e))
+        id_rows.append({"pool_key": events, "id": line_id, "rows": rs})
     assert len(id_rows) == 1090
+    mapped_ids = [r["id"] for r in id_rows]
     assert len(mapped_ids) == len(set(mapped_ids)) == 1090
-    id_pools = {ledger_mod.pool_key(id_row) for id_row in ids if ledger_mod.pool_key(id_row)}
+    id_pools = {ledger_mod.pool_key(id_row) for id_row in ids
+                if ledger_mod.pool_key(id_row)}
     # D179: the ids with no group/cut/event answer nothing of ours — vanilla audio, no take
     unmapped = [r for r in id_rows if not r["pool_key"]]
     assert len(unmapped) == 15
-    assert {r["state"] for r in ids
-            if r["bank"] == "char_rust" and not ledger_mod.pool_key(r)} \
+    assert {x["state"] for r in unmapped for x in r["rows"]} \
         == {"mapped, no take (vanilla audio)"}
     for r in id_rows:
-        if r["pool_key"]:
-            assert r["pool_key"] in id_pools, f"char_rust_ids FK missing pool {r['pool_key']!r}"
+        for ev in filter(None, r["pool_key"].split("|")):
+            assert ev in id_pools, (
+                f"char_rust_ids FK missing pool {ev!r}")
         assert r["id"].isdigit(), r
 
 
 def test_ledger_provenance_keys_agree_across_the_tables():
-    """Each heister's inventory rows: 4,476 PCM rows across the five heisters, 1,085 Rust."""
+    """Each heister's inventory rows: 8,016 PCM rows across the five heisters, 1,090 Rust ids."""
     pcm_counts: Counter[str] = Counter()
     total = 0
     for name in ("clover", "hila", "hoxton", "rust", "sydney"):
@@ -284,8 +305,8 @@ def test_ledger_provenance_keys_agree_across_the_tables():
                 continue
             total += 1
             pcm_counts[name] += 1
-    assert total == 4476
-    assert pcm_counts == {"clover": 306, "hoxton": 456, "hila": 1089, "rust": 1315, "sydney": 1310}
+    assert total == 8016
+    assert pcm_counts == {"clover": 306, "hoxton": 528, "hila": 2074, "rust": 3798, "sydney": 1310}
     rust = [r for r in _ledger_rows("rust") if r["ref"].endswith(".7z")]
     assert all(r["stream_id"].isdigit() for r in rust)
     assert all(
