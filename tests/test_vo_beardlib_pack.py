@@ -4,8 +4,8 @@ Executes BeardLib 5.2.0's verbatim `SoundManager.lua`, `MixedSoundSource.lua`, a
 `SoundsModule.lua` (vendored in `tests/fixtures/beardlib_sound/`) inside LuaJIT 2.1
 against the shipped `dist/Geralt/Geralt_VO_over_Rust.zip` (`main.xml` +
 `hooks/beardlib_sound_fix.lua`) to prove:
-  1. All 196 routable MP3 takes from `references/voice/Geralt/` ship as trimmed mono 44.1 kHz
-     Ogg Vorbis clips across 66 shared bark slots and 30 direct Rust callout groups; all six
+  1. All 308 routable MP3 takes from `references/voice/Geralt/` ship as trimmed mono 44.1 kHz
+     Ogg Vorbis clips across 64 shared bark slots and 32 direct Rust callout groups; all six
      named-special kill pools retain every take, and no clip outside the source folder is active.
   2. Uncovered Rust lines stay vanilla (no `.stream` files; unmapped events fall through
      to `SoundSource:_post_event`), and non-Rust (`rb21`, `rb5`, `nil`) sources are untouched.
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import sevenzip_pack  # noqa: E402
-from vo import clips, geralt, takes  # noqa: E402
+from vo import clips, geralt  # noqa: E402
 from vo.config import BeardlibMod  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
 
@@ -48,14 +48,44 @@ BEARDLIB_MODS = sorted(n for n, c in CONFIGS.items() if isinstance(c, BeardlibMo
 
 #: per-mod BeardLib facts the suite pins (shipped clips)
 EXPECT = {
-    # arivus: 184 = 186 − 2 stealth-shout oggs excluded (the bodybag shout);
-    # 156 = 157 − the s13 redirect they carried
-    "arivus": {"oggs": 184, "events": 156},
-    # geralt: 192 voiced OGGs + 1 shared silence.ogg = 193 OGGs; 151 voiced events
+    # geralt: 308 voiced OGGs + 1 shared silence.ogg = 309 OGGs; 151 voiced events
     # and 137 silenced events (the wrong-moment takes behind g50/p23, the f11* help-up
-    # calls, p45 and s13 were excluded; g41x_any is voiced by the flashbang callout now)
-    "geralt": {"oggs": 193, "events": 151, "silence_events": 137},
+    # calls, p45 and s13 were excluded; g41x_any is voiced by the flashbang callout now).
+    # The pools are event-named now: a clip shared by several legacy pools ships once
+    # per event (sound_id = event[_take]), so the OGG count is per event, not per spec.
+    "geralt": {"oggs": 309, "events": 151, "silence_events": 137},
 }
+
+
+def _geralt_takes():
+    """The routable BeardLib rows with their event-named sound ids.
+
+    Replaces the deleted ``takes.load_takes(beardlib=True)``: rows that ship
+    (route ``beardlib``, slot/callout, an event claim to post under), each
+    carrying the ``sound_id``/``ogg_name`` the pack's XML declares.
+    """
+    from types import SimpleNamespace
+
+    from vo import ledger
+
+    rows = [r for r in ledger.rows_of(CFG)
+            if ledger.route_of(r) == "beardlib" and r["kind"] in ("slot", "callout")]
+    names = ledger.beardlib_names(rows)
+    out = []
+    for r in rows:
+        ev = ledger.event_key(r)
+        if not ev:
+            continue  # event-less rows ship no sound and cannot be posted
+        sound_id, ogg_name = names[(r["heister"], ev, (r["take_index"] or "").strip())]
+        out.append({**r, "event_ids": ev, "sound_id": sound_id, "ogg_name": ogg_name})
+    by_pool: dict[str, list[dict]] = {}
+    for r in out:
+        by_pool.setdefault(r["group_id"], []).append(r)
+    return SimpleNamespace(
+        rows=out,
+        callouts=[r for r in out if r["kind"] == "callout"],
+        by_pool=by_pool,
+    )
 
 CFG = geralt.CONFIG
 MOD = CFG.mod_folder
@@ -72,14 +102,16 @@ def test_rust_cop_kneel_has_a_routed_geralt_surrender_line():
     ids = [r for r in rows if r["bank"] == "char_rust" and r["kind"] == "id"
            and r["group_id"] == "geralt_cop_kneel"]
     assert len(ids) == 14
+    # names are event-keyed now: the group ships as its event, l02x_sin
     assert all(ledger.route_of(r) == "beardlib"
-               and names[(r["heister"], r["group_id"], r["take_index"])][0].startswith("geralt_cop_kneel")
+               and names[(r["heister"], ledger.event_key(r), (r["take_index"] or "").strip())][0]
+               .startswith("l02x_sin")
                for r in ids)
     with sevenzip_pack.Archive(CFG.out_zip) as z:
         xml = z.read(FOLDER + "main.xml").decode("utf-8")
-        assert FOLDER + "voicelines/cop_kneel_1.ogg" in z.namelist()
+        assert FOLDER + "voicelines/l02x_sin_1.ogg" in z.namelist()
         for ev in ("l02x_sin",):
-            assert f'<redirect id="{ev}" to="geralt_cop_kneel" prefix="rb16"/>' in xml
+            assert f'<redirect id="{ev}" to="{ev}" prefix="rb16"/>' in xml
 
 
 def _lua_runtime():
@@ -618,7 +650,7 @@ def test_hila_f48x_redirect_fires_only_for_rb21_assault_in_luajit():
         mod=cfg.install, mod_root="mods",
     )
     lua.execute("s = Setup:new(); s:init_finalize()")
-    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 45  # 41 Vorbis + 4 scoped hold takes
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 34  # 30 Vorbis + 4 scoped hold takes
     lua.execute(
         """
         for _, redirect in ipairs(BeardLib.Managers.Sound.redirects) do
@@ -660,8 +692,8 @@ def test_hila_f48x_redirect_fires_only_for_rb21_assault_in_luajit():
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert lua.eval("#VANILLA_POSTED") == 0
-    assert [Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name] <= {
-        "mira_move_hold_1.ogg", "mira_move_hold_2.ogg", "mira_move_hold_3.ogg", "mira_move_hold_4.ogg",
+    assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
+        "f48x_any_1.ogg", "f48x_any_2.ogg", "f48x_any_3.ogg", "f48x_any_4.ogg",
     }
     for source, event in (("hila_control", "f48x_any"),
                           ("hila_no_switches", "f48x_any"),
@@ -788,12 +820,12 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert lua.eval("#VANILLA_POSTED") == 0
     assert lua.eval("#PLAYED_BUFFERS") == 2
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
+        r["ogg_name"] for r in _geralt_takes().callouts
         if r["group_id"] == "geralt_call_teammate_hila"
     }
     assert lua.eval("PLAYED_BUFFERS[1].source:is_relative()") is True  # 1st-person Rust (already on frame 1!)
     assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).callouts
+        r["ogg_name"] for r in _geralt_takes().callouts
         if r["group_id"] == "geralt_call_teammate_hoxton"
     }
     assert lua.eval("PLAYED_BUFFERS[2].source:is_relative()") is False  # 3rd-person/AI 3D spatialized
@@ -810,7 +842,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     )
     assert lua.eval("#PLAYED_BUFFERS") == 1
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_pool["geralt_kill_dozer"]
+        r["ogg_name"] for r in _geralt_takes().by_pool["geralt_kill_dozer"]
     }
 
     # 3. Every multi-take pool (including all six named-special kill pools)
@@ -818,15 +850,16 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     # deterministic cycle; this proves each member is loadable, not that the game
     # guarantees round-robin variety (production draws may repeat).
     pool_rows = {}
-    # beardlib=True: only routable rows ship, so only they can be cycled here —
-    # event-less rows carry no event to post and are not part of the cycle.
-    for row in takes.load_takes(CFG.takes_csv, beardlib=True).rows:
-        pool_rows.setdefault(row["group_id"], []).append(row)
+    # The XML's <random> pools are the event pools now: a group's takes split
+    # across the events they answer, and each event cycles its own members.
+    # (Only routable rows ship, so only they can be cycled here — event-less
+    # rows carry no event to post and are not part of the cycle.)
+    for row in _geralt_takes().rows:
+        pool_rows.setdefault(row["event_ids"], []).append(row)
     now = 3.0
-    for gid, rows in pool_rows.items():
+    for event, rows in pool_rows.items():
         if len(rows) < 2:
             continue
-        event = rows[0]["event_ids"].split("|")[0]
         lua.execute("PLAYED_BUFFERS = {}")
         for idx in range(len(rows)):
             lua.execute(
@@ -836,7 +869,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
             Path(str(lua.eval(f"PLAYED_BUFFERS[{idx}].path"))).name
             for idx in range(1, len(rows) + 1)
         }
-        assert played == {r["ogg_name"] for r in rows}, gid
+        assert played == {r["ogg_name"] for r in rows}, event
         now += len(rows) * 0.1 + 0.2
 
     # 4. Newly covered Rust callouts play (`whistling_attention` is voiced by `geralt_call_teammate_hey_you`);
@@ -861,7 +894,7 @@ def test_with_fix_geralt_vo_plays_across_heist_transitions_and_scopes_to_rust(mo
     assert Path(str(lua.eval("PLAYED_BUFFERS[1].path"))).name == "silence.ogg"
     assert Path(str(lua.eval("PLAYED_BUFFERS[2].path"))).name == "silence.ogg"
     assert Path(str(lua.eval("PLAYED_BUFFERS[3].path"))).name in {
-        r["ogg_name"] for r in takes.load_takes(CFG.takes_csv, beardlib=True).by_pool["geralt_pager_clear"]
+        r["ogg_name"] for r in _geralt_takes().by_pool["geralt_pager_clear"]
     }
     assert lua.eval("#VANILLA_POSTED") == 4
 
@@ -910,8 +943,8 @@ def test_every_redirected_event_in_main_xml_resolves_to_a_geralt_ogg_in_luajit()
         rust_fp:set_switch("int_ext", "first")
         """
     )
-    rows = takes.load_takes(CFG.takes_csv, beardlib=True).rows
-    all_events = sorted({ev for r in rows for ev in r["event_ids"].split("|") if ev})
+    rows = _geralt_takes().rows
+    all_events = sorted({r["event_ids"] for r in rows})
     assert len(all_events) == EXPECT["geralt"]["events"]
     for idx, ev in enumerate(all_events, 1):
         lua.execute(

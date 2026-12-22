@@ -92,7 +92,9 @@ def test_the_bank_module_is_not_the_voice_switch():
 def test_dedicated_ids_are_read_from_the_voice_table():
     inventory = _rows(ROOT / "voice_lines_vox" / "voices.csv")
     rust = [r for r in inventory if r["bank"] == "char_rust" and r["stream_id"]]
-    assert len(rust) == len({r["stream_id"] for r in rust}) == 1090
+    # One row per (id, event): 3744 rows across the 1090 distinct char_rust ids.
+    assert len(rust) == 3744
+    assert len({r["stream_id"] for r in rust}) == 1090
     assert {r["stream_id"] for r in rust}.isdisjoint(
         {line_id for line_id, _pk, _also in hila.load_ids()}
     )
@@ -112,7 +114,8 @@ def test_the_reference_and_the_voice_table_name_the_bank_and_the_open_question()
 def test_the_documents_do_not_describe_a_map_that_is_no_longer_empty():
     mapped = [r for r in _rows(ROOT / "voice_lines_vox" / "voices.csv")
               if r["bank"] == "char_rust" and r["stream_id"]]
-    assert len(mapped) == 1090, "the char_rust map is filled, so no document may call it empty"
+    assert len({r["stream_id"] for r in mapped}) == 1090, (
+        "the char_rust map is filled, so no document may call it empty")
 
     for stale in ("voice_lines_vox/targets", "voice_lines_vox/geralt"):
         assert not (ROOT / stale).exists(), f"{stale} is gone; documents must not cite it"

@@ -198,8 +198,8 @@ def claims() -> dict[tuple[str, int], set[str]]:
 #: A change here means either the table moved or the banks are read differently; both are
 #: decisions, so the numbers are pinned rather than "fixed" silently.
 BASELINE = {
-    "regular_vox": (2229, 0, 211),
-    "robbers_mission_gen": (894, 0, 45),
+    "regular_vox": (2229, 0, 224),
+    "robbers_mission_gen": (1377, 0, 125),
 }
 
 
