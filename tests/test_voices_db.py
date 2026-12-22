@@ -46,7 +46,7 @@ EXPECTED_ROWS = {
     "Hila": (2139, 68, 0),
     "Hoxton": (5433, 510, 80),
     "Rust": (3978, 249, 68),
-    "Sydney": (1310, 0, 0),
+    "Sydney": (2126, 0, 0),
 }
 
 
@@ -69,7 +69,7 @@ def test_the_derived_cells_are_generated_not_hand_edited():
 
 def test_every_row_appears_once_with_expected_counts():
     rows = _rows()
-    assert len(rows) == 14141
+    assert len(rows) == 14957
     # One row per (id, event): the id's event claim is part of its key now, and the
     # D179 This-way mirrors (f38_any vs f40_any) separate cleanly on it.
     id_keys = [(r["heister"], r["bank"], r["stream_id"], r["event_ids"]) for r in rows
@@ -99,7 +99,7 @@ def test_states_and_routes_are_closed_and_consistent():
     assert counts.most_common() == [
         ("shipped (.stream)", 6141),
         ("shipped (BeardLib)", 3438),
-        ("reference bank (no pack)", 1616),
+        ("reference bank (no pack)", 2432),
         ("shipped (.stream, mission bank)", 808),
         ("mapped, no take (vanilla audio)", 774),
         ("left vanilla (unwritten)", 621),

@@ -24,7 +24,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 from vo.ledger import FIELDS, beardlib_names, event_key, pool_key, pools, route_of  # noqa: E402
 import sevenzip_pack  # noqa: E402
 
-EXPECTED = {"Clover": 306, "Hila": 2207, "Hoxton": 6023, "Rust": 4295, "Sydney": 1310}
+EXPECTED = {"Clover": 306, "Hila": 2207, "Hoxton": 6023, "Rust": 4295, "Sydney": 2126}
 VOICES = VOX / "voices.csv"
 BANK_ONLY_ARIVUS_IDS = frozenset({
     "7447989", "27994648", "186725058", "189384261", "251079634",
@@ -60,7 +60,7 @@ def test_schema_totals_and_kinds():
     with VOICES.open(newline="", encoding="utf-8") as f:
         assert list(csv.DictReader(f).fieldnames or []) == FIELDS
     rows = _rows()
-    assert len(rows) == sum(EXPECTED.values()) == 14141
+    assert len(rows) == sum(EXPECTED.values()) == 14957
     for heister, n in EXPECTED.items():
         rs = [r for r in rows if r["heister"] == heister]
         assert len(rs) == n, f"{heister}: {len(rs)} != {n}"

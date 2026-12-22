@@ -143,7 +143,7 @@ def test_archive_provenance_is_carried_on_every_row():
         "references/voice/Miranda": 71,
         "Rust.7z": 3969,
         "references/voice/Geralt": 317,
-        "Sydney.7z": 1310,
+        "Sydney.7z": 2126,
         "references/voice/Arivus": 2141,
     }
 
@@ -305,8 +305,8 @@ def test_ledger_provenance_keys_agree_across_the_tables():
                 continue
             total += 1
             pcm_counts[name] += 1
-    assert total == 8249
-    assert pcm_counts == {"clover": 306, "hoxton": 528, "hila": 2136, "rust": 3969, "sydney": 1310}
+    assert total == 9065
+    assert pcm_counts == {"clover": 306, "hoxton": 528, "hila": 2136, "rust": 3969, "sydney": 2126}
     rust = [r for r in _ledger_rows("rust") if r["ref"].endswith(".7z")]
     assert all(r["stream_id"].isdigit() for r in rust)
     assert all(

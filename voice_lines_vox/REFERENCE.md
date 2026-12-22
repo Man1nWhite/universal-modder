@@ -209,7 +209,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **14,141 rows over 23 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **14,957 rows over 23 columns**, every kept
 heister in one file, one row per event (a row that answered N events became N rows, each naming
 exactly one; `tools/vo/explode_events.py` is the re-runnable pass), compiled once from the
 reference archives and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
@@ -240,7 +240,7 @@ tracked bytes, so nothing else may drift.
 | Hila | 2,207 | `regular_vox` 1,934 id rows (887 ids) + `robbers_mission_gen` 205 id rows, plus 68 mission `slot` takes |
 | Hoxton | 6,023 | `regular_vox` 4,696 id rows + `robbers_mission_gen` 737 id rows, plus 510 `slot` and 80 `callout` Arivus source-take rows |
 | Rust | 4,295 | `char_rust` 4,060 (3,744 id + 248 `slot` + 68 `callout`) + `robbers_mission_gen` 235 (234 id + 1 `slot`) |
-| Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
+| Sydney | 2,126 | `char_sydney` 1,894 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
 The 1,379 community-sheet rows are not here: they live in
 `references/sheets/community_inventory.csv` (2026-12-14).
@@ -281,7 +281,7 @@ assignments; Hila's 68 mission rows are the source takes for her mission ids.
 | `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 590 / 68 | — | a take the ids above it deal |
 | `left vanilla (unwritten)` | 621 | — | no assigned take (`Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
 | `mapped, no take (vanilla audio)` | 774 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
-| `reference bank (no pack)` | 1,616 | — | Clover and Sydney |
+| `reference bank (no pack)` | 2,432 | — | Clover and Sydney |
 
 **`source`** (`ledger.source_of`) is the one file a row's audio comes from: its take
 (`references/voice/<Char>/<name>.mp3`), else its extracted archive member
@@ -325,7 +325,7 @@ hash of a string and the banks hold it as a Wwise `Event`; a `stream_id` is the 
 bank's own graph — `Event → action → Play target → DirectParentID chain → Sound → source id` — and
 `python3 tools/vo/trace_events.py` walks it: `--check` compares the walk with this table's
 `event_ids` and pins the totals (`regular_vox` 2,229 confirmed / 0 unconfirmed / 224 ids with no
-Sound in the bank; `robbers_mission_gen` 1,377 / 0 / 125; 1,087 claimed pairs live in banks the
+Sound in the bank; `robbers_mission_gen` 1,377 / 0 / 125; 2,126 claimed pairs live in banks the
 archive does not carry (`char_rust`, `char_sydney`) and cannot be traced), and `--disagreements` prints every pair the banks do not confirm —
 the tool reports; it never rewrites a cell.
 

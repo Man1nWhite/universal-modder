@@ -319,9 +319,7 @@ all 143 archived bank graphs and classified three ways:
   21/22-event blankets), and their `ref` is `Sydney.7z`. `char_sydney.bnk` is not in
   the archive (§5), so such a claim could never pass `trace_events --check` — a
   template-inference claim, weaker than every fill adopted so far (§9's twins were
-  same-bank). Left blank pending a decision; the candidate event sets (754
-  single-event, 198 ×2, 63 ×3, 24 blankets) follow this table's ids row by row in
-  the classification scratch, reproducible with `tools/vo/trace_events.py`'s parser.
+  same-bank). Left blank pending a decision — **the decision was to fill: see §11.**
 * **121 confirmed blank — nothing plays them.** Unreachable in all 143 banks: 79
   mission rows (Clover 47, Hoxton 17, Sydney 8, Rust 7 — true phantoms, §4's
   unclaimed half) plus 3 `char_rust` and 39 `char_sydney` rows whose own banks are
@@ -334,3 +332,28 @@ cited events 278 → 279 (`p04` newly cited); the `v33` intent group gains its t
 filled ids (`55751618`, `18418199`, `100805500`). Packs rebuilt byte-identically to
 §9: Arivus `b60adf8dcb94`, Miranda `f9928af70175`, Geralt `aa7a585984e36eae`,
 InGameFolder `13d83c668533`.
+
+## 11. Sixth pass — cross-bank fills for the `char_sydney` empties (1,039 ids, 14,957 rows)
+
+Decision (user): **fill all 1,039** from the cross-bank graph rather than leave them
+blank. Each id is played by the archived `regular_vox` bank (one also by the mission
+bank) with an event set whose gloss matches the row's text (`703263` "Watch out,
+Sniper!" → `f34x_any`, `1738518` "Give me some bloody bullets!" → `g81x_plu`,
+`386800` "Follow me." → the 21/22-event `f21*` blankets), and `ref` is `Sydney.7z`.
+The own bank (`char_sydney.bnk`) is not in the archive, so `trace_events --check`
+can never confirm these claims — the same untraced class as `char_rust`'s 1,087
+pairs, with stronger evidence than those had (a bank graph plus gloss, not text
+alone). Applied as `apply_audit_fixes` §11:1,039 (fill-if-empty).
+
+Shape: 754 single-event, 198 ×2, 63 ×3, 12 ×21, 12 ×22 — **+816 rows** (the
+multi-event fills split) → **14,957 rows**; +1,855 claimed pairs, all on reference
+rows, so **pack bytes are unchanged** (the take-pool census stays 673 pools / 26
+rewritten indices; oracles: Arivus `b60adf8dcb94`, Miranda `f9928af70175`,
+Geralt `aa7a585984e36eae`, InGameFolder `13d83c668533`).
+
+Numbers after: empty-claim id rows 1,160 → **121** (all confirmed blank — nothing
+plays them); Sydney 1,310 → 2,126 rows; `reference bank (no pack)` state 1,616 →
+2,432; `Sydney.7z` provenance 1,310 → 2,126 (pcm total 8,249 → 9,065); untraced
+claimed pairs 1,087 → 2,126; `regular_vox` 2,229 / 0 / 224 and `robbers_mission_gen`
+1,377 / 0 / 125 unchanged; cited events stay 279 (every filled event was already
+cited); the `v33` group unchanged. README/REFERENCE totals repinned to 14,957.
