@@ -209,7 +209,7 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
 ## 4. The voice table — `voices.csv`
 
 `voice_lines_vox/voices.csv` is **the one voice table and the only build input** (D164; five
-per-heister `big_table_*.csv` files before it, D151): **13,908 rows over 23 columns**, every kept
+per-heister `big_table_*.csv` files before it, D151): **14,141 rows over 23 columns**, every kept
 heister in one file, one row per event (a row that answered N events became N rows, each naming
 exactly one; `tools/vo/explode_events.py` is the re-runnable pass), compiled once from the
 reference archives and the retired community sheet exports. `tools/vo/ledger.py` owns the schema and reads it back;
@@ -237,9 +237,9 @@ tracked bytes, so nothing else may drift.
 | heister | rows | banks |
 |---|---|---|
 | Clover | 306 | `robbers_mission_gen` 306 (reference bank, no pack) |
-| Hila | 2,145 | `regular_vox` 1,872 id rows (887 ids) + `robbers_mission_gen` 205 id rows, plus 68 mission `slot` takes |
+| Hila | 2,207 | `regular_vox` 1,934 id rows (887 ids) + `robbers_mission_gen` 205 id rows, plus 68 mission `slot` takes |
 | Hoxton | 6,023 | `regular_vox` 4,696 id rows + `robbers_mission_gen` 737 id rows, plus 510 `slot` and 80 `callout` Arivus source-take rows |
-| Rust | 4,124 | `char_rust` 3,889 (3,573 id + 248 `slot` + 68 `callout`) + `robbers_mission_gen` 235 (234 id + 1 `slot`) |
+| Rust | 4,295 | `char_rust` 4,060 (3,744 id + 248 `slot` + 68 `callout`) + `robbers_mission_gen` 235 (234 id + 1 `slot`) |
 | Sydney | 1,310 | `char_sydney` 1,078 + `robbers_mission_gen` 232 (reference bank, no pack) |
 
 The 1,379 community-sheet rows are not here: they live in
@@ -275,12 +275,12 @@ assignments; Hila's 68 mission rows are the source takes for her mission ids.
 
 | `state` | rows | implied route | what it means |
 |---|---|---|---|
-| `shipped (.stream)` / `shipped (.stream, mission bank)` | 6,079 / 808 | `stream` | an id-keyed Wwise file the pack writes |
+| `shipped (.stream)` / `shipped (.stream, mission bank)` | 6,141 / 808 | `stream` | an id-keyed Wwise file the pack writes |
 | `shipped (BeardLib)` | 3,438 | `beardlib` | an Ogg plus event redirects |
 | `fallback (Vorbis hybrid; no ADPCM .stream)` | 76 | `hybrid` | the BeardLib fallback for an id vanilla streams as Vorbis (`0x40001`) |
 | `recorded (stream take pool)` / `recorded (id-keyed bank; the ids carry it)` | 590 / 68 | — | a take the ids above it deal |
 | `left vanilla (unwritten)` | 621 | — | no assigned take (`Arivus_VO_over_Old_Hoxton` emits a deterministic silent `.stream` stub for each Hoxton id, D168/D169) |
-| `mapped, no take (vanilla audio)` | 603 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
+| `mapped, no take (vanilla audio)` | 774 | — | an unvoiced Rust `char_rust` id (safe events redirect to `silence.ogg`, D168/D169) |
 | `reference bank (no pack)` | 1,616 | — | Clover and Sydney |
 
 **`source`** (`ledger.source_of`) is the one file a row's audio comes from: its take

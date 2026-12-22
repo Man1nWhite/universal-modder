@@ -106,7 +106,7 @@ def test_shared_pools_and_cuts_schema_and_fk():
     pools: dict[str, set[str]] = {}
     for r in regular_ids:
         pools.setdefault(ledger_mod.pool_key(r), set()).add(r["cut_line"])
-    assert len(pools) == 164  # 163 event pools + the blank-event key
+    assert len(pools) == 163  # 163 event pools (the §9 fills emptied the blank key)
     for pk, cuts in pools.items():
         assert pk or cuts, pk
 
@@ -139,9 +139,9 @@ def test_archive_provenance_is_carried_on_every_row():
     assert archive_counts == {
         "Clover.7z": 306,
         "Hoxton.7z": 528,
-        "Hila.7z": 2074,
+        "Hila.7z": 2136,
         "references/voice/Miranda": 71,
-        "Rust.7z": 3798,
+        "Rust.7z": 3969,
         "references/voice/Geralt": 317,
         "Sydney.7z": 1310,
         "references/voice/Arivus": 2141,
@@ -199,7 +199,7 @@ def test_pack_hila_miranda_tables_and_fks():
     _assert_take_windows(mission_take_rows, "hila_mission", whisper_audit=False)
     mission_pools = ledger_mod.pools(mission_rows)
     assert len(mission_pools) == 62
-    assert sum(len(v) for v in mission_pools.values()) == 110
+    assert sum(len(v) for v in mission_pools.values()) == 111
     for r in mission_take_rows:
         pk = ledger_mod.pool_key(r)
         if not pk:
@@ -284,7 +284,7 @@ def test_pack_rust_geralt_tables_and_fks():
                 if ledger_mod.pool_key(id_row)}
     # D179: the ids with no group/cut/event answer nothing of ours — vanilla audio, no take
     unmapped = [r for r in id_rows if not r["pool_key"]]
-    assert len(unmapped) == 15
+    assert len(unmapped) == 3
     assert {x["state"] for r in unmapped for x in r["rows"]} \
         == {"mapped, no take (vanilla audio)"}
     for r in id_rows:
@@ -305,8 +305,8 @@ def test_ledger_provenance_keys_agree_across_the_tables():
                 continue
             total += 1
             pcm_counts[name] += 1
-    assert total == 8016
-    assert pcm_counts == {"clover": 306, "hoxton": 528, "hila": 2074, "rust": 3798, "sydney": 1310}
+    assert total == 8249
+    assert pcm_counts == {"clover": 306, "hoxton": 528, "hila": 2136, "rust": 3969, "sydney": 1310}
     rust = [r for r in _ledger_rows("rust") if r["ref"].endswith(".7z")]
     assert all(r["stream_id"].isdigit() for r in rust)
     assert all(

@@ -92,8 +92,8 @@ def test_the_bank_module_is_not_the_voice_switch():
 def test_dedicated_ids_are_read_from_the_voice_table():
     inventory = _rows(ROOT / "voice_lines_vox" / "voices.csv")
     rust = [r for r in inventory if r["bank"] == "char_rust" and r["stream_id"]]
-    # One row per (id, event): 3573 rows across the 1090 distinct char_rust ids.
-    assert len(rust) == 3573
+    # One row per (id, event): 3744 rows across the 1090 distinct char_rust ids.
+    assert len(rust) == 3744
     assert len({r["stream_id"] for r in rust}) == 1090
     assert {r["stream_id"] for r in rust}.isdisjoint(
         {line_id for line_id, _pk, _also in hila.load_ids()}

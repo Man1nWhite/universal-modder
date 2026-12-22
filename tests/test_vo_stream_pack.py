@@ -157,7 +157,7 @@ EXPECT = {
             'l02x_sin': 2,
             'mex_dsp_radio_checking_1': 3,
             'r01x_sin': 5,
-            'r02a_sin': 7,
+            'r02a_sin': 11,
             'r03x_sin': 3,
             's05a_sin': 3,
             's05b_sin': 3,
@@ -1080,7 +1080,7 @@ def test_hila_response_wait_and_shared_civilian_routes_are_id_scoped():
     rows = {r["stream_id"]: r for r in ledger.rows_of(cfg)
             if r["bank"] == "regular_vox" and r["kind"] == "id"}
     response = rows["407710018"]
-    assert response["take_index"] == "2"
+    assert response["take_index"] == "3"
     assert response["source_file"] == "on-my-way.2.mp3"
     assert response["event_ids"] == "r02a_sin"
     assert ledger.pool_key(response) == "r02a_sin"

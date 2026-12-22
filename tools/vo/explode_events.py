@@ -21,7 +21,9 @@ pipe-joined `event_ids` cell naming every event the row answers. After it:
   §8, the third pass's 18 retargets borrowed from the parallel audit branch:
   12 name-call ids off the 23-event attention blanket onto their `f13X|f21X`
   pairs, 3 generic help lines onto the `f11*` family, 2 Bonnie name-calls onto
-  `f13q|f21q`, and id `51911402`'s en "Bye bye, Wolf!" → "Bye bye, wall!").
+  `f13q|f21q`, and id `51911402`'s en "Bye bye, Wolf!" → "Bye bye, wall!" —
+  plus §9, the twin-rule fills: 105 empty `event_ids` cells (90 singles, 15
+  multi-event) take the claim shape their same-text twins agree on).
 
 The pass is deterministic and re-runnable against its input copy: it never reads the
 file it writes.
@@ -95,6 +97,118 @@ _BONNIE_FIX: dict[str, str] = {"181521952": "f13q_sin|f21q_sin",
                                "394493997": "f13q_sin|f21q_sin"}
 
 
+#: §9 — the parallel branch's twin-rule fills: rows whose `state` asserts a mapping
+#: but whose `event_ids` cell was empty take the claim of their same-bank, same-heister,
+#: same-text twins where every twin agrees on one shape (bank-absent ids; the fill is
+#: documentation of intent, not a bank fact — see MISTAKEN_MAPPINGS.md §9).
+_FILL_FIX: dict[str, str] = {
+    "10938873": "f21a_sin|f21aa_sin|f21ab_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21x_sin|f21y_sin|f21z_sin|f38_any",
+    "20163277": "f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11x_sin|f11y_sin|f11z_sin",
+    "20422574": "f13a_sin|f13aa_sin|f13ac_sin|f13b_sin|f13c_sin|f13d_sin|f13l_sin|f13m_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13w_sin|f13x_sin|f13y_sin|f13z_sin",
+    "27628994": "f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11x_sin|f11y_sin|f11z_sin",
+    "28990026": "f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11x_sin|f11y_sin|f11z_sin",
+    "40041990": "f13a_sin|f13aa_sin|f13ab_sin|f13ac_sin|f13b_sin|f13c_sin|f13d_sin|f13l_sin|f13m_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13x_sin|f13y_sin|f13z_sin",
+    "42020235": "f21a_sin|f21aa_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin|f38_any",
+    "47260794": "v46",
+    "49331403": "f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11x_sin|f11y_sin|f11z_sin",
+    "60039454": "f21a_sin|f21aa_sin|f21ac_sin|f21b_sin|f21c_sin|f21d_sin|f21l_sin|f21m_sin|f21n_sin|f21o_sin|f21p_sin|f21q_sin|f21r_sin|f21s_sin|f21t_sin|f21u_sin|f21v_sin|f21w_sin|f21x_sin|f21y_sin|f21z_sin|f38_any",
+    "65248895": "v51",
+    "66330211": "f13a_sin|f13aa_sin|f13ab_sin|f13ac_sin|f13b_sin|f13c_sin|f13d_sin|f13l_sin|f13m_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13x_sin|f13y_sin|f13z_sin",
+    "74296094": "v08",
+    "76044266": "v54",
+    "82052562": "v01",
+    "94300230": "f13a_sin|f13aa_sin|f13ab_sin|f13ac_sin|f13b_sin|f13c_sin|f13d_sin|f13l_sin|f13m_sin|f13n_sin|f13o_sin|f13p_sin|f13q_sin|f13r_sin|f13s_sin|f13t_sin|f13u_sin|f13v_sin|f13x_sin|f13y_sin|f13z_sin",
+    "107439441": "v01",
+    "113782587": "v05",
+    "113823213": "v21",
+    "122604090": "v30",
+    "147112411": "v01",
+    "162440556": "v10",
+    "176933863": "v36",
+    "185395995": "v34",
+    "186720032": "v39",
+    "203812461": "v05",
+    "233720555": "r02a_sin",
+    "241618469": "v44",
+    "252144598": "v53",
+    "260432896": "v03",
+    "283011197": "r02a_sin",
+    "292392831": "r02a_sin",
+    "300133189": "v51",
+    "307363577": "v36",
+    "316486216": "v16",
+    "325219321": "v30",
+    "330322618": "v49",
+    "331683005": "v08",
+    "347992489": "v03",
+    "350257878": "v22",
+    "370862312": "v04",
+    "379060382": "v04",
+    "379720544": "dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1",
+    "379758694": "v15",
+    "388762113": "v33",
+    "392121006": "v11",
+    "403577558": "v38",
+    "426078134": "dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1",
+    "427616771": "v16",
+    "430059859": "v46",
+    "433316439": "v08",
+    "433918060": "v24",
+    "434978046": "v06",
+    "454979342": "v01",
+    "455325612": "v11",
+    "457413231": "v11",
+    "478972119": "v50",
+    "484108777": "v03",
+    "487845551": "v15",
+    "491132461": "v01",
+    "493557289": "v31",
+    "503788328": "v01",
+    "508404306": "v31",
+    "509167931": "v06",
+    "510531431": "v08",
+    "541132560": "v42",
+    "548918039": "v03",
+    "567392391": "r02a_sin",
+    "571306587": "v19",
+    "580261319": "v42",
+    "586573938": "v41",
+    "599039047": "v10",
+    "607658271": "v33",
+    "615233808": "v36",
+    "637710207": "v05",
+    "639702206": "v41",
+    "651528815": "v07",
+    "653623356": "v15",
+    "655143073": "v06",
+    "697435249": "v07",
+    "704297843": "v36",
+    "704843575": "v15",
+    "709584407": "v06",
+    "734155251": "v37",
+    "737012900": "v28",
+    "749357881": "r02a_sin",
+    "750262057": "v34",
+    "752773978": "v18",
+    "755417834": "v09",
+    "773173335": "v16",
+    "793503772": "f03a_plu|f03a_sin|f48x_any",
+    "809728410": "r02a_sin",
+    "812025321": "v10",
+    "816589020": "v33",
+    "851244242": "v06",
+    "889861186": "v37",
+    "926128123": "v09",
+    "927549723": "r02a_sin",
+    "927685267": "dsp_radio_checking_1|fri_dsp_radio_checking_1|mex_dsp_radio_checking_1",
+    "932340978": "v01",
+    "942045117": "v33",
+    "983982773": "r02a_sin",
+    "1008024854": "r02a_sin",
+    "1029679628": "r02a_sin",
+    "1053371643": "v01",
+}
+
 def events_of(row: dict[str, str]) -> list[str]:
     """The row's event claims, deduplicated in cell order."""
     seen: list[str] = []
@@ -112,7 +226,7 @@ def spec_of(row: dict[str, str]) -> tuple[str, str, str]:
 
 def apply_audit_fixes(rows: list[dict[str, str]]) -> dict[str, int]:
     """MISTAKEN_MAPPINGS.md §1/§2/§3/§7 — the confirmed mistakes, in place."""
-    hits = {"§1": 0, "§2": 0, "§3A": 0, "§3B": 0, "§7": 0, "§8": 0}
+    hits = {"§1": 0, "§2": 0, "§3A": 0, "§3B": 0, "§7": 0, "§8": 0, "§9": 0}
     for row in rows:
         if (row.get("heister") == "Hoxton" and row.get("kind") == "id"
                 and row.get("stream_id") == "112561212"):
@@ -165,7 +279,12 @@ def apply_audit_fixes(rows: list[dict[str, str]]) -> dict[str, int]:
             # the community sheet reads "Byebye wall!" and the cut is "Wall is breached."
             row["en"] = "Bye bye, wall!"
             hits["§8"] += 1
-    want = {"§1": 1, "§2": 1, "§3A": 106, "§3B": 7, "§7": 94, "§8": 18}
+        # §9 — empty claim cells take their unambiguous same-text twins' shape.
+        if row.get("kind") == "id" and sid8 in _FILL_FIX \
+                and not (row.get("event_ids") or "").strip():
+            row["event_ids"] = _FILL_FIX[sid8]
+            hits["§9"] += 1
+    want = {"§1": 1, "§2": 1, "§3A": 106, "§3B": 7, "§7": 94, "§8": 18, "§9": 105}
     if hits != want:
         raise SystemExit(f"audit fix counts drifted: got {hits}, want {want}")
     return hits

@@ -64,7 +64,7 @@ def test_audit_ids_and_glosses_come_directly_from_the_sheet():
     assert by_event["g27"]["intent_gloss"] == "Watch the Civilians"
     assert "s32x_sin" not in by_event  # only slot associations mention it
     assert by_event["v33"]["intent_gloss"] == "Where's the manager!?"
-    assert by_event["v33"]["id"] == "75115809|150026179|421607843|565082001|geralt_callout_manager"
+    assert by_event["v33"]["id"] == "75115809|150026179|388762113|421607843|565082001|607658271|816589020|942045117|geralt_callout_manager"
     assert "14838561" not in by_event["v24"]["id"].split("|")  # slot-only association
     assert "geralt_mission_swat_van" in by_event["p42"]["id"].split("|")
 

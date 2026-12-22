@@ -442,7 +442,7 @@ EXPECT = {'arivus': {'pools': {'a01x_any': 3,
                     'l02x_sin': 2,
                     'mex_dsp_radio_checking_1': 3,
                     'r01x_sin': 5,
-                    'r02a_sin': 7,
+                    'r02a_sin': 11,
                     'r03x_sin': 3,
                     's05a_sin': 3,
                     's05b_sin': 3,
@@ -452,7 +452,7 @@ EXPECT = {'arivus': {'pools': {'a01x_any': 3,
                     's09b': 6,
                     's09c': 7},
           'pools_count': 163,
-          'rows': 516}}
+          'rows': 520}}
 
 
 def _columns_and_rows(path: Path):
@@ -704,7 +704,7 @@ def test_hila_whisper_report_is_recorded_per_take():
 
     mission_rows = _projection("Hila", "robbers_mission_gen", mission=True)
     mission_table = _Takes(mission_rows)
-    assert len(mission_table.rows) == 110
+    assert len(mission_table.rows) == 111
     assert len(mission_table.by_pool) == 62
     mis_homophones = {('p31', '1'): "Stop them! They're taking our loot!",
  ('p41', '2'): 'Chopper!',
@@ -933,9 +933,9 @@ def test_the_inspire_surge_take_is_not_a_revive_hold():
                if r["cut_line"] == "On your feet.")
     holds = [r for r in rows if r["cut_line"] == "Hang tight."]
     assert not any("Pull yourself together" in r["clip_text"] for r in holds)
-    # One distinct clip, projected once per event pool it answers.
-    assert {r["clip_text"] for r in holds} == {"Hold position."}
-    assert len({r["source_file"] for r in holds}) == 1
+    # The §9 r02a fills bring their twin takes along; none is the revive hold.
+    assert {r["clip_text"] for r in holds} == {"Hang tight!", "Hold on!", "Hold position."}
+    assert len({r["source_file"] for r in holds}) == 4
 
 
 def test_the_old_exclusions_hold_no_stealth_shouts_and_no_svinopass():

@@ -202,7 +202,7 @@ Re-verified clean in the same pass (not mistakes):
 
 * the 115 first-audit fixes (§1: 2 rows, §2: 1, §3A: 2,014, §3B: 9) are all still in
   place — `apply_audit_fixes`' want-dict is the oracle;
-* take-naming slug rule: 0 violations across all 13,908 rows (14,160 after §7);
+* take-naming slug rule: 0 violations across all 14,141 rows (13,908 after §7);
 * shipped-bank trace: `regular_vox` 2,229/0 unconfirmed, mission 894/0 unconfirmed;
 * own-take `pack_line` rows (Hila, Hoxton, Sydney, Clover, and the Rust single-value
   packs: `geralt_cop_kneel`, `geralt_callout_open_door`, `geralt_civ_dontmove`,
@@ -262,3 +262,37 @@ Row accounting: §6's 6,762 input rows are unchanged; the output is now 13,908 r
 (14,160 before §8). The three VO packs and InGameFolder were rebuilt after the retarget
 (Hoxton `f13n/f21n/f13m/f21m/f11*` and Rust `f13q/f21q` pools moved; manifest rows
 followed: Arivus regular manifest 4,948 → 4,696 id×event rows).
+
+## 9. Fourth pass — twin-rule fills for the empty claim cells (105 ids, 14,141 rows)
+
+Adopted from the same parallel branch (its pass 3), re-verified cell by cell: every
+filled id exists in this table exactly once with an **empty** `event_ids` cell, and
+every fill is the claim shape its same-bank, same-heister, same-text twins agree on
+(a single shape across all twins — twins that disagree were left alone). Applied as
+`apply_audit_fixes` §9:105.
+
+| class | ids | events filled | rows |
+|---|---|---|---|
+| Hila `regular_vox` help-up singles (`r02a_sin`) | 10 | 1 each | +0 |
+| Hila multi-event (cuffs `f13*` mega, two `f21*` follow megas) | 3 | 21/22/22 | +62 |
+| `robbers_mission_gen` callouts (`v01`–`v56` singles and the `v33` manager quads) | 80 | mostly 1 | +0 |
+| char_rust multi-event (`f11*`/`f13*`/`f21*` megas, `dsp_radio` and `stay_put` trios) | 12 | 3/21/22 | +171 |
+| **total** | **105** | 90 singles + 15 multi | **+233** |
+
+* 14,141 rows total (13,908 after §8): Hila 2,145 → 2,207, Rust 4,124 → 4,295;
+  Hoxton/Clover/Sydney row counts unchanged (their fills are single-event).
+* **All 105 ids are absent from the shipped banks' play graphs** — the fills are
+  documentation of intent (what the line should answer), not bank facts; nothing in
+  the game contradicts or confirms them. States before the fill: 13
+  `shipped (.stream)`, 45 `shipped (.stream, mission bank)`, 35
+  `left vanilla (unwritten)`, 12 `mapped, no take (vanilla audio)`.
+* `trace_events` baseline moved exactly as the fills predict: regular_vox absent
+  211 → 224 (+13 Hila), mission absent 45 → 125 (+80), unshipped 1,075 → 1,087
+  (+12 char_rust); confirmed pairs unchanged (2,229 / 894).
+* §4's 483 empty-claim mission rows (Clover 259 + Sydney 224) are **untouched** —
+  the fills found unambiguous twins among the Hoxton/Hila/Rust empties instead;
+  1,643 empty-claim id rows remain in total.
+* Packs rebuilt: Arivus `b60adf8dcb94` (mission manifest 737 → 817 id×event rows),
+  Miranda `f9928af70175` (+62 `r02a`/mega manifest rows), Geralt unchanged at
+  3,635,882 bytes (its 12 fills are `mapped, no take` — they ship nothing),
+  InGameFolder `13d83c668533`.
