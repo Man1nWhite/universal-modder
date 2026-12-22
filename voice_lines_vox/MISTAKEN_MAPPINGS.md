@@ -165,9 +165,8 @@ was run through the applicable checks: bank-graph trace (graph banks), slug rule
 event existence / gloss, phantom-id lookup across all 143 banks, `pack_line` vs `clip_text`,
 and the text-only intent pass.
 
-Verification artifacts: `build/audit/by_actual_events.txt` (621 actual-event groups traced
-from the shipped banks), `build/audit/pools.txt` (589 shipped pools → lines),
-`build/audit/review_{hila,hoxton,rust}.txt` (pool-by-pool pack-line review).
+The sweep's scratch output lived under the gitignored `build/audit/` tree and is not
+committed; the checks below are the durable record.
 `python3 tools/vo/trace_events.py --check` exits 0 ("OK the shipped banks confirm the pinned
 pairs"); `python3 tools/vo/ledger.py --check`, `python3 tools/build_voices_db.py --check` and
 `python3 tools/audit_intents.py --check` were run earlier in this session and pass
@@ -203,7 +202,7 @@ Re-verified clean in the same pass (not mistakes):
 
 * the 115 first-audit fixes (§1: 2 rows, §2: 1, §3A: 2,014, §3B: 9) are all still in
   place — `apply_audit_fixes`' want-dict is the oracle;
-* take-naming slug rule: 0 violations across all 14,160 rows;
+* take-naming slug rule: 0 violations across all 13,908 rows (14,160 after §7);
 * shipped-bank trace: `regular_vox` 2,229/0 unconfirmed, mission 894/0 unconfirmed;
 * own-take `pack_line` rows (Hila, Hoxton, Sydney, Clover, and the Rust single-value
   packs: `geralt_cop_kneel`, `geralt_callout_open_door`, `geralt_civ_dontmove`,
@@ -227,3 +226,39 @@ Listed, not fixed (no false claim is made):
   `geralt_assault_ready`) — `line_of` falls back to the row's own `clip_text`;
 * single-value own-take packs inside multi-take pools — true lines, just not full joins;
   the first audit's §4 treats unfilled cells the same way.
+
+## 8. Third pass — claims adopted from the parallel audit branch (18 fixes, 13,908 rows)
+
+Branch `arena/276b43d6-universal-modder` ran the same line-by-line audit from the same
+base with a different sweep. Its findings were re-verified here against the shipped
+banks before adoption; its schema (group_id retired) and its reads of §3/§3B (below)
+were **not** adopted.
+
+Adopted (`apply_audit_fixes` §8:18 pre-split; 14,160 → **13,908 rows**, Hoxton
+6,275 → 6,023, 673 event pools):
+
+| finding | rows | was → now | evidence |
+|---|---|---|---|
+| 7 Clover name-calls (`134804651`, `14333153`, `203141979`, `436663540`, `446036735`, `58172029`, `61754072`) | 161 | 23-event generic-attention blanket → `f13n_sin\|f21n_sin` | the ids are absent from every shipped bank's play graph; the 154/162 in-bank name-call ids all wire to their own `f13X\|f21X` pair and no bank wires any name-call to a mega |
+| 5 Wick name-calls (`5412565`, `89007072`, `147570009`, `185650650`, `244955231`) | 115 | same blanket → `f13m_sin\|f21m_sin` | same convention (m = Wick) |
+| 3 generic help lines (`34870438`, `52731947`, `75264500`, en "Hey I need help") | 0 | same blanket → the 23-event `f11*` help-up family | a character-neutral help line answers any help-up, not attention/follow moments |
+| 2 char_rust Bonnie name-calls (`181521952`, `394493997`) | 0 | `f41_any\|whistling_attention` → `f13q_sin\|f21q_sin` | text convention (q = Bonnie); group `geralt_call_teammate_hey_you`, not the §3 follow group |
+| id `51911402` en | 0 | "Bye bye, Wolf!" → "Bye bye, wall!" | community sheet reads "Byebye wall!", the cut is "Wall is breached." (`were-through-the-wall.1.mp3`, `v14`) |
+
+Not adopted — the two branches disagree on the untraceable `char_rust` reads, and this
+audit's evidence stands: **§3** (106 follow-group ids → the 19-event follow pool; the
+other branch would put the name-call *text* ids on their `f13X|f21X` pairs, which routes
+name-call moments to «Следуй за мной!» takes) and **§3B** (7 ids → `f21ab_sin`; the
+other branch left the original 22-event follow mega). The other branch's remaining 41
+blanket ids (en "Follow me"/"On me"/"Over here"/crude attention calls) were adjudicated
+clean there and match this audit's read: the blanket is the correct claim for them.
+
+Gate note: `trace_events.py --check` counts an id *confirmed* when **any** claimed event
+matches the bank, and skips ids the bank does not reach at all — all 18 ids above are
+bank-absent, which is why neither branch's `--check` flagged them. They were found by
+text/tag sweeps; `--disagreements` cannot see this class.
+
+Row accounting: §6's 6,762 input rows are unchanged; the output is now 13,908 rows
+(14,160 before §8). The three VO packs and InGameFolder were rebuilt after the retarget
+(Hoxton `f13n/f21n/f13m/f21m/f11*` and Rust `f13q/f21q` pools moved; manifest rows
+followed: Arivus regular manifest 4,948 → 4,696 id×event rows).

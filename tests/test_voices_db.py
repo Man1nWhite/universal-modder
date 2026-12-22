@@ -44,7 +44,7 @@ from vo.ledger import (  # noqa: E402
 EXPECTED_ROWS = {
     "Clover": (306, 0, 0),
     "Hila": (2077, 68, 0),
-    "Hoxton": (5685, 510, 80),
+    "Hoxton": (5433, 510, 80),
     "Rust": (3807, 249, 68),
     "Sydney": (1310, 0, 0),
 }
@@ -69,7 +69,7 @@ def test_the_derived_cells_are_generated_not_hand_edited():
 
 def test_every_row_appears_once_with_expected_counts():
     rows = _rows()
-    assert len(rows) == 14160
+    assert len(rows) == 13908
     # One row per (id, event): the id's event claim is part of its key now, and the
     # D179 This-way mirrors (f38_any vs f40_any) separate cleanly on it.
     id_keys = [(r["heister"], r["bank"], r["stream_id"], r["event_ids"]) for r in rows
@@ -97,7 +97,7 @@ def test_states_and_routes_are_closed_and_consistent():
     assert {r["state"] for r in rows} <= VALID_STATES
     counts = Counter(r["state"] for r in rows)
     assert counts.most_common() == [
-        ("shipped (.stream)", 6331),
+        ("shipped (.stream)", 6079),
         ("shipped (BeardLib)", 3438),
         ("reference bank (no pack)", 1616),
         ("shipped (.stream, mission bank)", 808),
@@ -172,7 +172,7 @@ def test_source_names_the_one_file_the_row_comes_from():
             assert archive.endswith(".7z") and member.endswith(".english.wav"), source
     assert by_heister == {"Hoxton": 342, "Rust": 4}
     assert sum(1 for r in rows
-               if source_of(r, dirs.get(r["heister"], "")).startswith("references/voice/")) == 11320
+               if source_of(r, dirs.get(r["heister"], "")).startswith("references/voice/")) == 11068
 
 
 def test_a_reader_lands_on_the_right_row_for_each_heister():

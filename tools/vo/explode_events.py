@@ -17,7 +17,11 @@ pipe-joined `event_ids` cell naming every event the row answers. After it:
   take naming rule and the pool intent — plus §7, the second pass's `pack_line`
   pool-part corrections (94 pre-split rows → 133 after the explode): `Изда жирному!`→`Пизда жирному!` in `geralt_kill_dozer`,
   the `geralt_cop_kneel` take dropped from `geralt_cop_hands`, and the two missing
-  `geralt_civ_down` take texts added back).
+  `geralt_civ_down` take texts added back)
+  §8, the third pass's 18 retargets borrowed from the parallel audit branch:
+  12 name-call ids off the 23-event attention blanket onto their `f13X|f21X`
+  pairs, 3 generic help lines onto the `f11*` family, 2 Bonnie name-calls onto
+  `f13q|f21q`, and id `51911402`'s en "Bye bye, Wolf!" → "Bye bye, wall!").
 
 The pass is deterministic and re-runnable against its input copy: it never reads the
 file it writes.
@@ -59,6 +63,37 @@ _CIV_DOWN_FULL = (
     "Морды в пол! Живо! | Живо на землю, блять!"
 )
 
+#: §8 — name-call / help-up claims retargeted by the parallel audit branch's sweep
+#: (branch arena/276b43d6): these ids are absent from every shipped bank's play graph,
+#: so the evidence is the convention the 154/162 in-bank name-call ids follow — a
+#: name-call line answers its own `f13X_sin|f21X_sin` pair, a generic help line answers
+#: the `f11*` help-up family. The old 23-event generic-attention blanket played them at
+#: every attention/follow moment.
+_NAME_CALL_FIX: dict[str, str] = {
+    # Clover name-calls -> the Clover pair (n)
+    "134804651": "f13n_sin|f21n_sin", "14333153": "f13n_sin|f21n_sin",
+    "203141979": "f13n_sin|f21n_sin", "436663540": "f13n_sin|f21n_sin",
+    "446036735": "f13n_sin|f21n_sin", "58172029": "f13n_sin|f21n_sin",
+    "61754072": "f13n_sin|f21n_sin",
+    # Wick name-calls -> the Wick pair (m)
+    "5412565": "f13m_sin|f21m_sin", "89007072": "f13m_sin|f21m_sin",
+    "147570009": "f13m_sin|f21m_sin", "185650650": "f13m_sin|f21m_sin",
+    "244955231": "f13m_sin|f21m_sin",
+}
+#: the generic help-up ids: the whole `f11*` family (both name-call singles and the
+#: `f11e_plu` plural), replacing the generic-attention blanket.
+_HELP_UP_FIX: dict[str, str] = {
+    sid: "f11a_sin|f11aa_sin|f11ab_sin|f11ac_sin|f11b_sin|f11c_sin|f11d_sin|"
+         "f11e_plu|f11l_sin|f11m_sin|f11n_sin|f11o_sin|f11p_sin|f11q_sin|"
+         "f11r_sin|f11s_sin|f11t_sin|f11u_sin|f11v_sin|f11w_sin|f11x_sin|"
+         "f11y_sin|f11z_sin"
+    for sid in ("34870438", "52731947", "75264500")
+}
+#: char_rust Bonnie name-calls sat on the f41+whistling attention pair; the text
+#: convention puts them on the Bonnie pair (q).
+_BONNIE_FIX: dict[str, str] = {"181521952": "f13q_sin|f21q_sin",
+                               "394493997": "f13q_sin|f21q_sin"}
+
 
 def events_of(row: dict[str, str]) -> list[str]:
     """The row's event claims, deduplicated in cell order."""
@@ -77,7 +112,7 @@ def spec_of(row: dict[str, str]) -> tuple[str, str, str]:
 
 def apply_audit_fixes(rows: list[dict[str, str]]) -> dict[str, int]:
     """MISTAKEN_MAPPINGS.md §1/§2/§3/§7 — the confirmed mistakes, in place."""
-    hits = {"§1": 0, "§2": 0, "§3A": 0, "§3B": 0, "§7": 0}
+    hits = {"§1": 0, "§2": 0, "§3A": 0, "§3B": 0, "§7": 0, "§8": 0}
     for row in rows:
         if (row.get("heister") == "Hoxton" and row.get("kind") == "id"
                 and row.get("stream_id") == "112561212"):
@@ -115,7 +150,22 @@ def apply_audit_fixes(rows: list[dict[str, str]]) -> dict[str, int]:
             # The pool ships six takes; the join listed only four.
             row["pack_line"] = _CIV_DOWN_FULL
             hits["§7"] += 1
-    want = {"§1": 1, "§2": 1, "§3A": 106, "§3B": 7, "§7": 94}
+        # §8 — bank-absent name-call/help-up ids: blanket claims -> the convention pair.
+        sid8 = row.get("stream_id") or ""
+        if row.get("kind") == "id" and sid8 in _NAME_CALL_FIX:
+            row["event_ids"] = _NAME_CALL_FIX[sid8]
+            hits["§8"] += 1
+        if row.get("kind") == "id" and sid8 in _HELP_UP_FIX:
+            row["event_ids"] = _HELP_UP_FIX[sid8]
+            hits["§8"] += 1
+        if row.get("kind") == "id" and sid8 in _BONNIE_FIX:
+            row["event_ids"] = _BONNIE_FIX[sid8]
+            hits["§8"] += 1
+        if sid8 == "51911402" and row.get("en") == "Bye bye, Wolf!":
+            # the community sheet reads "Byebye wall!" and the cut is "Wall is breached."
+            row["en"] = "Bye bye, wall!"
+            hits["§8"] += 1
+    want = {"§1": 1, "§2": 1, "§3A": 106, "§3B": 7, "§7": 94, "§8": 18}
     if hits != want:
         raise SystemExit(f"audit fix counts drifted: got {hits}, want {want}")
     return hits
