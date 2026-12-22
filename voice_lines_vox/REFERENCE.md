@@ -324,8 +324,8 @@ hash of a string and the banks hold it as a Wwise `Event`; a `stream_id` is the 
 `Sound` object, not a Wwise object id, and it names `<bank>/<id>.stream`. The join is therefore the
 bank's own graph — `Event → action → Play target → DirectParentID chain → Sound → source id` — and
 `python3 tools/vo/trace_events.py` walks it: `--check` compares the walk with this table's
-`event_ids` and pins the totals (`regular_vox` 2,229 confirmed / 0 unconfirmed / 211 ids with no
-Sound in the bank; `robbers_mission_gen` 894 / 0 / 45; 1,075 claimed pairs live in banks the
+`event_ids` and pins the totals (`regular_vox` 2,229 confirmed / 0 unconfirmed / 224 ids with no
+Sound in the bank; `robbers_mission_gen` 1,377 / 0 / 125; 1,087 claimed pairs live in banks the
 archive does not carry (`char_rust`, `char_sydney`) and cannot be traced), and `--disagreements` prints every pair the banks do not confirm —
 the tool reports; it never rewrites a cell.
 

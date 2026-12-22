@@ -59,7 +59,7 @@ def test_every_cited_event_exists_in_a_shipped_bank(shipped_ids):
     cited = wwise.cited_events(_rows())
     missing = wwise.missing_events(cited, shipped_ids)
     assert not missing, sorted(missing)
-    assert len(cited) == 278  # D179 dropped the slot-only associations; the table cleared two names no bank holds
+    assert len(cited) == 279  # D179 dropped the slot-only associations; the table cleared two names no bank holds; §10 added p04
 
 
 def test_the_retired_plural_events_are_gone(shipped_ids):

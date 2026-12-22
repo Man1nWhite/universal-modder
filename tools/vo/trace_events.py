@@ -199,7 +199,7 @@ def claims() -> dict[tuple[str, int], set[str]]:
 #: decisions, so the numbers are pinned rather than "fixed" silently.
 BASELINE = {
     "regular_vox": (2229, 0, 224),
-    "robbers_mission_gen": (894, 0, 125),
+    "robbers_mission_gen": (1377, 0, 125),
 }
 
 

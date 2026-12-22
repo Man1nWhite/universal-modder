@@ -1,310 +1,310 @@
 heister,kind,bank,stream_id,en,pack_line,cut_line,community_line,clip_text,whisper_transcript,state,event_ids,intent_gloss,prefix,group_id,take_index,ref,source_file,t_start,t_end,avg_logprob,no_speech_prob,audio_duration_s
-Clover,id,robbers_mission_gen,984077,"Computer done, thank fuck.",,,"Computer, done, thank fuck",,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.794
-Clover,id,robbers_mission_gen,2542655,They're there.,,,They're there,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.816
-Clover,id,robbers_mission_gen,2618065,They're climbing up on the outside.,,,They're climbing up on the outside,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.695
-Clover,id,robbers_mission_gen,7435370,"Bastards are licking their wounds, back to the task.",,,"Bastards are licking their wounds, back to the task",,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.680
-Clover,id,robbers_mission_gen,7814114,It's finished!,,,Its finished,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.012
-Clover,id,robbers_mission_gen,8643428,"We're doing great, keep it up!",,,We're doing great keep it up,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.572
-Clover,id,robbers_mission_gen,10748783,It's over there.,,,Its over there,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.930
-Clover,id,robbers_mission_gen,10854415,I found the keycard.,,,I've found the keycard,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.052
-Clover,id,robbers_mission_gen,12858760,Mind that turret gang!,,,"Mind that turret, gang",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.279
-Clover,id,robbers_mission_gen,13484245,They're crawling in the vent!,,,They're crawling in the vents,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.125
-Clover,id,robbers_mission_gen,15488488,On it!,,,On it,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.554
-Clover,id,robbers_mission_gen,19479919,We're in.,,,We're in,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.546
-Clover,id,robbers_mission_gen,21349270,Get this fucking door open.,,,Get this focking door open,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.403
-Clover,id,robbers_mission_gen,22267504,"Alright alright, get back to work.",,,"Alright alright, get back to work",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.837
-Clover,id,robbers_mission_gen,22788702,Find that bastard!,,,Find that bastard,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.238
-Clover,id,robbers_mission_gen,23664044,Consider it done.,,,Consider it done,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.768
-Clover,id,robbers_mission_gen,23768400,We got the lot!,,,We got the lot,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.116
-Clover,id,robbers_mission_gen,27257467,"Payday, pay fucking bastard day!",,,"PAYDAY, pay fucking bastard day",,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.232
-Clover,id,robbers_mission_gen,29283599,"Let's have a kailey, people.",,,Let's have a caly people!,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.801
-Clover,id,robbers_mission_gen,31025691,Don't slow down! Next!,,,"Don't slow down, next.",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.833
-Clover,id,robbers_mission_gen,32587244,"Aw, what a fucking shambles.",,,<sigh> What a fucking shambled,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.430
-Clover,id,robbers_mission_gen,33959751,"Come on, sit down.",,,"Come on, sit down",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.164
-Clover,id,robbers_mission_gen,34777366,Keep looking.,,,Keep looking,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.924
-Clover,id,robbers_mission_gen,36096794,"Ha ha, get on the dance floor, lads, they're playing my song.",,,"Haha get on the dancefloor lads, they're playing my song!",,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.785
-Clover,id,robbers_mission_gen,39533804,"Oh, look at all that, making me all buttery.",,,"Hoho look at all that, making me all buttery",,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.630
-Clover,id,robbers_mission_gen,40900970,Let's open this fucking door up.,,,Lets open this fecking door up,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.563
-Clover,id,robbers_mission_gen,41003304,YES! FUCKING YES!,,,"Yes, fucking YES",,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.428
+Clover,id,robbers_mission_gen,984077,"Computer done, thank fuck.",,,"Computer, done, thank fuck",,,reference bank (no pack),v24,v24: The Computer is done,,,,Clover.7z,,,,,,2.794
+Clover,id,robbers_mission_gen,2542655,They're there.,,,They're there,,,reference bank (no pack),v31,v31: There they are,,,,Clover.7z,,,,,,0.816
+Clover,id,robbers_mission_gen,2618065,They're climbing up on the outside.,,,They're climbing up on the outside,,,reference bank (no pack),p40,p40: They're Climbing up on the outside,,,,Clover.7z,,,,,,1.695
+Clover,id,robbers_mission_gen,7435370,"Bastards are licking their wounds, back to the task.",,,"Bastards are licking their wounds, back to the task",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,2.680
+Clover,id,robbers_mission_gen,7814114,It's finished!,,,Its finished,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Clover.7z,,,,,,1.012
+Clover,id,robbers_mission_gen,8643428,"We're doing great, keep it up!",,,We're doing great keep it up,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.572
+Clover,id,robbers_mission_gen,10748783,It's over there.,,,Its over there,,,reference bank (no pack),v32,v32: There it is,,,,Clover.7z,,,,,,0.930
+Clover,id,robbers_mission_gen,10854415,I found the keycard.,,,I've found the keycard,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Clover.7z,,,,,,1.052
+Clover,id,robbers_mission_gen,12858760,Mind that turret gang!,,,"Mind that turret, gang",,,reference bank (no pack),v45,"v45: Oh no a turret, Aw shit they brought a turret",,,,Clover.7z,,,,,,1.279
+Clover,id,robbers_mission_gen,13484245,They're crawling in the vent!,,,They're crawling in the vents,,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Clover.7z,,,,,,1.125
+Clover,id,robbers_mission_gen,15488488,On it!,,,On it,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.554
+Clover,id,robbers_mission_gen,19479919,We're in.,,,We're in,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.546
+Clover,id,robbers_mission_gen,21349270,Get this fucking door open.,,,Get this focking door open,,,reference bank (no pack),v15,v15: Get this Motherfucking door open,,,,Clover.7z,,,,,,1.403
+Clover,id,robbers_mission_gen,22267504,"Alright alright, get back to work.",,,"Alright alright, get back to work",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,1.837
+Clover,id,robbers_mission_gen,22788702,Find that bastard!,,,Find that bastard,,,reference bank (no pack),v41,v41: C'mon find him,,,,Clover.7z,,,,,,1.238
+Clover,id,robbers_mission_gen,23664044,Consider it done.,,,Consider it done,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.768
+Clover,id,robbers_mission_gen,23768400,We got the lot!,,,We got the lot,,,reference bank (no pack),v22,v22: We got all of it,,,,Clover.7z,,,,,,1.116
+Clover,id,robbers_mission_gen,27257467,"Payday, pay fucking bastard day!",,,"PAYDAY, pay fucking bastard day",,,reference bank (no pack),v21,v21: Its P A Y D A Y,,,,Clover.7z,,,,,,3.232
+Clover,id,robbers_mission_gen,29283599,"Let's have a kailey, people.",,,Let's have a caly people!,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.801
+Clover,id,robbers_mission_gen,31025691,Don't slow down! Next!,,,"Don't slow down, next.",,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.833
+Clover,id,robbers_mission_gen,32587244,"Aw, what a fucking shambles.",,,<sigh> What a fucking shambled,,,reference bank (no pack),v36,v36: Fuck! Now what?,,,,Clover.7z,,,,,,2.430
+Clover,id,robbers_mission_gen,33959751,"Come on, sit down.",,,"Come on, sit down",,,reference bank (no pack),v58,v58: SIT (Telling Taxman to get in the chair),,,,Clover.7z,,,,,,1.164
+Clover,id,robbers_mission_gen,34777366,Keep looking.,,,Keep looking,,,reference bank (no pack),v44,v44: Keep looking,,,,Clover.7z,,,,,,0.924
+Clover,id,robbers_mission_gen,36096794,"Ha ha, get on the dance floor, lads, they're playing my song.",,,"Haha get on the dancefloor lads, they're playing my song!",,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,3.785
+Clover,id,robbers_mission_gen,39533804,"Oh, look at all that, making me all buttery.",,,"Hoho look at all that, making me all buttery",,,reference bank (no pack),v21,v21: Its P A Y D A Y,,,,Clover.7z,,,,,,3.630
+Clover,id,robbers_mission_gen,40900970,Let's open this fucking door up.,,,Lets open this fecking door up,,,reference bank (no pack),v15,v15: Get this Motherfucking door open,,,,Clover.7z,,,,,,1.563
+Clover,id,robbers_mission_gen,41003304,YES! FUCKING YES!,,,"Yes, fucking YES",,,reference bank (no pack),v46,v46: YES (Excited),,,,Clover.7z,,,,,,2.428
 Clover,id,robbers_mission_gen,41349559,Computer has finally fucking finished.,,,Computer has finally fucking finished,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.428
-Clover,id,robbers_mission_gen,41667154,"Right, back to work.",,,"Right, back to work!",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.826
-Clover,id,robbers_mission_gen,41826661,We got it.,,,We got it,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.738
-Clover,id,robbers_mission_gen,41988566,FUCKING YEAH!,,,FUCKING YEAH,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.425
-Clover,id,robbers_mission_gen,43942360,They're coming through the wall.,,,They're coming through the wall,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.091
-Clover,id,robbers_mission_gen,45248921,"Tired to fuck, lads.",,,"Time to fuck, lads!",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.380
-Clover,id,robbers_mission_gen,46750186,"Finally fucking done, come on!",,,Finally fokin done come on,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.088
-Clover,id,robbers_mission_gen,50153542,Here's one!,,,Heres one,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.820
-Clover,id,robbers_mission_gen,51478909,"Alright, I see the mark.",,,Alright I see the mark,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.427
-Clover,id,robbers_mission_gen,51784426,Computer has finally fucking finished.,,,Computer's finally fucking finished,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.428
-Clover,id,robbers_mission_gen,54390839,Come on then!,,,Come on then!,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.859
-Clover,id,robbers_mission_gen,55751618,Where's that bald sack of a manager?,,,Where's that ballsack of a manager,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.280
-Clover,id,robbers_mission_gen,55826860,Mark insight!,,,Mark in sight,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.988
-Clover,id,robbers_mission_gen,56468595,That fucking side bag is stealing our loot!,,,That fucking shitebag is stealing our loot!,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.599
-Clover,id,robbers_mission_gen,58002812,It's secured!,,,It's secured,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.758
-Clover,id,robbers_mission_gen,58657596,Here it comes.,,,Here it comes,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.435
-Clover,id,robbers_mission_gen,61493965,Sit the fuck down!,,,Sit the fuck down,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.316
-Clover,id,robbers_mission_gen,61773173,Bunch of Markey pricks!,,,Bunch of murky pricks,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.810
-Clover,id,robbers_mission_gen,62060943,"Bastards are licking their wounds. Back to the task, everyone.",,,"Bastards are licking their wounds, back to the task everyone!",,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.487
-Clover,id,robbers_mission_gen,63784460,It's here.,,,Its here,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.617
-Clover,id,robbers_mission_gen,66886243,Let's get it cracked open.,,,Lets get it cracked open,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.308
+Clover,id,robbers_mission_gen,41667154,"Right, back to work.",,,"Right, back to work!",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,1.826
+Clover,id,robbers_mission_gen,41826661,We got it.,,,We got it,,,reference bank (no pack),v20,"v20: It's here, It has Arrived",,,,Clover.7z,,,,,,0.738
+Clover,id,robbers_mission_gen,41988566,FUCKING YEAH!,,,FUCKING YEAH,,,reference bank (no pack),v55,v55: Skydive Hype,,,,Clover.7z,,,,,,1.425
+Clover,id,robbers_mission_gen,43942360,They're coming through the wall.,,,They're coming through the wall,,,reference bank (no pack),p36,p36: They're coming through the wall panel,,,,Clover.7z,,,,,,1.091
+Clover,id,robbers_mission_gen,45248921,"Tired to fuck, lads.",,,"Time to fuck, lads!",,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.380
+Clover,id,robbers_mission_gen,46750186,"Finally fucking done, come on!",,,Finally fokin done come on,,,reference bank (no pack),v25,v25: It's done lets move on,,,,Clover.7z,,,,,,2.088
+Clover,id,robbers_mission_gen,50153542,Here's one!,,,Heres one,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,0.820
+Clover,id,robbers_mission_gen,51478909,"Alright, I see the mark.",,,Alright I see the mark,,,reference bank (no pack),v28,v28: Spotted the mark,,,,Clover.7z,,,,,,1.427
+Clover,id,robbers_mission_gen,51784426,Computer has finally fucking finished.,,,Computer's finally fucking finished,,,reference bank (no pack),v24,v24: The Computer is done,,,,Clover.7z,,,,,,2.428
+Clover,id,robbers_mission_gen,54390839,Come on then!,,,Come on then!,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,0.859
+Clover,id,robbers_mission_gen,55751618,Where's that bald sack of a manager?,,,Where's that ballsack of a manager,,,reference bank (no pack),v33,v33: Where's the manager!?,,,,Clover.7z,,,,,,2.280
+Clover,id,robbers_mission_gen,55826860,Mark insight!,,,Mark in sight,,,reference bank (no pack),v28,v28: Spotted the mark,,,,Clover.7z,,,,,,0.988
+Clover,id,robbers_mission_gen,56468595,That fucking side bag is stealing our loot!,,,That fucking shitebag is stealing our loot!,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,2.599
+Clover,id,robbers_mission_gen,58002812,It's secured!,,,It's secured,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,0.758
+Clover,id,robbers_mission_gen,58657596,Here it comes.,,,Here it comes,,,reference bank (no pack),v19,v19: Here it comes,,,,Clover.7z,,,,,,1.435
+Clover,id,robbers_mission_gen,61493965,Sit the fuck down!,,,Sit the fuck down,,,reference bank (no pack),v58,v58: SIT (Telling Taxman to get in the chair),,,,Clover.7z,,,,,,1.316
+Clover,id,robbers_mission_gen,61773173,Bunch of Markey pricks!,,,Bunch of murky pricks,,,reference bank (no pack),v50,v50: Murkies!,,,,Clover.7z,,,,,,1.810
+Clover,id,robbers_mission_gen,62060943,"Bastards are licking their wounds. Back to the task, everyone.",,,"Bastards are licking their wounds, back to the task everyone!",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,3.487
+Clover,id,robbers_mission_gen,63784460,It's here.,,,Its here,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,0.617
+Clover,id,robbers_mission_gen,66886243,Let's get it cracked open.,,,Lets get it cracked open,,,reference bank (no pack),v16,v16: Let's open this door,,,,Clover.7z,,,,,,1.308
 Clover,id,robbers_mission_gen,67409904,Here it comes.,,,Here it comes,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.435
-Clover,id,robbers_mission_gen,67615634,Will do!,,,Will do,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.730
-Clover,id,robbers_mission_gen,69136068,"Fuck me, that was loud.",,,Fuck me that was loud,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.030
-Clover,id,robbers_mission_gen,70840208,"Come on then, you fucking bastards.",,,Come on then you fucking bastards,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.059
-Clover,id,robbers_mission_gen,72175999,Have we bollocks? Grab the lot.,,,Have we bollocks grabbed the lot,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.013
-Clover,id,robbers_mission_gen,72455094,"Tired to fuck, lads.",,,Time to fuck lads,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.399
-Clover,id,robbers_mission_gen,73207574,Got one.,,,Got one,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.663
-Clover,id,robbers_mission_gen,75799291,"Come on then, you fucking bastards.",,,Come on then you fucking bastards,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.065
-Clover,id,robbers_mission_gen,76423818,You handle it for now.,,,You handle it for now,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.987
-Clover,id,robbers_mission_gen,76742872,We're through.,,,We're through,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.692
-Clover,id,robbers_mission_gen,81537449,"Shit, it's a fucking turret.",,,Shite its a fucking turret,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.164
-Clover,id,robbers_mission_gen,81870945,"Get me on the late show, I got a great story to tell!",,,Get me on the late show I got a great story to tell,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.638
-Clover,id,robbers_mission_gen,83662900,It's here!,,,Its here,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.927
-Clover,id,robbers_mission_gen,84902763,Stuck! Fuck!,,,"Stuck, fuck",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.554
-Clover,id,robbers_mission_gen,86795703,They're coming up through the ground!,,,They're coming up through the ground,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.374
-Clover,id,robbers_mission_gen,87311280,"Okay, listen up here friends, this is a robbery, we're not here to hurt anyone, we're only after the bank's money, not yours, the government insures your money, okay, you're not gonna lose a dime, think you're family and friends, they want you to come home, just stay quiet and stay down and you'll be just fine.",,,FWB heat speech,,,reference bank (no pack),,,,,,Clover.7z,,,,,,19.646
-Clover,id,robbers_mission_gen,88362990,Got the keycard!,,,Got the keycard,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.919
-Clover,id,robbers_mission_gen,89497667,"Keep going lads, next objective.",,,"Keep going lads, next objective",,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.657
-Clover,id,robbers_mission_gen,89706456,"Okay, back to the job lads.",,,"Ok, back to the job lads",,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.292
-Clover,id,robbers_mission_gen,92335975,Let's have a kelly people!,,,Lets have a (?) people,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.804
-Clover,id,robbers_mission_gen,92604587,They're climbing in from outside.,,,They're climbing in from outside,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.515
-Clover,id,robbers_mission_gen,94391077,They're coming through the panels above!,,,They're coming through the panels above,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.618
-Clover,id,robbers_mission_gen,95724184,They're coming up the facade.,,,They're coming up the facade,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.425
-Clover,id,robbers_mission_gen,98259585,Here it is!,,,Here it is,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.695
-Clover,id,robbers_mission_gen,98375774,"Come on, grab a bag, you shite.",,,Come on grab a bag you shites,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.260
-Clover,id,robbers_mission_gen,105737798,Watch that turret!,,,Watch that turret,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.157
-Clover,id,robbers_mission_gen,107016523,"Come on you bastards, back to work.",,,Come on you bastards back to work,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.020
-Clover,id,robbers_mission_gen,107436378,This is gonna blow!,,,This is gonna blow,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.116
-Clover,id,robbers_mission_gen,107675725,Found a keycard!,,,Found the keycard,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.084
-Clover,id,robbers_mission_gen,107936322,All too easy.,,,All too easy,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.485
-Clover,id,robbers_mission_gen,108724544,I hear ya.,,,I hear ya,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.695
-Clover,id,robbers_mission_gen,110046264,"Okay, they're regrouping, so let's get back to work.",,,Ok they're regrouping so lets get back to work,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.740
-Clover,id,robbers_mission_gen,110749395,I'll be here.,,,I'll be here,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.668
-Clover,id,robbers_mission_gen,111249069,Got one.,,,Got one,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.640
-Clover,id,robbers_mission_gen,118703791,"Those crafty bastards, stop them!",,,Those crafty bastards stop them,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.752
-Clover,id,robbers_mission_gen,121719874,They're coming in from outside.,,,They're coming in from outside,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.241
-Clover,id,robbers_mission_gen,122248416,"Okay, get back to work.",,,Ok get back to work,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.312
-Clover,id,robbers_mission_gen,128054717,"Right! Get your steel out, lads!",,,"Right, get your steel out lads",,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.974
-Clover,id,robbers_mission_gen,134813528,Let's find him.,,,Lets find him,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.834
-Clover,id,robbers_mission_gen,139138180,Bollocks to the silent side anyway.,,,Bollocks to the silent shite anyway,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.898
-Clover,id,robbers_mission_gen,144627998,"The others turn it up to 11 coppers, but I'm your number 13.",,,The others turn it up to 11 coppers but I'm your number 13,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.984
-Clover,id,robbers_mission_gen,144808071,They're coming down the walls.,,,They're coming down the walls,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.348
-Clover,id,robbers_mission_gen,146465649,"What were we doing again? Ah, I remember.",,,"What were we doing again?... Ahh, I remember",,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.621
-Clover,id,robbers_mission_gen,146635287,That fucking cop's taking our loot!,,,That fucking cop's taking our loot,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.419
-Clover,id,robbers_mission_gen,151270691,Fucking decimate these fuckers!,,,Fucking decimate these fuckers,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.190
-Clover,id,robbers_mission_gen,156672563,I got the keycard.,,,I got the keycard,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.922
-Clover,id,robbers_mission_gen,156702996,Search the place.,,,Search the place,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.988
-Clover,id,robbers_mission_gen,159304800,They're coming up through the floor.,,,They're coming up through the floor,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.271
-Clover,id,robbers_mission_gen,162624301,They're coming down the sides.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.353
-Clover,id,robbers_mission_gen,169353615,Here's another.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.855
-Clover,id,robbers_mission_gen,173283267,YAAAHHHHH!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.436
-Clover,id,robbers_mission_gen,174062179,On it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.488
-Clover,id,robbers_mission_gen,175460328,Ha! Found a little shite!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.943
-Clover,id,robbers_mission_gen,177804249,"It's here, it's here.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.189
-Clover,id,robbers_mission_gen,179721608,"Hey, got a crowbar.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.292
-Clover,id,robbers_mission_gen,180037354,"Fuck me, a turret!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.243
-Clover,id,robbers_mission_gen,181526091,She's there!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.866
-Clover,id,robbers_mission_gen,187379951,Guys! The Phelps are taking our loot!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.467
-Clover,id,robbers_mission_gen,188135428,"Keep moving lads, next!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.731
-Clover,id,robbers_mission_gen,195271793,One more!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.771
+Clover,id,robbers_mission_gen,67615634,Will do!,,,Will do,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.730
+Clover,id,robbers_mission_gen,69136068,"Fuck me, that was loud.",,,Fuck me that was loud,,,reference bank (no pack),v54,v54: God DAMN that was loud,,,,Clover.7z,,,,,,2.030
+Clover,id,robbers_mission_gen,70840208,"Come on then, you fucking bastards.",,,Come on then you fucking bastards,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,2.059
+Clover,id,robbers_mission_gen,72175999,Have we bollocks? Grab the lot.,,,Have we bollocks grabbed the lot,,,reference bank (no pack),v48,v48: Nah get all of it,,,,Clover.7z,,,,,,2.013
+Clover,id,robbers_mission_gen,72455094,"Tired to fuck, lads.",,,Time to fuck lads,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,1.399
+Clover,id,robbers_mission_gen,73207574,Got one.,,,Got one,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Clover.7z,,,,,,0.663
+Clover,id,robbers_mission_gen,75799291,"Come on then, you fucking bastards.",,,Come on then you fucking bastards,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,2.065
+Clover,id,robbers_mission_gen,76423818,You handle it for now.,,,You handle it for now,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,0.987
+Clover,id,robbers_mission_gen,76742872,We're through.,,,We're through,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.692
+Clover,id,robbers_mission_gen,81537449,"Shit, it's a fucking turret.",,,Shite its a fucking turret,,,reference bank (no pack),v45,"v45: Oh no a turret, Aw shit they brought a turret",,,,Clover.7z,,,,,,2.164
+Clover,id,robbers_mission_gen,81870945,"Get me on the late show, I got a great story to tell!",,,Get me on the late show I got a great story to tell,,,reference bank (no pack),v46,v46: YES (Excited),,,,Clover.7z,,,,,,3.638
+Clover,id,robbers_mission_gen,83662900,It's here!,,,Its here,,,reference bank (no pack),v20,"v20: It's here, It has Arrived",,,,Clover.7z,,,,,,0.927
+Clover,id,robbers_mission_gen,84902763,Stuck! Fuck!,,,"Stuck, fuck",,,reference bank (no pack),v52,v52: Shit it's stuck,,,,Clover.7z,,,,,,1.554
+Clover,id,robbers_mission_gen,86795703,They're coming up through the ground!,,,They're coming up through the ground,,,reference bank (no pack),p37,p37: They're coming from the floors,,,,Clover.7z,,,,,,1.374
+Clover,id,robbers_mission_gen,87311280,"Okay, listen up here friends, this is a robbery, we're not here to hurt anyone, we're only after the bank's money, not yours, the government insures your money, okay, you're not gonna lose a dime, think you're family and friends, they want you to come home, just stay quiet and stay down and you'll be just fine.",,,FWB heat speech,,,reference bank (no pack),v34,v34: LISTEN UP THIS IS A ROBBERY (Heat Speech),,,,Clover.7z,,,,,,19.646
+Clover,id,robbers_mission_gen,88362990,Got the keycard!,,,Got the keycard,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Clover.7z,,,,,,0.919
+Clover,id,robbers_mission_gen,89497667,"Keep going lads, next objective.",,,"Keep going lads, next objective",,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,2.657
+Clover,id,robbers_mission_gen,89706456,"Okay, back to the job lads.",,,"Ok, back to the job lads",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,2.292
+Clover,id,robbers_mission_gen,92335975,Let's have a kelly people!,,,Lets have a (?) people,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,1.804
+Clover,id,robbers_mission_gen,92604587,They're climbing in from outside.,,,They're climbing in from outside,,,reference bank (no pack),p38,p38: They're coming from outside,,,,Clover.7z,,,,,,1.515
+Clover,id,robbers_mission_gen,94391077,They're coming through the panels above!,,,They're coming through the panels above,,,reference bank (no pack),p33,p33: They're coming in through the Skylights,,,,Clover.7z,,,,,,1.618
+Clover,id,robbers_mission_gen,95724184,They're coming up the facade.,,,They're coming up the facade,,,reference bank (no pack),p40,p40: They're Climbing up on the outside,,,,Clover.7z,,,,,,1.425
+Clover,id,robbers_mission_gen,98259585,Here it is!,,,Here it is,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,0.695
+Clover,id,robbers_mission_gen,98375774,"Come on, grab a bag, you shite.",,,Come on grab a bag you shites,,,reference bank (no pack),v51,v51: Let's get this loot moving,,,,Clover.7z,,,,,,2.260
+Clover,id,robbers_mission_gen,105737798,Watch that turret!,,,Watch that turret,,,reference bank (no pack),v45,"v45: Oh no a turret, Aw shit they brought a turret",,,,Clover.7z,,,,,,1.157
+Clover,id,robbers_mission_gen,107016523,"Come on you bastards, back to work.",,,Come on you bastards back to work,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,2.020
+Clover,id,robbers_mission_gen,107436378,This is gonna blow!,,,This is gonna blow,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Clover.7z,,,,,,1.116
+Clover,id,robbers_mission_gen,107675725,Found a keycard!,,,Found the keycard,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Clover.7z,,,,,,1.084
+Clover,id,robbers_mission_gen,107936322,All too easy.,,,All too easy,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Clover.7z,,,,,,1.485
+Clover,id,robbers_mission_gen,108724544,I hear ya.,,,I hear ya,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.695
+Clover,id,robbers_mission_gen,110046264,"Okay, they're regrouping, so let's get back to work.",,,Ok they're regrouping so lets get back to work,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,2.740
+Clover,id,robbers_mission_gen,110749395,I'll be here.,,,I'll be here,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,0.668
+Clover,id,robbers_mission_gen,111249069,Got one.,,,Got one,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Clover.7z,,,,,,0.640
+Clover,id,robbers_mission_gen,118703791,"Those crafty bastards, stop them!",,,Those crafty bastards stop them,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,1.752
+Clover,id,robbers_mission_gen,121719874,They're coming in from outside.,,,They're coming in from outside,,,reference bank (no pack),p38,p38: They're coming from outside,,,,Clover.7z,,,,,,1.241
+Clover,id,robbers_mission_gen,122248416,"Okay, get back to work.",,,Ok get back to work,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,1.312
+Clover,id,robbers_mission_gen,128054717,"Right! Get your steel out, lads!",,,"Right, get your steel out lads",,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.974
+Clover,id,robbers_mission_gen,134813528,Let's find him.,,,Lets find him,,,reference bank (no pack),v42,v42: C'mon find them,,,,Clover.7z,,,,,,0.834
+Clover,id,robbers_mission_gen,139138180,Bollocks to the silent side anyway.,,,Bollocks to the silent shite anyway,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.898
+Clover,id,robbers_mission_gen,144627998,"The others turn it up to 11 coppers, but I'm your number 13.",,,The others turn it up to 11 coppers but I'm your number 13,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,3.984
+Clover,id,robbers_mission_gen,144808071,They're coming down the walls.,,,They're coming down the walls,,,reference bank (no pack),p35,p35: They're coming down the sides (or walls),,,,Clover.7z,,,,,,1.348
+Clover,id,robbers_mission_gen,146465649,"What were we doing again? Ah, I remember.",,,"What were we doing again?... Ahh, I remember",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,3.621
+Clover,id,robbers_mission_gen,146635287,That fucking cop's taking our loot!,,,That fucking cop's taking our loot,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,2.419
+Clover,id,robbers_mission_gen,151270691,Fucking decimate these fuckers!,,,Fucking decimate these fuckers,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Clover.7z,,,,,,2.190
+Clover,id,robbers_mission_gen,156672563,I got the keycard.,,,I got the keycard,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Clover.7z,,,,,,0.922
+Clover,id,robbers_mission_gen,156702996,Search the place.,,,Search the place,,,reference bank (no pack),v38,v38: Search the place,,,,Clover.7z,,,,,,0.988
+Clover,id,robbers_mission_gen,159304800,They're coming up through the floor.,,,They're coming up through the floor,,,reference bank (no pack),p37,p37: They're coming from the floors,,,,Clover.7z,,,,,,1.271
+Clover,id,robbers_mission_gen,162624301,They're coming down the sides.,,,,,,reference bank (no pack),p35,p35: They're coming down the sides (or walls),,,,Clover.7z,,,,,,1.353
+Clover,id,robbers_mission_gen,169353615,Here's another.,,,,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,0.855
+Clover,id,robbers_mission_gen,173283267,YAAAHHHHH!,,,,,,reference bank (no pack),v55,v55: Skydive Hype,,,,Clover.7z,,,,,,1.436
+Clover,id,robbers_mission_gen,174062179,On it.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.488
+Clover,id,robbers_mission_gen,175460328,Ha! Found a little shite!,,,,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,1.943
+Clover,id,robbers_mission_gen,177804249,"It's here, it's here.",,,,,,reference bank (no pack),v20,"v20: It's here, It has Arrived",,,,Clover.7z,,,,,,1.189
+Clover,id,robbers_mission_gen,179721608,"Hey, got a crowbar.",,,,,,reference bank (no pack),v57,v57: Found Crowbar,,,,Clover.7z,,,,,,1.292
+Clover,id,robbers_mission_gen,180037354,"Fuck me, a turret!",,,,,,reference bank (no pack),v45,"v45: Oh no a turret, Aw shit they brought a turret",,,,Clover.7z,,,,,,1.243
+Clover,id,robbers_mission_gen,181526091,She's there!,,,,,,reference bank (no pack),v29,v29: There she is,,,,Clover.7z,,,,,,0.866
+Clover,id,robbers_mission_gen,187379951,Guys! The Phelps are taking our loot!,,,,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,2.467
+Clover,id,robbers_mission_gen,188135428,"Keep moving lads, next!",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.731
+Clover,id,robbers_mission_gen,195271793,One more!,,,,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,0.771
 Clover,id,robbers_mission_gen,195563668,"Fuck me, that was loud!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.030
 Clover,id,robbers_mission_gen,196307361,Stuck! Fuck!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.554
-Clover,id,robbers_mission_gen,197239303,Hiding.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.551
-Clover,id,robbers_mission_gen,199115130,SWAT shopper incoming!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.541
-Clover,id,robbers_mission_gen,200985270,Find her!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.898
-Clover,id,robbers_mission_gen,202397844,Plan A was a lot of shite anyway!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.911
-Clover,id,robbers_mission_gen,202854749,It's open.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.582
-Clover,id,robbers_mission_gen,204093405,"Keycards, fuckin' love them!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.964
-Clover,id,robbers_mission_gen,205531674,For Ireland!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.916
-Clover,id,robbers_mission_gen,206206451,"Find it, now!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.650
-Clover,id,robbers_mission_gen,211946421,Hurry up.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.545
-Clover,id,robbers_mission_gen,214045319,Just find the mark!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.252
-Clover,id,robbers_mission_gen,214736687,"Fuck me, Markies!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.694
-Clover,id,robbers_mission_gen,215301967,"Come on then, you bastards!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.521
+Clover,id,robbers_mission_gen,197239303,Hiding.,,,,,,reference bank (no pack),v56,v56: Hey (Counterfiet Greeting),,,,Clover.7z,,,,,,0.551
+Clover,id,robbers_mission_gen,199115130,SWAT shopper incoming!,,,,,,reference bank (no pack),p41,p41: Swat Helicopter inbound,,,,Clover.7z,,,,,,1.541
+Clover,id,robbers_mission_gen,200985270,Find her!,,,,,,reference bank (no pack),v40,v40: C'mon find her,,,,Clover.7z,,,,,,0.898
+Clover,id,robbers_mission_gen,202397844,Plan A was a lot of shite anyway!,,,,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.911
+Clover,id,robbers_mission_gen,202854749,It's open.,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.582
+Clover,id,robbers_mission_gen,204093405,"Keycards, fuckin' love them!",,,,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Clover.7z,,,,,,1.964
+Clover,id,robbers_mission_gen,205531674,For Ireland!,,,,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,0.916
+Clover,id,robbers_mission_gen,206206451,"Find it, now!",,,,,,reference bank (no pack),v43,v43: C'mon find it,,,,Clover.7z,,,,,,1.650
+Clover,id,robbers_mission_gen,211946421,Hurry up.,,,,,,reference bank (no pack),v56,v56: Hey (Counterfiet Greeting),,,,Clover.7z,,,,,,0.545
+Clover,id,robbers_mission_gen,214045319,Just find the mark!,,,,,,reference bank (no pack),v39,"v39: Find the mark, Find the target",,,,Clover.7z,,,,,,1.252
+Clover,id,robbers_mission_gen,214736687,"Fuck me, Markies!",,,,,,reference bank (no pack),v50,v50: Murkies!,,,,Clover.7z,,,,,,1.694
+Clover,id,robbers_mission_gen,215301967,"Come on then, you bastards!",,,,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,1.521
 Clover,id,robbers_mission_gen,215345257,Let's open this fucking door up.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.563
-Clover,id,robbers_mission_gen,217821459,"Right, where were we up to? Oh, I...",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.657
-Clover,id,robbers_mission_gen,218177576,There! Leg it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.194
-Clover,id,robbers_mission_gen,219159989,Got it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.421
-Clover,id,robbers_mission_gen,219992069,We're on it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.676
+Clover,id,robbers_mission_gen,217821459,"Right, where were we up to? Oh, I...",,,,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,3.657
+Clover,id,robbers_mission_gen,218177576,There! Leg it!,,,,,,reference bank (no pack),v26,"v26: There's our ride, There's our escape",,,,Clover.7z,,,,,,1.194
+Clover,id,robbers_mission_gen,219159989,Got it.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.421
+Clover,id,robbers_mission_gen,219992069,We're on it.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.676
 Clover,id,robbers_mission_gen,222823878,Let's get it cracked open.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.308
-Clover,id,robbers_mission_gen,222954621,We're through!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.805
-Clover,id,robbers_mission_gen,223503450,Fecating's here!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.473
-Clover,id,robbers_mission_gen,223654799,"Onward! Come on, lads!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.485
-Clover,id,robbers_mission_gen,224006008,Let's have a hooly!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.191
-Clover,id,robbers_mission_gen,224634132,Watch that turret!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.203
+Clover,id,robbers_mission_gen,222954621,We're through!,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.805
+Clover,id,robbers_mission_gen,223503450,Fecating's here!,,,,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,1.473
+Clover,id,robbers_mission_gen,223654799,"Onward! Come on, lads!",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.485
+Clover,id,robbers_mission_gen,224006008,Let's have a hooly!,,,,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.191
+Clover,id,robbers_mission_gen,224634132,Watch that turret!,,,,,,reference bank (no pack),v45,"v45: Oh no a turret, Aw shit they brought a turret",,,,Clover.7z,,,,,,1.203
 Clover,id,robbers_mission_gen,225556590,"Alright, I see the mark.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.427
-Clover,id,robbers_mission_gen,225715862,They're coming in from above!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.152
-Clover,id,robbers_mission_gen,231873419,"Jesus, what a stink!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.419
-Clover,id,robbers_mission_gen,232269557,Finally found one!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.845
-Clover,id,robbers_mission_gen,234135640,They're grabbing the bags! That's fucking out of order!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.618
-Clover,id,robbers_mission_gen,238231034,"Come on then, you bastards!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.505
-Clover,id,robbers_mission_gen,238679178,Ha! They're fucking grabbing our goodies!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.508
-Clover,id,robbers_mission_gen,241560039,Fucking ears are ringing!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.801
-Clover,id,robbers_mission_gen,242149895,Get him!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.533
-Clover,id,robbers_mission_gen,248402534,"Oh, long arm of the law is reaching for us.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.956
-Clover,id,robbers_mission_gen,254369340,"Ah, we're not, come on now!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.739
-Clover,id,robbers_mission_gen,256246912,We got it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.953
-Clover,id,robbers_mission_gen,257160944,Okay!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.848
-Clover,id,robbers_mission_gen,257504945,Glad I didn't have to pick that one in the middle of a fire fight.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.602
-Clover,id,robbers_mission_gen,260920072,For freedom!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.075
-Clover,id,robbers_mission_gen,263514516,I hear ya!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.794
-Clover,id,robbers_mission_gen,264035371,Found it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.855
-Clover,id,robbers_mission_gen,267774570,"Right, we're here to do a job.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.749
+Clover,id,robbers_mission_gen,225715862,They're coming in from above!,,,,,,reference bank (no pack),p34,p34: They're on the roof,,,,Clover.7z,,,,,,1.152
+Clover,id,robbers_mission_gen,231873419,"Jesus, what a stink!",,,,,,reference bank (no pack),v53,v53: This place smells bad,,,,Clover.7z,,,,,,2.419
+Clover,id,robbers_mission_gen,232269557,Finally found one!,,,,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Clover.7z,,,,,,1.845
+Clover,id,robbers_mission_gen,234135640,They're grabbing the bags! That's fucking out of order!,,,,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,2.618
+Clover,id,robbers_mission_gen,238231034,"Come on then, you bastards!",,,,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.505
+Clover,id,robbers_mission_gen,238679178,Ha! They're fucking grabbing our goodies!,,,,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,2.508
+Clover,id,robbers_mission_gen,241560039,Fucking ears are ringing!,,,,,,reference bank (no pack),v54,v54: God DAMN that was loud,,,,Clover.7z,,,,,,1.801
+Clover,id,robbers_mission_gen,242149895,Get him!,,,,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Clover.7z,,,,,,0.533
+Clover,id,robbers_mission_gen,248402534,"Oh, long arm of the law is reaching for us.",,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,2.956
+Clover,id,robbers_mission_gen,254369340,"Ah, we're not, come on now!",,,,,,reference bank (no pack),p04,p04: Hurry up and Freakin' Wait,,,,Clover.7z,,,,,,1.739
+Clover,id,robbers_mission_gen,256246912,We got it!,,,,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,0.953
+Clover,id,robbers_mission_gen,257160944,Okay!,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.848
+Clover,id,robbers_mission_gen,257504945,Glad I didn't have to pick that one in the middle of a fire fight.,,,,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Clover.7z,,,,,,2.602
+Clover,id,robbers_mission_gen,260920072,For freedom!,,,,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.075
+Clover,id,robbers_mission_gen,263514516,I hear ya!,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.794
+Clover,id,robbers_mission_gen,264035371,Found it.,,,,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,0.855
+Clover,id,robbers_mission_gen,267774570,"Right, we're here to do a job.",,,,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,1.749
 Clover,id,robbers_mission_gen,269574794,Another one down.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.238
-Clover,id,robbers_mission_gen,274578548,The police are here.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.218
-Clover,id,robbers_mission_gen,274927553,Package delivered!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.464
-Clover,id,robbers_mission_gen,276928109,Done.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.454
-Clover,id,robbers_mission_gen,280361059,"Hold on to your bollocks, lads!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.964
+Clover,id,robbers_mission_gen,274578548,The police are here.,,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,1.218
+Clover,id,robbers_mission_gen,274927553,Package delivered!,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,1.464
+Clover,id,robbers_mission_gen,276928109,Done.,,,,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Clover.7z,,,,,,0.454
+Clover,id,robbers_mission_gen,280361059,"Hold on to your bollocks, lads!",,,,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Clover.7z,,,,,,1.964
 Clover,id,robbers_mission_gen,281386027,Get this fucking door open.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.403
 Clover,id,robbers_mission_gen,287030149,Okay!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.848
-Clover,id,robbers_mission_gen,288267128,"Right, we're here to do a job. Back to it.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.502
-Clover,id,robbers_mission_gen,291388602,"Oh, come on!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.216
-Clover,id,robbers_mission_gen,291877690,Got enough?,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.862
-Clover,id,robbers_mission_gen,294900691,It's finished.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.829
+Clover,id,robbers_mission_gen,288267128,"Right, we're here to do a job. Back to it.",,,,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,2.502
+Clover,id,robbers_mission_gen,291388602,"Oh, come on!",,,,,,reference bank (no pack),p04,p04: Hurry up and Freakin' Wait,,,,Clover.7z,,,,,,1.216
+Clover,id,robbers_mission_gen,291877690,Got enough?,,,,,,reference bank (no pack),v47,v47: Is that enough?,,,,Clover.7z,,,,,,0.862
+Clover,id,robbers_mission_gen,294900691,It's finished.,,,,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Clover.7z,,,,,,0.829
 Clover,id,robbers_mission_gen,298244876,"Shit, it's a turret!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.766
-Clover,id,robbers_mission_gen,309656225,Drills all done!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.479
-Clover,id,robbers_mission_gen,309758786,"Look up, they're coming through the skylights.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.503
-Clover,id,robbers_mission_gen,315497661,It's in!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.636
-Clover,id,robbers_mission_gen,315821860,Cover your ears.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.072
-Clover,id,robbers_mission_gen,318722994,Cops just arrived.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.210
-Clover,id,robbers_mission_gen,325362077,Just shoot the fucking thing.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.786
-Clover,id,robbers_mission_gen,326287921,Got one more.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.051
-Clover,id,robbers_mission_gen,327278773,We got a SWAT fan coming.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.566
-Clover,id,robbers_mission_gen,330686137,Grab a bag and leg it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.364
+Clover,id,robbers_mission_gen,309656225,Drills all done!,,,,,,reference bank (no pack),v23,v23: The Drill is done,,,,Clover.7z,,,,,,1.479
+Clover,id,robbers_mission_gen,309758786,"Look up, they're coming through the skylights.",,,,,,reference bank (no pack),p33,p33: They're coming in through the Skylights,,,,Clover.7z,,,,,,2.503
+Clover,id,robbers_mission_gen,315497661,It's in!,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,0.636
+Clover,id,robbers_mission_gen,315821860,Cover your ears.,,,,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Clover.7z,,,,,,1.072
+Clover,id,robbers_mission_gen,318722994,Cops just arrived.,,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,1.210
+Clover,id,robbers_mission_gen,325362077,Just shoot the fucking thing.,,,,,,reference bank (no pack),v49,"v49: Shoot it down, Fire at it",,,,Clover.7z,,,,,,1.786
+Clover,id,robbers_mission_gen,326287921,Got one more.,,,,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,1.051
+Clover,id,robbers_mission_gen,327278773,We got a SWAT fan coming.,,,,,,reference bank (no pack),p42,p42: Swat insertion,,,,Clover.7z,,,,,,1.566
+Clover,id,robbers_mission_gen,330686137,Grab a bag and leg it.,,,,,,reference bank (no pack),v51,v51: Let's get this loot moving,,,,Clover.7z,,,,,,1.364
 Clover,id,robbers_mission_gen,331920203,Consider it done.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.768
-Clover,id,robbers_mission_gen,336435307,I've found a keycard.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.113
+Clover,id,robbers_mission_gen,336435307,I've found a keycard.,,,,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Clover.7z,,,,,,1.113
 Clover,id,robbers_mission_gen,336513581,"Jesus, what a stink!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.419
 Clover,id,robbers_mission_gen,336550583,Let's find him.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.834
-Clover,id,robbers_mission_gen,339213697,We got company.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.821
-Clover,id,robbers_mission_gen,340155973,"Right, what's next?",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.569
-Clover,id,robbers_mission_gen,341444529,"Alright, come on you bastards, back to work.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.487
-Clover,id,robbers_mission_gen,343648231,He's there.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.779
-Clover,id,robbers_mission_gen,343759118,Let's go lads.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.971
-Clover,id,robbers_mission_gen,344186881,"Right, what's next?",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.395
-Clover,id,robbers_mission_gen,344877329,What's next?,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.834
-Clover,id,robbers_mission_gen,347971179,Towers?,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.791
-Clover,id,robbers_mission_gen,348260809,Finally fucking found it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.312
+Clover,id,robbers_mission_gen,339213697,We got company.,,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,0.821
+Clover,id,robbers_mission_gen,340155973,"Right, what's next?",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.569
+Clover,id,robbers_mission_gen,341444529,"Alright, come on you bastards, back to work.",,,,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,2.487
+Clover,id,robbers_mission_gen,343648231,He's there.,,,,,,reference bank (no pack),v30,v30: There he is,,,,Clover.7z,,,,,,0.779
+Clover,id,robbers_mission_gen,343759118,Let's go lads.,,,,,,reference bank (no pack),v17,v17: Lets go team,,,,Clover.7z,,,,,,0.971
+Clover,id,robbers_mission_gen,344186881,"Right, what's next?",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.395
+Clover,id,robbers_mission_gen,344877329,What's next?,,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,0.834
+Clover,id,robbers_mission_gen,347971179,Towers?,,,,,,reference bank (no pack),v45,"v45: Oh no a turret, Aw shit they brought a turret",,,,Clover.7z,,,,,,0.791
+Clover,id,robbers_mission_gen,348260809,Finally fucking found it!,,,,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,2.312
 Clover,id,robbers_mission_gen,348795516,"Aw, what a fucking shambles.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.430
-Clover,id,robbers_mission_gen,365706190,We're done.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.602
-Clover,id,robbers_mission_gen,366060585,jump,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.289
-Clover,id,robbers_mission_gen,368436819,"Fuck me, what's that smell?",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.527
-Clover,id,robbers_mission_gen,369119860,They're climbing down outside.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.501
-Clover,id,robbers_mission_gen,371276595,Hey! They're fucking taking our stuff!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.705
+Clover,id,robbers_mission_gen,365706190,We're done.,,,,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Clover.7z,,,,,,0.602
+Clover,id,robbers_mission_gen,366060585,jump,,,,,,reference bank (no pack),p46,p46: Jump!,,,,Clover.7z,,,,,,0.289
+Clover,id,robbers_mission_gen,368436819,"Fuck me, what's that smell?",,,,,,reference bank (no pack),v53,v53: This place smells bad,,,,Clover.7z,,,,,,2.527
+Clover,id,robbers_mission_gen,369119860,They're climbing down outside.,,,,,,reference bank (no pack),p39,p39: They're Climbing down on the outside,,,,Clover.7z,,,,,,1.501
+Clover,id,robbers_mission_gen,371276595,Hey! They're fucking taking our stuff!,,,,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,2.705
 Clover,id,robbers_mission_gen,372207586,Mark insite.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.988
-Clover,id,robbers_mission_gen,374501696,It's secured.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.097
-Clover,id,robbers_mission_gen,378938337,The pigs are here.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.861
-Clover,id,robbers_mission_gen,386928550,Bain!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.666
-Clover,id,robbers_mission_gen,387665441,Let's have a hooly!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.196
-Clover,id,robbers_mission_gen,387792174,"It's a marathon, not a sprint, next objective.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.750
-Clover,id,robbers_mission_gen,387902556,It's done!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.933
+Clover,id,robbers_mission_gen,374501696,It's secured.,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,1.097
+Clover,id,robbers_mission_gen,378938337,The pigs are here.,,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,0.861
+Clover,id,robbers_mission_gen,386928550,Bain!,,,,,,reference bank (no pack),v35,v35: Bain!?,,,,Clover.7z,,,,,,0.666
+Clover,id,robbers_mission_gen,387665441,Let's have a hooly!,,,,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,1.196
+Clover,id,robbers_mission_gen,387792174,"It's a marathon, not a sprint, next objective.",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,2.750
+Clover,id,robbers_mission_gen,387902556,It's done!,,,,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Clover.7z,,,,,,0.933
 Clover,id,robbers_mission_gen,389921467,Find that bastard.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.238
-Clover,id,robbers_mission_gen,392644670,"Well, spank my bollocks, the drill is done.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.540
-Clover,id,robbers_mission_gen,393309057,The pigs are here!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.101
-Clover,id,robbers_mission_gen,394900412,They're coming down the facade.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.390
-Clover,id,robbers_mission_gen,401483442,SWAT van coming in.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.467
-Clover,id,robbers_mission_gen,402891999,"Ha, let's see what you got then.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.853
-Clover,id,robbers_mission_gen,402955944,Let's open this motherfucker up.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.499
-Clover,id,robbers_mission_gen,403289080,Still got a job to do gang.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.779
-Clover,id,robbers_mission_gen,406333997,We're inside.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.154
+Clover,id,robbers_mission_gen,392644670,"Well, spank my bollocks, the drill is done.",,,,,,reference bank (no pack),v23,v23: The Drill is done,,,,Clover.7z,,,,,,3.540
+Clover,id,robbers_mission_gen,393309057,The pigs are here!,,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,1.101
+Clover,id,robbers_mission_gen,394900412,They're coming down the facade.,,,,,,reference bank (no pack),p39,p39: They're Climbing down on the outside,,,,Clover.7z,,,,,,1.390
+Clover,id,robbers_mission_gen,401483442,SWAT van coming in.,,,,,,reference bank (no pack),p42,p42: Swat insertion,,,,Clover.7z,,,,,,1.467
+Clover,id,robbers_mission_gen,402891999,"Ha, let's see what you got then.",,,,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,1.853
+Clover,id,robbers_mission_gen,402955944,Let's open this motherfucker up.,,,,,,reference bank (no pack),v16,v16: Let's open this door,,,,Clover.7z,,,,,,1.499
+Clover,id,robbers_mission_gen,403289080,Still got a job to do gang.,,,,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,1.779
+Clover,id,robbers_mission_gen,406333997,We're inside.,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,1.154
 Clover,id,robbers_mission_gen,408733919,Bain.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.666
-Clover,id,robbers_mission_gen,410639428,And it's that easy!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.548
-Clover,id,robbers_mission_gen,414663066,"For me, the action is the juice.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.569
-Clover,id,robbers_mission_gen,414676319,They're on the roof!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.965
-Clover,id,robbers_mission_gen,415998431,I think there's swats in the vents!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.711
-Clover,id,robbers_mission_gen,423610058,Delivered!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.858
-Clover,id,robbers_mission_gen,425117882,We're in!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.747
-Clover,id,robbers_mission_gen,433004083,"Chop fucking chop, you malignant little shite!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.367
-Clover,id,robbers_mission_gen,438313021,The bastard lot fucking grand.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.590
-Clover,id,robbers_mission_gen,439877806,Don't lose your focus.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.520
-Clover,id,robbers_mission_gen,444195778,One down!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.968
+Clover,id,robbers_mission_gen,410639428,And it's that easy!,,,,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Clover.7z,,,,,,1.548
+Clover,id,robbers_mission_gen,414663066,"For me, the action is the juice.",,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,2.569
+Clover,id,robbers_mission_gen,414676319,They're on the roof!,,,,,,reference bank (no pack),p34,p34: They're on the roof,,,,Clover.7z,,,,,,0.965
+Clover,id,robbers_mission_gen,415998431,I think there's swats in the vents!,,,,,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Clover.7z,,,,,,1.711
+Clover,id,robbers_mission_gen,423610058,Delivered!,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,0.858
+Clover,id,robbers_mission_gen,425117882,We're in!,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.747
+Clover,id,robbers_mission_gen,433004083,"Chop fucking chop, you malignant little shite!",,,,,,reference bank (no pack),p04,p04: Hurry up and Freakin' Wait,,,,Clover.7z,,,,,,3.367
+Clover,id,robbers_mission_gen,438313021,The bastard lot fucking grand.,,,,,,reference bank (no pack),v22,v22: We got all of it,,,,Clover.7z,,,,,,2.590
+Clover,id,robbers_mission_gen,439877806,Don't lose your focus.,,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,1.520
+Clover,id,robbers_mission_gen,444195778,One down!,,,,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Clover.7z,,,,,,0.968
 Clover,id,robbers_mission_gen,444829884,Let's open this motherfucker up.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.499
-Clover,id,robbers_mission_gen,445525143,"Wait, fuckers are in the vents!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.801
-Clover,id,robbers_mission_gen,476554976,I got a keycard.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.131
-Clover,id,robbers_mission_gen,477912774,"Thank fuck that bastard's finished, now move!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.049
-Clover,id,robbers_mission_gen,478946514,Getting out this way!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.997
-Clover,id,robbers_mission_gen,479544500,It's done.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.628
-Clover,id,robbers_mission_gen,484100309,Done!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.421
-Clover,id,robbers_mission_gen,485372726,Case to joint.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.871
+Clover,id,robbers_mission_gen,445525143,"Wait, fuckers are in the vents!",,,,,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Clover.7z,,,,,,1.801
+Clover,id,robbers_mission_gen,476554976,I got a keycard.,,,,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Clover.7z,,,,,,1.131
+Clover,id,robbers_mission_gen,477912774,"Thank fuck that bastard's finished, now move!",,,,,,reference bank (no pack),v25,v25: It's done lets move on,,,,Clover.7z,,,,,,3.049
+Clover,id,robbers_mission_gen,478946514,Getting out this way!,,,,,,reference bank (no pack),v26,"v26: There's our ride, There's our escape",,,,Clover.7z,,,,,,0.997
+Clover,id,robbers_mission_gen,479544500,It's done.,,,,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Clover.7z,,,,,,0.628
+Clover,id,robbers_mission_gen,484100309,Done!,,,,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Clover.7z,,,,,,0.421
+Clover,id,robbers_mission_gen,485372726,Case to joint.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,0.871
 Clover,id,robbers_mission_gen,486410640,Grab a bag and leg it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.364
 Clover,id,robbers_mission_gen,490046591,Just find the mark!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.252
 Clover,id,robbers_mission_gen,509199965,"Ah, bollocks, turret!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.560
 Clover,id,robbers_mission_gen,514968952,It's over there!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.930
-Clover,id,robbers_mission_gen,519336198,Another one!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.880
-Clover,id,robbers_mission_gen,526571077,"Back to the grindstone, lads.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.752
+Clover,id,robbers_mission_gen,519336198,Another one!,,,,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,0.880
+Clover,id,robbers_mission_gen,526571077,"Back to the grindstone, lads.",,,,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Clover.7z,,,,,,1.752
 Clover,id,robbers_mission_gen,526645673,There! Leggis!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.194
-Clover,id,robbers_mission_gen,536767897,We're on it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.702
-Clover,id,robbers_mission_gen,546303548,I'm ready when the shooting starts.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.672
-Clover,id,robbers_mission_gen,546620503,They're coming through the wall panels.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.445
+Clover,id,robbers_mission_gen,536767897,We're on it!,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.702
+Clover,id,robbers_mission_gen,546303548,I'm ready when the shooting starts.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,1.672
+Clover,id,robbers_mission_gen,546620503,They're coming through the wall panels.,,,,,,reference bank (no pack),p36,p36: They're coming through the wall panel,,,,Clover.7z,,,,,,1.445
 Clover,id,robbers_mission_gen,548471881,On it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.554
-Clover,id,robbers_mission_gen,554999969,Wipe these culties out!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.042
-Clover,id,robbers_mission_gen,565586898,Fuckers stuck!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.319
-Clover,id,robbers_mission_gen,571948200,Found another one.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.046
-Clover,id,robbers_mission_gen,574705422,"Come on, let's open the door.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.415
-Clover,id,robbers_mission_gen,580507468,"Shite, I'm fucking shitting bricks over here.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.386
+Clover,id,robbers_mission_gen,554999969,Wipe these culties out!,,,,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Clover.7z,,,,,,2.042
+Clover,id,robbers_mission_gen,565586898,Fuckers stuck!,,,,,,reference bank (no pack),v52,v52: Shit it's stuck,,,,Clover.7z,,,,,,1.319
+Clover,id,robbers_mission_gen,571948200,Found another one.,,,,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,1.046
+Clover,id,robbers_mission_gen,574705422,"Come on, let's open the door.",,,,,,reference bank (no pack),v15,v15: Get this Motherfucking door open,,,,Clover.7z,,,,,,1.415
+Clover,id,robbers_mission_gen,580507468,"Shite, I'm fucking shitting bricks over here.",,,,,,reference bank (no pack),v37,"v37: Stay sharp, I got a bad feeling about this",,,,Clover.7z,,,,,,3.386
 Clover,id,robbers_mission_gen,584071442,Got it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.758
-Clover,id,robbers_mission_gen,588893819,Got a keycard!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.977
-Clover,id,robbers_mission_gen,591401651,Here's a feckin' thing.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.441
-Clover,id,robbers_mission_gen,591583148,Found one.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.756
-Clover,id,robbers_mission_gen,593202690,Feels almost dishonest.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.149
-Clover,id,robbers_mission_gen,594865523,We got a helicopter inbound!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.786
+Clover,id,robbers_mission_gen,588893819,Got a keycard!,,,,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Clover.7z,,,,,,0.977
+Clover,id,robbers_mission_gen,591401651,Here's a feckin' thing.,,,,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Clover.7z,,,,,,1.441
+Clover,id,robbers_mission_gen,591583148,Found one.,,,,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Clover.7z,,,,,,0.756
+Clover,id,robbers_mission_gen,593202690,Feels almost dishonest.,,,,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Clover.7z,,,,,,2.149
+Clover,id,robbers_mission_gen,594865523,We got a helicopter inbound!,,,,,,reference bank (no pack),p41,p41: Swat Helicopter inbound,,,,Clover.7z,,,,,,1.786
 Clover,id,robbers_mission_gen,595200289,"It's here, it's here.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.189
-Clover,id,robbers_mission_gen,598041468,For Ireland!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.903
-Clover,id,robbers_mission_gen,603803621,"Swipe, beep, open makes our job easy.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,4.091
-Clover,id,robbers_mission_gen,611691729,We're inside.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.898
-Clover,id,robbers_mission_gen,612558409,"Next objective, c'mon, no dawdlers.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.014
-Clover,id,robbers_mission_gen,619543602,Jump!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.295
-Clover,id,robbers_mission_gen,632919654,Look up! They're coming from the ceiling!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.174
-Clover,id,robbers_mission_gen,634598482,We got one.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.731
+Clover,id,robbers_mission_gen,598041468,For Ireland!,,,,,,reference bank (no pack),p21,p21: Plan B Time,,,,Clover.7z,,,,,,0.903
+Clover,id,robbers_mission_gen,603803621,"Swipe, beep, open makes our job easy.",,,,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Clover.7z,,,,,,4.091
+Clover,id,robbers_mission_gen,611691729,We're inside.,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.898
+Clover,id,robbers_mission_gen,612558409,"Next objective, c'mon, no dawdlers.",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,2.014
+Clover,id,robbers_mission_gen,619543602,Jump!,,,,,,reference bank (no pack),p46,p46: Jump!,,,,Clover.7z,,,,,,0.295
+Clover,id,robbers_mission_gen,632919654,Look up! They're coming from the ceiling!,,,,,,reference bank (no pack),p33,p33: They're coming in through the Skylights,,,,Clover.7z,,,,,,2.174
+Clover,id,robbers_mission_gen,634598482,We got one.,,,,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Clover.7z,,,,,,0.731
 Clover,id,robbers_mission_gen,638763759,It's in the vehicle!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.406
-Clover,id,robbers_mission_gen,646266841,We got one.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.798
-Clover,id,robbers_mission_gen,655901962,Secured!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.030
-Clover,id,robbers_mission_gen,657505002,"Well, you can count on me when this shit hits the fan.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.982
-Clover,id,robbers_mission_gen,657591487,Breached!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.962
-Clover,id,robbers_mission_gen,658377782,"Keep at it, lads.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.994
-Clover,id,robbers_mission_gen,665456319,Alright.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.460
+Clover,id,robbers_mission_gen,646266841,We got one.,,,,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Clover.7z,,,,,,0.798
+Clover,id,robbers_mission_gen,655901962,Secured!,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,1.030
+Clover,id,robbers_mission_gen,657505002,"Well, you can count on me when this shit hits the fan.",,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,1.982
+Clover,id,robbers_mission_gen,657591487,Breached!,,,,,,reference bank (no pack),v14,"v14: Knock Knock, We make our own doors (Blow mission C4)",,,,Clover.7z,,,,,,0.962
+Clover,id,robbers_mission_gen,658377782,"Keep at it, lads.",,,,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Clover.7z,,,,,,0.994
+Clover,id,robbers_mission_gen,665456319,Alright.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.460
 Clover,id,robbers_mission_gen,671257807,She's there.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.866
-Clover,id,robbers_mission_gen,674018339,For freedom!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.095
-Clover,id,robbers_mission_gen,684709038,Wipe him out.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.919
-Clover,id,robbers_mission_gen,689360313,We'll do.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.511
-Clover,id,robbers_mission_gen,697451864,I'll come save you later on when they start shooting.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.698
+Clover,id,robbers_mission_gen,674018339,For freedom!,,,,,,reference bank (no pack),p47,"p47: ""Let's get the Party Started!"" (Excited about going Loud)",,,,Clover.7z,,,,,,1.095
+Clover,id,robbers_mission_gen,684709038,Wipe him out.,,,,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Clover.7z,,,,,,0.919
+Clover,id,robbers_mission_gen,689360313,We'll do.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.511
+Clover,id,robbers_mission_gen,697451864,I'll come save you later on when they start shooting.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,2.698
 Clover,id,robbers_mission_gen,703545329,Fuckers stuck!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.319
-Clover,id,robbers_mission_gen,711698670,So what the fuck now?,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.145
-Clover,id,robbers_mission_gen,726255546,Alright!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.848
+Clover,id,robbers_mission_gen,711698670,So what the fuck now?,,,,,,reference bank (no pack),v36,v36: Fuck! Now what?,,,,Clover.7z,,,,,,1.145
+Clover,id,robbers_mission_gen,726255546,Alright!,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.848
 Clover,id,robbers_mission_gen,732818950,We'll do.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.730
-Clover,id,robbers_mission_gen,733847495,Sometimes it's easier to make your own door!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.559
+Clover,id,robbers_mission_gen,733847495,Sometimes it's easier to make your own door!,,,,,,reference bank (no pack),v14,"v14: Knock Knock, We make our own doors (Blow mission C4)",,,,Clover.7z,,,,,,2.559
 Clover,id,robbers_mission_gen,735711319,Where's that bald sack of a manager?,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.280
-Clover,id,robbers_mission_gen,739454717,"Right, get back.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.122
+Clover,id,robbers_mission_gen,739454717,"Right, get back.",,,,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Clover.7z,,,,,,1.122
 Clover,id,robbers_mission_gen,743400419,He's there!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.779
 Clover,id,robbers_mission_gen,746144194,"SWAT, TORRIT!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.354
-Clover,id,robbers_mission_gen,759075224,I'll come save you later on when the shooting starts.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.220
+Clover,id,robbers_mission_gen,759075224,I'll come save you later on when the shooting starts.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,2.220
 Clover,id,robbers_mission_gen,760352048,"SHIT, I'm fucking shitting bricks over here!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.386
-Clover,id,robbers_mission_gen,769440597,Now you go off on your own.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.126
-Clover,id,robbers_mission_gen,783065564,Let's open this shite.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.220
-Clover,id,robbers_mission_gen,802759044,I'll wait here.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.692
+Clover,id,robbers_mission_gen,769440597,Now you go off on your own.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,1.126
+Clover,id,robbers_mission_gen,783065564,Let's open this shite.,,,,,,reference bank (no pack),v16,v16: Let's open this door,,,,Clover.7z,,,,,,1.220
+Clover,id,robbers_mission_gen,802759044,I'll wait here.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Clover.7z,,,,,,0.692
 Clover,id,robbers_mission_gen,805723685,Let's go lads.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.971
-Clover,id,robbers_mission_gen,810403242,It's delivered!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.853
-Clover,id,robbers_mission_gen,819014126,Found a crowbar.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.036
-Clover,id,robbers_mission_gen,825619540,Okay.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.430
+Clover,id,robbers_mission_gen,810403242,It's delivered!,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,0.853
+Clover,id,robbers_mission_gen,819014126,Found a crowbar.,,,,,,reference bank (no pack),v57,v57: Found Crowbar,,,,Clover.7z,,,,,,1.036
+Clover,id,robbers_mission_gen,825619540,Okay.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.430
 Clover,id,robbers_mission_gen,828623320,I hear ya!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.794
-Clover,id,robbers_mission_gen,830007036,"Ha ha, shite! Cops are fucking grabbing our stuff!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,3.657
-Clover,id,robbers_mission_gen,836718046,Cops just arrived.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.154
-Clover,id,robbers_mission_gen,840368235,We're done.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.570
-Clover,id,robbers_mission_gen,850523955,Incoming.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.014
+Clover,id,robbers_mission_gen,830007036,"Ha ha, shite! Cops are fucking grabbing our stuff!",,,,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Clover.7z,,,,,,3.657
+Clover,id,robbers_mission_gen,836718046,Cops just arrived.,,,,,,reference bank (no pack),p05,p05: Cops just got here,,,,Clover.7z,,,,,,1.154
+Clover,id,robbers_mission_gen,840368235,We're done.,,,,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Clover.7z,,,,,,0.570
+Clover,id,robbers_mission_gen,850523955,Incoming.,,,,,,reference bank (no pack),v19,v19: Here it comes,,,,Clover.7z,,,,,,1.014
 Clover,id,robbers_mission_gen,855960174,Will do.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.511
-Clover,id,robbers_mission_gen,857644717,"Christ, it's like watching Shide Troy!",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,2.043
+Clover,id,robbers_mission_gen,857644717,"Christ, it's like watching Shide Troy!",,,,,,reference bank (no pack),p04,p04: Hurry up and Freakin' Wait,,,,Clover.7z,,,,,,2.043
 Clover,id,robbers_mission_gen,859195861,Mind that turret gang!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.398
 Clover,id,robbers_mission_gen,869908475,So what the fuck now?,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.145
 Clover,id,robbers_mission_gen,901911264,Incoming.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.014
 Clover,id,robbers_mission_gen,912070819,We're on it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.676
 Clover,id,robbers_mission_gen,912364528,Okay.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.430
 Clover,id,robbers_mission_gen,928618219,"Come on, let's open the door.",,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.415
-Clover,id,robbers_mission_gen,933531306,It's open!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.791
-Clover,id,robbers_mission_gen,933679249,We'll take care of it.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.974
-Clover,id,robbers_mission_gen,944113688,It's at the drop!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.115
+Clover,id,robbers_mission_gen,933531306,It's open!,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Clover.7z,,,,,,0.791
+Clover,id,robbers_mission_gen,933679249,We'll take care of it.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Clover.7z,,,,,,0.974
+Clover,id,robbers_mission_gen,944113688,It's at the drop!,,,,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Clover.7z,,,,,,1.115
 Clover,id,robbers_mission_gen,947534008,Shite's brought in a turret.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.598
 Clover,id,robbers_mission_gen,953614778,All right!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.848
 Clover,id,robbers_mission_gen,965785019,We're on it!,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,0.702
-Clover,id,robbers_mission_gen,984921731,Marky's over here.,,,,,,reference bank (no pack),,,,,,Clover.7z,,,,,,1.519
+Clover,id,robbers_mission_gen,984921731,Marky's over here.,,,,,,reference bank (no pack),v50,v50: Murkies!,,,,Clover.7z,,,,,,1.519
 Hila,id,regular_vox,712675,You- hey!,I need backup!,I need help.,"(pained) You, hey!",I need backup!,I need backup!,shipped (.stream),f11a_sin,f11a_sin: Dallas Help me up!,,,1,Hila.7z,i-need-backup.1.mp3,0.079,1.271,-0.470,0.012,1.260
 Hila,id,regular_vox,712675,You- hey!,I need backup!,I need help.,"(pained) You, hey!",I need backup!,I need backup!,shipped (.stream),f11aa_sin,f11aa_sin: [not in reference sheet],,,1,Hila.7z,i-need-backup.1.mp3,0.079,1.271,-0.470,0.012,1.260
 Hila,id,regular_vox,712675,You- hey!,I need backup!,I need help.,"(pained) You, hey!",I need backup!,I need backup!,shipped (.stream),f11ac_sin,f11ac_sin: [not in reference sheet],,,1,Hila.7z,i-need-backup.1.mp3,0.079,1.271,-0.470,0.012,1.260
@@ -13908,235 +13908,235 @@ Sydney,id,char_sydney,1055021728,Just stay there.,,,Just stay there.,,,reference
 Sydney,id,char_sydney,1057740711,"Gabeli, see the fuckers!",,,Can barely see the fuckers!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.948
 Sydney,id,char_sydney,1069449887,What mother did they carry? I ain't got stuff!,,,"Want mommy to take care of you, yeah? Get stuffed!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.711
 Sydney,id,char_sydney,1073669103,"Come on, man! Come on!",,,"Come on then, come on!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.633
-Sydney,id,robbers_mission_gen,660867,Computer is finally fucking finished!,,,Computer is finally fuckin’ finished.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.209
-Sydney,id,robbers_mission_gen,1953027,I'll be ready when things go crazy.,,,I’ll be ready when things go crazy.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.039
-Sydney,id,robbers_mission_gen,4018141,He's there!,,,He’s there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.644
-Sydney,id,robbers_mission_gen,7557898,"Fucking hell, these things make it too easy!",,,"Fucking hell, these things make it too easy.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.393
-Sydney,id,robbers_mission_gen,9486485,Keep looking!,,,Keep looking!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.721
-Sydney,id,robbers_mission_gen,10647265,Those fuckwits are stealing our loot!,,,Those fuckwits are stealing our loot!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.837
-Sydney,id,robbers_mission_gen,11986447,Here it is!,,,Here it is!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.681
-Sydney,id,robbers_mission_gen,13130952,Found another one!,,,Found another one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.866
-Sydney,id,robbers_mission_gen,17226061,Hohoho! Shit!,,,"Ho-hooo, SHIT!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.235
-Sydney,id,robbers_mission_gen,18418199,Find that bloody bastard!,,,Find that bloody bastard.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.353
-Sydney,id,robbers_mission_gen,18596831,Found myself a Krayba!,,,Found myself a crowbar!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.247
-Sydney,id,robbers_mission_gen,19043865,That's how it's fucking done!,,,That’s how it’s fuckin’ done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.792
-Sydney,id,robbers_mission_gen,19264059,One more!,,,One more!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.993
-Sydney,id,robbers_mission_gen,21576727,Have we got enough?,,,Have we got enough?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.655
-Sydney,id,robbers_mission_gen,23455717,Find that bloody bastard!,,,Find that bloody bastard.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.560
-Sydney,id,robbers_mission_gen,23566089,Done!,,,Done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.488
-Sydney,id,robbers_mission_gen,24467269,I found a keycard!,,,I found a keycard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.035
-Sydney,id,robbers_mission_gen,26770668,You go ahead.,,,You go ahead.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.755
-Sydney,id,robbers_mission_gen,28168823,Find it now!,,,"Find it, now.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.000
-Sydney,id,robbers_mission_gen,30895440,We're in!,,,We’re in!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.668
-Sydney,id,robbers_mission_gen,43552547,Go on ahead.,,,Go on ahead!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.615
-Sydney,id,robbers_mission_gen,45973528,Incoming!,,,Incoming!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.744
-Sydney,id,robbers_mission_gen,49431503,It's delivered.,,,It’s delivered.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.099
-Sydney,id,robbers_mission_gen,50631027,This makes it too easy.,,,This makes shit too easy!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.399
-Sydney,id,robbers_mission_gen,50717804,It's over there.,,,It’s over there!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.730
-Sydney,id,robbers_mission_gen,51411112,What are we up to next?,,,What are we up to next?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.284
-Sydney,id,robbers_mission_gen,53358089,SWAT chopper incoming.,,,SWAT chopper incoming.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.258
-Sydney,id,robbers_mission_gen,53957272,We've got a SWAT fan coming.,,,We got a SWAT van incoming.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.190
-Sydney,id,robbers_mission_gen,55392443,Found the keycard!,,,Found the keycard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.263
-Sydney,id,robbers_mission_gen,64092405,"SWAT fan, coming in!",,,SWAT van coming in!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.501
-Sydney,id,robbers_mission_gen,65135982,Bloody free pass!,,,Bloody free pass! (?),,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.744
-Sydney,id,robbers_mission_gen,68078233,Finally found one!,,,Finally found one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.329
-Sydney,id,robbers_mission_gen,69070856,Woohoo!,,,Woohoo!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.149
-Sydney,id,robbers_mission_gen,71667675,Here's one!,,,Here’s one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.771
-Sydney,id,robbers_mission_gen,73698305,That's all of it.,,,That’s all of it!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.714
-Sydney,id,robbers_mission_gen,73790858,Grab a bag and go.,,,Grab a bag and go!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.254
-Sydney,id,robbers_mission_gen,73843825,Let's open this fucking door.,,,Let’s open this fuckin’ door.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.660
-Sydney,id,robbers_mission_gen,75542569,"Yeah, and what now?",,,Yeah? And what now?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.281
-Sydney,id,robbers_mission_gen,84598757,That's all of them.,,,That’s all of ‘em.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.676
-Sydney,id,robbers_mission_gen,85847096,Let's open this motherfucker up.,,,Let’s open this mother fucker up.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.596
-Sydney,id,robbers_mission_gen,88156799,"Alright, I see the mark.",,,"Alright, I see the mark.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.443
-Sydney,id,robbers_mission_gen,88489460,Bain!,,,Bain?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.514
-Sydney,id,robbers_mission_gen,88535966,Finder!,,,Find her!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.724
-Sydney,id,robbers_mission_gen,89031264,We got him all!,,,We got ‘em all!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.866
-Sydney,id,robbers_mission_gen,91254172,I'll turn the heat up when it's time.,,,I’ll turn the heat up when it’s time.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.903
-Sydney,id,robbers_mission_gen,92967321,Okay.,,,Okay.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.409
-Sydney,id,robbers_mission_gen,94654404,We got one!,,,We got one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.736
-Sydney,id,robbers_mission_gen,94997189,"Find it, now!",,,"Find it, now.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.911
-Sydney,id,robbers_mission_gen,96180625,I found the keycard!,,,I found the keycard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.238
-Sydney,id,robbers_mission_gen,99357137,"Sit your ass down, you tossa.",,,"Sit your ass down, ya tosser.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.576
-Sydney,id,robbers_mission_gen,100805500,Find that bloody bastard.,,,Find that bloody bastard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.933
-Sydney,id,robbers_mission_gen,101512343,"Keep going, what's next?",,,"Keep going, what’s next?",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.543
-Sydney,id,robbers_mission_gen,104768461,Fuck! The cops are stealing our shit!,,,"Fuck, the cops are stealing our shit!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.265
-Sydney,id,robbers_mission_gen,106417892,All of them dead!,,,"All of them, dead!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.747
-Sydney,id,robbers_mission_gen,108276469,Empty this place.,,,Empty this place.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.267
-Sydney,id,robbers_mission_gen,108648825,Found a keycard!,,,Found a keycard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.094
-Sydney,id,robbers_mission_gen,110539869,No walking firies! Here it is!,,,"No wuckin’ furries, here it is!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.029
-Sydney,id,robbers_mission_gen,110575243,Got the keycard.,,,Got the keycard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.096
-Sydney,id,robbers_mission_gen,110859130,CONSIDER AT DONE!,,,Consider it done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.096
-Sydney,id,robbers_mission_gen,112837405,One loot bag's stashed.,,,One lootbag stashed.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.334
-Sydney,id,robbers_mission_gen,119312929,"They're taking our bags, kill him!",,,"They’re takin’ our bags, kill ‘em!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.557
-Sydney,id,robbers_mission_gen,120780016,Crack it open.,,,Crack it open.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.967
-Sydney,id,robbers_mission_gen,121689154,We're through.,,,We’re through.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.623
-Sydney,id,robbers_mission_gen,126170640,He's there.,,,He’s there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.744
-Sydney,id,robbers_mission_gen,129744754,Bloody things here!,,,Bloody thing’s here!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.157
-Sydney,id,robbers_mission_gen,130073722,Go on!,,,Got one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.586
-Sydney,id,robbers_mission_gen,131166859,That's all of them.,,,That’s all of ‘em!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.842
-Sydney,id,robbers_mission_gen,131297136,That's all the bags.,,,That’s all the bags.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.248
-Sydney,id,robbers_mission_gen,132622703,"Hey, stop that depth ship before he gets away!",,,Hey! Stop that dipshit before he gets away!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.772
-Sydney,id,robbers_mission_gen,144326457,Search the place.,,,Search the place.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.981
-Sydney,id,robbers_mission_gen,145545968,Will do!,,,Will do,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.758
-Sydney,id,robbers_mission_gen,145925722,"Got it, crowbar.",,,Got a crowbar.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.938
-Sydney,id,robbers_mission_gen,148638408,"Fuck no, take it all.",,,"Fuck no, take it all.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.411
-Sydney,id,robbers_mission_gen,148878540,Those fuckwits are stealing our loot!,,,Those fuckwits are stealing our loot!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.155
-Sydney,id,robbers_mission_gen,151727062,Got it.,,,Got it,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.382
-Sydney,id,robbers_mission_gen,153169670,It's done.,,,It’s done.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.670
-Sydney,id,robbers_mission_gen,155196695,It's open!,,,It’s open!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.811
-Sydney,id,robbers_mission_gen,156802350,Search the place.,,,Search the place.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.994
-Sydney,id,robbers_mission_gen,157961752,KILL THESE DIP SHITS!,,,Kill these dipshits!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.823
-Sydney,id,robbers_mission_gen,161605096,We're inside.,,,We’re inside.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.794
-Sydney,id,robbers_mission_gen,161755246,So what the fuck do we do now then?,,,"So what the fuck do we do now, then?",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.586
-Sydney,id,robbers_mission_gen,162794301,YES! FUCK I'LL HAVE SOME OF THAT!,,,Yes! Fuckin’ have some of that!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.022
-Sydney,id,robbers_mission_gen,168601739,Fuck keycards when you can blow shit up.,,,Fuck keycards when you can blow shit up.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.119
-Sydney,id,robbers_mission_gen,170713875,I'm getting a bad feeling about this.,,,I’m getting a bad feeling about this.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.483
-Sydney,id,robbers_mission_gen,172792584,FINALLY FOUND IT!,,,Finally found it!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.419
-Sydney,id,robbers_mission_gen,173390905,Merky's over here!,,,Murkies over here!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.490
-Sydney,id,robbers_mission_gen,173728794,Shoot it down.,,,Shoot it down.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.846
-Sydney,id,robbers_mission_gen,183991559,Bain?,,,Bain?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.488
-Sydney,id,robbers_mission_gen,184574456,"Come on, fuck, let's back to work!",,,"Come on, fuckwits, back to work.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.582
-Sydney,id,robbers_mission_gen,187007655,They're there!,,,They’re there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.811
-Sydney,id,robbers_mission_gen,191968936,Fuckin' murky's over here!,,,Fuckin’ Murkies over here.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.499
-Sydney,id,robbers_mission_gen,199390429,Another one!,,,Another one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.871
-Sydney,id,robbers_mission_gen,202597063,"Ha ha ha, fuck yes!",,,"Hahaha, fuck yes!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.682
-Sydney,id,robbers_mission_gen,203181224,Let's fuckin' go!,,,Let’s fuckin’ go.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.103
-Sydney,id,robbers_mission_gen,204612321,I found a keycard!,,,I found a keycard.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.210
-Sydney,id,robbers_mission_gen,205826858,Get him!,,,Get him.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.434
-Sydney,id,robbers_mission_gen,207026515,Here it comes!,,,Here it comes.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.795
-Sydney,id,robbers_mission_gen,210028784,She's there!,,,She’s there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.695
-Sydney,id,robbers_mission_gen,217387678,Woo-hoo!,,,Woohooooooo!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.319
-Sydney,id,robbers_mission_gen,221703642,"Bloody hell, computer is finally done.",,,"Bloody hell, computer is finally done.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.612
-Sydney,id,robbers_mission_gen,233648734,"Keep it bloody going, we're not done.",,,"Keep it bloody going, we’re not done.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.872
-Sydney,id,robbers_mission_gen,235188731,"Ah, shit, that was loud.",,,"Ah shit, that was loud.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.611
-Sydney,id,robbers_mission_gen,235925274,"Alright, time to finish the job.",,,"Alright, time to finish the job.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.711
-Sydney,id,robbers_mission_gen,237414087,Check the place out.,,,Check the place out.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.839
-Sydney,id,robbers_mission_gen,246895975,Cover your ears.,,,Cover your ears.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.279
-Sydney,id,robbers_mission_gen,248647078,"Hey, those druggos are grabbing our bags!",,,Hey! Those drongos are grabbing our bags!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.847
-Sydney,id,robbers_mission_gen,248894614,"And now, bloody what?",,,And now bloody what?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.149
-Sydney,id,robbers_mission_gen,248954136,Right. Back to work.,,,Right. Back to work.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.467
-Sydney,id,robbers_mission_gen,252087656,That's the drill done.,,,That’s the drill done.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.271
-Sydney,id,robbers_mission_gen,257791022,Back to what we were doing.,,,Back to what we were doing.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.361
-Sydney,id,robbers_mission_gen,259210516,Someone get the door open.,,,Someone get the door open.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.402
-Sydney,id,robbers_mission_gen,260762900,SWAT turret incoming!,,,SWAT chopper incoming!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.617
-Sydney,id,robbers_mission_gen,261083412,Let's open this shit.,,,Let’s open this shit.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.429
-Sydney,id,robbers_mission_gen,262716030,We're inside!,,,We’re inside!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.987
-Sydney,id,robbers_mission_gen,263252960,We're bloody good at this!,,,We’re bloody good at this!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.353
-Sydney,id,robbers_mission_gen,267725146,What is that fucking smell?,,,What is that fuckin’ smell?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.380
-Sydney,id,robbers_mission_gen,268367310,Alright.,,,Alright.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.477
-Sydney,id,robbers_mission_gen,269368700,Find the fucking mark.,,,Find the fucking mark.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.299
-Sydney,id,robbers_mission_gen,270522745,Fuck me! The cocksuckers are in the vent!,,,"Fuck me, the cocksuckers are in the vent!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.638
-Sydney,id,robbers_mission_gen,275384213,Let's find them.,,,Let’s find him.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.803
-Sydney,id,robbers_mission_gen,275460767,A bloody helicopter inbound.,,,A bloody helicopter inbound.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.794
-Sydney,id,robbers_mission_gen,276097198,"Listen up, you bloody drongos. This is a robbery. We're not here to hurt you, but that can quickly change, depending on your fucking actions. Got it? We're after this bank's money, not yours. All your bloody money's insured by the fucking government, right? You won't lose a fucking penny, so think of your dipshit families now. Your fat spouses and your ugly kids. You just keep it shut like the good tools your arms stay down. And this will be over in a bloody heartbeat.",,,"Listen up, ya bloody drongos, this is a robbery. We’re not here to hurt ya, but that can quickly change depending on your fuckin’ actions, got it? We’re after this bank’s money, not yours. All your bloody money’s insured by the fuckin’ government, alright? You won’t lose a fuckin’ penny, so think of your dipshit families now. Your fat spouses, and your ugly kids. You just keep it shut like the good tools you are and stay down, and this’ll be over in a bloody heartbeat.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,27.995
-Sydney,id,robbers_mission_gen,276830807,I'm in it for Plan B.,,,,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.279
-Sydney,id,robbers_mission_gen,285703904,It's here.,,,It’s here.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.614
-Sydney,id,robbers_mission_gen,286033435,They're there.,,,They’re there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.565
-Sydney,id,robbers_mission_gen,288343118,It's at the drop.,,,It’s at the drop.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.816
-Sydney,id,robbers_mission_gen,294297553,Found it!,,,Found it!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.582
-Sydney,id,robbers_mission_gen,300842634,What is that bloody stitch?,,,What is that bloody stench?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.370
-Sydney,id,robbers_mission_gen,303466181,We got it!,,,We got it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.550
-Sydney,id,robbers_mission_gen,304647962,It's finished!,,,It’s finished.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.956
-Sydney,id,robbers_mission_gen,304868545,One loot bag at the drop.,,,One lootbag at the drop.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.281
-Sydney,id,robbers_mission_gen,304914884,Time to finish this up!,,,Time to finish this up.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.223
-Sydney,id,robbers_mission_gen,308615139,We're getting out this way!,,,We’re gettin’ out this way.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.093
-Sydney,id,robbers_mission_gen,308981511,Set the fuck down!,,,Sit the fuck down.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.203
-Sydney,id,robbers_mission_gen,309809327,Keep it up!,,,Keep it up!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.798
-Sydney,id,robbers_mission_gen,313809521,We got it!,,,We got it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.779
-Sydney,id,robbers_mission_gen,317294930,"Well, bugger me, this is easy.",,,"Well bugger me, this is easy.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.663
-Sydney,id,robbers_mission_gen,318233758,Hi.,,,Hi.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.379
-Sydney,id,robbers_mission_gen,318433592,We got them all.,,,We got ‘em all.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.821
-Sydney,id,robbers_mission_gen,321283580,"Fuck it, Murky's all over the place!",,,Fuckwit Murkies all over the place!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.384
-Sydney,id,robbers_mission_gen,322444782,Back to business then?,,,Back to business then.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.062
-Sydney,id,robbers_mission_gen,323130701,Done!,,,Done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.811
-Sydney,id,robbers_mission_gen,326693873,Kill them all!,,,Kill ‘em all!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.946
-Sydney,id,robbers_mission_gen,327313898,We got one.,,,We got one.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.676
-Sydney,id,robbers_mission_gen,329498376,We'll do.,,,Will do.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.582
-Sydney,id,robbers_mission_gen,331478300,"Don't buddy, slow down, next!",,,Don’t bloody slow down! Next!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.132
-Sydney,id,robbers_mission_gen,342456520,SWAT fan approaching.,,,SWAT van approaching.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.271
-Sydney,id,robbers_mission_gen,349265705,"Right, got the mark.",,,"Right, got the mark.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.001
-Sydney,id,robbers_mission_gen,350417171,A bloody helicopter inbound!,,,A bloody helicopter inbound!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.953
-Sydney,id,robbers_mission_gen,352009110,Call me when the fun begins.,,,Call me when the fun begins.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.569
-Sydney,id,robbers_mission_gen,355706162,Let's find him.,,,Let’s find him!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.872
-Sydney,id,robbers_mission_gen,361576457,I'm here for the exciting bit.,,,I’m here for the exciting bit.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.393
-Sydney,id,robbers_mission_gen,363749263,"Almost too easy, yeah?",,,"Almost too easy, yeah?",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.367
-Sydney,id,robbers_mission_gen,364691831,I'm on it!,,,I’m on it!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.710
-Sydney,id,robbers_mission_gen,376533852,Now this is a payday.,,,"Now this, is a payday.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.727
-Sydney,id,robbers_mission_gen,377531520,Finder.,,,Find her.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.713
-Sydney,id,robbers_mission_gen,383182744,"We're here to do a job, so get it done.",,,"We’re here to do a job, so get it done.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.197
-Sydney,id,robbers_mission_gen,386292232,"Well, bugger me, that's bloody nice.",,,"Well bugger me, that’s bloody nice.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.638
-Sydney,id,robbers_mission_gen,389125667,She's there.,,,She’s there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.676
-Sydney,id,robbers_mission_gen,390110236,Fuck yeah!,,,Fuck yeah!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.263
-Sydney,id,robbers_mission_gen,392437428,Those fuckers are taking our loot!,,,Those fuckers are taking our loot!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.548
-Sydney,id,robbers_mission_gen,397357827,"Ha, take that.",,,"Ha, take that.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.149
-Sydney,id,robbers_mission_gen,397624356,Here's one!,,,Here’s one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.766
-Sydney,id,robbers_mission_gen,399808734,Get the bloody door open.,,,Get the bloody door open.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.495
-Sydney,id,robbers_mission_gen,403809065,Can't move the fucker.,,,Can’t move the fucker.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.132
-Sydney,id,robbers_mission_gen,404391400,That's all!,,,That’s all!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.670
-Sydney,id,robbers_mission_gen,412105573,Found one!,,,Found one!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.898
-Sydney,id,robbers_mission_gen,416072163,Here's one!,,,Here’s one.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.591
-Sydney,id,robbers_mission_gen,418456371,Find the fucking mark!,,,Find the fuckin’ mark.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.170
-Sydney,id,robbers_mission_gen,420468924,Finally fucking done!,,,"Finally, fuckin’ done.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.380
+Sydney,id,robbers_mission_gen,660867,Computer is finally fucking finished!,,,Computer is finally fuckin’ finished.,,,reference bank (no pack),v24,v24: The Computer is done,,,,Sydney.7z,,,,,,2.209
+Sydney,id,robbers_mission_gen,1953027,I'll be ready when things go crazy.,,,I’ll be ready when things go crazy.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,2.039
+Sydney,id,robbers_mission_gen,4018141,He's there!,,,He’s there.,,,reference bank (no pack),v30,v30: There he is,,,,Sydney.7z,,,,,,0.644
+Sydney,id,robbers_mission_gen,7557898,"Fucking hell, these things make it too easy!",,,"Fucking hell, these things make it too easy.",,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Sydney.7z,,,,,,2.393
+Sydney,id,robbers_mission_gen,9486485,Keep looking!,,,Keep looking!,,,reference bank (no pack),v44,v44: Keep looking,,,,Sydney.7z,,,,,,0.721
+Sydney,id,robbers_mission_gen,10647265,Those fuckwits are stealing our loot!,,,Those fuckwits are stealing our loot!,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,1.837
+Sydney,id,robbers_mission_gen,11986447,Here it is!,,,Here it is!,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,0.681
+Sydney,id,robbers_mission_gen,13130952,Found another one!,,,Found another one!,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.866
+Sydney,id,robbers_mission_gen,17226061,Hohoho! Shit!,,,"Ho-hooo, SHIT!",,,reference bank (no pack),v55,v55: Skydive Hype,,,,Sydney.7z,,,,,,2.235
+Sydney,id,robbers_mission_gen,18418199,Find that bloody bastard!,,,Find that bloody bastard.,,,reference bank (no pack),v33,v33: Where's the manager!?,,,,Sydney.7z,,,,,,1.353
+Sydney,id,robbers_mission_gen,18596831,Found myself a Krayba!,,,Found myself a crowbar!,,,reference bank (no pack),v57,v57: Found Crowbar,,,,Sydney.7z,,,,,,1.247
+Sydney,id,robbers_mission_gen,19043865,That's how it's fucking done!,,,That’s how it’s fuckin’ done!,,,reference bank (no pack),v46,v46: YES (Excited),,,,Sydney.7z,,,,,,1.792
+Sydney,id,robbers_mission_gen,19264059,One more!,,,One more!,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.993
+Sydney,id,robbers_mission_gen,21576727,Have we got enough?,,,Have we got enough?,,,reference bank (no pack),v47,v47: Is that enough?,,,,Sydney.7z,,,,,,0.655
+Sydney,id,robbers_mission_gen,23455717,Find that bloody bastard!,,,Find that bloody bastard.,,,reference bank (no pack),v41,v41: C'mon find him,,,,Sydney.7z,,,,,,1.560
+Sydney,id,robbers_mission_gen,23566089,Done!,,,Done!,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Sydney.7z,,,,,,0.488
+Sydney,id,robbers_mission_gen,24467269,I found a keycard!,,,I found a keycard!,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Sydney.7z,,,,,,1.035
+Sydney,id,robbers_mission_gen,26770668,You go ahead.,,,You go ahead.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,0.755
+Sydney,id,robbers_mission_gen,28168823,Find it now!,,,"Find it, now.",,,reference bank (no pack),v43,v43: C'mon find it,,,,Sydney.7z,,,,,,1.000
+Sydney,id,robbers_mission_gen,30895440,We're in!,,,We’re in!,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Sydney.7z,,,,,,0.668
+Sydney,id,robbers_mission_gen,43552547,Go on ahead.,,,Go on ahead!,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,0.615
+Sydney,id,robbers_mission_gen,45973528,Incoming!,,,Incoming!,,,reference bank (no pack),v19,v19: Here it comes,,,,Sydney.7z,,,,,,0.744
+Sydney,id,robbers_mission_gen,49431503,It's delivered.,,,It’s delivered.,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Sydney.7z,,,,,,1.099
+Sydney,id,robbers_mission_gen,50631027,This makes it too easy.,,,This makes shit too easy!,,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Sydney.7z,,,,,,1.399
+Sydney,id,robbers_mission_gen,50717804,It's over there.,,,It’s over there!,,,reference bank (no pack),v32,v32: There it is,,,,Sydney.7z,,,,,,0.730
+Sydney,id,robbers_mission_gen,51411112,What are we up to next?,,,What are we up to next?,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.284
+Sydney,id,robbers_mission_gen,53358089,SWAT chopper incoming.,,,SWAT chopper incoming.,,,reference bank (no pack),p41,p41: Swat Helicopter inbound,,,,Sydney.7z,,,,,,1.258
+Sydney,id,robbers_mission_gen,53957272,We've got a SWAT fan coming.,,,We got a SWAT van incoming.,,,reference bank (no pack),p42,p42: Swat insertion,,,,Sydney.7z,,,,,,1.190
+Sydney,id,robbers_mission_gen,55392443,Found the keycard!,,,Found the keycard!,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Sydney.7z,,,,,,1.263
+Sydney,id,robbers_mission_gen,64092405,"SWAT fan, coming in!",,,SWAT van coming in!,,,reference bank (no pack),p42,p42: Swat insertion,,,,Sydney.7z,,,,,,1.501
+Sydney,id,robbers_mission_gen,65135982,Bloody free pass!,,,Bloody free pass! (?),,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Sydney.7z,,,,,,1.744
+Sydney,id,robbers_mission_gen,68078233,Finally found one!,,,Finally found one!,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,1.329
+Sydney,id,robbers_mission_gen,69070856,Woohoo!,,,Woohoo!,,,reference bank (no pack),v55,v55: Skydive Hype,,,,Sydney.7z,,,,,,1.149
+Sydney,id,robbers_mission_gen,71667675,Here's one!,,,Here’s one!,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,0.771
+Sydney,id,robbers_mission_gen,73698305,That's all of it.,,,That’s all of it!,,,reference bank (no pack),v22,v22: We got all of it,,,,Sydney.7z,,,,,,0.714
+Sydney,id,robbers_mission_gen,73790858,Grab a bag and go.,,,Grab a bag and go!,,,reference bank (no pack),v51,v51: Let's get this loot moving,,,,Sydney.7z,,,,,,1.254
+Sydney,id,robbers_mission_gen,73843825,Let's open this fucking door.,,,Let’s open this fuckin’ door.,,,reference bank (no pack),v15,v15: Get this Motherfucking door open,,,,Sydney.7z,,,,,,1.660
+Sydney,id,robbers_mission_gen,75542569,"Yeah, and what now?",,,Yeah? And what now?,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.281
+Sydney,id,robbers_mission_gen,84598757,That's all of them.,,,That’s all of ‘em.,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,0.676
+Sydney,id,robbers_mission_gen,85847096,Let's open this motherfucker up.,,,Let’s open this mother fucker up.,,,reference bank (no pack),v16,v16: Let's open this door,,,,Sydney.7z,,,,,,1.596
+Sydney,id,robbers_mission_gen,88156799,"Alright, I see the mark.",,,"Alright, I see the mark.",,,reference bank (no pack),v28,v28: Spotted the mark,,,,Sydney.7z,,,,,,1.443
+Sydney,id,robbers_mission_gen,88489460,Bain!,,,Bain?,,,reference bank (no pack),v35,v35: Bain!?,,,,Sydney.7z,,,,,,0.514
+Sydney,id,robbers_mission_gen,88535966,Finder!,,,Find her!,,,reference bank (no pack),v40,v40: C'mon find her,,,,Sydney.7z,,,,,,0.724
+Sydney,id,robbers_mission_gen,89031264,We got him all!,,,We got ‘em all!,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,0.866
+Sydney,id,robbers_mission_gen,91254172,I'll turn the heat up when it's time.,,,I’ll turn the heat up when it’s time.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,1.903
+Sydney,id,robbers_mission_gen,92967321,Okay.,,,Okay.,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.409
+Sydney,id,robbers_mission_gen,94654404,We got one!,,,We got one!,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,0.736
+Sydney,id,robbers_mission_gen,94997189,"Find it, now!",,,"Find it, now.",,,reference bank (no pack),v43,v43: C'mon find it,,,,Sydney.7z,,,,,,0.911
+Sydney,id,robbers_mission_gen,96180625,I found the keycard!,,,I found the keycard!,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Sydney.7z,,,,,,1.238
+Sydney,id,robbers_mission_gen,99357137,"Sit your ass down, you tossa.",,,"Sit your ass down, ya tosser.",,,reference bank (no pack),v58,v58: SIT (Telling Taxman to get in the chair),,,,Sydney.7z,,,,,,1.576
+Sydney,id,robbers_mission_gen,100805500,Find that bloody bastard.,,,Find that bloody bastard!,,,reference bank (no pack),v33,v33: Where's the manager!?,,,,Sydney.7z,,,,,,1.933
+Sydney,id,robbers_mission_gen,101512343,"Keep going, what's next?",,,"Keep going, what’s next?",,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.543
+Sydney,id,robbers_mission_gen,104768461,Fuck! The cops are stealing our shit!,,,"Fuck, the cops are stealing our shit!",,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,2.265
+Sydney,id,robbers_mission_gen,106417892,All of them dead!,,,"All of them, dead!",,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Sydney.7z,,,,,,1.747
+Sydney,id,robbers_mission_gen,108276469,Empty this place.,,,Empty this place.,,,reference bank (no pack),v21,v21: Its P A Y D A Y,,,,Sydney.7z,,,,,,1.267
+Sydney,id,robbers_mission_gen,108648825,Found a keycard!,,,Found a keycard!,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Sydney.7z,,,,,,1.094
+Sydney,id,robbers_mission_gen,110539869,No walking firies! Here it is!,,,"No wuckin’ furries, here it is!",,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,2.029
+Sydney,id,robbers_mission_gen,110575243,Got the keycard.,,,Got the keycard!,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Sydney.7z,,,,,,1.096
+Sydney,id,robbers_mission_gen,110859130,CONSIDER AT DONE!,,,Consider it done!,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,1.096
+Sydney,id,robbers_mission_gen,112837405,One loot bag's stashed.,,,One lootbag stashed.,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Sydney.7z,,,,,,1.334
+Sydney,id,robbers_mission_gen,119312929,"They're taking our bags, kill him!",,,"They’re takin’ our bags, kill ‘em!",,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,1.557
+Sydney,id,robbers_mission_gen,120780016,Crack it open.,,,Crack it open.,,,reference bank (no pack),v16,v16: Let's open this door,,,,Sydney.7z,,,,,,0.967
+Sydney,id,robbers_mission_gen,121689154,We're through.,,,We’re through.,,,reference bank (no pack),v14,"v14: Knock Knock, We make our own doors (Blow mission C4)",,,,Sydney.7z,,,,,,0.623
+Sydney,id,robbers_mission_gen,126170640,He's there.,,,He’s there.,,,reference bank (no pack),v30,v30: There he is,,,,Sydney.7z,,,,,,0.744
+Sydney,id,robbers_mission_gen,129744754,Bloody things here!,,,Bloody thing’s here!,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,1.157
+Sydney,id,robbers_mission_gen,130073722,Go on!,,,Got one!,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,0.586
+Sydney,id,robbers_mission_gen,131166859,That's all of them.,,,That’s all of ‘em!,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,0.842
+Sydney,id,robbers_mission_gen,131297136,That's all the bags.,,,That’s all the bags.,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,1.248
+Sydney,id,robbers_mission_gen,132622703,"Hey, stop that depth ship before he gets away!",,,Hey! Stop that dipshit before he gets away!,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,2.772
+Sydney,id,robbers_mission_gen,144326457,Search the place.,,,Search the place.,,,reference bank (no pack),v38,v38: Search the place,,,,Sydney.7z,,,,,,0.981
+Sydney,id,robbers_mission_gen,145545968,Will do!,,,Will do,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.758
+Sydney,id,robbers_mission_gen,145925722,"Got it, crowbar.",,,Got a crowbar.,,,reference bank (no pack),v57,v57: Found Crowbar,,,,Sydney.7z,,,,,,0.938
+Sydney,id,robbers_mission_gen,148638408,"Fuck no, take it all.",,,"Fuck no, take it all.",,,reference bank (no pack),v48,v48: Nah get all of it,,,,Sydney.7z,,,,,,1.411
+Sydney,id,robbers_mission_gen,148878540,Those fuckwits are stealing our loot!,,,Those fuckwits are stealing our loot!,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,2.155
+Sydney,id,robbers_mission_gen,151727062,Got it.,,,Got it,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.382
+Sydney,id,robbers_mission_gen,153169670,It's done.,,,It’s done.,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Sydney.7z,,,,,,0.670
+Sydney,id,robbers_mission_gen,155196695,It's open!,,,It’s open!,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.811
+Sydney,id,robbers_mission_gen,156802350,Search the place.,,,Search the place.,,,reference bank (no pack),v38,v38: Search the place,,,,Sydney.7z,,,,,,0.994
+Sydney,id,robbers_mission_gen,157961752,KILL THESE DIP SHITS!,,,Kill these dipshits!,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Sydney.7z,,,,,,1.823
+Sydney,id,robbers_mission_gen,161605096,We're inside.,,,We’re inside.,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.794
+Sydney,id,robbers_mission_gen,161755246,So what the fuck do we do now then?,,,"So what the fuck do we do now, then?",,,reference bank (no pack),v36,v36: Fuck! Now what?,,,,Sydney.7z,,,,,,1.586
+Sydney,id,robbers_mission_gen,162794301,YES! FUCK I'LL HAVE SOME OF THAT!,,,Yes! Fuckin’ have some of that!,,,reference bank (no pack),v46,v46: YES (Excited),,,,Sydney.7z,,,,,,2.022
+Sydney,id,robbers_mission_gen,168601739,Fuck keycards when you can blow shit up.,,,Fuck keycards when you can blow shit up.,,,reference bank (no pack),v14,"v14: Knock Knock, We make our own doors (Blow mission C4)",,,,Sydney.7z,,,,,,2.119
+Sydney,id,robbers_mission_gen,170713875,I'm getting a bad feeling about this.,,,I’m getting a bad feeling about this.,,,reference bank (no pack),v37,"v37: Stay sharp, I got a bad feeling about this",,,,Sydney.7z,,,,,,1.483
+Sydney,id,robbers_mission_gen,172792584,FINALLY FOUND IT!,,,Finally found it!,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,1.419
+Sydney,id,robbers_mission_gen,173390905,Merky's over here!,,,Murkies over here!,,,reference bank (no pack),v50,v50: Murkies!,,,,Sydney.7z,,,,,,1.490
+Sydney,id,robbers_mission_gen,173728794,Shoot it down.,,,Shoot it down.,,,reference bank (no pack),v49,"v49: Shoot it down, Fire at it",,,,Sydney.7z,,,,,,0.846
+Sydney,id,robbers_mission_gen,183991559,Bain?,,,Bain?,,,reference bank (no pack),v35,v35: Bain!?,,,,Sydney.7z,,,,,,0.488
+Sydney,id,robbers_mission_gen,184574456,"Come on, fuck, let's back to work!",,,"Come on, fuckwits, back to work.",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.582
+Sydney,id,robbers_mission_gen,187007655,They're there!,,,They’re there.,,,reference bank (no pack),v31,v31: There they are,,,,Sydney.7z,,,,,,0.811
+Sydney,id,robbers_mission_gen,191968936,Fuckin' murky's over here!,,,Fuckin’ Murkies over here.,,,reference bank (no pack),v50,v50: Murkies!,,,,Sydney.7z,,,,,,1.499
+Sydney,id,robbers_mission_gen,199390429,Another one!,,,Another one!,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.871
+Sydney,id,robbers_mission_gen,202597063,"Ha ha ha, fuck yes!",,,"Hahaha, fuck yes!",,,reference bank (no pack),v46,v46: YES (Excited),,,,Sydney.7z,,,,,,1.682
+Sydney,id,robbers_mission_gen,203181224,Let's fuckin' go!,,,Let’s fuckin’ go.,,,reference bank (no pack),v17,v17: Lets go team,,,,Sydney.7z,,,,,,1.103
+Sydney,id,robbers_mission_gen,204612321,I found a keycard!,,,I found a keycard.,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Sydney.7z,,,,,,1.210
+Sydney,id,robbers_mission_gen,205826858,Get him!,,,Get him.,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Sydney.7z,,,,,,0.434
+Sydney,id,robbers_mission_gen,207026515,Here it comes!,,,Here it comes.,,,reference bank (no pack),v19,v19: Here it comes,,,,Sydney.7z,,,,,,0.795
+Sydney,id,robbers_mission_gen,210028784,She's there!,,,She’s there.,,,reference bank (no pack),v29,v29: There she is,,,,Sydney.7z,,,,,,0.695
+Sydney,id,robbers_mission_gen,217387678,Woo-hoo!,,,Woohooooooo!,,,reference bank (no pack),v55,v55: Skydive Hype,,,,Sydney.7z,,,,,,2.319
+Sydney,id,robbers_mission_gen,221703642,"Bloody hell, computer is finally done.",,,"Bloody hell, computer is finally done.",,,reference bank (no pack),v24,v24: The Computer is done,,,,Sydney.7z,,,,,,2.612
+Sydney,id,robbers_mission_gen,233648734,"Keep it bloody going, we're not done.",,,"Keep it bloody going, we’re not done.",,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.872
+Sydney,id,robbers_mission_gen,235188731,"Ah, shit, that was loud.",,,"Ah shit, that was loud.",,,reference bank (no pack),v54,v54: God DAMN that was loud,,,,Sydney.7z,,,,,,1.611
+Sydney,id,robbers_mission_gen,235925274,"Alright, time to finish the job.",,,"Alright, time to finish the job.",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.711
+Sydney,id,robbers_mission_gen,237414087,Check the place out.,,,Check the place out.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,0.839
+Sydney,id,robbers_mission_gen,246895975,Cover your ears.,,,Cover your ears.,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Sydney.7z,,,,,,1.279
+Sydney,id,robbers_mission_gen,248647078,"Hey, those druggos are grabbing our bags!",,,Hey! Those drongos are grabbing our bags!,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,2.847
+Sydney,id,robbers_mission_gen,248894614,"And now, bloody what?",,,And now bloody what?,,,reference bank (no pack),v36,v36: Fuck! Now what?,,,,Sydney.7z,,,,,,1.149
+Sydney,id,robbers_mission_gen,248954136,Right. Back to work.,,,Right. Back to work.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.467
+Sydney,id,robbers_mission_gen,252087656,That's the drill done.,,,That’s the drill done.,,,reference bank (no pack),v23,v23: The Drill is done,,,,Sydney.7z,,,,,,1.271
+Sydney,id,robbers_mission_gen,257791022,Back to what we were doing.,,,Back to what we were doing.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.361
+Sydney,id,robbers_mission_gen,259210516,Someone get the door open.,,,Someone get the door open.,,,reference bank (no pack),v15,v15: Get this Motherfucking door open,,,,Sydney.7z,,,,,,1.402
+Sydney,id,robbers_mission_gen,260762900,SWAT turret incoming!,,,SWAT chopper incoming!,,,reference bank (no pack),p41,p41: Swat Helicopter inbound,,,,Sydney.7z,,,,,,1.617
+Sydney,id,robbers_mission_gen,261083412,Let's open this shit.,,,Let’s open this shit.,,,reference bank (no pack),v16,v16: Let's open this door,,,,Sydney.7z,,,,,,1.429
+Sydney,id,robbers_mission_gen,262716030,We're inside!,,,We’re inside!,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.987
+Sydney,id,robbers_mission_gen,263252960,We're bloody good at this!,,,We’re bloody good at this!,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.353
+Sydney,id,robbers_mission_gen,267725146,What is that fucking smell?,,,What is that fuckin’ smell?,,,reference bank (no pack),v53,v53: This place smells bad,,,,Sydney.7z,,,,,,1.380
+Sydney,id,robbers_mission_gen,268367310,Alright.,,,Alright.,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.477
+Sydney,id,robbers_mission_gen,269368700,Find the fucking mark.,,,Find the fucking mark.,,,reference bank (no pack),v39,"v39: Find the mark, Find the target",,,,Sydney.7z,,,,,,1.299
+Sydney,id,robbers_mission_gen,270522745,Fuck me! The cocksuckers are in the vent!,,,"Fuck me, the cocksuckers are in the vent!",,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Sydney.7z,,,,,,2.638
+Sydney,id,robbers_mission_gen,275384213,Let's find them.,,,Let’s find him.,,,reference bank (no pack),v42,v42: C'mon find them,,,,Sydney.7z,,,,,,0.803
+Sydney,id,robbers_mission_gen,275460767,A bloody helicopter inbound.,,,A bloody helicopter inbound.,,,reference bank (no pack),p41,p41: Swat Helicopter inbound,,,,Sydney.7z,,,,,,1.794
+Sydney,id,robbers_mission_gen,276097198,"Listen up, you bloody drongos. This is a robbery. We're not here to hurt you, but that can quickly change, depending on your fucking actions. Got it? We're after this bank's money, not yours. All your bloody money's insured by the fucking government, right? You won't lose a fucking penny, so think of your dipshit families now. Your fat spouses and your ugly kids. You just keep it shut like the good tools your arms stay down. And this will be over in a bloody heartbeat.",,,"Listen up, ya bloody drongos, this is a robbery. We’re not here to hurt ya, but that can quickly change depending on your fuckin’ actions, got it? We’re after this bank’s money, not yours. All your bloody money’s insured by the fuckin’ government, alright? You won’t lose a fuckin’ penny, so think of your dipshit families now. Your fat spouses, and your ugly kids. You just keep it shut like the good tools you are and stay down, and this’ll be over in a bloody heartbeat.",,,reference bank (no pack),v34,v34: LISTEN UP THIS IS A ROBBERY (Heat Speech),,,,Sydney.7z,,,,,,27.995
+Sydney,id,robbers_mission_gen,276830807,I'm in it for Plan B.,,,,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,1.279
+Sydney,id,robbers_mission_gen,285703904,It's here.,,,It’s here.,,,reference bank (no pack),v20,"v20: It's here, It has Arrived",,,,Sydney.7z,,,,,,0.614
+Sydney,id,robbers_mission_gen,286033435,They're there.,,,They’re there.,,,reference bank (no pack),v31,v31: There they are,,,,Sydney.7z,,,,,,0.565
+Sydney,id,robbers_mission_gen,288343118,It's at the drop.,,,It’s at the drop.,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Sydney.7z,,,,,,0.816
+Sydney,id,robbers_mission_gen,294297553,Found it!,,,Found it!,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,0.582
+Sydney,id,robbers_mission_gen,300842634,What is that bloody stitch?,,,What is that bloody stench?,,,reference bank (no pack),v53,v53: This place smells bad,,,,Sydney.7z,,,,,,1.370
+Sydney,id,robbers_mission_gen,303466181,We got it!,,,We got it.,,,reference bank (no pack),v20,"v20: It's here, It has Arrived",,,,Sydney.7z,,,,,,0.550
+Sydney,id,robbers_mission_gen,304647962,It's finished!,,,It’s finished.,,,reference bank (no pack),v25,v25: It's done lets move on,,,,Sydney.7z,,,,,,0.956
+Sydney,id,robbers_mission_gen,304868545,One loot bag at the drop.,,,One lootbag at the drop.,,,reference bank (no pack),p27,p27: Loot Bag Secured,,,,Sydney.7z,,,,,,1.281
+Sydney,id,robbers_mission_gen,304914884,Time to finish this up!,,,Time to finish this up.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.223
+Sydney,id,robbers_mission_gen,308615139,We're getting out this way!,,,We’re gettin’ out this way.,,,reference bank (no pack),v26,"v26: There's our ride, There's our escape",,,,Sydney.7z,,,,,,1.093
+Sydney,id,robbers_mission_gen,308981511,Set the fuck down!,,,Sit the fuck down.,,,reference bank (no pack),v58,v58: SIT (Telling Taxman to get in the chair),,,,Sydney.7z,,,,,,1.203
+Sydney,id,robbers_mission_gen,309809327,Keep it up!,,,Keep it up!,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,0.798
+Sydney,id,robbers_mission_gen,313809521,We got it!,,,We got it.,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,0.779
+Sydney,id,robbers_mission_gen,317294930,"Well, bugger me, this is easy.",,,"Well bugger me, this is easy.",,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Sydney.7z,,,,,,1.663
+Sydney,id,robbers_mission_gen,318233758,Hi.,,,Hi.,,,reference bank (no pack),v56,v56: Hey (Counterfiet Greeting),,,,Sydney.7z,,,,,,0.379
+Sydney,id,robbers_mission_gen,318433592,We got them all.,,,We got ‘em all.,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,0.821
+Sydney,id,robbers_mission_gen,321283580,"Fuck it, Murky's all over the place!",,,Fuckwit Murkies all over the place!,,,reference bank (no pack),v50,v50: Murkies!,,,,Sydney.7z,,,,,,2.384
+Sydney,id,robbers_mission_gen,322444782,Back to business then?,,,Back to business then.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.062
+Sydney,id,robbers_mission_gen,323130701,Done!,,,Done!,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Sydney.7z,,,,,,0.811
+Sydney,id,robbers_mission_gen,326693873,Kill them all!,,,Kill ‘em all!,,,reference bank (no pack),v18,"v18: Wipe em out, Clear the room",,,,Sydney.7z,,,,,,0.946
+Sydney,id,robbers_mission_gen,327313898,We got one.,,,We got one.,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.676
+Sydney,id,robbers_mission_gen,329498376,We'll do.,,,Will do.,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.582
+Sydney,id,robbers_mission_gen,331478300,"Don't buddy, slow down, next!",,,Don’t bloody slow down! Next!,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,2.132
+Sydney,id,robbers_mission_gen,342456520,SWAT fan approaching.,,,SWAT van approaching.,,,reference bank (no pack),p42,p42: Swat insertion,,,,Sydney.7z,,,,,,1.271
+Sydney,id,robbers_mission_gen,349265705,"Right, got the mark.",,,"Right, got the mark.",,,reference bank (no pack),v28,v28: Spotted the mark,,,,Sydney.7z,,,,,,1.001
+Sydney,id,robbers_mission_gen,350417171,A bloody helicopter inbound!,,,A bloody helicopter inbound!,,,reference bank (no pack),p41,p41: Swat Helicopter inbound,,,,Sydney.7z,,,,,,1.953
+Sydney,id,robbers_mission_gen,352009110,Call me when the fun begins.,,,Call me when the fun begins.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,1.569
+Sydney,id,robbers_mission_gen,355706162,Let's find him.,,,Let’s find him!,,,reference bank (no pack),v42,v42: C'mon find them,,,,Sydney.7z,,,,,,0.872
+Sydney,id,robbers_mission_gen,361576457,I'm here for the exciting bit.,,,I’m here for the exciting bit.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,1.393
+Sydney,id,robbers_mission_gen,363749263,"Almost too easy, yeah?",,,"Almost too easy, yeah?",,,reference bank (no pack),v12,v12: BEEP BEEP MOTHERFUCKER (use Keycard),,,,Sydney.7z,,,,,,1.367
+Sydney,id,robbers_mission_gen,364691831,I'm on it!,,,I’m on it!,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.710
+Sydney,id,robbers_mission_gen,376533852,Now this is a payday.,,,"Now this, is a payday.",,,reference bank (no pack),v22,v22: We got all of it,,,,Sydney.7z,,,,,,1.727
+Sydney,id,robbers_mission_gen,377531520,Finder.,,,Find her.,,,reference bank (no pack),v40,v40: C'mon find her,,,,Sydney.7z,,,,,,0.713
+Sydney,id,robbers_mission_gen,383182744,"We're here to do a job, so get it done.",,,"We’re here to do a job, so get it done.",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,2.197
+Sydney,id,robbers_mission_gen,386292232,"Well, bugger me, that's bloody nice.",,,"Well bugger me, that’s bloody nice.",,,reference bank (no pack),v22,v22: We got all of it,,,,Sydney.7z,,,,,,2.638
+Sydney,id,robbers_mission_gen,389125667,She's there.,,,She’s there.,,,reference bank (no pack),v29,v29: There she is,,,,Sydney.7z,,,,,,0.676
+Sydney,id,robbers_mission_gen,390110236,Fuck yeah!,,,Fuck yeah!,,,reference bank (no pack),v55,v55: Skydive Hype,,,,Sydney.7z,,,,,,1.263
+Sydney,id,robbers_mission_gen,392437428,Those fuckers are taking our loot!,,,Those fuckers are taking our loot!,,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,2.548
+Sydney,id,robbers_mission_gen,397357827,"Ha, take that.",,,"Ha, take that.",,,reference bank (no pack),v46,v46: YES (Excited),,,,Sydney.7z,,,,,,1.149
+Sydney,id,robbers_mission_gen,397624356,Here's one!,,,Here’s one!,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.766
+Sydney,id,robbers_mission_gen,399808734,Get the bloody door open.,,,Get the bloody door open.,,,reference bank (no pack),v15,v15: Get this Motherfucking door open,,,,Sydney.7z,,,,,,1.495
+Sydney,id,robbers_mission_gen,403809065,Can't move the fucker.,,,Can’t move the fucker.,,,reference bank (no pack),v52,v52: Shit it's stuck,,,,Sydney.7z,,,,,,1.132
+Sydney,id,robbers_mission_gen,404391400,That's all!,,,That’s all!,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,0.670
+Sydney,id,robbers_mission_gen,412105573,Found one!,,,Found one!,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,0.898
+Sydney,id,robbers_mission_gen,416072163,Here's one!,,,Here’s one.,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,0.591
+Sydney,id,robbers_mission_gen,418456371,Find the fucking mark!,,,Find the fuckin’ mark.,,,reference bank (no pack),v39,"v39: Find the mark, Find the target",,,,Sydney.7z,,,,,,1.170
+Sydney,id,robbers_mission_gen,420468924,Finally fucking done!,,,"Finally, fuckin’ done.",,,reference bank (no pack),v25,v25: It's done lets move on,,,,Sydney.7z,,,,,,1.380
 Sydney,id,robbers_mission_gen,427270498,One loot bag at the drop.,,,One lootbag at the drop.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.281
-Sydney,id,robbers_mission_gen,437533517,It's over there!,,,It’s over there.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.856
-Sydney,id,robbers_mission_gen,438282054,Hey! Those pigs are grabbing our shit!,,,"Hey, those pigs are grabbing our shit!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.969
+Sydney,id,robbers_mission_gen,437533517,It's over there!,,,It’s over there.,,,reference bank (no pack),v32,v32: There it is,,,,Sydney.7z,,,,,,0.856
+Sydney,id,robbers_mission_gen,438282054,Hey! Those pigs are grabbing our shit!,,,"Hey, those pigs are grabbing our shit!",,,reference bank (no pack),p31,p31: Cops are stealing our loot,,,,Sydney.7z,,,,,,1.969
 Sydney,id,robbers_mission_gen,443903021,Got it!,,,Got it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.382
-Sydney,id,robbers_mission_gen,445628966,We're done!,,,We’re done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.866
-Sydney,id,robbers_mission_gen,447649775,We're on it!,,,We’re on it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.549
-Sydney,id,robbers_mission_gen,454854247,"Back to game, boob!",,,‘Bout to go boom!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.447
-Sydney,id,robbers_mission_gen,456911536,Drills done!,,,Drill’s done.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.917
-Sydney,id,robbers_mission_gen,463479531,The fuck is a crawling in the vent?,,,The fuckers are crawling in the vents!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.431
-Sydney,id,robbers_mission_gen,464497624,Bunch of bloody murkies.,,,Bunch of bloody Murkies.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.495
-Sydney,id,robbers_mission_gen,465506212,That's it!,,,That’s it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.617
-Sydney,id,robbers_mission_gen,465533503,It's open!,,,It’s open.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.631
-Sydney,id,robbers_mission_gen,473170294,Fuck is stuck!,,,Fuckin’ stuck.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.872
-Sydney,id,robbers_mission_gen,483480988,We're in!,,,We’re in.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.644
-Sydney,id,robbers_mission_gen,485232720,Grab a fuckin' bag and move it!,,,Grab a fuckin’ bag and move it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.521
-Sydney,id,robbers_mission_gen,486689681,We'll take care of it.,,,,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.907
-Sydney,id,robbers_mission_gen,498890165,We make your own bloody door!,,,We make our own bloody door!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.006
-Sydney,id,robbers_mission_gen,499711217,Get back to work!,,,Get back to work.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.007
-Sydney,id,robbers_mission_gen,502101568,Keep looking!,,,Keep looking.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.710
-Sydney,id,robbers_mission_gen,503715184,Find that bloody bastard!,,,Find that bloody bastard.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.419
-Sydney,id,robbers_mission_gen,505921956,Keep going!,,,Keep going!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.911
-Sydney,id,robbers_mission_gen,516579947,"Alright, where were we?",,,"Alright, where were we?",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.160
-Sydney,id,robbers_mission_gen,519361092,We got a SWAT fan coming!,,,We got a SWAT van coming!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.557
-Sydney,id,robbers_mission_gen,524289465,One down!,,,One down!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.929
-Sydney,id,robbers_mission_gen,525122037,We still got a job to do!,,,We still got a job to do.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.495
-Sydney,id,robbers_mission_gen,530927651,"Those drongos are regrouping, so let's finish this shit.",,,"Those drongos are regrouping, so let’s finish this shit.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,3.021
-Sydney,id,robbers_mission_gen,541455677,Let's get back to work while they cry and defeat.,,,Let’s get back to work while they cry in defeat.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,2.447
+Sydney,id,robbers_mission_gen,445628966,We're done!,,,We’re done!,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Sydney.7z,,,,,,0.866
+Sydney,id,robbers_mission_gen,447649775,We're on it!,,,We’re on it.,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.549
+Sydney,id,robbers_mission_gen,454854247,"Back to game, boob!",,,‘Bout to go boom!,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Sydney.7z,,,,,,1.447
+Sydney,id,robbers_mission_gen,456911536,Drills done!,,,Drill’s done.,,,reference bank (no pack),v23,v23: The Drill is done,,,,Sydney.7z,,,,,,0.917
+Sydney,id,robbers_mission_gen,463479531,The fuck is a crawling in the vent?,,,The fuckers are crawling in the vents!,,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Sydney.7z,,,,,,2.431
+Sydney,id,robbers_mission_gen,464497624,Bunch of bloody murkies.,,,Bunch of bloody Murkies.,,,reference bank (no pack),v50,v50: Murkies!,,,,Sydney.7z,,,,,,1.495
+Sydney,id,robbers_mission_gen,465506212,That's it!,,,That’s it.,,,reference bank (no pack),p28,p28: That's all the loot bags,,,,Sydney.7z,,,,,,0.617
+Sydney,id,robbers_mission_gen,465533503,It's open!,,,It’s open.,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.631
+Sydney,id,robbers_mission_gen,473170294,Fuck is stuck!,,,Fuckin’ stuck.,,,reference bank (no pack),v52,v52: Shit it's stuck,,,,Sydney.7z,,,,,,0.872
+Sydney,id,robbers_mission_gen,483480988,We're in!,,,We’re in.,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.644
+Sydney,id,robbers_mission_gen,485232720,Grab a fuckin' bag and move it!,,,Grab a fuckin’ bag and move it.,,,reference bank (no pack),v51,v51: Let's get this loot moving,,,,Sydney.7z,,,,,,1.521
+Sydney,id,robbers_mission_gen,486689681,We'll take care of it.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.907
+Sydney,id,robbers_mission_gen,498890165,We make your own bloody door!,,,We make our own bloody door!,,,reference bank (no pack),v14,"v14: Knock Knock, We make our own doors (Blow mission C4)",,,,Sydney.7z,,,,,,2.006
+Sydney,id,robbers_mission_gen,499711217,Get back to work!,,,Get back to work.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.007
+Sydney,id,robbers_mission_gen,502101568,Keep looking!,,,Keep looking.,,,reference bank (no pack),v44,v44: Keep looking,,,,Sydney.7z,,,,,,0.710
+Sydney,id,robbers_mission_gen,503715184,Find that bloody bastard!,,,Find that bloody bastard.,,,reference bank (no pack),v41,v41: C'mon find him,,,,Sydney.7z,,,,,,1.419
+Sydney,id,robbers_mission_gen,505921956,Keep going!,,,Keep going!,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,0.911
+Sydney,id,robbers_mission_gen,516579947,"Alright, where were we?",,,"Alright, where were we?",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.160
+Sydney,id,robbers_mission_gen,519361092,We got a SWAT fan coming!,,,We got a SWAT van coming!,,,reference bank (no pack),p42,p42: Swat insertion,,,,Sydney.7z,,,,,,1.557
+Sydney,id,robbers_mission_gen,524289465,One down!,,,One down!,,,reference bank (no pack),v05,"v05: Found one, Got one",,,,Sydney.7z,,,,,,0.929
+Sydney,id,robbers_mission_gen,525122037,We still got a job to do!,,,We still got a job to do.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,1.495
+Sydney,id,robbers_mission_gen,530927651,"Those drongos are regrouping, so let's finish this shit.",,,"Those drongos are regrouping, so let’s finish this shit.",,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,3.021
+Sydney,id,robbers_mission_gen,541455677,Let's get back to work while they cry and defeat.,,,Let’s get back to work while they cry in defeat.,,,reference bank (no pack),p24,"p24: Alright, back to work (Police assault over)",,,,Sydney.7z,,,,,,2.447
 Sydney,id,robbers_mission_gen,542404196,I'm on it!,,,I’m on it!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.710
-Sydney,id,robbers_mission_gen,543299349,Those fuckwits are in the vents.,,,Those fuckwits are in the vents.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.470
-Sydney,id,robbers_mission_gen,562143903,We're through!,,,We’re through!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.791
-Sydney,id,robbers_mission_gen,566119621,"It's here, it's here.",,,"It’s here, it’s here!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.117
-Sydney,id,robbers_mission_gen,570850072,Get the fuck back.,,,Get the fuck back.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.035
-Sydney,id,robbers_mission_gen,579280065,"You toss it, could you have warned us?",,,"Ya tosser, couldn’t you have warned us?",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.762
-Sydney,id,robbers_mission_gen,581849155,Get fucking all of it.,,,Get fuckin’ all of it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.123
-Sydney,id,robbers_mission_gen,589152118,It's done!,,,It’s done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.791
-Sydney,id,robbers_mission_gen,589801600,Here's another.,,,Here’s another!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.724
-Sydney,id,robbers_mission_gen,596702828,I hear ya.,,,,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.582
+Sydney,id,robbers_mission_gen,543299349,Those fuckwits are in the vents.,,,Those fuckwits are in the vents.,,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Sydney.7z,,,,,,1.470
+Sydney,id,robbers_mission_gen,562143903,We're through!,,,We’re through!,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.791
+Sydney,id,robbers_mission_gen,566119621,"It's here, it's here.",,,"It’s here, it’s here!",,,reference bank (no pack),v20,"v20: It's here, It has Arrived",,,,Sydney.7z,,,,,,1.117
+Sydney,id,robbers_mission_gen,570850072,Get the fuck back.,,,Get the fuck back.,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Sydney.7z,,,,,,1.035
+Sydney,id,robbers_mission_gen,579280065,"You toss it, could you have warned us?",,,"Ya tosser, couldn’t you have warned us?",,,reference bank (no pack),v54,v54: God DAMN that was loud,,,,Sydney.7z,,,,,,1.762
+Sydney,id,robbers_mission_gen,581849155,Get fucking all of it.,,,Get fuckin’ all of it.,,,reference bank (no pack),v21,v21: Its P A Y D A Y,,,,Sydney.7z,,,,,,1.123
+Sydney,id,robbers_mission_gen,589152118,It's done!,,,It’s done!,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Sydney.7z,,,,,,0.791
+Sydney,id,robbers_mission_gen,589801600,Here's another.,,,Here’s another!,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.724
+Sydney,id,robbers_mission_gen,596702828,I hear ya.,,,,,,reference bank (no pack),v01,"v01: Okay, On it!",,,,Sydney.7z,,,,,,0.582
 Sydney,id,robbers_mission_gen,610822443,On it.,,,,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.406
-Sydney,id,robbers_mission_gen,615668533,Go on then.,,,Go on then.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.672
-Sydney,id,robbers_mission_gen,627999346,Right! Next!,,,Right! Next?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.100
-Sydney,id,robbers_mission_gen,639214030,Done!,,,Done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.488
-Sydney,id,robbers_mission_gen,642056076,Got a keycard!,,,Got a keycard!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.027
-Sydney,id,robbers_mission_gen,674831935,Time to go. That's the way.,,,"Time to go, that’s the way.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.335
-Sydney,id,robbers_mission_gen,684639969,What next?,,,What next?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.872
+Sydney,id,robbers_mission_gen,615668533,Go on then.,,,Go on then.,,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,0.672
+Sydney,id,robbers_mission_gen,627999346,Right! Next!,,,Right! Next?,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.100
+Sydney,id,robbers_mission_gen,639214030,Done!,,,Done!,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Sydney.7z,,,,,,0.488
+Sydney,id,robbers_mission_gen,642056076,Got a keycard!,,,Got a keycard!,,,reference bank (no pack),v10,v10: Found a Keycard (See),,,,Sydney.7z,,,,,,1.027
+Sydney,id,robbers_mission_gen,674831935,Time to go. That's the way.,,,"Time to go, that’s the way.",,,reference bank (no pack),v26,"v26: There's our ride, There's our escape",,,,Sydney.7z,,,,,,1.335
+Sydney,id,robbers_mission_gen,684639969,What next?,,,What next?,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,0.872
 Sydney,id,robbers_mission_gen,690579521,I hear ya.,,,I hear ya.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.582
-Sydney,id,robbers_mission_gen,693734562,What's up?,,,What’s up?,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.380
-Sydney,id,robbers_mission_gen,706057917,We got this! Keep going!,,,"We got this, keep going!",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.605
-Sydney,id,robbers_mission_gen,731485122,"Well, bugger me, the fuckers are in the vents!",,,"Well bugger me, the fuckers are in the vents.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.955
-Sydney,id,robbers_mission_gen,738920793,We're done!,,,We’re done!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.724
-Sydney,id,robbers_mission_gen,754588355,We're through!,,,,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.848
-Sydney,id,robbers_mission_gen,768444072,"Yeah, yeah, I'll wait here.",,,"Yeah yeah, I’ll wait here.",,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.268
-Sydney,id,robbers_mission_gen,774908892,Ha! Fuck that wall!,,,Ha! Fuck that wall!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.685
-Sydney,id,robbers_mission_gen,777854998,It's finished!,,,It’s finished!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.994
-Sydney,id,robbers_mission_gen,807662804,Got one more.,,,Got one more.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.708
-Sydney,id,robbers_mission_gen,840770116,This is gonna blow!,,,This is gonna blow!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.335
-Sydney,id,robbers_mission_gen,873392666,Stay focused!,,,Stay focused.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.191
+Sydney,id,robbers_mission_gen,693734562,What's up?,,,What’s up?,,,reference bank (no pack),v56,v56: Hey (Counterfiet Greeting),,,,Sydney.7z,,,,,,0.380
+Sydney,id,robbers_mission_gen,706057917,We got this! Keep going!,,,"We got this, keep going!",,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.605
+Sydney,id,robbers_mission_gen,731485122,"Well, bugger me, the fuckers are in the vents!",,,"Well bugger me, the fuckers are in the vents.",,,reference bank (no pack),v27,v27: There are cops in the vents,,,,Sydney.7z,,,,,,1.955
+Sydney,id,robbers_mission_gen,738920793,We're done!,,,We’re done!,,,reference bank (no pack),v08,"v08: DONE, We're done",,,,Sydney.7z,,,,,,0.724
+Sydney,id,robbers_mission_gen,754588355,We're through!,,,,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.848
+Sydney,id,robbers_mission_gen,768444072,"Yeah, yeah, I'll wait here.",,,"Yeah yeah, I’ll wait here.",,,reference bank (no pack),p32,"p32: You go case the place, I'll wait here as backup",,,,Sydney.7z,,,,,,1.268
+Sydney,id,robbers_mission_gen,774908892,Ha! Fuck that wall!,,,Ha! Fuck that wall!,,,reference bank (no pack),v14,"v14: Knock Knock, We make our own doors (Blow mission C4)",,,,Sydney.7z,,,,,,1.685
+Sydney,id,robbers_mission_gen,777854998,It's finished!,,,It’s finished!,,,reference bank (no pack),v07,"v07: It's Done, It's finished",,,,Sydney.7z,,,,,,0.994
+Sydney,id,robbers_mission_gen,807662804,Got one more.,,,Got one more.,,,reference bank (no pack),v06,"v06: Found another one, Found one more",,,,Sydney.7z,,,,,,0.708
+Sydney,id,robbers_mission_gen,840770116,This is gonna blow!,,,This is gonna blow!,,,reference bank (no pack),v13,"v13: Back up, Clear the blast zone (Plant mission C4)",,,,Sydney.7z,,,,,,1.335
+Sydney,id,robbers_mission_gen,873392666,Stay focused!,,,Stay focused.,,,reference bank (no pack),v09,v09: C'mon onto the next objective,,,,Sydney.7z,,,,,,1.191
 Sydney,id,robbers_mission_gen,895534119,On it.,,,On it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.406
 Sydney,id,robbers_mission_gen,896372909,We'll take care of it.,,,We’ll take care of it.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.907
-Sydney,id,robbers_mission_gen,897530670,Here's a bloody thing!,,,Here’s the bloody thing!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.447
-Sydney,id,robbers_mission_gen,938433541,I got the keycard.,,,I got the keycard.,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,1.109
-Sydney,id,robbers_mission_gen,950212904,We're in!,,,We’re in!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.630
+Sydney,id,robbers_mission_gen,897530670,Here's a bloody thing!,,,Here’s the bloody thing!,,,reference bank (no pack),v04,"v04: Found it, It's here",,,,Sydney.7z,,,,,,1.447
+Sydney,id,robbers_mission_gen,938433541,I got the keycard.,,,I got the keycard.,,,reference bank (no pack),v11,v11: I got the Keycard (Pickup),,,,Sydney.7z,,,,,,1.109
+Sydney,id,robbers_mission_gen,950212904,We're in!,,,We’re in!,,,reference bank (no pack),v03,"v03: We're in, We're Through",,,,Sydney.7z,,,,,,0.630
 Sydney,id,robbers_mission_gen,952186485,We'll do!,,,Will do!,,,reference bank (no pack),,,,,,Sydney.7z,,,,,,0.758

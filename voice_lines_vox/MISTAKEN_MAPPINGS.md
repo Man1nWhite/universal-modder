@@ -97,7 +97,7 @@ pool show what the event is actually for:
   Clover `robbers_mission_gen` 259 + Sydney `robbers_mission_gen` 224. The bank event graph
   names their event, but the table leaves `event_ids` blank. Nothing false is claimed;
   the cells are simply not filled in. (Hila `1867386` → `v12` carries its claim and is
-  correct.)
+  correct.) **Filled in §10** — this bucket is closed.
 * **Phantom ids (id present in none of the 143 shipped banks, inert)** — **428** id rows
   (428 distinct ids): Hila `regular_vox` 13 + mission 3; Hoxton `regular_vox` 211 + mission
   134; Rust mission 12; Clover mission 47; Sydney mission 8. None of the 143 banks has a
@@ -296,3 +296,41 @@ every fill is the claim shape its same-bank, same-heister, same-text twins agree
   Miranda `f9928af70175` (+62 `r02a`/mega manifest rows), Geralt unchanged at
   3,635,882 bytes (its 12 fills are `mapped, no take` — they ship nothing),
   InGameFolder `13d83c668533`.
+
+## 10. Fifth pass — every remaining empty claim cell judged against all 143 banks (483 filled, 1,160 left)
+
+After §9, 1,643 id rows still claimed no event. Each was looked up as a source id in
+all 143 archived bank graphs and classified three ways:
+
+* **483 filled — the row's own bank plays it.** All `robbers_mission_gen` empties
+  (Clover 259 + Sydney 224, all `reference bank (no pack)`): the mission bank's own
+  `Event → … → Sound → source id` graph reaches every one of these ids. Single-event
+  each, across 77 distinct events — `v*` callouts (338 rows: `v01` 25, `v09` 24, …)
+  and `p*` pools (145: `p24` 27, `p32` 20, `p31` 16, …). This closes §4's
+  "missing claim" bucket with the §0 top source of truth, applied as
+  `apply_audit_fixes` §10:483 (fill-if-empty). All fills are single-event, so the
+  table stays at 14,141 rows; the rows are reference-only (no pack ships them), so
+  pack bytes are unchanged.
+* **1,039 left blank — cross-bank evidence, own bank unarchivable.** All but 39 of
+  the `char_sydney`-column empties are played — by `regular_vox` (one also by the
+  mission bank): same-numbered sounds in a *different* bank, with event glosses that
+  match the row's text (e.g. `703263` "Watch out, Sniper!" → `f34x_any`;
+  `1738518` "Give me some bloody bullets!" → `g81x_plu`; 24 ids sit in the
+  21/22-event blankets), and their `ref` is `Sydney.7z`. `char_sydney.bnk` is not in
+  the archive (§5), so such a claim could never pass `trace_events --check` — a
+  template-inference claim, weaker than every fill adopted so far (§9's twins were
+  same-bank). Left blank pending a decision; the candidate event sets (754
+  single-event, 198 ×2, 63 ×3, 24 blankets) follow this table's ids row by row in
+  the classification scratch, reproducible with `tools/vo/trace_events.py`'s parser.
+* **121 confirmed blank — nothing plays them.** Unreachable in all 143 banks: 79
+  mission rows (Clover 47, Hoxton 17, Sydney 8, Rust 7 — true phantoms, §4's
+  unclaimed half) plus 3 `char_rust` and 39 `char_sydney` rows whose own banks are
+  unarchived (inert by §5). Blank is correct for all 121.
+
+Numbers after: empty-claim id rows 1,643 → **1,160**; `trace --check` baseline
+`robbers_mission_gen` (894, 0, 125) → **(1,377, 0, 125)** — the 483 are all
+confirmed pairs (`regular_vox` 2,229 / 0 / 224 unchanged; untraced pairs 1,087);
+cited events 278 → 279 (`p04` newly cited); the `v33` intent group gains its three
+filled ids (`55751618`, `18418199`, `100805500`). Packs rebuilt byte-identically to
+§9: Arivus `b60adf8dcb94`, Miranda `f9928af70175`, Geralt `aa7a585984e36eae`,
+InGameFolder `13d83c668533`.
