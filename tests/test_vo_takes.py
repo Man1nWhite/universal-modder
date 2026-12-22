@@ -355,8 +355,11 @@ def test_hila_whisper_report_is_recorded_per_take():
     assert sum(len(v) for v in mission_table.values()) == 111
     assert len(mission_table) == 62
     mis_homophones = {
+        ("p31", "1"): "Stop them! They're taking our loot!",
         ("p41", "2"): "Chopper!",
+        ("v04", "1"): "Our ride's here!",
         ("v09", "1"): "On to the next one!",
+        ("v10", "1"): "Got the keycard!",
         ("v11", "1"): "Got the keycard!", ("v11", "2"): "Get the keycard!",
         ("v12", "1"): "Keycard worked!",
         ("v26", "1"): "Our ride's here!",
