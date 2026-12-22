@@ -102,7 +102,7 @@ def test_shared_pools_and_cuts_schema_and_fk():
     pools: dict[str, set[str]] = {}
     for r in regular_ids:
         pools.setdefault(ledger_mod.pool_key(r), set()).add(r["cut_line"])
-    assert len(pools) == 164  # 163 event pools + the blank-event key
+    assert len(pools) == 163  # every kept id row carries an event claim (D184)
     for pk, cuts in pools.items():
         assert pk or cuts, pk
 
@@ -137,9 +137,9 @@ def test_archive_provenance_is_carried_on_every_row():
     assert archive_counts == {
         "Clover.7z": 306,
         "Hoxton.7z": 528,
-        "Hila.7z": 2074,
+        "Hila.7z": 2136,
         "references/voice/Miranda": 71,
-        "Rust.7z": 2139,
+        "Rust.7z": 2310,
         "references/voice/Geralt": 317,
         "Sydney.7z": 1310,
         "references/voice/Arivus": 2141,
@@ -177,7 +177,7 @@ def test_pack_hila_miranda_tables_and_fks():
     mission_rows = [r for r in rows if r["bank"] == "robbers_mission_gen"]
     mk = ledger_mod.pools(mission_rows)
     mk_rows = [t for tks in mk.values() for t in tks]
-    assert len(mk_rows) == 110
+    assert len(mk_rows) == 111
     assert all(t["source_file"].endswith(".mp3") for t in mk_rows)
     mk_keys: set[tuple[str, str]] = set()
     mk_cut_lines: dict[str, set[str]] = {}
@@ -246,7 +246,7 @@ def test_pack_rust_geralt_tables_and_fks():
     id_pools = {ledger_mod.pool_key(r) for r in ids if ledger_mod.pool_key(r)}
     # D179: the ids with no group/cut/event answer nothing of ours — vanilla audio, no take
     unmapped = [r for r in id_rows if not ledger_mod.pool_key(r)]
-    assert len(unmapped) == 15
+    assert len(unmapped) == 3
     assert {r["state"] for r in ids
             if r["bank"] == "char_rust" and not ledger_mod.pool_key(r)} \
         == {"mapped, no take (vanilla audio)"}
