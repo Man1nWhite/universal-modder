@@ -139,7 +139,7 @@ def test_archive_provenance_is_carried_on_every_row():
         "Hoxton.7z": 528,
         "Hila.7z": 2136,
         "references/voice/Miranda": 71,
-        "Rust.7z": 2310,
+        "Rust.7z": 4287,
         "references/voice/Geralt": 317,
         "Sydney.7z": 1310,
         "references/voice/Arivus": 2141,

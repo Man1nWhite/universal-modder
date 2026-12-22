@@ -64,7 +64,7 @@ def test_audit_ids_and_glosses_come_directly_from_the_sheet():
     assert by_event["g27"]["intent_gloss"] == "Watch the Civilians"
     assert "s32x_sin" not in by_event  # only slot associations mention it
     assert by_event["v33"]["intent_gloss"] == "Where's the manager!?"
-    assert by_event["v33"]["id"] == "75115809|150026179|388762113|421607843|565082001|607658271|816589020|942045117"
+    assert by_event["v33"]["id"] == "18418199|55751618|75115809|100805500|150026179|388762113|421607843|565082001|607658271|816589020|942045117"
     assert "14838561" not in by_event["v24"]["id"].split("|")  # slot-only association
     # the mission swat-van take is an id-less slot row: p42's ids are numeric only
     assert all(part.isdigit() for part in by_event["p42"]["id"].split("|"))
@@ -137,7 +137,7 @@ def test_a_unit_event_names_its_unit_in_both_packs():
             seen.add(key)
             wrong.append((r["heister"], unit, r["stream_id"] or r["source_file"], r["pack_line"][:44]))
     sarcasm = {
-        ("dozer", "Изда жирному!"),
+        ("dozer", "Пизда жирному!"),
         ("dozer", "Fat ass is down!"),
         ("medic", "Подорожник приложи!"),
         ("shield", "Считу, пизда!"),
@@ -151,8 +151,8 @@ def test_a_unit_event_names_its_unit_in_both_packs():
 def test_geralt_kills_by_insult_and_still_names_the_unit():
     pins = {
         ("g31x_any", "Считу, пизда!"),
-        ("g30x_any", "Изда жирному!"),
-        ("g30", "Изда жирному!"),
+        ("g30x_any", "Пизда жирному!"),
+        ("g30", "Пизда жирному!"),
         ("g36x_any", "Подорожник приложи!"),
         ("g32x_any", "В жопу себе свой шокер засунь!"),
     }
