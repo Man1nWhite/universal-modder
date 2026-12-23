@@ -204,7 +204,20 @@ def test_hoxton_arivus_rows_use_the_id_keyed_stream_route():
     assert all(route_of(r) == "stream" and r["source_file"] and r["t_start"] and r["t_end"]
                for r in mission_shipped)
     assert all(not route_of(r) and not r["take_index"] for r in mission_vanilla)
-    assert all(not r["prefix"] and not r["group_id"] for r in rows)
+    assert all(not r["prefix"] for r in rows)
+    # only the recorded takes the three rb5 event redirects play carry a group
+    tagged = [(r["kind"], r["event_ids"], r["group_id"], r["source_file"])
+              for r in rows if r["group_id"]]
+    assert sorted(tagged) == [
+        ("slot", "f21ab_sin", "arivus_call_miranda", "миранда.1.mp3"),
+        ("slot", "f21w_sin", "arivus_call_geralt", "геральт.1.mp3"),
+        ("slot", "f21w_sin", "arivus_call_geralt", "геральт.2.mp3"),
+        ("slot", "f21w_sin", "arivus_call_geralt", "геральт.3.mp3"),
+        ("slot", "f21w_sin", "arivus_call_geralt", "геральт.4.mp3"),
+        ("slot", "g92", "arivus_gage_found", "нашли.1.mp3"),
+        ("slot", "g92", "arivus_gage_found", "нашли.2.mp3"),
+        ("slot", "g92", "arivus_gage_found", "нашёл.1.mp3"),
+    ]
 
 
 def test_hoxton_preserves_blank_and_g23_bank_mismatch_adjudications():

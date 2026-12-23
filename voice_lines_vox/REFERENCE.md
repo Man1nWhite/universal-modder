@@ -159,6 +159,13 @@ search). Manifests: `hila_stream_map.csv` + `hila_mission_stream_map.csv` (Miran
   prototypes are retired.
 - **R3. Uncovered slots stay VANILLA.** 76 Hila `regular_vox` ids are Wwise Vorbis (`0x40001`, skipped on the `.stream` layer;
   covered by the optional BeardLib fallback); 0 removed slots; 0 `left_vanilla` Hila ids.
+  Hoxton has Vorbis ids too, and the Arivus pack writes ADPCM under them, which the game plays as
+  silence. Every voiced event with such an id (`VORBIS_EVENTS` in `tools/vo/arivus.py`) is therefore
+  an `rb5` BeardLib redirect to its own takes; `f21w_sin` and `f21ab_sin` play only the takes tagged
+  `arivus_call_geralt` / `arivus_call_miranda`. `g92` is redirected as well (`arivus_gage_found`)
+  because its ids are shared with `r01x_sin`. A redirect cannot follow the assault / control
+  `wave_flag` (a global state BeardLib does not record), so an event that is blank in one of the two
+  now speaks in both.
 - **R4. Community-sheet wording is community-sourced:** wrong, stale and duplicated rows exist, so a
   `community_line` is a candidate reading, never a verification. Sydney rows are
   document-sourced; pdf-only ids are unverified.
