@@ -29,7 +29,12 @@ class StreamEventRedirect:
     other events also use. `target_events` names the event pool (`ledger.pool_key`) whose takes
     play, or `target_group` names a ledger `group_id` whose rows' clips play when the wanted
     takes span several events (event keying cannot name that union). `group_id` names the
-    `<random>` / `<sound>` prefix in `main.xml`.
+    `<random>` / `<sound>` prefix in `main.xml`. `bank` picks an auxiliary bank's pool of
+    `target_events` (an `ExtraStreamBank` basename); blank means the mod's main bank.
+
+    Only switches set on the sound source can match: `robber` (`rb5`) and `int_ext`
+    (`first` / `third`). `wave_flag` (assault / control) is a global `SoundDevice` state in
+    the game's Lua, which BeardLib does not record.
     """
 
     event: str
@@ -37,6 +42,7 @@ class StreamEventRedirect:
     group_id: str
     prefixes: tuple[str, ...]
     target_group: str = ""
+    bank: str = ""
 
 
 @dataclass(frozen=True)

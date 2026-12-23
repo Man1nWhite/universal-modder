@@ -364,7 +364,9 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 if not redirect.prefixes:
                     raise ValueError("a scoped stream redirect needs at least one switch value")
                 if redirect.target_group:
-                    grows = [r for r in asserted_rows
+                    # id rows and recorded take rows alike: a `slot` take can
+                    # belong to the group with no id playing it («Миранда!»).
+                    grows = [r for r in _ledger_rows(cfg)
                              if (r.get("group_id") or "").strip() == redirect.target_group
                              and r.get("source_file")]
                     grows.sort(key=lambda r: (int(r["take_index"] or 0), r["stream_id"]))
@@ -390,12 +392,16 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                     for take in group_takes:
                         redirect_specs.add(_clip_spec(take))
                 else:
-                    if redirect.target_events not in live:
+                    source_pools = live
+                    if redirect.bank:
+                        source_pools = ledger.pools(
+                            [r for r in ledger_rows if r["bank"] == redirect.bank])
+                    if redirect.target_events not in source_pools:
                         raise ValueError(
                             f"scoped redirect {redirect.event!r} names missing event pool {redirect.target_events!r}"
                         )
-                    scoped_takes[id(redirect)] = live[redirect.target_events]
-                    for take in live[redirect.target_events]:
+                    scoped_takes[id(redirect)] = source_pools[redirect.target_events]
+                    for take in source_pools[redirect.target_events]:
                         redirect_specs.add(_clip_spec(take))
 
         available = clips.available_by_name(source_dir)
@@ -478,6 +484,9 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                         f'to={saxutils.quoteattr(pool_id)} '
                         f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)}/>'
                     )
+            # Events with the same clips and the same switches share the pool of
+            # the first of them: one set of OGGs, one redirect per event.
+            shared_pools: dict[tuple, str] = {}
             for redirect in explicit_redirects:
                 # The scoped pool is named by its event too (its takes come
                 # from the target group above; the group_id never enters the
@@ -495,7 +504,9 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                             *(f"{indent}\t<value_node value={saxutils.quoteattr(prefix)}/>"
                               for prefix in redirect.prefixes),
                             f"{indent}</prefixes>"]
-                for take_index, take in enumerate(pool_takes, 1):
+                pool_key = (redirect.prefixes, tuple(sorted(_clip_spec(t) for t in pool_takes)))
+                target = shared_pools.setdefault(pool_key, ev)
+                for take_index, take in enumerate(pool_takes if target == ev else (), 1):
                     sid = ev if len(pool_takes) == 1 else f"{ev}_{take_index}"
                     ogg_name = f"{sid}.ogg"
                     ogg_path = stage / ogg_name
@@ -528,7 +539,7 @@ def build(cfg: StreamMod, *, out: Path | None = None, normalize: bool = True,
                 seen_redirects.add(scoped_key)
                 xml_lines.extend([
                     f'\t\t<redirect id={saxutils.quoteattr(ev)} '
-                    f'to={saxutils.quoteattr(ev)} '
+                    f'to={saxutils.quoteattr(target)} '
                     f'prefix={saxutils.quoteattr(cfg.beardlib_vorbis_prefix)} prefixes_strict="true">',
                     '\t\t\t<prefixes>',
                     *(f'\t\t\t\t<value_node value={saxutils.quoteattr(prefix)}/>'

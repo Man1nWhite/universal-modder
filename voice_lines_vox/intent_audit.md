@@ -111,7 +111,7 @@ These are recorded claims, not independently verified event-to-ID links.
 | `g80x_plu` | Need Medic Bag! | 147619 | 7038725 | 9168804 | 10658319 | 12554754 | 15880413 … +94 |
 | `g81x_plu` | Need Ammo Bag! | 1738518 | 24999968 | 31646518 | 35185087 | 43216659 | 52948490 … +51 |
 | `g90` | Taunt (Only when Heist has gone Loud, otherwise blank) | 5338806 | 8040128 | 8751139 | 11937286 | 31054393 | 33192434 … +90 |
-| `g92` | Found it (Gage Package) | 20111895 | 42850860 | 52538624 | 54483116 | 92724777 | 143747770 … +15 |
+| `g92` | Found it (Gage Package) | 20111895 | 42850860 | 52538624 | 54483116 | 92724777 | 143747770 … +16 |
 | `i01x_any` | (Assault only) Anticipation | 53200928 | 65707289 | 66486971 | 124319105 | 167472608 | 175282936 … +6 |
 | `l01x_sin` | Hands up! (Intimidate, "L"01x) | 1416006 | 9052105 | 15208332 | 16753156 | 20275251 | 21951798 … +60 |
 | `l02x_sin` | On your knees! (Intimidate "L"02x) | 12570022 | 27435893 | 43911134 | 48870786 | 71979512 | 85352130 … +38 |

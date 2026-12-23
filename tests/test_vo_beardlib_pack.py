@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "pd2-las")]
 
 import sevenzip_pack  # noqa: E402
-from vo import clips, geralt  # noqa: E402
+from vo import arivus, clips, geralt, ledger  # noqa: E402
 from vo.config import BeardlibMod  # noqa: E402
 from vo.mods import CONFIGS  # noqa: E402
 
@@ -710,6 +710,125 @@ def test_hila_f48x_redirect_fires_only_for_rb21_assault_in_luajit():
         assert lua.eval("#PLAYED_BUFFERS") == 0, (source, event)
         assert lua.eval("#VANILLA_POSTED") == 1, (source, event)
         assert lua.eval("VANILLA_POSTED[1].event") == event
+
+
+def test_arivus_redirects_play_in_luajit():
+    """Every rb5 redirect plays its own takes; replies and other heisters keep their ids."""
+    cfg = CONFIGS["arivus"]
+    if not cfg.out_zip.is_file():
+        pytest.skip("dist/ is absent from this sandbox snapshot")
+    lua, _ = _boot_beardlib_sound_vm(
+        "modern", with_fix=True, cfg=cfg, folder=cfg.install + "/",
+        mod=cfg.install, mod_root="mods",
+    )
+    lua.execute("s = Setup:new(); s:init_finalize(); s:unload_packages(); s:init_finalize()")
+    assert lua.eval("#BeardLib.Managers.Sound.buffers") == 142
+    lua.execute(
+        """
+        function speaker(robber, int_ext)
+            local source = SoundSource:new()
+            source:set_switch("robber", robber)
+            source:set_switch("wave_flag", "assault")
+            source:set_switch("int_ext", int_ext)
+            return source
+        end
+        hoxton_fp = speaker("rb5", "first")
+        hoxton_ai = speaker("rb5", "third")
+        rust = speaker("rb16", "first")
+        hila = speaker("rb21", "first")
+        """
+    )
+
+    def post(source: str, event: str) -> tuple[list[str], list[str]]:
+        lua.execute(
+            f"""
+            PLAYED_BUFFERS = {{}}; VANILLA_POSTED = {{}}
+            {source}:post_event({event!r})
+            tick_audio(2.0, 0.016)
+            """
+        )
+        return ([Path(str(b.path)).name for b in lua.globals()["PLAYED_BUFFERS"].values()],
+                [str(v.event) for v in lua.globals()["VANILLA_POSTED"].values()])
+
+    expected = {
+        "f21w_sin": {f"f21w_sin_{n}.ogg" for n in range(1, 5)},
+        "f21ab_sin": {"f21ab_sin.ogg"},
+        "g92": {f"g92_{n}.ogg" for n in range(1, 4)},
+    }
+    for event, names in expected.items():
+        for source in ("hoxton_fp", "hoxton_ai"):
+            played, vanilla = post(source, event)
+            assert len(played) == 1 and played[0] in names, (source, event, played)
+            assert vanilla == [], (source, event)
+        for source in ("rust", "hila"):
+            assert post(source, event) == ([], [event]), (source, event)
+    assert post("hoxton_ai", "r01x_sin") == ([], ["r01x_sin"])
+
+    with sevenzip_pack.Archive(cfg.out_zip) as z:
+        root = ET.fromstring(z.read(f"{cfg.install}/main.xml"))
+    sounds = root.find("Sounds")
+    pool_of = {rnd.get("id"): {s.get("id") for s in rnd.findall("sound")}
+               for rnd in sounds.findall("random")}
+    target = {r.get("id"): r.get("to") for r in sounds.findall("redirect")}
+    assert set(target) == set(expected) | {event for event, _b, _p in arivus.VORBIS_EVENTS}
+    for event, _bank, prefixes in arivus.VORBIS_EVENTS:
+        names = {f"{sid}.ogg" for sid in pool_of.get(target[event], {target[event]})}
+        for source, int_ext in (("hoxton_fp", "first"), ("hoxton_ai", "third")):
+            played, vanilla = post(source, event)
+            if len(prefixes) == 1 or int_ext in prefixes:
+                assert len(played) == 1 and played[0] in names, (source, event, played)
+                assert vanilla == [], (source, event)
+            else:
+                assert (played, vanilla) == ([], [event]), (source, event)
+        assert post("rust", event) == ([], [event]), event
+
+
+def test_arivus_redirected_calls_are_vorbis_ids_and_g92_shares_the_reply_ids():
+    """Why numeric files cannot serve these events, read out of the shipped bank."""
+    from vo import trace_events, wwise
+
+    paths = trace_events.bank_paths()
+    if "regular_vox" not in paths:
+        pytest.skip("the shipped soundbanks archive is absent")
+    objs = trace_events.bank_objects(paths["regular_vox"])
+    codec = {struct.unpack_from("<I", body, trace_events.SOURCE_OFFSET)[0]:
+             struct.unpack_from("<I", body)[0]
+             for kind, body in objs.values() if kind == trace_events.SOUND}
+    traced = trace_events.trace(objs)
+    mine = {int(r["stream_id"]) for r in ledger.rows_of(CONFIGS["arivus"])
+            if r["kind"] == "id" and r["bank"] == "regular_vox"}
+
+    def ids(event: str) -> set[int]:
+        return {sid for sid in mine if wwise.fnv1(event) in traced.get(sid, ())}
+
+    for event in ("f21w_sin", "f21ab_sin"):
+        assert ids(event) and {codec[sid] for sid in ids(event)} == {0x40001}, event
+    assert ids("g92") == {42850860, 52538624}
+    assert ids("g92") <= ids("r01x_sin")
+
+
+def test_arivus_redirects_every_voiced_event_with_a_vorbis_id():
+    """`VORBIS_EVENTS` is exactly what the shipped banks and the ledger's takes say it is."""
+    from vo import trace_events, wwise
+
+    paths = trace_events.bank_paths()
+    if "regular_vox" not in paths:
+        pytest.skip("the shipped soundbanks archive is absent")
+    rows = ledger.rows_of(CONFIGS["arivus"])
+    found = set()
+    for bank in ("regular_vox", arivus.MISSION_BANK):
+        objs = trace_events.bank_objects(paths[bank])
+        vorbis = {struct.unpack_from("<I", body, trace_events.SOURCE_OFFSET)[0]
+                  for kind, body in objs.values() if kind == trace_events.SOUND
+                  and struct.unpack_from("<I", body)[0] == 0x40001}
+        traced = trace_events.trace(objs)
+        mine = [r for r in rows if r["bank"] == bank]
+        silent = set().union(*(traced.get(int(r["stream_id"]), set()) for r in mine
+                               if r["kind"] == "id" and int(r["stream_id"]) in vorbis))
+        key = "" if bank == "regular_vox" else bank
+        found |= {(event, key) for event in ledger.pools(mine) if wwise.fnv1(event) in silent}
+    declared = {(event, bank) for event, bank, _prefixes in arivus.VORBIS_EVENTS}
+    assert found - {("f21w_sin", ""), ("f21ab_sin", "")} == declared
 
 
 def test_without_fix_older_beardlib_or_post_reset_skips_xaudio_setup():

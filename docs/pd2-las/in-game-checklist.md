@@ -248,12 +248,23 @@ the tracked ones.
 1f. **`Arivus_VO_over_Old_Hoxton` — current id-keyed `.stream` pack (D154/D157; not yet heard in game).**
    Install `dist/Arivus/Arivus_VO_over_Old_Hoxton.7z`: close PAYDAY 2, then extract the whole
    `Arivus VO over Old Hoxton` folder into `PAYDAY 2\\mods\\` (not `assets\\mod_overrides\\`).
-   SuperBLT, or another BLT build that loads soundbank stream overrides, is required; BeardLib is
-   not. Remove any older Arivus VO folder first and leave only this pack installed.
+   SuperBLT is required, and BeardLib 5.x for the event redirects below. Remove any
+   older Arivus VO folder first and leave only this pack installed.
    - Confirm the mod folder loads without an error. Play as Old Hoxton and with him as an AI/co-op
      teammate; check regular barks and the supported mission-bank lines. In particular, listen for
      movement/escort, Inspire, civilian-command and teammate-call barks. The pack replaces by numeric
-     voice-line ID using `.stream` files; it has no event redirects, Lua hooks or BeardLib dependency.
+     voice-line ID using `.stream` files.
+   - Owner report, 2026-12-23 (installed hash not measured): the Gage package pickup said «Понял!»,
+     and calling Rust and Hila over was silent. Recheck on the rebuilt pack, in first person: call
+     Rust over → «Геральт!»; call Hila over → «Миранда!»; pick up a Gage package → «Нашёл!» or
+     «Нашли!». A bot's reply to a call must still be «Понял»/«Да»/«Ага». These three play through
+     BeardLib (`rb5` redirects of `f21w_sin`, `f21ab_sin`, `g92`).
+   - The other voiced events whose shipped ids are Wwise Vorbis go through BeardLib too
+     (`VORBIS_EVENTS` in `tools/vo/arivus.py`). Check in first person: call another heister over
+     («Следуй за мной!»/«Эй!»); while cuffed, ask for help («Помоги снять наручники!»); spot a
+     Bulldozer, Shield, Taser, Cloaker and Sniper, both between and during assaults; a jammed drill
+     («Дрель остановилась!»). As an AI or co-op Hoxton only, never from his own first person: smoke
+     («Дым!», `g40x_any`), `g50`, `g70`, `s09c`. Vorbis events without a take stay silent.
    - The current build writes all 1,558 regular IDs and 472 mission-bank IDs: 1,177 + 304 voiced
      streams and 381 + 168 deterministic silent stubs (549 silent total). An unvoiced ID is expected
      to be silent, not vanilla. Record any unexpected spoken line and its numeric ID from the game log.
@@ -263,7 +274,7 @@ the tracked ones.
      as Old Hoxton and as an AI teammate. These eight IDs have no community-sheet/ASR row; their
      curated take text is not represented as an invented sheet transcription. Not heard in game yet.
 2. **Arivus loader/noise.** `mods/logs/` should show `Arivus VO over Old Hoxton` loaded with no
-   error: this pack has no Lua, no hooks and no XML to parse beyond `<mod name=…>`.
+   error; its `main.xml` registers one `<Sounds prefix="rb5">` block and the shared XAudio hook.
 3. **Line-by-line, not event-by-event.** A heist-scripted line Hila speaks as an NPC keeps Hila's
    voice (the `robbers_mission_gen` bank); a heister bark that is still Hila's is either one of the 27
    Vorbis ids (`voice_lines_vox/voices.csv`, `heister=Hila`, `vorbis=true`) or a second pack writing the same
