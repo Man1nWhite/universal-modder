@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build `Miranda_over_Hila_v3.7z`: Miranda v2 with `HMF_HED_PROMiranda_Face_Norm.png` face normals.
+"""Build `Miranda Lawson_over_Hila.7z`: Miranda v2 with `HMF_HED_PROMiranda_Face_Norm.png` face normals.
 
-    make -sC tools/pd2-las miranda_v3       # writes dist/Miranda/Miranda_over_Hila_v3.7z
+    make -sC tools/pd2-las miranda_v3       # writes dist/Miranda/Miranda Lawson_over_Hila.7z
     .venv/bin/python tools/build_miranda_v3_mod.py --check   # ... and fails if bytes move
 
 Reuses the v2 sculpted head geometry, skin-tone-matched diffuse atlas, and Hila
@@ -30,8 +30,8 @@ import xps_head_plans as plans  # noqa: E402
 from dist_paths import dist_path  # noqa: E402
 
 FACE_NORM_PNG = ROOT / "references/textures/HMF_HED_PROMiranda_Face_Norm.png"
-PACK = dist_path(ROOT, "Miranda_over_Hila_v3.7z")
-PREFIX = "Miranda over Hila v3"
+PACK = dist_path(ROOT, "Miranda Lawson_over_Hila.7z")
+PREFIX = "Miranda Lawson over Hila"
 
 
 def _head_textures_v3(
@@ -82,7 +82,7 @@ def build(out_path: Path = PACK) -> Path:
         double_side_atom1=True,
         orthonormal_tangents=plan.orthonormal_tangents,
     )
-    print(f"Miranda_over_Hila_v3: atom0 {len(atom0['verts']):,}v/{len(atom0['tris']):,}t, "
+    print(f"Miranda Lawson_over_Hila: atom0 {len(atom0['verts']):,}v/{len(atom0['tris']):,}t, "
           f"atom1 {len(atom1['verts']):,}v/{len(atom1['tris']):,}t")
 
     with plan.scene_object() as scene:
@@ -92,7 +92,7 @@ def build(out_path: Path = PACK) -> Path:
         images = v2.level_neck_tone(images, parts)
         head_df_dds, head_nm_dds = _head_textures_v3(plan, images, scene=scene)
 
-    icon_dds = joy.edited_icon_dds("Miranda_over_Hila_v3.dds")   # D141: the owner's edited menu icon
+    icon_dds = joy.edited_icon_dds("Miranda Lawson_over_Hila.dds")   # D141: the owner's edited menu icon
 
     hila_root = joy.ensure_hila_extracted(joy.EXTRACT_DIR / "ecp_female")
     hair_objs = ["g_hair_mask_off", "g_hair_mask_on"]

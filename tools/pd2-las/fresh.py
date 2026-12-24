@@ -53,7 +53,7 @@ BUILDERS = {
     "heads_v2": ["tools/build_arivus_v2_mod.py"],
     "voices_arivus": ["tools/build_vo_mod.py", "--mod", "arivus"],
     "voices_geralt": ["tools/build_vo_mod.py", "--mod", "geralt"],
-    # The XPS head-only pack (Geralt_Armor_over_Rust; Miranda v1 retired in D126).
+    # The XPS head-only pack (Geralt of Rivia_over_Rust; Miranda v1 retired in D126).
     "xps_heads": ["tools/build_xps_head_mods.py"],
     # The v2 head plus the HMF_HED_PROMiranda_Face_Norm.png face normals; reads the tracked
     # Blender digest and D118 Miranda textures, independent of other builders.

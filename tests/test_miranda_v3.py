@@ -1,4 +1,4 @@
-"""`dist/Miranda/Miranda_over_Hila_v3.7z`: the owner's Blender-sculpted Miranda head over Hila.
+"""`dist/Miranda/Miranda Lawson_over_Hila.7z`: the owner's Blender-sculpted Miranda head over Hila.
 
 The pack builds from the tracked mesh digest `references/miranda_v2/head_v2.json` (extracted
 from `references/characters/Miranda.blend`) through the v2 head library
@@ -52,8 +52,8 @@ from dist_paths import dist_path  # noqa: E402
 from pack_checksum import verify_checksum  # noqa: E402
 from status import target as make_target  # noqa: E402
 
-V3_PACK = dist_path(ROOT, "Miranda_over_Hila_v3.7z")
-V3_PREFIX = "Miranda over Hila v3"
+V3_PACK = dist_path(ROOT, "Miranda Lawson_over_Hila.7z")
+V3_PREFIX = "Miranda Lawson over Hila"
 ICON_KEY = "guis/dlcs/ecp/textures/pd2/blackmarket/icons/characters/ecp_female.texture"
 STEM = "npc_criminal_ecp_female"
 HILA_DIR = "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female"
@@ -225,7 +225,7 @@ def test_diffuse_atlas_cutout_alpha_and_icon():
     icon = files[ICON_KEY]
     assert icon[:4] == b"DDS " and icon[84:88] == b"DXT5"
     with zipfile.ZipFile(EDITED_ICONS) as zf:
-        assert icon == zf.read("Miranda_over_Hila_v3.dds")
+        assert icon == zf.read("Miranda Lawson_over_Hila.dds")
 
 
 def test_face_normal_tile_is_the_supplied_png_and_the_rest_matches_v1():

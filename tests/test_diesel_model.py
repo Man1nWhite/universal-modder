@@ -68,8 +68,8 @@ _dist_sys.path.insert(0, str(REPO / "tools" / "pd2-las"))
 from dist_paths import dist_path  # noqa: E402
 SHIPPED_MODELS = [
     (
-        "Miranda_over_Hila_v3.7z",
-        "Miranda over Hila v3",
+        "Miranda Lawson_over_Hila.7z",
+        "Miranda Lawson over Hila",
         "units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/npc_criminal_ecp_female.model",
     ),
 ]

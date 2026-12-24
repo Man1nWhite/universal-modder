@@ -63,7 +63,7 @@ def fresh_builder(fresh_checkout, monkeypatch):
     from pack_checksum import write_checksum
 
     fresh, root = fresh_checkout
-    built_rel = Path("dist/Geralt/Geralt_Armor_over_Rust.zip")
+    built_rel = Path("dist/Geralt/Geralt of Rivia_over_Rust.zip")
     # any other tracked pack: the point is that a subset build keeps it as an input
     dep_rel = Path("dist/Miranda/OfficeSuite_over_Bunny.zip")
     for rel in (built_rel, dep_rel):

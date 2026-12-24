@@ -61,7 +61,7 @@ INPUTS = (
     # Arivus_over_Hoxton_v2: the owner's scene, and the digest the builder actually reads
     "references/templates/Arivus Head BLEND.7z",
     "references/arivus_v2/head_v2.json",
-    # Miranda_over_Hila_v3 (the v2 sculpt, D124/D137): the owner's Blender scene, and the digest
+    # Miranda Lawson_over_Hila (the v2 sculpt, D124/D137): the owner's Blender scene, and the digest
     "references/characters/Miranda.blend",
     "references/miranda_v2/head_v2.json",
     "references/honoka/Honoka_DOAXVV_Secret_Reportout.dae",

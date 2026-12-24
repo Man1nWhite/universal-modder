@@ -29,8 +29,8 @@ def test_bundle_has_four_mod_overrides_packs_and_forearm_fix():
     names = _names(PACK)
     for folder in (
         "Arivus over Hoxton v2",
-        "Geralt Armor over Rust",
-        "Miranda over Hila v3",
+        "Geralt of Rivia over Rust",
+        "Miranda Lawson over Hila",
         "OfficeSuite over Bunny",
     ):
         assert any(name.startswith(f"assets/mod_overrides/{folder}/") for name in names)

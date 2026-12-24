@@ -4,9 +4,9 @@
 > and deleted from `dist/` once `Miranda_over_Hila_v2` was accepted in game (D126, D127); earlier
 > retired lines (the L4D2 LAS outfit, Geralt split-head/v2, 2B LAS reference) were removed on
 > 2026-11-29. **2026-12-15:** `Miranda_over_Hila_v2` was retired and deleted from `dist/` as
-> superseded by `Miranda_over_Hila_v3` (same head + the D137 face-normal tile, D156). What ships
-> now is what this page checks: `OfficeSuite_over_Bunny`, `Geralt_Armor_over_Rust`,
-> `Miranda_over_Hila_v3`, `Arivus_over_Hoxton_v2`, and the three VO packs.
+> superseded by `Miranda Lawson_over_Hila` (same head + the D137 face-normal tile, D156). What ships
+> now is what this page checks: `OfficeSuite_over_Bunny`, `Geralt of Rivia_over_Rust`,
+> `Miranda Lawson_over_Hila`, `Arivus_over_Hoxton_v2`, and the three VO packs.
 
 Nothing here can be verified offline — every item needs the running game.
 Report failures with the item number and a screenshot.
@@ -371,13 +371,13 @@ In-game, open **Outfits** in the BlackMarket and equip **Hop to It** (`bunny`, c
    the vanilla outfit's do, so report it too if an arm looks cut off or hollow where vanilla's does not.
 5. **Shadow caster.** Check the character's ground shadow in third person (`s_body` on `shadow_caster`).
 
-## `Geralt_Armor_over_Rust` — the XPS head, head only (2026-11-29, D113 — **accepted, done**)
+## `Geralt of Rivia_over_Rust` — the XPS head, head only (2026-11-29, D113 — **accepted, done**)
 
 **Done:** the owner's in-game screenshots of 2026-11-29 accepted this build — head, white hair, beard,
 scar and eye colour all read correctly, with and without `a_head` sunglasses. The steps below stay as the
 record of what was checked (and of what to re-check if the pack is ever rebuilt).
 
-Pack to install: `dist/Geralt/Geralt_Armor_over_Rust.7z` → extract the `Geralt Armor over Rust`
+Pack to install: `dist/Geralt/Geralt of Rivia_over_Rust.7z` → extract the `Geralt of Rivia over Rust`
 folder into `PAYDAY 2\\assets\\mod_overrides\\`, replacing any other pack that swaps Rust's head. Rust only; the Safe House `chill` unit gets the material, not the mesh.
 
 1. **Only the head changed.** The outfit, the body and the first-person arms stay vanilla Rust; what
@@ -413,10 +413,10 @@ the record of the verdict is in [`HANDOFF.md`](HANDOFF.md).
 over `OfficeSuite_over_Bunny` showed a hard horizontal break at the throat
 ([capture](../renders/miranda/in-game/miranda-over-hila-v2/2026-12-05/README.md)). The pack was
 rebuilt with the neck's diffuse gradient and downward normals levelled (D137), and
-`Miranda_over_Hila_v3` — the same head with the supplied face normal tile — was rebuilt with it.
+`Miranda Lawson_over_Hila` — the same head with the supplied face normal tile — was rebuilt with it.
 Steps 1, 3 and 4 stand as checked. The rebuild has not been in game.
 
-Pack to install: `dist/Miranda/Miranda_over_Hila_v3.7z` → extract `Miranda over Hila v3`
+Pack to install: `dist/Miranda/Miranda Lawson_over_Hila.7z` → extract `Miranda Lawson over Hila`
 into `PAYDAY 2\\assets\\mod_overrides\\`. Hila only. (The v2 pack's build was verified in game
 before it was retired in D156; v3 carries the same head with the D137 neck fixes and the
 supplied face-normal tile, and has not itself been seen in game.)

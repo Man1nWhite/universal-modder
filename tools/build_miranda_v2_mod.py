@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Miranda v2 head library: the owner's Blender-sculpted head over Hila (D124, D125, D137).
 
-`Miranda_over_Hila_v3` (`tools/build_miranda_v3_mod.py`) builds from this module: it
+`Miranda Lawson_over_Hila` (`tools/build_miranda_v3_mod.py`) builds from this module: it
 calls `read_mesh()` / `scene_atoms()` on the tracked digest, applies the same
 `clear_hair_neck_and_collar`, `upright_neck_normals`, `match_skin_tone_to_honoka` and
 `level_neck_tone` passes, and then swaps only the face tile of the normal atlas for

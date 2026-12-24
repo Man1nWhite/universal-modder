@@ -24,8 +24,8 @@ from dist_paths import dist_path  # noqa: E402
 SOURCE = REPO / "references" / "textures" / "Head_Menu_Icons_Edited.zip"
 NAMES: tuple[str, ...] = (
     "Arivus_over_Hoxton_v2.dds",
-    "Geralt_Armor_over_Rust.dds",
-    "Miranda_over_Hila_v3.dds",
+    "Geralt of Rivia_over_Rust.dds",
+    "Miranda Lawson_over_Hila.dds",
 )
 #: 128-byte DDS header + one 128x128 level: DXT5 is one byte per pixel, BGRA8 four
 WANTED = {b"DXT5": 128 + 128 * 128, None: 128 + 128 * 128 * 4}
@@ -79,8 +79,8 @@ def test_every_edited_head_pack_installs_the_edited_icon():
         source = {name: zf.read(name) for name in NAMES}
     packs = {
         "Arivus_over_Hoxton_v2": dist_path(REPO, "Arivus_over_Hoxton_v2.7z"),
-        "Geralt_Armor_over_Rust": dist_path(REPO, "Geralt_Armor_over_Rust.7z"),
-        "Miranda_over_Hila_v3": dist_path(REPO, "Miranda_over_Hila_v3.7z"),
+        "Geralt of Rivia_over_Rust": dist_path(REPO, "Geralt of Rivia_over_Rust.7z"),
+        "Miranda Lawson_over_Hila": dist_path(REPO, "Miranda Lawson_over_Hila.7z"),
     }
     for name, path in packs.items():
         assert path.is_file(), f"{path} is missing"

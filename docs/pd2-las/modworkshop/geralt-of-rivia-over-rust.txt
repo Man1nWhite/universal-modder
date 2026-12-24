@@ -1,0 +1,12 @@
+Title: Geralt of Rivia Head over Rust
+
+Overview
+Replaces Rust's head with Geralt of Rivia's head, head only. Rust's body, outfit, and first-person arms remain vanilla. Includes an updated BlackMarket portrait icon. In the Safe House, the chill unit receives the material override, not the custom head mesh.
+
+Requirements & Conflicts
+- No SuperBLT or BeardLib required — pure native assets/mod_overrides/ mod.
+- Conflicts with any other mod that replaces Rust's head in assets/mod_overrides/.
+
+Installation
+1. Download Geralt of Rivia_over_Rust.7z.
+2. Extract the Geralt of Rivia over Rust folder into PAYDAY 2\assets\mod_overrides\.

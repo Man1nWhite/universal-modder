@@ -45,10 +45,10 @@ bunny:      ## OfficeSuite_over_Bunny: native mod_overrides replacement of Hop t
 heads_v2: ## Arivus_over_Hoxton_v2: the owner's re-sculpted head from references/arivus_v2/head_v2.json -> dist/Arivus/
 	$(call BUILD,tools/build_arivus_v2_mod.py)
 
-xps_heads:  ## Geralt_Armor_over_Rust: head-only replacement from the XPS scene -> dist/Geralt/
+xps_heads:  ## Geralt of Rivia_over_Rust: head-only replacement from the XPS scene -> dist/Geralt/
 	$(call BUILD,tools/build_xps_head_mods.py)
 
-miranda_v3: ## Miranda_over_Hila_v3: v2 Miranda head over Hila with HMF_HED_PROMiranda_Face_Norm.png face normals -> dist/Miranda/
+miranda_v3: ## Miranda Lawson_over_Hila: v2 Miranda head over Hila with HMF_HED_PROMiranda_Face_Norm.png face normals -> dist/Miranda/
 	$(call BUILD,tools/build_miranda_v3_mod.py)
 
 voices_stream:  ## Miranda_Lawson_VO_over_Hila_Stream: the same clips as one Wwise ADPCM .stream per Hila voice-line id, no BeardLib -> dist/Miranda/
