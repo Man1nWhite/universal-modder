@@ -158,7 +158,7 @@ def test_that_writer_gives_each_tracked_pack_its_files():
         if told.glove_adapter:
             assert spec.item_id in writer.render_glove_adapter_lua(told.item_id, told.display_name)
     for name in ("OfficeSuite_over_Bunny", "Arivus_over_Hoxton_v2",
-                 "Geralt_Armor_over_Rust", "Miranda_over_Hila_v3"):
+                 "Geralt of Rivia_over_Rust", "Miranda Lawson_over_Hila"):
         assert sevenzip_pack.sevenzip_bytes(_pack(name).items()) == dist_path(REPO, f"{name}.7z").read_bytes(), name
 
 

@@ -27,8 +27,8 @@ from pack_checksum import write_pack_checksum  # noqa: E402
 
 ASSETS = (
     "Arivus_over_Hoxton_v2",
-    "Geralt_Armor_over_Rust",
-    "Miranda_over_Hila_v3",
+    "Geralt of Rivia_over_Rust",
+    "Miranda Lawson_over_Hila",
     "OfficeSuite_over_Bunny",
 )
 MODS = (

@@ -1,6 +1,6 @@
 """`tools/build_miranda_v2_mod.py`: the owner's Blender-sculpted Miranda head library (D124, D125, D137).
 
-The `Miranda_over_Hila_v2` pack was retired in D156 once `Miranda_over_Hila_v3` (the same
+The `Miranda_over_Hila_v2` pack was retired in D156 once `Miranda Lawson_over_Hila` (the same
 head with the owner's face-normal tile, D137) superseded it; the module stays as the
 library v3 builds from. It reads the tracked mesh digest `references/miranda_v2/head_v2.json`
 (extracted from `references/characters/Miranda.blend`) and carries the passes v3 applies:

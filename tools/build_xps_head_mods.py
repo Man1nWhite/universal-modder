@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The head-only replacement pack taken from XPS scenes (`Geralt_Armor_over_Rust`).
+"""The head-only replacement pack taken from XPS scenes (`Geralt of Rivia_over_Rust`).
 
-    .venv/bin/python tools/build_xps_head_mods.py            # Geralt_Armor_over_Rust
+    .venv/bin/python tools/build_xps_head_mods.py            # Geralt of Rivia_over_Rust
     .venv/bin/python tools/build_xps_head_mods.py geralt     # same
 
 Writes, through the same emitters the other head packs use:
 
-    dist/Geralt/Geralt_Armor_over_Rust.7z         (npc_criminal_wild_1)
+    dist/Geralt/Geralt of Rivia_over_Rust.7z         (npc_criminal_wild_1)
 
 `Miranda_Custom_over_Hila` (v1) was retired in D126 (and its `.glb` pack in
 D127) once `Miranda_over_Hila_v2` was accepted; `ensure_miranda_custom()` still
@@ -386,7 +386,7 @@ def patch_hila_head_and_hair(xml_bytes: bytes) -> bytes:
 
 
 def build_geralt_armor() -> None:
-    """`Geralt_Armor_over_Rust`: the XPS armour scene's head over Rust."""
+    """`Geralt of Rivia_over_Rust`: the XPS armour scene's head over Rust."""
     import zipfile
 
     plan = plans.GERALT_ARMOR
@@ -397,7 +397,7 @@ def build_geralt_armor() -> None:
         packed, atom0, atom1 = _pack_atoms(plan, mesh, parts)
         head_df_dds, head_nm_dds = _head_textures(plan, images, scene=scene)
 
-    icon_dds = joy.edited_icon_dds("Geralt_Armor_over_Rust.dds")   # D141: the owner's edited menu icon
+    icon_dds = joy.edited_icon_dds("Geralt of Rivia_over_Rust.dds")   # D141: the owner's edited menu icon
 
     fps_zip = ROOT / "references" / "templates" / "Heister - FPS Gloves in TPS 2.zip"
     wild = joy.WILD_UNIT_DIR
@@ -420,7 +420,7 @@ def build_geralt_armor() -> None:
         chill_mtr = joy.patch_wild_material_config(
             zf.read(f"{joy.FPS_GLOVES_ZIP_PREFIX}{chill}/mtr_criminal_wild_1.material_config"))
 
-    prefix = "Geralt Armor over Rust"
+    prefix = "Geralt of Rivia over Rust"
     files = {
         f"{prefix}/{joy.WILD_ICON_PATH}": icon_dds,
         f"{prefix}/{wild}/npc_criminal_wild_1.model": model,
@@ -433,7 +433,7 @@ def build_geralt_armor() -> None:
         f"{prefix}/{wild}/npc_criminal_wild_1_head_df.texture": head_df_dds,
         f"{prefix}/{wild}/npc_criminal_wild_1_head_nm.texture": head_nm_dds,
     }
-    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt_Armor_over_Rust.7z")])
+    joy.write_deterministic_zip(files, [dist_path(ROOT, "Geralt of Rivia_over_Rust.7z")])
 
 
 DEFAULT_MIRANDA_INTERMEDIATE = (

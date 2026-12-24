@@ -1,0 +1,13 @@
+Title: Miranda Lawson Head over Hila
+
+Overview
+Replaces Hila's head and hair with Miranda Lawson's head and sculpted hair, head only. Hila's vanilla hair meshes are disabled so Miranda's hair renders cleanly, while her body and outfit remain vanilla. Includes an updated BlackMarket portrait icon.
+
+Requirements & Conflicts
+- Required DLC: H3H3 Character Pack (Hila) — overrides Hila's character unit under units/pd2_dlc_ecp/characters/npc_criminals_ecp_female/.
+- No SuperBLT or BeardLib required — pure native assets/mod_overrides/ mod.
+- Conflicts with any other mod that replaces Hila's head or hair in assets/mod_overrides/.
+
+Installation
+1. Download Miranda Lawson_over_Hila.7z.
+2. Extract the Miranda Lawson over Hila folder into PAYDAY 2\assets\mod_overrides\.

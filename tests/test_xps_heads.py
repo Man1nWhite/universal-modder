@@ -273,11 +273,11 @@ def _miranda_intermediate() -> Path:
 
 @pytest.fixture(scope="module")
 def pack_models() -> dict[str, tuple[dict, dict, dm.ModelFile]]:
-    geralt_path = REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.7z"
+    geralt_path = REPO / "dist" / "Geralt" / "Geralt of Rivia_over_Rust.7z"
     if not geralt_path.is_file():
         pytest.skip(f"{geralt_path.name} is not built; run make -sC tools/pd2-las xps_heads")
     packs = {
-        "Geralt_Armor_over_Rust": geralt_path,
+        "Geralt of Rivia_over_Rust": geralt_path,
         "Miranda_Custom_over_Hila": _miranda_intermediate(),
     }
     return {name: _head(_model_member(path)) for name, path in packs.items()}
@@ -328,12 +328,12 @@ def test_the_neck_is_weighted_to_the_bones_above_it(pack_models):
 
 def test_every_material_the_head_names_is_declared_and_reads_the_atlas(pack_models):
     """A material group that names a material the config does not declare renders untextured."""
-    stem = {"Geralt_Armor_over_Rust": "npc_criminal_wild_1",
+    stem = {"Geralt of Rivia_over_Rust": "npc_criminal_wild_1",
             "Miranda_Custom_over_Hila": "npc_criminal_ecp_female"}
-    # `Geralt_Armor_over_Rust` carries the heist, `_cc` and the Safe House (chill) copy,
+    # `Geralt of Rivia_over_Rust` carries the heist, `_cc` and the Safe House (chill) copy,
     # the same three files the L4D2-era Rust pack ships.
-    expected = {"Geralt_Armor_over_Rust": 3, "Miranda_Custom_over_Hila": 2}
-    packs = {"Geralt_Armor_over_Rust": REPO / "dist" / "Geralt" / "Geralt_Armor_over_Rust.7z",
+    expected = {"Geralt of Rivia_over_Rust": 3, "Miranda_Custom_over_Hila": 2}
+    packs = {"Geralt of Rivia_over_Rust": REPO / "dist" / "Geralt" / "Geralt of Rivia_over_Rust.7z",
              "Miranda_Custom_over_Hila": _miranda_intermediate()}
     for name, (md, gd, mf) in pack_models.items():
         ids = dm.decode_material_group(mf.by_id(md["matgroup"]).payload)["material_ids"]

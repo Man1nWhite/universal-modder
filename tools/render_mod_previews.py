@@ -13,7 +13,7 @@ not survive a workspace restore, so a render that lands there is a render nobody
   - `arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png` (the solo v2 Arivus head over Old Hoxton)
   - `geralt/model/xps-head/geralt_armor_over_rust_sheet.png`
     (the head-only XPS Geralt pack, D113; scene-side fit renders are `tools/xps_head_preview.py`'s)
-  - `miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png` is the retired v2 pack's sheet, kept as provenance (D156); `Miranda_over_Hila_v3` has no solo sheet here
+  - `miranda/model/over-hila-v2/miranda_over_hila_v2_sheet.png` is the retired v2 pack's sheet, kept as provenance (D156); `Miranda Lawson_over_Hila` has no solo sheet here
 
 The sheets of the retired packs (L4D2 LAS, the L4D2 and v2 Geralt lines, the over-Hila sheets,
 the OfficeSuite LAS build) were removed on 2026-11-29 with those packs; the code that wrote
@@ -916,8 +916,8 @@ def render_xps_head_sheets(paths: dict[str, Path]) -> dict[str, Image.Image]:
     """The XPS head pack (D113): Geralt over Rust (v1 Miranda retired in D126)."""
     wild = "units/pd2_dlc_wild/characters/npc_criminals_wild_1/npc_criminal_wild_1"
     specs = (
-        ("geralt", "Geralt_Armor_over_Rust.7z", wild, ("wild", "wild"),
-         "Geralt_Armor_over_Rust — the XPS head over Rust (D113)",
+        ("geralt", "Geralt of Rivia_over_Rust.7z", wild, ("wild", "wild"),
+         "Geralt of Rivia_over_Rust — the XPS head over Rust (D113)",
          "Head only: Rust's body, collar and suit are the game's | Flat suit stand-in | Offline render",
          (186.0, 11.0), (97.5, 2.40)),
     )
@@ -1094,7 +1094,7 @@ UNIFIED_PATHS = {
     "38_OfficeSuite_over_Bunny_posed.png": "honoka/model/over-bunny/officesuite_over_bunny_posed_sheet.png",
     "41_Arivus_over_Hoxton_v2.png": "arivus/model/over-hoxton-v2/arivus_over_hoxton_v2_sheet.png",
     # the head-only XPS pack from the owner's XPS scene (D113; v1 Miranda retired in D126)
-    "51_Geralt_Armor_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
+    "51_Geralt of Rivia_over_Rust.png": "geralt/model/xps-head/geralt_armor_over_rust_sheet.png",
 }
 
 
@@ -1110,7 +1110,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="render only the contact sheet of every tracked image under docs/renders/")
 
     ap.add_argument("--only-xps-heads", action="store_true",
-                    help="render only the XPS Geralt Armor over Rust sheet (D113)")
+                    help="render only the XPS Geralt of Rivia over Rust sheet (D113)")
     ap.add_argument("--only-arivus-v2", action="store_true",
                     help="render only the solo Arivus v2 sheet")
     args = ap.parse_args(argv)
@@ -1123,7 +1123,7 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.only_xps_heads:
         render_xps_head_sheets({
-            "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
+            "geralt": target_for("51_Geralt of Rivia_over_Rust.png"),
         })
         return
 
@@ -1167,7 +1167,7 @@ def main(argv: list[str] | None = None) -> None:
     render_bunny_posed_audit_sheet(
         dist_path(ROOT, "OfficeSuite_over_Bunny.7z"),
         office_body_zip(),
-        dist_path(ROOT, "Miranda_over_Hila_v3.7z"),
+        dist_path(ROOT, "Miranda Lawson_over_Hila.7z"),
         tpp_bunny,
         fps_bunny,
         icon_bunny,
@@ -1176,7 +1176,7 @@ def main(argv: list[str] | None = None) -> None:
 
     render_arivus_v2_sheet(target_for("41_Arivus_over_Hoxton_v2.png"))
     render_xps_head_sheets({
-        "geralt": target_for("51_Geralt_Armor_over_Rust.png"),
+        "geralt": target_for("51_Geralt of Rivia_over_Rust.png"),
     })
     # last, so it indexes the tree as the other sheets have just left it
     render_all_renders_sheet(target_for("49_all_renders.png"))
